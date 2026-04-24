@@ -111,6 +111,10 @@ export default {
           "0%": { transform: "translateX(0%)" },
           "100%": { transform: "translateX(-50%)" },
         },
+        "tassel-swing": {
+          "0%, 100%": { transform: "rotate(-9deg)" },
+          "50%": { transform: "rotate(9deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -120,6 +124,7 @@ export default {
         "ken-burns": "ken-burns 6s ease-out both",
         "shimmer": "shimmer 2.5s ease-in-out infinite",
         "marquee": "marquee 30s linear infinite",
+        "tassel-swing": "tassel-swing 3.2s ease-in-out infinite",
       },
     },
   },
