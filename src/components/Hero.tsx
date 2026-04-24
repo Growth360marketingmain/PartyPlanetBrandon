@@ -1,6 +1,7 @@
 import heroGraduation from "@/assets/hero-graduation.jpg";
 import heroGraduationVideoAsset from "@/assets/hero-graduation-fall.mp4.asset.json";
 import heroBalloons from "@/assets/hero-balloons.jpg";
+import CrossfadeVideo from "@/components/CrossfadeVideo";
 
 const highlights = [
   { emoji: "🎉", label: "Your Party Starts Here!" },
