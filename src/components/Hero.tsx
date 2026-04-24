@@ -1,7 +1,6 @@
 import heroGraduation from "@/assets/hero-graduation.jpg";
-import heroGraduationVideoAsset from "@/assets/hero-graduation-fall.mp4.asset.json";
+import heroGraduationVideo from "@/assets/hero-graduation.mp4.asset.json";
 import heroBalloons from "@/assets/hero-balloons.jpg";
-import CrossfadeVideo from "@/components/CrossfadeVideo";
 
 const highlights = [
   { emoji: "🎉", label: "Your Party Starts Here!" },
@@ -32,10 +31,15 @@ const Hero = () => {
             aria-label="Shop graduation collection"
             className="group relative block h-[260px] sm:h-[320px] md:h-[340px] lg:h-full overflow-hidden rounded-[10px] animate-fade-in"
           >
-            <CrossfadeVideo
-              src={heroGraduationVideoAsset.url}
+            <video
+              src={heroGraduationVideo.url}
               poster={heroGraduation}
-              ariaLabel="Congratulations 2026 Graduates"
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              aria-label="Congratulations 2026 Graduates"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
