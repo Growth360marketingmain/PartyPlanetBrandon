@@ -23,7 +23,7 @@ const planetLetters = [
 ];
 
 const Logo = ({ size = "default" }: { size?: "sm" | "default" }) => {
-  const sizeClass = size === "sm" ? "text-xl" : "text-xl sm:text-2xl md:text-3xl";
+  const sizeClass = size === "sm" ? "text-lg" : "text-lg sm:text-2xl md:text-3xl";
   return (
     <a
       href="#"
@@ -54,7 +54,7 @@ const SearchInput = ({ autoFocus = false }: { autoFocus?: boolean }) => (
       type="search"
       placeholder="Search for products"
       autoFocus={autoFocus}
-      className="h-11 w-full rounded-full border border-header-border bg-background pl-5 pr-12 text-sm placeholder:text-header-muted focus:outline-none focus:ring-2 focus:ring-sage/40"
+      className="h-11 w-full rounded-full border border-header-border bg-background pl-4 sm:pl-5 pr-12 text-base sm:text-sm placeholder:text-header-muted focus:outline-none focus:ring-2 focus:ring-sage/40"
     />
     <button
       type="button"
@@ -70,7 +70,7 @@ const Header = () => {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="w-full bg-header text-foreground">
+    <header className="w-full bg-header text-foreground" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       {/* Top utility bar — desktop only */}
       <div className="hidden lg:block border-b border-header-border">
         <div className="mx-auto flex h-9 w-full max-w-[1450px] items-center justify-between px-4 md:px-6 text-xs text-header-muted">
@@ -106,32 +106,32 @@ const Header = () => {
       </div>
 
       {/* Main nav row */}
-      <div className="mx-auto w-full max-w-[1450px] px-4 md:px-6 py-3 md:py-4">
+      <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-3 md:py-4">
         {/* Top line: hamburger (mobile) + logo + actions */}
-        <div className="flex items-center justify-between gap-3 lg:gap-6">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 lg:gap-6">
           {/* Mobile hamburger */}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <button
                 type="button"
                 aria-label="Open menu"
-                className="lg:hidden flex h-11 w-11 items-center justify-center rounded-full text-foreground hover:bg-sage-soft transition-colors"
+                className="lg:hidden flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-sage-soft transition-colors -ml-1"
               >
                 <Menu className="h-6 w-6" />
               </button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[85vw] max-w-sm bg-header p-0">
+            <SheetContent side="left" className="w-[85vw] max-w-sm bg-header p-0 overflow-y-auto">
               <div className="flex items-center justify-between border-b border-header-border px-5 py-4">
                 <Logo size="sm" />
                 <button
                   onClick={() => setOpen(false)}
                   aria-label="Close menu"
-                  className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-sage-soft"
+                  className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-sage-soft"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <nav className="flex flex-col p-5 gap-1 text-base font-medium text-foreground">
+              <nav className="flex flex-col p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] gap-1 text-base font-medium text-foreground">
                 <a href="#" className="flex items-center gap-3 rounded-md py-3 px-3 hover:bg-sage-soft">
                   <Menu className="h-5 w-5" /> All Categories
                 </a>
@@ -178,7 +178,7 @@ const Header = () => {
             <SearchInput />
           </div>
 
-          <nav className="hidden xl:flex items-center gap-6 text-sm font-semibold text-foreground">
+          <nav className="hidden xl:flex items-center gap-6 text-sm font-semibold text-foreground shrink-0">
             {mainLinks.map((label) => (
               <a key={label} href="#" className="hover:text-sage transition-colors whitespace-nowrap">
                 {label}
@@ -186,18 +186,18 @@ const Header = () => {
             ))}
           </nav>
 
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <a
               href="#"
               aria-label="Account"
-              className="hidden sm:flex h-11 w-11 items-center justify-center rounded-full text-foreground hover:bg-sage-soft transition-colors lg:hidden"
+              className="hidden md:flex lg:hidden h-11 w-11 items-center justify-center rounded-full text-foreground hover:bg-sage-soft transition-colors"
             >
               <User className="h-5 w-5" />
             </a>
             <a
               href="#"
               aria-label="Cart, 1 item"
-              className="relative flex h-11 w-11 items-center justify-center rounded-full bg-sage-soft text-foreground hover:bg-sage hover:text-sage-foreground transition-colors"
+              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage-soft text-foreground hover:bg-sage hover:text-sage-foreground transition-colors"
             >
               <ShoppingCart className="h-5 w-5" />
               <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-badge-red px-1 text-[10px] font-bold text-white">
