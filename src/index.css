@@ -18,19 +18,19 @@ All colors MUST be HSL.
     --header-muted: 220 9% 46%;
 
     /* Sage green accent (All Categories pill, cart circle) */
-    --sage: 140 22% 62%;
+    --sage: 145 55% 45%;
     --sage-foreground: 0 0% 100%;
-    --sage-soft: 140 30% 88%;
+    --sage-soft: 140 50% 85%;
 
-    /* Playful logo letter colors */
-    --logo-red: 358 75% 55%;
-    --logo-orange: 22 92% 55%;
-    --logo-yellow: 45 95% 52%;
-    --logo-green: 130 55% 42%;
-    --logo-blue: 215 75% 50%;
-    --logo-purple: 285 55% 48%;
+    /* Playful logo letter colors — punchier */
+    --logo-red: 358 90% 52%;
+    --logo-orange: 22 100% 52%;
+    --logo-yellow: 45 100% 50%;
+    --logo-green: 130 75% 38%;
+    --logo-blue: 215 95% 50%;
+    --logo-purple: 285 75% 48%;
 
-    --badge-red: 358 75% 55%;
+    --badge-red: 358 90% 52%;
 
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
