@@ -18,9 +18,10 @@ type PromoCardProps = {
   image: string;
   imageAlt: string;
   imageBgClass: string;
+  imageFit?: "cover" | "contain";
 };
 
-const PromoCard = ({ eyebrow, title, cta, image, imageAlt, imageBgClass }: PromoCardProps) => (
+const PromoCard = ({ eyebrow, title, cta, image, imageAlt, imageBgClass, imageFit = "cover" }: PromoCardProps) => (
   <a
     href="#"
     className="group relative flex h-[300px] sm:h-[340px] lg:h-full flex-col overflow-hidden rounded-[10px] bg-white shadow-sm ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
@@ -45,7 +46,7 @@ const PromoCard = ({ eyebrow, title, cta, image, imageAlt, imageBgClass }: Promo
         src={image}
         alt={imageAlt}
         loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
+        className={`absolute inset-0 h-full w-full ${imageFit === "contain" ? "object-contain p-2" : "object-cover"} object-center transition-transform duration-500 group-hover:scale-[1.04]`}
       />
     </div>
   </a>
@@ -89,8 +90,9 @@ const Hero = () => {
             title="Balloon Bouquets"
             cta="Buy Now"
             image={categoryBalloons}
-            imageAlt="Blue and yellow balloon bouquet"
+            imageAlt="Black and gold birthday balloon bouquet"
             imageBgClass="bg-white"
+            imageFit="contain"
           />
         </div>
 
