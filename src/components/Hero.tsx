@@ -62,6 +62,16 @@ const Hero = () => {
               className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
+            <div className="absolute inset-0 flex flex-col justify-center p-6 sm:p-8 md:p-10">
+              <h2 className="font-serif italic text-[#f5e9d7] leading-[0.95] text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
+                Balloon
+                <br />
+                Bouquets
+              </h2>
+              <p className="mt-2 sm:mt-3 text-[10px] sm:text-xs md:text-sm font-medium uppercase tracking-[0.2em] text-[#f5e9d7]/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]">
+                For Every Celebration
+              </p>
+            </div>
             <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
               <span className="inline-flex items-center justify-center rounded-md bg-white px-6 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
                 Shop Now
