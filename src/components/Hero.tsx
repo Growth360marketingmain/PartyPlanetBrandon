@@ -29,7 +29,7 @@ const Hero = () => {
           <a
             href="#"
             aria-label="Shop graduation collection"
-            className="group relative block aspect-[16/10] sm:aspect-[2/1] md:aspect-[21/9] lg:aspect-auto lg:h-full overflow-hidden rounded-[10px] animate-fade-in"
+            className="group relative block aspect-[16/9] sm:aspect-[2/1] md:aspect-[21/9] lg:aspect-auto lg:h-full overflow-hidden rounded-[10px] animate-fade-in bg-[#0b1430]"
           >
             <video
               src={heroGraduationVideo.url}
@@ -40,7 +40,7 @@ const Hero = () => {
               playsInline
               preload="auto"
               aria-label="Congratulations 2026 Graduates"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+              className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.02]"
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
             <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
@@ -54,7 +54,7 @@ const Hero = () => {
           <a
             href="#"
             aria-label="Shop balloon bouquets"
-            className="group relative block aspect-[16/10] sm:aspect-[2/1] md:aspect-[21/9] lg:aspect-auto lg:h-full overflow-hidden rounded-[10px] animate-fade-in [animation-delay:120ms]"
+            className="group relative block aspect-[3/2] sm:aspect-[2/1] md:aspect-[21/9] lg:aspect-auto lg:h-full overflow-hidden rounded-[10px] animate-fade-in [animation-delay:120ms] bg-[#5b2230]"
           >
             <img
               src={heroBalloons}
@@ -63,12 +63,12 @@ const Hero = () => {
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
             <div className="absolute inset-0 flex flex-col justify-start p-4 pt-5 sm:p-8 sm:pt-8 md:p-10 md:pt-10">
-              <h2 className="font-serif italic text-[#f5e9d7] leading-[0.95] text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] max-w-[60%] sm:max-w-[55%] drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
+              <h2 className="font-serif italic text-[#f5e9d7] leading-[0.95] text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] max-w-[55%] sm:max-w-[55%] drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
                 Balloon
                 <br />
                 Bouquets
               </h2>
-              <p className="mt-1.5 sm:mt-3 text-[10px] sm:text-xs md:text-sm font-medium uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[#f5e9d7]/90 max-w-[60%] sm:max-w-none drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]">
+              <p className="mt-1.5 sm:mt-3 text-[10px] sm:text-xs md:text-sm font-medium uppercase tracking-[0.15em] sm:tracking-[0.2em] text-[#f5e9d7]/90 max-w-[55%] sm:max-w-none drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]">
                 For Every Celebration
               </p>
             </div>
