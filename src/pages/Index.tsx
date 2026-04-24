@@ -4,7 +4,7 @@ import PopularCategories from "@/components/PopularCategories";
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen w-full overflow-x-hidden bg-background">
       <Header />
       <main>
         <Hero />
