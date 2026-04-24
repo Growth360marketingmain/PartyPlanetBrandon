@@ -19,6 +19,25 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        header: {
+          DEFAULT: "hsl(var(--header-bg))",
+          border: "hsl(var(--header-border))",
+          muted: "hsl(var(--header-muted))",
+        },
+        sage: {
+          DEFAULT: "hsl(var(--sage))",
+          foreground: "hsl(var(--sage-foreground))",
+          soft: "hsl(var(--sage-soft))",
+        },
+        logo: {
+          red: "hsl(var(--logo-red))",
+          orange: "hsl(var(--logo-orange))",
+          yellow: "hsl(var(--logo-yellow))",
+          green: "hsl(var(--logo-green))",
+          blue: "hsl(var(--logo-blue))",
+          purple: "hsl(var(--logo-purple))",
+        },
+        "badge-red": "hsl(var(--badge-red))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
