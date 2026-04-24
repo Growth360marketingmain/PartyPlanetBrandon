@@ -23,7 +23,7 @@ const Hero = () => {
     <section className="w-full bg-background">
       <div className="mx-auto w-full max-w-[1450px] px-4 md:px-6 py-6 md:py-10">
         {/* Hero row — two equal featured banners */}
-        <div className="grid grid-cols-1 gap-4 md:gap-5 md:grid-cols-2 lg:h-[380px]">
+        <div className="grid grid-cols-1 gap-4 md:gap-5 md:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[380px]">
           {/* Left: Graduation */}
           <a
             href="#"
