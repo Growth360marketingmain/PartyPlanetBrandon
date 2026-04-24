@@ -22,19 +22,19 @@ type PromoCardProps = {
 const PromoCard = ({ eyebrow, title, cta, image, imageAlt, gradientClass }: PromoCardProps) => (
   <a
     href="#"
-    className={`group relative flex h-full min-h-[260px] flex-col items-center overflow-hidden rounded-xl ${gradientClass} pt-5 sm:pt-6 ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md`}
+    className={`group relative flex h-full flex-col items-center overflow-hidden rounded-[10px] ${gradientClass} pt-5 transition-transform duration-300 hover:-translate-y-1`}
   >
-    <p className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/55">{eyebrow}</p>
-    <h3 className="mt-1.5 text-base sm:text-lg lg:text-[19px] font-semibold tracking-tight text-foreground text-center px-3">{title}</h3>
-    <span className="mt-1 text-[12px] sm:text-[13px] font-medium text-foreground/80 underline underline-offset-[6px] decoration-foreground/40 decoration-[1.5px] group-hover:decoration-foreground">
+    <p className="text-[11px] font-medium tracking-wide text-foreground/70">{eyebrow}</p>
+    <h3 className="mt-1 text-lg font-bold text-foreground">{title}</h3>
+    <span className="mt-1 text-sm font-medium text-foreground underline underline-offset-[5px] decoration-1">
       {cta}
     </span>
-    <div className="mt-2 sm:mt-3 flex w-full flex-1 items-end justify-center overflow-hidden">
+    <div className="mt-2 flex w-full flex-1 items-end justify-center overflow-hidden">
       <img
         src={image}
         alt={imageAlt}
         loading="lazy"
-        className="max-h-[180px] sm:max-h-[200px] lg:max-h-[220px] w-auto object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.12)] transition-transform duration-500 group-hover:scale-[1.04]"
+        className="max-h-[230px] w-auto object-contain transition-transform duration-500 group-hover:scale-105"
       />
     </div>
   </a>
@@ -42,55 +42,58 @@ const PromoCard = ({ eyebrow, title, cta, image, imageAlt, gradientClass }: Prom
 
 const Hero = () => {
   return (
-    <section className="w-full">
-      <div className="px-4 sm:px-5 md:px-8 py-5 sm:py-6 md:py-8">
-        {/* Hero row: stack mobile / banner+2 promos tablet / 3-col desktop */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:[grid-template-columns:58fr_21fr_21fr] lg:h-[360px]">
+    <section className="w-full bg-background">
+      <div className="mx-auto w-full max-w-[1450px] px-4 md:px-6 py-8 md:py-10">
+        {/* Hero row: 58 / 21 / 21 split on desktop */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:[grid-template-columns:58fr_21fr_21fr] lg:h-[380px]">
+          {/* Left featured banner */}
           <a
             href="#"
             aria-label="Shop graduation collection"
-            className="group relative block h-[200px] sm:h-[240px] overflow-hidden rounded-xl ring-1 ring-black/5 md:col-span-2 md:h-[300px] lg:col-span-1 lg:h-full"
+            className="group relative block h-[280px] overflow-hidden rounded-[10px] md:col-span-2 md:h-[340px] lg:col-span-1 lg:h-full"
           >
             <img
               src={heroGraduation}
               alt="Congratulations 2026 Graduates"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
             />
-            <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
-              <span className="inline-flex items-center justify-center rounded-md bg-white px-6 sm:px-9 py-2.5 sm:py-3 text-sm font-semibold tracking-tight text-black shadow-[0_4px_14px_-4px_rgba(0,0,0,0.25)] transition-all duration-300 group-hover:translate-y-[-1px] group-hover:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.3)]">
+            <div className="absolute inset-0 flex items-end p-6 md:p-8">
+              <span className="inline-flex items-center justify-center rounded-md bg-white px-8 py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
                 Shop Now
               </span>
             </div>
           </a>
 
+          {/* Middle promo */}
           <PromoCard
             eyebrow="All"
             title="Costumes"
             cta="Shop Now"
             image={categoryCostumes}
             imageAlt="Baby in monster costume"
-            gradientClass="bg-gradient-to-b from-[hsl(0_0%_86%)] via-[hsl(0_0%_92%)] to-[hsl(0_0%_97%)]"
+            gradientClass="bg-gradient-to-b from-[hsl(0_0%_88%)] to-[hsl(0_0%_96%)]"
           />
 
+          {/* Right promo */}
           <PromoCard
             eyebrow="Custom"
             title="Balloon Bouquets"
             cta="Buy Now"
             image={categoryBalloons}
             imageAlt="Blue and yellow balloon bouquet"
-            gradientClass="bg-gradient-to-b from-[hsl(220_75%_86%)] via-[hsl(220_85%_93%)] to-[hsl(220_90%_98%)]"
+            gradientClass="bg-gradient-to-b from-[hsl(220_80%_88%)] to-[hsl(220_90%_96%)]"
           />
         </div>
 
-        {/* Feature strip — 2-col mobile / 3-col tablet / 5-col desktop */}
-        <ul className="mt-4 sm:mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 items-center gap-x-3 gap-y-2 rounded-xl bg-white px-4 sm:px-6 py-3 sm:py-0 sm:h-[64px] ring-1 ring-black/5 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.08)]">
+        {/* Feature strip */}
+        <ul className="mt-5 flex h-16 items-center justify-around gap-4 overflow-x-auto rounded-[10px] bg-white px-6 shadow-sm">
           {highlights.map((h) => (
             <li
               key={h.label}
-              className="flex items-center justify-center gap-2 text-[12px] sm:text-[13px] lg:text-[13.5px] font-medium text-foreground/75 text-center"
+              className="flex shrink-0 items-center gap-2 text-sm font-medium text-foreground/80"
             >
-              <span aria-hidden className="text-base leading-none shrink-0">{h.emoji}</span>
-              <span className="leading-tight">{h.label}</span>
+              <span aria-hidden className="text-lg leading-none">{h.emoji}</span>
+              <span className="whitespace-nowrap">{h.label}</span>
             </li>
           ))}
         </ul>
