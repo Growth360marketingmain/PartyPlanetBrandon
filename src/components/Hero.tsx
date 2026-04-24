@@ -49,14 +49,6 @@ const PromoCard = ({ eyebrow, title, cta, image, imageAlt, objectPosition = "obj
         loading="lazy"
         className={`absolute inset-0 h-full w-full object-cover ${objectPosition} transition-transform duration-700 ease-out group-hover:scale-[1.04]`}
       />
-      {/* Thin seam blender — only fades the top few pixels into the text bg */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-4"
-        style={{
-          background: `linear-gradient(to bottom, ${bgColor} 0%, ${bgColor}00 100%)`,
-        }}
-      />
     </div>
   </a>
 );
