@@ -1,8 +1,11 @@
-import { Heart, MapPin, Menu, Phone, Search, ShoppingCart, User } from "lucide-react";
+import { useState } from "react";
+import { Heart, MapPin, Menu, Phone, Search, ShoppingCart, User, X } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 const topLeftLinks = ["About Us", "Contact Us", "Delivery", "Color Chart"];
+const mainLinks = ["Balloon Menu", "Balloon Book"];
 
-const logoLetters: { char: string; color: string }[] = [
+const logoLetters = [
   { char: "P", color: "text-logo-red" },
   { char: "A", color: "text-logo-orange" },
   { char: "R", color: "text-logo-yellow" },
@@ -10,7 +13,7 @@ const logoLetters: { char: string; color: string }[] = [
   { char: "Y", color: "text-logo-blue" },
 ];
 
-const planetLetters: { char: string; color: string }[] = [
+const planetLetters = [
   { char: "P", color: "text-logo-purple" },
   { char: "L", color: "text-logo-red" },
   { char: "A", color: "text-logo-orange" },
@@ -19,38 +22,63 @@ const planetLetters: { char: string; color: string }[] = [
   { char: "T", color: "text-logo-purple" },
 ];
 
-const Logo = () => (
-  <a href="#" className="flex flex-col items-center leading-none font-extrabold tracking-tight select-none" aria-label="Party Planet home">
-    <div className="flex items-center gap-1 text-2xl md:text-3xl drop-shadow-sm">
-      {logoLetters.map((l, i) => (
-        <span key={i} className={l.color} style={{ textShadow: "2px 2px 0 hsl(var(--foreground) / 0.25)" }}>
-          {l.char}
-        </span>
-      ))}
-    </div>
-    <div className="mt-0.5 flex items-center gap-1 text-2xl md:text-3xl drop-shadow-sm">
-      {planetLetters.map((l, i) => (
-        <span key={i} className={l.color} style={{ textShadow: "2px 2px 0 hsl(var(--foreground) / 0.25)" }}>
-          {l.char}
-        </span>
-      ))}
-    </div>
-  </a>
+const Logo = ({ size = "default" }: { size?: "sm" | "default" }) => {
+  const sizeClass = size === "sm" ? "text-xl" : "text-xl sm:text-2xl md:text-3xl";
+  return (
+    <a
+      href="#"
+      className="flex flex-col items-center font-extrabold leading-none tracking-tight select-none shrink-0"
+      aria-label="Party Planet home"
+    >
+      <div className={`flex items-center gap-0.5 sm:gap-1 ${sizeClass} drop-shadow-sm`}>
+        {logoLetters.map((l, i) => (
+          <span key={i} className={l.color} style={{ textShadow: "2px 2px 0 hsl(var(--foreground) / 0.25)" }}>
+            {l.char}
+          </span>
+        ))}
+      </div>
+      <div className={`mt-0.5 flex items-center gap-0.5 sm:gap-1 ${sizeClass} drop-shadow-sm`}>
+        {planetLetters.map((l, i) => (
+          <span key={i} className={l.color} style={{ textShadow: "2px 2px 0 hsl(var(--foreground) / 0.25)" }}>
+            {l.char}
+          </span>
+        ))}
+      </div>
+    </a>
+  );
+};
+
+const SearchInput = ({ autoFocus = false }: { autoFocus?: boolean }) => (
+  <div className="relative w-full">
+    <input
+      type="search"
+      placeholder="Search for products"
+      autoFocus={autoFocus}
+      className="h-11 w-full rounded-full border border-header-border bg-background pl-5 pr-12 text-sm placeholder:text-header-muted focus:outline-none focus:ring-2 focus:ring-sage/40"
+    />
+    <button
+      type="button"
+      aria-label="Search"
+      className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-header-muted hover:text-foreground transition-colors"
+    >
+      <Search className="h-4 w-4" />
+    </button>
+  </div>
 );
 
 const Header = () => {
+  const [open, setOpen] = useState(false);
+
   return (
     <header className="w-full bg-header text-foreground">
-      {/* Top utility bar */}
-      <div className="hidden md:block border-b border-header-border">
-        <div className="container flex h-9 items-center justify-between text-xs text-header-muted">
+      {/* Top utility bar — desktop only */}
+      <div className="hidden lg:block border-b border-header-border">
+        <div className="mx-auto flex h-9 w-full max-w-[1450px] items-center justify-between px-4 md:px-6 text-xs text-header-muted">
           <nav className="flex items-center">
             {topLeftLinks.map((label, i) => (
               <div key={label} className="flex items-center">
                 {i > 0 && <span className="mx-3 h-3 w-px bg-header-border" aria-hidden />}
-                <a href="#" className="hover:text-foreground transition-colors">
-                  {label}
-                </a>
+                <a href="#" className="hover:text-foreground transition-colors">{label}</a>
               </div>
             ))}
           </nav>
@@ -78,47 +106,111 @@ const Header = () => {
       </div>
 
       {/* Main nav row */}
-      <div className="container flex items-center gap-4 lg:gap-6 py-4">
-        <Logo />
+      <div className="mx-auto w-full max-w-[1450px] px-4 md:px-6 py-3 md:py-4">
+        {/* Top line: hamburger (mobile) + logo + actions */}
+        <div className="flex items-center justify-between gap-3 lg:gap-6">
+          {/* Mobile hamburger */}
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger asChild>
+              <button
+                type="button"
+                aria-label="Open menu"
+                className="lg:hidden flex h-11 w-11 items-center justify-center rounded-full text-foreground hover:bg-sage-soft transition-colors"
+              >
+                <Menu className="h-6 w-6" />
+              </button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[85vw] max-w-sm bg-header p-0">
+              <div className="flex items-center justify-between border-b border-header-border px-5 py-4">
+                <Logo size="sm" />
+                <button
+                  onClick={() => setOpen(false)}
+                  aria-label="Close menu"
+                  className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-sage-soft"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <nav className="flex flex-col p-5 gap-1 text-base font-medium text-foreground">
+                <a href="#" className="flex items-center gap-3 rounded-md py-3 px-3 hover:bg-sage-soft">
+                  <Menu className="h-5 w-5" /> All Categories
+                </a>
+                {mainLinks.map((label) => (
+                  <a key={label} href="#" className="rounded-md py-3 px-3 hover:bg-sage-soft">
+                    {label}
+                  </a>
+                ))}
+                <div className="my-2 h-px bg-header-border" />
+                {topLeftLinks.map((label) => (
+                  <a key={label} href="#" className="rounded-md py-3 px-3 text-sm hover:bg-sage-soft">
+                    {label}
+                  </a>
+                ))}
+                <div className="my-2 h-px bg-header-border" />
+                <a href="#" className="flex items-center gap-3 rounded-md py-3 px-3 text-sm hover:bg-sage-soft">
+                  <MapPin className="h-4 w-4" /> Store Locations
+                </a>
+                <a href="tel:8133247325" className="flex items-center gap-3 rounded-md py-3 px-3 text-sm hover:bg-sage-soft">
+                  <Phone className="h-4 w-4" /> 813-324-7325
+                </a>
+                <a href="#" className="flex items-center gap-3 rounded-md py-3 px-3 text-sm hover:bg-sage-soft">
+                  <Heart className="h-4 w-4" /> Wishlist
+                </a>
+                <a href="#" className="flex items-center gap-3 rounded-md py-3 px-3 text-sm hover:bg-sage-soft">
+                  <User className="h-4 w-4" /> Account
+                </a>
+              </nav>
+            </SheetContent>
+          </Sheet>
 
-        <button
-          type="button"
-          className="hidden sm:inline-flex items-center gap-2 rounded-full bg-sage px-5 py-2.5 text-sm font-medium text-sage-foreground shadow-sm hover:opacity-90 transition-opacity whitespace-nowrap"
-        >
-          <Menu className="h-4 w-4" />
-          All Categories
-        </button>
+          <Logo />
 
-        <div className="relative flex-1 max-w-2xl">
-          <input
-            type="search"
-            placeholder="Search for products"
-            className="h-11 w-full rounded-full border border-header-border bg-background pl-5 pr-12 text-sm placeholder:text-header-muted focus:outline-none focus:ring-2 focus:ring-sage/40"
-          />
+          {/* Desktop: All Categories + search inline */}
           <button
             type="button"
-            aria-label="Search"
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full text-header-muted hover:text-foreground transition-colors"
+            className="hidden lg:inline-flex items-center gap-2 rounded-full bg-sage px-5 py-2.5 text-sm font-medium text-sage-foreground shadow-sm hover:opacity-90 transition-opacity whitespace-nowrap"
           >
-            <Search className="h-4 w-4" />
+            <Menu className="h-4 w-4" />
+            All Categories
           </button>
+
+          <div className="hidden md:block flex-1 max-w-2xl">
+            <SearchInput />
+          </div>
+
+          <nav className="hidden xl:flex items-center gap-6 text-sm font-semibold text-foreground">
+            {mainLinks.map((label) => (
+              <a key={label} href="#" className="hover:text-sage transition-colors whitespace-nowrap">
+                {label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-1 sm:gap-2">
+            <a
+              href="#"
+              aria-label="Account"
+              className="hidden sm:flex h-11 w-11 items-center justify-center rounded-full text-foreground hover:bg-sage-soft transition-colors lg:hidden"
+            >
+              <User className="h-5 w-5" />
+            </a>
+            <a
+              href="#"
+              aria-label="Cart, 1 item"
+              className="relative flex h-11 w-11 items-center justify-center rounded-full bg-sage-soft text-foreground hover:bg-sage hover:text-sage-foreground transition-colors"
+            >
+              <ShoppingCart className="h-5 w-5" />
+              <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-badge-red px-1 text-[10px] font-bold text-white">
+                1
+              </span>
+            </a>
+          </div>
         </div>
 
-        <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-foreground">
-          <a href="#" className="hover:text-sage transition-colors">Balloon Menu</a>
-          <a href="#" className="hover:text-sage transition-colors">Balloon Book</a>
-        </nav>
-
-        <a
-          href="#"
-          aria-label="Cart, 1 item"
-          className="relative flex h-11 w-11 items-center justify-center rounded-full bg-sage-soft text-foreground hover:bg-sage hover:text-sage-foreground transition-colors"
-        >
-          <ShoppingCart className="h-5 w-5" />
-          <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-badge-red px-1 text-[10px] font-bold text-white">
-            1
-          </span>
-        </a>
+        {/* Mobile search row */}
+        <div className="mt-3 md:hidden">
+          <SearchInput />
+        </div>
       </div>
     </header>
   );
