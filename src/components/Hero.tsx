@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import heroGraduation from "@/assets/hero-graduation.jpg";
 import categoryCostumes from "@/assets/category-costumes.jpg";
 import categoryBalloons from "@/assets/category-balloons.jpg";
@@ -16,29 +17,35 @@ type PromoCardProps = {
   cta: string;
   image: string;
   imageAlt: string;
-  gradientClass: string;
+  imageBgClass: string;
 };
 
-const PromoCard = ({ eyebrow, title, cta, image, imageAlt, gradientClass }: PromoCardProps) => (
+const PromoCard = ({ eyebrow, title, cta, image, imageAlt, imageBgClass }: PromoCardProps) => (
   <a
     href="#"
-    className={`group relative flex h-[300px] sm:h-[340px] lg:h-full flex-col overflow-hidden rounded-[10px] ${gradientClass} transition-transform duration-300 hover:-translate-y-1`}
+    className="group relative flex h-[300px] sm:h-[340px] lg:h-full flex-col overflow-hidden rounded-[10px] bg-white shadow-sm ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
   >
-    {/* Top header band — fixed height for consistency across cards */}
-    <div className="flex h-[92px] shrink-0 flex-col items-center justify-center px-3 text-center">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-foreground/70">{eyebrow}</p>
-      <h3 className="mt-0.5 text-base sm:text-lg font-bold text-foreground leading-tight">{title}</h3>
-      <span className="mt-1 text-sm font-medium text-foreground underline underline-offset-[5px] decoration-1">
+    {/* White header band */}
+    <div className="flex h-[96px] shrink-0 flex-col items-center justify-center bg-white px-3 text-center">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground/50">
+        {eyebrow}
+      </p>
+      <h3 className="mt-1 text-base sm:text-lg font-bold leading-tight text-foreground">
+        {title}
+      </h3>
+      <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-sage transition-colors group-hover:text-foreground">
         {cta}
+        <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
       </span>
     </div>
-    {/* Image area — fills remaining card width and height, no overlap */}
-    <div className="relative w-full flex-1 overflow-hidden">
+
+    {/* Colored image area — full width, fills remaining height */}
+    <div className={`relative w-full flex-1 overflow-hidden ${imageBgClass}`}>
       <img
         src={image}
         alt={imageAlt}
         loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover object-bottom transition-transform duration-500 group-hover:scale-105"
+        className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.04]"
       />
     </div>
   </a>
@@ -73,8 +80,8 @@ const Hero = () => {
             title="Costumes"
             cta="Shop Now"
             image={categoryCostumes}
-            imageAlt="Baby in monster costume"
-            gradientClass="bg-gradient-to-b from-[hsl(0_0%_88%)] to-[hsl(0_0%_96%)]"
+            imageAlt="Child in superhero costume"
+            imageBgClass="bg-[hsl(0_0%_92%)]"
           />
 
           <PromoCard
@@ -83,11 +90,11 @@ const Hero = () => {
             cta="Buy Now"
             image={categoryBalloons}
             imageAlt="Blue and yellow balloon bouquet"
-            gradientClass="bg-gradient-to-b from-[hsl(220_80%_88%)] to-[hsl(220_90%_96%)]"
+            imageBgClass="bg-[hsl(220_80%_90%)]"
           />
         </div>
 
-        {/* Feature strip: horizontal on desktop, wraps on tablet, scroll-snap on mobile */}
+        {/* Feature strip */}
         <ul className="mt-4 md:mt-5 flex items-center gap-4 sm:gap-6 overflow-x-auto rounded-[10px] bg-white px-4 sm:px-6 py-3 sm:h-16 shadow-sm md:flex-wrap md:justify-around md:overflow-visible [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {highlights.map((h) => (
             <li
