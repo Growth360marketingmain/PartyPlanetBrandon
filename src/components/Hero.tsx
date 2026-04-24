@@ -51,11 +51,10 @@ const Hero = () => {
           >
             <img
               src={heroBalloons}
-              alt="Luxury black and gold balloon bouquet"
+              alt="Custom balloon bouquets — delivered for every occasion"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
-            <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
+            <div className="absolute inset-0 flex items-end justify-start p-4 sm:p-6 md:p-8">
               <span className="inline-flex items-center justify-center rounded-md bg-white px-6 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
                 Shop Now
               </span>
