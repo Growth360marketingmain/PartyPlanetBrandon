@@ -1,5 +1,5 @@
 import heroGraduation from "@/assets/hero-graduation.jpg";
-import heroGraduationVideo from "@/assets/hero-graduation.mp4.asset.json";
+import heroGraduationVideo from "@/assets/hero-graduation-loop.mp4";
 import heroBalloons from "@/assets/hero-balloons.jpg";
 
 const highlights = [
@@ -32,7 +32,7 @@ const Hero = () => {
             className="group relative block h-[260px] sm:h-[320px] md:h-[340px] lg:h-full overflow-hidden rounded-[10px] animate-fade-in"
           >
             <video
-              src={heroGraduationVideo.url}
+              src={heroGraduationVideo}
               poster={heroGraduation}
               autoPlay
               loop
