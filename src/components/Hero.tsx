@@ -24,21 +24,10 @@ type PromoCardProps = {
 const PromoCard = ({ eyebrow, title, cta, image, imageAlt, objectPosition = "object-center" }: PromoCardProps) => (
   <a
     href="#"
-    className="group relative block h-[300px] sm:h-[340px] lg:h-full overflow-hidden rounded-[14px] bg-muted ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_8px_20px_-12px_rgba(0,0,0,0.12)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:ring-sage/30 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.08),0_24px_40px_-16px_rgba(0,0,0,0.18)]"
+    className="group relative flex h-[300px] sm:h-[340px] lg:h-full flex-col overflow-hidden rounded-[14px] bg-muted ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_8px_20px_-12px_rgba(0,0,0,0.12)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:ring-sage/30 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.08),0_24px_40px_-16px_rgba(0,0,0,0.18)]"
   >
-    {/* Full-bleed image */}
-    <img
-      src={image}
-      alt={imageAlt}
-      loading="lazy"
-      className={`absolute inset-0 h-full w-full object-cover ${objectPosition} transition-transform duration-700 ease-out group-hover:scale-[1.04]`}
-    />
-
-    {/* Soft top fade for text legibility — blends into image, no hard seam */}
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-2/5 bg-gradient-to-b from-white/85 via-white/50 to-transparent" />
-
-    {/* Text overlay at top of card */}
-    <div className="relative z-10 flex flex-col items-center px-4 pt-5 text-center">
+    {/* Text block — reserves its own space at the top so the image is never covered */}
+    <div className="relative z-10 flex shrink-0 flex-col items-center px-4 pt-5 pb-3 text-center">
       <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/70">
         {eyebrow}
       </p>
@@ -48,6 +37,16 @@ const PromoCard = ({ eyebrow, title, cta, image, imageAlt, objectPosition = "obj
       <span className="mt-2 inline-flex items-center text-[13px] font-medium text-foreground underline underline-offset-[6px] decoration-[1.5px] transition-all group-hover:text-sage">
         {cta}
       </span>
+    </div>
+
+    {/* Image fills remaining space below text — seamless because the card bg matches */}
+    <div className="relative flex-1 overflow-hidden">
+      <img
+        src={image}
+        alt={imageAlt}
+        loading="lazy"
+        className={`absolute inset-0 h-full w-full object-cover ${objectPosition} transition-transform duration-700 ease-out group-hover:scale-[1.04]`}
+      />
     </div>
   </a>
 );
