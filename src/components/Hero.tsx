@@ -1,7 +1,16 @@
 import { ArrowRight } from "lucide-react";
+import HeroCarousel, { type HeroSlide } from "./HeroCarousel";
 import heroGraduation from "@/assets/hero-graduation.jpg";
+import heroBirthday from "@/assets/hero-birthday.jpg";
+import heroWedding from "@/assets/hero-wedding.jpg";
 import categoryCostumes from "@/assets/category-costumes.jpg";
 import categoryBalloons from "@/assets/category-balloons.jpg";
+
+const heroSlides: HeroSlide[] = [
+  { image: heroGraduation, alt: "Congratulations 2026 Graduates", href: "#", cta: "Shop Now" },
+  { image: heroBirthday, alt: "Happy Birthday Celebrate", href: "#", cta: "Shop Birthday" },
+  { image: heroWedding, alt: "Just Married Weddings 2026", href: "#", cta: "Shop Weddings" },
+];
 
 const highlights = [
   { emoji: "🎉", label: "Your Party Starts Here!" },
@@ -58,23 +67,10 @@ const Hero = () => {
       <div className="mx-auto w-full max-w-[1450px] px-4 md:px-6 py-6 md:py-10">
         {/* Hero row: 58 / 21 / 21 split on desktop */}
         <div className="grid grid-cols-1 gap-4 md:gap-5 md:grid-cols-2 lg:[grid-template-columns:58fr_21fr_21fr] lg:h-[380px]">
-          {/* Left featured banner */}
-          <a
-            href="#"
-            aria-label="Shop graduation collection"
-            className="group relative block h-[220px] sm:h-[300px] overflow-hidden rounded-[10px] md:col-span-2 md:h-[340px] lg:col-span-1 lg:h-full"
-          >
-            <img
-              src={heroGraduation}
-              alt="Congratulations 2026 Graduates"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-            />
-            <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
-              <span className="inline-flex items-center justify-center rounded-md bg-white px-6 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
-                Shop Now
-              </span>
-            </div>
-          </a>
+          {/* Left featured carousel */}
+          <div className="md:col-span-2 lg:col-span-1 lg:h-full">
+            <HeroCarousel slides={heroSlides} />
+          </div>
 
           <PromoCard
             eyebrow="All"
