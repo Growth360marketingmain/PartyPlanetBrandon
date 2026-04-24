@@ -90,7 +90,7 @@ const Hero = () => {
             cta="Buy Now"
             image={categoryBalloons}
             imageAlt="Blue and yellow balloon bouquet"
-            imageBgClass="bg-[hsl(220_80%_90%)]"
+            imageBgClass="bg-white"
           />
         </div>
 
