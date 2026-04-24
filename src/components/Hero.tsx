@@ -47,12 +47,12 @@ const Hero = () => {
           <a
             href="#"
             aria-label="Shop balloon bouquets"
-            className="group relative block h-[260px] sm:h-[320px] md:h-[340px] lg:h-full overflow-hidden rounded-[10px] animate-fade-in [animation-delay:120ms]"
+            className="group relative block h-[260px] sm:h-[320px] md:h-[340px] lg:h-full overflow-hidden rounded-[10px] bg-[#1a0508] animate-fade-in [animation-delay:120ms]"
           >
             <img
               src={heroBalloons}
               alt="Custom balloon bouquets — delivered for every occasion"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              className="absolute inset-0 h-full w-full object-contain object-center transition-transform duration-700 group-hover:scale-[1.02]"
             />
             <div className="absolute inset-0 flex items-end justify-start p-4 sm:p-6 md:p-8">
               <span className="inline-flex items-center justify-center rounded-md bg-white px-6 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
