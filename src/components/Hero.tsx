@@ -52,24 +52,11 @@ const Hero = () => {
             <img
               src={heroBalloons}
               alt="Custom balloon bouquets — delivered for every occasion"
-              className="absolute inset-0 h-full w-full object-cover object-right transition-transform duration-700 group-hover:scale-[1.03]"
+              className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#f7e7da]/90 via-[#f7e7da]/40 to-transparent" />
-            <div className="absolute inset-0 flex flex-col justify-between p-4 sm:p-6 md:p-8">
-              <div className="max-w-[60%]">
-                <p className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.18em] text-[#8a5a3b]">
-                  Custom &amp; Curated
-                </p>
-                <h2 className="mt-2 text-2xl sm:text-3xl md:text-[34px] font-semibold leading-[1.05] text-[#3a1f12]">
-                  Balloon
-                  <br />
-                  Bouquets
-                </h2>
-                <p className="mt-2 text-sm sm:text-[15px] leading-snug text-[#3a1f12]/75 max-w-[230px]">
-                  Delivered for every celebration.
-                </p>
-              </div>
-              <span className="inline-flex w-fit items-center justify-center rounded-md bg-[#3a1f12] px-6 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-white shadow-md transition-shadow group-hover:shadow-lg">
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
+            <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
+              <span className="inline-flex items-center justify-center rounded-md bg-white px-6 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
                 Shop Now
               </span>
             </div>
