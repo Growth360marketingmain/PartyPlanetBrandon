@@ -24,15 +24,15 @@ const PromoCard = ({ eyebrow, title, cta, image, imageAlt, gradientClass }: Prom
     href="#"
     className={`group relative flex h-[300px] sm:h-[340px] lg:h-full flex-col overflow-hidden rounded-[10px] ${gradientClass} transition-transform duration-300 hover:-translate-y-1`}
   >
-    {/* Top text band */}
-    <div className="flex flex-col items-center px-3 pt-4 pb-3 text-center">
+    {/* Top header band — fixed height for consistency across cards */}
+    <div className="flex h-[92px] shrink-0 flex-col items-center justify-center px-3 text-center">
       <p className="text-[11px] font-medium uppercase tracking-wide text-foreground/70">{eyebrow}</p>
-      <h3 className="mt-1 text-base sm:text-lg font-bold text-foreground">{title}</h3>
+      <h3 className="mt-0.5 text-base sm:text-lg font-bold text-foreground leading-tight">{title}</h3>
       <span className="mt-1 text-sm font-medium text-foreground underline underline-offset-[5px] decoration-1">
         {cta}
       </span>
     </div>
-    {/* Image fills the rest, full width */}
+    {/* Image area — fills remaining card width and height, no overlap */}
     <div className="relative w-full flex-1 overflow-hidden">
       <img
         src={image}
