@@ -1,5 +1,6 @@
 import heroGraduation from "@/assets/hero-graduation.jpg";
 import heroBalloons from "@/assets/hero-balloons.jpg";
+import gradTassel from "@/assets/grad-tassel.png";
 
 const highlights = [
   { emoji: "🎉", label: "Your Party Starts Here!" },
@@ -35,6 +36,19 @@ const Hero = () => {
               alt="Congratulations 2026 Graduates"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
             />
+            {/* Animated tassel anchored at the cap button */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute"
+              style={{ left: "51.8%", top: "33%", width: "16%", height: "44%", transform: "translateX(-50%)" }}
+            >
+              <img
+                src={gradTassel}
+                alt=""
+                className="h-full w-auto mx-auto origin-top animate-tassel-swing"
+                style={{ transformOrigin: "50% 4%" }}
+              />
+            </div>
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
             <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
               <span className="inline-flex items-center justify-center rounded-md bg-white px-6 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
