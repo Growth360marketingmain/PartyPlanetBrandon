@@ -18,21 +18,24 @@ type PromoCardProps = {
   cta: string;
   image: string;
   imageAlt: string;
-  imageBgClass: string;
+  objectPosition?: string;
 };
 
-const PromoCard = ({ eyebrow, title, cta, image, imageAlt, imageBgClass }: PromoCardProps) => (
+const PromoCard = ({ eyebrow, title, cta, image, imageAlt, objectPosition = "object-center" }: PromoCardProps) => (
   <a
     href="#"
-    className={`group relative block h-[300px] sm:h-[340px] lg:h-full overflow-hidden rounded-[14px] ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_8px_20px_-12px_rgba(0,0,0,0.12)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:ring-sage/30 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.08),0_24px_40px_-16px_rgba(0,0,0,0.18)] ${imageBgClass}`}
+    className="group relative block h-[300px] sm:h-[340px] lg:h-full overflow-hidden rounded-[14px] bg-muted ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_8px_20px_-12px_rgba(0,0,0,0.12)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:ring-sage/30 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.08),0_24px_40px_-16px_rgba(0,0,0,0.18)]"
   >
-    {/* Image fills the entire card */}
+    {/* Full-bleed image */}
     <img
       src={image}
       alt={imageAlt}
       loading="lazy"
-      className="absolute inset-0 h-full w-full object-contain object-bottom transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+      className={`absolute inset-0 h-full w-full object-cover ${objectPosition} transition-transform duration-700 ease-out group-hover:scale-[1.04]`}
     />
+
+    {/* Soft top fade for text legibility — blends into image, no hard seam */}
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-2/5 bg-gradient-to-b from-white/85 via-white/50 to-transparent" />
 
     {/* Text overlay at top of card */}
     <div className="relative z-10 flex flex-col items-center px-4 pt-5 text-center">
@@ -88,7 +91,7 @@ const Hero = () => {
               cta="Shop Now"
               image={categoryCostumes}
               imageAlt="Child in pink princess costume"
-              imageBgClass="bg-gradient-to-b from-[hsl(0_0%_88%)] to-[hsl(0_0%_98%)]"
+              objectPosition="object-bottom"
             />
           </div>
 
@@ -99,7 +102,7 @@ const Hero = () => {
               cta="Buy Now"
               image={categoryBalloons}
               imageAlt="Black and gold birthday balloon bouquet"
-              imageBgClass="bg-gradient-to-b from-[hsl(220_70%_88%)] to-[hsl(220_80%_98%)]"
+              objectPosition="object-center"
             />
           </div>
         </div>

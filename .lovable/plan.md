@@ -1,56 +1,23 @@
 ## Goal
+Make each promo card (Costumes, Balloon Bouquets) feel like a single unified visual where the image and the card background are one continuous surface — no visible split between the gradient backdrop area at the top and the image at the bottom.
 
-Build the navigation header only — static, no functional search/cart/dropdowns yet — closely matching the reference (cream background, colorful playful logo, rounded green CTA, clean layout).
+## Current problem
+The image uses `object-contain object-bottom`, which leaves a clear horizontal seam: the top portion shows the gradient background, the bottom portion shows the photo (which has its own white/neutral background baked in). The eye reads it as two stacked zones.
 
-## What you'll see
+## Approach
+Blend the photo into the card so they appear as one piece:
 
-A two-row header at the top of the home page:
+1. **Use `object-cover` instead of `object-contain`** so the photo fills the entire card edge-to-edge with no empty gradient strip showing through.
+   - Anchor with `object-bottom` (Costumes) / `object-center` (Balloons) so the subject stays framed correctly when cropped.
+2. **Drop the per-card gradient backgrounds** (`imageBgClass`) — they're no longer visible behind a full-bleed photo, so they only matter as a fallback. Replace with a neutral `bg-muted` placeholder.
+3. **Add a soft top-down white-to-transparent gradient overlay** behind the text overlay only (top ~40% of card). This:
+   - Keeps the eyebrow / title / CTA legible against the photo.
+   - Fades smoothly into the image so there is no hard line — the card reads as one continuous surface.
+4. **Keep the existing hover lift, ring, shadow, and image zoom** — they already work well.
+5. **Remove the now-unused `imageBgClass` prop** from `PromoCardProps` and both call sites.
 
-**Top utility bar** (small text, light cream background, subtle bottom divider):
-- Left: About Us · Contact Us · Delivery · Color Chart (with thin dividers)
-- Right: Store Locations · 813-324-7325 · ♡ Wishlist · 👤 (account icon)
+## Files to edit
+- `src/components/Hero.tsx` — update `PromoCard` component and the two `<PromoCard />` usages.
 
-**Main nav row** (taller, same cream tone):
-- Left: Colorful "PARTY PLANET" wordmark logo (multi-color letters with a small globe + stars accent — built as styled text so we don't need an image yet)
-- Center-left: Rounded green pill button "☰ All Categories"
-- Center: Large rounded search input with placeholder "Search for products" and a search icon on the right
-- Right: "Balloon Menu" and "Balloon Book" text links
-- Far right: Cart icon in a soft green circle with a red "1" badge
-
-```text
-┌──────────────────────────────────────────────────────────────────────────────┐
-│ About | Contact | Delivery | Color Chart      Locations | Phone | ♡ | 👤    │
-├──────────────────────────────────────────────────────────────────────────────┤
-│  LOGO   [☰ All Categories] [ Search for products    🔍 ]  Menu  Book   🛒¹ │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
-
-## Style details
-
-- Background: warm cream (`#fcfbf8` family) via design tokens
-- Accent green: muted sage for the All Categories pill and cart circle
-- Rounded-full buttons and search input
-- Logo letters use playful colors (red, orange, yellow, green, blue, purple) — rendered as styled `<span>`s so it's editable without an image
-- Subtle 1px divider between the two rows
-
-## Mobile behavior (static)
-
-- Top utility bar hides on small screens
-- Search collapses below the logo row
-- Right-side text links (Balloon Menu / Book) hide; cart + account stay visible
-- No hamburger menu wired up yet (per "static only")
-
-## Technical details
-
-- New file: `src/components/Header.tsx` containing both rows
-- Update `src/pages/Index.tsx` to render `<Header />` at the top (replacing the placeholder)
-- Update `src/index.css` design tokens to add cream background, sage green accent, and supporting colors as HSL variables; tweak `--background` to the cream so the page tone matches
-- Use Lucide icons: `Menu`, `Search`, `Heart`, `User`, `ShoppingCart`, `MapPin`, `Phone`
-- All colors via Tailwind tokens (no hardcoded hex in components)
-- Links are `<a>` placeholders (`href="#"`) since nothing is wired
-
-## Out of scope (next sections)
-
-- Categories dropdown, mobile hamburger drawer, working search, cart drawer
-- Hero, product grid, footer
-- Shopify backend (skipped for now per your choice)
+## Result
+Each card becomes a single full-bleed photo tile with the title text floating cleanly over a soft top fade — no more visible split between "header zone" and "image zone".
