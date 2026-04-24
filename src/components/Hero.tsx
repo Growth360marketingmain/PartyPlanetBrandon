@@ -19,12 +19,14 @@ type PromoCardProps = {
   image: string;
   imageAlt: string;
   objectPosition?: string;
+  bgColor?: string;
 };
 
-const PromoCard = ({ eyebrow, title, cta, image, imageAlt, objectPosition = "object-center" }: PromoCardProps) => (
+const PromoCard = ({ eyebrow, title, cta, image, imageAlt, objectPosition = "object-center", bgColor = "#f3f3f3" }: PromoCardProps) => (
   <a
     href="#"
-    className="group relative flex h-[300px] sm:h-[340px] lg:h-full flex-col overflow-hidden rounded-[14px] bg-muted ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_8px_20px_-12px_rgba(0,0,0,0.12)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:ring-sage/30 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.08),0_24px_40px_-16px_rgba(0,0,0,0.18)]"
+    style={{ backgroundColor: bgColor }}
+    className="group relative flex h-[300px] sm:h-[340px] lg:h-full flex-col overflow-hidden rounded-[14px] ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_8px_20px_-12px_rgba(0,0,0,0.12)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:ring-sage/30 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.08),0_24px_40px_-16px_rgba(0,0,0,0.18)]"
   >
     {/* Text block — reserves its own space at the top so the image is never covered */}
     <div className="relative z-10 flex shrink-0 flex-col items-center px-4 pt-5 pb-3 text-center">
@@ -40,7 +42,7 @@ const PromoCard = ({ eyebrow, title, cta, image, imageAlt, objectPosition = "obj
     </div>
 
     {/* Image fills remaining space below text — seamless because the card bg matches */}
-    <div className="relative flex-1 overflow-hidden">
+    <div className="relative flex-1 overflow-hidden" style={{ backgroundColor: bgColor }}>
       <img
         src={image}
         alt={imageAlt}
@@ -91,6 +93,7 @@ const Hero = () => {
               image={categoryCostumes}
               imageAlt="Child in pink princess costume"
               objectPosition="object-bottom"
+              bgColor="#f3f3f3"
             />
           </div>
 
@@ -102,6 +105,7 @@ const Hero = () => {
               image={categoryBalloons}
               imageAlt="Black and gold birthday balloon bouquet"
               objectPosition="object-center"
+              bgColor="#efeff0"
             />
           </div>
         </div>
