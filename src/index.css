@@ -129,7 +129,7 @@ All colors MUST be HSL.
 @layer components {
   .hero-confetti-piece {
     position: absolute;
-    top: -18%;
+    top: -20%;
     left: var(--confetti-left);
     width: var(--confetti-size);
     height: calc(var(--confetti-size) * 0.6);
@@ -141,7 +141,7 @@ All colors MUST be HSL.
     transform-origin: center;
     will-change: transform, opacity;
     backface-visibility: hidden;
-    animation: hero-confetti-fall var(--confetti-duration) linear infinite;
+    animation: hero-confetti-fall var(--confetti-duration) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
     animation-delay: var(--confetti-delay);
   }
 
@@ -159,11 +159,24 @@ All colors MUST be HSL.
       opacity: 0;
       transform: translate3d(0, -120%, 0) rotate(var(--confetti-rotate));
     }
-    6% {
-      opacity: 0.98;
+    8% {
+      opacity: 0.95;
+    }
+    25% {
+      transform: translate3d(calc(var(--confetti-drift) * 0.4), 180%, 0) rotate(calc(var(--confetti-rotate) + 70deg));
+    }
+    50% {
+      transform: translate3d(calc(var(--confetti-drift) * -0.3), 380%, 0) rotate(calc(var(--confetti-rotate) + 150deg));
+    }
+    75% {
+      transform: translate3d(calc(var(--confetti-drift) * 0.6), 580%, 0) rotate(calc(var(--confetti-rotate) + 230deg));
+      opacity: 0.9;
+    }
+    92% {
+      opacity: 0;
     }
     100% {
-      opacity: 0.88;
+      opacity: 0;
       transform: translate3d(var(--confetti-drift), 760%, 0) rotate(calc(var(--confetti-rotate) + 280deg));
     }
   }
