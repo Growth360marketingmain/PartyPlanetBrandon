@@ -22,19 +22,23 @@ type PromoCardProps = {
 const PromoCard = ({ eyebrow, title, cta, image, imageAlt, gradientClass }: PromoCardProps) => (
   <a
     href="#"
-    className={`group relative flex h-[260px] sm:h-[300px] lg:h-full flex-col items-center overflow-hidden rounded-[10px] ${gradientClass} pt-4 sm:pt-5 transition-transform duration-300 hover:-translate-y-1`}
+    className={`group relative flex h-[300px] sm:h-[340px] lg:h-full flex-col overflow-hidden rounded-[10px] ${gradientClass} transition-transform duration-300 hover:-translate-y-1`}
   >
-    <p className="text-[11px] font-medium tracking-wide text-foreground/70">{eyebrow}</p>
-    <h3 className="mt-1 text-base sm:text-lg font-bold text-foreground text-center px-2">{title}</h3>
-    <span className="mt-1 text-sm font-medium text-foreground underline underline-offset-[5px] decoration-1">
-      {cta}
-    </span>
-    <div className="mt-2 flex w-full flex-1 items-end justify-center overflow-hidden">
+    {/* Top text band */}
+    <div className="flex flex-col items-center px-3 pt-4 pb-3 text-center">
+      <p className="text-[11px] font-medium uppercase tracking-wide text-foreground/70">{eyebrow}</p>
+      <h3 className="mt-1 text-base sm:text-lg font-bold text-foreground">{title}</h3>
+      <span className="mt-1 text-sm font-medium text-foreground underline underline-offset-[5px] decoration-1">
+        {cta}
+      </span>
+    </div>
+    {/* Image fills the rest, full width */}
+    <div className="relative w-full flex-1 overflow-hidden">
       <img
         src={image}
         alt={imageAlt}
         loading="lazy"
-        className="max-h-[200px] sm:max-h-[230px] w-auto object-contain transition-transform duration-500 group-hover:scale-105"
+        className="absolute inset-0 h-full w-full object-cover object-bottom transition-transform duration-500 group-hover:scale-105"
       />
     </div>
   </a>
