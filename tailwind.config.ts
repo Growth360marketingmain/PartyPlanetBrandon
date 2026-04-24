@@ -107,6 +107,10 @@ export default {
           "0%": { transform: "translateX(-100%)" },
           "100%": { transform: "translateX(100%)" },
         },
+        "marquee": {
+          "0%": { transform: "translateX(0%)" },
+          "100%": { transform: "translateX(-50%)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -115,6 +119,7 @@ export default {
         "scale-in": "scale-in 0.5s ease-out both",
         "ken-burns": "ken-burns 6s ease-out both",
         "shimmer": "shimmer 2.5s ease-in-out infinite",
+        "marquee": "marquee 30s linear infinite",
       },
     },
   },
