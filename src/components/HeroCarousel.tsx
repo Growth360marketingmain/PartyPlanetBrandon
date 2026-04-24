@@ -30,26 +30,38 @@ const HeroCarousel = ({ slides }: Props) => {
         className="h-full w-full"
       >
         <CarouselContent className="h-full ml-0">
-          {slides.map((s, i) => (
-            <CarouselItem key={i} className="h-full pl-0 basis-full">
-              <a
-                href={s.href}
-                aria-label={s.alt}
-                className="group relative block h-[220px] sm:h-[300px] md:h-[340px] lg:h-[380px] w-full overflow-hidden"
-              >
-                <img
-                  src={s.image}
-                  alt={s.alt}
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
-                />
-                <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
-                  <span className="inline-flex items-center justify-center rounded-md bg-white px-6 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
-                    {s.cta}
-                  </span>
-                </div>
-              </a>
-            </CarouselItem>
-          ))}
+          {slides.map((s, i) => {
+            const isActive = current === i;
+            return (
+              <CarouselItem key={i} className="h-full pl-0 basis-full">
+                <a
+                  href={s.href}
+                  aria-label={s.alt}
+                  className="group relative block h-[220px] sm:h-[300px] md:h-[340px] lg:h-[380px] w-full overflow-hidden"
+                >
+                  <img
+                    src={s.image}
+                    alt={s.alt}
+                    className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] ${
+                      isActive ? "animate-ken-burns" : ""
+                    }`}
+                  />
+                  {/* Subtle gradient for button legibility */}
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
+                  <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
+                    <span
+                      key={isActive ? `cta-${i}-on` : `cta-${i}-off`}
+                      className={`inline-flex items-center justify-center rounded-md bg-white px-6 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg ${
+                        isActive ? "animate-fade-in" : ""
+                      }`}
+                    >
+                      {s.cta}
+                    </span>
+                  </div>
+                </a>
+              </CarouselItem>
+            );
+          })}
         </CarouselContent>
       </Carousel>
 
