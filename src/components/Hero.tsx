@@ -1,5 +1,5 @@
+import type { CSSProperties } from "react";
 import heroGraduation from "@/assets/hero-graduation.jpg";
-import heroGraduationVideo from "@/assets/hero-graduation-loop.mp4";
 import heroBalloons from "@/assets/hero-balloons.jpg";
 
 const highlights = [
@@ -19,6 +19,22 @@ const HighlightItem = ({ emoji, label }: { emoji: string; label: string }) => (
   </li>
 );
 
+const confettiPieces = [
+  { left: "6%", delay: "-8.4s", duration: "12.5s", drift: "18px", size: "14px", rotate: "16deg" },
+  { left: "12%", delay: "-2.1s", duration: "10.8s", drift: "-24px", size: "10px", rotate: "-12deg" },
+  { left: "19%", delay: "-6.3s", duration: "13.6s", drift: "22px", size: "12px", rotate: "8deg" },
+  { left: "27%", delay: "-4.8s", duration: "11.4s", drift: "-18px", size: "9px", rotate: "-20deg" },
+  { left: "35%", delay: "-9.2s", duration: "14.1s", drift: "28px", size: "13px", rotate: "12deg" },
+  { left: "43%", delay: "-1.4s", duration: "9.8s", drift: "-12px", size: "8px", rotate: "-8deg" },
+  { left: "51%", delay: "-7.5s", duration: "12.9s", drift: "20px", size: "11px", rotate: "18deg" },
+  { left: "58%", delay: "-3.6s", duration: "10.2s", drift: "-20px", size: "10px", rotate: "-14deg" },
+  { left: "65%", delay: "-10.1s", duration: "13.3s", drift: "25px", size: "14px", rotate: "10deg" },
+  { left: "72%", delay: "-5.2s", duration: "11.1s", drift: "-16px", size: "9px", rotate: "-16deg" },
+  { left: "79%", delay: "-8.9s", duration: "12.2s", drift: "19px", size: "12px", rotate: "15deg" },
+  { left: "86%", delay: "-2.9s", duration: "10.7s", drift: "-26px", size: "11px", rotate: "-10deg" },
+  { left: "91%", delay: "-6.8s", duration: "13.8s", drift: "17px", size: "13px", rotate: "20deg" },
+];
+
 const Hero = () => {
   return (
     <section className="w-full bg-background">
@@ -31,17 +47,29 @@ const Hero = () => {
             aria-label="Shop graduation collection"
             className="group relative block h-[260px] sm:h-[320px] md:h-[340px] lg:h-full overflow-hidden rounded-[10px] animate-fade-in"
           >
-            <video
-              src={heroGraduationVideo}
-              poster={heroGraduation}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="auto"
-              aria-label="Congratulations 2026 Graduates"
+            <img
+              src={heroGraduation}
+              alt="Congratulations 2026 graduates celebration display"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
             />
+            <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+              {confettiPieces.map((piece, index) => (
+                <span
+                  key={index}
+                  className="hero-confetti-piece"
+                  style={
+                    {
+                      "--confetti-left": piece.left,
+                      "--confetti-delay": piece.delay,
+                      "--confetti-duration": piece.duration,
+                      "--confetti-drift": piece.drift,
+                      "--confetti-size": piece.size,
+                      "--confetti-rotate": piece.rotate,
+                    } as CSSProperties
+                  }
+                />
+              ))}
+            </div>
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
             <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
               <span className="inline-flex items-center justify-center rounded-md bg-white px-6 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
