@@ -40,9 +40,9 @@ const Hero = () => {
               playsInline
               preload="auto"
               aria-label="Congratulations 2026 Graduates"
-              className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.02]"
+              className="absolute inset-0 h-full w-full object-cover object-[center_35%] transition-transform duration-700 group-hover:scale-[1.02]"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-transparent" />
             <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
               <span className="inline-flex min-h-11 items-center justify-center rounded-md bg-white px-5 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
                 Shop Now
@@ -61,7 +61,7 @@ const Hero = () => {
               alt="Custom balloon bouquets — delivered for every occasion"
               className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-black/0 to-transparent" />
             <div className="absolute inset-0 flex flex-col justify-start p-4 pt-5 sm:p-8 sm:pt-8 md:p-10 md:pt-10">
               <h2 className="font-serif italic text-[#f5e9d7] leading-[0.95] text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] max-w-[55%] sm:max-w-[55%] drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
                 Balloon
