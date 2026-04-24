@@ -85,8 +85,9 @@ const Hero = () => {
               title="Costumes"
               cta="Shop Now"
               image={categoryCostumes}
-              imageAlt="Child in superhero costume"
-              imageBgClass="bg-[hsl(0_0%_92%)]"
+              imageAlt="Child in pink princess costume"
+              imageBgClass="bg-white"
+              imageFit="contain"
             />
           </div>
 
