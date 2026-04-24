@@ -22,10 +22,10 @@ type PromoCardProps = {
 const PromoCard = ({ eyebrow, title, cta, image, imageAlt, gradientClass }: PromoCardProps) => (
   <a
     href="#"
-    className={`group relative flex h-full flex-col items-center overflow-hidden rounded-[10px] ${gradientClass} pt-5 transition-transform duration-300 hover:-translate-y-1`}
+    className={`group relative flex h-[260px] sm:h-[300px] lg:h-full flex-col items-center overflow-hidden rounded-[10px] ${gradientClass} pt-4 sm:pt-5 transition-transform duration-300 hover:-translate-y-1`}
   >
     <p className="text-[11px] font-medium tracking-wide text-foreground/70">{eyebrow}</p>
-    <h3 className="mt-1 text-lg font-bold text-foreground">{title}</h3>
+    <h3 className="mt-1 text-base sm:text-lg font-bold text-foreground text-center px-2">{title}</h3>
     <span className="mt-1 text-sm font-medium text-foreground underline underline-offset-[5px] decoration-1">
       {cta}
     </span>
@@ -34,7 +34,7 @@ const PromoCard = ({ eyebrow, title, cta, image, imageAlt, gradientClass }: Prom
         src={image}
         alt={imageAlt}
         loading="lazy"
-        className="max-h-[230px] w-auto object-contain transition-transform duration-500 group-hover:scale-105"
+        className="max-h-[200px] sm:max-h-[230px] w-auto object-contain transition-transform duration-500 group-hover:scale-105"
       />
     </div>
   </a>
@@ -43,28 +43,27 @@ const PromoCard = ({ eyebrow, title, cta, image, imageAlt, gradientClass }: Prom
 const Hero = () => {
   return (
     <section className="w-full bg-background">
-      <div className="mx-auto w-full max-w-[1450px] px-4 md:px-6 py-8 md:py-10">
+      <div className="mx-auto w-full max-w-[1450px] px-4 md:px-6 py-6 md:py-10">
         {/* Hero row: 58 / 21 / 21 split on desktop */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:[grid-template-columns:58fr_21fr_21fr] lg:h-[380px]">
+        <div className="grid grid-cols-1 gap-4 md:gap-5 md:grid-cols-2 lg:[grid-template-columns:58fr_21fr_21fr] lg:h-[380px]">
           {/* Left featured banner */}
           <a
             href="#"
             aria-label="Shop graduation collection"
-            className="group relative block h-[280px] overflow-hidden rounded-[10px] md:col-span-2 md:h-[340px] lg:col-span-1 lg:h-full"
+            className="group relative block h-[220px] sm:h-[300px] overflow-hidden rounded-[10px] md:col-span-2 md:h-[340px] lg:col-span-1 lg:h-full"
           >
             <img
               src={heroGraduation}
               alt="Congratulations 2026 Graduates"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
             />
-            <div className="absolute inset-0 flex items-end p-6 md:p-8">
-              <span className="inline-flex items-center justify-center rounded-md bg-white px-8 py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
+            <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
+              <span className="inline-flex items-center justify-center rounded-md bg-white px-6 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
                 Shop Now
               </span>
             </div>
           </a>
 
-          {/* Middle promo */}
           <PromoCard
             eyebrow="All"
             title="Costumes"
@@ -74,7 +73,6 @@ const Hero = () => {
             gradientClass="bg-gradient-to-b from-[hsl(0_0%_88%)] to-[hsl(0_0%_96%)]"
           />
 
-          {/* Right promo */}
           <PromoCard
             eyebrow="Custom"
             title="Balloon Bouquets"
@@ -85,8 +83,8 @@ const Hero = () => {
           />
         </div>
 
-        {/* Feature strip */}
-        <ul className="mt-5 flex h-16 items-center justify-around gap-4 overflow-x-auto rounded-[10px] bg-white px-6 shadow-sm">
+        {/* Feature strip: horizontal on desktop, wraps on tablet, scroll-snap on mobile */}
+        <ul className="mt-4 md:mt-5 flex items-center gap-4 sm:gap-6 overflow-x-auto rounded-[10px] bg-white px-4 sm:px-6 py-3 sm:h-16 shadow-sm md:flex-wrap md:justify-around md:overflow-visible [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {highlights.map((h) => (
             <li
               key={h.label}
