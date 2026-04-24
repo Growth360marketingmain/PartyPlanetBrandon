@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import heroGraduation from "@/assets/hero-graduation.jpg";
 import categoryCostumes from "@/assets/category-costumes.jpg";
 import categoryBalloons from "@/assets/category-balloons.jpg";
@@ -20,42 +19,32 @@ type PromoCardProps = {
   image: string;
   imageAlt: string;
   imageBgClass: string;
-  imageFit?: "cover" | "contain";
 };
 
-const PromoCard = ({ eyebrow, title, cta, image, imageAlt, imageBgClass, imageFit = "cover" }: PromoCardProps) => (
+const PromoCard = ({ eyebrow, title, cta, image, imageAlt, imageBgClass }: PromoCardProps) => (
   <a
     href="#"
-    className="group relative flex h-[300px] sm:h-[340px] lg:h-full flex-col overflow-hidden rounded-[14px] bg-white ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_8px_20px_-12px_rgba(0,0,0,0.12)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:ring-sage/30 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.08),0_24px_40px_-16px_rgba(0,0,0,0.18)]"
+    className={`group relative block h-[300px] sm:h-[340px] lg:h-full overflow-hidden rounded-[14px] ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_8px_20px_-12px_rgba(0,0,0,0.12)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:ring-sage/30 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.08),0_24px_40px_-16px_rgba(0,0,0,0.18)] ${imageBgClass}`}
   >
-    {/* Header band with subtle bottom divider */}
-    <div className="relative flex h-[104px] shrink-0 flex-col items-center justify-center bg-white px-4 text-center">
-      <span className="mb-1.5 inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-sage">
-        <span className="h-px w-3 bg-sage/60" aria-hidden />
+    {/* Image fills the entire card */}
+    <img
+      src={image}
+      alt={imageAlt}
+      loading="lazy"
+      className="absolute inset-0 h-full w-full object-contain object-bottom transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+    />
+
+    {/* Text overlay at top of card */}
+    <div className="relative z-10 flex flex-col items-center px-4 pt-5 text-center">
+      <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-foreground/70">
         {eyebrow}
-        <span className="h-px w-3 bg-sage/60" aria-hidden />
-      </span>
-      <h3 className="text-[17px] sm:text-[19px] font-bold leading-tight tracking-tight text-foreground">
+      </p>
+      <h3 className="mt-2 text-[20px] sm:text-[22px] font-bold leading-tight tracking-tight text-foreground">
         {title}
       </h3>
-      <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-foreground/70 transition-all duration-300 group-hover:text-sage group-hover:gap-2">
+      <span className="mt-2 inline-flex items-center text-[13px] font-medium text-foreground underline underline-offset-[6px] decoration-[1.5px] transition-all group-hover:text-sage">
         {cta}
-        <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5" />
       </span>
-      {/* Hairline divider */}
-      <div className="absolute inset-x-6 bottom-0 h-px bg-gradient-to-r from-transparent via-foreground/10 to-transparent" />
-    </div>
-
-    {/* Image area */}
-    <div className={`relative w-full flex-1 overflow-hidden ${imageBgClass}`}>
-      <img
-        src={image}
-        alt={imageAlt}
-        loading="lazy"
-        className={`absolute inset-0 h-full w-full ${imageFit === "contain" ? "object-contain p-3" : "object-cover"} object-center transition-transform duration-700 ease-out group-hover:scale-[1.06]`}
-      />
-      {/* Soft vignette on hover */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/[0.04] to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
     </div>
   </a>
 );
@@ -99,8 +88,7 @@ const Hero = () => {
               cta="Shop Now"
               image={categoryCostumes}
               imageAlt="Child in pink princess costume"
-              imageBgClass="bg-white"
-              imageFit="contain"
+              imageBgClass="bg-gradient-to-b from-[hsl(0_0%_88%)] to-[hsl(0_0%_98%)]"
             />
           </div>
 
@@ -111,8 +99,7 @@ const Hero = () => {
               cta="Buy Now"
               image={categoryBalloons}
               imageAlt="Black and gold birthday balloon bouquet"
-              imageBgClass="bg-white"
-              imageFit="contain"
+              imageBgClass="bg-gradient-to-b from-[hsl(220_70%_88%)] to-[hsl(220_80%_98%)]"
             />
           </div>
         </div>
