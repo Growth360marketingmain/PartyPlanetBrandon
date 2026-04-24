@@ -13,8 +13,8 @@ const highlights = [
 ];
 
 const HighlightItem = ({ emoji, label }: { emoji: string; label: string }) => (
-  <li className="flex shrink-0 items-center gap-2 px-6 text-sm font-medium text-foreground/80">
-    <span aria-hidden className="text-lg leading-none">{emoji}</span>
+  <li className="flex shrink-0 items-center gap-2 px-4 sm:px-6 text-xs sm:text-sm font-medium text-foreground/80">
+    <span aria-hidden className="text-base sm:text-lg leading-none">{emoji}</span>
     <span className="whitespace-nowrap">{label}</span>
   </li>
 );
@@ -22,14 +22,14 @@ const HighlightItem = ({ emoji, label }: { emoji: string; label: string }) => (
 const Hero = () => {
   return (
     <section className="w-full bg-background">
-      <div className="mx-auto w-full max-w-[1450px] px-4 md:px-6 py-6 md:py-10">
+      <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
         {/* Hero row — two equal featured banners */}
-        <div className="grid grid-cols-1 gap-4 md:gap-5 md:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[380px]">
+        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[380px]">
           {/* Left: Graduation */}
           <a
             href="#"
             aria-label="Shop graduation collection"
-            className="group relative block h-[260px] sm:h-[320px] md:h-[340px] lg:h-full overflow-hidden rounded-[10px] animate-fade-in"
+            className="group relative block aspect-[16/10] sm:aspect-[2/1] md:aspect-[21/9] lg:aspect-auto lg:h-full overflow-hidden rounded-[10px] animate-fade-in"
           >
             <video
               src={heroGraduationVideo.url}
@@ -44,7 +44,7 @@ const Hero = () => {
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
             <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
-              <span className="inline-flex items-center justify-center rounded-md bg-white px-6 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
+              <span className="inline-flex min-h-11 items-center justify-center rounded-md bg-white px-5 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
                 Shop Now
               </span>
             </div>
@@ -54,7 +54,7 @@ const Hero = () => {
           <a
             href="#"
             aria-label="Shop balloon bouquets"
-            className="group relative block h-[260px] sm:h-[320px] md:h-[340px] lg:h-full overflow-hidden rounded-[10px] animate-fade-in [animation-delay:120ms]"
+            className="group relative block aspect-[16/10] sm:aspect-[2/1] md:aspect-[21/9] lg:aspect-auto lg:h-full overflow-hidden rounded-[10px] animate-fade-in [animation-delay:120ms]"
           >
             <img
               src={heroBalloons}
@@ -62,18 +62,18 @@ const Hero = () => {
               className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
-            <div className="absolute inset-0 flex flex-col justify-center p-6 sm:p-8 md:p-10">
-              <h2 className="font-serif italic text-[#f5e9d7] leading-[0.95] text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
+            <div className="absolute inset-0 flex flex-col justify-start p-4 pt-5 sm:p-8 sm:pt-8 md:p-10 md:pt-10">
+              <h2 className="font-serif italic text-[#f5e9d7] leading-[0.95] text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] max-w-[60%] sm:max-w-[55%] drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
                 Balloon
                 <br />
                 Bouquets
               </h2>
-              <p className="mt-2 sm:mt-3 text-[10px] sm:text-xs md:text-sm font-medium uppercase tracking-[0.2em] text-[#f5e9d7]/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]">
+              <p className="mt-1.5 sm:mt-3 text-[10px] sm:text-xs md:text-sm font-medium uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[#f5e9d7]/90 max-w-[60%] sm:max-w-none drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]">
                 For Every Celebration
               </p>
             </div>
             <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
-              <span className="inline-flex items-center justify-center rounded-md bg-white px-6 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
+              <span className="inline-flex min-h-11 items-center justify-center rounded-md bg-white px-5 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
                 Shop Now
               </span>
             </div>
@@ -81,9 +81,9 @@ const Hero = () => {
         </div>
 
         {/* Sliding marquee feature strip */}
-        <div className="group relative mt-4 md:mt-5 h-16 overflow-hidden rounded-[10px] bg-white shadow-sm">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-white to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-white to-transparent" />
+        <div className="group relative mt-3 sm:mt-4 md:mt-5 h-14 sm:h-16 overflow-hidden rounded-[10px] bg-white shadow-sm">
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-12 bg-gradient-to-r from-white to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-12 bg-gradient-to-l from-white to-transparent" />
 
           <ul
             className="flex h-full w-max items-center animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none"
