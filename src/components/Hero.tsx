@@ -26,23 +26,36 @@ type PromoCardProps = {
 const PromoCard = ({ eyebrow, title, cta, image, imageAlt, imageBgClass, imageFit = "cover" }: PromoCardProps) => (
   <a
     href="#"
-    className="group relative flex h-[300px] sm:h-[340px] lg:h-full flex-col overflow-hidden rounded-[10px] bg-white shadow-sm ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+    className="group relative flex h-[300px] sm:h-[340px] lg:h-full flex-col overflow-hidden rounded-[14px] bg-white ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_8px_20px_-12px_rgba(0,0,0,0.12)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:ring-sage/30 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.08),0_24px_40px_-16px_rgba(0,0,0,0.18)]"
   >
-    <div className="flex h-[96px] shrink-0 flex-col items-center justify-center bg-white px-3 text-center">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground/50">{eyebrow}</p>
-      <h3 className="mt-1 text-base sm:text-lg font-bold leading-tight text-foreground">{title}</h3>
-      <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-sage transition-colors group-hover:text-foreground">
-        {cta}
-        <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+    {/* Header band with subtle bottom divider */}
+    <div className="relative flex h-[104px] shrink-0 flex-col items-center justify-center bg-white px-4 text-center">
+      <span className="mb-1.5 inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-sage">
+        <span className="h-px w-3 bg-sage/60" aria-hidden />
+        {eyebrow}
+        <span className="h-px w-3 bg-sage/60" aria-hidden />
       </span>
+      <h3 className="text-[17px] sm:text-[19px] font-bold leading-tight tracking-tight text-foreground">
+        {title}
+      </h3>
+      <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-foreground/70 transition-all duration-300 group-hover:text-sage group-hover:gap-2">
+        {cta}
+        <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5" />
+      </span>
+      {/* Hairline divider */}
+      <div className="absolute inset-x-6 bottom-0 h-px bg-gradient-to-r from-transparent via-foreground/10 to-transparent" />
     </div>
+
+    {/* Image area */}
     <div className={`relative w-full flex-1 overflow-hidden ${imageBgClass}`}>
       <img
         src={image}
         alt={imageAlt}
         loading="lazy"
-        className={`absolute inset-0 h-full w-full ${imageFit === "contain" ? "object-contain p-2" : "object-cover"} object-center transition-transform duration-500 group-hover:scale-[1.04]`}
+        className={`absolute inset-0 h-full w-full ${imageFit === "contain" ? "object-contain p-3" : "object-cover"} object-center transition-transform duration-700 ease-out group-hover:scale-[1.06]`}
       />
+      {/* Soft vignette on hover */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/[0.04] to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
     </div>
   </a>
 );
