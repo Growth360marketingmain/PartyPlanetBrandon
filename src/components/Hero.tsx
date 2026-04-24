@@ -72,7 +72,7 @@ const Hero = () => {
             <HeroCarousel slides={heroSlides} />
           </div>
 
-          <div className="animate-fade-in [animation-delay:120ms]">
+          <div className="animate-fade-in [animation-delay:120ms] lg:h-full">
             <PromoCard
               eyebrow="All"
               title="Costumes"
@@ -83,7 +83,7 @@ const Hero = () => {
             />
           </div>
 
-          <div className="animate-fade-in [animation-delay:220ms]">
+          <div className="animate-fade-in [animation-delay:220ms] lg:h-full">
             <PromoCard
               eyebrow="Custom"
               title="Balloon Bouquets"
