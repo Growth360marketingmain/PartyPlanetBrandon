@@ -21,16 +21,16 @@ const planetLetters: { char: string; color: string }[] = [
 
 const Logo = () => (
   <a href="#" className="flex flex-col items-center leading-none font-extrabold tracking-tight select-none" aria-label="Party Planet home">
-    <div className="flex items-center gap-1 text-2xl md:text-3xl">
+    <div className="flex items-center gap-1 text-2xl md:text-3xl drop-shadow-sm">
       {logoLetters.map((l, i) => (
-        <span key={i} className={l.color} style={{ textShadow: "1px 1px 0 hsl(var(--foreground) / 0.15)" }}>
+        <span key={i} className={l.color} style={{ textShadow: "2px 2px 0 hsl(var(--foreground) / 0.25)" }}>
           {l.char}
         </span>
       ))}
     </div>
-    <div className="mt-0.5 flex items-center gap-1 text-2xl md:text-3xl">
+    <div className="mt-0.5 flex items-center gap-1 text-2xl md:text-3xl drop-shadow-sm">
       {planetLetters.map((l, i) => (
-        <span key={i} className={l.color} style={{ textShadow: "1px 1px 0 hsl(var(--foreground) / 0.15)" }}>
+        <span key={i} className={l.color} style={{ textShadow: "2px 2px 0 hsl(var(--foreground) / 0.25)" }}>
           {l.char}
         </span>
       ))}
