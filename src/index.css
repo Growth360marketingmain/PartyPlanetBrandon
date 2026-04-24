@@ -8,8 +8,29 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Warm cream base matching the reference */
+    --background: 45 38% 97%;
+    --foreground: 222.2 30% 15%;
+
+    /* Header-specific tokens */
+    --header-bg: 45 38% 97%;
+    --header-border: 40 15% 88%;
+    --header-muted: 220 9% 46%;
+
+    /* Sage green accent (All Categories pill, cart circle) */
+    --sage: 140 22% 62%;
+    --sage-foreground: 0 0% 100%;
+    --sage-soft: 140 30% 88%;
+
+    /* Playful logo letter colors */
+    --logo-red: 358 75% 55%;
+    --logo-orange: 22 92% 55%;
+    --logo-yellow: 45 95% 52%;
+    --logo-green: 130 55% 42%;
+    --logo-blue: 215 75% 50%;
+    --logo-purple: 285 55% 48%;
+
+    --badge-red: 358 75% 55%;
 
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
