@@ -115,6 +115,10 @@ export default {
           "0%, 100%": { transform: "rotate(-9deg)" },
           "50%": { transform: "rotate(9deg)" },
         },
+        "gentle-sway": {
+          "0%, 100%": { transform: "rotate(-0.6deg)" },
+          "50%": { transform: "rotate(0.6deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -125,6 +129,7 @@ export default {
         "shimmer": "shimmer 2.5s ease-in-out infinite",
         "marquee": "marquee 30s linear infinite",
         "tassel-swing": "tassel-swing 3.2s ease-in-out infinite",
+        "gentle-sway": "gentle-sway 4s ease-in-out infinite",
       },
     },
   },
