@@ -1,5 +1,6 @@
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
+import PopularCategories from "@/components/PopularCategories";
 
 const Index = () => {
   return (
@@ -7,6 +8,7 @@ const Index = () => {
       <Header />
       <main>
         <Hero />
+        <PopularCategories />
       </main>
     </div>
   );
