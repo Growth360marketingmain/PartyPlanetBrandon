@@ -111,13 +111,18 @@ export default {
           "0%": { transform: "translateX(0%)" },
           "100%": { transform: "translateX(-50%)" },
         },
-        "tassel-swing": {
-          "0%, 100%": { transform: "rotate(-9deg)" },
-          "50%": { transform: "rotate(9deg)" },
+        "graduation-pan": {
+          "0%": { transform: "translate3d(0%, 0%, 0) scale(1.02)" },
+          "30%": { transform: "translate3d(-1.1%, -0.4%, 0) scale(1.05)" },
+          "65%": { transform: "translate3d(0.8%, -1.2%, 0) scale(1.07)" },
+          "100%": { transform: "translate3d(0%, 0%, 0) scale(1.03)" },
         },
-        "gentle-sway": {
-          "0%, 100%": { transform: "rotate(-0.6deg)" },
-          "50%": { transform: "rotate(0.6deg)" },
+        "graduation-float": {
+          "0%": { transform: "translate3d(0%, 0%, 0) scale(1.03)" },
+          "25%": { transform: "translate3d(0.7%, -0.3%, 0) scale(1.045)" },
+          "50%": { transform: "translate3d(-0.6%, 0.8%, 0) scale(1.04)" },
+          "75%": { transform: "translate3d(0.5%, -0.5%, 0) scale(1.05)" },
+          "100%": { transform: "translate3d(0%, 0%, 0) scale(1.03)" },
         },
       },
       animation: {
@@ -128,8 +133,8 @@ export default {
         "ken-burns": "ken-burns 6s ease-out both",
         "shimmer": "shimmer 2.5s ease-in-out infinite",
         "marquee": "marquee 30s linear infinite",
-        "tassel-swing": "tassel-swing 3.2s ease-in-out infinite",
-        "gentle-sway": "gentle-sway 4s ease-in-out infinite",
+        "graduation-pan": "graduation-pan 15s ease-in-out infinite",
+        "graduation-float": "graduation-float 9s ease-in-out infinite",
       },
     },
   },

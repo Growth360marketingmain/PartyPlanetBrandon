@@ -30,11 +30,13 @@ const Hero = () => {
             aria-label="Shop graduation collection"
             className="group relative block h-[260px] sm:h-[320px] md:h-[340px] lg:h-full overflow-hidden rounded-[10px] animate-fade-in"
           >
-            <img
-              src={heroGraduation}
-              alt="Congratulations 2026 Graduates"
-              className="absolute inset-0 h-full w-full object-cover origin-[55%_30%] animate-gentle-sway transition-transform duration-700 group-hover:scale-[1.03]"
-            />
+            <div className="absolute inset-0 scale-[1.03] animate-graduation-pan motion-reduce:animate-none">
+              <img
+                src={heroGraduation}
+                alt="Congratulations 2026 Graduates"
+                className="absolute inset-0 h-full w-full object-cover animate-graduation-float transition-transform duration-700 group-hover:scale-[1.02] motion-reduce:animate-none"
+              />
+            </div>
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
             <div className="absolute inset-0 flex items-end p-4 sm:p-6 md:p-8">
               <span className="inline-flex items-center justify-center rounded-md bg-white px-6 sm:px-8 py-2.5 sm:py-3 text-sm font-semibold text-black shadow-md transition-shadow group-hover:shadow-lg">
