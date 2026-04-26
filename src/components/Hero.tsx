@@ -52,7 +52,7 @@ const Hero = () => {
 
           {/* Right: Balloon Bouquets */}
           <a
-            href="#"
+            href="/product/balloon-bouquet"
             aria-label="Shop balloon bouquets"
             className="group relative block aspect-[3/2] sm:aspect-[2/1] md:aspect-[21/9] lg:aspect-auto lg:h-full overflow-hidden rounded-[10px] animate-fade-in [animation-delay:120ms] bg-[#5b2230]"
           >
