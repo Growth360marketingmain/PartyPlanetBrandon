@@ -1,61 +1,81 @@
 import { useMemo, useState } from "react";
-import { Check, ShieldCheck, ShoppingBag } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ShieldCheck, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
-import OptionTile from "./OptionTile";
-import ColorSlot, { type LatexColor } from "./ColorSlot";
+import SlotTile from "./SlotTile";
+import { cn } from "@/lib/utils";
 
-const BASE_PRICE = 34.99;
+const BASE_PRICE = 17.99;
 const MAX_LATEX = 5;
 
-const TOPPERS = [
-  { id: "foil-number", label: "Foil Number", description: "Pick any number 0–9", icon: "🔢", price: 4 },
-  { id: "foil-star", label: "Foil Star", description: "Classic celebration topper", icon: "⭐", price: 0 },
-  { id: "mylar-character", label: "Mylar Character", description: "Themed character foil", icon: "🦄", price: 6 },
-  { id: "custom-message", label: "Custom Message", description: "Up to 12 letters", icon: "💬", price: 8 },
-] as const;
+type Topper = {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  imageBg: string; // simulated foil color
+};
 
-const LATEX_COLORS: LatexColor[] = [
-  { id: "blush", name: "Blush", hex: "#f4c2c2" },
-  { id: "ivory", name: "Ivory", hex: "#f5e9d7" },
-  { id: "sage", name: "Sage", hex: "#a8b89a" },
+const TOPPERS: Topper[] = [
+  { id: "happy-bday-gold", name: "Happy Birthday — Gold", description: "Round foil topper", price: 0, imageBg: "#e7c46a" },
+  { id: "happy-bday-rose", name: "Happy Birthday — Rose", description: "Round foil topper", price: 0, imageBg: "#e8a3a3" },
+  { id: "star-silver", name: "Foil Star — Silver", description: "Classic shape", price: 1, imageBg: "#cdd3da" },
+  { id: "heart-red", name: "Foil Heart — Red", description: "Romantic shape", price: 1, imageBg: "#c43d3d" },
+  { id: "number-foil", name: "Number Foil (Custom)", description: "Pick any digit", price: 4, imageBg: "#f0d27a" },
+  { id: "character", name: "Mylar Character", description: "Themed character foil", price: 6, imageBg: "#a8c8e8" },
 ];
 
-const WEIGHTS = [
-  { id: "standard", label: "Standard Foil Weight", description: "Holds bouquet steady", icon: "🎈", price: 0 },
-  { id: "heart", label: "Heart Weight", description: "Romantic shaped weight", icon: "💖", price: 2 },
-  { id: "star", label: "Star Weight", description: "Premium star shape", icon: "🌟", price: 2 },
-] as const;
+type LatexColor = { id: string; name: string; hex: string };
+
+const LATEX_COLORS: LatexColor[] = [
+  { id: "black", name: "Black", hex: "#1a1a1a" },
+  { id: "gold", name: "Gold", hex: "#e7c46a" },
+  { id: "ivory", name: "Ivory", hex: "#f5e9d7" },
+];
+
+type Weight = { id: string; name: string; description: string; price: number };
+
+const WEIGHTS: Weight[] = [
+  { id: "standard", name: "Standard Foil Weight", description: "Holds bouquet steady", price: 0 },
+  { id: "heart", name: "Heart Weight", description: "Romantic shape", price: 2 },
+  { id: "star", name: "Star Weight", description: "Premium shape", price: 2 },
+];
+
+type PickerKind = "topper" | "latex" | "weight";
+type PickerState = { kind: PickerKind; slotIndex?: number } | null;
 
 const BouquetCustomizer = () => {
-  const [topperId, setTopperId] = useState<string | null>(null);
-  const [colors, setColors] = useState<(LatexColor | null)[]>(Array(MAX_LATEX).fill(null));
-  const [weightId, setWeightId] = useState<string | null>(null);
+  const [topper, setTopper] = useState<Topper | null>(null);
+  const [latexSlots, setLatexSlots] = useState<(LatexColor | null)[]>(
+    Array(MAX_LATEX).fill(null),
+  );
+  const [weight, setWeight] = useState<Weight | null>(null);
+  const [picker, setPicker] = useState<PickerState>(null);
 
-  const filledCount = colors.filter(Boolean).length;
-
-  const topper = TOPPERS.find((t) => t.id === topperId);
-  const weight = WEIGHTS.find((w) => w.id === weightId);
+  const filledLatex = latexSlots.filter(Boolean).length;
 
   const total = useMemo(
     () => BASE_PRICE + (topper?.price ?? 0) + (weight?.price ?? 0),
     [topper, weight],
   );
 
-  const isValid = topperId !== null && weightId !== null && filledCount === MAX_LATEX;
+  const isValid =
+    topper !== null && weight !== null && filledLatex === MAX_LATEX;
 
-  const setSlot = (idx: number, color: LatexColor) => {
-    setColors((prev) => {
+  const setLatex = (idx: number, color: LatexColor) => {
+    setLatexSlots((prev) => {
       const next = [...prev];
       next[idx] = color;
       return next;
     });
-  };
-
-  const fillAll = (color: LatexColor) => {
-    setColors(Array(MAX_LATEX).fill(color));
   };
 
   const handleAddToCart = () => {
@@ -65,6 +85,8 @@ const BouquetCustomizer = () => {
     });
   };
 
+  const closePicker = () => setPicker(null);
+
   return (
     <div className="flex flex-col gap-6">
       {/* Title + Price */}
@@ -73,86 +95,97 @@ const BouquetCustomizer = () => {
           Balloon Bouquets
         </p>
         <h1 className="mt-1 font-serif text-3xl sm:text-4xl leading-tight text-foreground">
-          Custom Balloon Bouquet
+          #1 Standard Bouquet
         </h1>
         <div className="mt-3 flex items-baseline gap-2">
-          <span className="text-2xl font-semibold text-foreground">${total.toFixed(2)}</span>
+          <span className="text-2xl font-semibold text-foreground">
+            ${total.toFixed(2)}
+          </span>
           {(topper?.price || weight?.price) ? (
             <span className="text-sm text-muted-foreground">
               (base ${BASE_PRICE.toFixed(2)})
             </span>
           ) : null}
         </div>
+        <p className="mt-2 text-[12px] text-muted-foreground">938 in stock</p>
         <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
-          A hand-tied bouquet of 5 latex balloons with a statement topper, a coordinating
-          weight, and a clear transport bag — ready to gift.
+          Build your custom bouquet — pick your topper, fill 5 latex balloons in
+          your colors, and choose a weight. A clear transport bag is included.
         </p>
       </div>
 
       <Separator />
 
-      {/* 1. Topper */}
-      <section aria-labelledby="topper-heading">
-        <div className="mb-2 flex items-center justify-between">
-          <h2 id="topper-heading" className="text-[14px] font-semibold tracking-tight">
-            1. Balloon Topper <span className="text-destructive">*</span>
-          </h2>
-          <span className="text-[12px] text-muted-foreground">
-            {topper ? topper.label : "Choose one"}
-          </span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {TOPPERS.map((t) => (
-            <OptionTile
-              key={t.id}
-              icon={t.icon}
-              label={t.label}
-              description={t.description}
-              priceModifier={t.price}
-              selected={topperId === t.id}
-              onSelect={() => setTopperId(t.id)}
+      {/* Slot Grid — Party Planet style */}
+      <section aria-label="Bouquet builder">
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+          {/* 1. Topper slot */}
+          <SlotTile
+            ariaLabel="Choose balloon topper"
+            label="Topper"
+            imageBg={topper?.imageBg ?? null}
+            selectedName={topper?.name ?? null}
+            onClick={() => setPicker({ kind: "topper" })}
+          />
+
+          {/* 2-6. Latex slots (5) */}
+          {latexSlots.map((c, i) => (
+            <SlotTile
+              key={i}
+              ariaLabel={`Latex balloon ${i + 1}`}
+              label={`Latex #${i + 1}`}
+              optional={false}
+              imageBg={c?.hex ?? null}
+              selectedName={c ? `Latex — ${c.name}` : null}
+              onClick={() => setPicker({ kind: "latex", slotIndex: i })}
             />
           ))}
+
+          {/* 7. Bag — locked, included */}
+          <SlotTile
+            ariaLabel="Clear transport bag included"
+            label="Transport Bag"
+            locked
+            selectedName="Clear Transport Bag"
+            imageBg="#e6f0f5"
+          />
         </div>
+
+        <p className="mt-3 text-center text-[12px] text-muted-foreground">
+          {filledLatex} / {MAX_LATEX} latex balloons selected
+        </p>
       </section>
 
       <Separator />
 
-      {/* 2. Latex Colors */}
-      <section aria-labelledby="latex-heading">
+      {/* Weight picker (separate, since it's not a balloon slot) */}
+      <section aria-labelledby="weight-heading">
         <div className="mb-2 flex items-center justify-between">
-          <h2 id="latex-heading" className="text-[14px] font-semibold tracking-tight">
-            2. Latex Balloon Colors <span className="text-destructive">*</span>
+          <h2 id="weight-heading" className="text-[14px] font-semibold tracking-tight">
+            Balloon Weight <span className="text-destructive">*</span>
           </h2>
           <span className="text-[12px] text-muted-foreground">
-            {filledCount} / {MAX_LATEX} filled
+            {weight ? weight.name : "Choose one"}
           </span>
         </div>
-        <p className="mb-3 text-[12px] text-muted-foreground">
-          Choose from 3 colors. Bouquet has 5 latex balloons max — tap a slot to assign a color.
-        </p>
-
-        <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
-          {colors.map((c, i) => (
-            <ColorSlot key={i} index={i} value={c} colors={LATEX_COLORS} onChange={(col) => setSlot(i, col)} />
-          ))}
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-[12px] text-muted-foreground">Quick fill:</span>
-          {LATEX_COLORS.map((c) => (
+        <div className="grid grid-cols-3 gap-2">
+          {WEIGHTS.map((w) => (
             <button
-              key={c.id}
+              key={w.id}
               type="button"
-              onClick={() => fillAll(c)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-muted/50"
+              onClick={() => setWeight(w)}
+              aria-pressed={weight?.id === w.id}
+              className={cn(
+                "flex min-h-[60px] flex-col items-start gap-0.5 rounded-[12px] border bg-white px-3 py-2 text-left ring-1 ring-black/[0.06] transition-all",
+                weight?.id === w.id
+                  ? "border-primary ring-2 ring-primary/40"
+                  : "border-transparent hover:-translate-y-0.5 hover:ring-black/15",
+              )}
             >
-              <span
-                aria-hidden
-                className="h-3 w-3 rounded-full ring-1 ring-black/10"
-                style={{ backgroundColor: c.hex }}
-              />
-              All {c.name}
+              <span className="text-[13px] font-semibold leading-tight">{w.name}</span>
+              <span className="text-[11px] text-muted-foreground leading-tight">
+                {w.price > 0 ? `+$${w.price.toFixed(2)}` : "Included"}
+              </span>
             </button>
           ))}
         </div>
@@ -160,58 +193,25 @@ const BouquetCustomizer = () => {
 
       <Separator />
 
-      {/* 3. Weight */}
-      <section aria-labelledby="weight-heading">
-        <div className="mb-2 flex items-center justify-between">
-          <h2 id="weight-heading" className="text-[14px] font-semibold tracking-tight">
-            3. Balloon Weight <span className="text-destructive">*</span>
-          </h2>
-          <span className="text-[12px] text-muted-foreground">
-            {weight ? weight.label : "Choose one"}
-          </span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          {WEIGHTS.map((w) => (
-            <OptionTile
-              key={w.id}
-              icon={w.icon}
-              label={w.label}
-              description={w.description}
-              priceModifier={w.price}
-              selected={weightId === w.id}
-              onSelect={() => setWeightId(w.id)}
-            />
-          ))}
-        </div>
-      </section>
+      {/* Bag info */}
+      <div className="flex items-start gap-3 rounded-[12px] bg-muted/40 px-3 py-3 ring-1 ring-black/[0.06]">
+        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-black/10">
+          <ShieldCheck className="h-4 w-4 text-foreground/70" />
+        </span>
+        <p className="text-[12px] leading-snug text-muted-foreground">
+          <span className="font-semibold text-foreground">Clear Transport Bag</span> is
+          automatically included with every bouquet for safe local pick-up &
+          delivery. It cannot be removed.
+        </p>
+      </div>
 
-      <Separator />
-
-      {/* 4. Transport Bag — included */}
-      <section aria-labelledby="bag-heading">
-        <h2 id="bag-heading" className="mb-2 text-[14px] font-semibold tracking-tight">
-          4. Transport Bag
-        </h2>
-        <div className="flex items-center gap-3 rounded-[12px] border border-transparent bg-muted/40 px-3 py-3 ring-1 ring-black/[0.06]">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white ring-1 ring-black/10">
-            <ShieldCheck className="h-5 w-5 text-foreground/70" />
-          </span>
-          <div className="flex-1">
-            <div className="flex items-center gap-2">
-              <span className="text-[14px] font-semibold text-foreground">Clear Transport Bag</span>
-              <Badge variant="secondary" className="gap-1">
-                <Check className="h-3 w-3" /> Included
-              </Badge>
-            </div>
-            <p className="mt-0.5 text-[12px] text-muted-foreground">
-              All bouquets ship in a clear transport bag for safe delivery.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Summary + CTA (sticky on mobile) */}
+      {/* Summary + CTA */}
       <div className="sticky bottom-0 -mx-3 sm:mx-0 mt-2 border-t bg-background/95 px-3 py-3 backdrop-blur sm:static sm:rounded-[12px] sm:border sm:bg-card sm:p-4 sm:shadow-sm pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+        {!isValid && (
+          <p className="mb-2 text-center text-[12px] text-muted-foreground">
+            Please select a product for all items.
+          </p>
+        )}
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Total</p>
@@ -224,10 +224,102 @@ const BouquetCustomizer = () => {
             className="min-h-12 flex-1 sm:flex-none sm:min-w-[200px]"
           >
             <ShoppingBag className="mr-2 h-4 w-4" />
-            {isValid ? "Add to Cart" : "Complete your bouquet"}
+            {isValid ? "Add to Cart" : "Complete bouquet"}
           </Button>
         </div>
       </div>
+
+      {/* Picker dialog */}
+      <Dialog open={picker !== null} onOpenChange={(o) => !o && closePicker()}>
+        <DialogContent className="max-w-md">
+          {picker?.kind === "topper" && (
+            <>
+              <DialogHeader>
+                <DialogTitle>Choose your topper</DialogTitle>
+                <DialogDescription>
+                  This is the centerpiece foil balloon for your bouquet.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid grid-cols-2 gap-2.5">
+                {TOPPERS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      setTopper(t);
+                      closePicker();
+                    }}
+                    className={cn(
+                      "flex flex-col items-center gap-2 rounded-[12px] border bg-white p-3 ring-1 ring-black/[0.06] transition-all hover:-translate-y-0.5 hover:ring-primary/40",
+                      topper?.id === t.id && "ring-2 ring-primary",
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className="block h-14 w-14 rounded-full ring-1 ring-black/10"
+                      style={{ backgroundColor: t.imageBg }}
+                    />
+                    <span className="text-center text-[12px] font-semibold leading-tight">{t.name}</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      {t.price > 0 ? `+$${t.price.toFixed(2)}` : "Included"}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {picker?.kind === "latex" && (
+            <>
+              <DialogHeader>
+                <DialogTitle>Choose latex color</DialogTitle>
+                <DialogDescription>
+                  Pick a color for balloon slot #{(picker.slotIndex ?? 0) + 1}.
+                  3 colors available.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid grid-cols-3 gap-2.5">
+                {LATEX_COLORS.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      if (picker.slotIndex !== undefined) setLatex(picker.slotIndex, c);
+                      closePicker();
+                    }}
+                    className="flex flex-col items-center gap-2 rounded-[12px] border bg-white p-3 ring-1 ring-black/[0.06] transition-all hover:-translate-y-0.5 hover:ring-primary/40"
+                  >
+                    <span
+                      aria-hidden
+                      className="block h-14 w-14 rounded-full ring-1 ring-black/10"
+                      style={{ backgroundColor: c.hex }}
+                    />
+                    <span className="text-[12px] font-semibold">{c.name}</span>
+                  </button>
+                ))}
+              </div>
+              {picker.slotIndex !== undefined && latexSlots[picker.slotIndex] && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (picker.slotIndex !== undefined) {
+                      setLatexSlots((prev) => {
+                        const next = [...prev];
+                        next[picker.slotIndex!] = null;
+                        return next;
+                      });
+                    }
+                    closePicker();
+                  }}
+                  className="mt-2 text-center text-[12px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                >
+                  Clear this slot
+                </button>
+              )}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
