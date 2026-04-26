@@ -10,7 +10,7 @@ type Category = {
 };
 
 const categories: Category[] = [
-  { label: "Balloons", icon: catBalloons, href: "#" },
+  { label: "Balloons", icon: catBalloons, href: "/product/balloon-bouquet" },
   { label: "Graduation", icon: catGraduation, href: "#" },
   { label: "Shop By Color", icon: catColor, href: "#" },
   { label: "Seasonal", icon: catSeasonal, href: "#" },
