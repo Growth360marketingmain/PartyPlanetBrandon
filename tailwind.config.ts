@@ -128,6 +128,16 @@ export default {
           "75%": { transform: "translate3d(0.5%, -0.5%, 0) scale(1.05)" },
           "100%": { transform: "translate3d(0%, 0%, 0) scale(1.03)" },
         },
+        "scooter-ride": {
+          "0%, 100%": { transform: "translateY(0) rotate(-0.5deg)" },
+          "25%": { transform: "translateY(-2px) rotate(0.2deg)" },
+          "50%": { transform: "translateY(0) rotate(0.6deg)" },
+          "75%": { transform: "translateY(-1.5px) rotate(0.1deg)" },
+        },
+        "balloon-sway": {
+          "0%, 100%": { transform: "translateX(0) rotate(-1.5deg)" },
+          "50%": { transform: "translateX(3px) rotate(2deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -139,6 +149,8 @@ export default {
         "marquee": "marquee 30s linear infinite",
         "graduation-pan": "graduation-pan 15s ease-in-out infinite",
         "graduation-float": "graduation-float 9s ease-in-out infinite",
+        "scooter-ride": "scooter-ride 1.4s ease-in-out infinite",
+        "balloon-sway": "balloon-sway 2.6s ease-in-out infinite",
       },
     },
   },
