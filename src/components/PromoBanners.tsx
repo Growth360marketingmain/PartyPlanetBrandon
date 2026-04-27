@@ -79,7 +79,7 @@ const PromoBanners = () => {
                   height={banner.imageHeight}
                   className={
                     isSage
-                      ? "pointer-events-none absolute bottom-3 right-3 z-0 h-[92%] w-auto max-w-[48%] object-contain object-bottom drop-shadow-[0_12px_18px_rgba(0,0,0,0.18)] md:right-5"
+                      ? "pointer-events-none absolute bottom-2 right-3 z-0 h-[96%] w-auto max-w-[50%] object-contain object-bottom drop-shadow-[0_12px_18px_rgba(0,0,0,0.18)] md:right-5"
                       : "pointer-events-none absolute -bottom-2 right-0 z-0 h-[112%] w-auto max-w-[55%] object-contain object-bottom drop-shadow-[0_12px_18px_rgba(0,0,0,0.18)] sm:-right-2 md:-right-4"
                   }
                 />
