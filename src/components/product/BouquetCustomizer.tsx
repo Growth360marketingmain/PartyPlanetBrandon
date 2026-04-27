@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Check, ChevronRight, Lock, ShoppingCart, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Check, ChevronRight, Lock, Minus, Plus, ShoppingCart, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,7 +11,12 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import type { LatexColor, TopperOption, WeightOption } from "./LiveBouquetPreview";
+import type {
+  LatexColor,
+  LatexSelection,
+  TopperOption,
+  WeightOption,
+} from "./LiveBouquetPreview";
 
 import topperHB from "@/assets/balloon-builder/topper-happy-birthday.png";
 import topperNumber from "@/assets/balloon-builder/topper-number.png";
@@ -35,62 +40,139 @@ export const WEIGHT_OPTIONS: WeightOption[] = [
 ];
 
 export const LATEX_OPTIONS: LatexColor[] = [
-  { id: "gold", name: "Gold", fill: "#e7c46a", highlight: "#fff1c2" },
-  { id: "black", name: "Black", fill: "#1a1a1a", highlight: "#5a5a5a" },
-  { id: "white", name: "White", fill: "#f5f5f5", highlight: "#ffffff", ring: true },
-  { id: "ivory", name: "Ivory", fill: "#f5e9d7", highlight: "#fff8ec" },
-  { id: "pink", name: "Pink", fill: "#ec7aa7", highlight: "#ffd2e2" },
-  { id: "rose-gold", name: "Rose Gold", fill: "#e6a597", highlight: "#ffd9cc" },
-  { id: "red", name: "Red", fill: "#c43d3d", highlight: "#ff8a8a" },
-  { id: "blue", name: "Blue", fill: "#3b82f6", highlight: "#a8c8ff" },
-  { id: "pastel-blue", name: "Pastel Blue", fill: "#bfe0f5", highlight: "#eaf6ff" },
-  { id: "purple", name: "Purple", fill: "#8b5cf6", highlight: "#d4c2ff" },
-  { id: "green", name: "Green", fill: "#22c55e", highlight: "#b8f2cf" },
-  { id: "yellow", name: "Yellow", fill: "#facc15", highlight: "#fff2a8" },
+  {
+    id: "gold",
+    name: "Gold",
+    fill: "#e7c46a",
+    highlight: "#fff6d5",
+    gradient:
+      "radial-gradient(circle at 30% 30%, #fff6d5 0%, #e6b84a 35%, #c9972e 70%, #8a6a1f 100%)",
+  },
+  {
+    id: "black",
+    name: "Black",
+    fill: "#1a1a1a",
+    highlight: "#5a5a5a",
+    gradient: "radial-gradient(circle at 30% 30%, #5a5a5a 0%, #1a1a1a 50%, #000 100%)",
+  },
+  {
+    id: "white",
+    name: "White",
+    fill: "#f5f5f5",
+    highlight: "#ffffff",
+    ring: true,
+    gradient:
+      "radial-gradient(circle at 30% 30%, #ffffff 0%, #f4f4f4 50%, #d6d6d6 100%)",
+  },
+  {
+    id: "ivory",
+    name: "Ivory",
+    fill: "#f5e9d7",
+    highlight: "#fff8ec",
+    gradient:
+      "radial-gradient(circle at 30% 30%, #fff8ec 0%, #f5e9d7 45%, #d8c5a0 100%)",
+  },
+  {
+    id: "pink",
+    name: "Pink",
+    fill: "#ec7aa7",
+    highlight: "#ffd6e7",
+    gradient:
+      "radial-gradient(circle at 30% 30%, #ffd6e7 0%, #ff6fa5 45%, #cc2f6b 100%)",
+  },
+  {
+    id: "rose-gold",
+    name: "Rose Gold",
+    fill: "#e6a597",
+    highlight: "#ffd9cc",
+    gradient:
+      "radial-gradient(circle at 30% 30%, #ffd9cc 0%, #e6a597 45%, #b06a59 100%)",
+  },
+  {
+    id: "red",
+    name: "Red",
+    fill: "#c43d3d",
+    highlight: "#ff8a8a",
+    gradient:
+      "radial-gradient(circle at 30% 30%, #ff9a9a 0%, #c43d3d 50%, #6f1a1a 100%)",
+  },
+  {
+    id: "blue",
+    name: "Blue",
+    fill: "#3b82f6",
+    highlight: "#a8c8ff",
+    gradient:
+      "radial-gradient(circle at 30% 30%, #cfe0ff 0%, #3b82f6 50%, #14397a 100%)",
+  },
+  {
+    id: "pastel-blue",
+    name: "Pastel Blue",
+    fill: "#bfe0f5",
+    highlight: "#eaf6ff",
+    gradient:
+      "radial-gradient(circle at 30% 30%, #eaf6ff 0%, #bfe0f5 50%, #7fb3d1 100%)",
+  },
+  {
+    id: "purple",
+    name: "Purple",
+    fill: "#8b5cf6",
+    highlight: "#d4c2ff",
+    gradient:
+      "radial-gradient(circle at 30% 30%, #e6dcff 0%, #8b5cf6 50%, #432980 100%)",
+  },
+  {
+    id: "green",
+    name: "Green",
+    fill: "#22c55e",
+    highlight: "#b8f2cf",
+    gradient:
+      "radial-gradient(circle at 30% 30%, #d4f7e3 0%, #22c55e 50%, #0e6b32 100%)",
+  },
+  {
+    id: "yellow",
+    name: "Yellow",
+    fill: "#facc15",
+    highlight: "#fff2a8",
+    gradient:
+      "radial-gradient(circle at 30% 30%, #fff5b3 0%, #facc15 50%, #a98506 100%)",
+  },
 ];
 
 const BASE_PRICE = 17.99;
+const TARGET_LATEX = 5;
 const MAX_COLORS = 3;
 
 type Props = {
   topper: TopperOption | null;
-  selectedColors: LatexColor[];
+  latexSelections: LatexSelection[];
   weight: WeightOption | null;
   onTopperChange: (t: TopperOption) => void;
-  onSelectedColorsChange: (c: LatexColor[]) => void;
+  onLatexSelectionsChange: (s: LatexSelection[]) => void;
   onWeightChange: (w: WeightOption) => void;
 };
 
 type ModalKind = "topper" | "colors" | "weight" | null;
 
+const sumQty = (s: LatexSelection[]) => s.reduce((a, b) => a + b.qty, 0);
+
 const BouquetCustomizer = ({
   topper,
-  selectedColors,
+  latexSelections,
   weight,
   onTopperChange,
-  onSelectedColorsChange,
+  onLatexSelectionsChange,
   onWeightChange,
 }: Props) => {
   const [openModal, setOpenModal] = useState<ModalKind>(null);
   const [quantity, setQuantity] = useState(1);
+  const totalLatex = sumQty(latexSelections);
+  const isValid = !!topper && totalLatex === TARGET_LATEX && !!weight;
 
-  const isValid = !!topper && selectedColors.length > 0 && !!weight;
   const total = useMemo(() => {
     const t = topper?.price ?? 0;
     const w = weight?.price ?? 0;
     return ((BASE_PRICE + t + w) * quantity).toFixed(2);
   }, [topper, weight, quantity]);
-
-  const toggleColor = (color: LatexColor) => {
-    const exists = selectedColors.find((c) => c.id === color.id);
-    if (exists) {
-      onSelectedColorsChange(selectedColors.filter((c) => c.id !== color.id));
-      return;
-    }
-    if (selectedColors.length < MAX_COLORS) {
-      onSelectedColorsChange([...selectedColors, color]);
-    }
-  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -109,7 +191,7 @@ const BouquetCustomizer = ({
           </span>
         </div>
         <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
-          Customize your bouquet by selecting your topper, latex colors, and balloon weight.
+          Customize your bouquet by selecting your topper, latex colors and quantities, and balloon weight.
         </p>
       </header>
 
@@ -142,32 +224,38 @@ const BouquetCustomizer = ({
 
         <TriggerCard
           step={2}
-          label="Latex Colors"
-          ctaLabel={selectedColors.length ? "Edit colors" : "Select colors"}
-          required={selectedColors.length === 0}
+          label="Latex Balloons"
+          ctaLabel={latexSelections.length ? "Edit latex" : "Select latex balloons"}
+          required={totalLatex !== TARGET_LATEX}
           onClick={() => setOpenModal("colors")}
           preview={
-            selectedColors.length ? (
-              <div className="flex items-center gap-3">
-                <div className="flex -space-x-1.5">
-                  {selectedColors.map((c) => (
+            latexSelections.length ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {latexSelections.map((s) => (
+                  <span
+                    key={s.color.id}
+                    className="flex items-center gap-1.5 rounded-full border bg-card pl-1 pr-2 py-0.5 text-[12px] font-medium text-foreground"
+                  >
                     <span
-                      key={c.id}
-                      title={c.name}
-                      className={cn(
-                        "h-8 w-8 rounded-full ring-2 ring-card",
-                        c.ring && "ring-1 ring-black/15",
-                      )}
-                      style={{ background: c.fill }}
+                      className={cn("h-5 w-5 rounded-full ring-1 ring-black/10", s.color.ring && "ring-black/20")}
+                      style={{ background: s.color.gradient }}
                     />
-                  ))}
-                </div>
-                <p className="text-[13px] font-medium text-foreground">
-                  {selectedColors.map((c) => c.name).join(", ")}
-                </p>
+                    {s.color.name} ×{s.qty}
+                  </span>
+                ))}
+                <span
+                  className={cn(
+                    "ml-1 text-[11px] font-semibold",
+                    totalLatex === TARGET_LATEX ? "text-primary" : "text-destructive",
+                  )}
+                >
+                  {totalLatex}/{TARGET_LATEX}
+                </span>
               </div>
             ) : (
-              <p className="text-[13px] text-muted-foreground">Choose up to 3 colors (5 balloons)</p>
+              <p className="text-[13px] text-muted-foreground">
+                Choose up to 3 colors — assign quantities (5 total)
+              </p>
             )
           }
         />
@@ -224,9 +312,13 @@ const BouquetCustomizer = ({
         <ul className="space-y-1.5 text-[13px]">
           <SummaryRow label="Topper" value={topper?.name ?? "Not selected"} done={!!topper} />
           <SummaryRow
-            label="Latex Colors"
-            value={selectedColors.length ? selectedColors.map((c) => c.name).join(", ") : "Not selected"}
-            done={selectedColors.length > 0}
+            label="Latex"
+            value={
+              latexSelections.length
+                ? latexSelections.map((s) => `${s.color.name} ×${s.qty}`).join(", ")
+                : "Not selected"
+            }
+            done={totalLatex === TARGET_LATEX}
           />
           <SummaryRow label="Balloon Weight" value={weight?.name ?? "Not selected"} done={!!weight} />
           <SummaryRow label="Transport Bag" value="Included" done locked />
@@ -237,7 +329,11 @@ const BouquetCustomizer = ({
       <div className="sticky bottom-0 -mx-3 mt-1 border-t bg-background/95 px-3 py-3 backdrop-blur sm:static sm:mx-0 sm:rounded-[14px] sm:border sm:bg-card sm:p-4 sm:shadow-sm pb-[max(env(safe-area-inset-bottom),0.75rem)]">
         {!isValid && (
           <p className="mb-2 text-center text-[12px] text-muted-foreground">
-            Pick a topper, at least one color, and a weight to continue.
+            {!topper
+              ? "Pick a topper to continue."
+              : totalLatex !== TARGET_LATEX
+                ? `Latex balloons must total exactly 5 (currently ${totalLatex}).`
+                : "Pick a balloon weight to continue."}
           </p>
         )}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -325,67 +421,17 @@ const BouquetCustomizer = ({
         </DialogContent>
       </Dialog>
 
-      {/* Latex colors modal */}
-      <Dialog open={openModal === "colors"} onOpenChange={(o) => !o && setOpenModal(null)}>
-        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Pick your latex colors</DialogTitle>
-            <DialogDescription>
-              Choose up to 3 colors (5 balloons total). The preview updates live.
-            </DialogDescription>
-          </DialogHeader>
-          <p className="mb-2 text-[12px] font-medium text-muted-foreground">
-            {selectedColors.length}/{MAX_COLORS} colors selected
-          </p>
-          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-            {LATEX_OPTIONS.map((c) => {
-              const active = !!selectedColors.find((s) => s.id === c.id);
-              const disabled = !active && selectedColors.length >= MAX_COLORS;
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => toggleColor(c)}
-                  aria-pressed={active}
-                  className={cn(
-                    "group flex flex-col items-center gap-1.5 rounded-[12px] border bg-card p-2.5 transition-all",
-                    active ? "border-primary ring-2 ring-primary/40 shadow-sm" : "border-border",
-                    disabled ? "cursor-not-allowed opacity-40" : "hover:-translate-y-0.5 hover:shadow-sm",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "relative h-12 w-12 rounded-full ring-1 ring-black/10",
-                      c.ring && "ring-black/20",
-                    )}
-                    style={{ background: `radial-gradient(circle at 35% 30%, ${c.highlight}, ${c.fill} 70%)` }}
-                  >
-                    {active && (
-                      <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                        <Check className="h-3 w-3" />
-                      </span>
-                    )}
-                  </span>
-                  <span className="text-[12px] font-medium text-foreground">{c.name}</span>
-                </button>
-              );
-            })}
-          </div>
-          <DialogFooter className="mt-2">
-            <Button
-              variant="ghost"
-              onClick={() => onSelectedColorsChange([])}
-              disabled={selectedColors.length === 0}
-            >
-              Clear all
-            </Button>
-            <Button onClick={() => setOpenModal(null)} disabled={selectedColors.length === 0}>
-              Done
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Latex modal — two-step */}
+      <LatexModal
+        open={openModal === "colors"}
+        initial={latexSelections}
+        onClose={() => setOpenModal(null)}
+        onLiveChange={onLatexSelectionsChange}
+        onConfirm={(s) => {
+          onLatexSelectionsChange(s);
+          setOpenModal(null);
+        }}
+      />
 
       {/* Weight modal */}
       <Dialog open={openModal === "weight"} onOpenChange={(o) => !o && setOpenModal(null)}>
@@ -428,6 +474,214 @@ const BouquetCustomizer = ({
     </div>
   );
 };
+
+/* ---------- Latex modal (two-step, qty-based) ---------- */
+
+type LatexModalProps = {
+  open: boolean;
+  initial: LatexSelection[];
+  onClose: () => void;
+  onLiveChange: (s: LatexSelection[]) => void;
+  onConfirm: (s: LatexSelection[]) => void;
+};
+
+const LatexModal = ({ open, initial, onClose, onLiveChange, onConfirm }: LatexModalProps) => {
+  const [step, setStep] = useState<1 | 2>(1);
+  const [working, setWorking] = useState<LatexSelection[]>(initial);
+
+  // Reset working copy whenever modal opens
+  useEffect(() => {
+    if (open) {
+      setWorking(initial);
+      setStep(initial.length ? 2 : 1);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  // Push working copy to parent for live preview
+  useEffect(() => {
+    if (open) onLiveChange(working);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [working, open]);
+
+  const total = sumQty(working);
+  const remaining = TARGET_LATEX - total;
+
+  const toggleColor = (c: LatexColor) => {
+    const exists = working.find((s) => s.color.id === c.id);
+    if (exists) {
+      setWorking(working.filter((s) => s.color.id !== c.id));
+      return;
+    }
+    if (working.length >= MAX_COLORS) return;
+    setWorking([...working, { color: c, qty: 1 }]);
+  };
+
+  const setQty = (id: string, qty: number) => {
+    if (qty <= 0) {
+      setWorking(working.filter((s) => s.color.id !== id));
+      return;
+    }
+    if (qty > TARGET_LATEX) return;
+    setWorking(working.map((s) => (s.color.id === id ? { ...s, qty } : s)));
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-lg max-h-[88vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>
+            {step === 1 ? "Pick your latex colors" : "Assign balloon quantities"}
+          </DialogTitle>
+          <DialogDescription>
+            {step === 1
+              ? "Choose up to 3 colors. You'll set quantities next."
+              : "Set how many balloons of each color. Total must equal 5."}
+          </DialogDescription>
+        </DialogHeader>
+
+        {/* Stepper indicator */}
+        <div className="mb-2 flex items-center gap-2 text-[12px]">
+          <span className={cn("rounded-full px-2 py-0.5 font-semibold", step === 1 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
+            1. Colors
+          </span>
+          <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+          <span className={cn("rounded-full px-2 py-0.5 font-semibold", step === 2 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
+            2. Quantities
+          </span>
+        </div>
+
+        {step === 1 && (
+          <>
+            <p className="mb-2 text-[12px] font-medium text-muted-foreground">
+              {working.length}/{MAX_COLORS} colors selected
+            </p>
+            <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+              {LATEX_OPTIONS.map((c) => {
+                const active = !!working.find((s) => s.color.id === c.id);
+                const disabled = !active && working.length >= MAX_COLORS;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => toggleColor(c)}
+                    aria-pressed={active}
+                    className={cn(
+                      "group flex flex-col items-center gap-1.5 rounded-[12px] border bg-card p-2.5 transition-all",
+                      active ? "border-primary ring-2 ring-primary/40 shadow-sm" : "border-border",
+                      disabled ? "cursor-not-allowed opacity-40" : "hover:-translate-y-0.5 hover:shadow-sm",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "relative h-12 w-12 rounded-full ring-1 ring-black/10",
+                        c.ring && "ring-black/20",
+                      )}
+                      style={{ background: c.gradient }}
+                    >
+                      {active && (
+                        <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                          <Check className="h-3 w-3" />
+                        </span>
+                      )}
+                    </span>
+                    <span className="text-[12px] font-medium text-foreground">{c.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <DialogFooter className="mt-4">
+              <Button variant="ghost" onClick={() => setWorking([])} disabled={working.length === 0}>
+                Clear
+              </Button>
+              <Button onClick={() => setStep(2)} disabled={working.length === 0}>
+                Next: Set quantities
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <div className="space-y-2.5">
+              {working.map((s) => (
+                <div
+                  key={s.color.id}
+                  className="flex items-center gap-3 rounded-[12px] border bg-card p-3"
+                >
+                  <span
+                    className={cn(
+                      "h-10 w-10 shrink-0 rounded-full ring-1 ring-black/10",
+                      s.color.ring && "ring-black/20",
+                    )}
+                    style={{ background: s.color.gradient }}
+                  />
+                  <p className="flex-1 text-[14px] font-semibold text-foreground">{s.color.name}</p>
+                  <div className="flex items-center gap-1 rounded-full border bg-background px-1 py-1">
+                    <button
+                      type="button"
+                      aria-label={`Decrease ${s.color.name}`}
+                      onClick={() => setQty(s.color.id, s.qty - 1)}
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-foreground hover:bg-muted"
+                    >
+                      <Minus className="h-3.5 w-3.5" />
+                    </button>
+                    <span className="w-6 text-center text-sm font-semibold tabular-nums">
+                      {s.qty}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Increase ${s.color.name}`}
+                      onClick={() => setQty(s.color.id, s.qty + 1)}
+                      disabled={total >= TARGET_LATEX}
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-foreground hover:bg-muted disabled:opacity-40"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div
+              className={cn(
+                "mt-4 flex items-center justify-between rounded-[12px] border px-4 py-3 text-[13px] font-semibold",
+                total === TARGET_LATEX
+                  ? "border-primary/30 bg-primary/5 text-primary"
+                  : total > TARGET_LATEX
+                    ? "border-destructive/30 bg-destructive/5 text-destructive"
+                    : "border-border bg-muted/40 text-muted-foreground",
+              )}
+            >
+              <span>
+                {total} / {TARGET_LATEX} balloons selected
+              </span>
+              <span>
+                {total === TARGET_LATEX
+                  ? "Ready"
+                  : total > TARGET_LATEX
+                    ? `Remove ${total - TARGET_LATEX}`
+                    : `Add ${remaining} more`}
+              </span>
+            </div>
+
+            <DialogFooter className="mt-4">
+              <Button variant="ghost" onClick={() => setStep(1)}>
+                Back
+              </Button>
+              <Button onClick={() => onConfirm(working)} disabled={total !== TARGET_LATEX}>
+                Confirm selection
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+/* ---------- shared subcomponents ---------- */
 
 type TriggerCardProps = {
   step: number;
