@@ -407,14 +407,7 @@ export const searchProducts = (q: string, limit = 8): MockProduct[] => {
     .map((x) => x.p);
 };
 
-/** Old `applyFilters` helper kept for backwards compatibility (no-op). */
-const _legacy = (products: MockProduct[]) => {
-  return products.filter(() => {
-    return (
-      true
-    );
-  });
-};
+
 
 /** Compute available tag values from a product set, for showing only relevant filters. */
 export const collectAvailableTags = (products: MockProduct[]) => {
