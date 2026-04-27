@@ -71,18 +71,49 @@ const PromoBanners = () => {
                   </div>
                 </div>
 
-                <img
-                  src={banner.image}
-                  alt={banner.imageAlt}
-                  loading="lazy"
-                  width={banner.imageWidth}
-                  height={banner.imageHeight}
-                  className={
-                    isSage
-                      ? "pointer-events-none absolute bottom-0 right-2 z-0 h-full w-auto max-w-[55%] object-contain object-bottom drop-shadow-[0_12px_18px_rgba(0,0,0,0.18)] md:right-3"
-                      : "pointer-events-none absolute bottom-0 right-0 z-0 h-[98%] w-auto max-w-[52%] object-contain object-bottom drop-shadow-[0_12px_18px_rgba(0,0,0,0.18)] sm:right-1 md:right-2"
-                  }
-                />
+                {isSage ? (
+                  <img
+                    src={banner.image}
+                    alt={banner.imageAlt}
+                    loading="lazy"
+                    width={banner.imageWidth}
+                    height={banner.imageHeight}
+                    className="pointer-events-none absolute bottom-0 right-2 z-0 h-full w-auto max-w-[55%] object-contain object-bottom drop-shadow-[0_12px_18px_rgba(0,0,0,0.18)] md:right-3"
+                  />
+                ) : (
+                  <div
+                    className="pointer-events-none absolute bottom-0 right-0 z-0 h-[98%] w-[52%] sm:right-1 md:right-2"
+                    aria-hidden={false}
+                    style={{ transformOrigin: "55% 95%" }}
+                  >
+                    {/* Base rider — bobs like it's riding */}
+                    <img
+                      src={banner.image}
+                      alt={banner.imageAlt}
+                      loading="lazy"
+                      width={banner.imageWidth}
+                      height={banner.imageHeight}
+                      className="absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-[0_12px_18px_rgba(0,0,0,0.18)] motion-safe:animate-[scooter-ride_1.4s_ease-in-out_infinite] motion-safe:[transform-origin:55%_95%]"
+                    />
+                    {/* Balloon sway — duplicate clipped to top-left balloon area */}
+                    <img
+                      src={banner.image}
+                      alt=""
+                      aria-hidden
+                      loading="lazy"
+                      width={banner.imageWidth}
+                      height={banner.imageHeight}
+                      className="absolute inset-0 h-full w-full object-contain object-bottom motion-safe:animate-[balloon-sway_2.6s_ease-in-out_infinite]"
+                      style={{
+                        WebkitMaskImage:
+                          "linear-gradient(to bottom, #000 0%, #000 38%, transparent 50%)",
+                        maskImage:
+                          "linear-gradient(to bottom, #000 0%, #000 38%, transparent 50%)",
+                        transformOrigin: "30% 80%",
+                      }}
+                    />
+                  </div>
+                )}
               </article>
             );
           })}
