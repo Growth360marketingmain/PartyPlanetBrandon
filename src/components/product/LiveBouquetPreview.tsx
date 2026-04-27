@@ -15,6 +15,8 @@ export type TopperOption = {
   name: string;
   price: number;
   image: string;
+  /** Optional tint color (hex) painted onto the foil region. Omit for no tint. */
+  tint?: string;
 };
 
 export type WeightOption = {
@@ -22,6 +24,8 @@ export type WeightOption = {
   name: string;
   price: number;
   image: string;
+  /** Optional tint color (hex) painted onto the bow weight region. Omit for no tint. */
+  tint?: string;
 };
 
 export type LatexSelection = { color: LatexColor; qty: number };
@@ -36,11 +40,22 @@ const PLACEHOLDER: LatexColor = {
   ring: true,
 };
 
-/** Expand selections to exactly 5 balloon slots, in order, no shuffling. */
+/**
+ * Expand selections into exactly 5 latex slots, **in deterministic order**.
+ *
+ * Walks selections in user-chosen order and emits `qty` copies of each color.
+ * The first emitted color fills slot 0, the second slot 1, etc., so each
+ * color reliably tints the intended balloon slot regardless of how the user
+ * reorders or changes selections. Empty slots fall back to a neutral
+ * placeholder (paints no tint, leaving the white template balloon visible).
+ */
 export const expandSelections = (selections: LatexSelection[]): LatexColor[] => {
   const out: LatexColor[] = [];
   for (const s of selections) {
-    for (let i = 0; i < s.qty; i++) out.push(s.color);
+    for (let i = 0; i < s.qty; i++) {
+      if (out.length >= 5) break;
+      out.push(s.color);
+    }
     if (out.length >= 5) break;
   }
   while (out.length < 5) out.push(PLACEHOLDER);
@@ -48,7 +63,8 @@ export const expandSelections = (selections: LatexSelection[]): LatexColor[] => 
 };
 
 // Latex balloon centers as % of the bouquet template image.
-// Order matches the customizer's selection order.
+// Slot index in this array == index in `expandSelections(...)` output, so
+// `LATEX_TINT_SPOTS[i]` is always painted with `balloons[i]`.
 const LATEX_TINT_SPOTS: Array<{ cx: number; cy: number; rx: number; ry: number }> = [
   { cx: 37, cy: 36, rx: 9,  ry: 11 }, // back-left (peeks behind foil)
   { cx: 57, cy: 38, rx: 9,  ry: 11 }, // upper-right
@@ -56,6 +72,11 @@ const LATEX_TINT_SPOTS: Array<{ cx: number; cy: number; rx: number; ry: number }
   { cx: 46, cy: 56, rx: 9,  ry: 11 }, // front-center
   { cx: 60, cy: 53, rx: 9,  ry: 11 }, // lower-right
 ];
+
+/** Foil topper region in the template (round foil at the top). */
+const TOPPER_TINT_SPOT = { cx: 47, cy: 18, rx: 18, ry: 18 };
+/** Bow weight region in the template (small cinched bow at the bottom). */
+const WEIGHT_TINT_SPOT = { cx: 50, cy: 92, rx: 5, ry: 4 };
 
 type Props = {
   topper: TopperOption;
