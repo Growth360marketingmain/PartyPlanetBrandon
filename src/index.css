@@ -7,9 +7,6 @@
     overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
   }
-  body {
-    overscroll-behavior-y: none;
-  }
 }
 
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
