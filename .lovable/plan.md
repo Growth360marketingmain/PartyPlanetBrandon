@@ -1,80 +1,41 @@
-# Balloon Bouquet Product Page
+## Goal
 
-A dedicated product detail page for a single Balloon Bouquet, with an interactive customizer on the right side. Includes routing so it's reachable from the rest of the site.
+Refactor the Balloon Bouquet product page to match the new reference design you provided: a numbered, step-by-step option layout with an inline color picker (up to 3 colors), a live preview gallery, and a quantity stepper — while keeping it on-brand with the existing site (shadcn/ui, Tailwind tokens, current header/breadcrumb).
 
-## Page Layout
+## Design changes
 
-Two-column layout on desktop, stacked on mobile/tablet (matches the responsive style used in the rest of the site).
+**Page (`src/pages/ProductBalloonBouquet.tsx`)**
+- Keep `Header` + breadcrumb. Update the inner header strip to show the "Balloon Bar / Custom Balloon Bouquets" eyebrow + title pattern from your reference.
+- Keep two-column layout (gallery left / customizer right) on `lg+`, stacked on mobile.
 
-```text
-+----------------------------------------------------+
-| Header (existing)                                  |
-+----------------------------------------------------+
-| Breadcrumb: Home / Balloons / Balloon Bouquet      |
-+--------------------------+-------------------------+
-|                          | Title: Custom Balloon   |
-|                          | Bouquet                 |
-|     Product Image        | Price: $34.99           |
-|     (with thumbnails)    | Short description       |
-|                          |                         |
-|                          | --- Customizer ---      |
-|                          | 1. Balloon Topper       |
-|                          | 2. Latex Colors (max 5) |
-|                          | 3. Balloon Weight       |
-|                          | 4. Transport Bag (incl) |
-|                          |                         |
-|                          | Live total              |
-|                          | [ Add to Cart ]         |
-+--------------------------+-------------------------+
-```
+**Gallery (`src/components/product/ProductGallery.tsx`)**
+- Replace static gallery with a **live preview**: large hero image is the currently selected topper image; below it a row of 5 colored circles representing the latex balloons (cycles through the up-to-3 selected colors).
+- Small caption: "Live bouquet preview — image changes when a shopper selects a topper."
+- Lift state up: gallery becomes a controlled component receiving `topperImage` + `selectedColors[]` from the page.
 
-## Customizer Behavior
+**Customizer (`src/components/product/BouquetCustomizer.tsx`)**
+- Replace the slot-grid + dialog flow with the **inline OptionBlock pattern** from your reference (numbered 1–4 steps):
+  1. **Topper** — 2×2 (sm: 4-col) grid of image tiles. Click selects; selected tile gets dark fill + check.
+  2. **Latex colors** — pick up to 3 from a chip grid of 12 colors (Red, Pink, Gold, Silver, White, Black, Blue, Purple, Green, Yellow, Rose Gold, Pastel Blue). Selected chips highlighted; unselected disabled at cap. Counter "X/3 colors selected". Bouquet still uses 5 latex balloons total, cycling through selected colors.
+  3. **Balloon weight** — full-width radio cards (Standard / Premium Foil / Themed).
+  4. **Transport bag** — locked info card "Automatically included… cannot be removed."
+- **Quantity stepper** + sticky **Add to cart** bar at the bottom showing live total: `(base 17.99 + topper + weight) × qty`.
+- Validation: button enabled only when topper, ≥1 color, and weight selected.
 
-1. **Balloon Topper** — single-select tile picker (e.g. Foil Number, Foil Star, Mylar Character, Custom Message). Required.
-2. **Latex Balloon Colors** — pick from 3 color swatches. User assigns colors across the 5 latex balloon slots:
-   - Show 5 numbered balloon slots (1–5).
-   - Tap a slot, then tap a color swatch to assign. Or use a per-slot dropdown of the 3 colors.
-   - Counter shows "5 / 5 latex balloons". Cannot exceed 5 (hard cap, slots are fixed).
-   - A live mini preview shows 5 colored circles reflecting choices.
-3. **Balloon Weight** — single-select tile picker (e.g. Standard Foil Weight, Heart Weight, Star Weight). Required.
-4. **Transport Bag** — shown as **included automatically**, displayed as a locked/checked row with a "Included" badge. No way to remove it. Small info note: "All bouquets ship in a clear transport bag for safe delivery."
+**SlotTile** (`src/components/product/SlotTile.tsx`) — no longer needed for this layout; safe to delete.
 
-Validation: "Add to Cart" disabled until topper, all 5 latex colors, and weight are chosen. Toast confirmation on click (no real cart yet).
+## Tech notes
 
-## Pricing
+- Build small internal helpers `OptionBlock` (numbered step wrapper) and `InfoCard` inside `BouquetCustomizer.tsx`, typed in TS.
+- Use existing tokens (`bg-card`, `border-border`, `text-foreground`, `ring-primary`) instead of raw `stone-*` so it inherits the site theme.
+- Reuse the existing topper/weight image assets in `src/assets/products/` (mapping: Birthday Star→`topper-happy-bday-gold.png`, Number→`topper-number-foil.png`, Heart→`topper-heart-red.png`, Graduation→`topper-character.png`). No new image generation needed; keeps load fast and avoids Unsplash hot-link.
+- Color swatches rendered with a small `colorStyles` map (Tailwind classes), white gets a border so it's visible.
+- Keep `toast` "Added to cart" feedback. Drop the `framer-motion` and `Card` imports from the reference — not currently used in this page; stay consistent with current dependencies (already installed, but unnecessary here).
+- Gallery <-> Customizer state lifted to `ProductBalloonBouquet.tsx` so the preview reacts live.
 
-- Base price: $34.99
-- Topper modifier: e.g. +$0–$8 depending on choice
-- Weight modifier: $0 (or +$2 for premium)
-- Bag: included, $0
-- Live subtotal updates as choices change.
+## Files
 
-## Routing & Navigation
-
-- New route: `/product/balloon-bouquet` added in `src/App.tsx` above the catch-all.
-- Make the existing Hero "Balloon Bouquets" Shop Now button + the "Balloons" popular category link to this page (so it's discoverable).
-- Back link / breadcrumb returns to `/`.
-
-## Files to Create / Modify
-
-**New:**
-- `src/pages/ProductBalloonBouquet.tsx` — page shell (Header + product layout + footer spacing).
-- `src/components/product/ProductGallery.tsx` — main image + thumbnail strip (uses existing balloon asset; placeholder thumbs for now).
-- `src/components/product/BouquetCustomizer.tsx` — the full customizer with state for topper, 5-slot color array, weight, bag.
-- `src/components/product/OptionTile.tsx` — reusable selectable tile (used by topper + weight).
-- `src/components/product/ColorSlot.tsx` — single latex slot with color picker popover.
-
-**Modified:**
-- `src/App.tsx` — register `/product/balloon-bouquet` route.
-- `src/components/Hero.tsx` — link Balloon Bouquets banner CTA to the new page.
-- `src/components/PopularCategories.tsx` — point "Balloons" to the new page.
-
-## Technical Notes
-
-- All state is local React `useState` in `BouquetCustomizer` — no backend needed for this example.
-- Use existing shadcn primitives: `Button`, `Card`, `Badge`, `RadioGroup`, `Popover`, `Separator`, `Toast`.
-- 3 latex colors defined as a typed const `LATEX_COLORS = [{ id, name, hex }, …]` — easy to extend later.
-- Color slots stored as `(string | null)[]` of length 5; "Fill all with…" helper button for convenience.
-- Fully responsive: image full-width on mobile above the customizer; sticky summary bar with price + Add to Cart on mobile bottom (safe-area aware).
-- Tap targets ≥44px, no horizontal scroll, follows the same premium look (rounded-[12px] cards, soft shadow ring) used in `PopularCategories`.
-- No new dependencies.
+- Edit `src/pages/ProductBalloonBouquet.tsx` — own state, pass to children.
+- Rewrite `src/components/product/ProductGallery.tsx` — controlled live preview.
+- Rewrite `src/components/product/BouquetCustomizer.tsx` — new inline step layout.
+- Delete `src/components/product/SlotTile.tsx` — unused after refactor.

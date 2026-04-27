@@ -1,271 +1,262 @@
-import { useMemo, useState } from "react";
-import { ShieldCheck, ShoppingBag } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import { Check, Info, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
-import SlotTile from "./SlotTile";
 import { cn } from "@/lib/utils";
 
 import topperGold from "@/assets/products/topper-happy-bday-gold.png";
-import topperRose from "@/assets/products/topper-happy-bday-rose.png";
-import topperStar from "@/assets/products/topper-star-silver.png";
-import topperHeart from "@/assets/products/topper-heart-red.png";
 import topperNumber from "@/assets/products/topper-number-foil.png";
+import topperHeart from "@/assets/products/topper-heart-red.png";
 import topperChar from "@/assets/products/topper-character.png";
-import latexBlack from "@/assets/products/latex-black.png";
-import latexGold from "@/assets/products/latex-gold.png";
-import latexIvory from "@/assets/products/latex-ivory.png";
-import weightStandard from "@/assets/products/weight-standard.png";
-import weightHeart from "@/assets/products/weight-heart.png";
-import weightStar from "@/assets/products/weight-star.png";
+
+export type Topper = { id: string; name: string; price: number; image: string };
+export type Weight = { id: string; name: string; price: number };
+
+export const TOPPER_OPTIONS: Topper[] = [
+  { id: "birthday-star", name: "Happy Birthday Star", price: 0, image: topperGold },
+  { id: "number-one", name: "Number Topper", price: 4, image: topperNumber },
+  { id: "heart", name: "Heart Topper", price: 3, image: topperHeart },
+  { id: "graduation", name: "Character Topper", price: 5, image: topperChar },
+];
+
+const LATEX_COLORS = [
+  "Red", "Pink", "Gold", "Silver", "White", "Black",
+  "Blue", "Purple", "Green", "Yellow", "Rose Gold", "Pastel Blue",
+];
+
+const COLOR_CLASSES: Record<string, string> = {
+  Red: "bg-red-500",
+  Pink: "bg-pink-400",
+  Gold: "bg-yellow-400",
+  Silver: "bg-slate-300",
+  White: "bg-white border border-black/15",
+  Black: "bg-zinc-900",
+  Blue: "bg-blue-500",
+  Purple: "bg-purple-500",
+  Green: "bg-green-500",
+  Yellow: "bg-yellow-300",
+  "Rose Gold": "bg-rose-300",
+  "Pastel Blue": "bg-sky-200",
+};
+
+const WEIGHTS: Weight[] = [
+  { id: "standard", name: "Standard Balloon Weight", price: 0 },
+  { id: "premium", name: "Premium Foil Weight", price: 2 },
+  { id: "themed", name: "Themed Balloon Weight", price: 4 },
+];
 
 const BASE_PRICE = 17.99;
-const MAX_LATEX = 5;
+const MAX_COLORS = 3;
 
-type Topper = { id: string; name: string; price: number; image: string; swatch: string };
-const TOPPERS: Topper[] = [
-  { id: "hb-gold", name: "Happy Birthday — Gold", price: 0, image: topperGold, swatch: "#e7c46a" },
-  { id: "hb-rose", name: "Happy Birthday — Rose", price: 0, image: topperRose, swatch: "#e8a3a3" },
-  { id: "star-silver", name: "Foil Star — Silver", price: 1, image: topperStar, swatch: "#cdd3da" },
-  { id: "heart-red", name: "Foil Heart — Red", price: 1, image: topperHeart, swatch: "#c43d3d" },
-  { id: "number", name: "Number Foil (Custom)", price: 4, image: topperNumber, swatch: "#f0d27a" },
-  { id: "character", name: "Mylar Character", price: 6, image: topperChar, swatch: "#a8c8e8" },
-];
+type Props = {
+  topper: Topper;
+  onTopperChange: (t: Topper) => void;
+  selectedColors: string[];
+  onSelectedColorsChange: (c: string[]) => void;
+};
 
-type LatexColor = { id: string; name: string; hex: string; image: string };
-const LATEX_COLORS: LatexColor[] = [
-  { id: "black", name: "Black", hex: "#1a1a1a", image: latexBlack },
-  { id: "gold", name: "Gold", hex: "#e7c46a", image: latexGold },
-  { id: "ivory", name: "Ivory", hex: "#f5e9d7", image: latexIvory },
-];
+const BouquetCustomizer = ({ topper, onTopperChange, selectedColors, onSelectedColorsChange }: Props) => {
+  const [weight, setWeight] = useState<Weight>(WEIGHTS[0]);
+  const [quantity, setQuantity] = useState(1);
 
-type Weight = { id: string; name: string; price: number; image: string };
-const WEIGHTS: Weight[] = [
-  { id: "standard", name: "Standard Foil Weight", price: 0, image: weightStandard },
-  { id: "heart", name: "Heart Weight", price: 2, image: weightHeart },
-  { id: "star", name: "Star Weight", price: 2, image: weightStar },
-];
+  const total = useMemo(
+    () => ((BASE_PRICE + topper.price + weight.price) * quantity).toFixed(2),
+    [topper, weight, quantity],
+  );
 
-type PickerState = { kind: "topper" | "latex" | "weight"; slotIndex?: number } | null;
+  const isValid = !!topper && selectedColors.length > 0 && !!weight;
 
-const BouquetCustomizer = () => {
-  const [topper, setTopper] = useState<Topper | null>(null);
-  const [latexSlots, setLatexSlots] = useState<(LatexColor | null)[]>(Array(MAX_LATEX).fill(null));
-  const [weight, setWeight] = useState<Weight | null>(null);
-  const [picker, setPicker] = useState<PickerState>(null);
-
-  const filledLatex = latexSlots.filter(Boolean).length;
-  const total = useMemo(() => BASE_PRICE + (topper?.price ?? 0) + (weight?.price ?? 0), [topper, weight]);
-  const isValid = topper !== null && weight !== null && filledLatex === MAX_LATEX;
-
-  const setLatex = (idx: number, color: LatexColor) => {
-    setLatexSlots((prev) => { const n = [...prev]; n[idx] = color; return n; });
+  const toggleColor = (color: string) => {
+    if (selectedColors.includes(color)) {
+      onSelectedColorsChange(selectedColors.filter((c) => c !== color));
+      return;
+    }
+    if (selectedColors.length < MAX_COLORS) {
+      onSelectedColorsChange([...selectedColors, color]);
+    }
   };
-
-  const closePicker = () => setPicker(null);
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
+      <header>
         <p className="text-[12px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Balloon Bouquets</p>
-        <h1 className="mt-1 font-serif text-3xl sm:text-4xl leading-tight text-foreground">#1 Standard Bouquet</h1>
+        <h1 className="mt-1 font-serif text-3xl sm:text-4xl leading-tight text-foreground">Standard Balloon Bouquet</h1>
+        <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
+          Customize your bouquet with a topper, latex balloon colors, and a balloon weight. Clear transport bag included.
+        </p>
         <div className="mt-3 flex items-baseline gap-2">
-          <span className="text-2xl font-semibold text-foreground">${total.toFixed(2)}</span>
-          {(topper?.price || weight?.price) ? (
-            <span className="text-sm text-muted-foreground">(base ${BASE_PRICE.toFixed(2)})</span>
-          ) : null}
+          <span className="text-2xl font-semibold text-foreground">${total}</span>
+          <span className="text-[12px] text-muted-foreground">total · 938 in stock</span>
         </div>
-        <p className="mt-2 text-[12px] text-muted-foreground">938 in stock</p>
-        <p className="mt-3 text-[14px] leading-relaxed text-muted-foreground">
-          Build your custom bouquet — pick your topper, fill 5 latex balloons in your colors, and choose a weight. A clear transport bag is included.
-        </p>
-      </div>
+      </header>
 
-      <Separator />
-
-      <section aria-label="Bouquet builder">
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-          <SlotTile
-            ariaLabel="Choose balloon topper"
-            label="Topper"
-            imageSrc={topper?.image ?? null}
-            selectedName={topper?.name ?? null}
-            onClick={() => setPicker({ kind: "topper" })}
-          />
-          {latexSlots.map((c, i) => (
-            <SlotTile
-              key={i}
-              ariaLabel={`Latex balloon ${i + 1}`}
-              label={`Latex #${i + 1}`}
-              imageSrc={c?.image ?? null}
-              selectedName={c ? `Latex — ${c.name}` : null}
-              onClick={() => setPicker({ kind: "latex", slotIndex: i })}
-            />
-          ))}
-          <SlotTile
-            ariaLabel="Clear transport bag included"
-            label="Transport Bag"
-            locked
-            selectedName="Clear Transport Bag"
-            imageBg="#e6f0f5"
-          />
+      <OptionBlock number={1} title="Choose your balloon topper" helper="Pick the foil centerpiece for your bouquet.">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {TOPPER_OPTIONS.map((t) => {
+            const active = topper.id === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => onTopperChange(t)}
+                aria-pressed={active}
+                className={cn(
+                  "group rounded-[14px] border bg-card p-2.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md",
+                  active ? "border-primary ring-2 ring-primary/40" : "border-border",
+                )}
+              >
+                <div className={cn("aspect-square w-full overflow-hidden rounded-[10px]", active ? "bg-primary/5" : "bg-muted")}>
+                  <img src={t.image} alt={t.name} className="h-full w-full object-contain p-2" />
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-1">
+                  <span className="text-[12px] font-semibold leading-tight text-foreground">{t.name}</span>
+                  {active && <Check className="h-3.5 w-3.5 shrink-0 text-primary" />}
+                </div>
+                <p className="text-[11px] text-muted-foreground">{t.price ? `+$${t.price.toFixed(2)}` : "Included"}</p>
+              </button>
+            );
+          })}
         </div>
-        <p className="mt-3 text-center text-[12px] text-muted-foreground">
-          {filledLatex} / {MAX_LATEX} latex balloons selected
-        </p>
-      </section>
+      </OptionBlock>
 
-      <Separator />
-
-      <section aria-labelledby="weight-heading">
-        <div className="mb-2 flex items-center justify-between">
-          <h2 id="weight-heading" className="text-[14px] font-semibold tracking-tight">
-            Balloon Weight <span className="text-destructive">*</span>
-          </h2>
-          <span className="text-[12px] text-muted-foreground">{weight ? weight.name : "Choose one"}</span>
+      <OptionBlock number={2} title="Pick your latex colors" helper="Choose up to 3 colors — we'll mix them across the 5 latex balloons.">
+        <p className="mb-2 text-[12px] font-medium text-muted-foreground">{selectedColors.length}/{MAX_COLORS} colors selected</p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {LATEX_COLORS.map((color) => {
+            const selected = selectedColors.includes(color);
+            const disabled = !selected && selectedColors.length >= MAX_COLORS;
+            return (
+              <button
+                key={color}
+                type="button"
+                disabled={disabled}
+                onClick={() => toggleColor(color)}
+                aria-pressed={selected}
+                className={cn(
+                  "flex items-center gap-2 rounded-[12px] border bg-card p-2.5 text-left text-[13px] transition-all",
+                  selected ? "border-primary ring-2 ring-primary/30 shadow-sm" : "border-border",
+                  disabled ? "cursor-not-allowed opacity-40" : "hover:-translate-y-0.5 hover:shadow-sm",
+                )}
+              >
+                <span className={cn("h-6 w-6 shrink-0 rounded-full ring-1 ring-black/10", COLOR_CLASSES[color])} />
+                <span className="font-medium text-foreground">{color}</span>
+                {selected && <Check className="ml-auto h-3.5 w-3.5 text-primary" />}
+              </button>
+            );
+          })}
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          {WEIGHTS.map((w) => (
-            <button
-              key={w.id}
-              type="button"
-              onClick={() => setPicker({ kind: "weight" })}
-              aria-pressed={weight?.id === w.id}
-              className={cn(
-                "flex min-h-[110px] flex-col items-center gap-1 rounded-[12px] border bg-white p-2 text-center ring-1 ring-black/[0.06] transition-all",
-                weight?.id === w.id ? "border-primary ring-2 ring-primary/40" : "border-transparent hover:-translate-y-0.5 hover:ring-black/15",
-              )}
-            >
-              <img src={w.image} alt="" className="h-12 w-12 object-contain" />
-              <span className="text-[12px] font-semibold leading-tight">{w.name}</span>
-              <span className="text-[11px] text-muted-foreground">{w.price > 0 ? `+$${w.price.toFixed(2)}` : "Included"}</span>
-            </button>
-          ))}
+      </OptionBlock>
+
+      <OptionBlock number={3} title="Choose a balloon weight" helper="Anchors your bouquet so it stays put.">
+        <div className="flex flex-col gap-2">
+          {WEIGHTS.map((w) => {
+            const active = weight.id === w.id;
+            return (
+              <button
+                key={w.id}
+                type="button"
+                onClick={() => setWeight(w)}
+                aria-pressed={active}
+                className={cn(
+                  "flex w-full items-center justify-between rounded-[12px] border bg-card p-3.5 text-left transition-all hover:shadow-sm",
+                  active ? "border-primary ring-2 ring-primary/30" : "border-border",
+                )}
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className={cn(
+                      "flex h-5 w-5 items-center justify-center rounded-full border-2",
+                      active ? "border-primary bg-primary" : "border-muted-foreground/40",
+                    )}
+                  >
+                    {active && <Check className="h-3 w-3 text-primary-foreground" />}
+                  </span>
+                  <span className="text-[14px] font-semibold text-foreground">{w.name}</span>
+                </div>
+                <span className="text-[12px] text-muted-foreground">{w.price ? `+$${w.price.toFixed(2)}` : "Included"}</span>
+              </button>
+            );
+          })}
         </div>
-      </section>
+      </OptionBlock>
 
-      <Separator />
-
-      <div className="flex items-start gap-3 rounded-[12px] bg-muted/40 px-3 py-3 ring-1 ring-black/[0.06]">
-        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-black/10">
-          <ShieldCheck className="h-4 w-4 text-foreground/70" />
-        </span>
-        <p className="text-[12px] leading-snug text-muted-foreground">
-          <span className="font-semibold text-foreground">Clear Transport Bag</span> is automatically included with every bouquet for safe pick-up & delivery. It cannot be removed.
-        </p>
-      </div>
-
-      <div className="sticky bottom-0 -mx-3 sm:mx-0 mt-2 border-t bg-background/95 px-3 py-3 backdrop-blur sm:static sm:rounded-[12px] sm:border sm:bg-card sm:p-4 sm:shadow-sm pb-[max(env(safe-area-inset-bottom),0.75rem)]">
-        {!isValid && <p className="mb-2 text-center text-[12px] text-muted-foreground">Please select a product for all items.</p>}
-        <div className="flex items-center justify-between gap-3">
+      <OptionBlock number={4} title="Transportation bag" helper="Automatically included with every bouquet.">
+        <div className="flex items-start gap-3 rounded-[12px] border border-dashed border-border bg-muted/40 p-3.5">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card ring-1 ring-black/10">
+            <Info className="h-4 w-4 text-foreground/70" />
+          </span>
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Total</p>
-            <p className="text-xl font-semibold text-foreground">${total.toFixed(2)}</p>
+            <p className="text-[13px] font-semibold text-foreground">Clear transport bag included</p>
+            <p className="mt-0.5 text-[12px] text-muted-foreground">
+              Required for safe pick-up & delivery — this item cannot be removed.
+            </p>
+          </div>
+        </div>
+      </OptionBlock>
+
+      <div className="sticky bottom-0 -mx-3 mt-2 border-t bg-background/95 px-3 py-3 backdrop-blur sm:static sm:mx-0 sm:rounded-[14px] sm:border sm:bg-card sm:p-4 sm:shadow-sm pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+        {!isValid && (
+          <p className="mb-2 text-center text-[12px] text-muted-foreground">
+            Pick a topper, at least one latex color, and a weight to continue.
+          </p>
+        )}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center justify-between gap-3 sm:justify-start">
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Total</p>
+              <p className="text-xl font-semibold text-foreground">${total}</p>
+            </div>
+            <div className="flex items-center gap-1 rounded-full border bg-card px-1 py-1">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-lg text-foreground hover:bg-muted"
+              >
+                −
+              </button>
+              <span className="w-6 text-center text-sm font-semibold tabular-nums">{quantity}</span>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                onClick={() => setQuantity((q) => q + 1)}
+                className="flex h-8 w-8 items-center justify-center rounded-full text-lg text-foreground hover:bg-muted"
+              >
+                +
+              </button>
+            </div>
           </div>
           <Button
             size="lg"
             disabled={!isValid}
-            onClick={() => toast({ title: "Added to cart", description: `Custom Balloon Bouquet — $${total.toFixed(2)}` })}
-            className="min-h-12 flex-1 sm:flex-none sm:min-w-[200px]"
+            onClick={() =>
+              toast({ title: "Added to cart", description: `Custom Balloon Bouquet × ${quantity} — $${total}` })
+            }
+            className="min-h-12 sm:min-w-[240px]"
           >
-            <ShoppingBag className="mr-2 h-4 w-4" />
-            {isValid ? "Add to Cart" : "Complete bouquet"}
+            <ShoppingCart className="mr-2 h-4 w-4" />
+            Add customized bouquet to cart
           </Button>
         </div>
       </div>
-
-      <Dialog open={picker !== null} onOpenChange={(o) => !o && closePicker()}>
-        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
-          {picker?.kind === "topper" && (
-            <>
-              <DialogHeader>
-                <DialogTitle>Choose your topper</DialogTitle>
-                <DialogDescription>The centerpiece foil balloon for your bouquet.</DialogDescription>
-              </DialogHeader>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {TOPPERS.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => { setTopper(t); closePicker(); }}
-                    className={cn(
-                      "flex flex-col items-center gap-2 rounded-[12px] border bg-white p-3 ring-1 ring-black/[0.06] transition-all hover:-translate-y-0.5 hover:ring-primary/40",
-                      topper?.id === t.id && "ring-2 ring-primary",
-                    )}
-                  >
-                    <img src={t.image} alt={t.name} className="h-24 w-24 object-contain" />
-                    <span className="text-center text-[12px] font-semibold leading-tight">{t.name}</span>
-                    <span className="text-[11px] text-muted-foreground">{t.price > 0 ? `+$${t.price.toFixed(2)}` : "Included"}</span>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-
-          {picker?.kind === "latex" && (
-            <>
-              <DialogHeader>
-                <DialogTitle>Choose latex color</DialogTitle>
-                <DialogDescription>Pick a color for slot #{(picker.slotIndex ?? 0) + 1}.</DialogDescription>
-              </DialogHeader>
-              <div className="grid grid-cols-3 gap-3">
-                {LATEX_COLORS.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => { if (picker.slotIndex !== undefined) setLatex(picker.slotIndex, c); closePicker(); }}
-                    className="flex flex-col items-center gap-2 rounded-[12px] border bg-white p-3 ring-1 ring-black/[0.06] transition-all hover:-translate-y-0.5 hover:ring-primary/40"
-                  >
-                    <img src={c.image} alt={c.name} className="h-24 w-24 object-contain" />
-                    <span className="text-[12px] font-semibold">{c.name}</span>
-                  </button>
-                ))}
-              </div>
-              {picker.slotIndex !== undefined && latexSlots[picker.slotIndex] && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLatexSlots((prev) => { const n = [...prev]; n[picker.slotIndex!] = null; return n; });
-                    closePicker();
-                  }}
-                  className="mt-2 text-center text-[12px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-                >
-                  Clear this slot
-                </button>
-              )}
-            </>
-          )}
-
-          {picker?.kind === "weight" && (
-            <>
-              <DialogHeader>
-                <DialogTitle>Choose your weight</DialogTitle>
-                <DialogDescription>Keeps the bouquet anchored and looking great.</DialogDescription>
-              </DialogHeader>
-              <div className="grid grid-cols-3 gap-3">
-                {WEIGHTS.map((w) => (
-                  <button
-                    key={w.id}
-                    type="button"
-                    onClick={() => { setWeight(w); closePicker(); }}
-                    className={cn(
-                      "flex flex-col items-center gap-2 rounded-[12px] border bg-white p-3 ring-1 ring-black/[0.06] transition-all hover:-translate-y-0.5 hover:ring-primary/40",
-                      weight?.id === w.id && "ring-2 ring-primary",
-                    )}
-                  >
-                    <img src={w.image} alt={w.name} className="h-24 w-24 object-contain" />
-                    <span className="text-center text-[12px] font-semibold leading-tight">{w.name}</span>
-                    <span className="text-[11px] text-muted-foreground">{w.price > 0 ? `+$${w.price.toFixed(2)}` : "Included"}</span>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };
+
+type OptionBlockProps = { number: number; title: string; helper: string; children: ReactNode };
+const OptionBlock = ({ number, title, helper, children }: OptionBlockProps) => (
+  <section className="rounded-[14px] border bg-card p-4 sm:p-5">
+    <div className="mb-3 flex items-start gap-3">
+      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-[12px] font-semibold text-primary-foreground">
+        {number}
+      </span>
+      <div>
+        <h2 className="text-[15px] font-semibold leading-tight text-foreground">{title}</h2>
+        <p className="mt-0.5 text-[12px] text-muted-foreground">{helper}</p>
+      </div>
+    </div>
+    {children}
+  </section>
+);
 
 export default BouquetCustomizer;
