@@ -4,6 +4,8 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { AllCategoriesButton } from "@/components/MegaMenu";
 import MobileCategoryNav from "@/components/MobileCategoryNav";
 import InstantSearch from "@/components/InstantSearch";
+import AnnouncementBar from "@/components/AnnouncementBar";
+import { useCart } from "@/lib/cart";
 
 const topLeftLinks = ["About Us", "Contact Us", "Delivery", "Color Chart"];
 const mainLinks = ["Balloon Menu", "Balloon Book"];
@@ -53,9 +55,11 @@ const Logo = ({ size = "default" }: { size?: "sm" | "default" }) => {
 
 const Header = () => {
   const [open, setOpen] = useState(false);
+  const { count, openCart } = useCart();
 
   return (
-    <header className="w-full bg-header text-foreground" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+    <header className="sticky top-0 z-30 w-full bg-header text-foreground border-b border-header-border/60 backdrop-blur supports-[backdrop-filter]:bg-header/95" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+      <AnnouncementBar />
       {/* Top utility bar — desktop only */}
       <div className="hidden lg:block border-b border-header-border">
         <div className="mx-auto flex h-9 w-full max-w-[1450px] items-center justify-between px-4 md:px-6 text-xs text-header-muted">
@@ -175,16 +179,19 @@ const Header = () => {
             >
               <User className="h-5 w-5" />
             </a>
-            <a
-              href="#"
-              aria-label="Cart, 1 item"
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
               className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage-soft text-foreground hover:bg-sage hover:text-sage-foreground transition-colors"
             >
               <ShoppingCart className="h-5 w-5" />
-              <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-badge-red px-1 text-[10px] font-bold text-white">
-                1
-              </span>
-            </a>
+              {count > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-badge-red px-1 text-[10px] font-bold text-white">
+                  {count}
+                </span>
+              )}
+            </button>
           </div>
         </div>
 
