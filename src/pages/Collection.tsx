@@ -10,7 +10,7 @@ import CommunityCTA from "@/components/sections/CommunityCTA";
 import RecentlyViewed from "@/components/product/RecentlyViewed";
 import { getCollectionMeta } from "@/config/collectionMeta";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
-import { ALL_PRODUCTS } from "@/lib/mockProducts";
+import { getAllMockProducts } from "@/lib/mockProducts";
 
 const Collection = () => {
   const { slug = "featured" } = useParams();
@@ -20,10 +20,10 @@ const Collection = () => {
     description: meta.description,
   });
 
-  const products = useMemo(
-    () => (meta.filter ? ALL_PRODUCTS.filter(meta.filter) : ALL_PRODUCTS),
-    [meta],
-  );
+  const products = useMemo(() => {
+    const all = getAllMockProducts();
+    return meta.filter ? all.filter(meta.filter) : all;
+  }, [meta]);
 
   const hero = (
     <EditorialHero
