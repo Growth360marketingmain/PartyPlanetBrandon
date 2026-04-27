@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import heroGraduation from "@/assets/hero-graduation.jpg";
 import heroGraduationVideo from "@/assets/hero-graduation.mp4.asset.json";
 import heroBalloons from "@/assets/hero-balloons.jpg";
@@ -20,6 +21,18 @@ const HighlightItem = ({ emoji, label }: { emoji: string; label: string }) => (
 );
 
 const Hero = () => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    const tryPlay = () => v.play().catch(() => {});
+    tryPlay();
+    v.addEventListener("loadeddata", tryPlay);
+    return () => v.removeEventListener("loadeddata", tryPlay);
+  }, []);
+
   return (
     <section className="w-full bg-background">
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
@@ -32,6 +45,7 @@ const Hero = () => {
             className="group relative block aspect-[16/9] sm:aspect-[2/1] md:aspect-[21/9] lg:aspect-auto lg:h-full overflow-hidden rounded-[10px] animate-fade-in bg-[#0b1430]"
           >
             <video
+              ref={videoRef}
               src={heroGraduationVideo.url}
               poster={heroGraduation}
               autoPlay
