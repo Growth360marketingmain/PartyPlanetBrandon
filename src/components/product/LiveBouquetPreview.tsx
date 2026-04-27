@@ -56,7 +56,7 @@ const SLOTS: Array<{ left: number; top: number; rot: number; z: number }> = [
 ];
 
 const BALLOON_W = 24; // % of container width
-const BALLOON_H = 28; // % of container height
+const BALLOON_H = 30; // % of container height
 const KNOT_TARGET = { x: 50, y: 90 }; // strings converge just above the weight
 
 type Props = {
@@ -134,101 +134,108 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
               zIndex: 3 + s.z,
             }}
           >
-            {/* True latex balloon silhouette via SVG path */}
+            {/* True latex balloon silhouette via SVG path (reference-matched) */}
             <svg
-              viewBox="0 0 100 120"
+              viewBox="0 0 200 320"
               className="h-full w-full overflow-visible"
               preserveAspectRatio="xMidYMid meet"
-              style={{ transition: "filter 300ms ease" }}
             >
               <defs>
-                {/* Body fill: radial highlight upper-left, deeper shade lower-right */}
-                <radialGradient id={gradId} cx="35%" cy="30%" r="80%">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
-                  <stop offset="20%" stopColor={c.highlight} stopOpacity="0.9" />
-                  <stop offset="55%" stopColor={c.fill} stopOpacity="1" />
-                  <stop offset="100%" stopColor="#000000" stopOpacity="0.35" />
+                {/* Body fill: bright on upper-right, deeper shade on lower-left */}
+                <radialGradient id={gradId} cx="68%" cy="30%" r="78%">
+                  <stop offset="0%" stopColor={c.highlight} stopOpacity="1" />
+                  <stop offset="35%" stopColor={c.fill} stopOpacity="1" />
+                  <stop offset="100%" stopColor="#000000" stopOpacity="0.32" />
                 </radialGradient>
-                {/* Long vertical gloss streak */}
+                {/* Bright glossy reflection on upper-right */}
                 <radialGradient id={glossId} cx="50%" cy="35%" r="55%">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
-                  <stop offset="50%" stopColor="#ffffff" stopOpacity="0.25" />
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+                  <stop offset="55%" stopColor="#ffffff" stopOpacity="0.2" />
                   <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
                 </radialGradient>
-                {/* Right-side soft sheen */}
+                {/* Soft secondary sheen */}
                 <radialGradient id={sheenId} cx="50%" cy="50%" r="60%">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.5" />
                   <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
                 </radialGradient>
               </defs>
 
-              {/* Drop shadow under the balloon */}
+              {/* Soft contact shadow */}
               <ellipse
-                cx="50"
-                cy="106"
-                rx="22"
-                ry="3"
+                cx="100"
+                cy="312"
+                rx="40"
+                ry="4"
                 fill="rgba(0,0,0,0.18)"
-                filter="blur(2px)"
               />
 
-              {/* Balloon body — classic latex shape:
-                  rounded wide shoulders, slight top crown, tapering to narrow base */}
+              {/* Balloon body — teardrop latex shape per reference */}
               <path
-                d="
-                  M50 4
-                  C 74 4, 94 24, 94 52
-                  C 94 74, 82 92, 64 100
-                  C 58 103, 54 105, 52 107
-                  L 50 110
-                  L 48 107
-                  C 46 105, 42 103, 36 100
-                  C 18 92, 6 74, 6 52
-                  C 6 24, 26 4, 50 4
-                  Z
-                "
+                d="M 100 10
+                   C 150 10, 190 55, 190 125
+                   C 190 205, 145 260, 110 275
+                   C 105 285, 95 285, 90 275
+                   C 55 260, 10 205, 10 125
+                   C 10 55, 50 10, 100 10 Z"
                 fill={`url(#${gradId})`}
-                stroke="rgba(0,0,0,0.08)"
-                strokeWidth="0.4"
+                stroke="rgba(0,0,0,0.1)"
+                strokeWidth="0.6"
               />
 
-              {/* Main vertical gloss streak (upper-left) */}
+              {/* Bright glossy reflection on upper-right */}
               <ellipse
-                cx="32"
-                cy="38"
-                rx="6"
-                ry="22"
+                cx="138"
+                cy="70"
+                rx="14"
+                ry="38"
                 fill={`url(#${glossId})`}
-                transform="rotate(-12 32 38)"
+                transform="rotate(18 138 70)"
               />
-              {/* Small curved specular highlight near top */}
+              {/* Small specular spot near top-right */}
               <ellipse
-                cx="48"
-                cy="20"
-                rx="7"
+                cx="150"
+                cy="48"
+                rx="6"
                 ry="3"
                 fill="#ffffff"
-                fillOpacity="0.55"
-                transform="rotate(-25 48 20)"
+                fillOpacity="0.85"
+                transform="rotate(30 150 48)"
               />
-              {/* Right-side soft sheen */}
+              {/* Soft secondary highlight on left shoulder */}
               <ellipse
-                cx="78"
-                cy="55"
-                rx="6"
-                ry="18"
+                cx="58"
+                cy="80"
+                rx="10"
+                ry="22"
                 fill={`url(#${sheenId})`}
+                transform="rotate(-20 58 80)"
+                opacity="0.45"
+              />
+              {/* Subtle darker edge shading on lower-left */}
+              <path
+                d="M 10 125
+                   C 10 205, 55 260, 90 275
+                   C 75 268, 40 230, 22 175
+                   C 14 155, 10 140, 10 125 Z"
+                fill="rgba(0,0,0,0.18)"
               />
 
-              {/* Knot / nipple */}
+              {/* Knot — sits below the body */}
               <path
-                d="M46 109 Q50 118 54 109 Q52 113 50 113 Q48 113 46 109 Z"
+                d="M 85 275
+                   C 90 265, 110 265, 115 275
+                   L 120 295
+                   C 105 305, 95 305, 80 295 Z"
                 fill={c.fill}
-                stroke="rgba(0,0,0,0.35)"
-                strokeWidth="0.5"
+                stroke="rgba(0,0,0,0.4)"
+                strokeWidth="0.6"
               />
+              {/* Knot shading */}
               <path
-                d="M46 109 Q50 118 54 109 Q52 113 50 113 Q48 113 46 109 Z"
+                d="M 85 275
+                   C 90 265, 110 265, 115 275
+                   L 120 295
+                   C 105 305, 95 305, 80 295 Z"
                 fill="rgba(0,0,0,0.35)"
               />
             </svg>
