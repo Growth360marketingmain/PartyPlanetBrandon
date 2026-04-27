@@ -309,8 +309,8 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
         );
       })}
 
-      {/* LAYER 4: Topper — sits at top, BEHIND the upper latex row so they overlap its lower edge */}
-      <div className="pointer-events-none absolute left-[48%] top-[2%] z-[1] h-[32%] w-[42%] -translate-x-1/2">
+      {/* LAYER 4: Topper — centered above the latex cluster, BEHIND the upper latex row */}
+      <div className="pointer-events-none absolute left-1/2 top-[2%] z-[1] h-[32%] w-[42%] -translate-x-1/2">
         <img
           key={topper.id}
           src={topper.image}
