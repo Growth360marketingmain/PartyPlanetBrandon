@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Heart, MapPin, Menu, Phone, Search, ShoppingCart, User, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { AllCategoriesButton } from "@/components/MegaMenu";
+import MobileCategoryNav from "@/components/MobileCategoryNav";
 
 const topLeftLinks = ["About Us", "Contact Us", "Delivery", "Color Chart"];
 const mainLinks = ["Balloon Menu", "Balloon Book"];
@@ -108,7 +110,7 @@ const Header = () => {
       {/* Main nav row */}
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-3 md:py-4">
         {/* Top line: hamburger (mobile) + logo + actions */}
-        <div className="flex items-center justify-between gap-2 sm:gap-3 lg:gap-6">
+        <div className="relative flex items-center justify-between gap-2 sm:gap-3 lg:gap-6">
           {/* Mobile hamburger */}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -132,9 +134,11 @@ const Header = () => {
                 </button>
               </div>
               <nav className="flex flex-col p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] gap-1 text-base font-medium text-foreground">
-                <a href="#" className="flex items-center gap-3 rounded-md py-3 px-3 hover:bg-sage-soft">
-                  <Menu className="h-5 w-5" /> All Categories
-                </a>
+                <div className="px-1 pb-2 text-xs font-semibold uppercase tracking-wider text-header-muted">
+                  Shop Categories
+                </div>
+                <MobileCategoryNav onNavigate={() => setOpen(false)} />
+                <div className="my-2 h-px bg-header-border" />
                 {mainLinks.map((label) => (
                   <a key={label} href="#" className="rounded-md py-3 px-3 hover:bg-sage-soft">
                     {label}
@@ -165,14 +169,8 @@ const Header = () => {
 
           <Logo />
 
-          {/* Desktop: All Categories + search inline */}
-          <button
-            type="button"
-            className="hidden lg:inline-flex items-center gap-2 rounded-full bg-sage px-5 py-2.5 text-sm font-medium text-sage-foreground shadow-sm hover:opacity-90 transition-opacity whitespace-nowrap"
-          >
-            <Menu className="h-4 w-4" />
-            All Categories
-          </button>
+          {/* Desktop: All Categories mega menu trigger */}
+          <AllCategoriesButton />
 
           <div className="hidden md:block flex-1 max-w-2xl">
             <SearchInput />
