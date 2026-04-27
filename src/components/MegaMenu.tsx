@@ -7,7 +7,7 @@ import {
   categoryHref,
   getCategoryPath,
 } from "@/config/categories";
-import { CATEGORY_META, getCategoryMeta } from "@/config/categoryMeta";
+import { getCategoryMeta } from "@/config/categoryMeta";
 
 /**
  * Premium mega menu.
@@ -47,7 +47,6 @@ const MegaMenu = ({
   const focused = trail[trail.length - 1] ?? CATEGORIES[0];
   const hasChildren = (focused.children?.length ?? 0) > 0;
   const meta = getCategoryMeta(topLevelSlug);
-  const FeaturedIcon = meta.icon;
 
   if (!open) return null;
 
@@ -223,42 +222,9 @@ const MegaMenu = ({
               )}
             </div>
 
-            {/* ===== Right: featured visual card ===== */}
+            {/* ===== Right: rotating promo carousel ===== */}
             <aside className="hidden lg:block border-l border-header-border/60 p-5">
-              <Link
-                to={categoryHref(topLevelSlug)}
-                onClick={onClose}
-                className="group relative block h-full overflow-hidden rounded-2xl shadow-md hover:shadow-xl transition-all duration-300"
-              >
-                <img
-                  src={meta.image}
-                  alt={trail[0]?.name ?? ""}
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  loading="lazy"
-                />
-                {/* Gradient overlay for legibility */}
-                <div className="absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/30 to-transparent" />
-
-                {/* Top icon chip */}
-                <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-background/90 backdrop-blur px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-foreground">
-                  <FeaturedIcon className="h-3.5 w-3.5" strokeWidth={2.5} />
-                  Featured
-                </div>
-
-                {/* Bottom copy + CTA */}
-                <div className="absolute inset-x-0 bottom-0 p-5 text-background">
-                  <h3 className="text-xl font-extrabold tracking-tight">
-                    {trail[0]?.name}
-                  </h3>
-                  <p className="mt-1 text-xs text-background/85 leading-snug">
-                    {meta.tagline}
-                  </p>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold">
-                    Explore
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </div>
-              </Link>
+              <MegaMenuPromoCarousel onNavigate={onClose} />
             </aside>
           </div>
         </div>
