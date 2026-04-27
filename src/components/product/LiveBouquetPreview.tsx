@@ -134,6 +134,19 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
               </radialGradient>
             );
           })}
+          {/* Topper tint mask — only the foil region. */}
+          <radialGradient id="tint-topper" cx="50%" cy="50%" r="50%">
+            <stop offset="0%"  stopColor={topper?.tint ?? "#ffffff"} stopOpacity={topper?.tint ? 0.85 : 0} />
+            <stop offset="60%" stopColor={topper?.tint ?? "#ffffff"} stopOpacity={topper?.tint ? 0.7 : 0} />
+            <stop offset="90%" stopColor={topper?.tint ?? "#ffffff"} stopOpacity={topper?.tint ? 0.2 : 0} />
+            <stop offset="100%" stopColor={topper?.tint ?? "#ffffff"} stopOpacity="0" />
+          </radialGradient>
+          {/* Weight tint mask — only the bow region. */}
+          <radialGradient id="tint-weight" cx="50%" cy="50%" r="50%">
+            <stop offset="0%"  stopColor={weight?.tint ?? "#ffffff"} stopOpacity={weight?.tint ? 0.9 : 0} />
+            <stop offset="65%" stopColor={weight?.tint ?? "#ffffff"} stopOpacity={weight?.tint ? 0.7 : 0} />
+            <stop offset="100%" stopColor={weight?.tint ?? "#ffffff"} stopOpacity="0" />
+          </radialGradient>
         </defs>
         {LATEX_TINT_SPOTS.map((spot, i) => (
           <ellipse
@@ -145,6 +158,26 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
             fill={`url(#tint-${i})`}
           />
         ))}
+        {topper?.tint && (
+          <ellipse
+            key={`topper-tint-${topper.id}`}
+            cx={TOPPER_TINT_SPOT.cx}
+            cy={TOPPER_TINT_SPOT.cy}
+            rx={TOPPER_TINT_SPOT.rx}
+            ry={TOPPER_TINT_SPOT.ry}
+            fill="url(#tint-topper)"
+          />
+        )}
+        {weight?.tint && (
+          <ellipse
+            key={`weight-tint-${weight.id}`}
+            cx={WEIGHT_TINT_SPOT.cx}
+            cy={WEIGHT_TINT_SPOT.cy}
+            rx={WEIGHT_TINT_SPOT.rx}
+            ry={WEIGHT_TINT_SPOT.ry}
+            fill="url(#tint-weight)"
+          />
+        )}
       </svg>
 
       {/* TOPPER tint: paints chosen topper color over the foil circle. */}
