@@ -3,6 +3,7 @@ export type LatexColor = {
   name: string;
   fill: string;
   highlight: string;
+  gradient: string;
   ring?: boolean;
 };
 
@@ -20,155 +21,170 @@ export type WeightOption = {
   image: string;
 };
 
+export type LatexSelection = { color: LatexColor; qty: number };
+
 const PLACEHOLDER: LatexColor = {
   id: "placeholder",
   name: "—",
   fill: "#e5e7eb",
   highlight: "#f8fafc",
+  gradient:
+    "radial-gradient(circle at 30% 30%, #ffffff 0%, #eef0f3 35%, #d6dade 70%, #b8bec4 100%)",
   ring: true,
 };
 
-/** Spread up to 3 selected colors across exactly 5 latex balloons. */
-export const distributeColors = (selected: LatexColor[]): LatexColor[] => {
-  if (selected.length === 0) return Array(5).fill(PLACEHOLDER);
-  if (selected.length === 1) return Array(5).fill(selected[0]);
-  const [c1, c2, c3] = selected;
-  if (selected.length === 2) return [c1, c2, c1, c2, c1];
-  return [c1, c2, c3, c1, c2];
+/** Expand selections to exactly 5 balloon slots, in order, no shuffling. */
+export const expandSelections = (selections: LatexSelection[]): LatexColor[] => {
+  const out: LatexColor[] = [];
+  for (const s of selections) {
+    for (let i = 0; i < s.qty; i++) out.push(s.color);
+    if (out.length >= 5) break;
+  }
+  while (out.length < 5) out.push(PLACEHOLDER);
+  return out.slice(0, 5);
 };
 
-// Fixed positions inside the 100×100 viewBox.
-// [cx, cy, rx, ry] for each of the 5 latex balloons.
-const POSITIONS: Array<[number, number, number, number]> = [
-  [32, 34, 11, 13], // back-left
-  [68, 34, 11, 13], // back-right
-  [22, 52, 12, 14], // front-left
-  [50, 48, 13, 15], // front-center
-  [78, 52, 12, 14], // front-right
+// 5 fixed slot positions (percent), tight cluster directly under the topper.
+// [left%, top%, rotateDeg, z]
+const SLOTS: Array<{ left: number; top: number; rot: number; z: number }> = [
+  { left: 38, top: 38, rot: -6, z: 1 }, // back-left
+  { left: 62, top: 38, rot: 6, z: 1 }, // back-right
+  { left: 30, top: 50, rot: -3, z: 2 }, // mid-left
+  { left: 70, top: 50, rot: 4, z: 2 }, // mid-right
+  { left: 50, top: 56, rot: 0, z: 3 }, // front-center
 ];
 
-// Knot point at the bottom of the weight, where all strings converge.
-const KNOT: [number, number] = [50, 84];
+const BALLOON_W = 22; // % of container width
+const BALLOON_H = 26; // % of container height
+const KNOT_TARGET = { x: 50, y: 88 }; // strings converge just above the weight
 
 type Props = {
   topper: TopperOption;
   weight: WeightOption;
-  selectedColors: LatexColor[];
+  latexSelections: LatexSelection[];
 };
 
-const LiveBouquetPreview = ({ topper, weight, selectedColors }: Props) => {
-  const balloons = distributeColors(selectedColors);
+const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
+  const balloons = expandSelections(latexSelections);
 
   return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-gradient-to-br from-muted/60 via-background to-muted/30 ring-1 ring-black/[0.06] shadow-[0_10px_40px_-12px_rgba(0,0,0,0.18)]">
-      {/* Subtle radial highlight for depth */}
+    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[18px] bg-gradient-to-br from-muted/50 via-background to-muted/20 ring-1 ring-black/[0.06] shadow-[0_10px_40px_-12px_rgba(0,0,0,0.18)]">
+      {/* Soft ambient highlight */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-70"
         style={{
           background:
-            "radial-gradient(ellipse 60% 45% at 50% 30%, rgba(255,255,255,0.55), transparent 70%)",
+            "radial-gradient(ellipse 55% 40% at 50% 25%, rgba(255,255,255,0.55), transparent 70%)",
         }}
       />
 
-      {/* Layered SVG: strings + balloons */}
+      {/* LAYER 1: Strings (under everything else) */}
       <svg
         viewBox="0 0 100 100"
+        preserveAspectRatio="none"
         className="absolute inset-0 h-full w-full"
-        preserveAspectRatio="xMidYMid meet"
         aria-hidden
       >
-        <defs>
-          {balloons.map((c, i) => (
-            <radialGradient
-              key={`grad-${i}-${c.id}`}
-              id={`balloon-grad-${i}`}
-              cx="35%"
-              cy="30%"
-              r="70%"
-            >
-              <stop offset="0%" stopColor={c.highlight} stopOpacity="0.95" />
-              <stop offset="60%" stopColor={c.fill} />
-              <stop offset="100%" stopColor={c.fill} stopOpacity="0.92" />
-            </radialGradient>
-          ))}
-        </defs>
-
-        {/* LAYER: strings — curved bezier from each balloon's bottom to the knot */}
-        <g stroke="hsl(var(--muted-foreground) / 0.45)" strokeWidth="0.35" fill="none" strokeLinecap="round">
-          {POSITIONS.map(([cx, cy, , ry], i) => {
-            const startX = cx;
-            const startY = cy + ry; // bottom of the balloon
-            const ctrlX = (cx + KNOT[0]) / 2 + (i % 2 === 0 ? -3 : 3);
-            const ctrlY = (startY + KNOT[1]) / 2 + 6;
+        <g stroke="rgba(20,20,20,0.45)" strokeWidth="0.25" fill="none" strokeLinecap="round">
+          {SLOTS.map((s, i) => {
+            const startX = s.left;
+            const startY = s.top + BALLOON_H / 2; // bottom of balloon
+            const ctrlX = (startX + KNOT_TARGET.x) / 2 + (i % 2 === 0 ? -2 : 2);
+            const ctrlY = (startY + KNOT_TARGET.y) / 2 + 4;
             return (
               <path
                 key={`string-${i}`}
-                d={`M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${KNOT[0]} ${KNOT[1]}`}
+                d={`M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${KNOT_TARGET.x} ${KNOT_TARGET.y}`}
               />
             );
           })}
         </g>
-
-        {/* LAYER: 5 latex balloons */}
-        {POSITIONS.map(([cx, cy, rx, ry], i) => {
-          const c = balloons[i];
-          return (
-            <g key={`balloon-${i}`}>
-              <ellipse
-                cx={cx}
-                cy={cy}
-                rx={rx}
-                ry={ry}
-                fill={`url(#balloon-grad-${i})`}
-                stroke={c.ring ? "rgba(0,0,0,0.18)" : "rgba(0,0,0,0.08)"}
-                strokeWidth="0.25"
-                style={{ transition: "fill 350ms ease" }}
-              />
-              {/* knot */}
-              <path
-                d={`M ${cx - 0.7} ${cy + ry} L ${cx + 0.7} ${cy + ry} L ${cx} ${cy + ry + 1.1} Z`}
-                fill={c.fill}
-                opacity="0.85"
-              />
-              {/* glossy highlight */}
-              <ellipse
-                cx={cx - rx * 0.35}
-                cy={cy - ry * 0.35}
-                rx={rx * 0.3}
-                ry={ry * 0.18}
-                fill="white"
-                opacity="0.35"
-              />
-            </g>
-          );
-        })}
       </svg>
 
-      {/* LAYER: topper image (fades in on swap via key) */}
-      <div className="pointer-events-none absolute left-1/2 top-[2%] z-10 h-[26%] w-[34%] -translate-x-1/2">
-        <img
-          key={topper.id}
-          src={topper.image}
-          alt={topper.name}
-          className="h-full w-full animate-fade-in object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.18)]"
-          loading="lazy"
-        />
-      </div>
-
-      {/* LAYER: weight image (fades in on swap via key) */}
-      <div className="pointer-events-none absolute bottom-[3%] left-1/2 z-10 h-[16%] w-[18%] -translate-x-1/2">
+      {/* LAYER 2: Weight */}
+      <div className="pointer-events-none absolute bottom-[3%] left-1/2 z-[2] h-[12%] w-[14%] -translate-x-1/2">
         <img
           key={weight.id}
           src={weight.image}
           alt={weight.name}
-          className="h-full w-full animate-fade-in object-contain drop-shadow-[0_4px_6px_rgba(0,0,0,0.18)]"
+          className="h-full w-full animate-fade-in object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,0.25)]"
+          loading="lazy"
+        />
+      </div>
+
+      {/* LAYER 3: 5 latex balloons in fixed slot order */}
+      {SLOTS.map((s, i) => {
+        const c = balloons[i];
+        return (
+          <div
+            key={`slot-${i}`}
+            className="absolute"
+            style={{
+              left: `${s.left}%`,
+              top: `${s.top}%`,
+              width: `${BALLOON_W}%`,
+              height: `${BALLOON_H}%`,
+              transform: `translate(-50%, -50%) rotate(${s.rot}deg)`,
+              zIndex: 3 + s.z,
+            }}
+          >
+            {/* knot */}
+            <span
+              className="absolute left-1/2 -translate-x-1/2"
+              style={{
+                bottom: "-4%",
+                width: 0,
+                height: 0,
+                borderLeft: "5px solid transparent",
+                borderRight: "5px solid transparent",
+                borderTop: `7px solid ${c.fill}`,
+                opacity: 0.9,
+              }}
+            />
+            {/* balloon body */}
+            <div
+              className="relative h-full w-full"
+              style={{
+                borderRadius: "50% / 55%",
+                background: c.gradient,
+                boxShadow:
+                  "inset -10px -12px 20px rgba(0,0,0,0.32), inset 8px 10px 15px rgba(255,255,255,0.35)",
+                transition: "background 350ms ease",
+              }}
+            >
+              {/* gloss highlight */}
+              <span
+                className="pointer-events-none absolute"
+                style={{
+                  top: "13%",
+                  left: "20%",
+                  width: "28%",
+                  height: "32%",
+                  borderRadius: "50%",
+                  background:
+                    "radial-gradient(ellipse, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.4) 40%, transparent 70%)",
+                  filter: "blur(2px)",
+                }}
+              />
+            </div>
+          </div>
+        );
+      })}
+
+      {/* LAYER 4: Topper — large, dominant, on top */}
+      <div className="pointer-events-none absolute left-1/2 top-[1%] z-[20] h-[34%] w-[46%] -translate-x-1/2">
+        <img
+          key={topper.id}
+          src={topper.image}
+          alt={topper.name}
+          className="h-full w-full animate-fade-in object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.22)]"
           loading="lazy"
         />
       </div>
 
       {/* Caption */}
-      <div className="absolute bottom-3 left-3 z-20 rounded-full bg-background/85 px-3 py-1 text-[11px] font-medium text-muted-foreground backdrop-blur">
+      <div className="absolute bottom-3 left-3 z-30 rounded-full bg-background/85 px-3 py-1 text-[11px] font-medium text-muted-foreground backdrop-blur">
         Live preview
       </div>
     </div>

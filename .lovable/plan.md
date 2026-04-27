@@ -1,77 +1,85 @@
 ## Goal
 
-Rebuild the Balloon Bouquet product page as a **live visual builder** with a layered preview (strings + weight + 5 latex balloons + topper) that updates in real time, modal-driven customization, and a clean Apple/Shopify-style summary.
+Make the live builder visually match the reference image (oversized topper on top, tight cluster of 5 latex balloons below, strings to a weight) and let the customer **explicitly assign quantities per color** (must sum to exactly 5), with no auto-balancing.
 
-## Live preview (the centerpiece)
+## What changes
 
-New component `LiveBouquetPreview.tsx` (replaces `ProductGallery.tsx`).
+### 1. Latex selection — quantities, not auto-mix
 
-- Square `relative` container, soft gradient background, subtle inner shadow.
-- Absolutely positioned layers, back-to-front:
-  1. **Strings** — inline SVG of 5 curved lines from each balloon down to the weight knot. Static.
-  2. **Weight** — image at bottom-center (`weight-standard.png` etc.); swaps when weight changes.
-  3. **5 latex balloons** — pure SVG `<ellipse>` with radial gradient for shading + tiny knot triangle. Fixed positions (back-left, back-right, front-left, front-center, front-right). Only `fill` updates; CSS `transition: fill 400ms` for smooth color change.
-  4. **Topper** — `<img>` at top-center, `key={topper.id}` so React remounts → `animate-fade-in` plays on swap.
-  5. **Highlight overlay** — a faint radial-gradient div for realism. Static.
-- Color-mapping helper:
-  - 1 color → `[c,c,c,c,c]`
-  - 2 colors → `[c1,c2,c1,c2,c1]`
-  - 3 colors → `[c1,c2,c3,c1,c2]`
-  - 0 colors → neutral placeholder gray so layout is never empty.
+Replace the "up to 3 colors → auto distribute" logic with a two-step modal flow.
 
-Latex balloon layout (percent coords inside the square):
+State shape change in `ProductBalloonBouquet.tsx`:
+```ts
+type LatexSelection = { color: LatexColor; qty: number };
+const [latexSelections, setLatexSelections] = useState<LatexSelection[]>([]);
 ```
-        [topper centered ~ top 8%]
-   B1 (back-left 22%,28%)   B2 (back-right 78%,28%)
-B3 (front-left 18%,48%)  B4 (center 50%,42%)  B5 (front-right 82%,48%)
-        [strings converge → weight at bottom 88%]
+(`selectedColors: LatexColor[]` is removed everywhere.)
+
+`BouquetCustomizer.tsx` — new "Select Latex Balloons" modal:
+- **Step 1 — Pick colors**: swatch grid, up to 3 colors. Selecting a color seeds it with `qty: 1`. Deselecting removes it.
+- **Step 2 — Assign quantities**: for each picked color, render a row with the swatch, color name, and a `− qty +` stepper. Min 0, max 5.
+- **Live counter**: `{total} / 5 balloons selected`.
+  - `total < 5` → muted helper "Add {5-total} more".
+  - `total > 5` → destructive text "Remove {total-5}".
+  - `total === 5` → green check "Ready".
+- **Confirm** button disabled unless `total === 5`. Clicking commits selections and closes the modal.
+- Live preview updates as the user steps quantities (no need to confirm to see the change).
+
+Trigger card preview now shows: swatches with small "× qty" badges, e.g. `Gold ×3, Black ×2`.
+
+### 2. Live preview — match the reference layout
+
+Rewrite `LiveBouquetPreview.tsx` so it visually matches the uploaded image: one **dominant topper** centered up top, **5 latex balloons in a tight cluster** beneath it, **strings** converging to a **weight** at the bottom.
+
+Layered, back-to-front:
+1. **Strings** — inline SVG, thin curved bezier from each balloon's knot to a single point above the weight.
+2. **Weight** — image, small, bottom-center, with a soft cast shadow underneath.
+3. **5 latex balloons** — fixed slot order (no shuffling):
+   ```text
+              [ TOPPER ]   ← large
+            (back-L) (back-R)
+            (mid-L) (mid-R)
+                (front-C)
+                  |||||
+                [weight]
+   ```
+   Slot positions (percent of container):
+   - slot1 back-left: ~38%, 40%
+   - slot2 back-right: ~62%, 40%
+   - slot3 mid-left: ~32%, 52%
+   - slot4 mid-right: ~68%, 52%
+   - slot5 front-center: ~50%, 58%
+   Each balloon is rendered as a div with the **shiny radial-gradient + gloss highlight + inner shadow** described in the spec (no flat fills). Slight `rotate(-3deg)` / `rotate(2deg)` per slot for realism. Colors map by simple `flatMap` over `latexSelections` (e.g. `[gold,gold,gold,black,black]` for Gold:3, Black:2) — strictly in order, no randomization.
+4. **Topper** — large `<img>`, centered, occupies ~45% width and ~32% height (roughly 2× current size). Wrapped in a `key={topper.id}` div with `animate-fade-in` for smooth swap. Slight drop shadow.
+
+Color tokens: each `LatexColor` gains a `gradient` string (the `radial-gradient(...)` from the spec). Existing `fill`/`highlight` stay for swatch dots.
+
+### 3. Summary panel
+
+Updated to list each picked color with its qty:
+```
+Topper: Happy Birthday
+Latex: Gold ×3, Black ×2
+Weight: Standard
+✔ Transport bag included
 ```
 
-## Customization flow — modal-driven
+### 4. Validation / Add to cart
 
-Replace inline OptionBlocks with **3 trigger buttons**, each opens a shadcn `Dialog`:
-
-- **Select Topper** → grid of topper image cards. Click a card → set topper, close modal, fade-swap in preview.
-- **Select Latex Colors** → grid of color swatches (12 colors). Helper text: "Choose up to 3 colors (5 balloons total)". Selected swatches highlighted with ring + checkmark; over-cap swatches dimmed/disabled. Live updates the preview as user toggles. Confirm button at bottom closes modal.
-- **Select Balloon Weight** → list of 3 weight cards (Standard / Premium / Themed). Click → set, close.
-
-Each trigger button shows the **currently selected value** beneath/inline (e.g. "Topper: Happy Birthday Star ✓"), or "Required" if not chosen.
-
-**Section 4 — Transport bag**: locked card with check icon, dashed border, "✔ Transportation Bag Included — automatically added, cannot be removed."
-
-## Right column structure
-
-1. Eyebrow `BALLOON BUOQUETS` + H1 "Custom Balloon Bouquet"
-2. Price (live total, big) + base price note
-3. Short description
-4. Three `Customize` trigger cards (topper / latex / weight) with current selection chips
-5. Locked transport bag card
-6. **Your Bouquet Includes** summary card — bullet list with live values
-7. Quantity stepper + sticky `Add customized bouquet to cart` button (disabled until topper + ≥1 color + weight)
-
-## Assets
-
-Generate 6 small PNGs in `src/assets/balloon-builder/`:
-- `weight-standard.png`, `weight-premium.png`, `weight-themed.png` — 3 balloon weights, top-down ribbon knot
-- `topper-happy-birthday.png`, `topper-number.png`, `topper-heart.png`, `topper-graduation.png` — 4 foil toppers, transparent bg
-
-(Strings are inline SVG so no asset needed; latex balloons are SVG ellipses so no asset needed and color is truly dynamic.)
-
-The existing `src/assets/products/*.png` toppers/weights remain unused by this page (kept for now; can be deleted later if desired).
+`isValid = !!topper && !!weight && totalLatexQty === 5`. Helper text under the sticky bar reflects the missing piece.
 
 ## Files
 
-- **Edit** `src/pages/ProductBalloonBouquet.tsx` — owns `topper`, `selectedColors[]`, `weight`, `quantity` state; passes to preview + customizer.
-- **Create** `src/components/product/LiveBouquetPreview.tsx` — layered SVG/image preview.
-- **Rewrite** `src/components/product/BouquetCustomizer.tsx` — modal-driven triggers, summary card, sticky cart bar.
-- **Delete** `src/components/product/ProductGallery.tsx` — superseded.
-- **Create** assets in `src/assets/balloon-builder/` (3 weights + 4 toppers).
+- **Edit** `src/pages/ProductBalloonBouquet.tsx` — swap `selectedColors` state for `latexSelections`.
+- **Rewrite** `src/components/product/LiveBouquetPreview.tsx` — new layout, larger topper, tight 5-slot cluster, shiny CSS-gradient balloons, takes `latexSelections` and renders strictly in order.
+- **Rewrite latex modal in** `src/components/product/BouquetCustomizer.tsx` — two-step (pick colors → assign quantities), enforce sum=5, add per-color steppers, update trigger preview & summary row formatting. Add `gradient` field to each `LATEX_OPTIONS` entry.
+
+No new assets needed (existing topper/weight PNGs are reused; latex balloons remain CSS/SVG).
 
 ## Tech notes
 
-- Use shadcn `Dialog` for all 3 modals; `max-w-lg`, scrollable body, focus-trap built in.
-- Latex balloon SVG: each is a group with radial-gradient `<defs>` keyed by color id (so each color gets its own highlight gradient). Use CSS `transition: fill .35s ease` on the ellipse for smooth color morphing.
-- Topper swap uses React `key={topper.id}` + Tailwind `animate-fade-in` (already in design tokens).
-- Tailwind semantic tokens only (no raw colors in components except Tailwind palette classes for the color swatch fills, which is fine because they represent actual product colors).
-- Keep desktop two-column (`lg:grid-cols-2`); preview becomes `lg:sticky lg:top-6` so it stays visible while scrolling options.
-- Validation: cart button disabled with helper text until all required selections made.
+- Balloon visual: a `div` with `border-radius: 50% / 55%`, `background: <color.gradient>`, `box-shadow: inset -10px -12px 20px rgba(0,0,0,0.3), inset 8px 10px 15px rgba(255,255,255,0.4)`, plus a `::before`/inner `<span>` for the white gloss (`top:15% left:20% w:25% h:35%`, blurred). Use `transition: background .35s ease`.
+- Strings: single inline `<svg>` overlay sized to the container; bezier from each slot's knot point to `(50%, weight-top)`.
+- Topper sizing: container `w-[45%] h-[32%]` absolute, top-aligned, z-index above latex.
+- Quantity stepper enforces `0 ≤ qty ≤ 5`. If a row hits 0, show a small "Remove" button that drops it from `latexSelections`.
+- Done button in modal commits a local working copy to parent state on click; live preview during editing uses the working copy directly so updates are instant.
