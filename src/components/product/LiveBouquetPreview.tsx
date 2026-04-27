@@ -44,19 +44,20 @@ export const expandSelections = (selections: LatexSelection[]): LatexColor[] => 
   return out.slice(0, 5);
 };
 
-// 5 fixed slot positions (percent), tight cluster directly under the topper.
+// 5 fixed slot positions (percent), tight cluster like the reference photo:
+// one back balloon peeking behind the topper, two mid, two front-lower.
 // [left%, top%, rotateDeg, z]
 const SLOTS: Array<{ left: number; top: number; rot: number; z: number }> = [
-  { left: 38, top: 38, rot: -6, z: 1 }, // back-left
-  { left: 62, top: 38, rot: 6, z: 1 }, // back-right
-  { left: 30, top: 50, rot: -3, z: 2 }, // mid-left
-  { left: 70, top: 50, rot: 4, z: 2 }, // mid-right
-  { left: 50, top: 56, rot: 0, z: 3 }, // front-center
+  { left: 44, top: 38, rot: -4, z: 1 }, // back-left (behind topper)
+  { left: 60, top: 42, rot: 4, z: 2 }, // mid-right (gold, larger visible)
+  { left: 38, top: 50, rot: -2, z: 3 }, // mid-left
+  { left: 62, top: 54, rot: 3, z: 3 }, // front-right
+  { left: 50, top: 56, rot: 0, z: 4 }, // front-center
 ];
 
-const BALLOON_W = 22; // % of container width
-const BALLOON_H = 26; // % of container height
-const KNOT_TARGET = { x: 50, y: 88 }; // strings converge just above the weight
+const BALLOON_W = 20; // % of container width
+const BALLOON_H = 24; // % of container height (taller than wide → pear shape)
+const KNOT_TARGET = { x: 50, y: 90 }; // strings converge just above the weight
 
 type Props = {
   topper: TopperOption;
@@ -86,12 +87,13 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
         className="absolute inset-0 h-full w-full"
         aria-hidden
       >
-        <g stroke="rgba(20,20,20,0.45)" strokeWidth="0.25" fill="none" strokeLinecap="round">
+        <g stroke="rgba(20,20,20,0.6)" strokeWidth="0.3" fill="none" strokeLinecap="round">
           {SLOTS.map((s, i) => {
             const startX = s.left;
-            const startY = s.top + BALLOON_H / 2; // bottom of balloon
-            const ctrlX = (startX + KNOT_TARGET.x) / 2 + (i % 2 === 0 ? -2 : 2);
-            const ctrlY = (startY + KNOT_TARGET.y) / 2 + 4;
+            const startY = s.top + BALLOON_H / 2 + 1; // bottom of balloon (knot)
+            // Gentle curve, mostly straight like real strings hanging down
+            const ctrlX = (startX + KNOT_TARGET.x) / 2 + (i % 2 === 0 ? -1 : 1);
+            const ctrlY = (startY + KNOT_TARGET.y) / 2 + 2;
             return (
               <path
                 key={`string-${i}`}
@@ -113,7 +115,7 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
         />
       </div>
 
-      {/* LAYER 3: 5 latex balloons in fixed slot order */}
+      {/* LAYER 3: 5 latex balloons in fixed slot order — pear/teardrop shape */}
       {SLOTS.map((s, i) => {
         const c = balloons[i];
         return (
@@ -133,12 +135,12 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
             <span
               className="absolute left-1/2 -translate-x-1/2"
               style={{
-                bottom: "-4%",
+                bottom: "-5%",
                 width: 0,
                 height: 0,
-                borderLeft: "5px solid transparent",
-                borderRight: "5px solid transparent",
-                borderTop: `7px solid ${c.fill}`,
+                borderLeft: "4px solid transparent",
+                borderRight: "4px solid transparent",
+                borderTop: `8px solid ${c.fill}`,
                 opacity: 0.9,
               }}
             />
@@ -146,10 +148,11 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
             <div
               className="relative h-full w-full"
               style={{
-                borderRadius: "50% / 55%",
+                // Pear/teardrop: rounder at top, narrower at bottom
+                borderRadius: "48% 48% 44% 44% / 55% 55% 42% 42%",
                 background: c.gradient,
                 boxShadow:
-                  "inset -10px -12px 20px rgba(0,0,0,0.32), inset 8px 10px 15px rgba(255,255,255,0.35)",
+                  "inset -12px -14px 22px rgba(0,0,0,0.35), inset 6px 8px 14px rgba(255,255,255,0.4)",
                 transition: "background 350ms ease",
               }}
             >
@@ -157,14 +160,27 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
               <span
                 className="pointer-events-none absolute"
                 style={{
-                  top: "13%",
-                  left: "20%",
-                  width: "28%",
-                  height: "32%",
+                  top: "10%",
+                  left: "22%",
+                  width: "26%",
+                  height: "30%",
                   borderRadius: "50%",
                   background:
                     "radial-gradient(ellipse, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.4) 40%, transparent 70%)",
                   filter: "blur(2px)",
+                }}
+              />
+              {/* secondary small gloss */}
+              <span
+                className="pointer-events-none absolute"
+                style={{
+                  top: "20%",
+                  left: "30%",
+                  width: "8%",
+                  height: "10%",
+                  borderRadius: "50%",
+                  background: "rgba(255,255,255,0.9)",
+                  filter: "blur(1px)",
                 }}
               />
             </div>
