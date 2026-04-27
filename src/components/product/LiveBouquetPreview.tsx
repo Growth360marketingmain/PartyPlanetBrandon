@@ -164,32 +164,39 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
               preserveAspectRatio="xMidYMid meet"
             >
               <defs>
-                {/* Body fill: bright on upper-right, deeper shade on lower-left */}
-                <radialGradient id={gradId} cx="68%" cy="30%" r="78%">
-                  <stop offset="0%" stopColor={c.highlight} stopOpacity="1" />
-                  <stop offset="35%" stopColor={c.fill} stopOpacity="1" />
-                  <stop offset="100%" stopColor="#000000" stopOpacity="0.32" />
+                {/* Body fill: rich multi-stop for studio-lit latex look */}
+                <radialGradient id={gradId} cx="62%" cy="28%" r="85%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
+                  <stop offset="12%" stopColor={c.highlight} stopOpacity="1" />
+                  <stop offset="42%" stopColor={c.fill} stopOpacity="1" />
+                  <stop offset="78%" stopColor={c.fill} stopOpacity="1" />
+                  <stop offset="100%" stopColor="#000000" stopOpacity="0.4" />
                 </radialGradient>
-                {/* Bright glossy reflection on upper-right */}
-                <radialGradient id={glossId} cx="50%" cy="35%" r="55%">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-                  <stop offset="55%" stopColor="#ffffff" stopOpacity="0.2" />
+                {/* Crisp upper specular reflection */}
+                <radialGradient id={glossId} cx="50%" cy="30%" r="55%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+                  <stop offset="35%" stopColor="#ffffff" stopOpacity="0.45" />
                   <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
                 </radialGradient>
-                {/* Soft secondary sheen */}
+                {/* Soft secondary sheen on left shoulder */}
                 <radialGradient id={sheenId} cx="50%" cy="50%" r="60%">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.5" />
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
                   <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
                 </radialGradient>
+                {/* Rim light on the dark side */}
+                <linearGradient id={`rim-${i}`} x1="0%" y1="40%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0.35" />
+                </linearGradient>
               </defs>
 
-              {/* Soft contact shadow */}
+              {/* Soft contact shadow under each balloon */}
               <ellipse
                 cx="100"
-                cy="312"
-                rx="40"
-                ry="4"
-                fill="rgba(0,0,0,0.18)"
+                cy="314"
+                rx="48"
+                ry="5"
+                fill="rgba(0,0,0,0.22)"
               />
 
               {/* Balloon body — teardrop latex shape per reference */}
@@ -205,7 +212,7 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
                 strokeWidth="0.6"
               />
 
-              {/* Bright glossy reflection on upper-right */}
+              {/* Crisp upper specular */}
               <ellipse
                 cx="138"
                 cy="70"
@@ -214,15 +221,24 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
                 fill={`url(#${glossId})`}
                 transform="rotate(18 138 70)"
               />
-              {/* Small specular spot near top-right */}
+              {/* Tight pin-light highlight */}
               <ellipse
-                cx="150"
-                cy="48"
-                rx="6"
-                ry="3"
+                cx="148"
+                cy="50"
+                rx="5"
+                ry="2.5"
                 fill="#ffffff"
-                fillOpacity="0.85"
-                transform="rotate(30 150 48)"
+                fillOpacity="0.95"
+                transform="rotate(28 148 50)"
+              />
+              {/* Faint lower secondary highlight */}
+              <ellipse
+                cx="120"
+                cy="200"
+                rx="18"
+                ry="6"
+                fill="#ffffff"
+                fillOpacity="0.12"
               />
               {/* Soft secondary highlight on left shoulder */}
               <ellipse
@@ -240,7 +256,16 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
                    C 10 205, 55 260, 90 275
                    C 75 268, 40 230, 22 175
                    C 14 155, 10 140, 10 125 Z"
-                fill="rgba(0,0,0,0.18)"
+                fill="rgba(0,0,0,0.22)"
+              />
+              {/* Rim light on the lower-left edge for premium feel */}
+              <path
+                d="M 12 150
+                   C 14 210, 56 258, 90 273
+                   C 78 268, 50 240, 30 200
+                   C 20 180, 14 165, 12 150 Z"
+                fill={`url(#rim-${i})`}
+                opacity="0.55"
               />
 
               {/* Knot — sits below the body */}
