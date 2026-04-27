@@ -82,37 +82,80 @@ const PromoBanners = () => {
                   />
                 ) : (
                   <div
-                    className="pointer-events-none absolute bottom-0 right-0 z-0 h-[98%] w-[52%] sm:right-1 md:right-2"
-                    aria-hidden={false}
-                    style={{ transformOrigin: "55% 95%" }}
-                  >
-                    {/* Base rider — bobs like it's riding */}
-                    <img
-                      src={banner.image}
-                      alt={banner.imageAlt}
-                      loading="lazy"
-                      width={banner.imageWidth}
-                      height={banner.imageHeight}
-                      className="absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-[0_12px_18px_rgba(0,0,0,0.18)] motion-safe:animate-[scooter-ride_1.4s_ease-in-out_infinite] motion-safe:[transform-origin:55%_95%]"
-                    />
-                    {/* Balloon sway — duplicate clipped to top-left balloon area */}
-                    <img
-                      src={banner.image}
-                      alt=""
+                  <>
+                    {/* Scrolling road dashes — sells forward motion */}
+                    <div
                       aria-hidden
-                      loading="lazy"
-                      width={banner.imageWidth}
-                      height={banner.imageHeight}
-                      className="absolute inset-0 h-full w-full object-contain object-bottom motion-safe:animate-[balloon-sway_2.6s_ease-in-out_infinite]"
+                      className="pointer-events-none absolute bottom-3 left-3 right-[10%] z-[1] h-[6px] rounded-full opacity-40 motion-safe:animate-[road-scroll_0.4s_linear_infinite]"
                       style={{
-                        WebkitMaskImage:
-                          "linear-gradient(to bottom, #000 0%, #000 38%, transparent 50%)",
-                        maskImage:
-                          "linear-gradient(to bottom, #000 0%, #000 38%, transparent 50%)",
-                        transformOrigin: "30% 80%",
+                        backgroundImage:
+                          "repeating-linear-gradient(to right, hsl(var(--cream-banner-foreground)) 0 28px, transparent 28px 56px)",
+                        backgroundSize: "80px 6px",
                       }}
                     />
-                  </div>
+
+                    {/* Speed lines whooshing past behind the rider */}
+                    <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 right-[35%] z-[1] overflow-hidden">
+                      {[
+                        { top: "32%", w: "30%", delay: "0s", op: 0.45 },
+                        { top: "48%", w: "22%", delay: "0.18s", op: 0.55 },
+                        { top: "62%", w: "36%", delay: "0.42s", op: 0.4 },
+                        { top: "74%", w: "26%", delay: "0.6s", op: 0.5 },
+                      ].map((l, i) => (
+                        <span
+                          key={i}
+                          className="absolute right-0 block h-[2px] rounded-full motion-safe:animate-[speed-line_0.7s_ease-out_infinite]"
+                          style={{
+                            top: l.top,
+                            width: l.w,
+                            background:
+                              "linear-gradient(to left, hsl(var(--cream-banner-foreground) / 0) 0%, hsl(var(--cream-banner-foreground)) 100%)",
+                            opacity: l.op,
+                            animationDelay: l.delay,
+                          }}
+                        />
+                      ))}
+                    </div>
+
+                    {/* Rider container with bumpy ride */}
+                    <div
+                      className="pointer-events-none absolute bottom-0 right-0 z-[2] h-[98%] w-[52%] sm:right-1 md:right-2 motion-safe:animate-[scooter-ride_0.9s_ease-in-out_infinite]"
+                      style={{ transformOrigin: "55% 95%" }}
+                    >
+                      {/* Base rider — bottom 70% of the image (scooter + person) */}
+                      <img
+                        src={banner.image}
+                        alt={banner.imageAlt}
+                        loading="lazy"
+                        width={banner.imageWidth}
+                        height={banner.imageHeight}
+                        className="absolute inset-0 h-full w-full object-contain object-bottom drop-shadow-[0_12px_18px_rgba(0,0,0,0.18)]"
+                        style={{
+                          WebkitMaskImage:
+                            "linear-gradient(to bottom, transparent 0%, transparent 26%, #000 36%, #000 100%)",
+                          maskImage:
+                            "linear-gradient(to bottom, transparent 0%, transparent 26%, #000 36%, #000 100%)",
+                        }}
+                      />
+                      {/* Balloons — top portion of the image, sways with its own rhythm */}
+                      <img
+                        src={banner.image}
+                        alt=""
+                        aria-hidden
+                        loading="lazy"
+                        width={banner.imageWidth}
+                        height={banner.imageHeight}
+                        className="absolute inset-0 h-full w-full object-contain object-bottom motion-safe:animate-[balloon-sway_2.2s_ease-in-out_infinite]"
+                        style={{
+                          WebkitMaskImage:
+                            "linear-gradient(to bottom, #000 0%, #000 30%, transparent 42%)",
+                          maskImage:
+                            "linear-gradient(to bottom, #000 0%, #000 30%, transparent 42%)",
+                          transformOrigin: "28% 78%",
+                        }}
+                      />
+                    </div>
+                  </>
                 )}
               </article>
             );
