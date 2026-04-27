@@ -199,4 +199,20 @@ All colors MUST be HSL.
   .rail-scroll::-webkit-scrollbar {
     display: none;
   }
+  /* Premium section band — soft surface separator for editorial blocks. */
+  .section-band {
+    background: linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--sage-soft) / 0.18) 100%);
+    border-top: 1px solid hsl(var(--header-border) / 0.6);
+    border-bottom: 1px solid hsl(var(--header-border) / 0.6);
+  }
+  .editorial-shadow {
+    box-shadow:
+      0 2px 4px hsl(220 15% 20% / 0.04),
+      0 30px 60px -28px hsl(220 15% 20% / 0.22);
+  }
+  /* Subtle divider used between PLP sections. */
+  .hairline {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, hsl(var(--header-border)), transparent);
+  }
 }
