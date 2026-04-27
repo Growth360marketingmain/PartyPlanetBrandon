@@ -1,4 +1,5 @@
 import bouquetTemplate from "@/assets/bouquet-template.png";
+import { useState } from "react";
 
 export type LatexColor = {
   id: string;
@@ -64,6 +65,7 @@ type Props = {
 
 const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
   const balloons = expandSelections(latexSelections);
+  const [showReference, setShowReference] = useState(false);
 
   return (
     <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[20px] ring-1 ring-black/[0.08] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.25)]"
@@ -84,6 +86,8 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
       {/* COLOR TINTS: soft feathered ellipses placed over each latex balloon.
           mix-blend-mode: multiply paints the chosen color onto the white balloons
           while keeping the photo's shading, gloss, and outline intact. */}
+      {!showReference && (
+      <>
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
@@ -145,6 +149,42 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
           draggable={false}
         />
       )}
+      </>
+      )}
+
+      {/* BEFORE / AFTER toggle */}
+      <div
+        role="tablist"
+        aria-label="Compare your bouquet with the reference"
+        className="absolute right-3 top-3 z-30 flex items-center gap-0.5 rounded-full bg-background/85 p-0.5 text-[11px] font-medium shadow-sm ring-1 ring-black/[0.06] backdrop-blur"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!showReference}
+          onClick={() => setShowReference(false)}
+          className={`rounded-full px-3 py-1 transition-colors ${
+            !showReference
+              ? "bg-foreground text-background"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          Your bouquet
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={showReference}
+          onClick={() => setShowReference(true)}
+          className={`rounded-full px-3 py-1 transition-colors ${
+            showReference
+              ? "bg-foreground text-background"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          Reference
+        </button>
+      </div>
 
       {/* Caption */}
       <div className="absolute bottom-3 left-3 z-30 rounded-full bg-background/85 px-3 py-1 text-[11px] font-medium text-muted-foreground backdrop-blur">
