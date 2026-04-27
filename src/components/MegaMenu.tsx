@@ -8,6 +8,8 @@ import {
   getCategoryPath,
 } from "@/config/categories";
 import { getCategoryMeta } from "@/config/categoryMeta";
+import MegaMenuPromoCarousel from "@/components/MegaMenuPromoCarousel";
+import MegaMenuRecommended from "@/components/MegaMenuRecommended";
 
 /**
  * Premium mega menu.
