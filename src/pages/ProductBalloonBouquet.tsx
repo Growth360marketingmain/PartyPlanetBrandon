@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import Header from "@/components/Header";
 import LiveBouquetPreview, {
-  type LatexColor,
+  type LatexSelection,
   type TopperOption,
   type WeightOption,
 } from "@/components/product/LiveBouquetPreview";
@@ -14,7 +14,7 @@ import BouquetCustomizer, {
 
 const ProductBalloonBouquet = () => {
   const [topper, setTopper] = useState<TopperOption>(TOPPER_OPTIONS[0]);
-  const [selectedColors, setSelectedColors] = useState<LatexColor[]>([]);
+  const [latexSelections, setLatexSelections] = useState<LatexSelection[]>([]);
   const [weight, setWeight] = useState<WeightOption>(WEIGHT_OPTIONS[0]);
 
   return (
@@ -40,16 +40,16 @@ const ProductBalloonBouquet = () => {
               <LiveBouquetPreview
                 topper={topper}
                 weight={weight}
-                selectedColors={selectedColors}
+                latexSelections={latexSelections}
               />
             </div>
             <div>
               <BouquetCustomizer
                 topper={topper}
-                selectedColors={selectedColors}
+                latexSelections={latexSelections}
                 weight={weight}
                 onTopperChange={setTopper}
-                onSelectedColorsChange={setSelectedColors}
+                onLatexSelectionsChange={setLatexSelections}
                 onWeightChange={setWeight}
               />
             </div>
