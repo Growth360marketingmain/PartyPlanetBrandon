@@ -107,10 +107,3 @@ const SearchPage = () => {
 };
 
 export default SearchPage;
-
-/* eslint-disable */
-const _Unused = () => (
-    <SiteLayout>
-    <></>
-  </SiteLayout>
-);
