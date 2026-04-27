@@ -1,85 +1,106 @@
 ## Goal
 
-Make the live builder visually match the reference image (oversized topper on top, tight cluster of 5 latex balloons below, strings to a weight) and let the customer **explicitly assign quantities per color** (must sum to exactly 5), with no auto-balancing.
+Rework `LiveBouquetPreview.tsx` so the bouquet matches the uploaded reference exactly: tall vertical composition, foil topper sitting back behind the upper latex balloons, a tight 2-row cluster of 5 latex balloons, long curly ribbon strings converging to a small tied weight at the bottom.
 
-## What changes
+## Layout Changes
 
-### 1. Latex selection — quantities, not auto-mix
+### Composition (top → bottom, ~100% height)
 
-Replace the "up to 3 colors → auto distribute" logic with a two-step modal flow.
+```text
+  0–32%   : Topper zone (foil, sits back-upper, slightly off-center)
+ 28–58%   : Latex cluster (2 upper balloons partially overlap foil bottom,
+             3 lower-front balloons in tight cluster below)
+ 58–88%   : Curly ribbon strings (long, visible curls, converging)
+ 88–100%  : Compact tied foil weight (bow-tied, small)
+```
 
-State shape change in `ProductBalloonBouquet.tsx`:
+### Slot positions (5 latex balloons, [left%, top%, rotation, z])
+
+```text
+Upper row (overlap foil bottom):
+  slot 0 → 40%, 38%, -6°, z=2   (upper-left, behind foil edge)
+  slot 1 → 60%, 38%,  6°, z=2   (upper-right, behind foil edge)
+
+Lower row (front cluster, tighter):
+  slot 2 → 36%, 50%, -4°, z=3   (lower-left)
+  slot 3 → 50%, 53%,  0°, z=4   (front-center, lowest)
+  slot 4 → 64%, 50%,  4°, z=3   (lower-right)
+```
+
+Balloon size reduced to ~22% width × 26% height for cluster tightness.
+
+### Topper
+
+- Position: `top: 2%`, `left: 50%`, width 42%, height 32%
+- Shifted very slightly off-center (left ~48%) so the upper-right latex balloon overlaps it asymmetrically like the reference
+- z-index lower than upper latex balloons so they overlap its bottom edge
+
+### Strings (curly ribbons)
+
+- Anchor each string at its balloon's knot position
+- All strings converge to a single tie point at `(50%, 86%)` — the top of the weight bow
+- Render with subtle S-curve using cubic Bezier (not just quadratic) for ribbon-like curl
+- Add 1–2 small spiral/curl loops near the knot end of each string using extra path segments
+- Two-pass stroke: dark shadow + thin white highlight for shine
+
+### Weight (compact tied bow)
+
+- Replace the large tasseled image positioning with a smaller, tighter footprint
+- Size: 14% width × 14% height, positioned `bottom: 2%`, centered
+- Strings visually tie into the cinched top of the weight image
+
+## Technical Details
+
+### File edited
+- `src/components/product/LiveBouquetPreview.tsx`
+
+### Key constant changes
 ```ts
-type LatexSelection = { color: LatexColor; qty: number };
-const [latexSelections, setLatexSelections] = useState<LatexSelection[]>([]);
-```
-(`selectedColors: LatexColor[]` is removed everywhere.)
-
-`BouquetCustomizer.tsx` — new "Select Latex Balloons" modal:
-- **Step 1 — Pick colors**: swatch grid, up to 3 colors. Selecting a color seeds it with `qty: 1`. Deselecting removes it.
-- **Step 2 — Assign quantities**: for each picked color, render a row with the swatch, color name, and a `− qty +` stepper. Min 0, max 5.
-- **Live counter**: `{total} / 5 balloons selected`.
-  - `total < 5` → muted helper "Add {5-total} more".
-  - `total > 5` → destructive text "Remove {total-5}".
-  - `total === 5` → green check "Ready".
-- **Confirm** button disabled unless `total === 5`. Clicking commits selections and closes the modal.
-- Live preview updates as the user steps quantities (no need to confirm to see the change).
-
-Trigger card preview now shows: swatches with small "× qty" badges, e.g. `Gold ×3, Black ×2`.
-
-### 2. Live preview — match the reference layout
-
-Rewrite `LiveBouquetPreview.tsx` so it visually matches the uploaded image: one **dominant topper** centered up top, **5 latex balloons in a tight cluster** beneath it, **strings** converging to a **weight** at the bottom.
-
-Layered, back-to-front:
-1. **Strings** — inline SVG, thin curved bezier from each balloon's knot to a single point above the weight.
-2. **Weight** — image, small, bottom-center, with a soft cast shadow underneath.
-3. **5 latex balloons** — fixed slot order (no shuffling):
-   ```text
-              [ TOPPER ]   ← large
-            (back-L) (back-R)
-            (mid-L) (mid-R)
-                (front-C)
-                  |||||
-                [weight]
-   ```
-   Slot positions (percent of container):
-   - slot1 back-left: ~38%, 40%
-   - slot2 back-right: ~62%, 40%
-   - slot3 mid-left: ~32%, 52%
-   - slot4 mid-right: ~68%, 52%
-   - slot5 front-center: ~50%, 58%
-   Each balloon is rendered as a div with the **shiny radial-gradient + gloss highlight + inner shadow** described in the spec (no flat fills). Slight `rotate(-3deg)` / `rotate(2deg)` per slot for realism. Colors map by simple `flatMap` over `latexSelections` (e.g. `[gold,gold,gold,black,black]` for Gold:3, Black:2) — strictly in order, no randomization.
-4. **Topper** — large `<img>`, centered, occupies ~45% width and ~32% height (roughly 2× current size). Wrapped in a `key={topper.id}` div with `animate-fade-in` for smooth swap. Slight drop shadow.
-
-Color tokens: each `LatexColor` gains a `gradient` string (the `radial-gradient(...)` from the spec). Existing `fill`/`highlight` stay for swatch dots.
-
-### 3. Summary panel
-
-Updated to list each picked color with its qty:
-```
-Topper: Happy Birthday
-Latex: Gold ×3, Black ×2
-Weight: Standard
-✔ Transport bag included
+const SLOTS = [
+  { left: 40, top: 38, rot: -6, z: 2 },
+  { left: 60, top: 38, rot:  6, z: 2 },
+  { left: 36, top: 50, rot: -4, z: 3 },
+  { left: 50, top: 53, rot:  0, z: 4 },
+  { left: 64, top: 50, rot:  4, z: 3 },
+];
+const BALLOON_W = 22;
+const BALLOON_H = 26;
+const KNOT_TARGET = { x: 50, y: 86 };
 ```
 
-### 4. Validation / Add to cart
+### Topper container
+```tsx
+// Lower z so upper latex balloons overlap its bottom edge
+<div className="absolute left-[50%] top-[2%] z-[1] h-[32%] w-[42%] -translate-x-1/2">
+```
 
-`isValid = !!topper && !!weight && totalLatexQty === 5`. Helper text under the sticky bar reflects the missing piece.
+### Curly string path (per balloon)
+Use cubic Bezier for natural ribbon curve, plus a small curl spiral near the knot:
+```ts
+// Main ribbon: gentle S-curve
+const d = `M ${sx} ${sy} 
+           C ${sx + dx*0.2} ${sy + 8}, 
+             ${tx - dx*0.2} ${ty - 8}, 
+             ${tx} ${ty}`;
+// Optional: tiny curl loop near start
+const curl = `M ${sx} ${sy} 
+              c -1.2 1.5, 1.2 2.5, 0 3.5, 
+                -1.2 1, 1 -0.5, 0.3 -1.8`;
+```
 
-## Files
+### Weight sizing
+```tsx
+<div className="absolute bottom-[2%] left-1/2 z-[5] h-[14%] w-[14%] -translate-x-1/2">
+```
 
-- **Edit** `src/pages/ProductBalloonBouquet.tsx` — swap `selectedColors` state for `latexSelections`.
-- **Rewrite** `src/components/product/LiveBouquetPreview.tsx` — new layout, larger topper, tight 5-slot cluster, shiny CSS-gradient balloons, takes `latexSelections` and renders strictly in order.
-- **Rewrite latex modal in** `src/components/product/BouquetCustomizer.tsx` — two-step (pick colors → assign quantities), enforce sum=5, add per-color steppers, update trigger preview & summary row formatting. Add `gradient` field to each `LATEX_OPTIONS` entry.
+The strings will visually merge into the cinched neck of the weight at y=86%, with the weight body extending from ~86% to ~100%.
 
-No new assets needed (existing topper/weight PNGs are reused; latex balloons remain CSS/SVG).
+## What stays the same
+- Balloon SVG body (teardrop shape, gradients, gloss, knot)
+- Color/topper/weight selection state
+- Studio backdrop (radial gradient + vignette + floor band)
+- Animation behavior
 
-## Tech notes
-
-- Balloon visual: a `div` with `border-radius: 50% / 55%`, `background: <color.gradient>`, `box-shadow: inset -10px -12px 20px rgba(0,0,0,0.3), inset 8px 10px 15px rgba(255,255,255,0.4)`, plus a `::before`/inner `<span>` for the white gloss (`top:15% left:20% w:25% h:35%`, blurred). Use `transition: background .35s ease`.
-- Strings: single inline `<svg>` overlay sized to the container; bezier from each slot's knot point to `(50%, weight-top)`.
-- Topper sizing: container `w-[45%] h-[32%]` absolute, top-aligned, z-index above latex.
-- Quantity stepper enforces `0 ≤ qty ≤ 5`. If a row hits 0, show a small "Remove" button that drops it from `latexSelections`.
-- Done button in modal commits a local working copy to parent state on click; live preview during editing uses the working copy directly so updates are instant.
+## What's removed
+- The oversized weight overlap (was z=6, h=32%, w=26%) — too dominant
+- Awkward large-tassel sizing that didn't match the small bow-tied weight in the reference

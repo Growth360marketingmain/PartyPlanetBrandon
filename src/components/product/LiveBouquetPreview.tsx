@@ -49,18 +49,20 @@ export const expandSelections = (selections: LatexSelection[]): LatexColor[] => 
 // [left%, top%, rotateDeg, z]
 // Tight cluster — knots all point toward a single tie-point inside the foil tassels.
 // [left%, top%, rotateDeg, z] — top is the BALLOON CENTER as % of container.
+// 5 latex balloons in a tight 2-row cluster, sitting below the foil topper.
+// Upper row overlaps the foil's bottom edge; lower row is the front cluster.
 const SLOTS: Array<{ left: number; top: number; rot: number; z: number }> = [
-  { left: 46, top: 36, rot: -5, z: 1 }, // back-left (peeking behind topper)
-  { left: 60, top: 40, rot: 5, z: 2 }, // back-right
-  { left: 38, top: 50, rot: -3, z: 3 }, // mid-left
-  { left: 62, top: 52, rot: 3, z: 3 }, // mid-right
-  { left: 50, top: 56, rot: 0, z: 4 }, // front-center
+  { left: 40, top: 38, rot: -6, z: 2 }, // upper-left (overlaps foil bottom)
+  { left: 60, top: 38, rot: 6, z: 2 },  // upper-right (overlaps foil bottom)
+  { left: 36, top: 50, rot: -4, z: 3 }, // lower-left
+  { left: 50, top: 53, rot: 0, z: 4 },  // front-center (lowest, front-most)
+  { left: 64, top: 50, rot: 4, z: 3 },  // lower-right
 ];
 
-const BALLOON_W = 24; // % of container width
-const BALLOON_H = 30; // % of container height
-// Strings converge into the cinched neck of the foil weight (just below the tassel burst).
-const KNOT_TARGET = { x: 50, y: 78 };
+const BALLOON_W = 22; // % of container width
+const BALLOON_H = 26; // % of container height
+// Strings all converge to the cinched top of the small tied weight at the bottom.
+const KNOT_TARGET = { x: 50, y: 86 };
 
 type Props = {
   topper: TopperOption;
@@ -106,7 +108,7 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
         }}
       />
 
-      {/* LAYER 1: Strings — start from each balloon knot, converge into the foil cinch */}
+      {/* LAYER 1: Curly ribbon strings — start at each balloon knot, converge into the weight tie */}
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
@@ -114,30 +116,42 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
         aria-hidden
       >
         {SLOTS.map((s, i) => {
-          // Start exactly at the knot/nipple at the bottom of the balloon body.
-          const startX = s.left;
-          const startY = s.top + BALLOON_H / 2 - 0.5;
-          // Pull each string slightly outward then in — looks like real ribbon tension.
-          const dx = KNOT_TARGET.x - startX;
-          const ctrlX = startX + dx * 0.35 + (i % 2 === 0 ? -1.2 : 1.2);
-          const ctrlY = (startY + KNOT_TARGET.y) / 2 + 4;
-          const d = `M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${KNOT_TARGET.x} ${KNOT_TARGET.y}`;
+          const sx = s.left;
+          const sy = s.top + BALLOON_H / 2 - 0.4; // bottom of balloon (knot)
+          const tx = KNOT_TARGET.x;
+          const ty = KNOT_TARGET.y;
+          const dx = tx - sx;
+          // Cubic Bezier — gentle S-curve like real ribbon tension
+          const c1x = sx + dx * 0.18 + (i % 2 === 0 ? -1 : 1);
+          const c1y = sy + (ty - sy) * 0.35 + 2;
+          const c2x = tx - dx * 0.18;
+          const c2y = ty - (ty - sy) * 0.25;
+          const ribbon = `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`;
+          // Tiny curl loop just below each knot for ribbon-curl detail
+          const curlDir = i % 2 === 0 ? -1 : 1;
+          const curl = `M ${sx} ${sy + 0.5}
+                        c ${0.9 * curlDir} 1.1, ${1.6 * curlDir} 1.5, ${0.4 * curlDir} 2.4
+                        c ${-1 * curlDir} 0.9, ${0.8 * curlDir} 1.4, ${0.2 * curlDir} 2.2`;
           return (
             <g key={`string-${i}`} fill="none" strokeLinecap="round">
-              <path d={d} stroke="rgba(0,0,0,0.4)" strokeWidth="0.3" />
-              <path d={d} stroke="rgba(255,255,255,0.5)" strokeWidth="0.1" transform="translate(0.18 0)" />
+              {/* shadow pass */}
+              <path d={ribbon} stroke="rgba(0,0,0,0.42)" strokeWidth="0.28" />
+              {/* highlight pass for shine */}
+              <path d={ribbon} stroke="rgba(255,255,255,0.5)" strokeWidth="0.1" transform="translate(0.16 0)" />
+              {/* small curl near the knot */}
+              <path d={curl} stroke="rgba(0,0,0,0.42)" strokeWidth="0.26" />
             </g>
           );
         })}
       </svg>
 
-      {/* LAYER 2: Weight — overlaps the bottom of the cluster so tassels tuck behind the front balloon */}
-      <div className="pointer-events-none absolute bottom-[1%] left-1/2 z-[6] h-[32%] w-[26%] -translate-x-1/2">
+      {/* LAYER 2: Weight — small tied bow at the bottom, strings cinch into its top */}
+      <div className="pointer-events-none absolute bottom-[2%] left-1/2 z-[5] h-[14%] w-[14%] -translate-x-1/2">
         <img
           key={weight.id}
           src={weight.image}
           alt={weight.name}
-          className="h-full w-full animate-fade-in object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.35)]"
+          className="h-full w-full animate-fade-in object-contain drop-shadow-[0_8px_10px_rgba(0,0,0,0.3)]"
           loading="lazy"
         />
       </div>
@@ -295,8 +309,8 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
         );
       })}
 
-      {/* LAYER 4: Topper — large, dominant, on top */}
-      <div className="pointer-events-none absolute left-1/2 top-[1%] z-[20] h-[34%] w-[46%] -translate-x-1/2">
+      {/* LAYER 4: Topper — sits at top, BEHIND the upper latex row so they overlap its lower edge */}
+      <div className="pointer-events-none absolute left-[48%] top-[2%] z-[1] h-[32%] w-[42%] -translate-x-1/2">
         <img
           key={topper.id}
           src={topper.image}
