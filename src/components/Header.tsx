@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Heart, MapPin, Menu, Phone, Search, ShoppingCart, User, X } from "lucide-react";
+import { Heart, MapPin, Menu, Phone, ShoppingCart, User, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { AllCategoriesButton } from "@/components/MegaMenu";
 import MobileCategoryNav from "@/components/MobileCategoryNav";
+import InstantSearch from "@/components/InstantSearch";
 
 const topLeftLinks = ["About Us", "Contact Us", "Delivery", "Color Chart"];
 const mainLinks = ["Balloon Menu", "Balloon Book"];
@@ -49,24 +50,6 @@ const Logo = ({ size = "default" }: { size?: "sm" | "default" }) => {
     </a>
   );
 };
-
-const SearchInput = ({ autoFocus = false }: { autoFocus?: boolean }) => (
-  <div className="relative w-full">
-    <input
-      type="search"
-      placeholder="Search for products"
-      autoFocus={autoFocus}
-      className="h-11 w-full rounded-full border border-header-border bg-background pl-4 sm:pl-5 pr-12 text-base sm:text-sm placeholder:text-header-muted focus:outline-none focus:ring-2 focus:ring-sage/40"
-    />
-    <button
-      type="button"
-      aria-label="Search"
-      className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-header-muted hover:text-foreground transition-colors"
-    >
-      <Search className="h-4 w-4" />
-    </button>
-  </div>
-);
 
 const Header = () => {
   const [open, setOpen] = useState(false);
@@ -173,7 +156,7 @@ const Header = () => {
           <AllCategoriesButton />
 
           <div className="hidden md:block flex-1 max-w-2xl">
-            <SearchInput />
+            <InstantSearch />
           </div>
 
           <nav className="hidden xl:flex items-center gap-6 text-sm font-semibold text-foreground shrink-0">
@@ -207,7 +190,7 @@ const Header = () => {
 
         {/* Mobile search row */}
         <div className="mt-3 md:hidden">
-          <SearchInput />
+          <InstantSearch />
         </div>
       </div>
     </header>
