@@ -1,49 +1,28 @@
 import { useState } from "react";
 import { Heart, MapPin, Menu, Phone, Search, ShoppingCart, User, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import partyPlanetLogo from "@/assets/party-planet-logo.png";
 
 const topLeftLinks = ["About Us", "Contact Us", "Delivery", "Color Chart"];
 const mainLinks = ["Balloon Menu", "Balloon Book"];
 
-const logoLetters = [
-  { char: "P", color: "text-logo-red" },
-  { char: "A", color: "text-logo-orange" },
-  { char: "R", color: "text-logo-yellow" },
-  { char: "T", color: "text-logo-green" },
-  { char: "Y", color: "text-logo-blue" },
-];
-
-const planetLetters = [
-  { char: "P", color: "text-logo-purple" },
-  { char: "L", color: "text-logo-red" },
-  { char: "A", color: "text-logo-orange" },
-  { char: "N", color: "text-logo-green" },
-  { char: "E", color: "text-logo-blue" },
-  { char: "T", color: "text-logo-purple" },
-];
-
 const Logo = ({ size = "default" }: { size?: "sm" | "default" }) => {
-  const sizeClass = size === "sm" ? "text-lg" : "text-lg sm:text-2xl md:text-3xl";
+  const heightClass = size === "sm" ? "h-9" : "h-12 sm:h-16 md:h-20";
   return (
     <a
       href="#"
-      className="flex flex-col items-center font-extrabold leading-none tracking-tight select-none shrink-0"
+      className="flex items-center select-none shrink-0"
       aria-label="Party Planet home"
     >
-      <div className={`flex items-center gap-0.5 sm:gap-1 ${sizeClass} drop-shadow-sm`}>
-        {logoLetters.map((l, i) => (
-          <span key={i} className={l.color} style={{ textShadow: "2px 2px 0 hsl(var(--foreground) / 0.25)" }}>
-            {l.char}
-          </span>
-        ))}
-      </div>
-      <div className={`mt-0.5 flex items-center gap-0.5 sm:gap-1 ${sizeClass} drop-shadow-sm`}>
-        {planetLetters.map((l, i) => (
-          <span key={i} className={l.color} style={{ textShadow: "2px 2px 0 hsl(var(--foreground) / 0.25)" }}>
-            {l.char}
-          </span>
-        ))}
-      </div>
+      <img
+        src={partyPlanetLogo}
+        alt="Party Planet"
+        width={1024}
+        height={1024}
+        loading="eager"
+        decoding="async"
+        className={`${heightClass} w-auto object-contain drop-shadow-sm`}
+      />
     </a>
   );
 };
