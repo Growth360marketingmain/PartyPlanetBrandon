@@ -6,6 +6,7 @@ import PageHero from "@/components/layout/PageHero";
 import EmptyState from "@/components/layout/EmptyState";
 import InstantSearch from "@/components/InstantSearch";
 import CategoryFilterSidebar from "@/components/CategoryFilterSidebar";
+import ProductCardPremium from "@/components/product/ProductCardPremium";
 import {
   Select,
   SelectContent,
@@ -163,35 +164,11 @@ const SearchPage = () => {
               </div>
 
               <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
-                {visible.map((p) => {
-                  const onSale = p.compareAtPrice && p.compareAtPrice > p.price;
-                  const href = p.slug ? `/product/${p.slug}` : "#";
-                  return (
-                    <li key={p.id}>
-                      <Link
-                        to={href}
-                        className="group block rounded-2xl border border-header-border bg-card overflow-hidden hover:border-sage hover:shadow-md transition-all"
-                      >
-                        <div className="relative aspect-square bg-sage-soft/30 flex items-center justify-center overflow-hidden">
-                          <img src={p.image} alt={p.name} className="h-3/4 w-3/4 object-contain group-hover:scale-105 transition-transform duration-500" loading="lazy" />
-                          {onSale && (
-                            <span className="absolute left-2 top-2 rounded-full bg-badge-red px-2 py-0.5 text-[10px] font-bold text-white">SALE</span>
-                          )}
-                        </div>
-                        <div className="p-3">
-                          <p className="text-[11px] uppercase tracking-wide text-header-muted">{p.brand}</p>
-                          <h3 className="mt-0.5 text-sm font-semibold text-foreground line-clamp-2 group-hover:text-sage">{p.name}</h3>
-                          <div className="mt-1 flex items-center gap-1 text-[11px] text-header-muted">
-                            <span className="text-amber-500">★</span>
-                            <span className="font-medium text-foreground">{p.rating.toFixed(1)}</span>
-                            <span>({p.reviewCount})</span>
-                          </div>
-                          <p className="mt-1 text-sm text-header-muted">{p.priceRange}</p>
-                        </div>
-                      </Link>
-                    </li>
-                  );
-                })}
+                {visible.map((p) => (
+                  <li key={p.id}>
+                    <ProductCardPremium product={p} />
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
