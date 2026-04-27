@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import PopularCategories from "@/components/PopularCategories";
 import PromoBanners from "@/components/PromoBanners";
+import ShopByColor from "@/components/ShopByColor";
 import ProductCategorySection, {
   type CategoryProduct,
 } from "@/components/ProductCategorySection";
@@ -40,6 +41,7 @@ const Index = () => {
         <ProductCategorySection title="Costumes" products={costumes} />
         <ProductCategorySection title="Piñatas" products={pinatas} />
         <PromoBanners />
+        <ShopByColor />
       </main>
     </div>
   );
