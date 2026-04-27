@@ -1,31 +1,32 @@
-import balloonBase from "@/assets/balloon-base.png";
+import platesImg from "@/assets/accessory-plates.png";
+import napkinsImg from "@/assets/accessory-napkins.png";
+import cupsImg from "@/assets/accessory-cups.png";
+import cutleryImg from "@/assets/accessory-cutlery.png";
 
-type ColorTile = {
+type AccessoryTile = {
   name: string;
-  /** Tint applied via mix-blend-multiply over the photoreal balloon */
-  tint: string;
-  /** Soft tile background that complements the balloon */
+  image: string;
   bg: string;
   href: string;
 };
 
-const colors: ColorTile[] = [
-  { name: "Black",  tint: "#1A1A1D", bg: "linear-gradient(180deg,#F4F1EA 0%,#E8E3D7 100%)", href: "#" },
-  { name: "Gold",   tint: "#D4A84B", bg: "linear-gradient(180deg,#FBF6E8 0%,#F2E6BF 100%)", href: "#" },
-  { name: "Green",  tint: "#0E8A3E", bg: "linear-gradient(180deg,#E9F5EC 0%,#CDE9D5 100%)", href: "#" },
-  { name: "Red",    tint: "#D7263D", bg: "linear-gradient(180deg,#FBEAEC 0%,#F4C8CE 100%)", href: "#" },
+const accessories: AccessoryTile[] = [
+  { name: "Plates",  image: platesImg,  bg: "linear-gradient(180deg,#FBEAEC 0%,#F4C8CE 100%)", href: "#" },
+  { name: "Napkins", image: napkinsImg, bg: "linear-gradient(180deg,#E9F5EC 0%,#CDE9D5 100%)", href: "#" },
+  { name: "Cups",    image: cupsImg,    bg: "linear-gradient(180deg,#FBF6E8 0%,#F2E6BF 100%)", href: "#" },
+  { name: "Cutlery", image: cutleryImg, bg: "linear-gradient(180deg,#EAF1FB 0%,#CFDDF2 100%)", href: "#" },
 ];
 
 const ShopByColor = () => {
   return (
-    <section aria-labelledby="shop-by-color-heading" className="w-full bg-background">
+    <section aria-labelledby="shop-accessories-heading" className="w-full bg-background">
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-6 sm:py-8 md:py-10">
         <div className="mb-4 sm:mb-5 flex items-end justify-between gap-4">
           <h2
-            id="shop-by-color-heading"
+            id="shop-accessories-heading"
             className="text-[20px] sm:text-[22px] md:text-[26px] font-bold tracking-tight text-foreground"
           >
-            Shop By Color
+            Shop Party Accessories
           </h2>
           <a
             href="#"
@@ -36,13 +37,13 @@ const ShopByColor = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
-          {colors.map((color) => (
+          {accessories.map((item) => (
             <a
-              key={color.name}
-              href={color.href}
-              aria-label={`Shop ${color.name} products`}
+              key={item.name}
+              href={item.href}
+              aria-label={`Shop ${item.name}`}
               className="group relative flex aspect-square flex-col items-center justify-end overflow-hidden rounded-[20px] p-4 sm:p-5 ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_14px_30px_-16px_rgba(0,0,0,0.18)] transition-all duration-500 ease-out hover:-translate-y-1 hover:ring-sage/40 hover:shadow-[0_12px_22px_-6px_rgba(0,0,0,0.12),0_32px_56px_-20px_rgba(0,0,0,0.26)]"
-              style={{ background: color.bg }}
+              style={{ background: item.bg }}
             >
               {/* Inner glow & vignette */}
               <div
@@ -61,49 +62,23 @@ const ShopByColor = () => {
                 <span className="absolute right-[20%] bottom-[18%] h-1.5 w-1.5 rounded-full bg-foreground" />
               </div>
 
-              {/* Balloon (photoreal, tinted) */}
-              <div
-                aria-hidden
-                className="relative z-[1] flex flex-1 w-full items-center justify-center"
-              >
-                {/* floor shadow */}
-                <span className="absolute bottom-1 left-1/2 h-2.5 w-[55%] -translate-x-1/2 rounded-[50%] bg-black/25 blur-[10px] transition-all duration-500 group-hover:bg-black/30 group-hover:blur-[14px]" />
-
-                <div className="relative h-[88%] aspect-[768/896] transition-transform duration-700 ease-out group-hover:-translate-y-1 group-hover:rotate-[-2deg]">
-                  {/* Solid color layer underneath (gives saturation) */}
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      WebkitMaskImage: `url(${balloonBase})`,
-                      maskImage: `url(${balloonBase})`,
-                      WebkitMaskRepeat: "no-repeat",
-                      maskRepeat: "no-repeat",
-                      WebkitMaskSize: "contain",
-                      maskSize: "contain",
-                      WebkitMaskPosition: "center",
-                      maskPosition: "center",
-                      backgroundColor: color.tint,
-                    }}
-                  />
-                  {/* Photoreal balloon overlay (multiplies highlights/shadows) */}
-                  <img
-                    src={balloonBase}
-                    alt=""
-                    width={768}
-                    height={896}
-                    loading="lazy"
-                    className="relative h-full w-full object-contain"
-                    style={{ mixBlendMode: "multiply" }}
-                  />
-                  {/* Extra specular highlight */}
-                  <span className="pointer-events-none absolute left-[18%] top-[12%] h-[18%] w-[24%] -rotate-[20deg] rounded-full bg-white/40 blur-[6px]" />
-                </div>
+              {/* Product image */}
+              <div className="relative z-[1] flex w-full flex-1 items-center justify-center">
+                <span className="absolute bottom-1 left-1/2 h-2.5 w-[60%] -translate-x-1/2 rounded-[50%] bg-black/20 blur-[12px] transition-all duration-500 group-hover:bg-black/28 group-hover:blur-[16px]" />
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  width={768}
+                  height={768}
+                  loading="lazy"
+                  className="relative h-[88%] w-auto max-w-[88%] object-contain transition-transform duration-700 ease-out group-hover:-translate-y-1 group-hover:rotate-[-2deg] drop-shadow-[0_10px_18px_rgba(0,0,0,0.18)]"
+                />
               </div>
 
               {/* Label */}
               <div className="relative z-[1] mt-3 flex w-full items-center justify-between gap-2">
                 <span className="text-[12px] sm:text-[13px] md:text-[14px] font-bold uppercase tracking-[0.14em] text-foreground/90">
-                  {color.name}
+                  {item.name}
                 </span>
                 <span
                   aria-hidden
