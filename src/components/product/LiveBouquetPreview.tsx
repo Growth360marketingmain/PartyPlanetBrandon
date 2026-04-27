@@ -1,5 +1,3 @@
-import { cn } from "@/lib/utils";
-
 export type LatexColor = {
   id: string;
   name: string;
