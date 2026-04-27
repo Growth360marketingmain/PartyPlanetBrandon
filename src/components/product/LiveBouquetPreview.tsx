@@ -69,39 +69,62 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
   const balloons = expandSelections(latexSelections);
 
   return (
-    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[18px] bg-gradient-to-br from-muted/50 via-background to-muted/20 ring-1 ring-black/[0.06] shadow-[0_10px_40px_-12px_rgba(0,0,0,0.18)]">
-      {/* Soft ambient highlight */}
+    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[20px] ring-1 ring-black/[0.08] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.25)]"
+      style={{
+        background:
+          "radial-gradient(ellipse 70% 55% at 50% 22%, hsl(40 25% 97%) 0%, hsl(35 18% 92%) 45%, hsl(30 12% 84%) 100%)",
+      }}
+    >
+      {/* Studio key light */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-70"
+        className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 55% 40% at 50% 25%, rgba(255,255,255,0.55), transparent 70%)",
+            "radial-gradient(ellipse 45% 30% at 52% 18%, rgba(255,255,255,0.85), transparent 65%)",
+        }}
+      />
+      {/* Subtle vignette for depth */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 90% 80% at 50% 60%, transparent 55%, rgba(0,0,0,0.18) 100%)",
+        }}
+      />
+      {/* Floor reflection band */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[18%]"
+        style={{
+          background:
+            "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.06) 60%, rgba(0,0,0,0.12) 100%)",
         }}
       />
 
-      {/* LAYER 1: Strings (under everything else) */}
+      {/* LAYER 1: Strings — thin curly ribbons with subtle highlight */}
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
         className="absolute inset-0 h-full w-full"
         aria-hidden
       >
-        <g stroke="rgba(20,20,20,0.6)" strokeWidth="0.3" fill="none" strokeLinecap="round">
-          {SLOTS.map((s, i) => {
-            const startX = s.left;
-            const startY = s.top + BALLOON_H / 2 + 1; // bottom of balloon (knot)
-            // Gentle curve, mostly straight like real strings hanging down
-            const ctrlX = (startX + KNOT_TARGET.x) / 2 + (i % 2 === 0 ? -1 : 1);
-            const ctrlY = (startY + KNOT_TARGET.y) / 2 + 2;
-            return (
-              <path
-                key={`string-${i}`}
-                d={`M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${KNOT_TARGET.x} ${KNOT_TARGET.y}`}
-              />
-            );
-          })}
-        </g>
+        {SLOTS.map((s, i) => {
+          const startX = s.left;
+          const startY = s.top + BALLOON_H / 2 + 1;
+          const ctrlX = (startX + KNOT_TARGET.x) / 2 + (i % 2 === 0 ? -1.5 : 1.5);
+          const ctrlY = (startY + KNOT_TARGET.y) / 2 + 3;
+          const d = `M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${KNOT_TARGET.x} ${KNOT_TARGET.y}`;
+          return (
+            <g key={`string-${i}`} fill="none" strokeLinecap="round">
+              {/* shadow */}
+              <path d={d} stroke="rgba(0,0,0,0.35)" strokeWidth="0.32" />
+              {/* highlight */}
+              <path d={d} stroke="rgba(255,255,255,0.55)" strokeWidth="0.12" transform="translate(0.15 0)" />
+            </g>
+          );
+        })}
       </svg>
 
       {/* LAYER 2: Weight (sized to include foil tassel top) */}
@@ -141,32 +164,39 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
               preserveAspectRatio="xMidYMid meet"
             >
               <defs>
-                {/* Body fill: bright on upper-right, deeper shade on lower-left */}
-                <radialGradient id={gradId} cx="68%" cy="30%" r="78%">
-                  <stop offset="0%" stopColor={c.highlight} stopOpacity="1" />
-                  <stop offset="35%" stopColor={c.fill} stopOpacity="1" />
-                  <stop offset="100%" stopColor="#000000" stopOpacity="0.32" />
+                {/* Body fill: rich multi-stop for studio-lit latex look */}
+                <radialGradient id={gradId} cx="62%" cy="28%" r="85%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
+                  <stop offset="12%" stopColor={c.highlight} stopOpacity="1" />
+                  <stop offset="42%" stopColor={c.fill} stopOpacity="1" />
+                  <stop offset="78%" stopColor={c.fill} stopOpacity="1" />
+                  <stop offset="100%" stopColor="#000000" stopOpacity="0.4" />
                 </radialGradient>
-                {/* Bright glossy reflection on upper-right */}
-                <radialGradient id={glossId} cx="50%" cy="35%" r="55%">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-                  <stop offset="55%" stopColor="#ffffff" stopOpacity="0.2" />
+                {/* Crisp upper specular reflection */}
+                <radialGradient id={glossId} cx="50%" cy="30%" r="55%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+                  <stop offset="35%" stopColor="#ffffff" stopOpacity="0.45" />
                   <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
                 </radialGradient>
-                {/* Soft secondary sheen */}
+                {/* Soft secondary sheen on left shoulder */}
                 <radialGradient id={sheenId} cx="50%" cy="50%" r="60%">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.5" />
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
                   <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
                 </radialGradient>
+                {/* Rim light on the dark side */}
+                <linearGradient id={`rim-${i}`} x1="0%" y1="40%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0.35" />
+                </linearGradient>
               </defs>
 
-              {/* Soft contact shadow */}
+              {/* Soft contact shadow under each balloon */}
               <ellipse
                 cx="100"
-                cy="312"
-                rx="40"
-                ry="4"
-                fill="rgba(0,0,0,0.18)"
+                cy="314"
+                rx="48"
+                ry="5"
+                fill="rgba(0,0,0,0.22)"
               />
 
               {/* Balloon body — teardrop latex shape per reference */}
@@ -182,7 +212,7 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
                 strokeWidth="0.6"
               />
 
-              {/* Bright glossy reflection on upper-right */}
+              {/* Crisp upper specular */}
               <ellipse
                 cx="138"
                 cy="70"
@@ -191,15 +221,24 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
                 fill={`url(#${glossId})`}
                 transform="rotate(18 138 70)"
               />
-              {/* Small specular spot near top-right */}
+              {/* Tight pin-light highlight */}
               <ellipse
-                cx="150"
-                cy="48"
-                rx="6"
-                ry="3"
+                cx="148"
+                cy="50"
+                rx="5"
+                ry="2.5"
                 fill="#ffffff"
-                fillOpacity="0.85"
-                transform="rotate(30 150 48)"
+                fillOpacity="0.95"
+                transform="rotate(28 148 50)"
+              />
+              {/* Faint lower secondary highlight */}
+              <ellipse
+                cx="120"
+                cy="200"
+                rx="18"
+                ry="6"
+                fill="#ffffff"
+                fillOpacity="0.12"
               />
               {/* Soft secondary highlight on left shoulder */}
               <ellipse
@@ -217,7 +256,16 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
                    C 10 205, 55 260, 90 275
                    C 75 268, 40 230, 22 175
                    C 14 155, 10 140, 10 125 Z"
-                fill="rgba(0,0,0,0.18)"
+                fill="rgba(0,0,0,0.22)"
+              />
+              {/* Rim light on the lower-left edge for premium feel */}
+              <path
+                d="M 12 150
+                   C 14 210, 56 258, 90 273
+                   C 78 268, 50 240, 30 200
+                   C 20 180, 14 165, 12 150 Z"
+                fill={`url(#rim-${i})`}
+                opacity="0.55"
               />
 
               {/* Knot — sits below the body */}
