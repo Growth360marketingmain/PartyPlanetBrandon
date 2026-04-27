@@ -1,141 +1,174 @@
 ## Goal
 
-The current category flow feels flat: a small heading, a generic grid of subcategory tiles with no imagery, basic product cards, and an abrupt jump to the PDP. We'll rebuild it to feel like a premium Shopify storefront (think Allbirds / Aritzia / Glossier) — editorial, image-led, calm, and confidently merchandised.
-
-This is a **visual + structural** upgrade only. Filters, sort, search, and routing logic stay as-is.
+Make every category, subcategory, and collection page feel like a Fortune-500 / Shopify-Plus storefront. One reusable template system so 13,000 WooCommerce products land into consistent, premium pages — no one-off layouts.
 
 ---
 
-## Pages affected
+## What you'll get
 
-1. **Category landing (L1)** — `/category/costumes`, `/category/balloons`, etc. (top-level categories)
-2. **Subcategory pages (L2/L3)** — `/category/costumes-womens`, etc.
-3. **Product Detail Page** — `/product/:slug` (polish, not rebuild)
-4. **Shared components** — premium product card, subcategory rail, category hero
+**1. A single reusable PLP template** that powers:
+- L1 category pages (e.g. `/category/costumes`)
+- L2/L3 subcategory pages (e.g. `/category/halloween-costumes`)
+- Collection pages (e.g. `/collections/new-arrivals`, `/collections/bestsellers`)
+- Search results
+
+**2. Pluggable, premium content sections** dropped into any page via config:
+- Editorial hero (full-bleed or split)
+- Subcategory rail (image-led tiles)
+- Collections intro / story block
+- Image-text feature blocks (lifestyle imagery + copy)
+- Trust / eco / shipping highlights strip
+- "Shop the look" / curated picks rail
+- Newsletter / community CTA band
+
+**3. Upgraded product card** — tighter spacing, richer variant indicators (color swatches with overflow count, size pills, "+N more"), inline quick-add with size picker popover, low-stock + free-shipping badges, refined typography hierarchy.
+
+**4. Polished PLP shell** — sticky filter rail with cleaner grouping, filter pill bar above grid, sort dropdown styled like Shopify Plus, results count + breadcrumbs in a unified toolbar, smoother density toggle, skeleton loading states.
 
 ---
 
-## What changes
-
-### 1. Editorial Category Hero (replaces today's plain `<h1>` block)
-
-For **top-level** categories, render a full-bleed hero:
+## Architecture
 
 ```text
-┌────────────────────────────────────────────────────┐
-│ [eyebrow]  CATEGORY                                │
-│  Big Display Title (serif/display)                 │
-│  Lifestyle imagery on right (or behind, gradient)  │
-│  Description · 2 quick-shop chips · "234 items"    │
-└────────────────────────────────────────────────────┘
+src/components/plp/
+  PLPTemplate.tsx          ← orchestrator (hero + sections + grid)
+  PLPToolbar.tsx           ← sort, density, filter trigger, count
+  PLPFilterRail.tsx        ← redesigned sidebar (replaces current)
+  PLPFilterChips.tsx       ← active-filter pills + clear-all
+  PLPGrid.tsx              ← responsive grid with skeletons
+  PLPEmptyState.tsx        ← polished no-results + suggestions
+
+src/components/sections/
+  EditorialHero.tsx        ← variant: split | full-bleed | minimal
+  CollectionIntro.tsx      ← eyebrow + headline + paragraph + CTA
+  ImageTextBlock.tsx       ← reversible 2-col image + copy
+  TrustHighlights.tsx      ← 4-up icon strip (eco, shipping, returns, support)
+  EcoStorySection.tsx      ← branded sustainability band
+  ShopTheLook.tsx          ← horizontal product rail
+  CommunityCTA.tsx         ← newsletter / social band
+
+src/components/product/
+  ProductCardPremium.tsx   ← upgraded (variants, quick-add popover)
+  QuickAddPopover.tsx      ← size/variant picker on quick add
+  VariantSwatches.tsx      ← reusable swatch row + overflow
+
+src/config/
+  pageTemplates.ts         ← per-slug section recipes
+  collectionMeta.ts        ← hero + sections for collection pages
 ```
 
-- Pulls `image` + `tagline` from `categoryMeta.ts` (already exists)
-- Subtle gradient overlay using the category's `accent` HSL token
-- Quick-action chips: "Shop Bestsellers" / "New Arrivals" / "On Sale" — apply pre-set filters via URL params
+### How pages compose
 
-For **sub-category** pages: a **slimmer hero** (no big image) — breadcrumbs + title + description + parent link, keeping focus on products.
+Each page (Category / Collection / Search) becomes ~30 lines:
 
-### 2. Visual Subcategory Rail (replaces the cold tile grid)
-
-Current: bordered text tiles in a 5-col grid.
-
-New: a **horizontal scrollable image rail** (Shopify-style "shop the category"):
-
-```text
-┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ →
-│ img │ │ img │ │ img │ │ img │ │ img │
-│ Men │ │Women│ │Kids │ │Hero │ │Horror│
-└─────┘ └─────┘ └─────┘ └─────┘ └─────┘
+```tsx
+<PLPTemplate
+  hero={<EditorialHero variant="split" {...heroProps} />}
+  sections={[
+    <SubcategoryRail … />,
+    <CollectionIntro … />,
+    <TrustHighlights />,
+  ]}
+  products={visibleProducts}
+  filters={filterProps}
+/>
 ```
 
-- Square aspect, soft tinted background per category
-- Snap scroll on mobile, grid wrap on desktop ≥lg
-- Shows count of items in each subcategory
-- Subtle hover lift + accent ring
-
-### 3. Premium Product Card (`ProductCardPremium`)
-
-Replace the inline card markup in `Category.tsx` and `Search.tsx` with a single shared component:
-
-- Larger image area (4:5 aspect, not square) — more editorial
-- Hover: secondary image swap (or zoom if only one)
-- Quick-add button on hover (desktop) — uses default variant
-- Quick wishlist heart (top-right, no shift)
-- Color swatches preview (when product has color variants)
-- Cleaner price treatment (compare-at price strikethrough, "Save $X" pill)
-- Rating moved below name, smaller and lighter
-- Smooth shadow on hover, no border bouncing
-
-### 4. PLP shell polish
-
-- Toolbar gets a left "View" toggle (4-col / 3-col grid density)
-- Sort dropdown restyled as a clean ghost button with icon
-- Active filter chips get color-coded by group
-- Empty state gets an illustration + 3 popular category links
-- Add a subtle results-count → loaded animation
-
-### 5. PDP polish (no rebuild)
-
-- Replace the truncated breadcrumb (only first slug) with the **full category trail** using `getCategoryPath`
-- Add a top "← Back to {Category}" link above the gallery on mobile
-- Restyle "Buy it now" to use brand sage gradient instead of inverted black
-- Trust strip: replace 3 boxed cells with a single horizontal pill row (lighter feel)
-- Add a "Recently viewed" rail at the bottom (localStorage-backed)
-- Tighten the gallery → 5/12 + 7/12 split with sticky buy-box on lg+
-
-### 6. Inter-page flow continuity
-
-- Add `<RecentlyViewed />` rail to: PDP bottom + Category page bottom (when no filters active)
-- Add a **"Shop by occasion"** strip on every L1 category landing (links to seasonal/themes) for cross-merchandising
-- Cards everywhere route through one `productHref(p)` helper for consistent linking
+Section recipes live in `pageTemplates.ts`, keyed by slug, with sensible defaults so any new WooCommerce category auto-gets a polished page even without a custom recipe.
 
 ---
 
-## Technical Details
+## Concrete changes per page type
 
-**New files:**
-- `src/components/category/CategoryHero.tsx` — editorial hero (large variant)
-- `src/components/category/SubcategoryRail.tsx` — image rail w/ snap scroll
-- `src/components/category/QuickShopChips.tsx` — bestseller/new/sale shortcuts
-- `src/components/product/ProductCardPremium.tsx` — shared card
-- `src/components/product/RecentlyViewed.tsx` — localStorage rail
-- `src/lib/recentlyViewed.ts` — small store (read/write, max 12)
-- `src/lib/subcategoryImages.ts` — mapping subcategory slug → preview image (uses existing assets where possible, falls back to parent image with accent tint)
+**L1 Category page** (`/category/costumes`)
+- Full-bleed editorial hero with category accent gradient + lifestyle image
+- Subcategory rail (already exists — restyled with larger tiles, hover lift)
+- "Shop by occasion / theme" curated rail (uses tags)
+- PLP toolbar + filter rail + grid
+- Trust highlights strip below grid
+- Recently viewed rail
 
-**Edited files:**
-- `src/pages/Category.tsx` — swap hero + subcategory rail + card
-- `src/pages/Search.tsx` — swap card
-- `src/pages/Product.tsx` — full breadcrumb, sage gradient CTA, lighter trust strip, recently viewed
-- `src/components/layout/PageHero.tsx` — keep for non-category pages (no change)
-- `src/index.css` — add `--gradient-sage` token + `.card-lift` hover utility
+**L2/L3 Subcategory page** (`/category/halloween-costumes`)
+- Slim hero with parent breadcrumb + back link + lifestyle image strip
+- Optional sub-subcategory rail
+- Filter chips bar prominent (since users came here with intent)
+- PLP grid
+- Image-text "care guide / how to style" block if metadata exists
+- Recently viewed rail
 
-**Design tokens added (`index.css`):**
-```css
---gradient-sage: linear-gradient(135deg, hsl(var(--sage)), hsl(145 65% 38%));
---shadow-card: 0 1px 2px hsl(220 15% 20% / 0.04), 0 8px 24px -12px hsl(220 15% 20% / 0.12);
---shadow-card-hover: 0 4px 8px hsl(220 15% 20% / 0.06), 0 20px 40px -16px hsl(220 15% 20% / 0.18);
-```
-All wired into `tailwind.config.ts` so components stay token-driven (no hardcoded colors).
-
-**Behavior preserved:**
-- All existing filter / sort / URL-sync logic untouched
-- All existing routes untouched
-- Mock product schema untouched
+**Collection page** (`/collections/new-arrivals`)
+- Editorial hero variant (full-bleed, no breadcrumb chrome)
+- Collection intro section (story / why)
+- PLP grid (no filter rail by default — toggle via config)
+- Image-text feature block
+- Community CTA band
 
 ---
 
-## Out of scope (so we stay focused)
+## Product card upgrades
 
-- WooCommerce wiring (that's Phase 8)
-- Cart drawer, checkout, account flows
-- Real product imagery (still placeholder until you wire WooCommerce)
-- Adding new categories or restructuring the tree
+Visible deltas vs. current card:
+- Title: clamp 2 lines, tighter leading, slightly larger on desktop
+- Brand eyebrow: smaller, more letter-spacing
+- Color swatches: bigger (4.5px → 6px), proper hover ring, "+N" chip
+- New: size pills row (XS S M L XL) when product has size variants — greyed if OOS
+- New: stock indicator ("Only 3 left", "In stock") when low
+- New: "Free shipping" micro-badge when eligible
+- Quick add: opens compact popover with size/variant selector instead of straight-add (when variants exist); straight-add otherwise
+- Compare-at price: same line, refined typography, sale % chip moved to bottom-right of image
+- Wishlist heart: stays top-right, animates on toggle
+- Card hover: subtle 4px lift + soft shadow (already wired, will tune)
 
 ---
 
-## Outcome
+## Filter shell upgrades
 
-Walking from `/category/costumes` → `costumes-womens` → a product will feel like one continuous, image-led, premium experience: editorial hero, beautiful subcategory rail, refined product cards with hover quick-add, then a polished PDP with proper breadcrumbs, a sage-branded CTA, and a recently-viewed rail tying everything together.
+- Group filters into collapsible accordions (Price, Color, Size, Brand, Rating, Features) — default-open for top 3
+- Color filter shows actual swatches, not text
+- Size filter shows pill grid, not checkboxes
+- Sticky "Apply" bar on mobile sheet
+- Filter chip bar above grid stays — restyled with brand-accent on hover
+- Sort dropdown: custom-styled with subtle icon per sort option
 
-Approve and I'll switch to build mode and ship it in one pass.
+---
+
+## Files
+
+**Created**
+- `src/components/plp/PLPTemplate.tsx`
+- `src/components/plp/PLPToolbar.tsx`
+- `src/components/plp/PLPFilterRail.tsx`
+- `src/components/plp/PLPFilterChips.tsx`
+- `src/components/plp/PLPGrid.tsx`
+- `src/components/plp/PLPEmptyState.tsx`
+- `src/components/sections/EditorialHero.tsx`
+- `src/components/sections/CollectionIntro.tsx`
+- `src/components/sections/ImageTextBlock.tsx`
+- `src/components/sections/TrustHighlights.tsx`
+- `src/components/sections/EcoStorySection.tsx`
+- `src/components/sections/ShopTheLook.tsx`
+- `src/components/sections/CommunityCTA.tsx`
+- `src/components/product/QuickAddPopover.tsx`
+- `src/components/product/VariantSwatches.tsx`
+- `src/config/pageTemplates.ts`
+- `src/config/collectionMeta.ts`
+
+**Edited**
+- `src/components/product/ProductCardPremium.tsx` — variant indicators, quick-add popover, low-stock, typography
+- `src/components/CategoryFilterSidebar.tsx` — re-skinned via new PLPFilterRail (kept as re-export shim for compatibility)
+- `src/pages/Category.tsx` — slim down to use `<PLPTemplate />`
+- `src/pages/Collection.tsx` — full premium template instead of empty state
+- `src/pages/Search.tsx` — adopt `<PLPTemplate />` (no hero, no sections)
+- `src/index.css` — a few new utility classes (`.section-band`, `.editorial-shadow`, refined `.card-lift`)
+- `src/config/categoryMeta.ts` — extend with `sections?: TemplateSectionId[]` for per-category recipes
+
+No routes change. No data shape change. Card API stays backward-compatible.
+
+---
+
+## Out of scope (call out separately if you want them)
+
+- Wiring real WooCommerce data (separate phase)
+- Mega-menu redesign (separate request)
+- PDP redesign (already polished previously)
+- Internationalization / currency switching
