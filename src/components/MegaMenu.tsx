@@ -325,11 +325,12 @@ const SubColumn = ({
                     shifts on hover, killing the flicker. */}
                 <Link
                   to={categoryHref(leaf.slug)}
+                  data-mm-sublink
                   onClick={(e) => {
                     if (leafHasKids && (e.metaKey || e.ctrlKey)) return;
                     onNavigate();
                   }}
-                  className="group/row flex items-center justify-between gap-2 -mx-1 rounded-md px-1 py-1 text-[13px] leading-snug text-header-muted hover:text-foreground hover:bg-sage-soft/40 transition-colors"
+                  className="group/row flex items-center justify-between gap-2 -mx-1 rounded-md px-1 py-1 text-[13px] leading-snug text-header-muted hover:text-foreground hover:bg-sage-soft/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:bg-sage-soft/40 focus-visible:text-foreground transition-colors"
                 >
                   <span className="flex-1 min-w-0 truncate">{leaf.name}</span>
                   {leafHasKids && (
