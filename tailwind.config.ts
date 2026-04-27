@@ -138,10 +138,8 @@ export default {
           "100%": { transform: "translateY(0) rotate(-0.8deg)" },
         },
         "balloon-sway": {
-          "0%": { transform: "translateX(-2px) rotate(-3deg)" },
-          "33%": { transform: "translateX(4px) rotate(4deg)" },
-          "66%": { transform: "translateX(-3px) rotate(-2deg)" },
-          "100%": { transform: "translateX(-2px) rotate(-3deg)" },
+          "0%, 100%": { transform: "translateX(0) rotate(-1deg)" },
+          "50%": { transform: "translateX(1px) rotate(1.2deg)" },
         },
         "road-scroll": {
           "0%": { backgroundPositionX: "0px" },
