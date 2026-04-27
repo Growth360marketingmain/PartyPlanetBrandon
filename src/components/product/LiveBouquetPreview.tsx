@@ -52,17 +52,17 @@ export const expandSelections = (selections: LatexSelection[]): LatexColor[] => 
 // 5 latex balloons in a tight 2-row cluster, sitting below the foil topper.
 // Upper row overlaps the foil's bottom edge; lower row is the front cluster.
 const SLOTS: Array<{ left: number; top: number; rot: number; z: number }> = [
-  { left: 40, top: 38, rot: -6, z: 2 }, // upper-left (overlaps foil bottom)
-  { left: 60, top: 38, rot: 6, z: 2 },  // upper-right (overlaps foil bottom)
-  { left: 36, top: 50, rot: -4, z: 3 }, // lower-left
-  { left: 50, top: 53, rot: 0, z: 4 },  // front-center (lowest, front-most)
-  { left: 64, top: 50, rot: 4, z: 3 },  // lower-right
+  { left: 38, top: 32, rot: -5, z: 2 }, // tucked behind foil bottom-left
+  { left: 58, top: 36, rot:  6, z: 4 }, // upper-right, IN FRONT of foil
+  { left: 38, top: 48, rot: -4, z: 3 }, // mid-left
+  { left: 52, top: 52, rot:  0, z: 5 }, // front-center (lowest, front-most)
+  { left: 62, top: 47, rot:  4, z: 3 }, // mid-right
 ];
 
-const BALLOON_W = 22; // % of container width
-const BALLOON_H = 26; // % of container height
+const BALLOON_W = 23; // % of container width
+const BALLOON_H = 27; // % of container height
 // Strings all converge to the cinched top of the small tied weight at the bottom.
-const KNOT_TARGET = { x: 50, y: 86 };
+const KNOT_TARGET = { x: 50, y: 88 };
 
 type Props = {
   topper: TopperOption;
@@ -121,17 +121,23 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
           const tx = KNOT_TARGET.x;
           const ty = KNOT_TARGET.y;
           const dx = tx - sx;
-          // Cubic Bezier — gentle S-curve like real ribbon tension
-          const c1x = sx + dx * 0.18 + (i % 2 === 0 ? -1 : 1);
-          const c1y = sy + (ty - sy) * 0.35 + 2;
-          const c2x = tx - dx * 0.18;
-          const c2y = ty - (ty - sy) * 0.25;
+          // Cubic Bezier — long, mostly vertical ribbon that converges into the bow
+          const c1x = sx + dx * 0.35 + (i % 2 === 0 ? -0.6 : 0.6);
+          const c1y = sy + (ty - sy) * 0.55;
+          const c2x = tx;
+          const c2y = ty - (ty - sy) * 0.18;
           const ribbon = `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`;
           // Tiny curl loop just below each knot for ribbon-curl detail
           const curlDir = i % 2 === 0 ? -1 : 1;
           const curl = `M ${sx} ${sy + 0.5}
                         c ${0.9 * curlDir} 1.1, ${1.6 * curlDir} 1.5, ${0.4 * curlDir} 2.4
                         c ${-1 * curlDir} 0.9, ${0.8 * curlDir} 1.4, ${0.2 * curlDir} 2.2`;
+          // A second, smaller curl partway down the ribbon on alternating strings
+          const midX = sx + dx * 0.45;
+          const midY = sy + (ty - sy) * 0.5;
+          const midCurl = `M ${midX} ${midY}
+                           c ${0.7 * curlDir} 0.9, ${1.2 * curlDir} 1.2, ${0.3 * curlDir} 1.9
+                           c ${-0.8 * curlDir} 0.7, ${0.6 * curlDir} 1.1, ${0.15 * curlDir} 1.7`;
           return (
             <g key={`string-${i}`} fill="none" strokeLinecap="round">
               {/* shadow pass */}
@@ -140,13 +146,17 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
               <path d={ribbon} stroke="rgba(255,255,255,0.5)" strokeWidth="0.1" transform="translate(0.16 0)" />
               {/* small curl near the knot */}
               <path d={curl} stroke="rgba(0,0,0,0.42)" strokeWidth="0.26" />
+              {/* mid-ribbon curl (alternating sides) */}
+              {i % 2 === 0 && (
+                <path d={midCurl} stroke="rgba(0,0,0,0.38)" strokeWidth="0.22" />
+              )}
             </g>
           );
         })}
       </svg>
 
       {/* LAYER 2: Weight — small tied bow at the bottom, strings cinch into its top */}
-      <div className="pointer-events-none absolute bottom-[2%] left-1/2 z-[5] h-[14%] w-[14%] -translate-x-1/2">
+      <div className="pointer-events-none absolute bottom-[1%] left-1/2 z-[5] h-[15%] w-[14%] -translate-x-1/2">
         <img
           key={weight.id}
           src={weight.image}
@@ -310,7 +320,7 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
       })}
 
       {/* LAYER 4: Topper — centered above the latex cluster, BEHIND the upper latex row */}
-      <div className="pointer-events-none absolute left-1/2 top-[2%] z-[1] h-[32%] w-[42%] -translate-x-1/2">
+      <div className="pointer-events-none absolute left-[42%] top-[1%] z-[1] h-[34%] w-[44%] -translate-x-1/2">
         <img
           key={topper.id}
           src={topper.image}

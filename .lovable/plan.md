@@ -1,106 +1,83 @@
 ## Goal
 
-Rework `LiveBouquetPreview.tsx` so the bouquet matches the uploaded reference exactly: tall vertical composition, foil topper sitting back behind the upper latex balloons, a tight 2-row cluster of 5 latex balloons, long curly ribbon strings converging to a small tied weight at the bottom.
+Make `LiveBouquetPreview` visually match the uploaded reference exactly: foil topper offset back-upper-left, a tight diagonal cluster of 5 latex balloons tumbling down-right, long vertical strings (~40% of canvas height) curling into a small cinched bow weight at the bottom.
 
-## Layout Changes
-
-### Composition (top → bottom, ~100% height)
+## Reference vs current — what's wrong
 
 ```text
-  0–32%   : Topper zone (foil, sits back-upper, slightly off-center)
- 28–58%   : Latex cluster (2 upper balloons partially overlap foil bottom,
-             3 lower-front balloons in tight cluster below)
- 58–88%   : Curly ribbon strings (long, visible curls, converging)
- 88–100%  : Compact tied foil weight (bow-tied, small)
+REFERENCE                        CURRENT
+─────────────────────────        ─────────────────────────
+Foil: upper-LEFT, offset         Foil: dead center
+Latex: diagonal cascade          Latex: symmetric cluster
+Strings: long (~40% tall)        Strings: short (~23% tall)
+Cluster sits at 30–60%           Cluster sits at 38–66%
+Strings clearly converge         Strings ok but too short
+into bow weight
 ```
 
-### Slot positions (5 latex balloons, [left%, top%, rotation, z])
+## Changes (single file: `src/components/product/LiveBouquetPreview.tsx`)
 
-```text
-Upper row (overlap foil bottom):
-  slot 0 → 40%, 38%, -6°, z=2   (upper-left, behind foil edge)
-  slot 1 → 60%, 38%,  6°, z=2   (upper-right, behind foil edge)
+### 1. Topper — offset back-upper-left
 
-Lower row (front cluster, tighter):
-  slot 2 → 36%, 50%, -4°, z=3   (lower-left)
-  slot 3 → 50%, 53%,  0°, z=4   (front-center, lowest)
-  slot 4 → 64%, 50%,  4°, z=3   (lower-right)
+```tsx
+// Was: left-1/2, top-[2%], w-[42%], h-[32%]
+<div className="... absolute left-[42%] top-[1%] z-[1] h-[34%] w-[44%] -translate-x-1/2">
 ```
 
-Balloon size reduced to ~22% width × 26% height for cluster tightness.
+The foil now sits slightly left of center, which lets the upper-right latex balloon clearly come forward in front of it (matching the reference asymmetry).
 
-### Topper
+### 2. Latex slot positions — diagonal cascade, tighter
 
-- Position: `top: 2%`, `left: 50%`, width 42%, height 32%
-- Shifted very slightly off-center (left ~48%) so the upper-right latex balloon overlaps it asymmetrically like the reference
-- z-index lower than upper latex balloons so they overlap its bottom edge
-
-### Strings (curly ribbons)
-
-- Anchor each string at its balloon's knot position
-- All strings converge to a single tie point at `(50%, 86%)` — the top of the weight bow
-- Render with subtle S-curve using cubic Bezier (not just quadratic) for ribbon-like curl
-- Add 1–2 small spiral/curl loops near the knot end of each string using extra path segments
-- Two-pass stroke: dark shadow + thin white highlight for shine
-
-### Weight (compact tied bow)
-
-- Replace the large tasseled image positioning with a smaller, tighter footprint
-- Size: 14% width × 14% height, positioned `bottom: 2%`, centered
-- Strings visually tie into the cinched top of the weight image
-
-## Technical Details
-
-### File edited
-- `src/components/product/LiveBouquetPreview.tsx`
-
-### Key constant changes
 ```ts
 const SLOTS = [
-  { left: 40, top: 38, rot: -6, z: 2 },
-  { left: 60, top: 38, rot:  6, z: 2 },
-  { left: 36, top: 50, rot: -4, z: 3 },
-  { left: 50, top: 53, rot:  0, z: 4 },
-  { left: 64, top: 50, rot:  4, z: 3 },
+  { left: 38, top: 32, rot: -5, z: 2 }, // tucked behind foil bottom-left
+  { left: 58, top: 36, rot:  6, z: 4 }, // upper-right, IN FRONT of foil
+  { left: 38, top: 48, rot: -4, z: 3 }, // mid-left
+  { left: 52, top: 52, rot:  0, z: 5 }, // front-center (lowest, frontmost)
+  { left: 62, top: 47, rot:  4, z: 3 }, // mid-right
 ];
-const BALLOON_W = 22;
-const BALLOON_H = 26;
-const KNOT_TARGET = { x: 50, y: 86 };
+const BALLOON_W = 23;
+const BALLOON_H = 27;
 ```
 
-### Topper container
-```tsx
-// Lower z so upper latex balloons overlap its bottom edge
-<div className="absolute left-[50%] top-[2%] z-[1] h-[32%] w-[42%] -translate-x-1/2">
-```
+Cluster top moves from 38% → 32%, bottom of lowest balloon stays around 65% — that frees ~20%+ of vertical canvas for the long ribbons.
 
-### Curly string path (per balloon)
-Use cubic Bezier for natural ribbon curve, plus a small curl spiral near the knot:
+### 3. Strings — longer, more vertical, tighter convergence
+
 ```ts
-// Main ribbon: gentle S-curve
-const d = `M ${sx} ${sy} 
-           C ${sx + dx*0.2} ${sy + 8}, 
-             ${tx - dx*0.2} ${ty - 8}, 
-             ${tx} ${ty}`;
-// Optional: tiny curl loop near start
-const curl = `M ${sx} ${sy} 
-              c -1.2 1.5, 1.2 2.5, 0 3.5, 
-                -1.2 1, 1 -0.5, 0.3 -1.8`;
+const KNOT_TARGET = { x: 50, y: 88 }; // top of bow weight
 ```
 
-### Weight sizing
+Strings now start at ~y=64 and run to y=88 = ~24% canvas length, but rendered with a much steeper, more vertical curve so they read as long ribbons (not short arcs). Update bezier control points so the curve stays close to the vertical centerline:
+
+```ts
+const c1x = sx + dx * 0.35;        // pull horizontally early
+const c1y = sy + (ty - sy) * 0.55; // then drop vertically
+const c2x = tx;                    // straighten at the bottom
+const c2y = ty - (ty - sy) * 0.18;
+```
+
+Add a second small curl mid-string (not just at the knot) on alternating balloons for the ribbon-curl detail seen in the reference.
+
+### 4. Weight — cinched bow at bottom, unchanged size
+
+Keep `bottom-[2%] w-[14%] h-[14%]`. Move slightly down so strings visually enter its top:
+
 ```tsx
-<div className="absolute bottom-[2%] left-1/2 z-[5] h-[14%] w-[14%] -translate-x-1/2">
+<div className="... absolute bottom-[1%] left-1/2 z-[5] h-[15%] w-[14%] -translate-x-1/2">
 ```
 
-The strings will visually merge into the cinched neck of the weight at y=86%, with the weight body extending from ~86% to ~100%.
+### 5. Background — keep current studio gradient
+
+No change to backdrop, vignette, floor band, or the SVG balloon body itself.
 
 ## What stays the same
-- Balloon SVG body (teardrop shape, gradients, gloss, knot)
-- Color/topper/weight selection state
-- Studio backdrop (radial gradient + vignette + floor band)
-- Animation behavior
 
-## What's removed
-- The oversized weight overlap (was z=6, h=32%, w=26%) — too dominant
-- Awkward large-tassel sizing that didn't match the small bow-tied weight in the reference
+- Balloon SVG geometry, gradients, gloss highlights, knot
+- Color/topper/weight selection state and animations
+- Studio backdrop layers
+- File structure — only `LiveBouquetPreview.tsx` changes
+
+## Result
+
+Foil topper sits back-upper-left, one latex balloon peeks from behind it, four others cascade down-right in a tight cluster, long curly ribbons drop vertically and cinch into the small bow weight — matching the reference 1:1.
