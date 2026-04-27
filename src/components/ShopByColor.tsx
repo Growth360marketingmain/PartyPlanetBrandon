@@ -1,18 +1,19 @@
 type ColorTile = {
   name: string;
   hex: string;
+  rim: string;
   href: string;
 };
 
 const colors: ColorTile[] = [
-  { name: "Black", hex: "#111111", href: "#" },
-  { name: "Gold", hex: "#C9A24A", href: "#" },
-  { name: "Green", hex: "#0E8A3E", href: "#" },
-  { name: "Red", hex: "#D7263D", href: "#" },
-  { name: "Blue", hex: "#1F6FB2", href: "#" },
-  { name: "Pink", hex: "#E86AA0", href: "#" },
-  { name: "Silver", hex: "#C7CBD1", href: "#" },
-  { name: "White", hex: "#F4F1EA", href: "#" },
+  { name: "Black",  hex: "#0E0E10", rim: "#2A2A2E", href: "#" },
+  { name: "Gold",   hex: "#D4A84B", rim: "#A07A22", href: "#" },
+  { name: "Green",  hex: "#0E8A3E", rim: "#0A6A2F", href: "#" },
+  { name: "Red",    hex: "#D7263D", rim: "#A11627", href: "#" },
+  { name: "Blue",   hex: "#1F6FB2", rim: "#155489", href: "#" },
+  { name: "Pink",   hex: "#EA6FA6", rim: "#C24E83", href: "#" },
+  { name: "Silver", hex: "#CCD1D6", rim: "#9AA0A6", href: "#" },
+  { name: "White",  hex: "#F6F2EA", rim: "#D9D2C4", href: "#" },
 ];
 
 const ShopByColor = () => {
@@ -40,41 +41,83 @@ const ShopByColor = () => {
               key={color.name}
               href={color.href}
               aria-label={`Shop ${color.name} products`}
-              className="group relative flex aspect-square flex-col items-center justify-end overflow-hidden rounded-[14px] bg-white p-3 sm:p-4 ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_8px_20px_-12px_rgba(0,0,0,0.12)] transition-all duration-500 ease-out hover:-translate-y-0.5 hover:ring-sage/30 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.08),0_24px_40px_-16px_rgba(0,0,0,0.18)]"
+              className="group relative flex aspect-square flex-col items-center justify-end overflow-hidden rounded-[16px] bg-gradient-to-b from-white to-[#FAF8F3] p-3 sm:p-4 ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_10px_24px_-14px_rgba(0,0,0,0.16)] transition-all duration-500 ease-out hover:-translate-y-1 hover:ring-sage/40 hover:shadow-[0_10px_18px_-6px_rgba(0,0,0,0.10),0_28px_48px_-18px_rgba(0,0,0,0.22)]"
             >
+              {/* Subtle radial backdrop for depth */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 opacity-70"
+                style={{
+                  background:
+                    "radial-gradient(120% 80% at 50% 0%, rgba(0,0,0,0.04), transparent 55%), radial-gradient(80% 60% at 50% 100%, rgba(0,0,0,0.05), transparent 60%)",
+                }}
+              />
+
               {/* Plate */}
               <div
                 aria-hidden
-                className="relative mx-auto flex w-[78%] flex-1 items-center justify-center"
+                className="relative z-[1] mx-auto flex w-[82%] flex-1 items-center justify-center"
               >
                 {/* soft floor shadow */}
-                <span className="absolute bottom-1 left-1/2 h-2 w-[70%] -translate-x-1/2 rounded-[50%] bg-black/15 blur-md" />
-                {/* outer rim */}
+                <span className="absolute bottom-0 left-1/2 h-2.5 w-[72%] -translate-x-1/2 rounded-[50%] bg-black/25 blur-[10px] transition-all duration-500 group-hover:bg-black/30 group-hover:blur-[14px]" />
+
+                {/* OUTER RIM */}
                 <span
-                  className="relative aspect-square w-full rounded-full transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  className="relative aspect-square w-full rounded-full transition-transform duration-500 ease-out group-hover:scale-[1.06] group-hover:rotate-[1.5deg]"
                   style={{
-                    background: `radial-gradient(circle at 30% 28%, rgba(255,255,255,0.55), rgba(255,255,255,0) 38%), radial-gradient(circle at 70% 75%, rgba(0,0,0,0.28), rgba(0,0,0,0) 55%), ${color.hex}`,
+                    background: `
+                      radial-gradient(circle at 30% 22%, rgba(255,255,255,0.55), rgba(255,255,255,0) 38%),
+                      radial-gradient(circle at 72% 80%, rgba(0,0,0,0.32), rgba(0,0,0,0) 58%),
+                      conic-gradient(from 210deg at 50% 50%, ${color.rim}, ${color.hex} 25%, ${color.rim} 50%, ${color.hex} 75%, ${color.rim})
+                    `,
                     boxShadow:
-                      "inset 0 0 0 1px rgba(0,0,0,0.08), inset 0 -8px 18px rgba(0,0,0,0.18), 0 6px 14px -6px rgba(0,0,0,0.25)",
+                      "inset 0 0 0 1px rgba(0,0,0,0.10), inset 0 -10px 22px rgba(0,0,0,0.22), inset 0 6px 14px rgba(255,255,255,0.18), 0 8px 18px -8px rgba(0,0,0,0.30)",
                   }}
                 >
-                  {/* inner well */}
+                  {/* RIM RIDGE (subtle ring) */}
                   <span
-                    className="absolute left-1/2 top-1/2 aspect-square w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                    className="absolute inset-[6%] rounded-full"
                     style={{
-                      background: `radial-gradient(circle at 35% 30%, rgba(255,255,255,0.35), rgba(255,255,255,0) 45%), ${color.hex}`,
                       boxShadow:
-                        "inset 0 4px 10px rgba(0,0,0,0.22), inset 0 -2px 6px rgba(255,255,255,0.08)",
+                        "inset 0 0 0 1px rgba(255,255,255,0.18), inset 0 0 0 2px rgba(0,0,0,0.06)",
                     }}
                   />
-                  {/* highlight */}
-                  <span className="pointer-events-none absolute left-[18%] top-[14%] h-[22%] w-[28%] rounded-full bg-white/35 blur-[6px]" />
+
+                  {/* INNER WELL */}
+                  <span
+                    className="absolute left-1/2 top-1/2 aspect-square w-[74%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                    style={{
+                      background: `
+                        radial-gradient(circle at 35% 28%, rgba(255,255,255,0.40), rgba(255,255,255,0) 50%),
+                        radial-gradient(circle at 65% 72%, rgba(0,0,0,0.28), rgba(0,0,0,0) 60%),
+                        ${color.hex}
+                      `,
+                      boxShadow:
+                        "inset 0 5px 12px rgba(0,0,0,0.28), inset 0 -3px 8px rgba(255,255,255,0.10)",
+                    }}
+                  />
+
+                  {/* SPECULAR HIGHLIGHT */}
+                  <span className="pointer-events-none absolute left-[16%] top-[12%] h-[26%] w-[32%] -rotate-[18deg] rounded-full bg-white/45 blur-[8px]" />
+                  {/* tiny secondary glint */}
+                  <span className="pointer-events-none absolute right-[22%] bottom-[26%] h-[6%] w-[10%] rounded-full bg-white/25 blur-[3px]" />
                 </span>
               </div>
 
-              <span className="mt-2 sm:mt-3 w-full text-left text-[11px] sm:text-[12px] md:text-[13px] font-semibold uppercase tracking-[0.08em] text-foreground/80">
-                {color.name}
-              </span>
+              {/* Label */}
+              <div className="relative z-[1] mt-2 sm:mt-3 flex w-full items-center justify-between gap-2">
+                <span className="text-[11px] sm:text-[12px] md:text-[13px] font-bold uppercase tracking-[0.12em] text-foreground/85">
+                  {color.name}
+                </span>
+                <span
+                  aria-hidden
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-foreground/[0.04] text-foreground/50 transition-all duration-300 group-hover:bg-sage group-hover:text-sage-foreground group-hover:translate-x-0.5"
+                >
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden>
+                    <path d="M2 5h6M5.5 2.5L8 5l-2.5 2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </div>
             </a>
           ))}
         </div>
