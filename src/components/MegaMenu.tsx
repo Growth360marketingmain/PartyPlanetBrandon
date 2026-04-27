@@ -80,7 +80,7 @@ const MegaMenu = ({
                     onFocus={() => setFocusedSlug(cat.slug)}
                     onClick={() => setFocusedSlug(cat.slug)}
                     className={[
-                      "group flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors duration-100 border-l-[3px]",
+                      "group flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors duration-100 border-l-[3px]",
                       isActive
                         ? "bg-background border-sage"
                         : "border-transparent hover:bg-background/60",
@@ -109,7 +109,7 @@ const MegaMenu = ({
             {/* ===== Middle: sub-categories ===== */}
             <div key={focusedSlug} className="flex flex-col overflow-hidden animate-in fade-in duration-150">
               {/* Sticky header */}
-              <div className="px-5 pt-4 pb-3 border-b border-header-border/40">
+              <div className="px-6 pt-5 pb-4 border-b border-header-border/40">
                 {/* Breadcrumbs only show when drilled in */}
                 {trail.length > 1 && (
                   <nav
@@ -148,10 +148,10 @@ const MegaMenu = ({
 
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <h2 className="text-lg font-bold tracking-tight text-foreground leading-tight">
+                    <h2 className="text-[17px] font-bold tracking-tight text-foreground leading-snug">
                       {focused.name}
                     </h2>
-                    <p className="text-xs text-header-muted leading-tight mt-0.5 truncate">
+                    <p className="text-xs text-header-muted leading-snug mt-1 truncate">
                       {focused.description ?? meta.tagline}
                     </p>
                   </div>
@@ -167,13 +167,13 @@ const MegaMenu = ({
               </div>
 
               {/* Scrollable content area */}
-              <div className="flex-1 overflow-y-auto px-5 py-4">
+              <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-5">
                 {trail.length === 1 && (
                   <MegaMenuRecommended onNavigate={onClose} />
                 )}
 
                 {hasChildren ? (
-                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-7 items-start">
                     {focused.children!.map((sub) => (
                       <SubColumn
                         key={sub.slug}
@@ -194,13 +194,13 @@ const MegaMenu = ({
             </div>
 
             {/* ===== Right: compact promo carousel ===== */}
-            <aside className="hidden lg:block border-l border-header-border/60 p-3">
+            <aside className="hidden lg:block border-l border-header-border/60 p-4">
               <MegaMenuPromoCarousel onNavigate={onClose} />
             </aside>
           </div>
 
           {/* Footer strip with close hint */}
-          <div className="flex items-center justify-between border-t border-header-border/60 bg-sage-soft/15 px-5 py-2 text-[11px] text-header-muted">
+          <div className="flex items-center justify-between border-t border-header-border/60 bg-sage-soft/10 px-6 py-2 text-[11px] text-header-muted">
             <span>
               Press <kbd className="rounded border border-header-border bg-background px-1.5 py-0.5 font-mono text-[10px]">Esc</kbd> to close
             </span>
@@ -240,45 +240,48 @@ const SubColumn = ({
 
   return (
     <div className="min-w-0">
+      {/* Group title — more separation from items below */}
       <Link
         to={categoryHref(node.slug)}
         onClick={onNavigate}
-        className="block text-[11px] font-bold uppercase tracking-wider text-foreground hover:text-sage transition-colors mb-1.5"
+        className="block pb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-foreground hover:text-sage transition-colors"
       >
         {node.name}
       </Link>
+
       {visible.length > 0 && (
-        <ul className="space-y-0.5">
+        <ul className="space-y-1">
           {visible.map((leaf) => {
             const leafHasKids = (leaf.children?.length ?? 0) > 0;
             return (
-              <li key={leaf.slug} className="flex items-center justify-between gap-1 group">
+              <li key={leaf.slug}>
+                {/* Single hoverable row — chevron reserves space so nothing
+                    shifts on hover, killing the flicker. */}
                 <Link
                   to={categoryHref(leaf.slug)}
-                  onClick={onNavigate}
-                  className="flex-1 min-w-0 text-[13px] text-header-muted hover:text-sage transition-colors truncate py-0.5"
+                  onClick={(e) => {
+                    if (leafHasKids && (e.metaKey || e.ctrlKey)) return;
+                    onNavigate();
+                  }}
+                  className="group/row flex items-center justify-between gap-2 -mx-1 rounded-md px-1 py-1 text-[13px] leading-snug text-header-muted hover:text-foreground hover:bg-sage-soft/40 transition-colors"
                 >
-                  {leaf.name}
+                  <span className="flex-1 min-w-0 truncate">{leaf.name}</span>
+                  {leafHasKids && (
+                    <ChevronRight
+                      className="h-3 w-3 shrink-0 text-header-muted/0 group-hover/row:text-header-muted transition-colors"
+                      aria-hidden
+                    />
+                  )}
                 </Link>
-                {leafHasKids && (
-                  <button
-                    type="button"
-                    onClick={() => onDrillIn(leaf.slug)}
-                    aria-label={`Browse ${leaf.name}`}
-                    className="opacity-0 group-hover:opacity-100 rounded p-0.5 text-header-muted hover:text-sage transition-all"
-                  >
-                    <ChevronRight className="h-3 w-3" />
-                  </button>
-                )}
               </li>
             );
           })}
           {(overflow > 0 || hasGrandchildren) && (
-            <li>
+            <li className="pt-1.5">
               <button
                 type="button"
                 onClick={() => onDrillIn(node.slug)}
-                className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-sage hover:underline mt-0.5"
+                className="inline-flex items-center gap-1 text-[12px] font-semibold text-sage hover:underline"
               >
                 {overflow > 0 ? `View all ${children.length}` : "Browse"}
                 <ChevronRight className="h-3 w-3" />
