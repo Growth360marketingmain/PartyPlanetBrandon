@@ -57,7 +57,7 @@ const SLOTS: Array<{ left: number; top: number; rot: number; z: number }> = [
 
 const BALLOON_W = 24; // % of container width
 const BALLOON_H = 30; // % of container height
-const KNOT_TARGET = { x: 50, y: 90 }; // strings converge just above the weight
+const KNOT_TARGET = { x: 50, y: 82 }; // strings converge into the foil tassels at the top of the weight
 
 type Props = {
   topper: TopperOption;
@@ -104,13 +104,13 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
         </g>
       </svg>
 
-      {/* LAYER 2: Weight */}
-      <div className="pointer-events-none absolute bottom-[3%] left-1/2 z-[2] h-[12%] w-[14%] -translate-x-1/2">
+      {/* LAYER 2: Weight (sized to include foil tassel top) */}
+      <div className="pointer-events-none absolute bottom-[2%] left-1/2 z-[5] h-[26%] w-[22%] -translate-x-1/2">
         <img
           key={weight.id}
           src={weight.image}
           alt={weight.name}
-          className="h-full w-full animate-fade-in object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,0.25)]"
+          className="h-full w-full animate-fade-in object-contain drop-shadow-[0_8px_10px_rgba(0,0,0,0.3)]"
           loading="lazy"
         />
       </div>
