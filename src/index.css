@@ -29,6 +29,10 @@ All colors MUST be HSL.
     --sage-foreground: 0 0% 100%;
     --sage-soft: 140 50% 85%;
 
+    /* Promo banner: warm dusty blue, complements sage */
+    --cream-banner: 200 35% 65%;
+    --cream-banner-foreground: 222 30% 15%;
+
     /* Playful logo letter colors — punchier */
     --logo-red: 358 90% 52%;
     --logo-orange: 22 100% 52%;

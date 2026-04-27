@@ -1,83 +1,54 @@
-## Goal
+## Promo Banners Section
 
-Make `LiveBouquetPreview` visually match the uploaded reference exactly: foil topper offset back-upper-left, a tight diagonal cluster of 5 latex balloons tumbling down-right, long vertical strings (~40% of canvas height) curling into a small cinched bow weight at the bottom.
+Add a two-up promo banner section below the category sections on the home page, matching the layout style of the reference (bold headline, subtext, CTA button, character illustration on the right).
 
-## Reference vs current — what's wrong
+### What gets built
+
+**1. New component: `src/components/PromoBanners.tsx`**
+- Two side-by-side cards on desktop, stacked on mobile
+- Card 1 (sage green): "Elevate your event with our stunning balloon arches and bouquets!" + "Shop Now" button + "*Single Balloon Arches Start From $60" footnote
+- Card 2 (warm cream/peach complementary tone using a new `--cream-banner` token): "We offer fast and reliable balloon delivery." + "Order Now" button + "*Delivery Starts at $30" footnote
+- Each card: ~280–320px tall, rounded-xl, headline left, character illustration anchored bottom-right and slightly overflowing for depth
+- Uses existing `--sage` token for the green card; complementary warm tone added to `index.css` + `tailwind.config.ts`
+- Buttons are white pill buttons with dark text (matches reference)
+- Both CTAs link to `#` for now
+
+**2. Two generated 3D character images**
+- `src/assets/promo-balloons-character.png` — friendly 3D-styled character holding a colorful bunch of balloons (Pixar/Disney style, transparent background, full body, facing camera)
+- `src/assets/promo-delivery-character.png` — friendly 3D-styled delivery character on a vintage scooter with a basket of balloons (transparent background, side view)
+- Generated via Lovable AI image gateway (Nano banana) at high quality, then imported as ES6 modules
+
+**3. Wire into home page**
+- Import `PromoBanners` in `src/pages/Index.tsx`
+- Render after the three `ProductCategorySection` blocks
+
+### Design tokens
+
+- Reuse `--sage` (already defined) for the green card
+- Add `--cream-banner` (warm peach/tan, complements sage) and `--cream-banner-foreground` (dark) to `:root` in `index.css`, plus matching `cream-banner` color in `tailwind.config.ts`
+- All colors HSL, semantic tokens only — no hard-coded colors in the component
+
+### Layout
 
 ```text
-REFERENCE                        CURRENT
-─────────────────────────        ─────────────────────────
-Foil: upper-LEFT, offset         Foil: dead center
-Latex: diagonal cascade          Latex: symmetric cluster
-Strings: long (~40% tall)        Strings: short (~23% tall)
-Cluster sits at 30–60%           Cluster sits at 38–66%
-Strings clearly converge         Strings ok but too short
-into bow weight
+┌──────────────────────────────┐  ┌──────────────────────────────┐
+│ Headline (2-3 lines)         │  │ Headline (2 lines)           │
+│                       [img]  │  │                       [img]  │
+│ [ Shop Now ]                 │  │ [ Order Now ]                │
+│ * footnote                   │  │ * footnote                   │
+└──────────────────────────────┘  └──────────────────────────────┘
 ```
 
-## Changes (single file: `src/components/product/LiveBouquetPreview.tsx`)
+- Container: `max-w-[1450px]`, same horizontal padding as other sections
+- Grid: `grid-cols-1 md:grid-cols-2`, gap `gap-4 md:gap-6`
+- Card aspect roughly 2.4:1, padding `p-6 md:p-10`
+- Character image: absolutely positioned right side, `h-[110%]` so it slightly overflows the card vertically for that "popping out" feel
 
-### 1. Topper — offset back-upper-left
+### Files
 
-```tsx
-// Was: left-1/2, top-[2%], w-[42%], h-[32%]
-<div className="... absolute left-[42%] top-[1%] z-[1] h-[34%] w-[44%] -translate-x-1/2">
-```
-
-The foil now sits slightly left of center, which lets the upper-right latex balloon clearly come forward in front of it (matching the reference asymmetry).
-
-### 2. Latex slot positions — diagonal cascade, tighter
-
-```ts
-const SLOTS = [
-  { left: 38, top: 32, rot: -5, z: 2 }, // tucked behind foil bottom-left
-  { left: 58, top: 36, rot:  6, z: 4 }, // upper-right, IN FRONT of foil
-  { left: 38, top: 48, rot: -4, z: 3 }, // mid-left
-  { left: 52, top: 52, rot:  0, z: 5 }, // front-center (lowest, frontmost)
-  { left: 62, top: 47, rot:  4, z: 3 }, // mid-right
-];
-const BALLOON_W = 23;
-const BALLOON_H = 27;
-```
-
-Cluster top moves from 38% → 32%, bottom of lowest balloon stays around 65% — that frees ~20%+ of vertical canvas for the long ribbons.
-
-### 3. Strings — longer, more vertical, tighter convergence
-
-```ts
-const KNOT_TARGET = { x: 50, y: 88 }; // top of bow weight
-```
-
-Strings now start at ~y=64 and run to y=88 = ~24% canvas length, but rendered with a much steeper, more vertical curve so they read as long ribbons (not short arcs). Update bezier control points so the curve stays close to the vertical centerline:
-
-```ts
-const c1x = sx + dx * 0.35;        // pull horizontally early
-const c1y = sy + (ty - sy) * 0.55; // then drop vertically
-const c2x = tx;                    // straighten at the bottom
-const c2y = ty - (ty - sy) * 0.18;
-```
-
-Add a second small curl mid-string (not just at the knot) on alternating balloons for the ribbon-curl detail seen in the reference.
-
-### 4. Weight — cinched bow at bottom, unchanged size
-
-Keep `bottom-[2%] w-[14%] h-[14%]`. Move slightly down so strings visually enter its top:
-
-```tsx
-<div className="... absolute bottom-[1%] left-1/2 z-[5] h-[15%] w-[14%] -translate-x-1/2">
-```
-
-### 5. Background — keep current studio gradient
-
-No change to backdrop, vignette, floor band, or the SVG balloon body itself.
-
-## What stays the same
-
-- Balloon SVG geometry, gradients, gloss highlights, knot
-- Color/topper/weight selection state and animations
-- Studio backdrop layers
-- File structure — only `LiveBouquetPreview.tsx` changes
-
-## Result
-
-Foil topper sits back-upper-left, one latex balloon peeks from behind it, four others cascade down-right in a tight cluster, long curly ribbons drop vertically and cinch into the small bow weight — matching the reference 1:1.
+- create `src/components/PromoBanners.tsx`
+- create `src/assets/promo-balloons-character.png` (AI-generated)
+- create `src/assets/promo-delivery-character.png` (AI-generated)
+- edit `src/index.css` (add cream-banner tokens)
+- edit `tailwind.config.ts` (register cream-banner color)
+- edit `src/pages/Index.tsx` (mount the section)
