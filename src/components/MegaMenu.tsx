@@ -202,6 +202,10 @@ const MegaMenu = ({
                 </Link>
               </div>
 
+              {trail.length === 1 && (
+                <MegaMenuRecommended onNavigate={onClose} />
+              )}
+
               {hasChildren ? (
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-6">
                   {focused.children!.map((sub) => (

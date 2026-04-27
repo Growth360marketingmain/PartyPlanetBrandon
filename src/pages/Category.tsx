@@ -18,6 +18,7 @@ import {
   getProductsForCategory,
   type FilterState,
 } from "@/lib/mockProducts";
+import { recordTagSelection } from "@/lib/userTagPreferences";
 
 /**
  * Reusable landing page for any category in the tree.
@@ -54,8 +55,14 @@ const CategoryPage = () => {
         size: new Set(prev.size),
         season: new Set(prev.season),
       };
-      if (next[group].has(value)) next[group].delete(value);
-      else next[group].add(value);
+      if (next[group].has(value)) {
+        next[group].delete(value);
+      } else {
+        next[group].add(value);
+        // Record only when toggling ON, so the recommender learns from
+        // affirmative choices (not un-checks).
+        recordTagSelection(group, value);
+      }
       return next;
     });
   };
