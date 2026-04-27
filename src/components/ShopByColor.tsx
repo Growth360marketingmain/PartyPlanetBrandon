@@ -10,10 +10,6 @@ const colors: ColorTile[] = [
   { name: "Gold",   hex: "#D4A84B", rim: "#A07A22", href: "#" },
   { name: "Green",  hex: "#0E8A3E", rim: "#0A6A2F", href: "#" },
   { name: "Red",    hex: "#D7263D", rim: "#A11627", href: "#" },
-  { name: "Blue",   hex: "#1F6FB2", rim: "#155489", href: "#" },
-  { name: "Pink",   hex: "#EA6FA6", rim: "#C24E83", href: "#" },
-  { name: "Silver", hex: "#CCD1D6", rim: "#9AA0A6", href: "#" },
-  { name: "White",  hex: "#F6F2EA", rim: "#D9D2C4", href: "#" },
 ];
 
 const ShopByColor = () => {
