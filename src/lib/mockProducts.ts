@@ -135,6 +135,9 @@ const PRODUCTS: MockProduct[] = [
 export const getProductsForCategory = (slug: string): MockProduct[] =>
   PRODUCTS.filter((p) => p.categories.includes(slug));
 
+/** Expose the full product list for cross-category analysis (e.g. recommender). */
+export const getAllMockProducts = (): MockProduct[] => PRODUCTS;
+
 export type FilterState = {
   gender: Set<string>;
   size: Set<string>;
