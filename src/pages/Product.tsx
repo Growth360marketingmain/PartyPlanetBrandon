@@ -253,10 +253,9 @@ const ProductPage = () => {
             </button>
           </div>
 
-          <button className="mt-3 w-full h-12 rounded-md border border-foreground text-[14px] font-semibold hover:bg-foreground hover:text-background transition-colors">
+          <button className="mt-3 w-full h-12 rounded-md bg-gradient-sage text-sage-foreground text-[14px] font-semibold shadow-card-hover hover:opacity-95 transition-opacity">
             Buy it now
           </button>
-          {/* swap above with branded gradient on a second pass below */}
 
           {/* Trust strip — single pill row */}
           <ul className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-full border border-border/70 bg-card/40 px-4 py-2.5">
@@ -361,6 +360,9 @@ const ProductPage = () => {
 
       {/* Cross-sell */}
       <RelatedProducts products={related} />
+
+      {/* Recently viewed (excludes the current product) */}
+      <RecentlyViewed excludeSlug={product.slug} title="You recently viewed" />
 
       {/* Sticky add-to-cart bar */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-md lg:hidden">
