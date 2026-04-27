@@ -55,8 +55,8 @@ const SLOTS: Array<{ left: number; top: number; rot: number; z: number }> = [
   { left: 50, top: 56, rot: 0, z: 4 }, // front-center
 ];
 
-const BALLOON_W = 23; // % of container width
-const BALLOON_H = 26; // % of container height (slightly taller than wide → classic latex)
+const BALLOON_W = 24; // % of container width
+const BALLOON_H = 28; // % of container height
 const KNOT_TARGET = { x: 50, y: 90 }; // strings converge just above the weight
 
 type Props = {
@@ -118,6 +118,9 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
       {/* LAYER 3: 5 latex balloons in fixed slot order — pear/teardrop shape */}
       {SLOTS.map((s, i) => {
         const c = balloons[i];
+        const gradId = `bg-${i}`;
+        const glossId = `gloss-${i}`;
+        const sheenId = `sheen-${i}`;
         return (
           <div
             key={`slot-${i}`}
@@ -131,90 +134,104 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
               zIndex: 3 + s.z,
             }}
           >
-            {/* knot / nipple — small dark bulb at bottom like real latex */}
-            <span
-              className="absolute left-1/2 -translate-x-1/2"
-              style={{
-                bottom: "-3%",
-                width: "12%",
-                height: "9%",
-                borderRadius: "40% 40% 50% 50% / 30% 30% 70% 70%",
-                background: `linear-gradient(180deg, ${c.fill} 0%, rgba(0,0,0,0.45) 100%)`,
-                boxShadow: "inset -1px -1px 2px rgba(0,0,0,0.4)",
-                filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.25))",
-              }}
-            />
-            {/* balloon body */}
-            <div
-              className="relative h-full w-full"
-              style={{
-                // Classic latex: wide round shoulders up top, gently tapering narrower base
-                borderRadius: "52% 52% 48% 48% / 55% 55% 45% 45%",
-                background: c.gradient,
-                boxShadow:
-                  "inset -10px -14px 22px rgba(0,0,0,0.28), inset 8px 10px 18px rgba(255,255,255,0.35), inset 0 -6px 14px rgba(0,0,0,0.18), 0 8px 14px -6px rgba(0,0,0,0.22)",
-                transition: "background 350ms ease",
-              }}
+            {/* True latex balloon silhouette via SVG path */}
+            <svg
+              viewBox="0 0 100 120"
+              className="h-full w-full overflow-visible"
+              preserveAspectRatio="xMidYMid meet"
+              style={{ transition: "filter 300ms ease" }}
             >
-              {/* main gloss highlight — long vertical streak on upper-left */}
-              <span
-                className="pointer-events-none absolute"
-                style={{
-                  top: "10%",
-                  left: "20%",
-                  width: "16%",
-                  height: "44%",
-                  borderRadius: "50%",
-                  background:
-                    "radial-gradient(ellipse at 50% 30%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.35) 45%, transparent 75%)",
-                  filter: "blur(3px)",
-                  transform: "rotate(-12deg)",
-                }}
+              <defs>
+                {/* Body fill: radial highlight upper-left, deeper shade lower-right */}
+                <radialGradient id={gradId} cx="35%" cy="30%" r="80%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
+                  <stop offset="20%" stopColor={c.highlight} stopOpacity="0.9" />
+                  <stop offset="55%" stopColor={c.fill} stopOpacity="1" />
+                  <stop offset="100%" stopColor="#000000" stopOpacity="0.35" />
+                </radialGradient>
+                {/* Long vertical gloss streak */}
+                <radialGradient id={glossId} cx="50%" cy="35%" r="55%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.85" />
+                  <stop offset="50%" stopColor="#ffffff" stopOpacity="0.25" />
+                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+                </radialGradient>
+                {/* Right-side soft sheen */}
+                <radialGradient id={sheenId} cx="50%" cy="50%" r="60%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+
+              {/* Drop shadow under the balloon */}
+              <ellipse
+                cx="50"
+                cy="106"
+                rx="22"
+                ry="3"
+                fill="rgba(0,0,0,0.18)"
+                filter="blur(2px)"
               />
-              {/* short upper specular highlight (small curved streak near top) */}
-              <span
-                className="pointer-events-none absolute"
-                style={{
-                  top: "14%",
-                  left: "44%",
-                  width: "14%",
-                  height: "8%",
-                  borderRadius: "50%",
-                  background:
-                    "radial-gradient(ellipse, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.3) 60%, transparent 80%)",
-                  filter: "blur(1.5px)",
-                  transform: "rotate(-25deg)",
-                }}
+
+              {/* Balloon body — classic latex shape:
+                  rounded wide shoulders, slight top crown, tapering to narrow base */}
+              <path
+                d="
+                  M50 4
+                  C 74 4, 94 24, 94 52
+                  C 94 74, 82 92, 64 100
+                  C 58 103, 54 105, 52 107
+                  L 50 110
+                  L 48 107
+                  C 46 105, 42 103, 36 100
+                  C 18 92, 6 74, 6 52
+                  C 6 24, 26 4, 50 4
+                  Z
+                "
+                fill={`url(#${gradId})`}
+                stroke="rgba(0,0,0,0.08)"
+                strokeWidth="0.4"
               />
-              {/* right-side soft sheen */}
-              <span
-                className="pointer-events-none absolute"
-                style={{
-                  top: "30%",
-                  right: "12%",
-                  width: "12%",
-                  height: "30%",
-                  borderRadius: "50%",
-                  background:
-                    "radial-gradient(ellipse, rgba(255,255,255,0.35) 0%, transparent 70%)",
-                  filter: "blur(4px)",
-                }}
+
+              {/* Main vertical gloss streak (upper-left) */}
+              <ellipse
+                cx="32"
+                cy="38"
+                rx="6"
+                ry="22"
+                fill={`url(#${glossId})`}
+                transform="rotate(-12 32 38)"
               />
-              {/* bottom rim shadow — pulls the base inward for tapered look */}
-              <span
-                className="pointer-events-none absolute"
-                style={{
-                  bottom: "2%",
-                  left: "15%",
-                  width: "70%",
-                  height: "18%",
-                  borderRadius: "50%",
-                  background:
-                    "radial-gradient(ellipse, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.1) 55%, transparent 80%)",
-                  filter: "blur(4px)",
-                }}
+              {/* Small curved specular highlight near top */}
+              <ellipse
+                cx="48"
+                cy="20"
+                rx="7"
+                ry="3"
+                fill="#ffffff"
+                fillOpacity="0.55"
+                transform="rotate(-25 48 20)"
               />
-            </div>
+              {/* Right-side soft sheen */}
+              <ellipse
+                cx="78"
+                cy="55"
+                rx="6"
+                ry="18"
+                fill={`url(#${sheenId})`}
+              />
+
+              {/* Knot / nipple */}
+              <path
+                d="M46 109 Q50 118 54 109 Q52 113 50 113 Q48 113 46 109 Z"
+                fill={c.fill}
+                stroke="rgba(0,0,0,0.35)"
+                strokeWidth="0.5"
+              />
+              <path
+                d="M46 109 Q50 118 54 109 Q52 113 50 113 Q48 113 46 109 Z"
+                fill="rgba(0,0,0,0.35)"
+              />
+            </svg>
           </div>
         );
       })}
