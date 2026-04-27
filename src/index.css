@@ -87,6 +87,15 @@ All colors MUST be HSL.
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
+  :root {
+    /* Premium gradients & shadows for category/PDP polish */
+    --gradient-sage: linear-gradient(135deg, hsl(145 55% 45%), hsl(145 65% 36%));
+    --gradient-cream: linear-gradient(180deg, hsl(45 38% 99%), hsl(45 38% 97%));
+    --shadow-card: 0 1px 2px hsl(220 15% 20% / 0.04), 0 8px 24px -12px hsl(220 15% 20% / 0.10);
+    --shadow-card-hover: 0 4px 8px hsl(220 15% 20% / 0.06), 0 24px 44px -18px hsl(220 15% 20% / 0.20);
+    --transition-card: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.2s ease;
+  }
+
   .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
@@ -167,5 +176,27 @@ All colors MUST be HSL.
   .balloon-float {
     animation: none;
     opacity: 0;
+  }
+}
+
+/* ===== Premium card / rail utilities ===== */
+@layer components {
+  .card-lift {
+    transition: var(--transition-card);
+    box-shadow: var(--shadow-card);
+  }
+  .card-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card-hover);
+  }
+  .bg-gradient-sage {
+    background: var(--gradient-sage);
+  }
+  /* Hide native scrollbar on horizontal rails. */
+  .rail-scroll {
+    scrollbar-width: none;
+  }
+  .rail-scroll::-webkit-scrollbar {
+    display: none;
   }
 }
