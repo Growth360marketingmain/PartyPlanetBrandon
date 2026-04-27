@@ -1,15 +1,19 @@
+import balloonBase from "@/assets/balloon-base.png";
+
 type ColorTile = {
   name: string;
-  hex: string;
-  rim: string;
+  /** Tint applied via mix-blend-multiply over the photoreal balloon */
+  tint: string;
+  /** Soft tile background that complements the balloon */
+  bg: string;
   href: string;
 };
 
 const colors: ColorTile[] = [
-  { name: "Black",  hex: "#0E0E10", rim: "#2A2A2E", href: "#" },
-  { name: "Gold",   hex: "#D4A84B", rim: "#A07A22", href: "#" },
-  { name: "Green",  hex: "#0E8A3E", rim: "#0A6A2F", href: "#" },
-  { name: "Red",    hex: "#D7263D", rim: "#A11627", href: "#" },
+  { name: "Black",  tint: "#1A1A1D", bg: "linear-gradient(180deg,#F4F1EA 0%,#E8E3D7 100%)", href: "#" },
+  { name: "Gold",   tint: "#D4A84B", bg: "linear-gradient(180deg,#FBF6E8 0%,#F2E6BF 100%)", href: "#" },
+  { name: "Green",  tint: "#0E8A3E", bg: "linear-gradient(180deg,#E9F5EC 0%,#CDE9D5 100%)", href: "#" },
+  { name: "Red",    tint: "#D7263D", bg: "linear-gradient(180deg,#FBEAEC 0%,#F4C8CE 100%)", href: "#" },
 ];
 
 const ShopByColor = () => {
@@ -37,80 +41,76 @@ const ShopByColor = () => {
               key={color.name}
               href={color.href}
               aria-label={`Shop ${color.name} products`}
-              className="group relative flex aspect-square flex-col items-center justify-end overflow-hidden rounded-[16px] bg-gradient-to-b from-white to-[#FAF8F3] p-3 sm:p-4 ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_10px_24px_-14px_rgba(0,0,0,0.16)] transition-all duration-500 ease-out hover:-translate-y-1 hover:ring-sage/40 hover:shadow-[0_10px_18px_-6px_rgba(0,0,0,0.10),0_28px_48px_-18px_rgba(0,0,0,0.22)]"
+              className="group relative flex aspect-square flex-col items-center justify-end overflow-hidden rounded-[20px] p-4 sm:p-5 ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_14px_30px_-16px_rgba(0,0,0,0.18)] transition-all duration-500 ease-out hover:-translate-y-1 hover:ring-sage/40 hover:shadow-[0_12px_22px_-6px_rgba(0,0,0,0.12),0_32px_56px_-20px_rgba(0,0,0,0.26)]"
+              style={{ background: color.bg }}
             >
-              {/* Subtle radial backdrop for depth */}
+              {/* Inner glow & vignette */}
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-0 opacity-70"
+                className="pointer-events-none absolute inset-0"
                 style={{
                   background:
-                    "radial-gradient(120% 80% at 50% 0%, rgba(0,0,0,0.04), transparent 55%), radial-gradient(80% 60% at 50% 100%, rgba(0,0,0,0.05), transparent 60%)",
+                    "radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,0.55), transparent 55%), radial-gradient(80% 60% at 50% 105%, rgba(0,0,0,0.10), transparent 60%)",
                 }}
               />
+              {/* Confetti dots — subtle */}
+              <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.18]">
+                <span className="absolute left-[10%] top-[18%] h-1.5 w-1.5 rounded-full bg-foreground" />
+                <span className="absolute right-[14%] top-[28%] h-1 w-1 rounded-full bg-foreground" />
+                <span className="absolute left-[22%] bottom-[24%] h-1 w-1 rounded-full bg-foreground" />
+                <span className="absolute right-[20%] bottom-[18%] h-1.5 w-1.5 rounded-full bg-foreground" />
+              </div>
 
-              {/* Plate */}
+              {/* Balloon (photoreal, tinted) */}
               <div
                 aria-hidden
-                className="relative z-[1] mx-auto flex w-[82%] flex-1 items-center justify-center"
+                className="relative z-[1] flex flex-1 w-full items-center justify-center"
               >
-                {/* soft floor shadow */}
-                <span className="absolute bottom-0 left-1/2 h-2.5 w-[72%] -translate-x-1/2 rounded-[50%] bg-black/25 blur-[10px] transition-all duration-500 group-hover:bg-black/30 group-hover:blur-[14px]" />
+                {/* floor shadow */}
+                <span className="absolute bottom-1 left-1/2 h-2.5 w-[55%] -translate-x-1/2 rounded-[50%] bg-black/25 blur-[10px] transition-all duration-500 group-hover:bg-black/30 group-hover:blur-[14px]" />
 
-                {/* OUTER RIM */}
-                <span
-                  className="relative aspect-square w-full rounded-full transition-transform duration-500 ease-out group-hover:scale-[1.06] group-hover:rotate-[1.5deg]"
-                  style={{
-                    background: `
-                      radial-gradient(circle at 30% 22%, rgba(255,255,255,0.55), rgba(255,255,255,0) 38%),
-                      radial-gradient(circle at 72% 80%, rgba(0,0,0,0.32), rgba(0,0,0,0) 58%),
-                      conic-gradient(from 210deg at 50% 50%, ${color.rim}, ${color.hex} 25%, ${color.rim} 50%, ${color.hex} 75%, ${color.rim})
-                    `,
-                    boxShadow:
-                      "inset 0 0 0 1px rgba(0,0,0,0.10), inset 0 -10px 22px rgba(0,0,0,0.22), inset 0 6px 14px rgba(255,255,255,0.18), 0 8px 18px -8px rgba(0,0,0,0.30)",
-                  }}
-                >
-                  {/* RIM RIDGE (subtle ring) */}
-                  <span
-                    className="absolute inset-[6%] rounded-full"
+                <div className="relative h-[88%] aspect-[768/896] transition-transform duration-700 ease-out group-hover:-translate-y-1 group-hover:rotate-[-2deg]">
+                  {/* Solid color layer underneath (gives saturation) */}
+                  <div
+                    className="absolute inset-0"
                     style={{
-                      boxShadow:
-                        "inset 0 0 0 1px rgba(255,255,255,0.18), inset 0 0 0 2px rgba(0,0,0,0.06)",
+                      WebkitMaskImage: `url(${balloonBase})`,
+                      maskImage: `url(${balloonBase})`,
+                      WebkitMaskRepeat: "no-repeat",
+                      maskRepeat: "no-repeat",
+                      WebkitMaskSize: "contain",
+                      maskSize: "contain",
+                      WebkitMaskPosition: "center",
+                      maskPosition: "center",
+                      backgroundColor: color.tint,
                     }}
                   />
-
-                  {/* INNER WELL */}
-                  <span
-                    className="absolute left-1/2 top-1/2 aspect-square w-[74%] -translate-x-1/2 -translate-y-1/2 rounded-full"
-                    style={{
-                      background: `
-                        radial-gradient(circle at 35% 28%, rgba(255,255,255,0.40), rgba(255,255,255,0) 50%),
-                        radial-gradient(circle at 65% 72%, rgba(0,0,0,0.28), rgba(0,0,0,0) 60%),
-                        ${color.hex}
-                      `,
-                      boxShadow:
-                        "inset 0 5px 12px rgba(0,0,0,0.28), inset 0 -3px 8px rgba(255,255,255,0.10)",
-                    }}
+                  {/* Photoreal balloon overlay (multiplies highlights/shadows) */}
+                  <img
+                    src={balloonBase}
+                    alt=""
+                    width={768}
+                    height={896}
+                    loading="lazy"
+                    className="relative h-full w-full object-contain"
+                    style={{ mixBlendMode: "multiply" }}
                   />
-
-                  {/* SPECULAR HIGHLIGHT */}
-                  <span className="pointer-events-none absolute left-[16%] top-[12%] h-[26%] w-[32%] -rotate-[18deg] rounded-full bg-white/45 blur-[8px]" />
-                  {/* tiny secondary glint */}
-                  <span className="pointer-events-none absolute right-[22%] bottom-[26%] h-[6%] w-[10%] rounded-full bg-white/25 blur-[3px]" />
-                </span>
+                  {/* Extra specular highlight */}
+                  <span className="pointer-events-none absolute left-[18%] top-[12%] h-[18%] w-[24%] -rotate-[20deg] rounded-full bg-white/40 blur-[6px]" />
+                </div>
               </div>
 
               {/* Label */}
-              <div className="relative z-[1] mt-2 sm:mt-3 flex w-full items-center justify-between gap-2">
-                <span className="text-[11px] sm:text-[12px] md:text-[13px] font-bold uppercase tracking-[0.12em] text-foreground/85">
+              <div className="relative z-[1] mt-3 flex w-full items-center justify-between gap-2">
+                <span className="text-[12px] sm:text-[13px] md:text-[14px] font-bold uppercase tracking-[0.14em] text-foreground/90">
                   {color.name}
                 </span>
                 <span
                   aria-hidden
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-foreground/[0.04] text-foreground/50 transition-all duration-300 group-hover:bg-sage group-hover:text-sage-foreground group-hover:translate-x-0.5"
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-foreground/60 transition-all duration-300 group-hover:bg-sage group-hover:text-sage-foreground group-hover:translate-x-0.5"
                 >
-                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden>
-                    <path d="M2 5h6M5.5 2.5L8 5l-2.5 2.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <svg width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden>
+                    <path d="M2 5h6M5.5 2.5L8 5l-2.5 2.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
               </div>
