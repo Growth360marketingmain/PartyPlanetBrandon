@@ -1,54 +1,51 @@
-## Promo Banners Section
+## Footer with Floating Balloons
 
-Add a two-up promo banner section below the category sections on the home page, matching the layout style of the reference (bold headline, subtext, CTA button, character illustration on the right).
+Create a polished, on-brand footer for Party Planet with a subtle, ambient "balloons floating up" animation that lives in the background and never obscures content.
 
-### What gets built
+### Layout (top → bottom)
 
-**1. New component: `src/components/PromoBanners.tsx`**
-- Two side-by-side cards on desktop, stacked on mobile
-- Card 1 (sage green): "Elevate your event with our stunning balloon arches and bouquets!" + "Shop Now" button + "*Single Balloon Arches Start From $60" footnote
-- Card 2 (warm cream/peach complementary tone using a new `--cream-banner` token): "We offer fast and reliable balloon delivery." + "Order Now" button + "*Delivery Starts at $30" footnote
-- Each card: ~280–320px tall, rounded-xl, headline left, character illustration anchored bottom-right and slightly overflowing for depth
-- Uses existing `--sage` token for the green card; complementary warm tone added to `index.css` + `tailwind.config.ts`
-- Buttons are white pill buttons with dark text (matches reference)
-- Both CTAs link to `#` for now
+1. **Newsletter strip** (sage band, full width)
+   - Headline: "Join the Party" + subcopy
+   - Inline email input + "Subscribe" pill button (matches CTA style from PromoBanners)
 
-**2. Two generated 3D character images**
-- `src/assets/promo-balloons-character.png` — friendly 3D-styled character holding a colorful bunch of balloons (Pixar/Disney style, transparent background, full body, facing camera)
-- `src/assets/promo-delivery-character.png` — friendly 3D-styled delivery character on a vintage scooter with a basket of balloons (transparent background, side view)
-- Generated via Lovable AI image gateway (Nano banana) at high quality, then imported as ES6 modules
+2. **Main footer** (deep brand color background, e.g. dark sage / near-black warm tone)
+   - 4 columns on desktop, 2 on tablet, 1 on mobile (accordion-feel via stacking):
+     - **Brand column**: Party Planet logo (reuse colorful letter style), short tagline, address line, phone, social icons (Instagram, Facebook, TikTok, Pinterest) as round chips
+     - **Shop**: Balloons, Costumes, Piñatas, Party Supplies, Decorations
+     - **Help**: Contact, Delivery, Returns, FAQs, Color Chart
+     - **Company**: About, Locations, Careers, Blog, Gift Cards
+   - Trust row above bottom: Free Delivery / Same Day / Secure Checkout / 5-Star Service mini icons
 
-**3. Wire into home page**
-- Import `PromoBanners` in `src/pages/Index.tsx`
-- Render after the three `ProductCategorySection` blocks
+3. **Bottom bar**
+   - © 2026 Party Planet · Privacy · Terms · Accessibility
+   - Payment method icons (Visa, MC, Amex, Apple Pay) as subtle SVGs
 
-### Design tokens
+### Floating balloons animation
 
-- Reuse `--sage` (already defined) for the green card
-- Add `--cream-banner` (warm peach/tan, complements sage) and `--cream-banner-foreground` (dark) to `:root` in `index.css`, plus matching `cream-banner` color in `tailwind.config.ts`
-- All colors HSL, semantic tokens only — no hard-coded colors in the component
-
-### Layout
-
-```text
-┌──────────────────────────────┐  ┌──────────────────────────────┐
-│ Headline (2-3 lines)         │  │ Headline (2 lines)           │
-│                       [img]  │  │                       [img]  │
-│ [ Shop Now ]                 │  │ [ Order Now ]                │
-│ * footnote                   │  │ * footnote                   │
-└──────────────────────────────┘  └──────────────────────────────┘
-```
-
-- Container: `max-w-[1450px]`, same horizontal padding as other sections
-- Grid: `grid-cols-1 md:grid-cols-2`, gap `gap-4 md:gap-6`
-- Card aspect roughly 2.4:1, padding `p-6 md:p-10`
-- Character image: absolutely positioned right side, `h-[110%]` so it slightly overflows the card vertically for that "popping out" feel
+- Pure CSS, GPU-friendly (`transform: translateY` + `opacity`), `pointer-events-none`, `aria-hidden`, `overflow-hidden` on the footer
+- 6–8 small balloons (16–28px) using inline SVG, colored from existing `--logo-*` tokens (red, orange, yellow, green, blue, purple)
+- Each balloon: positioned absolutely along the bottom, staggered `left` %, randomized `animation-delay` (0–14s) and `animation-duration` (12–22s)
+- Keyframe `balloon-float`: starts below footer with opacity 0 → fades in to ~0.35 opacity → drifts upward past the top with gentle horizontal sway → fades out before reaching the very top
+- Add `prefers-reduced-motion: reduce` rule to disable the animation entirely
+- Z-index: balloons sit above the dark background but below all text/links (z-0 vs z-10 content)
+- Opacity capped low (~0.25–0.4) so it reads as ambient texture, not decoration that competes
 
 ### Files
 
-- create `src/components/PromoBanners.tsx`
-- create `src/assets/promo-balloons-character.png` (AI-generated)
-- create `src/assets/promo-delivery-character.png` (AI-generated)
-- edit `src/index.css` (add cream-banner tokens)
-- edit `tailwind.config.ts` (register cream-banner color)
-- edit `src/pages/Index.tsx` (mount the section)
+- **Create** `src/components/Footer.tsx` — the full footer component
+- **Edit** `src/index.css` — add `@keyframes balloon-float` + `.balloon-float` utility class with the reduced-motion media query
+- **Edit** `src/pages/Index.tsx` — render `<Footer />` at the bottom of `<main>` (or just after it)
+
+### Design tokens used
+
+- Background band: dark variant of sage (use `bg-foreground` or a new `--footer-bg` token if needed for richness)
+- Text: `text-background` / `text-background/70` for muted
+- Accents: existing `--sage` for buttons, `--logo-*` for balloon colors and the logo
+- Reuse rounded-full pill button + arrow pattern from PromoBanners for consistency
+
+### Technical notes
+
+- Animation is purely decorative — balloons are inline SVGs in a single hidden-overflow container at the bottom of the footer
+- No new dependencies; all CSS + Tailwind
+- Responsive: balloon count reduces on mobile (`hidden sm:block` on extras) to keep mobile light
+- All colors via semantic tokens — no hard-coded hex in the component

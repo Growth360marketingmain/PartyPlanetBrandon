@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import PopularCategories from "@/components/PopularCategories";
 import PromoBanners from "@/components/PromoBanners";
 import ShopByColor from "@/components/ShopByColor";
+import Footer from "@/components/Footer";
 import ProductCategorySection, {
   type CategoryProduct,
 } from "@/components/ProductCategorySection";
@@ -43,6 +44,7 @@ const Index = () => {
         <PromoBanners />
         <ShopByColor />
       </main>
+      <Footer />
     </div>
   );
 };
