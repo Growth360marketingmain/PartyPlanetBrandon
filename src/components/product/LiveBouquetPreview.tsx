@@ -55,8 +55,8 @@ const SLOTS: Array<{ left: number; top: number; rot: number; z: number }> = [
   { left: 50, top: 56, rot: 0, z: 4 }, // front-center
 ];
 
-const BALLOON_W = 22; // % of container width
-const BALLOON_H = 27; // % of container height (taller than wide → pear shape)
+const BALLOON_W = 23; // % of container width
+const BALLOON_H = 26; // % of container height (slightly taller than wide → classic latex)
 const KNOT_TARGET = { x: 50, y: 90 }; // strings converge just above the weight
 
 type Props = {
@@ -131,17 +131,16 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
               zIndex: 3 + s.z,
             }}
           >
-            {/* knot */}
+            {/* knot / nipple — small dark bulb at bottom like real latex */}
             <span
               className="absolute left-1/2 -translate-x-1/2"
               style={{
-                bottom: "-4%",
-                width: 0,
-                height: 0,
-                borderLeft: "5px solid transparent",
-                borderRight: "5px solid transparent",
-                borderTop: `10px solid ${c.fill}`,
-                opacity: 0.95,
+                bottom: "-3%",
+                width: "12%",
+                height: "9%",
+                borderRadius: "40% 40% 50% 50% / 30% 30% 70% 70%",
+                background: `linear-gradient(180deg, ${c.fill} 0%, rgba(0,0,0,0.45) 100%)`,
+                boxShadow: "inset -1px -1px 2px rgba(0,0,0,0.4)",
                 filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.25))",
               }}
             />
@@ -149,54 +148,70 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
             <div
               className="relative h-full w-full"
               style={{
-                // Pear/teardrop: wide round shoulders, gently tapering to a narrower base
-                borderRadius: "50% 50% 46% 46% / 58% 58% 38% 38%",
+                // Classic latex: wide round shoulders up top, gently tapering narrower base
+                borderRadius: "52% 52% 48% 48% / 55% 55% 45% 45%",
                 background: c.gradient,
                 boxShadow:
-                  "inset -14px -18px 26px rgba(0,0,0,0.32), inset 8px 10px 18px rgba(255,255,255,0.45), inset 0 -4px 10px rgba(0,0,0,0.18), 0 6px 10px -4px rgba(0,0,0,0.18)",
+                  "inset -10px -14px 22px rgba(0,0,0,0.28), inset 8px 10px 18px rgba(255,255,255,0.35), inset 0 -6px 14px rgba(0,0,0,0.18), 0 8px 14px -6px rgba(0,0,0,0.22)",
                 transition: "background 350ms ease",
               }}
             >
-              {/* main gloss highlight (upper-left, elongated) */}
+              {/* main gloss highlight — long vertical streak on upper-left */}
               <span
                 className="pointer-events-none absolute"
                 style={{
-                  top: "8%",
-                  left: "18%",
-                  width: "30%",
-                  height: "38%",
-                  borderRadius: "50% 50% 60% 40% / 60% 50% 50% 40%",
-                  background:
-                    "radial-gradient(ellipse at 35% 30%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.5) 35%, rgba(255,255,255,0.15) 60%, transparent 80%)",
-                  filter: "blur(2.5px)",
-                  transform: "rotate(-18deg)",
-                }}
-              />
-              {/* tiny specular dot */}
-              <span
-                className="pointer-events-none absolute"
-                style={{
-                  top: "16%",
-                  left: "28%",
-                  width: "9%",
-                  height: "11%",
-                  borderRadius: "50%",
-                  background: "rgba(255,255,255,0.95)",
-                  filter: "blur(0.6px)",
-                }}
-              />
-              {/* bottom rim shadow for inflated depth */}
-              <span
-                className="pointer-events-none absolute"
-                style={{
-                  bottom: "4%",
+                  top: "10%",
                   left: "20%",
-                  width: "60%",
-                  height: "14%",
+                  width: "16%",
+                  height: "44%",
                   borderRadius: "50%",
                   background:
-                    "radial-gradient(ellipse, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.08) 50%, transparent 80%)",
+                    "radial-gradient(ellipse at 50% 30%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.35) 45%, transparent 75%)",
                   filter: "blur(3px)",
+                  transform: "rotate(-12deg)",
+                }}
+              />
+              {/* short upper specular highlight (small curved streak near top) */}
+              <span
+                className="pointer-events-none absolute"
+                style={{
+                  top: "14%",
+                  left: "44%",
+                  width: "14%",
+                  height: "8%",
+                  borderRadius: "50%",
+                  background:
+                    "radial-gradient(ellipse, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.3) 60%, transparent 80%)",
+                  filter: "blur(1.5px)",
+                  transform: "rotate(-25deg)",
+                }}
+              />
+              {/* right-side soft sheen */}
+              <span
+                className="pointer-events-none absolute"
+                style={{
+                  top: "30%",
+                  right: "12%",
+                  width: "12%",
+                  height: "30%",
+                  borderRadius: "50%",
+                  background:
+                    "radial-gradient(ellipse, rgba(255,255,255,0.35) 0%, transparent 70%)",
+                  filter: "blur(4px)",
+                }}
+              />
+              {/* bottom rim shadow — pulls the base inward for tapered look */}
+              <span
+                className="pointer-events-none absolute"
+                style={{
+                  bottom: "2%",
+                  left: "15%",
+                  width: "70%",
+                  height: "18%",
+                  borderRadius: "50%",
+                  background:
+                    "radial-gradient(ellipse, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.1) 55%, transparent 80%)",
+                  filter: "blur(4px)",
                 }}
               />
             </div>
