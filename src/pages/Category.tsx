@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ChevronRight, PanelLeftClose, PanelLeftOpen, SlidersHorizontal, X } from "lucide-react";
+import { LayoutGrid, PanelLeftClose, PanelLeftOpen, Rows3, SlidersHorizontal, X } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CategoryFilterSidebar from "@/components/CategoryFilterSidebar";
+import CategoryHero from "@/components/category/CategoryHero";
+import SubCategoryHero from "@/components/category/SubCategoryHero";
+import SubcategoryRail from "@/components/category/SubcategoryRail";
+import ProductCardPremium from "@/components/product/ProductCardPremium";
+import RecentlyViewed from "@/components/product/RecentlyViewed";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
   Select,
@@ -18,6 +23,7 @@ import {
   findCategory,
   getCategoryPath,
 } from "@/config/categories";
+import { getCategoryMeta } from "@/config/categoryMeta";
 import {
   applyFilters,
   collectAvailableTags,
@@ -34,15 +40,13 @@ import {
 } from "@/lib/mockProducts";
 import { recordTagSelection } from "@/lib/userTagPreferences";
 
-/** Brands available for the current product set. */
 const collectBrands = (products: ReturnType<typeof getProductsForCategory>) => {
   const set = new Set<string>();
   products.forEach((p) => set.add(p.brand));
   return [...set].sort();
 };
 
-/** Active filter chips (rendered above the grid). */
-const activeChips = (f: FilterState): { key: string; label: string; clear: (next: FilterState) => void }[] => {
+const activeChips = (f: FilterState): { key: string; label: string; clear: (n: FilterState) => void }[] => {
   const chips: { key: string; label: string; clear: (n: FilterState) => void }[] = [];
   const tagGroups: Array<["gender" | "size" | "season" | "brand", string]> = [
     ["gender", "Gender"], ["size", "Size"], ["season", "Season"], ["brand", "Brand"],
@@ -68,19 +72,31 @@ const activeChips = (f: FilterState): { key: string; label: string; clear: (next
   return chips;
 };
 
+const cloneFilters = (prev: FilterState): FilterState => ({
+  gender: new Set(prev.gender),
+  size: new Set(prev.size),
+  season: new Set(prev.season),
+  brand: new Set(prev.brand),
+  rating: prev.rating,
+  priceMin: prev.priceMin,
+  priceMax: prev.priceMax,
+  onSale: prev.onSale,
+  bestseller: prev.bestseller,
+  newOnly: prev.newOnly,
+});
+
 const CategoryPage = () => {
   const { slug = "" } = useParams<{ slug: string }>();
   const node = findCategory(slug);
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Hydrate state from URL on mount AND whenever the slug changes.
   const initial = useMemo(() => filtersFromParams(searchParams), [slug]); // eslint-disable-line react-hooks/exhaustive-deps
   const [filters, setFilters] = useState<FilterState>(initial.filters);
   const [sort, setSort] = useState<SortKey>(initial.sort);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
 
-  // Reset when route changes.
   useEffect(() => {
     const seeded = filtersFromParams(new URLSearchParams(window.location.search));
     setFilters(seeded.filters);
@@ -99,31 +115,16 @@ const CategoryPage = () => {
     return sortProducts(filtered, sort);
   }, [allProducts, filters, sort]);
 
-  // Push state back into URL whenever filters or sort change (replace, not push).
   useEffect(() => {
     const next = filtersToParams(filters, sort);
     setSearchParams(next, { replace: true });
   }, [filters, sort, setSearchParams]);
 
-  const cloneFilters = (prev: FilterState): FilterState => ({
-    gender: new Set(prev.gender),
-    size: new Set(prev.size),
-    season: new Set(prev.season),
-    brand: new Set(prev.brand),
-    rating: prev.rating,
-    priceMin: prev.priceMin,
-    priceMax: prev.priceMax,
-    onSale: prev.onSale,
-    bestseller: prev.bestseller,
-    newOnly: prev.newOnly,
-  });
-
   const toggleTag = useCallback((group: "gender" | "size" | "season" | "brand", value: string) => {
     setFilters((prev) => {
       const next = cloneFilters(prev);
-      if (next[group].has(value)) {
-        next[group].delete(value);
-      } else {
+      if (next[group].has(value)) next[group].delete(value);
+      else {
         next[group].add(value);
         if (group === "gender" || group === "size" || group === "season") {
           recordTagSelection(group, value);
@@ -133,18 +134,11 @@ const CategoryPage = () => {
     });
   }, []);
 
-  const setRating = useCallback((rating: number) => {
-    setFilters((prev) => ({ ...cloneFilters(prev), rating }));
-  }, []);
-
-  const setPrice = useCallback((priceMin: number | null, priceMax: number | null) => {
-    setFilters((prev) => ({ ...cloneFilters(prev), priceMin, priceMax }));
-  }, []);
-
-  const toggleFlag = useCallback((flag: "onSale" | "bestseller" | "newOnly") => {
-    setFilters((prev) => ({ ...cloneFilters(prev), [flag]: !prev[flag] }));
-  }, []);
-
+  const setRating = useCallback((rating: number) => setFilters((prev) => ({ ...cloneFilters(prev), rating })), []);
+  const setPrice = useCallback((priceMin: number | null, priceMax: number | null) =>
+    setFilters((prev) => ({ ...cloneFilters(prev), priceMin, priceMax })), []);
+  const toggleFlag = useCallback((flag: "onSale" | "bestseller" | "newOnly") =>
+    setFilters((prev) => ({ ...cloneFilters(prev), [flag]: !prev[flag] })), []);
   const clearFilters = useCallback(() => setFilters(emptyFilters()), []);
 
   // SEO meta.
@@ -166,8 +160,8 @@ const CategoryPage = () => {
         <Header />
         <main className="mx-auto max-w-[1200px] px-4 py-20 text-center">
           <h1 className="text-2xl font-bold text-foreground">Category not found</h1>
-          <p className="mt-2 text-header-muted">We couldn't find a category for "{slug}".</p>
-          <Link to="/" className="mt-6 inline-block rounded-full bg-sage px-5 py-2.5 text-sm font-medium text-sage-foreground">
+          <p className="mt-2 text-foreground/60">We couldn't find a category for "{slug}".</p>
+          <Link to="/" className="mt-6 inline-block rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background">
             Back to home
           </Link>
         </main>
@@ -177,7 +171,9 @@ const CategoryPage = () => {
   }
 
   const trail = getCategoryPath(node.slug);
+  const isTopLevel = trail.length === 1;
   const subs = node.children ?? [];
+  const meta = getCategoryMeta(trail[0].slug);
   const siblings =
     trail.length > 1
       ? (trail[trail.length - 2].children ?? []).filter((s) => s.slug !== node.slug)
@@ -188,6 +184,7 @@ const CategoryPage = () => {
     || priceBounds[1] > priceBounds[0];
   const activeCount = countActiveFilters(filters);
   const chips = activeChips(filters);
+  const hasActiveFiltering = activeCount > 0;
 
   const filterPanel = (
     <CategoryFilterSidebar
@@ -204,107 +201,103 @@ const CategoryPage = () => {
     />
   );
 
+  const gridCols = density === "compact"
+    ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5"
+    : "grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4";
+
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
       <Header />
 
-      <main className="mx-auto w-full max-w-[1450px] px-4 md:px-6 py-6 md:py-10">
-        {/* Breadcrumbs */}
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-header-muted">
-          <Link to="/" className="hover:text-sage">Home</Link>
-          {trail.map((n, i) => (
-            <span key={n.slug} className="flex items-center gap-1">
-              <ChevronRight className="h-3.5 w-3.5" />
-              {i === trail.length - 1 ? (
-                <span className="font-medium text-foreground">{n.name}</span>
-              ) : (
-                <Link to={categoryHref(n.slug)} className="hover:text-sage">{n.name}</Link>
-              )}
-            </span>
-          ))}
-        </nav>
-
-        {/* Header */}
-        <header className="mt-4 md:mt-6">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-foreground">{node.name}</h1>
-          {node.description && (
-            <p className="mt-2 max-w-2xl text-base text-header-muted">{node.description}</p>
-          )}
-        </header>
-
-        {/* Sub-category tiles */}
-        {subs.length > 0 && (
-          <section className="mt-8">
-            <h2 className="text-lg font-bold text-foreground mb-4">Browse {node.name}</h2>
-            <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4">
-              {subs.map((sub) => (
-                <li key={sub.slug}>
-                  <Link
-                    to={categoryHref(sub.slug)}
-                    className="group flex h-full flex-col justify-between rounded-2xl border border-header-border bg-card p-4 hover:border-sage hover:shadow-md transition-all"
-                  >
-                    <span className="text-sm font-semibold text-foreground group-hover:text-sage">{sub.name}</span>
-                    {sub.children && sub.children.length > 0 && (
-                      <span className="mt-2 text-xs text-header-muted">{sub.children.length} sub-categories</span>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+      <main className="mx-auto w-full max-w-[1450px] px-4 md:px-6 py-6 md:py-8">
+        {isTopLevel ? (
+          <CategoryHero node={node} trail={trail} productCount={allProducts.length} />
+        ) : (
+          <SubCategoryHero node={node} trail={trail} productCount={allProducts.length} />
         )}
 
-        {/* Filter sidebar + product grid */}
-        <section className="mt-10">
-          {/* Toolbar: mobile filter trigger + sort */}
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            {hasFilters && (
-              <div className="md:hidden">
-                <Sheet open={mobileFilterOpen} onOpenChange={setMobileFilterOpen}>
-                  <SheetTrigger asChild>
-                    <button
-                      type="button"
-                      className="inline-flex items-center gap-2 rounded-full border border-header-border bg-card px-4 py-2 text-sm font-medium text-foreground"
-                    >
-                      <SlidersHorizontal className="h-4 w-4" />
-                      Filters
-                      {activeCount > 0 && (
-                        <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sage px-1.5 text-[11px] font-bold text-sage-foreground">
-                          {activeCount}
-                        </span>
-                      )}
-                    </button>
-                  </SheetTrigger>
-                  <SheetContent side="left" className="w-[88vw] max-w-sm overflow-y-auto bg-background p-4">
-                    <div className="mt-2">{filterPanel}</div>
-                  </SheetContent>
-                </Sheet>
-              </div>
-            )}
+        {/* Subcategory rail (only when there are children) */}
+        {subs.length > 0 && (
+          <SubcategoryRail parent={node} items={subs} accentHsl={meta.accent} />
+        )}
 
-            <div className="ml-auto flex items-center gap-3">
-              <span className="hidden sm:inline text-sm text-header-muted">
-                {visibleProducts.length} {visibleProducts.length === 1 ? "result" : "results"}
-              </span>
-              <div className="flex items-center gap-2">
-                <label htmlFor="sort-select" className="text-xs font-medium text-header-muted">Sort by</label>
-                <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
-                  <SelectTrigger id="sort-select" className="h-9 w-[180px] rounded-full border-header-border bg-card text-sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SORT_OPTIONS.map((o) => (
-                      <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+        {/* PLP shell */}
+        <section className="mt-12">
+          {/* Toolbar */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-header-border/60 pb-3">
+            <div className="flex items-center gap-3">
+              {hasFilters && (
+                <div className="md:hidden">
+                  <Sheet open={mobileFilterOpen} onOpenChange={setMobileFilterOpen}>
+                    <SheetTrigger asChild>
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-2 rounded-full border border-header-border bg-card px-4 py-2 text-sm font-medium text-foreground"
+                      >
+                        <SlidersHorizontal className="h-4 w-4" />
+                        Filters
+                        {activeCount > 0 && (
+                          <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1.5 text-[11px] font-bold text-background">
+                            {activeCount}
+                          </span>
+                        )}
+                      </button>
+                    </SheetTrigger>
+                    <SheetContent side="left" className="w-[88vw] max-w-sm overflow-y-auto bg-background p-4">
+                      <div className="mt-2">{filterPanel}</div>
+                    </SheetContent>
+                  </Sheet>
+                </div>
+              )}
+              <p className="text-sm text-foreground/60">
+                <span className="font-semibold text-foreground">{visibleProducts.length}</span>{" "}
+                {visibleProducts.length === 1 ? "result" : "results"}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              {/* Density toggle (desktop only) */}
+              <div className="hidden md:inline-flex h-9 items-center rounded-full border border-header-border bg-card p-1">
+                <button
+                  type="button"
+                  onClick={() => setDensity("comfortable")}
+                  aria-label="Comfortable view"
+                  aria-pressed={density === "comfortable"}
+                  className={`flex h-7 w-7 items-center justify-center rounded-full transition-all ${
+                    density === "comfortable" ? "bg-foreground text-background" : "text-foreground/60 hover:text-foreground"
+                  }`}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDensity("compact")}
+                  aria-label="Compact view"
+                  aria-pressed={density === "compact"}
+                  className={`flex h-7 w-7 items-center justify-center rounded-full transition-all ${
+                    density === "compact" ? "bg-foreground text-background" : "text-foreground/60 hover:text-foreground"
+                  }`}
+                >
+                  <Rows3 className="h-3.5 w-3.5" />
+                </button>
               </div>
+
+              <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
+                <SelectTrigger className="h-9 w-[180px] rounded-full border-header-border bg-card text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {SORT_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
           {/* Active filter chips */}
           {chips.length > 0 && (
-            <div className="mb-4 flex flex-wrap items-center gap-2">
+            <div className="mb-4 flex flex-wrap items-center gap-2 animate-fade-in">
               {chips.map((chip) => (
                 <button
                   key={chip.key}
@@ -314,7 +307,7 @@ const CategoryPage = () => {
                     chip.clear(next);
                     return next;
                   })}
-                  className="inline-flex items-center gap-1 rounded-full border border-header-border bg-sage-soft/40 px-3 py-1 text-xs font-medium text-foreground hover:bg-sage-soft"
+                  className="inline-flex items-center gap-1 rounded-full border border-foreground/20 bg-foreground/5 px-3 py-1 text-xs font-medium text-foreground hover:bg-foreground/10 hover:border-foreground/40 transition-all"
                 >
                   {chip.label}
                   <X className="h-3 w-3" />
@@ -323,7 +316,7 @@ const CategoryPage = () => {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="text-xs font-medium text-sage hover:underline"
+                className="text-xs font-semibold text-foreground/60 hover:text-foreground hover:underline"
               >
                 Clear all
               </button>
@@ -346,7 +339,7 @@ const CategoryPage = () => {
                         type="button"
                         onClick={() => setSidebarOpen(false)}
                         aria-label="Collapse filters"
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-header-muted hover:text-foreground hover:bg-sage-soft/50"
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-foreground/60 hover:text-foreground hover:bg-sage-soft/50"
                       >
                         <PanelLeftClose className="h-4 w-4" />
                         Hide
@@ -359,7 +352,7 @@ const CategoryPage = () => {
                     type="button"
                     onClick={() => setSidebarOpen(true)}
                     aria-label="Show filters"
-                    className="sticky top-4 inline-flex flex-col items-center gap-2 rounded-2xl border border-header-border bg-card px-2 py-3 text-xs font-medium text-foreground hover:border-sage hover:text-sage"
+                    className="sticky top-4 inline-flex flex-col items-center gap-2 rounded-2xl border border-header-border bg-card px-2 py-3 text-xs font-medium text-foreground hover:border-foreground/40"
                   >
                     <PanelLeftOpen className="h-4 w-4" />
                     <span className="[writing-mode:vertical-rl] rotate-180">
@@ -373,23 +366,40 @@ const CategoryPage = () => {
             {/* Product grid */}
             <div>
               {visibleProducts.length === 0 ? (
-                <div className="rounded-2xl border-2 border-dashed border-header-border bg-card/40 p-10 text-center">
+                <div className="rounded-3xl border-2 border-dashed border-header-border bg-card/40 p-12 text-center">
                   {allProducts.length === 0 ? (
                     <>
-                      <p className="text-header-muted">
+                      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-sage-soft/60">
+                        <SlidersHorizontal className="h-6 w-6 text-foreground/60" />
+                      </div>
+                      <h3 className="text-lg font-semibold text-foreground">Coming soon</h3>
+                      <p className="mt-1 text-sm text-foreground/60">
                         Products in <span className="font-semibold text-foreground">{node.name}</span> will appear here.
                       </p>
-                      <p className="mt-1 text-xs text-header-muted">
-                        Slug: <code className="rounded bg-muted px-1.5 py-0.5">{node.slug}</code>
-                      </p>
+                      <div className="mt-5 flex flex-wrap justify-center gap-2">
+                        {["costumes", "balloons", "birthdays"].map((s) => {
+                          const c = findCategory(s);
+                          if (!c) return null;
+                          return (
+                            <Link
+                              key={s}
+                              to={categoryHref(s)}
+                              className="rounded-full border border-header-border bg-card px-4 py-2 text-sm hover:border-foreground/40"
+                            >
+                              {c.name}
+                            </Link>
+                          );
+                        })}
+                      </div>
                     </>
                   ) : (
                     <>
-                      <p className="text-foreground font-medium">No products match your filters.</p>
+                      <h3 className="text-lg font-semibold text-foreground">No products match your filters</h3>
+                      <p className="mt-1 text-sm text-foreground/60">Try removing a filter or two.</p>
                       <button
                         type="button"
                         onClick={clearFilters}
-                        className="mt-3 inline-flex items-center rounded-full bg-sage px-4 py-2 text-sm font-medium text-sage-foreground hover:opacity-90"
+                        className="mt-5 inline-flex items-center rounded-full bg-foreground px-5 py-2 text-sm font-semibold text-background hover:opacity-90"
                       >
                         Clear filters
                       </button>
@@ -397,67 +407,31 @@ const CategoryPage = () => {
                   )}
                 </div>
               ) : (
-                <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
-                  {visibleProducts.map((p) => {
-                    const onSale = p.compareAtPrice && p.compareAtPrice > p.price;
-                    const href = p.slug ? `/product/${p.slug}` : "#";
-                    return (
-                      <li key={p.id}>
-                        <Link
-                          to={href}
-                          className="group block rounded-2xl border border-header-border bg-card overflow-hidden hover:border-sage hover:shadow-md transition-all"
-                        >
-                          <div className="relative aspect-square bg-sage-soft/30 flex items-center justify-center overflow-hidden">
-                            <img
-                              src={p.image}
-                              alt={p.name}
-                              className="h-3/4 w-3/4 object-contain group-hover:scale-105 transition-transform duration-500"
-                              loading="lazy"
-                            />
-                            <div className="absolute left-2 top-2 flex flex-col gap-1">
-                              {onSale && (
-                                <span className="rounded-full bg-badge-red px-2 py-0.5 text-[10px] font-bold text-white">SALE</span>
-                              )}
-                              {p.flags?.bestseller && (
-                                <span className="rounded-full bg-foreground px-2 py-0.5 text-[10px] font-bold text-background">BESTSELLER</span>
-                              )}
-                              {p.flags?.new && (
-                                <span className="rounded-full bg-sage px-2 py-0.5 text-[10px] font-bold text-sage-foreground">NEW</span>
-                              )}
-                            </div>
-                          </div>
-                          <div className="p-3">
-                            <p className="text-[11px] uppercase tracking-wide text-header-muted">{p.brand}</p>
-                            <h3 className="mt-0.5 text-sm font-semibold text-foreground line-clamp-2 group-hover:text-sage">
-                              {p.name}
-                            </h3>
-                            <div className="mt-1 flex items-center gap-1 text-[11px] text-header-muted">
-                              <span className="text-amber-500">★</span>
-                              <span className="font-medium text-foreground">{p.rating.toFixed(1)}</span>
-                              <span>({p.reviewCount})</span>
-                            </div>
-                            <p className="mt-1 text-sm text-header-muted">{p.priceRange}</p>
-                          </div>
-                        </Link>
-                      </li>
-                    );
-                  })}
+                <ul className={`grid gap-4 md:gap-5 ${gridCols} animate-fade-in`}>
+                  {visibleProducts.map((p) => (
+                    <li key={p.id}>
+                      <ProductCardPremium product={p} density={density} />
+                    </li>
+                  ))}
                 </ul>
               )}
             </div>
           </div>
         </section>
 
+        {/* Recently viewed — only when not actively filtering, so it doesn't compete */}
+        {!hasActiveFiltering && <RecentlyViewed />}
+
         {/* Related categories */}
         {siblings.length > 0 && (
-          <section className="mt-12">
-            <h2 className="text-lg font-bold text-foreground mb-4">You might also like</h2>
+          <section className="mt-16">
+            <h2 className="text-lg font-bold text-foreground mb-4">Keep exploring</h2>
             <ul className="flex flex-wrap gap-2">
-              {siblings.slice(0, 8).map((s) => (
+              {siblings.slice(0, 10).map((s) => (
                 <li key={s.slug}>
                   <Link
                     to={categoryHref(s.slug)}
-                    className="inline-flex items-center rounded-full border border-header-border bg-card px-4 py-2 text-sm text-foreground hover:border-sage hover:text-sage transition-colors"
+                    className="inline-flex items-center rounded-full border border-header-border bg-card px-4 py-2 text-sm text-foreground hover:border-foreground/40 transition-colors"
                   >
                     {s.name}
                   </Link>
