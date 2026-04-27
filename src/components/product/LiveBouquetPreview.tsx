@@ -69,39 +69,62 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
   const balloons = expandSelections(latexSelections);
 
   return (
-    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[18px] bg-gradient-to-br from-muted/50 via-background to-muted/20 ring-1 ring-black/[0.06] shadow-[0_10px_40px_-12px_rgba(0,0,0,0.18)]">
-      {/* Soft ambient highlight */}
+    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[20px] ring-1 ring-black/[0.08] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.25)]"
+      style={{
+        background:
+          "radial-gradient(ellipse 70% 55% at 50% 22%, hsl(40 25% 97%) 0%, hsl(35 18% 92%) 45%, hsl(30 12% 84%) 100%)",
+      }}
+    >
+      {/* Studio key light */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-70"
+        className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 55% 40% at 50% 25%, rgba(255,255,255,0.55), transparent 70%)",
+            "radial-gradient(ellipse 45% 30% at 52% 18%, rgba(255,255,255,0.85), transparent 65%)",
+        }}
+      />
+      {/* Subtle vignette for depth */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 90% 80% at 50% 60%, transparent 55%, rgba(0,0,0,0.18) 100%)",
+        }}
+      />
+      {/* Floor reflection band */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[18%]"
+        style={{
+          background:
+            "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.06) 60%, rgba(0,0,0,0.12) 100%)",
         }}
       />
 
-      {/* LAYER 1: Strings (under everything else) */}
+      {/* LAYER 1: Strings — thin curly ribbons with subtle highlight */}
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
         className="absolute inset-0 h-full w-full"
         aria-hidden
       >
-        <g stroke="rgba(20,20,20,0.6)" strokeWidth="0.3" fill="none" strokeLinecap="round">
-          {SLOTS.map((s, i) => {
-            const startX = s.left;
-            const startY = s.top + BALLOON_H / 2 + 1; // bottom of balloon (knot)
-            // Gentle curve, mostly straight like real strings hanging down
-            const ctrlX = (startX + KNOT_TARGET.x) / 2 + (i % 2 === 0 ? -1 : 1);
-            const ctrlY = (startY + KNOT_TARGET.y) / 2 + 2;
-            return (
-              <path
-                key={`string-${i}`}
-                d={`M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${KNOT_TARGET.x} ${KNOT_TARGET.y}`}
-              />
-            );
-          })}
-        </g>
+        {SLOTS.map((s, i) => {
+          const startX = s.left;
+          const startY = s.top + BALLOON_H / 2 + 1;
+          const ctrlX = (startX + KNOT_TARGET.x) / 2 + (i % 2 === 0 ? -1.5 : 1.5);
+          const ctrlY = (startY + KNOT_TARGET.y) / 2 + 3;
+          const d = `M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${KNOT_TARGET.x} ${KNOT_TARGET.y}`;
+          return (
+            <g key={`string-${i}`} fill="none" strokeLinecap="round">
+              {/* shadow */}
+              <path d={d} stroke="rgba(0,0,0,0.35)" strokeWidth="0.32" />
+              {/* highlight */}
+              <path d={d} stroke="rgba(255,255,255,0.55)" strokeWidth="0.12" transform="translate(0.15 0)" />
+            </g>
+          );
+        })}
       </svg>
 
       {/* LAYER 2: Weight (sized to include foil tassel top) */}
