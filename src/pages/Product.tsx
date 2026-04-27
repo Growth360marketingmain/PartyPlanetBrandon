@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
+  ArrowLeft,
   ChevronRight,
   Heart,
   Minus,
@@ -20,6 +21,7 @@ import VariantPicker from "@/components/product/VariantPicker";
 import ReviewsPanel from "@/components/product/ReviewsPanel";
 import StarRating from "@/components/product/StarRating";
 import RelatedProducts from "@/components/product/RelatedProducts";
+import RecentlyViewed from "@/components/product/RecentlyViewed";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { useDocumentMeta } from "@/hooks/useDocumentMeta";
@@ -28,6 +30,8 @@ import {
   getProductBySlug,
   getRelatedProducts,
 } from "@/lib/productCatalog";
+import { recordRecentlyViewed } from "@/lib/recentlyViewed";
+import { findCategory, getCategoryPath, categoryHref } from "@/config/categories";
 
 const NotFoundBlock = ({ slug }: { slug: string }) => (
   <SiteLayout>
@@ -64,6 +68,11 @@ const ProductPage = () => {
 
   const related = useMemo(() => (product ? getRelatedProducts(product.slug, 4) : []), [product]);
 
+  // Track view in localStorage so the rail can render later.
+  useEffect(() => {
+    if (product) recordRecentlyViewed(product.slug);
+  }, [product]);
+
   const jsonLd = useMemo(() => {
     if (!product) return undefined;
     return {
@@ -99,6 +108,11 @@ const ProductPage = () => {
 
   if (!product) return <NotFoundBlock slug={slug} />;
 
+  // Build the deepest category trail we can resolve, for breadcrumbs.
+  const deepestCategorySlug = [...product.categories].sort((a, b) => b.length - a.length)[0];
+  const trail = deepestCategorySlug ? getCategoryPath(deepestCategorySlug) : [];
+  const parentCategory = trail[trail.length - 1] ?? (deepestCategorySlug ? findCategory(deepestCategorySlug) : undefined);
+
   const discountPct = product.compareAtPrice
     ? Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)
     : 0;
@@ -113,24 +127,33 @@ const ProductPage = () => {
 
   return (
     <SiteLayout>
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1 text-[12px] text-muted-foreground">
+      {/* Full breadcrumb trail */}
+      <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-1 text-[12px] text-muted-foreground">
         <Link to="/" className="hover:text-foreground">Home</Link>
-        <ChevronRight className="h-3.5 w-3.5" />
-        {product.categories[0] && (
-          <>
-            <Link to={`/category/${product.categories[0]}`} className="hover:text-foreground capitalize">
-              {product.categories[0].replace(/-/g, " ")}
-            </Link>
+        {trail.map((n) => (
+          <span key={n.slug} className="flex items-center gap-1">
             <ChevronRight className="h-3.5 w-3.5" />
-          </>
-        )}
-        <span className="text-foreground font-medium">{product.name}</span>
+            <Link to={categoryHref(n.slug)} className="hover:text-foreground">{n.name}</Link>
+          </span>
+        ))}
+        <ChevronRight className="h-3.5 w-3.5" />
+        <span className="text-foreground font-medium line-clamp-1">{product.name}</span>
       </nav>
+
+      {/* Mobile back link */}
+      {parentCategory && (
+        <Link
+          to={categoryHref(parentCategory.slug)}
+          className="lg:hidden inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground mb-4"
+        >
+          <ArrowLeft className="h-3 w-3" />
+          Back to {parentCategory.name}
+        </Link>
+      )}
 
       {/* Top: gallery + buy box */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 lg:sticky lg:top-4 lg:self-start">
           <ProductGallery images={product.images} />
         </div>
 
@@ -230,23 +253,20 @@ const ProductPage = () => {
             </button>
           </div>
 
-          <button className="mt-3 w-full h-12 rounded-md border border-foreground text-[14px] font-semibold hover:bg-foreground hover:text-background transition-colors">
+          <button className="mt-3 w-full h-12 rounded-md bg-gradient-sage text-sage-foreground text-[14px] font-semibold shadow-card-hover hover:opacity-95 transition-opacity">
             Buy it now
           </button>
 
-          {/* Trust strip */}
-          <ul className="mt-6 grid grid-cols-3 gap-2 text-center">
+          {/* Trust strip — single pill row */}
+          <ul className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-full border border-border/70 bg-card/40 px-4 py-2.5">
             {[
-              { icon: Truck, label: "Free shipping $50+" },
+              { icon: Truck, label: "Free $50+" },
               { icon: RotateCcw, label: "30-day returns" },
               { icon: ShieldCheck, label: "Secure checkout" },
             ].map(({ icon: Icon, label }) => (
-              <li
-                key={label}
-                className="flex flex-col items-center gap-1.5 rounded-lg border border-border bg-card/40 px-2 py-3"
-              >
-                <Icon className="h-4 w-4 text-sage" />
-                <span className="text-[11px] text-muted-foreground leading-tight">{label}</span>
+              <li key={label} className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <Icon className="h-3.5 w-3.5 text-sage" />
+                <span>{label}</span>
               </li>
             ))}
           </ul>
@@ -340,6 +360,9 @@ const ProductPage = () => {
 
       {/* Cross-sell */}
       <RelatedProducts products={related} />
+
+      {/* Recently viewed (excludes the current product) */}
+      <RecentlyViewed excludeSlug={product.slug} title="You recently viewed" />
 
       {/* Sticky add-to-cart bar */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-md lg:hidden">

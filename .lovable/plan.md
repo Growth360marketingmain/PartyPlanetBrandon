@@ -1,189 +1,141 @@
-# Fortune-500 eCommerce Upgrade Plan
+## Goal
 
-The site today has a strong header/mega menu, a homepage, a category page, and one product page. To support 13,000 real WooCommerce products and feel like a Fortune-500 storefront, we need to add the missing **page types**, the **commerce primitives** (PDP, cart, checkout, account), the **content quality layer** (rich descriptions, imagery, reviews, SEO), and the **WooCommerce integration layer**.
+The current category flow feels flat: a small heading, a generic grid of subcategory tiles with no imagery, basic product cards, and an abrupt jump to the PDP. We'll rebuild it to feel like a premium Shopify storefront (think Allbirds / Aritzia / Glossier) — editorial, image-led, calm, and confidently merchandised.
 
-Below is a phased plan. Each phase is independently shippable so we can stop, review, and iterate.
-
----
-
-## Phase 1 — Information Architecture & Missing Pages
-
-Currently routed: `/`, `/category/:slug`, `/product/balloon-bouquet`. A real storefront needs:
-
-**Catalog**
-- `/product/:slug` — universal Product Detail Page (replaces the single hardcoded one)
-- `/category/:slug` already exists, upgrade it (Phase 3)
-- `/search?q=` — search results page with filters + sorting
-- `/brands` and `/brand/:slug` — brand index + brand storefront
-- `/collections/:slug` — curated/seasonal collections (Mother's Day, Bestsellers, New Arrivals, Sale)
-
-**Commerce flow**
-- `/cart` — cart drawer + full cart page
-- `/checkout` — multi-step checkout (address → shipping → payment → review)
-- `/checkout/success/:orderId`
-
-**Account**
-- `/login`, `/register`, `/forgot-password`
-- `/account` (dashboard), `/account/orders`, `/account/orders/:id`, `/account/addresses`, `/account/wishlist`, `/account/profile`
-
-**Content / trust**
-- `/about`, `/contact`, `/stores` (store locator), `/blog`, `/blog/:slug`
-- `/help` (FAQ hub), `/shipping`, `/returns`, `/size-guide`, `/care-guide`
-- `/privacy`, `/terms`, `/accessibility`
-
-**System**
-- Improved `/404`, plus `/500` and offline page
+This is a **visual + structural** upgrade only. Filters, sort, search, and routing logic stay as-is.
 
 ---
 
-## Phase 2 — Product Detail Page (PDP)
+## Pages affected
 
-A Fortune-500 PDP includes:
-
-- Image gallery: zoom, thumbnails, video, 360° support, alt text
-- Title, breadcrumb, SKU, brand, rating summary
-- Price block: current, compare-at, % off, "from" pricing for variants
-- Variant pickers: size, color (swatches), material, scent, etc. — with availability per variant
-- Quantity stepper, Add to cart, Buy now, Add to wishlist, Share
-- Stock status, low-stock urgency, back-in-stock notify
-- Shipping & returns module (zip-code ETA, free-shipping threshold)
-- Trust badges (secure checkout, returns, guarantee)
-- Tabbed long-form content: Description, Specifications, Care, Shipping, Reviews, Q&A
-- Reviews: rating distribution, verified badge, photo reviews, helpful votes, sort/filter
-- Q&A section
-- Cross-sell strips: "Frequently bought together", "Complete the look", "You may also like", "Recently viewed"
-- Sticky add-to-cart on scroll (desktop + mobile)
-- Rich JSON-LD `Product` + `Offer` + `AggregateRating` schema
+1. **Category landing (L1)** — `/category/costumes`, `/category/balloons`, etc. (top-level categories)
+2. **Subcategory pages (L2/L3)** — `/category/costumes-womens`, etc.
+3. **Product Detail Page** — `/product/:slug` (polish, not rebuild)
+4. **Shared components** — premium product card, subcategory rail, category hero
 
 ---
 
-## Phase 3 — Category / Listing Page (PLP) Upgrades
+## What changes
 
-For 13K products this page is the workhorse:
+### 1. Editorial Category Hero (replaces today's plain `<h1>` block)
 
-- Hero band per category (image, copy, sub-category chips)
-- Faceted filter sidebar: price range slider, brand, color, size, material, rating, in-stock, on-sale, gender, season, occasion
-- Active-filter chips with "clear all"
-- Sort: relevance, newest, price ↑/↓, best selling, top rated
-- View toggle (grid 2/3/4-up, list)
-- Pagination + infinite-scroll hybrid; "load more" with URL-synced page
-- Quick-view modal, hover-swap second image, color swatch on card
-- Wishlist + "add to cart" directly on card
-- SEO copy block at bottom (long-tail keywords)
-- Skeleton loaders, empty state, "no results — try…" suggestions
+For **top-level** categories, render a full-bleed hero:
 
----
+```text
+┌────────────────────────────────────────────────────┐
+│ [eyebrow]  CATEGORY                                │
+│  Big Display Title (serif/display)                 │
+│  Lifestyle imagery on right (or behind, gradient)  │
+│  Description · 2 quick-shop chips · "234 items"    │
+└────────────────────────────────────────────────────┘
+```
 
-## Phase 4 — Search & Discovery
+- Pulls `image` + `tagline` from `categoryMeta.ts` (already exists)
+- Subtle gradient overlay using the category's `accent` HSL token
+- Quick-action chips: "Shop Bestsellers" / "New Arrivals" / "On Sale" — apply pre-set filters via URL params
 
-- Header search with **predictive/instant search**: products, categories, brands, blog
-- Recent searches + trending searches
-- Typo tolerance and synonyms
-- Search results page mirroring PLP (filters, sort, facets)
-- "Did you mean…" and zero-result recovery
-- Visual: small thumbnail in suggestions, price, in-stock badge
+For **sub-category** pages: a **slimmer hero** (no big image) — breadcrumbs + title + description + parent link, keeping focus on products.
 
----
+### 2. Visual Subcategory Rail (replaces the cold tile grid)
 
-## Phase 5 — Cart, Checkout, Account
+Current: bordered text tiles in a 5-col grid.
 
-**Cart**
-- Slide-over mini-cart on add
-- Full cart page: line items, qty editor, remove, save-for-later, gift-message, promo code, order summary, shipping estimator, upsell strip
+New: a **horizontal scrollable image rail** (Shopify-style "shop the category"):
 
-**Checkout**
-- Express options (Apple Pay, Google Pay, PayPal placeholders)
-- Guest checkout + account creation upsell
-- Address autocomplete, saved addresses
-- Shipping methods, delivery date estimate
-- Payment (Stripe/Adyen placeholder)
-- Review + place order, order confirmation page with tracking
+```text
+┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐ →
+│ img │ │ img │ │ img │ │ img │ │ img │
+│ Men │ │Women│ │Kids │ │Hero │ │Horror│
+└─────┘ └─────┘ └─────┘ └─────┘ └─────┘
+```
 
-**Account**
-- Dashboard, order history with reorder, tracking, invoices
-- Wishlist with move-to-cart
-- Saved addresses, payment methods
-- Profile + email/SMS preferences
-- Loyalty points placeholder
+- Square aspect, soft tinted background per category
+- Snap scroll on mobile, grid wrap on desktop ≥lg
+- Shows count of items in each subcategory
+- Subtle hover lift + accent ring
 
----
+### 3. Premium Product Card (`ProductCardPremium`)
 
-## Phase 6 — Content, Trust & Brand
+Replace the inline card markup in `Category.tsx` and `Search.tsx` with a single shared component:
 
-- Homepage upgrades: editorial hero rotator, story tiles, "Shop the Look", brand video, press logos, Instagram/UGC grid, testimonials, blog teasers
-- Blog/Editorial: article template with related products embed
-- About / Sustainability / Craftsmanship pages with rich imagery
-- Store locator with map and store detail pages
-- Contact page with form (routed via edge function) + live chat placeholder
-- Newsletter signup with incentive modal (exit-intent + delayed)
-- Cookie consent banner, accessibility statement
+- Larger image area (4:5 aspect, not square) — more editorial
+- Hover: secondary image swap (or zoom if only one)
+- Quick-add button on hover (desktop) — uses default variant
+- Quick wishlist heart (top-right, no shift)
+- Color swatches preview (when product has color variants)
+- Cleaner price treatment (compare-at price strikethrough, "Save $X" pill)
+- Rating moved below name, smaller and lighter
+- Smooth shadow on hover, no border bouncing
 
----
+### 4. PLP shell polish
 
-## Phase 7 — Performance, SEO, Analytics, Trust
+- Toolbar gets a left "View" toggle (4-col / 3-col grid density)
+- Sort dropdown restyled as a clean ghost button with icon
+- Active filter chips get color-coded by group
+- Empty state gets an illustration + 3 popular category links
+- Add a subtle results-count → loaded animation
 
-- Per-route SEO: title, description, canonical, Open Graph, Twitter card
-- JSON-LD: Organization, BreadcrumbList, Product, Article, FAQPage, LocalBusiness
-- Sitemap.xml + robots.txt generation (edge function or build step)
-- Image strategy: responsive `<img srcset>`, AVIF/WebP, lazy-loading, blur placeholder, CDN
-- Route-level code splitting, prefetch on hover for PLP→PDP
-- Web Vitals monitoring
-- Analytics layer (GA4/Plausible) with eCom events: view_item, add_to_cart, begin_checkout, purchase
-- Internationalization scaffold: currency + locale switcher
-- Accessibility pass: keyboard nav, focus rings, aria-labels, color contrast, prefers-reduced-motion
+### 5. PDP polish (no rebuild)
 
----
+- Replace the truncated breadcrumb (only first slug) with the **full category trail** using `getCategoryPath`
+- Add a top "← Back to {Category}" link above the gallery on mobile
+- Restyle "Buy it now" to use brand sage gradient instead of inverted black
+- Trust strip: replace 3 boxed cells with a single horizontal pill row (lighter feel)
+- Add a "Recently viewed" rail at the bottom (localStorage-backed)
+- Tighten the gallery → 5/12 + 7/12 split with sticky buy-box on lg+
 
-## Phase 8 — WooCommerce Integration Layer
+### 6. Inter-page flow continuity
 
-This is what makes the site real once you connect WordPress/WooCommerce.
-
-**Approach**: keep the WooCommerce REST API server-side (never expose consumer key/secret in the browser). Use Lovable Cloud edge functions as a thin proxy + cache.
-
-- Edge function `woo-products`: list with filters/sort/pagination, single product, variations
-- Edge function `woo-categories`: tree + counts, used to auto-build the mega menu
-- Edge function `woo-search`: proxy to WooCommerce (or a dedicated search index later)
-- Edge function `woo-cart`: server-side cart using WooCommerce Store API + cart token
-- Edge function `woo-checkout`: create order, payment intent
-- Edge function `woo-account`: customer, orders, addresses
-- Webhooks from WooCommerce → edge function to invalidate cache (product updated, stock changed, order placed)
-- Data normalization layer: map Woo fields → typed `Product`, `Variant`, `Category` interfaces the UI already expects, so we can swap mock data for live data without touching components
-- `react-query` keys + SWR caching, with optimistic updates for cart/wishlist
-- Image proxy/transform for Woo media (resize, format)
-- Optional: nightly sync into a Postgres mirror (in Lovable Cloud) for fast facets/filters across 13K products — Woo's own filtering struggles at this scale
-
-**Secrets needed (added later, not now):**
-`WOOCOMMERCE_STORE_URL`, `WOOCOMMERCE_CONSUMER_KEY`, `WOOCOMMERCE_CONSUMER_SECRET`.
+- Add `<RecentlyViewed />` rail to: PDP bottom + Category page bottom (when no filters active)
+- Add a **"Shop by occasion"** strip on every L1 category landing (links to seasonal/themes) for cross-merchandising
+- Cards everywhere route through one `productHref(p)` helper for consistent linking
 
 ---
 
-## Phase 9 — Optional but high-impact
+## Technical Details
 
-- AI product description enhancer (Lovable AI) to enrich thin Woo descriptions
-- AI-powered "shop by occasion / mood" assistant
-- AI alt-text generator for accessibility on 13K images
-- Visual similarity / "more like this"
-- Personalized homepage rails based on browse history
-- Email capture + transactional emails (Resend connector)
-- Reviews import (e.g., from Woo or Judge.me)
+**New files:**
+- `src/components/category/CategoryHero.tsx` — editorial hero (large variant)
+- `src/components/category/SubcategoryRail.tsx` — image rail w/ snap scroll
+- `src/components/category/QuickShopChips.tsx` — bestseller/new/sale shortcuts
+- `src/components/product/ProductCardPremium.tsx` — shared card
+- `src/components/product/RecentlyViewed.tsx` — localStorage rail
+- `src/lib/recentlyViewed.ts` — small store (read/write, max 12)
+- `src/lib/subcategoryImages.ts` — mapping subcategory slug → preview image (uses existing assets where possible, falls back to parent image with accent tint)
+
+**Edited files:**
+- `src/pages/Category.tsx` — swap hero + subcategory rail + card
+- `src/pages/Search.tsx` — swap card
+- `src/pages/Product.tsx` — full breadcrumb, sage gradient CTA, lighter trust strip, recently viewed
+- `src/components/layout/PageHero.tsx` — keep for non-category pages (no change)
+- `src/index.css` — add `--gradient-sage` token + `.card-lift` hover utility
+
+**Design tokens added (`index.css`):**
+```css
+--gradient-sage: linear-gradient(135deg, hsl(var(--sage)), hsl(145 65% 38%));
+--shadow-card: 0 1px 2px hsl(220 15% 20% / 0.04), 0 8px 24px -12px hsl(220 15% 20% / 0.12);
+--shadow-card-hover: 0 4px 8px hsl(220 15% 20% / 0.06), 0 20px 40px -16px hsl(220 15% 20% / 0.18);
+```
+All wired into `tailwind.config.ts` so components stay token-driven (no hardcoded colors).
+
+**Behavior preserved:**
+- All existing filter / sort / URL-sync logic untouched
+- All existing routes untouched
+- Mock product schema untouched
 
 ---
 
-## Recommended build order
+## Out of scope (so we stay focused)
 
-1. **Phase 1 routing skeleton** (stub all pages so nav works end-to-end)
-2. **Phase 2 PDP** + **Phase 3 PLP upgrades** (the two highest-traffic templates)
-3. **Phase 4 search**
-4. **Phase 5 cart → checkout → account**
-5. **Phase 6 content/trust pages**
-6. **Phase 7 SEO/perf/analytics pass**
-7. **Phase 8 WooCommerce integration** (when you're ready to share API keys)
-8. **Phase 9 AI/personalization polish**
+- WooCommerce wiring (that's Phase 8)
+- Cart drawer, checkout, account flows
+- Real product imagery (still placeholder until you wire WooCommerce)
+- Adding new categories or restructuring the tree
 
 ---
 
-## What I need from you to start
+## Outcome
 
-Pick where to begin. A good first slice is **Phase 1 (route skeleton) + Phase 2 (real PDP template)** in one pass — that gives you a clickable end-to-end shell you can demo, then we layer quality phase by phase.
+Walking from `/category/costumes` → `costumes-womens` → a product will feel like one continuous, image-led, premium experience: editorial hero, beautiful subcategory rail, refined product cards with hover quick-add, then a polished PDP with proper breadcrumbs, a sage-branded CTA, and a recently-viewed rail tying everything together.
 
-Tell me which phase(s) to tackle first and I'll switch to build mode and execute.
+Approve and I'll switch to build mode and ship it in one pass.
