@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ChevronRight, Home, Menu, X } from "lucide-react";
 import {
   CATEGORIES,
@@ -28,6 +28,23 @@ const MegaMenu = ({
   onClose: () => void;
 }) => {
   const [focusedSlug, setFocusedSlug] = useState<string>(CATEGORIES[0].slug);
+  const navigate = useNavigate();
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const hoverTimer = useRef<number | null>(null);
+
+  // Hover-intent: small delay before switching the focused rail item
+  // prevents accidental category switches when the cursor sweeps across.
+  const scheduleFocus = useCallback((slug: string) => {
+    if (hoverTimer.current) window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => setFocusedSlug(slug), 90);
+  }, []);
+  const cancelScheduledFocus = useCallback(() => {
+    if (hoverTimer.current) {
+      window.clearTimeout(hoverTimer.current);
+      hoverTimer.current = null;
+    }
+  }, []);
+  useEffect(() => () => cancelScheduledFocus(), [cancelScheduledFocus]);
 
   useEffect(() => {
     if (!open) return;
@@ -38,11 +55,48 @@ const MegaMenu = ({
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
+  // Auto-focus the panel on open so global key handlers route here.
+  useEffect(() => {
+    if (open) panelRef.current?.focus();
+  }, [open]);
+
   const trail = useMemo(() => getCategoryPath(focusedSlug), [focusedSlug]);
   const topLevelSlug = trail[0]?.slug ?? CATEGORIES[0].slug;
   const focused = trail[trail.length - 1] ?? CATEGORIES[0];
   const hasChildren = (focused.children?.length ?? 0) > 0;
   const meta = getCategoryMeta(topLevelSlug);
+
+  // Arrow-key navigation across the left rail + drill-in/out with ←/→.
+  const onPanelKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    const inRail = target.closest("[data-mm-rail-item]");
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!inRail) return;
+      e.preventDefault();
+      const idx = CATEGORIES.findIndex((c) => c.slug === topLevelSlug);
+      const next =
+        e.key === "ArrowDown"
+          ? (idx + 1) % CATEGORIES.length
+          : (idx - 1 + CATEGORIES.length) % CATEGORIES.length;
+      const slug = CATEGORIES[next].slug;
+      setFocusedSlug(slug);
+      requestAnimationFrame(() => {
+        panelRef.current
+          ?.querySelector<HTMLElement>(`[data-mm-rail-item="${slug}"]`)
+          ?.focus();
+      });
+    } else if (e.key === "ArrowRight" && inRail) {
+      e.preventDefault();
+      panelRef.current
+        ?.querySelector<HTMLElement>("[data-mm-sublink]")
+        ?.focus();
+    } else if (e.key === "ArrowLeft" && !inRail && target.closest("[data-mm-sublink]")) {
+      e.preventDefault();
+      panelRef.current
+        ?.querySelector<HTMLElement>(`[data-mm-rail-item="${topLevelSlug}"]`)
+        ?.focus();
+    }
+  };
 
   if (!open) return null;
 
@@ -59,6 +113,9 @@ const MegaMenu = ({
       <div
         role="dialog"
         aria-label="All categories"
+        ref={panelRef}
+        tabIndex={-1}
+        onKeyDown={onPanelKeyDown}
         className="absolute left-0 right-0 top-full z-50 mx-auto mt-2 max-w-[1200px] px-4 md:px-6"
       >
         <div className="rounded-2xl border border-header-border/70 bg-header shadow-[0_20px_50px_-12px_hsl(var(--foreground)/0.25)] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
@@ -67,6 +124,7 @@ const MegaMenu = ({
             <nav
               aria-label="Top-level categories"
               className="border-r border-header-border/60 bg-sage-soft/15 overflow-y-auto py-1.5"
+              onMouseLeave={cancelScheduledFocus}
             >
               {CATEGORIES.map((cat) => {
                 const isActive = cat.slug === topLevelSlug;
@@ -76,11 +134,19 @@ const MegaMenu = ({
                   <button
                     key={cat.slug}
                     type="button"
-                    onMouseEnter={() => setFocusedSlug(cat.slug)}
+                    data-mm-rail-item={cat.slug}
+                    onMouseEnter={() => scheduleFocus(cat.slug)}
                     onFocus={() => setFocusedSlug(cat.slug)}
                     onClick={() => setFocusedSlug(cat.slug)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        navigate(categoryHref(cat.slug));
+                        onClose();
+                      }
+                    }}
                     className={[
-                      "group flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors duration-100 border-l-[3px]",
+                      "group flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors duration-100 border-l-[3px] focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-inset",
                       isActive
                         ? "bg-background border-sage"
                         : "border-transparent hover:bg-background/60",
@@ -259,11 +325,12 @@ const SubColumn = ({
                     shifts on hover, killing the flicker. */}
                 <Link
                   to={categoryHref(leaf.slug)}
+                  data-mm-sublink
                   onClick={(e) => {
                     if (leafHasKids && (e.metaKey || e.ctrlKey)) return;
                     onNavigate();
                   }}
-                  className="group/row flex items-center justify-between gap-2 -mx-1 rounded-md px-1 py-1 text-[13px] leading-snug text-header-muted hover:text-foreground hover:bg-sage-soft/40 transition-colors"
+                  className="group/row flex items-center justify-between gap-2 -mx-1 rounded-md px-1 py-1 text-[13px] leading-snug text-header-muted hover:text-foreground hover:bg-sage-soft/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:bg-sage-soft/40 focus-visible:text-foreground transition-colors"
                 >
                   <span className="flex-1 min-w-0 truncate">{leaf.name}</span>
                   {leafHasKids && (
@@ -297,15 +364,45 @@ const SubColumn = ({
 /** Trigger button + menu, all in one. */
 export const AllCategoriesButton = () => {
   const [open, setOpen] = useState(false);
+  const openTimer = useRef<number | null>(null);
+  const closeTimer = useRef<number | null>(null);
+  const scheduleOpen = () => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    if (openTimer.current) window.clearTimeout(openTimer.current);
+    openTimer.current = window.setTimeout(() => setOpen(true), 120);
+  };
+  const scheduleClose = () => {
+    if (openTimer.current) window.clearTimeout(openTimer.current);
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpen(false), 200);
+  };
+  useEffect(
+    () => () => {
+      if (openTimer.current) window.clearTimeout(openTimer.current);
+      if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    },
+    [],
+  );
   return (
-    <>
+    <div
+      className="relative"
+      onMouseEnter={scheduleOpen}
+      onMouseLeave={scheduleClose}
+    >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
+        onFocus={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
         aria-expanded={open}
         aria-haspopup="dialog"
         className={[
-          "hidden lg:inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition-all whitespace-nowrap",
+          "hidden lg:inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition-all whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2",
           open
             ? "bg-foreground text-background"
             : "bg-sage text-sage-foreground hover:opacity-90",
@@ -315,7 +412,7 @@ export const AllCategoriesButton = () => {
         All Categories
       </button>
       <MegaMenu open={open} onClose={() => setOpen(false)} />
-    </>
+    </div>
   );
 };
 
