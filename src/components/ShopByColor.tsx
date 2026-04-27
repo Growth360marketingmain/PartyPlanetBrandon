@@ -35,7 +35,7 @@ const ShopByColor = () => {
           </a>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-8 lg:gap-5">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
           {colors.map((color) => (
             <a
               key={color.name}
