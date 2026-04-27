@@ -364,15 +364,45 @@ const SubColumn = ({
 /** Trigger button + menu, all in one. */
 export const AllCategoriesButton = () => {
   const [open, setOpen] = useState(false);
+  const openTimer = useRef<number | null>(null);
+  const closeTimer = useRef<number | null>(null);
+  const scheduleOpen = () => {
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    if (openTimer.current) window.clearTimeout(openTimer.current);
+    openTimer.current = window.setTimeout(() => setOpen(true), 120);
+  };
+  const scheduleClose = () => {
+    if (openTimer.current) window.clearTimeout(openTimer.current);
+    if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpen(false), 200);
+  };
+  useEffect(
+    () => () => {
+      if (openTimer.current) window.clearTimeout(openTimer.current);
+      if (closeTimer.current) window.clearTimeout(closeTimer.current);
+    },
+    [],
+  );
   return (
-    <>
+    <div
+      className="relative"
+      onMouseEnter={scheduleOpen}
+      onMouseLeave={scheduleClose}
+    >
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
+        onFocus={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
         aria-expanded={open}
         aria-haspopup="dialog"
         className={[
-          "hidden lg:inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition-all whitespace-nowrap",
+          "hidden lg:inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition-all whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2",
           open
             ? "bg-foreground text-background"
             : "bg-sage text-sage-foreground hover:opacity-90",
@@ -382,7 +412,7 @@ export const AllCategoriesButton = () => {
         All Categories
       </button>
       <MegaMenu open={open} onClose={() => setOpen(false)} />
-    </>
+    </div>
   );
 };
 
