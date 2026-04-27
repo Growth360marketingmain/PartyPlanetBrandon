@@ -81,7 +81,6 @@ const PromoBanners = () => {
                     className="pointer-events-none absolute bottom-0 right-2 z-0 h-full w-auto max-w-[55%] object-contain object-bottom drop-shadow-[0_12px_18px_rgba(0,0,0,0.18)] md:right-3"
                   />
                 ) : (
-                  <div
                   <>
                     {/* Scrolling road dashes — sells forward motion */}
                     <div
