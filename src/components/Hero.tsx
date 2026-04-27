@@ -27,10 +27,33 @@ const Hero = () => {
     const v = videoRef.current;
     if (!v) return;
     v.muted = true;
-    const tryPlay = () => v.play().catch(() => {});
+    v.defaultMuted = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+
+    const tryPlay = () => {
+      const p = v.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    };
+
     tryPlay();
+    v.addEventListener("loadedmetadata", tryPlay);
     v.addEventListener("loadeddata", tryPlay);
-    return () => v.removeEventListener("loadeddata", tryPlay);
+    v.addEventListener("canplay", tryPlay);
+
+    const onInteract = () => tryPlay();
+    window.addEventListener("pointerdown", onInteract, { once: true });
+    window.addEventListener("keydown", onInteract, { once: true });
+    document.addEventListener("visibilitychange", tryPlay);
+
+    return () => {
+      v.removeEventListener("loadedmetadata", tryPlay);
+      v.removeEventListener("loadeddata", tryPlay);
+      v.removeEventListener("canplay", tryPlay);
+      window.removeEventListener("pointerdown", onInteract);
+      window.removeEventListener("keydown", onInteract);
+      document.removeEventListener("visibilitychange", tryPlay);
+    };
   }, []);
 
   return (
