@@ -58,7 +58,7 @@ const PromoBanners = () => {
                 <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(80%_60%_at_100%_100%,rgba(0,0,0,0.10),transparent_60%)]" />
                 <div className="pointer-events-none absolute -top-10 -left-10 z-0 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
 
-                <div className="relative z-10 flex h-full flex-col justify-between gap-4 p-5 pr-[44%] sm:p-7 sm:pr-[46%] md:p-9 md:pr-[48%] lg:p-10">
+                <div className={`relative z-10 flex h-full flex-col justify-between gap-4 p-5 sm:p-7 md:p-9 lg:p-10 ${isSage ? "pr-[50%] sm:pr-[52%] md:pr-[54%]" : "pr-[44%] sm:pr-[46%] md:pr-[48%]"}`}>
                   <h3 className="text-[19px] sm:text-[24px] md:text-[28px] lg:text-[32px] font-bold leading-[1.15] tracking-tight [text-wrap:balance]">
                     {banner.headline}
                   </h3>
@@ -92,7 +92,7 @@ const PromoBanners = () => {
                   height={banner.imageHeight}
                   className={
                     isSage
-                      ? "pointer-events-none absolute bottom-0 right-1 z-10 h-[96%] sm:h-[98%] md:h-full w-auto max-w-[46%] sm:max-w-[48%] md:max-w-[50%] object-contain object-bottom drop-shadow-[0_14px_22px_rgba(0,0,0,0.22)] transition-transform duration-500 ease-out group-hover:-translate-y-1 md:right-3"
+                      ? "pointer-events-none absolute bottom-0 right-0 z-10 h-[92%] sm:h-[94%] md:h-[96%] w-auto max-w-[42%] sm:max-w-[44%] md:max-w-[46%] object-contain object-bottom drop-shadow-[0_14px_22px_rgba(0,0,0,0.22)] transition-transform duration-500 ease-out group-hover:-translate-y-1 md:right-2"
                       : "pointer-events-none absolute bottom-0 right-0 z-10 h-[92%] sm:h-[95%] md:h-[98%] w-auto max-w-[46%] sm:max-w-[48%] md:max-w-[50%] object-contain object-bottom drop-shadow-[0_14px_22px_rgba(0,0,0,0.22)] transition-transform duration-500 ease-out group-hover:-translate-y-1 sm:right-1 md:right-2"
                   }
                 />
