@@ -15,6 +15,8 @@ export type TopperOption = {
   name: string;
   price: number;
   image: string;
+  /** Optional tint color (hex) painted onto the foil region. Omit for no tint. */
+  tint?: string;
 };
 
 export type WeightOption = {
@@ -22,6 +24,8 @@ export type WeightOption = {
   name: string;
   price: number;
   image: string;
+  /** Optional tint color (hex) painted onto the bow weight region. Omit for no tint. */
+  tint?: string;
 };
 
 export type LatexSelection = { color: LatexColor; qty: number };
@@ -36,11 +40,22 @@ const PLACEHOLDER: LatexColor = {
   ring: true,
 };
 
-/** Expand selections to exactly 5 balloon slots, in order, no shuffling. */
+/**
+ * Expand selections into exactly 5 latex slots, **in deterministic order**.
+ *
+ * Walks selections in user-chosen order and emits `qty` copies of each color.
+ * The first emitted color fills slot 0, the second slot 1, etc., so each
+ * color reliably tints the intended balloon slot regardless of how the user
+ * reorders or changes selections. Empty slots fall back to a neutral
+ * placeholder (paints no tint, leaving the white template balloon visible).
+ */
 export const expandSelections = (selections: LatexSelection[]): LatexColor[] => {
   const out: LatexColor[] = [];
   for (const s of selections) {
-    for (let i = 0; i < s.qty; i++) out.push(s.color);
+    for (let i = 0; i < s.qty; i++) {
+      if (out.length >= 5) break;
+      out.push(s.color);
+    }
     if (out.length >= 5) break;
   }
   while (out.length < 5) out.push(PLACEHOLDER);
@@ -48,7 +63,8 @@ export const expandSelections = (selections: LatexSelection[]): LatexColor[] => 
 };
 
 // Latex balloon centers as % of the bouquet template image.
-// Order matches the customizer's selection order.
+// Slot index in this array == index in `expandSelections(...)` output, so
+// `LATEX_TINT_SPOTS[i]` is always painted with `balloons[i]`.
 const LATEX_TINT_SPOTS: Array<{ cx: number; cy: number; rx: number; ry: number }> = [
   { cx: 37, cy: 36, rx: 9,  ry: 11 }, // back-left (peeks behind foil)
   { cx: 57, cy: 38, rx: 9,  ry: 11 }, // upper-right
@@ -56,6 +72,11 @@ const LATEX_TINT_SPOTS: Array<{ cx: number; cy: number; rx: number; ry: number }
   { cx: 46, cy: 56, rx: 9,  ry: 11 }, // front-center
   { cx: 60, cy: 53, rx: 9,  ry: 11 }, // lower-right
 ];
+
+/** Foil topper region in the template (round foil at the top). */
+const TOPPER_TINT_SPOT = { cx: 47, cy: 18, rx: 18, ry: 18 };
+/** Bow weight region in the template (small cinched bow at the bottom). */
+const WEIGHT_TINT_SPOT = { cx: 50, cy: 92, rx: 5, ry: 4 };
 
 type Props = {
   topper: TopperOption;
@@ -113,6 +134,19 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
               </radialGradient>
             );
           })}
+          {/* Topper tint mask — only the foil region. */}
+          <radialGradient id="tint-topper" cx="50%" cy="50%" r="50%">
+            <stop offset="0%"  stopColor={topper?.tint ?? "#ffffff"} stopOpacity={topper?.tint ? 0.85 : 0} />
+            <stop offset="60%" stopColor={topper?.tint ?? "#ffffff"} stopOpacity={topper?.tint ? 0.7 : 0} />
+            <stop offset="90%" stopColor={topper?.tint ?? "#ffffff"} stopOpacity={topper?.tint ? 0.2 : 0} />
+            <stop offset="100%" stopColor={topper?.tint ?? "#ffffff"} stopOpacity="0" />
+          </radialGradient>
+          {/* Weight tint mask — only the bow region. */}
+          <radialGradient id="tint-weight" cx="50%" cy="50%" r="50%">
+            <stop offset="0%"  stopColor={weight?.tint ?? "#ffffff"} stopOpacity={weight?.tint ? 0.9 : 0} />
+            <stop offset="65%" stopColor={weight?.tint ?? "#ffffff"} stopOpacity={weight?.tint ? 0.7 : 0} />
+            <stop offset="100%" stopColor={weight?.tint ?? "#ffffff"} stopOpacity="0" />
+          </radialGradient>
         </defs>
         {LATEX_TINT_SPOTS.map((spot, i) => (
           <ellipse
@@ -124,6 +158,26 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
             fill={`url(#tint-${i})`}
           />
         ))}
+        {topper?.tint && (
+          <ellipse
+            key={`topper-tint-${topper.id}`}
+            cx={TOPPER_TINT_SPOT.cx}
+            cy={TOPPER_TINT_SPOT.cy}
+            rx={TOPPER_TINT_SPOT.rx}
+            ry={TOPPER_TINT_SPOT.ry}
+            fill="url(#tint-topper)"
+          />
+        )}
+        {weight?.tint && (
+          <ellipse
+            key={`weight-tint-${weight.id}`}
+            cx={WEIGHT_TINT_SPOT.cx}
+            cy={WEIGHT_TINT_SPOT.cy}
+            rx={WEIGHT_TINT_SPOT.rx}
+            ry={WEIGHT_TINT_SPOT.ry}
+            fill="url(#tint-weight)"
+          />
+        )}
       </svg>
 
       {/* TOPPER tint: paints chosen topper color over the foil circle. */}
