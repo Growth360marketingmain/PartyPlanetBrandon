@@ -47,17 +47,20 @@ export const expandSelections = (selections: LatexSelection[]): LatexColor[] => 
 // 5 fixed slot positions (percent), tight cluster like the reference photo:
 // one back balloon peeking behind the topper, two mid, two front-lower.
 // [left%, top%, rotateDeg, z]
+// Tight cluster — knots all point toward a single tie-point inside the foil tassels.
+// [left%, top%, rotateDeg, z] — top is the BALLOON CENTER as % of container.
 const SLOTS: Array<{ left: number; top: number; rot: number; z: number }> = [
-  { left: 44, top: 38, rot: -4, z: 1 }, // back-left (behind topper)
-  { left: 60, top: 42, rot: 4, z: 2 }, // mid-right (gold, larger visible)
-  { left: 38, top: 50, rot: -2, z: 3 }, // mid-left
-  { left: 62, top: 54, rot: 3, z: 3 }, // front-right
+  { left: 46, top: 36, rot: -5, z: 1 }, // back-left (peeking behind topper)
+  { left: 60, top: 40, rot: 5, z: 2 }, // back-right
+  { left: 38, top: 50, rot: -3, z: 3 }, // mid-left
+  { left: 62, top: 52, rot: 3, z: 3 }, // mid-right
   { left: 50, top: 56, rot: 0, z: 4 }, // front-center
 ];
 
 const BALLOON_W = 24; // % of container width
 const BALLOON_H = 30; // % of container height
-const KNOT_TARGET = { x: 50, y: 82 }; // strings converge into the foil tassels at the top of the weight
+// Strings converge into the cinched neck of the foil weight (just below the tassel burst).
+const KNOT_TARGET = { x: 50, y: 78 };
 
 type Props = {
   topper: TopperOption;
@@ -103,37 +106,38 @@ const LiveBouquetPreview = ({ topper, weight, latexSelections }: Props) => {
         }}
       />
 
-      {/* LAYER 1: Strings — thin curly ribbons with subtle highlight */}
+      {/* LAYER 1: Strings — start from each balloon knot, converge into the foil cinch */}
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
-        className="absolute inset-0 h-full w-full"
+        className="absolute inset-0 z-[3] h-full w-full"
         aria-hidden
       >
         {SLOTS.map((s, i) => {
+          // Start exactly at the knot/nipple at the bottom of the balloon body.
           const startX = s.left;
-          const startY = s.top + BALLOON_H / 2 + 1;
-          const ctrlX = (startX + KNOT_TARGET.x) / 2 + (i % 2 === 0 ? -1.5 : 1.5);
-          const ctrlY = (startY + KNOT_TARGET.y) / 2 + 3;
+          const startY = s.top + BALLOON_H / 2 - 0.5;
+          // Pull each string slightly outward then in — looks like real ribbon tension.
+          const dx = KNOT_TARGET.x - startX;
+          const ctrlX = startX + dx * 0.35 + (i % 2 === 0 ? -1.2 : 1.2);
+          const ctrlY = (startY + KNOT_TARGET.y) / 2 + 4;
           const d = `M ${startX} ${startY} Q ${ctrlX} ${ctrlY} ${KNOT_TARGET.x} ${KNOT_TARGET.y}`;
           return (
             <g key={`string-${i}`} fill="none" strokeLinecap="round">
-              {/* shadow */}
-              <path d={d} stroke="rgba(0,0,0,0.35)" strokeWidth="0.32" />
-              {/* highlight */}
-              <path d={d} stroke="rgba(255,255,255,0.55)" strokeWidth="0.12" transform="translate(0.15 0)" />
+              <path d={d} stroke="rgba(0,0,0,0.4)" strokeWidth="0.3" />
+              <path d={d} stroke="rgba(255,255,255,0.5)" strokeWidth="0.1" transform="translate(0.18 0)" />
             </g>
           );
         })}
       </svg>
 
-      {/* LAYER 2: Weight (sized to include foil tassel top) */}
-      <div className="pointer-events-none absolute bottom-[2%] left-1/2 z-[5] h-[26%] w-[22%] -translate-x-1/2">
+      {/* LAYER 2: Weight — overlaps the bottom of the cluster so tassels tuck behind the front balloon */}
+      <div className="pointer-events-none absolute bottom-[1%] left-1/2 z-[6] h-[32%] w-[26%] -translate-x-1/2">
         <img
           key={weight.id}
           src={weight.image}
           alt={weight.name}
-          className="h-full w-full animate-fade-in object-contain drop-shadow-[0_8px_10px_rgba(0,0,0,0.3)]"
+          className="h-full w-full animate-fade-in object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.35)]"
           loading="lazy"
         />
       </div>
