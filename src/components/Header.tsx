@@ -52,7 +52,7 @@ const Header = () => {
   const [open, setOpen] = useState(false);
   // Cart is intentionally not wired yet — scaffolded in src/lib/woo, will be
   // hooked up when /cart and /checkout are rebuilt against WooGraphQL.
-  const count = 0;
+  const count: number = 0;
 
   return (
     <header className="sticky top-0 z-30 w-full bg-header text-foreground border-b border-header-border/60 backdrop-blur supports-[backdrop-filter]:bg-header/95" style={{ paddingTop: "env(safe-area-inset-top)" }}>
