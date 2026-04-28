@@ -1,11 +1,6 @@
 import { useState } from "react";
-import { Heart, MapPin, Menu, Phone, ShoppingCart, User, X } from "lucide-react";
+import { Heart, MapPin, Menu, Phone, Search, ShoppingCart, User, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { AllCategoriesButton } from "@/components/MegaMenu";
-import MobileCategoryNav from "@/components/MobileCategoryNav";
-import InstantSearch from "@/components/InstantSearch";
-import AnnouncementBar from "@/components/AnnouncementBar";
-import { useCart } from "@/lib/cart";
 
 const topLeftLinks = ["About Us", "Contact Us", "Delivery", "Color Chart"];
 const mainLinks = ["Balloon Menu", "Balloon Book"];
@@ -55,11 +50,12 @@ const Logo = ({ size = "default" }: { size?: "sm" | "default" }) => {
 
 const Header = () => {
   const [open, setOpen] = useState(false);
-  const { count, openCart } = useCart();
+  // Cart is intentionally not wired yet — scaffolded in src/lib/woo, will be
+  // hooked up when /cart and /checkout are rebuilt against WooGraphQL.
+  const count: number = 0;
 
   return (
     <header className="sticky top-0 z-30 w-full bg-header text-foreground border-b border-header-border/60 backdrop-blur supports-[backdrop-filter]:bg-header/95" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-      <AnnouncementBar />
       {/* Top utility bar — desktop only */}
       <div className="hidden lg:block border-b border-header-border">
         <div className="mx-auto flex h-9 w-full max-w-[1450px] items-center justify-between px-4 md:px-6 text-xs text-header-muted">
@@ -121,11 +117,6 @@ const Header = () => {
                 </button>
               </div>
               <nav className="flex flex-col p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] gap-1 text-base font-medium text-foreground">
-                <div className="px-1 pb-2 text-xs font-semibold uppercase tracking-wider text-header-muted">
-                  Shop Categories
-                </div>
-                <MobileCategoryNav onNavigate={() => setOpen(false)} />
-                <div className="my-2 h-px bg-header-border" />
                 {mainLinks.map((label) => (
                   <a key={label} href="#" className="rounded-md py-3 px-3 hover:bg-sage-soft">
                     {label}
@@ -156,11 +147,10 @@ const Header = () => {
 
           <Logo />
 
-          {/* Desktop: All Categories mega menu trigger */}
-          <AllCategoriesButton />
-
-          <div className="hidden md:block flex-1 max-w-2xl">
-            <InstantSearch />
+          {/* Search placeholder — wired up after WooGraphQL data layer is connected */}
+          <div className="hidden md:flex flex-1 max-w-2xl items-center gap-2 rounded-full border border-header-border bg-background px-4 h-11 text-sm text-header-muted">
+            <Search className="h-4 w-4" aria-hidden />
+            <span>Search products…</span>
           </div>
 
           <nav className="hidden xl:flex items-center gap-6 text-sm font-semibold text-foreground shrink-0">
@@ -181,7 +171,7 @@ const Header = () => {
             </a>
             <button
               type="button"
-              onClick={openCart}
+              onClick={() => {}}
               aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
               className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage-soft text-foreground hover:bg-sage hover:text-sage-foreground transition-colors"
             >
@@ -195,9 +185,10 @@ const Header = () => {
           </div>
         </div>
 
-        {/* Mobile search row */}
-        <div className="mt-3 md:hidden">
-          <InstantSearch />
+        {/* Mobile search placeholder */}
+        <div className="mt-3 md:hidden flex items-center gap-2 rounded-full border border-header-border bg-background px-4 h-11 text-sm text-header-muted">
+          <Search className="h-4 w-4" aria-hidden />
+          <span>Search products…</span>
         </div>
       </div>
     </header>
