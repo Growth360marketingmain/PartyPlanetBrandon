@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import catBalloons from "@/assets/cat-balloons.png";
 import catGraduation from "@/assets/cat-graduation.png";
 import catColor from "@/assets/cat-color.png";
@@ -10,10 +11,10 @@ type Category = {
 };
 
 const categories: Category[] = [
-  { label: "Balloons", icon: catBalloons, href: "/product/balloon-bouquet" },
-  { label: "Graduation", icon: catGraduation, href: "#" },
-  { label: "Shop By Color", icon: catColor, href: "#" },
-  { label: "Seasonal", icon: catSeasonal, href: "#" },
+  { label: "Balloons", icon: catBalloons, href: "/shop?category=balloons" },
+  { label: "Graduation", icon: catGraduation, href: "/shop?category=decorations" },
+  { label: "Shop By Color", icon: catColor, href: "/shop" },
+  { label: "Seasonal", icon: catSeasonal, href: "/shop?category=gifts" },
 ];
 
 const PopularCategories = () => {
@@ -29,9 +30,9 @@ const PopularCategories = () => {
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
           {categories.map((cat) => (
-            <a
+            <Link
               key={cat.label}
-              href={cat.href}
+              to={cat.href}
               className="group relative flex min-h-[100px] sm:h-[120px] items-center gap-3 sm:gap-4 rounded-[12px] bg-white px-3 sm:px-5 py-3 ring-1 ring-black/[0.06] shadow-[0_2px_8px_-2px_rgba(0,0,0,0.06),0_8px_20px_-12px_rgba(0,0,0,0.12)] transition-all duration-500 ease-out hover:-translate-y-0.5 hover:ring-sage/30 hover:shadow-[0_8px_16px_-4px_rgba(0,0,0,0.08),0_24px_40px_-16px_rgba(0,0,0,0.18)]"
             >
               <img
@@ -46,7 +47,7 @@ const PopularCategories = () => {
               <span className="flex-1 text-center text-[13px] sm:text-[14px] md:text-[15px] font-medium text-foreground leading-tight">
                 {cat.label}
               </span>
-            </a>
+            </Link>
           ))}
         </div>
       </div>
