@@ -5,7 +5,11 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useCart } from "@/lib/woo";
 
 const topLeftLinks = ["About Us", "Contact Us", "Delivery", "Color Chart"];
-const mainLinks = ["Balloon Menu", "Balloon Book"];
+const mainLinks: { label: string; href: string }[] = [
+  { label: "Shop", href: "/shop" },
+  { label: "Balloon Menu", href: "/shop?category=balloons" },
+  { label: "Balloon Book", href: "/shop?category=balloons" },
+];
 
 const logoLetters = [
   { char: "P", color: "text-logo-red" },
@@ -118,10 +122,15 @@ const Header = () => {
                 </button>
               </div>
               <nav className="flex flex-col p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] gap-1 text-base font-medium text-foreground">
-                {mainLinks.map((label) => (
-                  <a key={label} href="#" className="rounded-md py-3 px-3 hover:bg-sage-soft">
-                    {label}
-                  </a>
+                {mainLinks.map((l) => (
+                  <Link
+                    key={l.label}
+                    to={l.href}
+                    onClick={() => setOpen(false)}
+                    className="rounded-md py-3 px-3 hover:bg-sage-soft"
+                  >
+                    {l.label}
+                  </Link>
                 ))}
                 <div className="my-2 h-px bg-header-border" />
                 {topLeftLinks.map((label) => (
@@ -159,10 +168,10 @@ const Header = () => {
           </button>
 
           <nav className="hidden xl:flex items-center gap-6 text-sm font-semibold text-foreground shrink-0">
-            {mainLinks.map((label) => (
-              <a key={label} href="#" className="hover:text-sage transition-colors whitespace-nowrap">
-                {label}
-              </a>
+            {mainLinks.map((l) => (
+              <Link key={l.label} to={l.href} className="hover:text-sage transition-colors whitespace-nowrap">
+                {l.label}
+              </Link>
             ))}
           </nav>
 
