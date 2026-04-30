@@ -9,12 +9,6 @@ import ProductCategorySection, {
 } from "@/components/ProductCategorySection";
 import { PRODUCTS } from "@/lib/woo";
 
-const toCardProducts = (slugs: string[]): CategoryProduct[] =>
-  slugs
-    .map((slug) => PRODUCTS.find((p) => p.category === slug))
-    .filter(Boolean)
-    .flatMap(() => []) as CategoryProduct[];
-
 const productsForCategory = (cat: string): CategoryProduct[] =>
   PRODUCTS.filter((p) => p.category === cat)
     .slice(0, 4)
@@ -30,9 +24,6 @@ const productsForCategory = (cat: string): CategoryProduct[] =>
 const latexBalloons = productsForCategory("balloons");
 const costumes = productsForCategory("costumes");
 const pinatas = productsForCategory("pinatas");
-
-// silence unused helper
-void toCardProducts;
 
 const Index = () => {
   return (
