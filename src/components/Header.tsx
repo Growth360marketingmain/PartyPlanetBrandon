@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Heart, MapPin, Menu, Phone, Search, ShoppingCart, User, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useCart } from "@/lib/woo";
 
 const topLeftLinks = ["About Us", "Contact Us", "Delivery", "Color Chart"];
 const mainLinks = ["Balloon Menu", "Balloon Book"];
@@ -25,8 +27,8 @@ const planetLetters = [
 const Logo = ({ size = "default" }: { size?: "sm" | "default" }) => {
   const sizeClass = size === "sm" ? "text-lg" : "text-lg sm:text-2xl md:text-3xl";
   return (
-    <a
-      href="#"
+    <Link
+      to="/"
       className="flex flex-col items-center font-extrabold leading-none tracking-tight select-none shrink-0"
       aria-label="Party Planet home"
     >
@@ -44,15 +46,14 @@ const Logo = ({ size = "default" }: { size?: "sm" | "default" }) => {
           </span>
         ))}
       </div>
-    </a>
+    </Link>
   );
 };
 
 const Header = () => {
   const [open, setOpen] = useState(false);
-  // Cart is intentionally not wired yet — scaffolded in src/lib/woo, will be
-  // hooked up when /cart and /checkout are rebuilt against WooGraphQL.
-  const count: number = 0;
+  const navigate = useNavigate();
+  const { count, open: openCart } = useCart();
 
   return (
     <header className="sticky top-0 z-30 w-full bg-header text-foreground border-b border-header-border/60 backdrop-blur supports-[backdrop-filter]:bg-header/95" style={{ paddingTop: "env(safe-area-inset-top)" }}>
@@ -147,11 +148,15 @@ const Header = () => {
 
           <Logo />
 
-          {/* Search placeholder — wired up after WooGraphQL data layer is connected */}
-          <div className="hidden md:flex flex-1 max-w-2xl items-center gap-2 rounded-full border border-header-border bg-background px-4 h-11 text-sm text-header-muted">
+          {/* Search — routes to /search */}
+          <button
+            type="button"
+            onClick={() => navigate("/search")}
+            className="hidden md:flex flex-1 max-w-2xl items-center gap-2 rounded-full border border-header-border bg-background px-4 h-11 text-sm text-header-muted text-left transition-colors hover:border-foreground/30 hover:text-foreground"
+          >
             <Search className="h-4 w-4" aria-hidden />
             <span>Search products…</span>
-          </div>
+          </button>
 
           <nav className="hidden xl:flex items-center gap-6 text-sm font-semibold text-foreground shrink-0">
             {mainLinks.map((label) => (
@@ -171,7 +176,7 @@ const Header = () => {
             </a>
             <button
               type="button"
-              onClick={() => {}}
+              onClick={openCart}
               aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
               className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage-soft text-foreground hover:bg-sage hover:text-sage-foreground transition-colors"
             >
@@ -185,11 +190,15 @@ const Header = () => {
           </div>
         </div>
 
-        {/* Mobile search placeholder */}
-        <div className="mt-3 md:hidden flex items-center gap-2 rounded-full border border-header-border bg-background px-4 h-11 text-sm text-header-muted">
+        {/* Mobile search — routes to /search */}
+        <button
+          type="button"
+          onClick={() => navigate("/search")}
+          className="mt-3 md:hidden flex w-full items-center gap-2 rounded-full border border-header-border bg-background px-4 h-11 text-sm text-header-muted text-left"
+        >
           <Search className="h-4 w-4" aria-hidden />
           <span>Search products…</span>
-        </div>
+        </button>
       </div>
     </header>
   );
