@@ -1,0 +1,58 @@
+import { X } from "lucide-react";
+import type { FiltersState } from "./FilterSidebar";
+import { useCategories } from "@/lib/woo";
+
+export const ActiveFilterChips = ({
+  value,
+  onChange,
+}: {
+  value: FiltersState;
+  onChange: (next: FiltersState) => void;
+}) => {
+  const categories = useCategories();
+  const chips: { key: string; label: string; clear: () => void }[] = [];
+
+  if (value.category) {
+    const c = categories.find((c) => c.slug === value.category);
+    if (c)
+      chips.push({
+        key: "cat",
+        label: c.label,
+        clear: () => onChange({ ...value, category: undefined }),
+      });
+  }
+  if (value.onSaleOnly)
+    chips.push({ key: "sale", label: "On sale", clear: () => onChange({ ...value, onSaleOnly: false }) });
+  if (typeof value.minPrice === "number")
+    chips.push({
+      key: "min",
+      label: `Min $${value.minPrice}`,
+      clear: () => onChange({ ...value, minPrice: undefined }),
+    });
+  if (typeof value.maxPrice === "number")
+    chips.push({
+      key: "max",
+      label: `Max $${value.maxPrice}`,
+      clear: () => onChange({ ...value, maxPrice: undefined }),
+    });
+
+  if (chips.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {chips.map((c) => (
+        <button
+          key={c.key}
+          type="button"
+          onClick={c.clear}
+          className="inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1 text-[12px] font-medium text-foreground hover:bg-sage hover:text-sage-foreground transition-colors"
+        >
+          {c.label}
+          <X className="h-3 w-3" />
+        </button>
+      ))}
+    </div>
+  );
+};
+
+export default ActiveFilterChips;
