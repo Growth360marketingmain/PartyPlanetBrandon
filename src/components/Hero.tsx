@@ -128,30 +128,8 @@ const Hero = () => {
           </a>
         </div>
 
-        {/* Sliding marquee feature strip */}
-        <div
-          className="
-            group relative mt-3 sm:mt-4 md:mt-5 h-14 sm:h-16 overflow-hidden
-            rounded-full bg-gradient-to-b from-white to-sage-soft/30
-            ring-1 ring-sage/15
-            shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_10px_28px_-18px_rgba(45,90,61,0.35)]
-          "
-        >
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 sm:w-24 bg-gradient-to-r from-background via-background/85 to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 sm:w-24 bg-gradient-to-l from-background via-background/85 to-transparent" />
-
-          <ul
-            className="flex h-full w-max items-center animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none"
-            aria-label="Store highlights"
-          >
-            {highlights.map((h, i) => (
-              <HighlightItem key={`a-${i}`} emoji={h.emoji} label={h.label} />
-            ))}
-            {highlights.map((h, i) => (
-              <HighlightItem key={`b-${i}`} emoji={h.emoji} label={h.label} />
-            ))}
-          </ul>
-        </div>
+        {/* Our work — continuously revolving showcase */}
+        <WorkShowcase />
       </div>
     </section>
   );
