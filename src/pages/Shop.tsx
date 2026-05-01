@@ -36,6 +36,7 @@ const Shop = () => {
     minPrice: params.get("min") ? Number(params.get("min")) : undefined,
     maxPrice: params.get("max") ? Number(params.get("max")) : undefined,
     colors: params.get("colors")?.split(",").filter(Boolean),
+    audience: params.get("audience")?.split(",").filter(Boolean),
   }));
   const [sort, setSort] = useState<SortValue>((params.get("sort") as SortValue) || "featured");
 
@@ -46,6 +47,7 @@ const Shop = () => {
     if (filters.minPrice != null) next.set("min", String(filters.minPrice));
     if (filters.maxPrice != null) next.set("max", String(filters.maxPrice));
     if (filters.colors?.length) next.set("colors", filters.colors.join(","));
+    if (filters.audience?.length) next.set("audience", filters.audience.join(","));
     if (sort !== "featured") next.set("sort", sort);
     setParams(next, { replace: true });
   }, [filters, sort, setParams]);
@@ -130,7 +132,7 @@ const Shop = () => {
                     <CategorySidebar activePath={activePath} />
                   </div>
                   <div className="rounded-[14px] bg-card p-5 ring-1 ring-header-border/80 shadow-soft">
-                    <FilterSidebar value={filters} onChange={setFilters} onReset={reset} />
+                    <FilterSidebar value={filters} onChange={setFilters} onReset={reset} activePath={activePath} />
                   </div>
                 </div>
               </aside>

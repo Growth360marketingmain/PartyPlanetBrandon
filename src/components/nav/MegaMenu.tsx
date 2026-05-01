@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
-import { CATALOG, categoryHref, type Category } from "@/config/catalog";
+import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
+import { CATALOG, categoryHref, pinnedChildren, type Category } from "@/config/catalog";
 
 /**
  * Desktop hover-intent mega menu driven by /config/catalog.ts.
- * Opens after a short delay (90ms) to prevent accidental switching when
- * tracking diagonally to a panel link. Closes on a longer delay (180ms).
+ * Shows curated (pinned) children only — un-pinned items live behind
+ * the "View all" link inside each panel. Stops at level 2: 3rd-level
+ * leaves live in the sidebar, never the mega menu.
  */
 
 const OPEN_DELAY = 90;
 const CLOSE_DELAY = 180;
+const MAX_PINNED = 10;
 
 export const MegaMenu = () => {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
@@ -35,7 +37,6 @@ export const MegaMenu = () => {
 
   useEffect(() => clearTimers, []);
 
-  // Close on Escape.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpenSlug(null);
@@ -47,10 +48,7 @@ export const MegaMenu = () => {
   const active = openSlug ? CATALOG.find((c) => c.slug === openSlug) : undefined;
 
   return (
-    <div
-      className="relative"
-      onMouseLeave={scheduleClose}
-    >
+    <div className="relative" onMouseLeave={scheduleClose}>
       <nav aria-label="Categories" className="flex items-center gap-1">
         {CATALOG.map((cat) => {
           const isOpen = openSlug === cat.slug;
@@ -95,54 +93,46 @@ export const MegaMenu = () => {
 };
 
 const MegaPanel = ({ category }: { category: Category }) => {
-  const children = category.children ?? [];
-  // Distribute children into 3 columns + reserve 1 for the promo tile.
+  const allChildren = category.children ?? [];
+  const pinned = pinnedChildren(category);
+  // If no children are explicitly pinned, fall back to the first MAX_PINNED.
+  const surface = (pinned.length ? pinned : allChildren).slice(0, MAX_PINNED);
+  const hiddenCount = Math.max(0, allChildren.length - surface.length);
+
+  // Distribute surfaced children across 3 columns; reserve the 4th for the promo tile.
   const cols = 3;
   const buckets: Category[][] = Array.from({ length: cols }, () => []);
-  children.forEach((child, i) => buckets[i % cols].push(child));
+  surface.forEach((child, i) => buckets[i % cols].push(child));
 
   return (
     <div className="grid gap-6 md:grid-cols-4">
       {buckets.map((bucket, i) => (
-        <ul key={i} className="space-y-4">
+        <ul key={i} className="space-y-2.5">
           {bucket.map((child) => (
             <li key={child.slug}>
               <Link
                 to={categoryHref(category.slug, child.slug)}
-                className="group block text-[14px] font-semibold text-foreground transition-colors hover:text-sage"
+                className="group block rounded-md px-1 py-1 text-[14px] font-medium text-foreground/85 transition-colors hover:text-sage"
               >
                 {child.name}
               </Link>
-              {child.children?.length ? (
-                <ul className="mt-1.5 space-y-1">
-                  {child.children.slice(0, 6).map((leaf) => (
-                    <li key={leaf.slug}>
-                      <Link
-                        to={categoryHref(category.slug, child.slug, leaf.slug)}
-                        className="block text-[12.5px] text-foreground/60 transition-colors hover:text-foreground"
-                      >
-                        {leaf.name}
-                      </Link>
-                    </li>
-                  ))}
-                  {child.children.length > 6 && (
-                    <li>
-                      <Link
-                        to={categoryHref(category.slug, child.slug)}
-                        className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sage hover:underline"
-                      >
-                        + {child.children.length - 6} more
-                      </Link>
-                    </li>
-                  )}
-                </ul>
-              ) : null}
             </li>
           ))}
+          {/* "View all" link in the last populated column */}
+          {i === cols - 1 && hiddenCount > 0 && (
+            <li className="pt-2">
+              <Link
+                to={categoryHref(category.slug)}
+                className="inline-flex items-center gap-1 text-[12px] font-bold uppercase tracking-[0.14em] text-sage hover:underline"
+              >
+                View all {allChildren.length}
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+            </li>
+          )}
         </ul>
       ))}
 
-      {/* Promo column */}
       <PromoTile category={category} />
     </div>
   );
