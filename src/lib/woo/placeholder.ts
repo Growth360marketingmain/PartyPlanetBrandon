@@ -99,7 +99,10 @@ const slugify = (s: string) =>
 export const PRODUCTS: Product[] = seeds.map((s, i) => {
   const cat = CATEGORIES.find((c) => c.slug === s.category)!;
   const variants = s.variants?.map((v) => (v === "color" ? colorVariants : sizeVariants));
-  const heroImg = img(s.emoji, s.bg);
+  const photos = photosFor(s.category);
+  // Stagger which photo is the hero so neighboring products don't all match.
+  const order = [i % photos.length, (i + 1) % photos.length, (i + 2) % photos.length];
+  const images = order.map((idx) => photos[idx]);
   return {
     id: `prod-${i + 1}`,
     slug: slugify(s.name),
@@ -110,7 +113,7 @@ export const PRODUCTS: Product[] = seeds.map((s, i) => {
     salePrice: s.sale,
     rating: s.rating,
     reviewCount: s.reviews,
-    images: [heroImg, img(s.emoji, "#ffffff"), img(cat.emoji, s.bg)],
+    images,
     shortDescription: baseDescription,
     description: `${baseDescription}\n\n${longDescription}`,
     variants,
