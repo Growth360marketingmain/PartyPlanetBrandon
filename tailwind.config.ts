@@ -149,6 +149,7 @@ export default {
         "ken-burns": "ken-burns 6s ease-out both",
         "shimmer": "shimmer 2.5s ease-in-out infinite",
         "marquee": "marquee 30s linear infinite",
+        "marquee-slow": "marquee 60s linear infinite",
         "graduation-pan": "graduation-pan 15s ease-in-out infinite",
         "graduation-float": "graduation-float 9s ease-in-out infinite",
       },
