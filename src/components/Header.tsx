@@ -1,17 +1,14 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Heart, MapPin, Menu, Phone, Search, ShoppingCart, User, X } from "lucide-react";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Heart, MapPin, Phone, Search, ShoppingCart, User } from "lucide-react";
 import { useCart } from "@/lib/woo";
 import InstantSearchOverlay from "@/components/search/InstantSearchOverlay";
 import BrandLogo from "@/components/brand/BrandLogo";
 import ShopMenu from "@/components/nav/ShopMenu";
-import CategorySidebar from "@/components/shop/CategorySidebar";
+import MobileNav from "@/components/nav/MobileNav";
 
 const topLeftLinks = ["About Us", "Contact Us", "Delivery", "Color Chart"];
 
 const Header = () => {
-  const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const { count, open: openCart } = useCart();
 
@@ -54,61 +51,15 @@ const Header = () => {
       {/* Main nav row */}
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-3 md:py-4">
         <div className="relative flex items-center justify-between gap-2 sm:gap-3 lg:gap-6">
-          {/* Mobile hamburger */}
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <button
-                type="button"
-                aria-label="Open menu"
-                className="lg:hidden flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-sage-soft transition-colors -ml-1"
-              >
-                <Menu className="h-6 w-6" />
-              </button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-[88vw] max-w-sm bg-header p-0 overflow-y-auto">
-              <div className="flex items-center justify-between border-b border-header-border px-5 py-4">
-                <BrandLogo size="sm" />
-                <button
-                  onClick={() => setOpen(false)}
-                  aria-label="Close menu"
-                  className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-sage-soft"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              <div className="flex flex-col p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground">
-                <Link
-                  to="/shop"
-                  onClick={() => setOpen(false)}
-                  className="mb-2 rounded-md py-3 px-3 text-base font-semibold hover:bg-sage-soft"
-                >
-                  Shop all
-                </Link>
-                <div onClick={() => setOpen(false)}>
-                  <CategorySidebar />
-                </div>
-                <div className="my-4 h-px bg-header-border" />
-                {topLeftLinks.map((label) => (
-                  <a key={label} href="#" className="rounded-md py-3 px-3 text-sm hover:bg-sage-soft">
-                    {label}
-                  </a>
-                ))}
-                <div className="my-2 h-px bg-header-border" />
-                <a href="#" className="flex items-center gap-3 rounded-md py-3 px-3 text-sm hover:bg-sage-soft">
-                  <MapPin className="h-4 w-4" /> Store Locations
-                </a>
-                <a href="tel:8133247325" className="flex items-center gap-3 rounded-md py-3 px-3 text-sm hover:bg-sage-soft">
-                  <Phone className="h-4 w-4" /> 813-324-7325
-                </a>
-                <a href="#" className="flex items-center gap-3 rounded-md py-3 px-3 text-sm hover:bg-sage-soft">
-                  <Heart className="h-4 w-4" /> Wishlist
-                </a>
-                <a href="#" className="flex items-center gap-3 rounded-md py-3 px-3 text-sm hover:bg-sage-soft">
-                  <User className="h-4 w-4" /> Account
-                </a>
-              </div>
-            </SheetContent>
-          </Sheet>
+          {/* Mobile drawer trigger (phones only) */}
+          <div className="md:hidden">
+            <MobileNav trigger="hamburger" />
+          </div>
+
+          {/* Tablet "Browse" pill (md → lg) */}
+          <div className="hidden md:block lg:hidden">
+            <MobileNav trigger="pill" />
+          </div>
 
           <BrandLogo size="default" withTagline />
 
