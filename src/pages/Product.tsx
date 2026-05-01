@@ -217,9 +217,9 @@ const Product = () => {
                   </p>
                   <h2
                     id="recently-viewed"
-                    className="mt-2 font-display text-[26px] sm:text-[30px] md:text-[34px] font-medium tracking-[-0.015em] text-foreground"
+                    className="mt-2 font-display text-[26px] sm:text-[30px] md:text-[34px] font-medium tracking-[-0.02em] text-foreground"
                   >
-                    You may also <span className="scribble-underline">love</span>
+                    You may also <em className="not-italic font-display italic text-sage">love</em>
                   </h2>
                 </div>
                 <a
