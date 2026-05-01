@@ -11,9 +11,6 @@ import QuantityStepper from "@/components/shop/pdp/QuantityStepper";
 import MetaRow from "@/components/shop/pdp/MetaRow";
 import Highlights from "@/components/shop/pdp/Highlights";
 import PaymentBadges from "@/components/shop/pdp/PaymentBadges";
-import SidebarTrustList from "@/components/shop/pdp/SidebarTrustList";
-import SidebarPromoCard from "@/components/shop/pdp/SidebarPromoCard";
-import RecentProductsWidget from "@/components/shop/pdp/RecentProductsWidget";
 import ProductTabs from "@/components/shop/pdp/ProductTabs";
 import RecentlyViewedCard from "@/components/shop/pdp/RecentlyViewedCard";
 import { getHighlights, getStockNumbers } from "@/components/shop/pdp/derived";
@@ -52,7 +49,6 @@ const Product = () => {
 
   const effectivePrice = product.salePrice ?? product.price;
   const { available } = getStockNumbers(product);
-  const sidebarRecent = allProducts.filter((p) => p.id !== product.id).slice(0, 3);
   const recentlyViewed = (
     related.length >= 4
       ? related
@@ -105,14 +101,14 @@ const Product = () => {
           </div>
 
           {/* Main 3-column product area */}
-          <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-16">
             {/* LEFT: Gallery — dominant */}
-            <div className="lg:col-span-6">
+            <div className="lg:col-span-7">
               <Gallery images={product.images} alt={product.name} />
             </div>
 
             {/* CENTER: Info */}
-            <div className="flex flex-col gap-5 lg:col-span-4">
+            <div className="flex flex-col gap-5 lg:col-span-5">
               <div>
                 <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
                   {product.categoryLabel}
@@ -190,13 +186,6 @@ const Product = () => {
 
               <PaymentBadges />
             </div>
-
-            {/* RIGHT: Sidebar */}
-            <aside className="space-y-10 lg:col-span-2">
-              <SidebarTrustList />
-              <SidebarPromoCard />
-              <RecentProductsWidget products={sidebarRecent} />
-            </aside>
           </div>
 
           {/* Tabs: Description / Reviews */}
