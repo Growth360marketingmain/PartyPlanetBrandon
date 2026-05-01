@@ -5,7 +5,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useCart } from "@/lib/woo";
 import InstantSearchOverlay from "@/components/search/InstantSearchOverlay";
 import BrandLogo from "@/components/brand/BrandLogo";
-import MegaMenu from "@/components/nav/MegaMenu";
+import ShopMenu from "@/components/nav/ShopMenu";
 import CategorySidebar from "@/components/shop/CategorySidebar";
 
 const topLeftLinks = ["About Us", "Contact Us", "Delivery", "Color Chart"];
@@ -112,6 +112,11 @@ const Header = () => {
 
           <BrandLogo size="default" withTagline />
 
+          {/* Shop dropdown (desktop) */}
+          <div className="hidden lg:block">
+            <ShopMenu />
+          </div>
+
           {/* Search — routes to /search */}
           <button
             type="button"
@@ -155,15 +160,6 @@ const Header = () => {
           <Search className="h-4 w-4" aria-hidden />
           <span>Search products…</span>
         </button>
-      </div>
-
-      {/* Desktop mega menu strip */}
-      <div className="hidden lg:block border-t border-header-border/60">
-        <div className="mx-auto w-full max-w-[1450px] px-4 md:px-6">
-          <div className="flex h-12 items-center justify-center">
-            <MegaMenu />
-          </div>
-        </div>
       </div>
 
       <InstantSearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
