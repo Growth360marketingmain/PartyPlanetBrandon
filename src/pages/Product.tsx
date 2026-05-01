@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { ShoppingBag, ArrowRight } from "lucide-react";
+import { ShoppingBag, ArrowRight, Sparkles, PartyPopper } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
@@ -110,11 +110,15 @@ const Product = () => {
             {/* CENTER: Info */}
             <div className="flex flex-col gap-5 lg:col-span-5">
               <div>
-                <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
+                <p className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-sage">
+                  <PartyPopper className="h-3 w-3" strokeWidth={2} />
                   {product.categoryLabel}
                 </p>
-                <h1 className="mt-2 font-display text-[28px] sm:text-[32px] md:text-[34px] font-medium leading-[1.15] tracking-[-0.015em] text-foreground">
-                  {product.name}
+                <h1 className="mt-2.5 font-display text-[30px] sm:text-[34px] md:text-[38px] font-medium leading-[1.1] tracking-[-0.02em] text-foreground">
+                  <span className="scribble-underline">{product.name.split(" ").slice(0, 2).join(" ")}</span>
+                  {product.name.split(" ").length > 2 && (
+                    <> {product.name.split(" ").slice(2).join(" ")}</>
+                  )}
                 </h1>
               </div>
 
@@ -122,24 +126,37 @@ const Product = () => {
                 <Stars rating={product.rating} size={13} />
                 <span aria-hidden className="text-foreground/30">·</span>
                 <a href="#reviews" className="underline-offset-2 hover:underline">
-                  {product.reviewCount} review{product.reviewCount === 1 ? "" : "s"}
+                  {product.reviewCount} happy partygoer{product.reviewCount === 1 ? "" : "s"}
                 </a>
               </div>
 
               <div className="flex items-baseline gap-3">
-                <span className="font-display text-[26px] font-medium leading-none tracking-[-0.005em] text-foreground">
+                <span className="font-display text-[34px] sm:text-[38px] font-medium leading-none tracking-[-0.015em] text-foreground">
                   ${effectivePrice.toFixed(2)}
                 </span>
                 {product.salePrice && (
-                  <span className="text-[15px] text-foreground/40 line-through">
-                    ${product.price.toFixed(2)}
-                  </span>
+                  <>
+                    <span className="text-[16px] text-foreground/40 line-through">
+                      ${product.price.toFixed(2)}
+                    </span>
+                    <span className="confetti-chip rounded-full px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-foreground/85 ring-1 ring-sage/25">
+                      Save {Math.round(((product.price - product.salePrice) / product.price) * 100)}%
+                    </span>
+                  </>
                 )}
               </div>
 
-              <p className="text-[13px] leading-relaxed text-foreground/65">
+              <p className="text-[13.5px] leading-relaxed text-foreground/70">
                 {product.shortDescription}
               </p>
+
+              <div className="inline-flex w-fit items-center gap-2 rounded-full bg-sage-soft/45 px-3 py-1.5 text-[12px] font-medium text-foreground/80 ring-1 ring-sage/20">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-sage" />
+                </span>
+                In stock — {available} ready · Ships within 24 hrs
+              </div>
 
               <div className="h-px w-full bg-border-subtle" />
 
@@ -163,24 +180,20 @@ const Product = () => {
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[4px] bg-foreground text-[13px] font-medium uppercase tracking-[0.12em] text-background transition-colors hover:bg-foreground/90"
+                  className="group/cta relative flex h-13 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)]"
                 >
-                  <ShoppingBag className="h-[15px] w-[15px]" strokeWidth={1.75} />
+                  <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
                   Add to cart — ${(effectivePrice * qty).toFixed(2)}
                 </button>
               </div>
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="h-12 w-full rounded-[4px] border border-foreground/85 text-[13px] font-medium uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background"
+                className="group/buy flex h-13 w-full items-center justify-center gap-2 rounded-full bg-sage px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5 hover:bg-sage/95 hover:shadow-[0_10px_28px_-10px_hsl(var(--sage)/0.65)]"
               >
-                Buy it now
+                <Sparkles className="h-[15px] w-[15px] transition-transform group-hover/buy:rotate-12" strokeWidth={2} />
+                Buy it now — let's party
               </button>
-
-              <p className="text-[12.5px] text-foreground/65">
-                <span className="inline-block h-1.5 w-1.5 translate-y-[-1px] rounded-full bg-sage" />
-                <span className="ml-2">In stock — {available} available · Ships within 24 hours</span>
-              </p>
 
               <MetaRow product={product} />
 
