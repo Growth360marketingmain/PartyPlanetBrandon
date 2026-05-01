@@ -12,17 +12,15 @@ export const RecentProductsWidget = ({
   if (!products.length) return null;
   return (
     <div>
-      <h3 className="mb-3 text-[13px] font-semibold uppercase tracking-[0.14em] text-foreground/70">
-        {title}
-      </h3>
-      <ul className="space-y-3">
+      <h3 className="mb-4 text-[15px] font-bold text-foreground">{title}</h3>
+      <ul className="space-y-3.5">
         {products.map((p) => (
           <li key={p.id}>
             <Link
               to={`/product/${p.slug}`}
-              className="group flex items-start gap-3 rounded-[10px] p-1.5 transition-colors hover:bg-sage-soft/40"
+              className="group flex items-start gap-3 transition-opacity hover:opacity-90"
             >
-              <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[8px] bg-white ring-1 ring-header-border">
+              <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-[6px] border border-header-border bg-white">
                 <img src={p.images[0]} alt={p.name} className="h-full w-full object-contain p-1" />
               </span>
               <span className="min-w-0 flex-1">
