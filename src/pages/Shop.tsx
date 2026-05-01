@@ -1,50 +1,97 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import ProductGrid from "@/components/shop/ProductGrid";
 import EmptyState from "@/components/shop/EmptyState";
 import CategoryCardsRail from "@/components/shop/CategoryCardsRail";
+import CategorySidebar from "@/components/shop/CategorySidebar";
 import FilterSidebar, { type FiltersState } from "@/components/shop/filters/FilterSidebar";
 import FilterDrawer from "@/components/shop/filters/FilterDrawer";
 import SortDropdown, { type SortValue } from "@/components/shop/filters/SortDropdown";
 import ActiveFilterChips from "@/components/shop/filters/ActiveFilterChips";
-import { useCategories, useProducts } from "@/lib/woo";
+import { useProducts } from "@/lib/woo";
+import {
+  categoryHref,
+  findCategoryBySlugPath,
+  type Category,
+} from "@/config/catalog";
 
 const Shop = () => {
+  const { pathname } = useLocation();
   const [params, setParams] = useSearchParams();
-  const categories = useCategories();
+
+  // Parse /shop/:a/:b/:c -> ["a","b","c"]
+  const activePath = useMemo(() => {
+    const segs = pathname.replace(/^\/shop\/?/, "").split("/").filter(Boolean);
+    return segs;
+  }, [pathname]);
+
+  const chain = useMemo(() => findCategoryBySlugPath(activePath), [activePath]);
+  const activeLeaf: Category | undefined = chain[chain.length - 1];
 
   const [filters, setFilters] = useState<FiltersState>(() => ({
-    category: params.get("category") ?? undefined,
     onSaleOnly: params.get("sale") === "1",
     minPrice: params.get("min") ? Number(params.get("min")) : undefined,
     maxPrice: params.get("max") ? Number(params.get("max")) : undefined,
+    colors: params.get("colors")?.split(",").filter(Boolean),
   }));
   const [sort, setSort] = useState<SortValue>((params.get("sort") as SortValue) || "featured");
 
-  // Sync URL <-> state for shareable links.
+  // Sync URL <-> filter state for shareable links (excluding category, which is in the path).
   useEffect(() => {
     const next = new URLSearchParams();
-    if (filters.category) next.set("category", filters.category);
     if (filters.onSaleOnly) next.set("sale", "1");
     if (filters.minPrice != null) next.set("min", String(filters.minPrice));
     if (filters.maxPrice != null) next.set("max", String(filters.maxPrice));
+    if (filters.colors?.length) next.set("colors", filters.colors.join(","));
     if (sort !== "featured") next.set("sort", sort);
     setParams(next, { replace: true });
   }, [filters, sort, setParams]);
 
-  const { products, total } = useProducts({ ...filters, sort, perPage: 24 });
-  const activeCategory = useMemo(
-    () => categories.find((c) => c.slug === filters.category),
-    [categories, filters.category],
-  );
+  // The placeholder data layer only knows the legacy 6 category slugs.
+  // We pass the FIRST segment so the closest top-level still scopes products
+  // correctly until live Woo data is wired in.
+  const legacyCategorySlug = useMemo(() => {
+    const map: Record<string, string> = {
+      balloons: "balloons",
+      costumes: "costumes",
+      "party-supplies": "decorations", // closest analog in placeholder set
+      seasonal: "decorations",
+      birthdays: "balloons",
+      "themes-occasions": "decorations",
+    };
+    return activePath.length ? map[activePath[0]] : undefined;
+  }, [activePath]);
+
+  const { products, total } = useProducts({
+    ...filters,
+    category: legacyCategorySlug,
+    sort,
+    perPage: 24,
+  });
 
   const reset = () => {
     setFilters({});
     setSort("featured");
   };
+
+  const isRoot = activePath.length === 0;
+  const title = activeLeaf ? activeLeaf.name : "Shop all products";
+  const intro = activeLeaf?.hint
+    ? activeLeaf.hint
+    : "Hand-picked party essentials, shipped fast. Filter by color, price, and offers to find exactly what you need for the moment.";
+
+  const breadcrumbItems = [
+    { label: "Home", href: "/" },
+    { label: "Shop", href: "/shop" },
+    ...chain.map((node, i) => {
+      const isLast = i === chain.length - 1;
+      const href = categoryHref(...activePath.slice(0, i + 1));
+      return isLast ? { label: node.name } : { label: node.name, href };
+    }),
+  ];
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
@@ -53,36 +100,35 @@ const Shop = () => {
         {/* Page hero / breadcrumbs */}
         <section className="premium-grain w-full border-b border-header-border/60 bg-gradient-to-b from-[hsl(45,42%,98%)] to-background">
           <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-6 sm:pt-9 md:pt-12 pb-5 sm:pb-7">
-            <Breadcrumbs
-              items={[
-                { label: "Home", href: "/" },
-                { label: "Shop", href: "/shop" },
-                ...(activeCategory ? [{ label: activeCategory.label }] : []),
-              ]}
-            />
+            <Breadcrumbs items={breadcrumbItems} />
             <div className="mt-4 flex flex-col gap-2">
               <span className="eyebrow text-sage">
-                {activeCategory ? "Collection" : "The Shop"}
+                {activeLeaf ? "Collection" : "The Shop"}
               </span>
               <h1 className="font-display text-[34px] sm:text-[42px] md:text-[52px] font-medium leading-[1.05] tracking-tight text-foreground">
-                {activeCategory ? activeCategory.label : "Shop all products"}
+                {title}
               </h1>
               <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-foreground/65">
-                Hand-picked party essentials, shipped fast. Filter by category, price, and offers to find exactly what you need for the moment.
+                {intro}
               </p>
             </div>
-            <div className="mt-7">
-              <CategoryCardsRail activeSlug={filters.category} />
-            </div>
+            {isRoot && (
+              <div className="mt-7">
+                <CategoryCardsRail activeSlug={activePath[0]} />
+              </div>
+            )}
           </div>
         </section>
 
         <section className="w-full bg-background">
           <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-8 md:pt-10 pb-14 md:pb-20">
-            <div className="grid gap-6 lg:grid-cols-[260px_1fr] lg:gap-8">
+            <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:gap-8">
               {/* Desktop sidebar */}
               <aside className="hidden lg:block">
-                <div className="sticky top-28">
+                <div className="sticky top-28 space-y-5">
+                  <div className="rounded-[14px] bg-card p-5 ring-1 ring-header-border/80 shadow-soft">
+                    <CategorySidebar activePath={activePath} />
+                  </div>
                   <div className="rounded-[14px] bg-card p-5 ring-1 ring-header-border/80 shadow-soft">
                     <FilterSidebar value={filters} onChange={setFilters} onReset={reset} />
                   </div>
@@ -98,6 +144,7 @@ const Shop = () => {
                       onChange={setFilters}
                       onReset={reset}
                       resultCount={total}
+                      activePath={activePath}
                     />
                     <p className="text-[13px] text-foreground/65">
                       Showing{" "}
