@@ -1,94 +1,56 @@
 ## Goal
 
-The desktop mega menu now looks premium, but on mobile/tablet (≤1023px) the nav still falls back to the basic accordion `CategorySidebar` inside the hamburger sheet. Make mobile + tablet feel just as refined as desktop.
+Elevate the footer from a generic dark block into a premium, trust-building closer with subtle party personality — without losing the existing balloon-float decoration or breaking semantic tokens.
 
-## Problems today
+## What changes
 
-1. **No "Browse Now" pill on tablet** — `<ShopMenu />` is hidden under `lg:` (≥1024px). iPads show only the small hamburger.
-2. **Drawer feels generic** — plain accordion list, no imagery, no category hero, all categories collapsed by default, dense type, weak hierarchy.
-3. **Deeply nested accordions** (3 levels) become a cramped, hard-to-tap wall on a 390px screen.
-4. **No visual continuity** with the new desktop mega-menu (no category images, no "Featured" promo, no premium typography).
-5. Mobile search bar sits below the row — wastes vertical space and feels like an afterthought.
+### 1. Top: editorial trust band (replaces the 4-icon row)
+- Sits on a soft sage tinted strip (separate from the dark footer body) so it visually anchors trust *before* the dark zone.
+- Each item: haloed icon + bold title + supporting line.
+  - Free Local Delivery — "On orders $50+ across Tampa Bay"
+  - Same Day Service — "Order by 1pm, pick up today"
+  - Secure Checkout — "256-bit SSL · Stripe & PayPal"
+  - 5-Star Rated — "1,200+ verified Google reviews"
+- Subtle vertical dividers between items on desktop.
 
-## Design direction
+### 2. Brand panel upgrade
+- Replace plain text intro with a short editorial line in Fraunces serif: "Hand-built celebrations in Tampa since 2008."
+- Add a "Trusted by" mini-row with three monochrome venue/partner wordmarks (inline SVGs — Armature Works, The Vault, Oxford Exchange — styled as light text marks at 60% opacity).
+- Address + phone presented as a small contact card with rounded background and a "Get directions →" link.
 
-A full-screen, app-style **drill-in navigator** (think Apple/Nike mobile menus) instead of a long accordion. One screen = one level. Smooth slide transitions. Each top-level category gets the same hero image used in the desktop mega menu.
+### 3. New "Visit the studio" card (column 2)
+- Replaces the 4-column grid with a 5-column layout: Brand (2), Visit (1), Shop (1), Help + Company stacked or split.
+- Card shows store hours (Mon–Sat 10–7, Sun 11–5), a sage "Open now · closes 7pm" pill that's purely visual, and a small map pin badge.
 
-```text
-LEVEL 0 (root)                LEVEL 1 (e.g. Balloons)         LEVEL 2 (e.g. Latex)
-┌─────────────────────┐       ┌─────────────────────┐         ┌─────────────────────┐
-│ ✕   Browse          │       │ ←  Balloons    ✕    │         │ ←  Latex       ✕    │
-│ ─────────────────── │       │ ┌─────────────────┐ │         │                     │
-│ [search categories] │       │ │  hero image     │ │         │ All Latex      →    │
-│                     │       │ │  "Custom        │ │         │ ─────────────────── │
-│ By Type | Occasion  │       │ │  bouquets"      │ │         │ 5"             →    │
-│                     │       │ └─────────────────┘ │         │ 11"            →    │
-│ 🎈 Balloons      →  │       │                     │         │ 17"            →    │
-│ 🎂 Birthdays     →  │       │ Shop all Balloons → │         │ 24"            →    │
-│ 🎭 Costumes      →  │       │ ─────────────────── │         │ 36"            →    │
-│ 🍁 Seasonal      →  │       │ Latex          →    │         │ 260Q           →    │
-│ 🎉 Party Sup.    →  │       │ Mylar          →    │         │                     │
-│ 🥂 Themes        →  │       │ Shapes         →    │         │                     │
-│ 🖨 Custom Print  →  │       │ Bouquets       →    │         │                     │
-│ ─────────────────── │       │ Accessories    →    │         │                     │
-│ Account · Wishlist  │       │                     │         │                     │
-│ Stores · 813-…      │       │                     │         │                     │
-└─────────────────────┘       └─────────────────────┘         └─────────────────────┘
-```
+### 4. Link columns polish
+- Add an "eyebrow" dot accent before each column title in sage.
+- Underline-on-hover stays but use a softer transition curve.
+- Add one new "Resources" group (Color Chart, Size Guide, Balloon Care, Trade Program) split out from Help so columns feel intentional.
 
-Tablet (768–1023px): show the **"Browse Now" pill** in the header instead of the hamburger and open the same drawer (or a centered modal panel) — the pill matches the desktop look so the brand cue is consistent across breakpoints.
+### 5. Party flare (kept subtle)
+- Keep balloon-float SVGs but reduce count slightly and lower opacity on the upper half so they don't fight the trust copy.
+- Add a thin sage confetti-dot scatter as a CSS background on the bottom bar only.
+- Add a small sparkle glyph next to the "Hand-built celebrations" tagline.
 
-## Changes
+### 6. Bottom bar refinement
+- Replace text payment chips (VISA, MC, AMEX, PAY) with proper inline-SVG monochrome card marks (Visa, Mastercard, Amex, Apple Pay, Google Pay) at uniform height — feels far more premium than text pills.
+- Add a "Made with care in Tampa, FL" microcopy on the right.
+- Keep legal links centered.
 
-### 1. Header — surface Browse on tablet
-**File:** `src/components/Header.tsx`
-- Show the hamburger only on `<md` (mobile). On `md`–`lg` (tablet), render a compact **"Browse Now" pill** that opens the new drawer. Keep the desktop `ShopMenu` mega menu at `lg+` unchanged.
-- Move the search trigger into the same row on tablet (it already fits) and drop the standalone mobile search bar — search is one tap inside the drawer header instead.
-- Slim utility row: keep on `lg+` only (already correct).
+### 7. Accessibility / quality
+- All new icons get aria-hidden, links get descriptive aria-labels.
+- Maintain existing semantic tokens (sage, sage-soft, background, foreground) — no hard-coded colors.
+- Respect `motion-reduce` for any new animations.
 
-### 2. New drill-in mobile navigator
-**New file:** `src/components/nav/MobileNav.tsx` (replaces use of `CategorySidebar` inside the mobile sheet)
+## Technical details
 
-Structure:
-- Single `Sheet` from the left, full width on phones (`w-screen max-w-[440px]`), slightly inset on tablet (`max-w-md`).
-- Internal state: `stack: Category[]` driven by tap-in / back. Animated slide between panels (CSS translate, no extra deps).
-- **Header bar** of the drawer:
-  - Root level: brand mark (small) + close (X). Below it: a sticky search input + the "By Type / By Occasion" pill toggle (reused styling from `CategorySidebar`).
-  - Sub-levels: back chevron + category name + close.
-- **Root level body:**
-  - Top-level rows with emoji + name + hint (e.g. "Latex · Mylar · Bouquets") + chevron. Generous tap targets (`min-h-14`), divider lines, subtle hover.
-  - Footer block: account, wishlist, store locator, phone, delivery, color chart (the existing utility links from desktop top-bar).
-- **Sub-level body (Level 1):**
-  - **Hero image card** (16:9 or 4:3) using the same `src/assets/mega-menu/{slug}.png` already generated for desktop. Overlay headline (Playfair italic) + "Shop all {category} →" CTA — mirrors the desktop promo card.
-  - List of pinned children below as full-width rows. Children with grandchildren show a chevron and drill in; leaf children navigate directly and close the drawer.
-- **Sub-level body (Level 2):**
-  - "All {parent} →" link at top, then plain list of leaves. Tapping a leaf navigates and closes.
-- Search behavior: typing at the root flattens the tree (reuses `flattenCategories` + matching logic from `CategorySidebar`) and renders a flat result list with the chain shown as a small breadcrumb under each name. Selecting a result navigates directly.
-
-### 3. Tablet/desktop parity touches
-- Reuse the same `MobileNav` for both mobile (hamburger) and tablet ("Browse Now" pill) — same component, only the trigger differs. This keeps it consistent and zero-duplication.
-- Pill button styling: copy from desktop `ShopMenu` trigger so it visually matches (sage bg, grid icon, chevron).
-
-### 4. Cleanup
-- Remove the inline `CategorySidebar` usage from the mobile sheet in `Header.tsx`. `CategorySidebar` itself stays — it's still used by the Shop page's `FilterDrawer` and desktop sidebar.
-- Delete the now-redundant standalone mobile search button in `Header.tsx` (search is reachable from header icon + drawer search field).
-
-## Technical notes
-
-- No new dependencies. Slide transitions = `translate-x-0 / -translate-x-full` with `transition-transform duration-300 ease-out`.
-- Keep hover-intent / Escape behavior provided by Radix `Sheet`. Body scroll lock is already handled.
-- Reuse existing assets: `src/assets/mega-menu/*.png` (already imported in `ShopMenu.tsx`). Re-export or import directly in `MobileNav.tsx`.
-- Respect `env(safe-area-inset-bottom)` on the footer block (already a pattern in current Header).
-- Accessibility: each panel gets a focused heading on enter, back button has `aria-label`, list rows are `<Link>` for proper routing.
-
-## Files
-
-- **Edit** `src/components/Header.tsx` — tablet "Browse Now" pill, swap mobile sheet content to `<MobileNav />`, drop the secondary mobile search bar.
-- **Create** `src/components/nav/MobileNav.tsx` — drill-in navigator (root → category → subcategory) with hero images, search, mode toggle, footer utility links.
-- **No change** to `src/config/catalog.ts`, `CategorySidebar.tsx` (still used elsewhere), or desktop `ShopMenu.tsx`.
+- Single file edit: `src/components/Footer.tsx`.
+- No new dependencies; payment marks rendered as inline SVG components defined at top of the file.
+- Use existing tokens from `index.css` (`--sage`, `--sage-soft`, `--logo-*`).
+- No backend/data changes.
 
 ## Out of scope
 
-- Cart drawer changes.
-- Search overlay redesign (the `InstantSearchOverlay` keeps working as-is; opened from header search icon).
-- Per-category promo CTAs beyond what the desktop mega menu already defines.
+- Newsletter section (already removed, stays removed).
+- Changing the dark theme of the main footer body.
+- Wiring real store-hours logic (the "Open now" pill is visual only for now).
