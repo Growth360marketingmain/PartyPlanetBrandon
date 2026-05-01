@@ -80,9 +80,8 @@ const Hero = () => {
               aria-label="Congratulations 2026 Graduates"
               className="absolute inset-0 h-full w-full object-cover object-[center_35%] transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
             />
-            {/* Refined dual gradient — bottom for readability, left for content lift */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-black/70 via-black/15 to-transparent" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
+            {/* Refined gradient — only at bottom for headline readability */}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
 
             {/* Top eyebrow */}
             <div className="absolute left-5 top-5 sm:left-7 sm:top-7 md:left-9 md:top-9 z-10">
@@ -118,9 +117,8 @@ const Hero = () => {
               alt="Custom balloon bouquets — delivered for every occasion"
               className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]"
             />
-            {/* Editorial vignette — darker at top-left for legible serif headline */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-black/65 via-black/15 to-transparent" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
+            {/* Editorial vignette — darker at top for serif headline, soft at bottom for CTA */}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/45" />
 
             {/* Top eyebrow */}
             <div className="absolute left-5 top-5 sm:left-7 sm:top-7 md:left-9 md:top-9 z-10">
