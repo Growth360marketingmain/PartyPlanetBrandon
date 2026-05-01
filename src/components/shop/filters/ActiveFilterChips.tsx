@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import type { FiltersState } from "./FilterSidebar";
-import { COLOR_FILTERS } from "@/config/catalog";
+import { COLOR_FILTERS, AUDIENCE_FILTERS } from "@/config/catalog";
 
 export const ActiveFilterChips = ({
   value,
@@ -36,6 +36,21 @@ export const ActiveFilterChips = ({
           ...value,
           colors: (value.colors ?? []).filter((s) => s !== slug).length
             ? (value.colors ?? []).filter((s) => s !== slug)
+            : undefined,
+        }),
+    });
+  }
+  for (const slug of value.audience ?? []) {
+    const a = AUDIENCE_FILTERS.find((x) => x.slug === slug);
+    if (!a) continue;
+    chips.push({
+      key: `audience-${slug}`,
+      label: a.name,
+      clear: () =>
+        onChange({
+          ...value,
+          audience: (value.audience ?? []).filter((s) => s !== slug).length
+            ? (value.audience ?? []).filter((s) => s !== slug)
             : undefined,
         }),
     });
