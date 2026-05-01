@@ -150,6 +150,7 @@ export default {
         "shimmer": "shimmer 2.5s ease-in-out infinite",
         "marquee": "marquee 30s linear infinite",
         "marquee-slow": "marquee 60s linear infinite",
+        "marquee-reverse": "marquee-reverse 70s linear infinite",
         "graduation-pan": "graduation-pan 15s ease-in-out infinite",
         "graduation-float": "graduation-float 9s ease-in-out infinite",
       },
