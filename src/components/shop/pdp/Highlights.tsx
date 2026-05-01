@@ -1,15 +1,13 @@
 import { Check } from "lucide-react";
 
 export const Highlights = ({ items }: { items: string[] }) => (
-  <ul className="space-y-2">
+  <ul className="space-y-2.5">
     {items.map((item) => (
       <li
         key={item}
-        className="flex items-start gap-2.5 text-[13.5px] leading-snug text-foreground/85"
+        className="flex items-start gap-2.5 text-[13.5px] leading-relaxed text-foreground/75"
       >
-        <span className="mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sage text-sage-foreground">
-          <Check className="h-2.5 w-2.5" strokeWidth={3} />
-        </span>
+        <Check className="mt-[3px] h-3.5 w-3.5 shrink-0 text-sage" strokeWidth={2} />
         <span>{item}</span>
       </li>
     ))}
