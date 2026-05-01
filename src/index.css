@@ -260,22 +260,11 @@ All colors MUST be HSL.
   /* ===== Party personality utilities ===== */
   /* Hand-drawn underline scribble under hero titles. */
   .scribble-underline {
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 12'><path d='M2 7 C 40 1, 80 11, 120 5 S 200 9, 218 4' stroke='hsl(145 55%25 45%25)' stroke-width='2.5' stroke-linecap='round' fill='none'/></svg>");
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 10'><path d='M2 6 C 40 1, 80 9, 120 4 S 200 8, 218 3' stroke='hsl(145 55%25 45%25)' stroke-width='2' stroke-linecap='round' fill='none' opacity='0.7'/></svg>");
     background-repeat: no-repeat;
     background-position: 0 100%;
-    background-size: 100% 0.4em;
-    padding-bottom: 0.18em;
-  }
-  /* Tiny confetti sprinkle background for accent chips. */
-  .confetti-chip {
-    background-image:
-      radial-gradient(hsl(var(--logo-yellow) / 0.85) 1.2px, transparent 1.4px),
-      radial-gradient(hsl(var(--logo-blue) / 0.7) 1.2px, transparent 1.4px),
-      radial-gradient(hsl(var(--logo-red) / 0.75) 1.2px, transparent 1.4px),
-      radial-gradient(hsl(var(--logo-purple) / 0.7) 1.2px, transparent 1.4px),
-      linear-gradient(0deg, hsl(var(--sage-soft) / 0.6), hsl(var(--sage-soft) / 0.6));
-    background-size: 7px 7px, 9px 9px, 11px 11px, 13px 13px, auto;
-    background-position: 1px 2px, 4px 5px, 6px 1px, 2px 6px, 0 0;
+    background-size: 100% 0.32em;
+    padding-bottom: 0.12em;
   }
   /* Lift on hover for premium clickable cards. */
   .lift-hover {

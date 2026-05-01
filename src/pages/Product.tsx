@@ -114,11 +114,8 @@ const Product = () => {
                   <PartyPopper className="h-3 w-3" strokeWidth={2} />
                   {product.categoryLabel}
                 </p>
-                <h1 className="mt-2.5 font-display text-[30px] sm:text-[34px] md:text-[38px] font-medium leading-[1.1] tracking-[-0.02em] text-foreground">
-                  <span className="scribble-underline">{product.name.split(" ").slice(0, 2).join(" ")}</span>
-                  {product.name.split(" ").length > 2 && (
-                    <> {product.name.split(" ").slice(2).join(" ")}</>
-                  )}
+                <h1 className="mt-2.5 font-display text-[32px] sm:text-[36px] md:text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-foreground">
+                  {product.name}
                 </h1>
               </div>
 
@@ -130,8 +127,8 @@ const Product = () => {
                 </a>
               </div>
 
-              <div className="flex items-baseline gap-3">
-                <span className="font-display text-[34px] sm:text-[38px] font-medium leading-none tracking-[-0.015em] text-foreground">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
+                <span className="font-display text-[36px] sm:text-[40px] font-medium leading-none tracking-[-0.02em] text-foreground">
                   ${effectivePrice.toFixed(2)}
                 </span>
                 {product.salePrice && (
@@ -139,7 +136,7 @@ const Product = () => {
                     <span className="text-[16px] text-foreground/40 line-through">
                       ${product.price.toFixed(2)}
                     </span>
-                    <span className="confetti-chip rounded-full px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-foreground/85 ring-1 ring-sage/25">
+                    <span className="inline-flex items-center rounded-full bg-sage px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-sage-foreground shadow-[0_2px_6px_-2px_hsl(var(--sage)/0.55)]">
                       Save {Math.round(((product.price - product.salePrice) / product.price) * 100)}%
                     </span>
                   </>
@@ -220,9 +217,9 @@ const Product = () => {
                   </p>
                   <h2
                     id="recently-viewed"
-                    className="mt-2 font-display text-[26px] sm:text-[30px] md:text-[34px] font-medium tracking-[-0.015em] text-foreground"
+                    className="mt-2 font-display text-[26px] sm:text-[30px] md:text-[34px] font-medium tracking-[-0.02em] text-foreground"
                   >
-                    You may also <span className="scribble-underline">love</span>
+                    You may also <em className="not-italic font-display italic text-sage">love</em>
                   </h2>
                 </div>
                 <a
