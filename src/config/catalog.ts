@@ -54,6 +54,7 @@ export const CATALOG: Category[] = [
   c("balloons", "Balloons", {
     emoji: "🎈",
     featured: true,
+    mode: "type",
     hint: "Latex · Mylar · Bouquets",
     children: [
       c("latex", "Latex", {
@@ -104,6 +105,7 @@ export const CATALOG: Category[] = [
   c("birthdays", "Birthdays", {
     emoji: "🎂",
     featured: true,
+    mode: "occasion",
     hint: "Bluey · Mario · Milestones",
     children: [
       c("milestone", "Milestone Birthdays", {
@@ -172,6 +174,7 @@ export const CATALOG: Category[] = [
   c("costumes", "Costumes", {
     emoji: "🎭",
     featured: true,
+    mode: "type",
     hint: "Halloween · Movie · Theme",
     children: [
       c("mens", "Men's Costumes", {
@@ -275,6 +278,7 @@ export const CATALOG: Category[] = [
   c("seasonal", "Seasonal", {
     emoji: "🍁",
     featured: true,
+    mode: "occasion",
     hint: "Halloween · Christmas · Easter",
     children: leaves([
       ["christmas", "Christmas"],
@@ -296,6 +300,7 @@ export const CATALOG: Category[] = [
   c("party-supplies", "Party Supplies", {
     emoji: "🎉",
     featured: true,
+    mode: "type",
     hint: "Favors · Candles · Tableware",
     children: leaves([
       ["beads", "Beads"],
@@ -323,6 +328,7 @@ export const CATALOG: Category[] = [
   c("themes-occasions", "Themes & Occasions", {
     emoji: "🥂",
     featured: true,
+    mode: "occasion",
     hint: "Graduation · Bachelorette · Sports",
     children: [
       ...leaves([
@@ -409,6 +415,7 @@ export const CATALOG: Category[] = [
 
   c("custom-printing", "Custom Printing", {
     emoji: "🖨️",
+    mode: "type",
     hint: "Personalized signs, banners & favors",
   }),
 ];
