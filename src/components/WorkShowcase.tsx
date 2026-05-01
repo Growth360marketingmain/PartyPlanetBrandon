@@ -1,4 +1,4 @@
-import { ArrowUpRight, Instagram, Sparkles, Star, MapPin, Heart } from "lucide-react";
+import { ArrowUpRight, Instagram, Sparkles, MapPin } from "lucide-react";
 import arch from "@/assets/work/balloon-arch-pastel.jpg";
 import bouquet from "@/assets/work/balloon-bouquet-gold.jpg";
 import sage from "@/assets/work/balloon-wall-sage.jpg";
@@ -13,53 +13,44 @@ type Work = {
   title: string;
   category: string;
   venue: string;
-  size: "tall" | "short";
   accent: string; // tailwind color token for category dot/border tint
 };
 
 const rowOne: Work[] = [
-  { src: arch, title: "Pink & Gold Arch", category: "Wedding", venue: "Armature Works", size: "tall", accent: "#E8A2A8" },
-  { src: rainbow, title: "Rainbow Garland", category: "Kids Party", venue: "Hyde Park", size: "short", accent: "#F2B544" },
-  { src: blackGold, title: "Milestone 30", category: "Birthday", venue: "The Vault", size: "tall", accent: "#C9A24A" },
-  { src: bouquet, title: "Helium Bouquet", category: "Delivery", venue: "South Tampa", size: "short", accent: "#D67C8A" },
+  { src: arch, title: "Pink & Gold Arch", category: "Wedding", venue: "Armature Works", accent: "#E8A2A8" },
+  { src: rainbow, title: "Rainbow Garland", category: "Kids Party", venue: "Hyde Park", accent: "#F2B544" },
+  { src: blackGold, title: "Milestone 30", category: "Birthday", venue: "The Vault", accent: "#C9A24A" },
+  { src: bouquet, title: "Helium Bouquet", category: "Delivery", venue: "South Tampa", accent: "#D67C8A" },
 ];
 
 const rowTwo: Work[] = [
-  { src: sage, title: "Sage & Terracotta", category: "Organic", venue: "Oxford Exchange", size: "short", accent: "#8FA68B" },
-  { src: babyShower, title: "Pastel Shower", category: "Baby Shower", venue: "Davis Islands", size: "tall", accent: "#C7B8DC" },
-  { src: tropical, title: "Tropical Arch", category: "Beach", venue: "Clearwater", size: "short", accent: "#5BAEC0" },
-  { src: column, title: "Number Column", category: "Quinceañera", venue: "Ybor City", size: "tall", accent: "#D67C8A" },
+  { src: sage, title: "Sage & Terracotta", category: "Organic", venue: "Oxford Exchange", accent: "#8FA68B" },
+  { src: babyShower, title: "Pastel Shower", category: "Baby Shower", venue: "Davis Islands", accent: "#C7B8DC" },
+  { src: tropical, title: "Tropical Arch", category: "Beach", venue: "Clearwater", accent: "#5BAEC0" },
+  { src: column, title: "Number Column", category: "Quinceañera", venue: "Ybor City", accent: "#D67C8A" },
 ];
 
-const Tile = ({ src, title, category, venue, size, accent }: Work) => (
+const Tile = ({ src, title, category, venue, accent }: Work) => (
   <figure
-    className={`
-      group/tile relative shrink-0 overflow-hidden rounded-[22px]
-      ${size === "tall" ? "w-[280px] sm:w-[340px] aspect-[4/5]" : "w-[320px] sm:w-[400px] aspect-[5/4]"}
+    className="
+      group/tile relative shrink-0 overflow-hidden rounded-[20px]
+      w-[300px] sm:w-[360px] md:w-[400px] aspect-[4/5]
       ring-1 ring-foreground/10
-      shadow-[0_30px_60px_-32px_rgba(0,0,0,0.55)]
-      transition-all duration-500
-      hover:-translate-y-2 hover:ring-2
-    `}
+      shadow-[0_24px_50px_-30px_rgba(0,0,0,0.5)]
+    "
     style={{ ["--accent" as any]: accent }}
   >
     <img
       src={src}
       alt={`${title} — ${category} balloon install at ${venue}`}
       loading="lazy"
-      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover/tile:scale-[1.1]"
+      className="absolute inset-0 h-full w-full object-cover"
     />
 
-    {/* Gradient veil */}
+    {/* Subtle bottom gradient — keeps image fully visible */}
     <div
       aria-hidden
-      className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10"
-    />
-
-    {/* Accent ring on hover */}
-    <div
-      aria-hidden
-      className="absolute inset-0 rounded-[22px] ring-2 ring-transparent transition-colors duration-500 group-hover/tile:ring-[var(--accent)]"
+      className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 via-black/15 to-transparent"
     />
 
     {/* Top-left category chip */}
@@ -68,17 +59,7 @@ const Tile = ({ src, title, category, venue, size, accent }: Work) => (
       {category}
     </span>
 
-    {/* Top-right corner action — heart that flips to arrow on hover */}
-    <span className="absolute right-3 top-3 grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/95 text-foreground shadow-md">
-      <Heart
-        className="h-4 w-4 absolute transition-all duration-300 group-hover/tile:-translate-y-6 group-hover/tile:opacity-0"
-      />
-      <ArrowUpRight
-        className="h-4 w-4 absolute translate-y-6 opacity-0 transition-all duration-300 group-hover/tile:translate-y-0 group-hover/tile:opacity-100"
-      />
-    </span>
-
-    {/* Caption with reveal-on-hover venue line */}
+    {/* Caption — static, no hover movement */}
     <figcaption className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
       <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/85">
         <MapPin className="h-3 w-3" /> {venue}
@@ -86,21 +67,6 @@ const Tile = ({ src, title, category, venue, size, accent }: Work) => (
       <p className="mt-1.5 font-display text-[19px] sm:text-[22px] font-semibold leading-tight text-white drop-shadow-md">
         {title}
       </p>
-      <div
-        className="
-          mt-2 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/90
-          max-h-0 opacity-0 -translate-y-1
-          transition-all duration-300 ease-out
-          group-hover/tile:max-h-12 group-hover/tile:opacity-100 group-hover/tile:translate-y-0
-        "
-      >
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-1 backdrop-blur-sm">
-          <Star className="h-3 w-3 fill-current" /> 5.0
-        </span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-1 backdrop-blur-sm">
-          View install →
-        </span>
-      </div>
     </figcaption>
   </figure>
 );
