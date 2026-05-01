@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import PopularCategories from "@/components/PopularCategories";
 import PromoBanners from "@/components/PromoBanners";
 import ShopByColor from "@/components/ShopByColor";
+import WorkShowcase from "@/components/WorkShowcase";
 import Footer from "@/components/Footer";
 import ProductCategorySection, {
   type CategoryProduct,
@@ -37,6 +38,7 @@ const Index = () => {
         <ProductCategorySection title="Piñatas" seeAllHref="/shop?category=pinatas" products={pinatas} />
         <PromoBanners />
         <ShopByColor />
+        <WorkShowcase />
       </main>
       <Footer />
     </div>
