@@ -32,6 +32,13 @@ export const useProducts = (query: ProductsQuery = {}): { products: Product[]; t
       list = list.filter((p) => (p.salePrice ?? p.price) >= query.minPrice!);
     if (typeof query.maxPrice === "number")
       list = list.filter((p) => (p.salePrice ?? p.price) <= query.maxPrice!);
+    if (query.colors?.length) {
+      const tokens = query.colors.map((c) => c.replace(/-/g, " ").toLowerCase());
+      list = list.filter((p) => {
+        const hay = `${p.name} ${p.description}`.toLowerCase();
+        return tokens.some((t) => hay.includes(t));
+      });
+    }
 
     const sort = query.sort ?? "featured";
     const eff = (p: Product) => p.salePrice ?? p.price;
@@ -52,6 +59,7 @@ export const useProducts = (query: ProductsQuery = {}): { products: Product[]; t
     query.minPrice,
     query.maxPrice,
     query.onSaleOnly,
+    query.colors?.join(","),
     query.page,
     query.perPage,
   ]);
