@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { ShoppingBag, Zap, Heart, ArrowRight } from "lucide-react";
+import { ShoppingBag, Zap, ArrowRight } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
@@ -92,6 +92,7 @@ const Product = () => {
       <Header />
       <main className="pb-28 md:pb-16">
         <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-8">
+          <div className="text-[12.5px]">
           <Breadcrumbs
             items={[
               { label: "Home", href: "/" },
@@ -100,30 +101,22 @@ const Product = () => {
               { label: product.name },
             ]}
           />
+          </div>
 
           {/* Main 3-column product area */}
-          <div className="mt-5 grid gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:gap-8">
             {/* LEFT: Gallery */}
             <div className="lg:col-span-5">
-              <div className="relative rounded-[14px] border border-header-border bg-white p-4 sm:p-6">
-                <button
-                  type="button"
-                  aria-label="Add to wishlist"
-                  className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-foreground/70 ring-1 ring-header-border transition-colors hover:text-sage"
-                >
-                  <Heart className="h-4 w-4" strokeWidth={1.8} />
-                </button>
-                <Gallery images={product.images} alt={product.name} />
-              </div>
+              <Gallery images={product.images} alt={product.name} />
             </div>
 
             {/* CENTER: Info */}
-            <div className="flex flex-col gap-4 lg:col-span-4">
-              <h1 className="text-[24px] sm:text-[28px] md:text-[30px] font-bold leading-tight tracking-tight text-foreground">
+            <div className="flex flex-col gap-3.5 lg:col-span-4">
+              <h1 className="text-[22px] sm:text-[24px] md:text-[26px] font-bold leading-[1.18] tracking-[-0.01em] text-foreground">
                 {product.name}
               </h1>
-              <div className="flex items-center gap-2 text-[13px]">
-                <Stars rating={product.rating} size={14} />
+              <div className="flex items-center gap-2 text-[12.5px]">
+                <Stars rating={product.rating} size={13} />
                 <a
                   href="#reviews"
                   className="text-foreground/65 underline-offset-2 hover:underline"
@@ -134,18 +127,22 @@ const Product = () => {
 
               <MetaRow product={product} />
 
-              <div className="flex items-baseline gap-3">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 {product.salePrice ? (
                   <>
-                    <span className="text-[26px] font-bold text-badge-red">
+                    <span className="font-display text-[28px] font-semibold leading-none text-badge-red">
                       ${product.salePrice.toFixed(2)}
                     </span>
-                    <span className="text-[16px] text-foreground/50 line-through">
+                    <span className="text-[15px] text-foreground/45 line-through">
                       ${product.price.toFixed(2)}
+                    </span>
+                    <span className="rounded-full bg-sage-soft px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-sage">
+                      Save{" "}
+                      {Math.round(((product.price - product.salePrice) / product.price) * 100)}%
                     </span>
                   </>
                 ) : (
-                  <span className="text-[26px] font-bold text-sage">
+                  <span className="font-display text-[28px] font-semibold leading-none text-foreground">
                     ${product.price.toFixed(2)}
                   </span>
                 )}
@@ -161,12 +158,12 @@ const Product = () => {
                 <VariantSelector groups={product.variants} value={variants} onChange={setVariants} />
               )}
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 pt-1">
                 <QuantityStepper value={qty} onChange={setQty} />
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90"
+                  className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-sage text-[13.5px] font-semibold uppercase tracking-[0.04em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] transition-all hover:bg-sage/90 hover:shadow-[0_8px_18px_-6px_hsl(var(--sage)/0.55)]"
                 >
                   <ShoppingBag className="h-4 w-4" />
                   Add to cart
@@ -175,7 +172,7 @@ const Product = () => {
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-foreground text-[14px] font-semibold text-background transition-colors hover:bg-foreground/90"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground text-[13.5px] font-semibold uppercase tracking-[0.04em] text-background transition-colors hover:bg-foreground/90"
               >
                 <Zap className="h-4 w-4" />
                 Buy it now
@@ -183,19 +180,20 @@ const Product = () => {
             </div>
 
             {/* RIGHT: Sidebar */}
-            <aside className="space-y-6 lg:col-span-3">
-              <div className="rounded-[14px] border border-header-border bg-white p-5">
-                <SidebarTrustList />
-              </div>
+            <aside className="space-y-7 lg:col-span-3 lg:pl-2">
+              <SidebarTrustList />
               <SidebarPromoCard />
-              <div className="rounded-[14px] border border-header-border bg-white p-5">
+              <div className="border-t border-header-border pt-6">
                 <RecentProductsWidget products={sidebarRecent} />
               </div>
             </aside>
           </div>
 
           {/* Tabs: Description / Reviews */}
-          <section id="reviews" className="mt-12 md:mt-14 rounded-[14px] border border-header-border bg-white p-5 sm:p-7">
+          <section
+            id="reviews"
+            className="mt-14 md:mt-16 rounded-[12px] border border-header-border bg-white p-6 sm:p-8"
+          >
             <ProductTabs product={product} />
           </section>
 
@@ -203,12 +201,12 @@ const Product = () => {
           {recentlyViewed.length > 0 && (
             <section
               aria-labelledby="recently-viewed"
-              className="mt-12 md:mt-14 rounded-[14px] bg-sage-soft/35 p-5 sm:p-8"
+              className="mt-14 md:mt-16"
             >
-              <div className="mb-5 flex items-end justify-between gap-4">
+              <div className="mb-6 flex items-end justify-between gap-4">
                 <h2
                   id="recently-viewed"
-                  className="text-[20px] sm:text-[22px] md:text-[26px] font-bold tracking-tight text-foreground"
+                  className="font-display text-[22px] sm:text-[26px] md:text-[28px] font-semibold tracking-[-0.01em] text-foreground"
                 >
                   Recently viewed items
                 </h2>
@@ -219,7 +217,7 @@ const Product = () => {
                   See All Products <ArrowRight className="h-3.5 w-3.5" />
                 </a>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
                 {recentlyViewed.map((p) => (
                   <RecentlyViewedCard key={p.id} product={p} />
                 ))}
