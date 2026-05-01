@@ -127,6 +127,10 @@ export default {
           "0%": { transform: "translateX(0%)" },
           "100%": { transform: "translateX(-50%)" },
         },
+        "marquee-reverse": {
+          "0%": { transform: "translateX(-50%)" },
+          "100%": { transform: "translateX(0%)" },
+        },
         "graduation-pan": {
           "0%": { transform: "translate3d(0%, 0%, 0) scale(1.02)" },
           "30%": { transform: "translate3d(-1.1%, -0.4%, 0) scale(1.05)" },
@@ -150,6 +154,7 @@ export default {
         "shimmer": "shimmer 2.5s ease-in-out infinite",
         "marquee": "marquee 30s linear infinite",
         "marquee-slow": "marquee 60s linear infinite",
+        "marquee-reverse": "marquee-reverse 70s linear infinite",
         "graduation-pan": "graduation-pan 15s ease-in-out infinite",
         "graduation-float": "graduation-float 9s ease-in-out infinite",
       },
