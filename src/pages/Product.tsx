@@ -213,12 +213,18 @@ const Product = () => {
               className="mt-20 md:mt-24"
             >
               <div className="mb-8 flex items-end justify-between gap-4 border-b border-border-subtle pb-5">
-                <h2
-                  id="recently-viewed"
-                  className="font-display text-[24px] sm:text-[28px] md:text-[30px] font-medium tracking-[-0.01em] text-foreground"
-                >
-                  You may also like
-                </h2>
+                <div>
+                  <p className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-sage">
+                    <Sparkles className="h-3 w-3" strokeWidth={2.25} />
+                    Keep the party going
+                  </p>
+                  <h2
+                    id="recently-viewed"
+                    className="mt-2 font-display text-[26px] sm:text-[30px] md:text-[34px] font-medium tracking-[-0.015em] text-foreground"
+                  >
+                    You may also <span className="scribble-underline">love</span>
+                  </h2>
+                </div>
                 <a
                   href="/shop"
                   className="inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium text-foreground/70 transition-colors hover:text-sage"
@@ -237,20 +243,25 @@ const Product = () => {
       </main>
 
       {/* Mobile sticky add-to-cart */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-header-border bg-background/95 px-3 py-3 backdrop-blur md:hidden" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-        <div className="flex items-center gap-2">
+      <div
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border-subtle bg-background/95 px-3 py-3 backdrop-blur md:hidden"
+        style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      >
+        <div className="flex items-center gap-3">
           <div className="flex flex-col">
-            <span className="text-[11px] uppercase tracking-wide text-foreground/55">Total</span>
-            <span className="text-[16px] font-bold text-foreground">
+            <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-foreground/55">
+              Total
+            </span>
+            <span className="font-display text-[18px] font-medium text-foreground">
               ${(effectivePrice * qty).toFixed(2)}
             </span>
           </div>
           <button
             type="button"
             onClick={handleAdd}
-            className="ml-auto flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-sage text-[14px] font-semibold text-sage-foreground hover:bg-sage/90"
+            className="ml-auto flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-sage text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] hover:bg-sage/95"
           >
-            <ShoppingBag className="h-4 w-4" />
+            <Sparkles className="h-4 w-4" />
             Add to cart
           </button>
         </div>
