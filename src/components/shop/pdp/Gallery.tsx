@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Sparkles } from "lucide-react";
 
 export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
   const [active, setActive] = useState(0);
@@ -7,29 +8,50 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
     <div className="flex flex-col-reverse gap-4 sm:flex-row sm:gap-5">
       {safeImages.length > 1 && (
         <div className="flex shrink-0 gap-2.5 overflow-x-auto sm:flex-col sm:overflow-visible">
-          {safeImages.map((src, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setActive(i)}
-              className={`h-[72px] w-[72px] shrink-0 overflow-hidden rounded-[6px] bg-bg-warm transition-all ${
-                i === active
-                  ? "ring-2 ring-foreground/85 ring-offset-2 ring-offset-background"
-                  : "ring-1 ring-border-subtle hover:ring-foreground/30"
-              }`}
-              aria-label={`View image ${i + 1}`}
-            >
-              <img src={src} alt="" className="h-full w-full object-cover" />
-            </button>
-          ))}
+          {safeImages.map((src, i) => {
+            const tilt = (i % 3) - 1; // -1, 0, 1 for a playful polaroid stagger
+            const isActive = i === active;
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setActive(i)}
+                style={{
+                  transform: `rotate(${isActive ? 0 : tilt * 1.8}deg)`,
+                }}
+                className={`group/thumb relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-all duration-300 hover:rotate-0 hover:-translate-y-0.5 ${
+                  isActive
+                    ? "ring-2 ring-sage ring-offset-2 ring-offset-background"
+                    : "ring-1 ring-border-subtle hover:ring-foreground/40"
+                }`}
+                aria-label={`View image ${i + 1}`}
+                aria-pressed={isActive}
+              >
+                <span className="block h-full w-full overflow-hidden rounded-[6px] bg-bg-warm">
+                  <img src={src} alt="" className="h-full w-full object-cover" />
+                </span>
+              </button>
+            );
+          })}
         </div>
       )}
-      <div className="relative flex-1 overflow-hidden rounded-[6px] bg-bg-warm">
-        <div className="aspect-square w-full">
+      <div className="group relative flex-1 overflow-hidden rounded-[18px] bg-bg-warm corner-sparkles shadow-[0_1px_2px_hsl(220_15%_20%/0.04),0_24px_50px_-26px_hsl(220_15%_20%/0.22)]">
+        {/* Sale / new chip */}
+        <span className="pointer-events-none absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/80 shadow-[0_2px_8px_-2px_hsl(220_15%_20%/0.18)] backdrop-blur">
+          <Sparkles className="h-3 w-3 text-sage" strokeWidth={2.25} />
+          Party-ready
+        </span>
+        {/* Image counter */}
+        {safeImages.length > 1 && (
+          <span className="pointer-events-none absolute bottom-4 right-4 z-10 rounded-full bg-foreground/85 px-2.5 py-1 text-[11px] font-medium tabular-nums text-background backdrop-blur">
+            {active + 1} / {safeImages.length}
+          </span>
+        )}
+        <div className="aspect-square w-full overflow-hidden">
           <img
             src={safeImages[active]}
             alt={alt}
-            className="h-full w-full object-cover transition-opacity duration-300"
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
         </div>
       </div>
