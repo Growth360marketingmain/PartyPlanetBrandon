@@ -1,4 +1,4 @@
-import { Facebook, Instagram, Mail, MapPin, Phone, Truck, ShieldCheck, Star, Clock } from "lucide-react";
+import { Facebook, Instagram, MapPin, Phone, Truck, ShieldCheck, Star, Clock } from "lucide-react";
 import BrandLogo from "@/components/brand/BrandLogo";
 
 const linkColumns = [
