@@ -83,19 +83,14 @@ const Header = () => {
             <ShopMenu />
           </div>
 
-          {/* Search trigger (desktop & tablet) */}
+          {/* Search — opens overlay */}
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            aria-label="Open search"
-            className="group hidden md:flex flex-1 max-w-2xl items-center gap-3 rounded-full border border-header-border bg-background pl-4 pr-2 h-11 text-sm text-header-muted text-left transition-all hover:border-foreground/30 hover:text-foreground hover:shadow-sm"
+            className="hidden md:flex flex-1 max-w-2xl items-center gap-2 rounded-full border border-header-border bg-background px-4 h-11 text-sm text-header-muted text-left transition-colors hover:border-foreground/30 hover:text-foreground"
           >
-            <Search className="h-4 w-4 shrink-0 transition-colors group-hover:text-foreground" aria-hidden />
-            <span className="flex-1 truncate">Search products, categories &amp; more…</span>
-            <kbd className="hidden lg:inline-flex h-7 items-center gap-0.5 rounded-md border border-header-border bg-muted/50 px-1.5 text-[11px] font-semibold text-foreground/55">
-              <span className="text-[12px] leading-none">{isMac ? "⌘" : "Ctrl"}</span>
-              <span>K</span>
-            </kbd>
+            <Search className="h-4 w-4" aria-hidden />
+            <span>Search products…</span>
           </button>
 
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -106,15 +101,6 @@ const Header = () => {
             >
               <User className="h-5 w-5" />
             </a>
-            {/* Mobile search icon — opens overlay */}
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search"
-              className="md:hidden flex h-11 w-11 items-center justify-center rounded-full text-foreground hover:bg-sage-soft transition-colors"
-            >
-              <Search className="h-5 w-5" />
-            </button>
             <button
               type="button"
               onClick={openCart}
@@ -130,6 +116,16 @@ const Header = () => {
             </button>
           </div>
         </div>
+
+        {/* Mobile search */}
+        <button
+          type="button"
+          onClick={() => setSearchOpen(true)}
+          className="mt-3 md:hidden flex w-full items-center gap-2 rounded-full border border-header-border bg-background px-4 h-11 text-sm text-header-muted text-left"
+        >
+          <Search className="h-4 w-4" aria-hidden />
+          <span>Search products…</span>
+        </button>
       </div>
 
       <InstantSearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
