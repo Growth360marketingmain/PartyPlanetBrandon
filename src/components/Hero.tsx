@@ -3,31 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import heroGraduation from "@/assets/hero-graduation.jpg";
 import heroGraduationVideo from "@/assets/hero-graduation.mp4.asset.json";
 import heroBalloons from "@/assets/hero-balloons.jpg";
-
-const highlights = [
-  { emoji: "🎉", label: "Your Party Starts Here!" },
-  { emoji: "🎊", label: "Celebrate Every Moment" },
-  { emoji: "🏬", label: "One-Stop Party Shop" },
-  { emoji: "🎈", label: "Make It Unforgettable!" },
-  { emoji: "🥳", label: "From Birthdays to Weddings" },
-  { emoji: "🎁", label: "Gifts for Every Occasion" },
-  { emoji: "✨", label: "Premium Party Supplies" },
-];
-
-const HighlightItem = ({ emoji, label }: { emoji: string; label: string }) => (
-  <li className="flex shrink-0 items-center gap-3 px-5 sm:px-7">
-    <span
-      aria-hidden
-      className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-sage-soft/70 text-base sm:text-lg leading-none ring-1 ring-sage/15"
-    >
-      {emoji}
-    </span>
-    <span className="whitespace-nowrap text-[12.5px] sm:text-[13.5px] font-semibold tracking-tight text-foreground/85">
-      {label}
-    </span>
-    <span aria-hidden className="ml-3 h-1 w-1 rounded-full bg-foreground/15" />
-  </li>
-);
+import WorkShowcase from "@/components/WorkShowcase";
 
 const Hero = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
