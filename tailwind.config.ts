@@ -127,6 +127,10 @@ export default {
           "0%": { transform: "translateX(0%)" },
           "100%": { transform: "translateX(-50%)" },
         },
+        "marquee-reverse": {
+          "0%": { transform: "translateX(-50%)" },
+          "100%": { transform: "translateX(0%)" },
+        },
         "graduation-pan": {
           "0%": { transform: "translate3d(0%, 0%, 0) scale(1.02)" },
           "30%": { transform: "translate3d(-1.1%, -0.4%, 0) scale(1.05)" },
