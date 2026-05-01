@@ -1,4 +1,5 @@
 import type { Category, Product } from "./types";
+import { photosFor } from "./photos";
 
 export const CATEGORIES: Category[] = [
   { slug: "balloons", label: "Balloons", emoji: "🎈" },
@@ -9,10 +10,7 @@ export const CATEGORIES: Category[] = [
   { slug: "gifts", label: "Gifts", emoji: "🎁" },
 ];
 
-const img = (emoji: string, bg: string) =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><rect width='400' height='400' fill='${bg}'/><text x='50%' y='54%' font-size='220' text-anchor='middle' dominant-baseline='middle'>${emoji}</text></svg>`,
-  )}`;
+// Legacy emoji generator removed in favor of real Unsplash imagery.
 
 const colorVariants = {
   name: "Color",
@@ -101,7 +99,10 @@ const slugify = (s: string) =>
 export const PRODUCTS: Product[] = seeds.map((s, i) => {
   const cat = CATEGORIES.find((c) => c.slug === s.category)!;
   const variants = s.variants?.map((v) => (v === "color" ? colorVariants : sizeVariants));
-  const heroImg = img(s.emoji, s.bg);
+  const photos = photosFor(s.category);
+  // Stagger which photo is the hero so neighboring products don't all match.
+  const order = [i % photos.length, (i + 1) % photos.length, (i + 2) % photos.length];
+  const images = order.map((idx) => photos[idx]);
   return {
     id: `prod-${i + 1}`,
     slug: slugify(s.name),
@@ -112,7 +113,7 @@ export const PRODUCTS: Product[] = seeds.map((s, i) => {
     salePrice: s.sale,
     rating: s.rating,
     reviewCount: s.reviews,
-    images: [heroImg, img(s.emoji, "#ffffff"), img(cat.emoji, s.bg)],
+    images,
     shortDescription: baseDescription,
     description: `${baseDescription}\n\n${longDescription}`,
     variants,

@@ -42,6 +42,8 @@ export default {
           purple: "hsl(var(--logo-purple))",
         },
         "badge-red": "hsl(var(--badge-red))",
+        "bg-warm": "hsl(var(--bg-warm))",
+        "border-subtle": "hsl(var(--border-subtle))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",

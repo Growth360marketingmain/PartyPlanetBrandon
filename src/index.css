@@ -28,6 +28,10 @@ All colors MUST be HSL.
     --header-border: 40 15% 88%;
     --header-muted: 220 9% 46%;
 
+    /* PDP-specific premium tokens */
+    --bg-warm: 40 30% 95%;
+    --border-subtle: 30 10% 88%;
+
     /* Sage green accent (All Categories pill, cart circle) */
     --sage: 145 55% 45%;
     --sage-foreground: 0 0% 100%;
