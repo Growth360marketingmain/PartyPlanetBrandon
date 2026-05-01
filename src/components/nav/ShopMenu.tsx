@@ -239,76 +239,117 @@ export const ShopMenu = () => {
                 </div>
               )}
 
-              {columns.length > 0 ? (
-                <div className={`grid gap-x-6 gap-y-6 ${columnsClass(columns.length)}`}>
-                  {columns.map((child) => {
-                    const leaves = child.children ?? [];
-                    const visibleLeaves = leaves.slice(0, MAX_LEAVES_PER_COL);
-                    const hiddenLeaves = leaves.length - visibleLeaves.length;
-                    return (
-                      <div key={child.slug} className="min-w-0">
-                        <Link
-                          to={categoryHref(activeCat!.slug, child.slug)}
-                          onClick={() => setOpen(false)}
-                          className="block border-b border-header-border/60 pb-2 text-[13px] font-bold uppercase tracking-[0.08em] text-foreground hover:text-sage"
-                        >
-                          {child.name}
-                        </Link>
-                        {visibleLeaves.length > 0 ? (
-                          <ul className="mt-2.5 space-y-1.5">
-                            {visibleLeaves.map((leaf) => (
-                              <li key={leaf.slug}>
-                                <Link
-                                  to={categoryHref(activeCat!.slug, child.slug, leaf.slug)}
-                                  onClick={() => setOpen(false)}
-                                  className="block text-[12.5px] text-foreground/70 transition-colors hover:text-foreground"
-                                >
-                                  {leaf.name}
-                                </Link>
-                              </li>
-                            ))}
-                            {hiddenLeaves > 0 && (
-                              <li>
-                                <Link
-                                  to={categoryHref(activeCat!.slug, child.slug)}
-                                  onClick={() => setOpen(false)}
-                                  className="inline-flex items-center gap-1 pt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-sage hover:underline"
-                                >
-                                  +{hiddenLeaves} more
-                                  <ArrowRight className="h-3 w-3" />
-                                </Link>
-                              </li>
-                            )}
-                          </ul>
-                        ) : (
+              {isDeep ? (
+                <>
+                  <div className={`grid gap-x-7 gap-y-7 ${columnsClass(columns.length)}`}>
+                    {columns.map((child) => {
+                      const leaves = child.children ?? [];
+                      const visibleLeaves = leaves.slice(0, MAX_LEAVES_PER_COL);
+                      const hiddenLeaves = leaves.length - visibleLeaves.length;
+                      return (
+                        <div key={child.slug} className="min-w-0">
                           <Link
                             to={categoryHref(activeCat!.slug, child.slug)}
                             onClick={() => setOpen(false)}
-                            className="mt-2.5 inline-flex items-center gap-1 text-[12px] font-semibold text-sage hover:underline"
+                            className="block border-b border-header-border/60 pb-2 text-[12.5px] font-bold uppercase tracking-[0.1em] text-foreground hover:text-sage"
                           >
-                            Shop {child.name}
-                            <ArrowRight className="h-3 w-3" />
+                            {child.name}
                           </Link>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                          {visibleLeaves.length > 0 ? (
+                            <ul className="mt-3 space-y-2">
+                              {visibleLeaves.map((leaf) => (
+                                <li key={leaf.slug}>
+                                  <Link
+                                    to={categoryHref(activeCat!.slug, child.slug, leaf.slug)}
+                                    onClick={() => setOpen(false)}
+                                    className="block text-[12.5px] text-foreground/70 transition-colors hover:text-foreground"
+                                  >
+                                    {leaf.name}
+                                  </Link>
+                                </li>
+                              ))}
+                              {hiddenLeaves > 0 && (
+                                <li>
+                                  <Link
+                                    to={categoryHref(activeCat!.slug, child.slug)}
+                                    onClick={() => setOpen(false)}
+                                    className="inline-flex items-center gap-1 pt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-sage hover:underline"
+                                  >
+                                    +{hiddenLeaves} more
+                                    <ArrowRight className="h-3 w-3" />
+                                  </Link>
+                                </li>
+                              )}
+                            </ul>
+                          ) : (
+                            <Link
+                              to={categoryHref(activeCat!.slug, child.slug)}
+                              onClick={() => setOpen(false)}
+                              className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold text-sage hover:underline"
+                            >
+                              Shop {child.name}
+                              <ArrowRight className="h-3 w-3" />
+                            </Link>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {hiddenCount > 0 && (
+                    <Link
+                      to={categoryHref(activeCat!.slug)}
+                      onClick={() => setOpen(false)}
+                      className="mt-6 inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-foreground/70 hover:text-sage"
+                    >
+                      View all {activeCat!.children?.length ?? 0} {activeCat!.name.toLowerCase()} categories
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                  )}
+                </>
+              ) : flatTiles.length > 0 ? (
+                <>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {flatTiles.map((child) => (
+                      <Link
+                        key={child.slug}
+                        to={categoryHref(activeCat!.slug, child.slug)}
+                        onClick={() => setOpen(false)}
+                        className="group flex items-center justify-between gap-2 rounded-lg border border-header-border/60 bg-background/60 px-3.5 py-3 text-[13px] font-semibold text-foreground transition-all hover:-translate-y-0.5 hover:border-sage/60 hover:bg-sage-soft/40 hover:text-foreground hover:shadow-sm"
+                      >
+                        <span className="truncate">{child.name}</span>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-foreground/30 transition-all group-hover:translate-x-0.5 group-hover:text-sage" />
+                      </Link>
+                    ))}
+                  </div>
+                  {flatHidden > 0 && (
+                    <Link
+                      to={categoryHref(activeCat!.slug)}
+                      onClick={() => setOpen(false)}
+                      className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-foreground/70 hover:text-sage"
+                    >
+                      View all {activeCat!.children?.length ?? 0} {activeCat!.name.toLowerCase()} categories
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                  )}
+                </>
               ) : (
-                <p className="text-sm text-foreground/60">
-                  Browse all {activeCat?.name} →
-                </p>
-              )}
-
-              {hiddenCount > 0 && (
-                <Link
-                  to={categoryHref(activeCat!.slug)}
-                  onClick={() => setOpen(false)}
-                  className="mt-6 inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-foreground/70 hover:text-sage"
-                >
-                  View all {(activeCat!.children?.length ?? 0)} {activeCat!.name.toLowerCase()} categories
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
+                // No children at all (e.g. Custom Printing)
+                <div className="rounded-xl border border-dashed border-header-border bg-background/60 p-6">
+                  <p className="text-[13px] font-semibold text-foreground">
+                    {activeCat?.name}
+                  </p>
+                  <p className="mt-1 text-[12.5px] text-foreground/60">
+                    {activeCat?.hint ?? `Browse all ${activeCat?.name}.`}
+                  </p>
+                  <Link
+                    to={categoryHref(activeCat!.slug)}
+                    onClick={() => setOpen(false)}
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.12em] text-background hover:bg-sage hover:text-sage-foreground"
+                  >
+                    Browse {activeCat?.name}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               )}
             </div>
 
