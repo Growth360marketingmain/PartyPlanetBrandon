@@ -53,10 +53,11 @@ const Product = () => {
   const effectivePrice = product.salePrice ?? product.price;
   const { available } = getStockNumbers(product);
   const sidebarRecent = allProducts.filter((p) => p.id !== product.id).slice(0, 3);
-  const recentlyViewed =
-    related.length >= 5
+  const recentlyViewed = (
+    related.length >= 4
       ? related
-      : [...related, ...allProducts.filter((p) => p.id !== product.id && !related.find((r) => r.id === p.id))].slice(0, 5);
+      : [...related, ...allProducts.filter((p) => p.id !== product.id && !related.find((r) => r.id === p.id))]
+  ).slice(0, 4);
   const highlights = getHighlights(product);
 
   const handleAdd = () => {
