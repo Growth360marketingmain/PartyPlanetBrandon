@@ -83,44 +83,6 @@ const Balloon = ({
 const Footer = () => {
   return (
     <footer className="relative w-full">
-      {/* ===== Newsletter strip ===== */}
-      <div className="bg-sage text-sage-foreground">
-        <div className="mx-auto flex w-full max-w-[1450px] flex-col items-start gap-5 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between md:py-10">
-          <div className="max-w-md">
-            <h2 className="text-[22px] sm:text-[26px] md:text-[30px] font-bold leading-tight tracking-tight">
-              Join the Party
-            </h2>
-            <p className="mt-1 text-[13px] sm:text-[14px] opacity-90">
-              Get 10% off your first order, plus exclusive deals & party inspo straight to your inbox.
-            </p>
-          </div>
-
-          <form
-            onSubmit={(e) => e.preventDefault()}
-            className="flex w-full max-w-md items-center gap-2 rounded-full bg-background p-1.5 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.25)] ring-1 ring-black/5"
-          >
-            <Mail className="ml-3 h-4 w-4 shrink-0 text-foreground/50" aria-hidden />
-            <label htmlFor="newsletter-email" className="sr-only">
-              Email address
-            </label>
-            <input
-              id="newsletter-email"
-              type="email"
-              required
-              placeholder="you@example.com"
-              className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[14px] text-foreground placeholder:text-foreground/40 focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="group/cta inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 py-2.5 text-[13px] font-semibold text-background transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-6px_rgba(0,0,0,0.35)]"
-            >
-              Subscribe
-              <span aria-hidden className="transition-transform duration-300 group-hover/cta:translate-x-0.5">→</span>
-            </button>
-          </form>
-        </div>
-      </div>
-
       {/* ===== Main footer (dark) ===== */}
       <div className="relative overflow-hidden bg-foreground text-background">
         {/* Soft top vignette */}
