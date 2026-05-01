@@ -9,6 +9,8 @@ import Index from "./pages/Index.tsx";
 import Shop from "./pages/Shop.tsx";
 import Product from "./pages/Product.tsx";
 import Search from "./pages/Search.tsx";
+import Cart from "./pages/Cart.tsx";
+import Checkout from "./pages/Checkout.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 // Single QueryClient — also powers the WooGraphQL data layer in src/lib/woo.
@@ -33,6 +35,8 @@ const App = () => (
             <Route path="/shop" element={<Shop />} />
             <Route path="/product/:slug" element={<Product />} />
             <Route path="/search" element={<Search />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Checkout />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
