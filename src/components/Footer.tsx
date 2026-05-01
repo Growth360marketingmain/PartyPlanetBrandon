@@ -132,35 +132,29 @@ const ConfettiRibbon = () => (
   </svg>
 );
 
-/** Falling confetti — gentle continuous animation behind the dark footer content. */
+/** Falling confetti — visible continuous animation across the dark footer. */
 const FallingConfetti = () => {
-  // Deterministic pieces — varied colors, sizes, shapes, durations, delays, drift
-  const pieces = [
-    { left: "4%",  size: 7,  color: "logo-red",    dur: 14, delay: 0,    drift: 18,  spin: 540, shape: "rect", op: 0.55 },
-    { left: "9%",  size: 5,  color: "logo-yellow", dur: 18, delay: -5,   drift: -22, spin: 360, shape: "circle", op: 0.7 },
-    { left: "14%", size: 8,  color: "logo-blue",   dur: 16, delay: -2,   drift: 12,  spin: 720, shape: "rect", op: 0.5 },
-    { left: "19%", size: 4,  color: "sage",        dur: 20, delay: -9,   drift: 30,  spin: 360, shape: "circle", op: 0.8 },
-    { left: "24%", size: 6,  color: "logo-purple", dur: 17, delay: -1,   drift: -16, spin: 540, shape: "rect", op: 0.55 },
-    { left: "29%", size: 5,  color: "logo-orange", dur: 15, delay: -7,   drift: 24,  spin: 360, shape: "circle", op: 0.65 },
-    { left: "34%", size: 7,  color: "logo-green",  dur: 19, delay: -3,   drift: -10, spin: 720, shape: "rect", op: 0.55 },
-    { left: "39%", size: 4,  color: "logo-red",    dur: 16, delay: -10,  drift: 20,  spin: 540, shape: "circle", op: 0.7 },
-    { left: "44%", size: 6,  color: "logo-yellow", dur: 21, delay: -4,   drift: -25, spin: 360, shape: "rect", op: 0.6 },
-    { left: "49%", size: 5,  color: "sage",        dur: 17, delay: -8,   drift: 14,  spin: 720, shape: "circle", op: 0.7 },
-    { left: "54%", size: 8,  color: "logo-blue",   dur: 18, delay: -2,   drift: -20, spin: 540, shape: "rect", op: 0.5 },
-    { left: "59%", size: 4,  color: "logo-purple", dur: 14, delay: -6,   drift: 22,  spin: 360, shape: "circle", op: 0.7 },
-    { left: "64%", size: 7,  color: "logo-orange", dur: 20, delay: -1,   drift: -12, spin: 540, shape: "rect", op: 0.6 },
-    { left: "69%", size: 5,  color: "logo-green",  dur: 16, delay: -11,  drift: 28,  spin: 720, shape: "circle", op: 0.65 },
-    { left: "74%", size: 6,  color: "logo-red",    dur: 19, delay: -3,   drift: -18, spin: 360, shape: "rect", op: 0.55 },
-    { left: "79%", size: 4,  color: "logo-yellow", dur: 15, delay: -9,   drift: 16,  spin: 540, shape: "circle", op: 0.75 },
-    { left: "84%", size: 8,  color: "sage",        dur: 22, delay: -5,   drift: -22, spin: 720, shape: "rect", op: 0.5 },
-    { left: "89%", size: 5,  color: "logo-blue",   dur: 17, delay: -2,   drift: 26,  spin: 360, shape: "circle", op: 0.65 },
-    { left: "94%", size: 6,  color: "logo-purple", dur: 18, delay: -7,   drift: -14, spin: 540, shape: "rect", op: 0.55 },
-  ];
+  const colors = ["logo-red", "logo-yellow", "logo-blue", "logo-green", "logo-orange", "logo-purple", "sage"];
+  const pieces = Array.from({ length: 36 }, (_, i) => {
+    // pseudo-random but deterministic per index
+    const r = (n: number) => ((Math.sin(i * 9.13 + n) + 1) / 2);
+    return {
+      left: `${(i * 2.78 + r(1) * 4) % 100}%`,
+      size: 8 + Math.floor(r(2) * 8),         // 8-16px
+      color: colors[i % colors.length],
+      dur: 7 + r(3) * 6,                      // 7-13s
+      delay: -r(4) * 13,                      // staggered start
+      drift: Math.round((r(5) - 0.5) * 80),   // -40 to +40
+      spin: Math.round(360 + r(6) * 540),     // 360-900deg
+      shape: i % 3 === 0 ? "rect" : "circle",
+      op: 0.55 + r(7) * 0.35,                 // 0.55-0.9
+    };
+  });
 
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-[1] overflow-hidden"
     >
       {pieces.map((p, i) => (
         <span
@@ -169,9 +163,10 @@ const FallingConfetti = () => {
           style={{
             left: p.left,
             width: p.shape === "rect" ? `${p.size + 4}px` : `${p.size}px`,
-            height: p.shape === "rect" ? `${p.size - 2}px` : `${p.size}px`,
+            height: p.shape === "rect" ? `${Math.max(3, p.size - 4)}px` : `${p.size}px`,
             background: `hsl(var(--${p.color}))`,
-            borderRadius: p.shape === "rect" ? "1.5px" : "9999px",
+            borderRadius: p.shape === "rect" ? "2px" : "9999px",
+            boxShadow: `0 0 6px hsl(var(--${p.color}) / 0.4)`,
             animationDuration: `${p.dur}s`,
             animationDelay: `${p.delay}s`,
             ["--confetti-drift" as string]: `${p.drift}px`,
