@@ -153,9 +153,9 @@ const Hero = () => {
         </div>
 
         {/* Sliding marquee feature strip */}
-        <div className="group relative mt-3 sm:mt-4 md:mt-5 h-14 sm:h-16 overflow-hidden rounded-[10px] bg-white shadow-sm">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 sm:w-12 bg-gradient-to-r from-white to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 sm:w-12 bg-gradient-to-l from-white to-transparent" />
+        <div className="group relative mt-3 sm:mt-4 md:mt-5 h-14 sm:h-16 overflow-hidden rounded-full bg-white ring-1 ring-foreground/5 shadow-card">
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 sm:w-16 bg-gradient-to-r from-white to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 sm:w-16 bg-gradient-to-l from-white to-transparent" />
 
           <ul
             className="flex h-full w-max items-center animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none"
