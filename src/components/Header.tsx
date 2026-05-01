@@ -5,13 +5,10 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useCart } from "@/lib/woo";
 import InstantSearchOverlay from "@/components/search/InstantSearchOverlay";
 import BrandLogo from "@/components/brand/BrandLogo";
+import MegaMenu from "@/components/nav/MegaMenu";
+import CategorySidebar from "@/components/shop/CategorySidebar";
 
 const topLeftLinks = ["About Us", "Contact Us", "Delivery", "Color Chart"];
-const mainLinks: { label: string; href: string }[] = [
-  { label: "Shop", href: "/shop" },
-  { label: "Balloon Menu", href: "/shop?category=balloons" },
-  { label: "Balloon Book", href: "/shop?category=balloons" },
-];
 
 const Header = () => {
   const [open, setOpen] = useState(false);
@@ -56,7 +53,6 @@ const Header = () => {
 
       {/* Main nav row */}
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-3 md:py-4">
-        {/* Top line: hamburger (mobile) + logo + actions */}
         <div className="relative flex items-center justify-between gap-2 sm:gap-3 lg:gap-6">
           {/* Mobile hamburger */}
           <Sheet open={open} onOpenChange={setOpen}>
@@ -69,7 +65,7 @@ const Header = () => {
                 <Menu className="h-6 w-6" />
               </button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[85vw] max-w-sm bg-header p-0 overflow-y-auto">
+            <SheetContent side="left" className="w-[88vw] max-w-sm bg-header p-0 overflow-y-auto">
               <div className="flex items-center justify-between border-b border-header-border px-5 py-4">
                 <BrandLogo size="sm" />
                 <button
@@ -80,18 +76,18 @@ const Header = () => {
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <nav className="flex flex-col p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] gap-1 text-base font-medium text-foreground">
-                {mainLinks.map((l) => (
-                  <Link
-                    key={l.label}
-                    to={l.href}
-                    onClick={() => setOpen(false)}
-                    className="rounded-md py-3 px-3 hover:bg-sage-soft"
-                  >
-                    {l.label}
-                  </Link>
-                ))}
-                <div className="my-2 h-px bg-header-border" />
+              <div className="flex flex-col p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-foreground">
+                <Link
+                  to="/shop"
+                  onClick={() => setOpen(false)}
+                  className="mb-2 rounded-md py-3 px-3 text-base font-semibold hover:bg-sage-soft"
+                >
+                  Shop all
+                </Link>
+                <div onClick={() => setOpen(false)}>
+                  <CategorySidebar />
+                </div>
+                <div className="my-4 h-px bg-header-border" />
                 {topLeftLinks.map((label) => (
                   <a key={label} href="#" className="rounded-md py-3 px-3 text-sm hover:bg-sage-soft">
                     {label}
@@ -110,7 +106,7 @@ const Header = () => {
                 <a href="#" className="flex items-center gap-3 rounded-md py-3 px-3 text-sm hover:bg-sage-soft">
                   <User className="h-4 w-4" /> Account
                 </a>
-              </nav>
+              </div>
             </SheetContent>
           </Sheet>
 
@@ -125,14 +121,6 @@ const Header = () => {
             <Search className="h-4 w-4" aria-hidden />
             <span>Search products…</span>
           </button>
-
-          <nav className="hidden xl:flex items-center gap-6 text-sm font-semibold text-foreground shrink-0">
-            {mainLinks.map((l) => (
-              <Link key={l.label} to={l.href} className="hover:text-sage transition-colors whitespace-nowrap">
-                {l.label}
-              </Link>
-            ))}
-          </nav>
 
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <a
@@ -158,7 +146,7 @@ const Header = () => {
           </div>
         </div>
 
-        {/* Mobile search — routes to /search */}
+        {/* Mobile search */}
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
@@ -168,6 +156,16 @@ const Header = () => {
           <span>Search products…</span>
         </button>
       </div>
+
+      {/* Desktop mega menu strip */}
+      <div className="hidden lg:block border-t border-header-border/60">
+        <div className="mx-auto w-full max-w-[1450px] px-4 md:px-6">
+          <div className="flex h-12 items-center justify-center">
+            <MegaMenu />
+          </div>
+        </div>
+      </div>
+
       <InstantSearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
     </header>
   );
