@@ -117,12 +117,14 @@ export const ShopMenu = () => {
     return { columns: cols, hiddenCount: hidden };
   }, [activeCat]);
 
-  // "Deep" = at least one column has its own children (grandchildren of activeCat).
-  // Drives whether we render the multi-column list or the flat tile grid.
-  const isDeep = useMemo(
-    () => columns.some((c) => (c.children?.length ?? 0) > 0),
-    [columns],
-  );
+  // "Deep" layout only when the MAJORITY of pinned columns actually have
+  // grandchildren — otherwise the deep layout produces lopsided columns
+  // (one filled, the rest collapsed to "Shop X →" links).
+  const isDeep = useMemo(() => {
+    if (columns.length === 0) return false;
+    const withKids = columns.filter((c) => (c.children?.length ?? 0) >= 3).length;
+    return withKids >= Math.ceil(columns.length / 2);
+  }, [columns]);
 
   // Flat tiles: prefer pinned children, fall back to first N of all children.
   const flatTiles = useMemo(() => {
