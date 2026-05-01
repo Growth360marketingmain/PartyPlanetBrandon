@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ShoppingBag, Minus, Plus } from "lucide-react";
+import { ShoppingBag, Minus, Plus, Heart } from "lucide-react";
 import { useState } from "react";
 import type { Product } from "@/lib/woo";
 import { useCart } from "@/lib/woo";
@@ -9,6 +9,7 @@ import { SaleBadge } from "./SaleBadge";
 export const ProductCard = ({ product }: { product: Product }) => {
   const { addItem } = useCart();
   const [qty, setQty] = useState(1);
+  const [wished, setWished] = useState(false);
   const effectivePrice = product.salePrice ?? product.price;
 
   const stop = (e: React.MouseEvent | React.PointerEvent) => {
@@ -31,40 +32,57 @@ export const ProductCard = ({ product }: { product: Product }) => {
   return (
     <Link
       to={`/product/${product.slug}`}
-      className="group relative flex flex-col overflow-hidden rounded-[10px] bg-card ring-1 ring-header-border transition-all duration-300 ease-out hover:-translate-y-0.5 hover:ring-sage/40 hover:shadow-[0_6px_14px_-6px_rgba(0,0,0,0.10),0_18px_32px_-18px_rgba(0,0,0,0.16)]"
+      className="group relative flex flex-col overflow-hidden rounded-[14px] bg-card ring-1 ring-header-border/80 shadow-soft transition-all duration-500 ease-out hover:-translate-y-1 hover:ring-sage/40 hover:shadow-card-hover"
     >
-      <div className="relative aspect-square w-full overflow-hidden bg-white border-b border-header-border/70">
+      <div className="relative aspect-square w-full overflow-hidden bg-gradient-to-br from-white to-[hsl(45,38%,99%)] border-b border-header-border/60">
         {product.salePrice && <SaleBadge price={product.price} salePrice={product.salePrice} />}
         {product.isNew && !product.salePrice && (
-          <span className="absolute left-3 top-3 z-10 rounded-full bg-foreground px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-background shadow-md">
+          <span className="absolute left-3 top-3 z-10 rounded-full bg-foreground px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-background shadow-md">
             New
           </span>
         )}
+        {/* Wishlist heart */}
+        <button
+          type="button"
+          aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
+          onClick={(e) => {
+            stop(e);
+            setWished((w) => !w);
+          }}
+          className={`absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-card/90 text-foreground/55 ring-1 ring-header-border/80 backdrop-blur-sm transition-all duration-300 hover:text-badge-red hover:scale-110 ${
+            wished ? "text-badge-red" : ""
+          }`}
+        >
+          <Heart className={`h-4 w-4 ${wished ? "fill-current" : ""}`} />
+        </button>
         <img
           src={product.images[0]}
           alt={product.name}
           loading="lazy"
-          className="h-full w-full object-contain p-5 transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          className="h-full w-full object-contain p-6 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
         />
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 px-4 pb-4 pt-3">
-        <h3 className="line-clamp-2 text-[14px] sm:text-[15px] font-medium text-foreground/85">
+      <div className="flex flex-1 flex-col gap-2 px-4 pb-4 pt-3.5">
+        <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/45">
+          {product.categoryLabel}
+        </p>
+        <h3 className="line-clamp-2 min-h-[42px] font-display text-[16px] sm:text-[17px] font-medium leading-snug text-foreground">
           {product.name}
         </h3>
         <Stars rating={product.rating} size={13} />
-        <div className="flex items-baseline gap-2">
+        <div className="flex items-baseline gap-2 pt-0.5">
           {product.salePrice ? (
             <>
-              <span className="text-[15px] font-bold text-sage">
+              <span className="text-[16px] font-bold text-sage tabular-nums">
                 ${product.salePrice.toFixed(2)}
               </span>
-              <span className="text-[12px] text-foreground/45 line-through">
+              <span className="text-[12.5px] text-foreground/45 line-through tabular-nums">
                 ${product.price.toFixed(2)}
               </span>
             </>
           ) : (
-            <span className="text-[15px] font-bold text-sage">
+            <span className="text-[16px] font-bold text-sage tabular-nums">
               ${product.price.toFixed(2)}
             </span>
           )}
@@ -72,22 +90,22 @@ export const ProductCard = ({ product }: { product: Product }) => {
 
         {/* Inline qty + add to cart, always visible (matches reference) */}
         <div
-          className="mt-1 grid grid-cols-[auto_1fr] items-stretch gap-2"
+          className="mt-2 grid grid-cols-[auto_1fr] items-stretch gap-2"
           onClick={stop}
         >
-          <div className="inline-flex h-9 items-center rounded-md border border-header-border bg-card">
+          <div className="inline-flex h-10 items-center rounded-full border border-header-border/80 bg-card">
             <button
               type="button"
               onClick={(e) => {
                 stop(e);
                 setQty((q) => Math.max(1, q - 1));
               }}
-              className="flex h-9 w-8 items-center justify-center rounded-l-md text-foreground/70 hover:bg-sage-soft"
+              className="flex h-10 w-9 items-center justify-center rounded-l-full text-foreground/65 transition-colors hover:bg-sage-soft hover:text-foreground"
               aria-label="Decrease quantity"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
-            <span className="w-7 select-none text-center text-[13px] font-semibold tabular-nums">
+            <span className="w-7 select-none text-center text-[13px] font-semibold tabular-nums text-foreground">
               {qty}
             </span>
             <button
@@ -96,7 +114,7 @@ export const ProductCard = ({ product }: { product: Product }) => {
                 stop(e);
                 setQty((q) => Math.min(99, q + 1));
               }}
-              className="flex h-9 w-8 items-center justify-center rounded-r-md text-foreground/70 hover:bg-sage-soft"
+              className="flex h-10 w-9 items-center justify-center rounded-r-full text-foreground/65 transition-colors hover:bg-sage-soft hover:text-foreground"
               aria-label="Increase quantity"
             >
               <Plus className="h-3.5 w-3.5" />
@@ -105,10 +123,10 @@ export const ProductCard = ({ product }: { product: Product }) => {
           <button
             type="button"
             onClick={handleAdd}
-            className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-sage text-[12.5px] font-semibold uppercase tracking-wide text-sage-foreground transition-colors hover:bg-sage/90"
+            className="group/add relative flex h-10 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.12em] text-background transition-all duration-300 hover:bg-sage hover:shadow-soft"
           >
-            <ShoppingBag className="h-3.5 w-3.5" />
-            Add To Cart
+            <ShoppingBag className="h-3.5 w-3.5 transition-transform duration-300 group-hover/add:-translate-y-0.5" />
+            Add to cart
           </button>
         </div>
       </div>
