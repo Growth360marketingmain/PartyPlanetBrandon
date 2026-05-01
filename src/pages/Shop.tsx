@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import ProductGrid from "@/components/shop/ProductGrid";
 import EmptyState from "@/components/shop/EmptyState";
+import CategoryCardsRail from "@/components/shop/CategoryCardsRail";
 import FilterSidebar, { type FiltersState } from "@/components/shop/filters/FilterSidebar";
 import FilterDrawer from "@/components/shop/filters/FilterDrawer";
 import SortDropdown, { type SortValue } from "@/components/shop/filters/SortDropdown";
@@ -65,6 +66,9 @@ const Shop = () => {
             <p className="mt-1.5 max-w-2xl text-[14px] text-foreground/65">
               Hand-picked party essentials shipped fast. Filter by category, price, and offers to find exactly what you need.
             </p>
+            <div className="mt-5">
+              <CategoryCardsRail activeSlug={filters.category} />
+            </div>
           </div>
         </section>
 

@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Heart, MapPin, Menu, Phone, Search, ShoppingCart, User, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useCart } from "@/lib/woo";
+import InstantSearchOverlay from "@/components/search/InstantSearchOverlay";
 
 const topLeftLinks = ["About Us", "Contact Us", "Delivery", "Color Chart"];
 const mainLinks: { label: string; href: string }[] = [
@@ -56,7 +57,7 @@ const Logo = ({ size = "default" }: { size?: "sm" | "default" }) => {
 
 const Header = () => {
   const [open, setOpen] = useState(false);
-  const navigate = useNavigate();
+  const [searchOpen, setSearchOpen] = useState(false);
   const { count, open: openCart } = useCart();
 
   return (
@@ -160,7 +161,7 @@ const Header = () => {
           {/* Search — routes to /search */}
           <button
             type="button"
-            onClick={() => navigate("/search")}
+            onClick={() => setSearchOpen(true)}
             className="hidden md:flex flex-1 max-w-2xl items-center gap-2 rounded-full border border-header-border bg-background px-4 h-11 text-sm text-header-muted text-left transition-colors hover:border-foreground/30 hover:text-foreground"
           >
             <Search className="h-4 w-4" aria-hidden />
@@ -202,13 +203,14 @@ const Header = () => {
         {/* Mobile search — routes to /search */}
         <button
           type="button"
-          onClick={() => navigate("/search")}
+          onClick={() => setSearchOpen(true)}
           className="mt-3 md:hidden flex w-full items-center gap-2 rounded-full border border-header-border bg-background px-4 h-11 text-sm text-header-muted text-left"
         >
           <Search className="h-4 w-4" aria-hidden />
           <span>Search products…</span>
         </button>
       </div>
+      <InstantSearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
     </header>
   );
 };

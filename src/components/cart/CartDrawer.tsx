@@ -1,4 +1,4 @@
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useCart, useUpsellProduct, buildWooCheckoutUrl } from "@/lib/woo";
@@ -25,6 +25,14 @@ export const CartDrawer = () => {
           <h2 className="text-[18px] font-bold tracking-tight text-foreground">
             Your cart {count > 0 && <span className="text-foreground/60">({count})</span>}
           </h2>
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close cart"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/60 hover:bg-sage-soft hover:text-foreground"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </header>
 
         {items.length === 0 ? (
@@ -80,13 +88,13 @@ export const CartDrawer = () => {
               >
                 Checkout
               </button>
-              <button
-                type="button"
+              <Link
+                to="/cart"
                 onClick={close}
-                className="mt-2 flex h-11 w-full items-center justify-center rounded-full text-[13px] font-medium text-foreground/70 hover:text-foreground"
+                className="mt-2 flex h-11 w-full items-center justify-center rounded-full border border-header-border bg-card text-[13px] font-semibold text-foreground hover:bg-sage-soft"
               >
-                Continue shopping
-              </button>
+                View cart
+              </Link>
             </footer>
           </>
         )}
