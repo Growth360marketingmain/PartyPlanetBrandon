@@ -3,7 +3,6 @@ import { ArrowUpRight } from "lucide-react";
 import heroGraduation from "@/assets/hero-graduation.jpg";
 import heroGraduationVideo from "@/assets/hero-graduation.mp4.asset.json";
 import heroBalloons from "@/assets/hero-balloons.jpg";
-import WorkShowcase from "@/components/WorkShowcase";
 
 const Hero = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -128,8 +127,6 @@ const Hero = () => {
           </a>
         </div>
 
-        {/* Our work — continuously revolving showcase */}
-        <WorkShowcase />
       </div>
     </section>
   );
