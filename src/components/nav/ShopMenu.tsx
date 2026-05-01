@@ -1,16 +1,78 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, LayoutGrid } from "lucide-react";
-import { CATALOG, categoryHref, pinnedChildren } from "@/config/catalog";
+import { CATALOG, type Category, categoryHref, pinnedChildren } from "@/config/catalog";
+import balloonsImg from "@/assets/category-balloons.jpg";
+import costumesImg from "@/assets/category-costumes.jpg";
+import birthdayImg from "@/assets/hero-birthday.jpg";
+import seasonalImg from "@/assets/cat-seasonal.png";
+import partyImg from "@/assets/hero-balloons.jpg";
+import themesImg from "@/assets/hero-wedding.jpg";
+import customImg from "@/assets/cat-graduation.png";
 
 /**
- * "Browse Now" trigger that opens a 3-pane mega menu:
- *  - Left rail: every top-level category (hover to switch)
- *  - Middle: columns of the active category's pinned children + their leaves
- *  - Right: promo card
+ * "Browse Now" mega menu.
+ * 3 panes: category rail (left) · columns of curated children (middle) · promo (right).
  */
-const OPEN_DELAY = 80;
-const CLOSE_DELAY = 180;
+const OPEN_DELAY = 60;
+const CLOSE_DELAY = 160;
+const MAX_COLS = 4;
+const MAX_LEAVES_PER_COL = 7;
+
+const PROMO_BY_CATEGORY: Record<
+  string,
+  { image: string; eyebrow: string; title: string; cta: string; href: string }
+> = {
+  balloons: {
+    image: balloonsImg,
+    eyebrow: "Featured",
+    title: "Custom balloon bouquets",
+    cta: "Build a bouquet",
+    href: "/shop/balloons/bouquets",
+  },
+  birthdays: {
+    image: birthdayImg,
+    eyebrow: "Bestseller",
+    title: "Themed birthday kits",
+    cta: "Shop themes",
+    href: "/shop/birthdays",
+  },
+  costumes: {
+    image: costumesImg,
+    eyebrow: "Trending",
+    title: "Halloween & dress-up",
+    cta: "Find your look",
+    href: "/shop/costumes",
+  },
+  seasonal: {
+    image: seasonalImg,
+    eyebrow: "In season",
+    title: "Holiday décor & supplies",
+    cta: "Shop seasonal",
+    href: "/shop/seasonal",
+  },
+  "party-supplies": {
+    image: partyImg,
+    eyebrow: "Essentials",
+    title: "Tableware, favors & décor",
+    cta: "Shop supplies",
+    href: "/shop/party-supplies",
+  },
+  "themes-occasions": {
+    image: themesImg,
+    eyebrow: "Plan ahead",
+    title: "Showers, sports & more",
+    cta: "Browse occasions",
+    href: "/shop/themes-occasions",
+  },
+  "custom-printing": {
+    image: customImg,
+    eyebrow: "Made for you",
+    title: "Personalized signs & banners",
+    cta: "Start a custom order",
+    href: "/shop/custom-printing",
+  },
+};
 
 export const ShopMenu = () => {
   const [open, setOpen] = useState(false);
@@ -24,7 +86,6 @@ export const ShopMenu = () => {
     openTimer.current = null;
     closeTimer.current = null;
   };
-
   const scheduleOpen = () => {
     clearTimers();
     openTimer.current = window.setTimeout(() => setOpen(true), OPEN_DELAY);
@@ -35,7 +96,6 @@ export const ShopMenu = () => {
   };
 
   useEffect(() => clearTimers, []);
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -45,11 +105,18 @@ export const ShopMenu = () => {
   }, []);
 
   const activeCat = CATALOG.find((c) => c.slug === activeSlug) ?? CATALOG[0];
-  const activePinned = activeCat ? pinnedChildren(activeCat) : [];
-  // Use pinned children as columns; fall back to all children if none pinned.
-  const columnSource = activePinned.length
-    ? activePinned
-    : (activeCat?.children ?? []).slice(0, 6);
+
+  // Build the columns to display: prefer pinned children, fall back to all children.
+  const { columns, hiddenCount } = useMemo(() => {
+    if (!activeCat) return { columns: [] as Category[], hiddenCount: 0 };
+    const pinned = pinnedChildren(activeCat);
+    const source = pinned.length ? pinned : activeCat.children ?? [];
+    const cols = source.slice(0, MAX_COLS);
+    const hidden = Math.max(0, (activeCat.children?.length ?? 0) - cols.length);
+    return { columns: cols, hiddenCount: hidden };
+  }, [activeCat]);
+
+  const promo = activeCat ? PROMO_BY_CATEGORY[activeCat.slug] : undefined;
 
   return (
     <div
@@ -63,7 +130,7 @@ export const ShopMenu = () => {
         onFocus={scheduleOpen}
         aria-expanded={open}
         aria-haspopup="true"
-        className="inline-flex h-11 items-center gap-2 rounded-full bg-sage px-5 text-[13.5px] font-bold uppercase tracking-[0.08em] text-sage-foreground shadow-sm transition-colors hover:bg-sage/90"
+        className="inline-flex h-11 items-center gap-2 rounded-full bg-sage px-5 text-[13px] font-bold uppercase tracking-[0.1em] text-sage-foreground shadow-sm transition-colors hover:bg-sage/90"
       >
         <LayoutGrid className="h-4 w-4" aria-hidden />
         Browse Now
@@ -73,17 +140,25 @@ export const ShopMenu = () => {
         />
       </button>
 
+      {/* Anchored to header viewport, not the button — keeps it on-screen */}
       {open && (
         <div
           onMouseEnter={clearTimers}
           onMouseLeave={scheduleClose}
           role="region"
           aria-label="Shop categories"
-          className="absolute left-0 top-full z-40 mt-2 w-[min(1180px,94vw)] overflow-hidden rounded-[18px] border border-header-border/80 bg-card shadow-card animate-in fade-in slide-in-from-top-2 duration-150"
+          className="fixed left-1/2 top-[var(--mega-top,128px)] z-40 w-[min(1200px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-2xl border border-header-border/70 bg-card shadow-2xl ring-1 ring-foreground/[0.04] animate-in fade-in slide-in-from-top-2 duration-150"
+          style={{ top: "var(--header-bottom, 128px)" }}
+          ref={(el) => {
+            if (!el) return;
+            const header = document.querySelector("header");
+            const rect = header?.getBoundingClientRect();
+            if (rect) el.style.top = `${rect.bottom + 8}px`;
+          }}
         >
-          <div className="grid grid-cols-[230px_1fr_280px]">
-            {/* Left rail */}
-            <ul className="border-r border-header-border/60 bg-background/40 py-2">
+          <div className="grid grid-cols-[240px_1fr_300px]">
+            {/* ── Left rail ── */}
+            <ul className="border-r border-header-border/60 bg-muted/30 py-2">
               {CATALOG.map((cat) => {
                 const isActive = cat.slug === activeSlug;
                 return (
@@ -93,21 +168,23 @@ export const ShopMenu = () => {
                       onClick={() => setOpen(false)}
                       onMouseEnter={() => setActiveSlug(cat.slug)}
                       onFocus={() => setActiveSlug(cat.slug)}
-                      className={`group flex items-center gap-2.5 border-l-2 px-4 py-2.5 text-[13.5px] font-semibold transition-colors ${
+                      className={`group flex items-center gap-3 border-l-[3px] px-4 py-3 text-[13.5px] font-semibold transition-colors ${
                         isActive
-                          ? "border-sage bg-sage-soft/60 text-foreground"
-                          : "border-transparent text-foreground/80 hover:bg-sage-soft/30 hover:text-foreground"
+                          ? "border-sage bg-card text-foreground"
+                          : "border-transparent text-foreground/75 hover:bg-card/60 hover:text-foreground"
                       }`}
                     >
                       {cat.emoji && (
-                        <span aria-hidden className="text-[16px]">
+                        <span aria-hidden className="text-[17px] leading-none">
                           {cat.emoji}
                         </span>
                       )}
                       <span className="flex-1 truncate">{cat.name}</span>
                       <ChevronRight
-                        className={`h-4 w-4 transition-colors ${
-                          isActive ? "text-sage" : "text-foreground/30 group-hover:text-foreground/60"
+                        className={`h-4 w-4 transition-all ${
+                          isActive
+                            ? "text-sage translate-x-0.5"
+                            : "text-foreground/25 group-hover:text-foreground/50"
                         }`}
                         aria-hidden
                       />
@@ -117,34 +194,49 @@ export const ShopMenu = () => {
               })}
             </ul>
 
-            {/* Middle pane */}
-            <div className="min-w-0 p-6">
+            {/* ── Middle pane ── */}
+            <div className="min-w-0 px-7 py-6">
               {activeCat && (
-                <Link
-                  to={categoryHref(activeCat.slug)}
-                  onClick={() => setOpen(false)}
-                  className="mb-4 inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.14em] text-sage hover:underline"
-                >
-                  Shop all {activeCat.name}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                <div className="mb-5 flex items-end justify-between gap-4">
+                  <div>
+                    <h3 className="text-[18px] font-extrabold tracking-tight text-foreground">
+                      {activeCat.name}
+                    </h3>
+                    {activeCat.hint && (
+                      <p className="mt-0.5 text-[12px] text-foreground/55">
+                        {activeCat.hint}
+                      </p>
+                    )}
+                  </div>
+                  <Link
+                    to={categoryHref(activeCat.slug)}
+                    onClick={() => setOpen(false)}
+                    className="inline-flex shrink-0 items-center gap-1 text-[11.5px] font-bold uppercase tracking-[0.14em] text-sage hover:underline"
+                  >
+                    Shop all
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               )}
-              {columnSource.length > 0 ? (
-                <div className="grid gap-x-6 gap-y-6 grid-cols-3">
-                  {columnSource.slice(0, 6).map((child) => {
+
+              {columns.length > 0 ? (
+                <div className={`grid gap-x-6 gap-y-6 ${columnsClass(columns.length)}`}>
+                  {columns.map((child) => {
                     const leaves = child.children ?? [];
+                    const visibleLeaves = leaves.slice(0, MAX_LEAVES_PER_COL);
+                    const hiddenLeaves = leaves.length - visibleLeaves.length;
                     return (
                       <div key={child.slug} className="min-w-0">
                         <Link
                           to={categoryHref(activeCat!.slug, child.slug)}
                           onClick={() => setOpen(false)}
-                          className="block pb-2 text-[13px] font-bold text-foreground hover:text-sage"
+                          className="block border-b border-header-border/60 pb-2 text-[13px] font-bold uppercase tracking-[0.08em] text-foreground hover:text-sage"
                         >
                           {child.name}
                         </Link>
-                        {leaves.length > 0 ? (
-                          <ul className="space-y-1.5">
-                            {leaves.slice(0, 8).map((leaf) => (
+                        {visibleLeaves.length > 0 ? (
+                          <ul className="mt-2.5 space-y-1.5">
+                            {visibleLeaves.map((leaf) => (
                               <li key={leaf.slug}>
                                 <Link
                                   to={categoryHref(activeCat!.slug, child.slug, leaf.slug)}
@@ -155,80 +247,112 @@ export const ShopMenu = () => {
                                 </Link>
                               </li>
                             ))}
-                            {leaves.length > 8 && (
+                            {hiddenLeaves > 0 && (
                               <li>
                                 <Link
                                   to={categoryHref(activeCat!.slug, child.slug)}
                                   onClick={() => setOpen(false)}
-                                  className="inline-flex items-center gap-1 pt-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-sage hover:underline"
+                                  className="inline-flex items-center gap-1 pt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-sage hover:underline"
                                 >
-                                  View all
+                                  +{hiddenLeaves} more
                                   <ArrowRight className="h-3 w-3" />
                                 </Link>
                               </li>
                             )}
                           </ul>
-                        ) : null}
+                        ) : (
+                          <Link
+                            to={categoryHref(activeCat!.slug, child.slug)}
+                            onClick={() => setOpen(false)}
+                            className="mt-2.5 inline-flex items-center gap-1 text-[12px] font-semibold text-sage hover:underline"
+                          >
+                            Shop {child.name}
+                            <ArrowRight className="h-3 w-3" />
+                          </Link>
+                        )}
                       </div>
                     );
                   })}
                 </div>
               ) : (
                 <p className="text-sm text-foreground/60">
-                  Browse {activeCat?.name} →
+                  Browse all {activeCat?.name} →
                 </p>
               )}
 
-              {/* Footer */}
-              <div className="mt-7 flex items-center justify-between border-t border-header-border/60 pt-4">
-                <p className="text-[12px] text-foreground/55">
-                  Hover a category on the left to explore.
-                </p>
+              {hiddenCount > 0 && (
                 <Link
-                  to="/shop"
+                  to={categoryHref(activeCat!.slug)}
                   onClick={() => setOpen(false)}
-                  className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-foreground hover:text-sage"
+                  className="mt-6 inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-foreground/70 hover:text-sage"
                 >
-                  Shop all products
+                  View all {(activeCat!.children?.length ?? 0)} {activeCat!.name.toLowerCase()} categories
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
-              </div>
+              )}
             </div>
 
-            {/* Right promo */}
+            {/* ── Right promo ── */}
             <div className="border-l border-header-border/60 p-4">
-              <Link
-                to="/shop"
-                onClick={() => setOpen(false)}
-                className="group relative flex h-full min-h-[280px] flex-col justify-end overflow-hidden rounded-[14px] bg-gradient-to-br from-sage via-sage/80 to-foreground/80 p-5 text-sage-foreground"
-              >
-                <div
-                  aria-hidden
-                  className="absolute inset-0 opacity-30 mix-blend-overlay"
-                  style={{
-                    backgroundImage:
-                      "radial-gradient(circle at 20% 20%, rgba(255,255,255,0.5) 0, transparent 40%), radial-gradient(circle at 80% 70%, rgba(255,255,255,0.3) 0, transparent 45%)",
-                  }}
-                />
-                <div className="relative">
-                  <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] opacity-80">
-                    Featured
-                  </p>
-                  <p className="mt-1 text-[20px] font-extrabold leading-tight">
-                    Everything for your next party
-                  </p>
-                  <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-background/20 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] backdrop-blur transition-colors group-hover:bg-background/30">
-                    Shop now
-                    <ArrowRight className="h-3 w-3" />
-                  </span>
-                </div>
-              </Link>
+              {promo ? (
+                <Link
+                  to={promo.href}
+                  onClick={() => setOpen(false)}
+                  className="group relative flex h-full min-h-[320px] flex-col justify-end overflow-hidden rounded-xl"
+                >
+                  <img
+                    src={promo.image}
+                    alt=""
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                  <div
+                    aria-hidden
+                    className="absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/40 to-transparent"
+                  />
+                  <div className="relative p-5 text-background">
+                    <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] opacity-85">
+                      {promo.eyebrow}
+                    </p>
+                    <p className="mt-1 text-[19px] font-extrabold leading-tight">
+                      {promo.title}
+                    </p>
+                    <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-background px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-foreground transition-transform group-hover:translate-x-0.5">
+                      {promo.cta}
+                      <ArrowRight className="h-3 w-3" />
+                    </span>
+                  </div>
+                </Link>
+              ) : (
+                <div className="h-full min-h-[320px] rounded-xl bg-muted/40" />
+              )}
             </div>
+          </div>
+
+          {/* Footer */}
+          <div className="flex items-center justify-between border-t border-header-border/60 bg-muted/30 px-6 py-3">
+            <p className="text-[12px] text-foreground/55">
+              Free local delivery over $75 · Tampa, FL
+            </p>
+            <Link
+              to="/shop"
+              onClick={() => setOpen(false)}
+              className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-foreground hover:text-sage"
+            >
+              Shop all products
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </div>
       )}
     </div>
   );
 };
+
+function columnsClass(n: number) {
+  if (n <= 1) return "grid-cols-1";
+  if (n === 2) return "grid-cols-2";
+  if (n === 3) return "grid-cols-3";
+  return "grid-cols-4";
+}
 
 export default ShopMenu;
