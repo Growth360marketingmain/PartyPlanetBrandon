@@ -1,10 +1,10 @@
-import { useCategories } from "@/lib/woo";
+import { COLOR_FILTERS } from "@/config/catalog";
 
 export interface FiltersState {
-  category?: string;
   minPrice?: number;
   maxPrice?: number;
   onSaleOnly?: boolean;
+  colors?: string[];
 }
 
 export const FilterSidebar = ({
@@ -16,9 +16,12 @@ export const FilterSidebar = ({
   onChange: (next: FiltersState) => void;
   onReset: () => void;
 }) => {
-  const categories = useCategories();
-
-  const setCategory = (slug?: string) => onChange({ ...value, category: slug });
+  const toggleColor = (slug: string) => {
+    const set = new Set(value.colors ?? []);
+    if (set.has(slug)) set.delete(slug);
+    else set.add(slug);
+    onChange({ ...value, colors: set.size ? Array.from(set) : undefined });
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -33,47 +36,7 @@ export const FilterSidebar = ({
         </button>
       </div>
 
-      <div>
-        <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-foreground/55">
-          Categories
-        </h3>
-        <ul className="space-y-1">
-          <li>
-            <button
-              type="button"
-              onClick={() => setCategory(undefined)}
-              className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 text-[14px] transition-colors ${
-                !value.category
-                  ? "bg-sage-soft font-semibold text-foreground"
-                  : "text-foreground/75 hover:bg-sage-soft/60"
-              }`}
-            >
-              <span>All products</span>
-            </button>
-          </li>
-          {categories.map((c) => (
-            <li key={c.slug}>
-              <button
-                type="button"
-                onClick={() => setCategory(c.slug)}
-                className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 text-[14px] transition-colors ${
-                  value.category === c.slug
-                    ? "bg-sage-soft font-semibold text-foreground"
-                    : "text-foreground/75 hover:bg-sage-soft/60"
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <span aria-hidden>{c.emoji}</span>
-                  {c.label}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="h-px bg-header-border/70" />
-
+      {/* Price */}
       <div>
         <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-foreground/55">
           Price
@@ -124,6 +87,38 @@ export const FilterSidebar = ({
 
       <div className="h-px bg-header-border/70" />
 
+      {/* Color */}
+      <div>
+        <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-foreground/55">
+          Color
+        </h3>
+        <div className="grid grid-cols-7 gap-2">
+          {COLOR_FILTERS.map((c) => {
+            const active = value.colors?.includes(c.slug);
+            const isLight = ["#ffffff", "#f4f4f4", "#f4ead5", "#aaf0c1", "#bfff00", "#ffd800", "#ffd700"].includes(c.hex.toLowerCase());
+            return (
+              <button
+                key={c.slug}
+                type="button"
+                onClick={() => toggleColor(c.slug)}
+                title={c.name}
+                aria-label={c.name}
+                aria-pressed={active}
+                className={`group relative h-7 w-7 rounded-full transition-all ${
+                  active
+                    ? "ring-2 ring-sage ring-offset-2 ring-offset-background scale-110"
+                    : "ring-1 ring-header-border hover:scale-110"
+                } ${isLight ? "ring-header-border" : ""}`}
+                style={{ backgroundColor: c.hex }}
+              />
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="h-px bg-header-border/70" />
+
+      {/* Offers */}
       <div>
         <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-foreground/55">
           Offers

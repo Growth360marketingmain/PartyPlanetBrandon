@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import type { FiltersState } from "./FilterSidebar";
-import { useCategories } from "@/lib/woo";
+import { COLOR_FILTERS } from "@/config/catalog";
 
 export const ActiveFilterChips = ({
   value,
@@ -9,18 +9,8 @@ export const ActiveFilterChips = ({
   value: FiltersState;
   onChange: (next: FiltersState) => void;
 }) => {
-  const categories = useCategories();
   const chips: { key: string; label: string; clear: () => void }[] = [];
 
-  if (value.category) {
-    const c = categories.find((c) => c.slug === value.category);
-    if (c)
-      chips.push({
-        key: "cat",
-        label: c.label,
-        clear: () => onChange({ ...value, category: undefined }),
-      });
-  }
   if (value.onSaleOnly)
     chips.push({ key: "sale", label: "On sale", clear: () => onChange({ ...value, onSaleOnly: false }) });
   if (typeof value.minPrice === "number")
@@ -35,6 +25,21 @@ export const ActiveFilterChips = ({
       label: `Max $${value.maxPrice}`,
       clear: () => onChange({ ...value, maxPrice: undefined }),
     });
+  for (const slug of value.colors ?? []) {
+    const c = COLOR_FILTERS.find((x) => x.slug === slug);
+    if (!c) continue;
+    chips.push({
+      key: `color-${slug}`,
+      label: c.name,
+      clear: () =>
+        onChange({
+          ...value,
+          colors: (value.colors ?? []).filter((s) => s !== slug).length
+            ? (value.colors ?? []).filter((s) => s !== slug)
+            : undefined,
+        }),
+    });
+  }
 
   if (chips.length === 0) return null;
 

@@ -62,6 +62,8 @@ export interface ProductsQuery {
   minPrice?: number;
   maxPrice?: number;
   onSaleOnly?: boolean;
+  /** Color slugs (matched loosely against name/description for placeholder data). */
+  colors?: string[];
   page?: number;
   perPage?: number;
 }

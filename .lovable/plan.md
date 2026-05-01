@@ -1,88 +1,94 @@
-## Premium PDP Redesign
+## Shop Page Refinement — Real WooCommerce Taxonomy
 
-The current product page reads as childish because of cartoon balloon emoji on pastel candy backgrounds, an aggressive red discount price, an AliExpress-style urgency strip, a chunky multi-color "Safe Checkout" panel, a cramped middle column, and inconsistent spacing & typography. This plan rebuilds the PDP into a calm, editorial, premium WooCommerce template that will work for every product.
+Wire your full Party Planet category tree into a single shared data source, then surface it in two places: the Shop page sidebar (PLP) and the header mega menu. Both stay in sync because they read from the same file.
 
-### What changes (visible)
+---
 
-1. Real product photography
-   - Replace the SVG-emoji-on-pastel placeholders with curated Unsplash product photos per category (balloons, costumes, piñatas, decorations, tableware, gifts).
-   - Backgrounds become a single warm off-white. No more candy-blue / candy-pink tiles.
-   - Result: the gallery and every thumbnail across the site instantly look like a real store.
+### 1. Single source of truth for the catalog
 
-2. Layout & rhythm
-   - New 3-column proportions on desktop: gallery 6 / info 4 / sidebar 2 (currently 5/4/3 — sidebar is too wide and fights for attention).
-   - Outer max width tightened to 1320px and a generous 64px gap between gallery and info column.
-   - Consistent vertical rhythm token: every block in the info column separated by exactly 20px, with 32px before the CTA and 40px before variants. No more arbitrary 12/14/16/24 jumps.
-   - Breadcrumbs get more breathing room (28px above, 36px below) and a subtle hairline divider above the main grid.
+Create `src/config/catalog.ts` holding the full taxonomy as a typed nested tree:
 
-3. Info column (premium hierarchy)
-   - Eyebrow line: small uppercase category link in muted foreground (e.g. "Balloons").
-   - Title: Fraunces serif, 32–34px, semibold, tight tracking. One consistent display font for all product titles site-wide.
-   - Rating row: small filled stars + plain "(142 reviews)" link, no underline by default.
-   - Price: same Fraunces serif at 28px, in foreground color (not red). Compare-at price as muted strikethrough next to it. Replace the green "SAVE 24%" pill with a small, quiet "−24%" inline tag in muted foreground — premium stores never shout the discount.
-   - Short description: 2–3 lines of Inter 14px in muted foreground, replacing the bullet list.
-   - Optional highlights collapse into a small "Why you'll love it" expandable row (off by default) so the page breathes.
+```ts
+type Category = {
+  slug: string;
+  name: string;
+  href: string;        // /shop/{slug}
+  featured?: boolean;  // appears in hero rail
+  emoji?: string;      // for mega menu chips
+  children?: Category[];
+};
+```
 
-4. Remove the cheap social-proof strip
-   - Delete the "27 items sold in last 3 hours / 50 people are viewing" UrgencyStrip from the main info column.
-   - Replace with a single subtle line under the CTA: "In stock · Ships from Tampa today if ordered before 2pm" — the premium version of urgency.
+All 8 top-levels and ~120 subcategories from your list, preserving the 3-level depth (e.g. `themes-occasions → graduation → highschool → armwood`).
 
-5. Quiet payment & trust treatment
-   - Remove the bordered "GUARANTEED SAFE CHECKOUT" card with chunky colored Visa/MC/AMEX/Bitcoin tiles.
-   - Replace with a single thin row of monochrome SVG payment marks (Visa, Mastercard, Amex, Apple Pay, PayPal) at ~16px height, foreground/40 opacity, no card, no label. Sits 12px below the CTA.
+The "Shop by Color" group is **removed from the category tree** and lifted into a separate `COLOR_FILTERS` array (with hex values) so it can live in the filter sidebar as swatches on every PLP.
 
-6. CTAs (single primary)
-   - Primary: "Add to cart" — solid sage, sentence case (not uppercase), 48px height, subtle shadow.
-   - Secondary: "Buy it now" — outline / ghost style with foreground border, sentence case.
-   - Quantity stepper sits to the left of the primary at the same height.
+### 2. Shop page sidebar — collapsible accordion
 
-7. Sidebar (right rail) — calmer
-   - Drop the sage-soft "Unbeatable Quality" promo card with the cartoon bottle SVG. Replace with a simple typographic block: small eyebrow ("Member Perk"), Fraunces line ("Free shipping on orders over $75"), thin sage underline link ("Learn more →"). No illustration.
-   - Trust list: thin 1.5px-stroke line icons, no filled circles, no sage tint pills. Just icon + label, 14px, muted foreground.
-   - "Recent Products": rename to "You might also like", thumbnails on warm off-white (no border), product name in Fraunces 14px, price in Inter. Limit to 3.
+Rebuild `src/components/shop/CategorySidebar.tsx` using `Accordion` from shadcn:
 
-8. Tabs section
-   - Remove the heavy white card with border around the tabs. Use a flush layout with a thin top hairline divider, sage underline on active tab, Fraunces tab labels in 16px.
-   - More vertical room (72px above, 56px below).
+- Top-level categories rendered as accordion triggers (chevron, count of children).
+- Expanding reveals direct children. If a child also has children (e.g. *Graduation → Highschool*), it nests one more accordion level inside.
+- Active branch (based on current route) auto-opens via `defaultValue`.
+- Sticky on desktop (`lg:sticky lg:top-24`); on mobile collapses behind a "Filters & categories" Sheet drawer.
+- Subtle hover: sage indent line on the active item, no heavy borders.
 
-9. Recently viewed
-   - Section header: "You may also like" in Fraunces 28px, no "See All →" arrow link competing.
-   - Cards on the warm off-white page background (no sage tint container, no colored cards). Use the same premium ProductCard treatment as the rest of the site.
+### 3. Hero category rail — featured tiles
 
-10. Tone & color discipline
-    - Remove the bright `text-badge-red` from price.
-    - Reserve sage strictly for: primary CTA, active tab underline, hover/active accents. Not for icons, pills, or backgrounds in the info column.
-    - Borders move from `header-border` to a new lighter `border-subtle` token (1px, ~6% black) used consistently everywhere on the PDP.
+Replace the existing `CategoryCardsRail` on the Shop page with a 6-tile editorial rail above the grid:
 
-### Files to add / modify
+```text
+┌──────────┬──────────┬──────────┬──────────┬──────────┬──────────┐
+│ Balloons │ Birthdays│ Costumes │ Seasonal │  Party   │ Themes & │
+│          │          │          │          │ Supplies │Occasions │
+└──────────┴──────────┴──────────┴──────────┴──────────┴──────────┘
+```
 
-Add
-- `src/lib/woo/photos.ts` — curated Unsplash photo URLs per category (3 images each) so products look real immediately.
+Each tile: pastel gradient background, large icon/illustration, title in Fraunces, a 3-keyword hint (e.g. *"Latex · Foil · Numbered"*), arrow chip on hover, links to that category PLP. Reuses the styling language already established on the homepage.
 
-Modify
-- `src/lib/woo/placeholder.ts` — pull image URLs from `photos.ts` instead of generating emoji SVGs. Keep all other product data unchanged.
-- `src/pages/Product.tsx` — new 6/4/2 grid, new spacing rhythm, eyebrow + Fraunces title, removed UrgencyStrip + PaymentBadges card, new "ships today" line, new CTA hierarchy, restructured sidebar.
-- `src/components/shop/pdp/Gallery.tsx` — warm off-white background, no inner padding, hairline border only, removed wishlist heart from gallery (moves to icon row beside the title).
-- `src/components/shop/pdp/Highlights.tsx` — replace filled sage circle checkmarks with thin sage check icons; tighter type.
-- `src/components/shop/pdp/PaymentBadges.tsx` — rewrite as a single inline row of monochrome SVG marks (no card wrapper, no label, no Bitcoin).
-- `src/components/shop/pdp/SidebarTrustList.tsx` — line icons, no pill backgrounds.
-- `src/components/shop/pdp/SidebarPromoCard.tsx` — typographic block, no illustration.
-- `src/components/shop/pdp/RecentProductsWidget.tsx` — Fraunces titles, no borders on thumbs.
-- `src/components/shop/pdp/ProductTabs.tsx` — flush layout, hairline divider, Fraunces tab labels.
-- `src/components/shop/pdp/RecentlyViewedCard.tsx` — match the standard premium ProductCard styling.
-- `src/index.css` & `tailwind.config.ts` — add `border-subtle` token, define a `--bg-warm` off-white surface for image backgrounds.
+### 4. Filter sidebar additions
 
-Remove from the PDP
-- `UrgencyStrip` component usage (the file stays but is no longer rendered).
-- The bordered "Description / Reviews" wrapper card.
-- The sage-tinted "Recently viewed items" container.
+Below the categories block, the filter card gains:
+- **Color** — swatch grid using `COLOR_FILTERS` (Bermuda Blue, Burgundy, Rose Gold, etc. with their actual hex). Multi-select chip behavior, ring on selected.
+- **Price** — existing slider, kept.
+- **Availability** — In stock toggle, kept.
+- **Clear all** — pill at top when any filter is active.
 
-### Non-goals
+### 5. Header mega menu
 
-- Header, footer, homepage, category, and cart pages are untouched in this pass.
-- Variant selector, quantity stepper, and review content remain functionally the same.
-- WooCommerce data layer / hooks are not modified.
+Refactor `src/components/MegaMenu.tsx` so it reads from the same `catalog.ts`:
 
-### Result
+- Header nav shows the 8 top-level categories (or the 6 featured + "All Categories" link if 8 is too many for the bar).
+- Hovering opens a full-width panel with up to 4 columns:
+  - Columns auto-distribute the children of that category.
+  - Deeper subcategories (3rd level) shown as small muted text under each parent.
+  - One column reserved for a featured promo tile (e.g. "New for 2026" / current seasonal push).
+- Mobile: drawer with the same accordion component as the sidebar — same data, same UX.
 
-A single, consistent, premium product template that flows top-to-bottom: breadcrumb → real photo + restrained info column → quiet trust rail → flush tabs → editorial "you may also like" — with one display serif, one sans, one accent color used sparingly, and a strict spacing scale.
+### 6. Routing
+
+`Shop.tsx` already exists. Add:
+- `/shop/:categorySlug` and `/shop/:categorySlug/:subSlug` and `/shop/:categorySlug/:subSlug/:leafSlug` — all render the same `Shop` page component, scoped by the route params.
+- Breadcrumbs at the top of the PLP show the active path (Home / Shop / Themes & Occasions / Graduation / Highschool / Armwood).
+- Page title + intro paragraph come from the matched category's metadata (you can edit per category later).
+
+### 7. What I'm intentionally **not** changing this round
+
+- Product card design (already premium).
+- Cart drawer / checkout.
+- PDP.
+- The actual product data layer (still mocked) — when you connect Woo, only the data hook changes, the UI stays.
+
+---
+
+### Technical notes
+
+- `catalog.ts` exports `CATALOG` (tree), `FEATURED_CATEGORIES` (slug list), `COLOR_FILTERS`, and helper `findCategoryBySlugPath(path[])`.
+- Active-route detection uses `useLocation()` so both sidebar and breadcrumbs derive from one source.
+- All routes (`/shop/:slug/...`) are added to `App.tsx` as a single route with optional segments via a splat (`/shop/*`) so we don't have to enumerate three separate route patterns.
+- Mega menu hover intent (90ms) and keyboard nav already implemented earlier — preserved.
+- No backend work yet. When Woo goes live, the categories can either stay in `catalog.ts` (curated, fast, editorial control) or be hydrated from `wc/v3/products/categories` — your call later.
+
+---
+
+**Ready to build?** Approve and I'll ship it in one pass.
