@@ -17,7 +17,8 @@ import customImg from "@/assets/cat-graduation.png";
 const OPEN_DELAY = 60;
 const CLOSE_DELAY = 160;
 const MAX_COLS = 4;
-const MAX_LEAVES_PER_COL = 7;
+const MAX_LEAVES_PER_COL = 9;
+const FLAT_TILE_LIMIT = 12;
 
 const PROMO_BY_CATEGORY: Record<
   string,
@@ -115,6 +116,25 @@ export const ShopMenu = () => {
     const hidden = Math.max(0, (activeCat.children?.length ?? 0) - cols.length);
     return { columns: cols, hiddenCount: hidden };
   }, [activeCat]);
+
+  // "Deep" = at least one column has its own children (grandchildren of activeCat).
+  // Drives whether we render the multi-column list or the flat tile grid.
+  const isDeep = useMemo(
+    () => columns.some((c) => (c.children?.length ?? 0) > 0),
+    [columns],
+  );
+
+  // Flat tiles: prefer pinned children, fall back to first N of all children.
+  const flatTiles = useMemo(() => {
+    if (!activeCat) return [] as Category[];
+    const pinned = pinnedChildren(activeCat);
+    const source = pinned.length ? pinned : activeCat.children ?? [];
+    return source.slice(0, FLAT_TILE_LIMIT);
+  }, [activeCat]);
+  const flatHidden = Math.max(
+    0,
+    (activeCat?.children?.length ?? 0) - flatTiles.length,
+  );
 
   const promo = activeCat ? PROMO_BY_CATEGORY[activeCat.slug] : undefined;
 
