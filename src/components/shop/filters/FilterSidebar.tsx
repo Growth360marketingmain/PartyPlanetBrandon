@@ -1,20 +1,24 @@
-import { COLOR_FILTERS } from "@/config/catalog";
+import { COLOR_FILTERS, AUDIENCE_FILTERS, isCostumesPath } from "@/config/catalog";
 
 export interface FiltersState {
   minPrice?: number;
   maxPrice?: number;
   onSaleOnly?: boolean;
   colors?: string[];
+  audience?: string[];
 }
 
 export const FilterSidebar = ({
   value,
   onChange,
   onReset,
+  activePath,
 }: {
   value: FiltersState;
   onChange: (next: FiltersState) => void;
   onReset: () => void;
+  /** Used to show contextual filters (e.g. Audience under Costumes). */
+  activePath?: string[];
 }) => {
   const toggleColor = (slug: string) => {
     const set = new Set(value.colors ?? []);
@@ -22,6 +26,15 @@ export const FilterSidebar = ({
     else set.add(slug);
     onChange({ ...value, colors: set.size ? Array.from(set) : undefined });
   };
+
+  const toggleAudience = (slug: string) => {
+    const set = new Set(value.audience ?? []);
+    if (set.has(slug)) set.delete(slug);
+    else set.add(slug);
+    onChange({ ...value, audience: set.size ? Array.from(set) : undefined });
+  };
+
+  const showAudience = isCostumesPath(activePath ?? []);
 
   return (
     <div className="flex flex-col gap-6">
@@ -35,6 +48,38 @@ export const FilterSidebar = ({
           Reset
         </button>
       </div>
+
+      {/* Audience (contextual — Costumes only) */}
+      {showAudience && (
+        <>
+          <div>
+            <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-foreground/55">
+              Audience
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {AUDIENCE_FILTERS.map((a) => {
+                const active = value.audience?.includes(a.slug);
+                return (
+                  <button
+                    key={a.slug}
+                    type="button"
+                    onClick={() => toggleAudience(a.slug)}
+                    aria-pressed={active}
+                    className={`rounded-full px-3 py-1.5 text-[12.5px] font-medium transition-all ${
+                      active
+                        ? "bg-sage text-sage-foreground shadow-sm"
+                        : "bg-sage-soft/70 text-foreground/75 hover:bg-sage-soft"
+                    }`}
+                  >
+                    {a.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="h-px bg-header-border/70" />
+        </>
+      )}
 
       {/* Price */}
       <div>
