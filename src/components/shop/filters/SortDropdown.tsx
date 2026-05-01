@@ -24,12 +24,13 @@ export const SortDropdown = ({
   onChange: (v: SortValue) => void;
 }) => (
   <Select value={value} onValueChange={(v) => onChange(v as SortValue)}>
-    <SelectTrigger className="h-10 w-[180px] rounded-full border-header-border bg-white text-[13px]">
-      <SelectValue placeholder="Sort" />
+    <SelectTrigger className="h-10 w-[200px] rounded-full border-header-border/80 bg-card text-[13px] font-medium shadow-soft transition-colors hover:border-sage/50">
+      <span className="text-foreground/55 mr-1">Sort:</span>
+      <SelectValue placeholder="Featured" />
     </SelectTrigger>
     <SelectContent>
       {options.map((o) => (
-        <SelectItem key={o.value} value={o.value} className="text-[13px]">
+        <SelectItem key={o.value} value={o.value} className="text-[13px] font-medium">
           {o.label}
         </SelectItem>
       ))}

@@ -51,8 +51,8 @@ const Shop = () => {
       <Header />
       <main>
         {/* Page hero / breadcrumbs */}
-        <section className="w-full bg-background">
-          <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-9 pb-3 sm:pb-4">
+        <section className="premium-grain w-full border-b border-header-border/60 bg-gradient-to-b from-[hsl(45,42%,98%)] to-background">
+          <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-6 sm:pt-9 md:pt-12 pb-5 sm:pb-7">
             <Breadcrumbs
               items={[
                 { label: "Home", href: "/" },
@@ -60,31 +60,38 @@ const Shop = () => {
                 ...(activeCategory ? [{ label: activeCategory.label }] : []),
               ]}
             />
-            <h1 className="mt-3 text-[26px] sm:text-[30px] md:text-[36px] font-bold tracking-tight text-foreground">
-              {activeCategory ? `${activeCategory.emoji} ${activeCategory.label}` : "Shop all products"}
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-[14px] text-foreground/65">
-              Hand-picked party essentials shipped fast. Filter by category, price, and offers to find exactly what you need.
-            </p>
-            <div className="mt-5">
+            <div className="mt-4 flex flex-col gap-2">
+              <span className="eyebrow text-sage">
+                {activeCategory ? "Collection" : "The Shop"}
+              </span>
+              <h1 className="font-display text-[34px] sm:text-[42px] md:text-[52px] font-medium leading-[1.05] tracking-tight text-foreground">
+                {activeCategory ? activeCategory.label : "Shop all products"}
+              </h1>
+              <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-foreground/65">
+                Hand-picked party essentials, shipped fast. Filter by category, price, and offers to find exactly what you need for the moment.
+              </p>
+            </div>
+            <div className="mt-7">
               <CategoryCardsRail activeSlug={filters.category} />
             </div>
           </div>
         </section>
 
         <section className="w-full bg-background">
-          <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pb-10 md:pb-14">
+          <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-8 md:pt-10 pb-14 md:pb-20">
             <div className="grid gap-6 lg:grid-cols-[260px_1fr] lg:gap-8">
               {/* Desktop sidebar */}
               <aside className="hidden lg:block">
                 <div className="sticky top-28">
-                  <FilterSidebar value={filters} onChange={setFilters} onReset={reset} />
+                  <div className="rounded-[14px] bg-card p-5 ring-1 ring-header-border/80 shadow-soft">
+                    <FilterSidebar value={filters} onChange={setFilters} onReset={reset} />
+                  </div>
                 </div>
               </aside>
 
               {/* Main column */}
               <div className="min-w-0">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-card px-4 py-3 ring-1 ring-header-border/80 shadow-soft">
                   <div className="flex items-center gap-3">
                     <FilterDrawer
                       value={filters}
@@ -93,7 +100,8 @@ const Shop = () => {
                       resultCount={total}
                     />
                     <p className="text-[13px] text-foreground/65">
-                      <strong className="text-foreground">{total}</strong>{" "}
+                      Showing{" "}
+                      <strong className="font-semibold text-foreground tabular-nums">{total}</strong>{" "}
                       {total === 1 ? "product" : "products"}
                     </p>
                   </div>
