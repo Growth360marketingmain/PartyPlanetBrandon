@@ -2,7 +2,7 @@
 // Each category has 3 hotlinked images used as gallery shots site-wide.
 
 const u = (id: string) =>
-  `https://images.unsplash.com/photo-${id}?w=900&q=80&auto=format&fit=crop`;
+  `https://images.unsplash.com/photo-${id}?w=1250&h=1250&q=80&auto=format&fit=crop`;
 
 export const PHOTOS: Record<string, string[]> = {
   balloons: [
