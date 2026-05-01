@@ -21,8 +21,14 @@ export type Category = {
   emoji?: string;
   /** Marks a top-level as a hero rail tile on the Shop page. */
   featured?: boolean;
+  /** Top-level only: which sidebar tab this category belongs to. */
+  mode?: "type" | "occasion";
+  /** Children only: pin to the curated mega-menu slot (~top 10 surface). */
+  pinned?: boolean;
   children?: Category[];
 };
+
+export type AudienceFilter = { slug: string; name: string };
 
 export type ColorFilter = {
   slug: string;
