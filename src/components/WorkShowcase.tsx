@@ -107,7 +107,7 @@ export const WorkShowcase = () => (
       <div
         className="
           flex w-max items-stretch gap-4 sm:gap-5 px-5 sm:px-7
-          animate-marquee group-hover:[animation-play-state:paused]
+          animate-marquee-slow group-hover:[animation-play-state:paused]
           motion-reduce:animate-none
         "
         aria-label="Showcase of our balloon work"
