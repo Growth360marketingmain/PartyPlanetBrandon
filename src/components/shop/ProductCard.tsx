@@ -123,10 +123,10 @@ export const ProductCard = ({ product }: { product: Product }) => {
           <button
             type="button"
             onClick={handleAdd}
-            className="group/add relative flex h-10 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.12em] text-background transition-all duration-300 hover:bg-sage hover:shadow-soft"
+            className="group/add relative flex h-10 items-center justify-center gap-1.5 overflow-hidden rounded-full bg-foreground px-2 text-[11.5px] font-bold uppercase tracking-[0.1em] text-background transition-all duration-300 hover:bg-sage hover:shadow-soft"
           >
-            <ShoppingBag className="h-3.5 w-3.5 transition-transform duration-300 group-hover/add:-translate-y-0.5" />
-            Add to cart
+            <ShoppingBag className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover/add:-translate-y-0.5" />
+            <span className="whitespace-nowrap">Add to cart</span>
           </button>
         </div>
       </div>
