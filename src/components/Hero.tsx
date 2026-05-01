@@ -3,31 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import heroGraduation from "@/assets/hero-graduation.jpg";
 import heroGraduationVideo from "@/assets/hero-graduation.mp4.asset.json";
 import heroBalloons from "@/assets/hero-balloons.jpg";
-
-const highlights = [
-  { emoji: "🎉", label: "Your Party Starts Here!" },
-  { emoji: "🎊", label: "Celebrate Every Moment" },
-  { emoji: "🏬", label: "One-Stop Party Shop" },
-  { emoji: "🎈", label: "Make It Unforgettable!" },
-  { emoji: "🥳", label: "From Birthdays to Weddings" },
-  { emoji: "🎁", label: "Gifts for Every Occasion" },
-  { emoji: "✨", label: "Premium Party Supplies" },
-];
-
-const HighlightItem = ({ emoji, label }: { emoji: string; label: string }) => (
-  <li className="flex shrink-0 items-center gap-3 px-5 sm:px-7">
-    <span
-      aria-hidden
-      className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-sage-soft/70 text-base sm:text-lg leading-none ring-1 ring-sage/15"
-    >
-      {emoji}
-    </span>
-    <span className="whitespace-nowrap text-[12.5px] sm:text-[13.5px] font-semibold tracking-tight text-foreground/85">
-      {label}
-    </span>
-    <span aria-hidden className="ml-3 h-1 w-1 rounded-full bg-foreground/15" />
-  </li>
-);
+import WorkShowcase from "@/components/WorkShowcase";
 
 const Hero = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -152,30 +128,8 @@ const Hero = () => {
           </a>
         </div>
 
-        {/* Sliding marquee feature strip */}
-        <div
-          className="
-            group relative mt-3 sm:mt-4 md:mt-5 h-14 sm:h-16 overflow-hidden
-            rounded-full bg-gradient-to-b from-white to-sage-soft/30
-            ring-1 ring-sage/15
-            shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_10px_28px_-18px_rgba(45,90,61,0.35)]
-          "
-        >
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 sm:w-24 bg-gradient-to-r from-background via-background/85 to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 sm:w-24 bg-gradient-to-l from-background via-background/85 to-transparent" />
-
-          <ul
-            className="flex h-full w-max items-center animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none"
-            aria-label="Store highlights"
-          >
-            {highlights.map((h, i) => (
-              <HighlightItem key={`a-${i}`} emoji={h.emoji} label={h.label} />
-            ))}
-            {highlights.map((h, i) => (
-              <HighlightItem key={`b-${i}`} emoji={h.emoji} label={h.label} />
-            ))}
-          </ul>
-        </div>
+        {/* Our work — continuously revolving showcase */}
+        <WorkShowcase />
       </div>
     </section>
   );
