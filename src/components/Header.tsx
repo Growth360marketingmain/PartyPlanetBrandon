@@ -24,9 +24,6 @@ const Header = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const isMac =
-    typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/.test(navigator.platform);
-
   return (
     <header className="sticky top-0 z-30 w-full bg-header text-foreground border-b border-header-border/60 backdrop-blur supports-[backdrop-filter]:bg-header/95" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       {/* Top utility bar — desktop only */}
