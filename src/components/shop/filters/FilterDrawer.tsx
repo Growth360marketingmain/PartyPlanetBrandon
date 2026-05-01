@@ -30,7 +30,7 @@ export const FilterDrawer = ({
       <h2 className="mb-5 font-display text-[22px] font-medium tracking-tight">Browse</h2>
       <CategorySidebar activePath={activePath} />
       <div className="my-6 h-px bg-header-border/70" />
-      <FilterSidebar value={value} onChange={onChange} onReset={onReset} />
+      <FilterSidebar value={value} onChange={onChange} onReset={onReset} activePath={activePath} />
       <div className="sticky bottom-0 -mx-5 mt-8 border-t border-header-border bg-background p-5">
         <SheetClose asChild>
           <button
