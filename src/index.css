@@ -192,6 +192,36 @@ All colors MUST be HSL.
   }
 }
 
+/* ===== Falling confetti (footer) ===== */
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--confetti-opacity, 0.7);
+  }
+  92% {
+    opacity: var(--confetti-opacity, 0.7);
+  }
+  100% {
+    transform: translate3d(var(--confetti-drift, 20px), 110%, 0) rotate(var(--confetti-spin, 360deg));
+    opacity: 0;
+  }
+}
+
+.confetti-piece {
+  animation: confetti-fall linear infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 
 /* ===== Premium card / rail utilities ===== */
 @layer components {
