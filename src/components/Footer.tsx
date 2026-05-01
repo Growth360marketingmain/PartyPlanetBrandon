@@ -226,6 +226,9 @@ const Footer = () => {
         {/* Confetti ribbon at top edge */}
         <ConfettiRibbon />
 
+        {/* Continuously falling confetti */}
+        <FallingConfetti />
+
         {/* Soft top vignette + sage glow bottom-right */}
         <div
           aria-hidden
