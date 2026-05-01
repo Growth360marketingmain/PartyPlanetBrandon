@@ -1,98 +1,88 @@
-## XStore-style WooCommerce single product template
+## Premium PDP Redesign
 
-Rebuild `/product/:slug` to closely match the attached XStore product-page reference. Frontend-only — keeps using the existing Woo data layer (`useProduct`, `useRelatedProducts`, `useCart`, `buildWooCheckoutUrl`) so it maps 1:1 to real WooCommerce REST data when the live API is wired in. No backend work.
+The current product page reads as childish because of cartoon balloon emoji on pastel candy backgrounds, an aggressive red discount price, an AliExpress-style urgency strip, a chunky multi-color "Safe Checkout" panel, a cramped middle column, and inconsistent spacing & typography. This plan rebuilds the PDP into a calm, editorial, premium WooCommerce template that will work for every product.
 
-### Layout
+### What changes (visible)
 
-```text
-┌───────────────────────────────────────────────────────────────────────┐
-│ [Header — already exists]                                             │
-│ Breadcrumbs:  Home › Shop › {category} › {product.name}              │
-├───────────────────────────────────────────────────────────────────────┤
-│  LEFT (5/12)         CENTER (4/12)              RIGHT (3/12)         │
-│  ┌──────────────┐   ┌────────────────────┐   ┌────────────────────┐ │
-│  │  Big white   │   │ Title              │   │  Trust list        │ │
-│  │  product     │   │ ★★★★★ (1 review)   │   │  • Free delivery   │ │
-│  │  image card  │   │ SKU | Brand | Ret. │   │  • Secure payments │ │
-│  │  ♡           │   │ $15.49             │   │  • Satisfaction    │ │
-│  │              │   │ ✓ bullets          │   │  • Top-notch       │ │
-│  │  thumbs ▢▢▢  │   │ 🔥 12 sold / 3 hr  │   │ ┌──────────────┐   │ │
-│  └──────────────┘   │ 👁 34 viewing       │   │ │ Promo card   │   │ │
-│                     │ ── SAFE CHECKOUT ── │   │ └──────────────┘   │ │
-│                     │ [visa][mc][pp]…    │   │  Recent products   │ │
-│                     │                    │   │  ▢ name $          │ │
-│                     │ Qty [-1+] [Add]    │   │  ▢ name $          │ │
-│                     └────────────────────┘   └────────────────────┘ │
-├───────────────────────────────────────────────────────────────────────┤
-│  Tabs:  Description | Reviews (n)                                    │
-│  ┌─ Specification ──────────────┐  ┌─ Spec table ──────────────────┐ │
-│  │  Long description prose       │  │ Item Number      46860        │ │
-│  │  Key Benefits                 │  │ Weight           15 lb        │ │
-│  │  • bullet                     │  │ Brand            …            │ │
-│  │  • bullet                     │  │ Stock            In stock     │ │
-│  └───────────────────────────────┘  └───────────────────────────────┘ │
-├───────────────────────────────────────────────────────────────────────┤
-│  Recently viewed items (or Related)   See All →                      │
-│  [card][card][card][card][card]   each w/ image, badge, title,       │
-│                                   rating, price, sold/avail bar      │
-├───────────────────────────────────────────────────────────────────────┤
-│ [Footer — already exists]                                             │
-└───────────────────────────────────────────────────────────────────────┘
-```
+1. Real product photography
+   - Replace the SVG-emoji-on-pastel placeholders with curated Unsplash product photos per category (balloons, costumes, piñatas, decorations, tableware, gifts).
+   - Backgrounds become a single warm off-white. No more candy-blue / candy-pink tiles.
+   - Result: the gallery and every thumbnail across the site instantly look like a real store.
 
-### Sections to build
+2. Layout & rhythm
+   - New 3-column proportions on desktop: gallery 6 / info 4 / sidebar 2 (currently 5/4/3 — sidebar is too wide and fights for attention).
+   - Outer max width tightened to 1320px and a generous 64px gap between gallery and info column.
+   - Consistent vertical rhythm token: every block in the info column separated by exactly 20px, with 32px before the CTA and 40px before variants. No more arbitrary 12/14/16/24 jumps.
+   - Breadcrumbs get more breathing room (28px above, 36px below) and a subtle hairline divider above the main grid.
 
-1. **Breadcrumbs row** (already have component) — kept above the product area.
+3. Info column (premium hierarchy)
+   - Eyebrow line: small uppercase category link in muted foreground (e.g. "Balloons").
+   - Title: Fraunces serif, 32–34px, semibold, tight tracking. One consistent display font for all product titles site-wide.
+   - Rating row: small filled stars + plain "(142 reviews)" link, no underline by default.
+   - Price: same Fraunces serif at 28px, in foreground color (not red). Compare-at price as muted strikethrough next to it. Replace the green "SAVE 24%" pill with a small, quiet "−24%" inline tag in muted foreground — premium stores never shout the discount.
+   - Short description: 2–3 lines of Inter 14px in muted foreground, replacing the bullet list.
+   - Optional highlights collapse into a small "Why you'll love it" expandable row (off by default) so the page breathes.
 
-2. **3-column main area** — `lg:grid-cols-12` with `5 / 4 / 3` split. Falls back to single column on mobile, 2-col on `md`.
+4. Remove the cheap social-proof strip
+   - Delete the "27 items sold in last 3 hours / 50 people are viewing" UrgencyStrip from the main info column.
+   - Replace with a single subtle line under the CTA: "In stock · Ships from Tampa today if ordered before 2pm" — the premium version of urgency.
 
-3. **LEFT — Gallery card**
-   - White card, `rounded-2xl`, light gray ring, generous padding
-   - Wishlist heart button absolute top-right inside card
-   - Reuses existing `Gallery` component (main image + thumbnail strip)
+5. Quiet payment & trust treatment
+   - Remove the bordered "GUARANTEED SAFE CHECKOUT" card with chunky colored Visa/MC/AMEX/Bitcoin tiles.
+   - Replace with a single thin row of monochrome SVG payment marks (Visa, Mastercard, Amex, Apple Pay, PayPal) at ~16px height, foreground/40 opacity, no card, no label. Sits 12px below the CTA.
 
-4. **CENTER — Product info**
-   - Title (bold, 24–32px)
-   - Star rating + `(N customer reviews)` link to reviews tab
-   - Meta row: `SKU: …  |  Brand: …  |  Return: 30 days` (light dividers)
-   - Price (big sage green, sale crossed-out + save badge if `salePrice`)
-   - **Highlights bullets** — sage check icons; sourced from `product.shortDescription` (split on newline, with sensible defaults if single line)
-   - **Urgency strip** — flame icon "X items sold in last 3 hours" + eye icon "X people viewing now" (deterministic per-product so it's stable, not random per render)
-   - **Guaranteed Safe Checkout** divider + payment-icon row (Visa, Mastercard, PayPal, Amex, Bitcoin) — inline SVGs, no new deps
-   - Quantity stepper + sage **Add to Cart** button (full width). Buy-now button below.
+6. CTAs (single primary)
+   - Primary: "Add to cart" — solid sage, sentence case (not uppercase), 48px height, subtle shadow.
+   - Secondary: "Buy it now" — outline / ghost style with foreground border, sentence case.
+   - Quantity stepper sits to the left of the primary at the same height.
 
-5. **RIGHT — Sidebar**
-   - **Trust list** card (vertical): Free Delivery Across the US · Secure Payments · 100% Satisfaction Guarantee · Top-Notch Support — each with a small sage icon
-   - **Promo card** — sage-soft background, "Buy 1 Get 1 Free / Unbeatable Quality" + Shop Now link (links to `/shop`)
-   - **Recent products** widget — pulls 3 products from `useProducts()` (excluding the current one), small horizontal rows: thumb · name · stars · price
+7. Sidebar (right rail) — calmer
+   - Drop the sage-soft "Unbeatable Quality" promo card with the cartoon bottle SVG. Replace with a simple typographic block: small eyebrow ("Member Perk"), Fraunces line ("Free shipping on orders over $75"), thin sage underline link ("Learn more →"). No illustration.
+   - Trust list: thin 1.5px-stroke line icons, no filled circles, no sage tint pills. Just icon + label, 14px, muted foreground.
+   - "Recent Products": rename to "You might also like", thumbnails on warm off-white (no border), product name in Fraunces 14px, price in Inter. Limit to 3.
 
-6. **Tabs section** — `Tabs` from shadcn
-   - **Description** tab: two-column — left = prose (`product.description` + Key Benefits bullets) · right = spec table (Item Number, Weight, Brand, Category, Stock, SKU)
-   - **Reviews** tab: existing `ReviewsSection`
+8. Tabs section
+   - Remove the heavy white card with border around the tabs. Use a flush layout with a thin top hairline divider, sage underline on active tab, Fraunces tab labels in 16px.
+   - More vertical room (72px above, 56px below).
 
-7. **Recently viewed / Related rail** — horizontal grid, 5 cards on desktop. New compact `RecentlyViewedCard` showing image, sale badge, title, mini-rating, price, and a thin **stock progress bar** (`Available: X · Sold: Y`) — uses deterministic numbers from product id so it doesn't reshuffle.
-   - Data: `useRelatedProducts(product, 5)`; falls back to top products if related is short.
+9. Recently viewed
+   - Section header: "You may also like" in Fraunces 28px, no "See All →" arrow link competing.
+   - Cards on the warm off-white page background (no sage tint container, no colored cards). Use the same premium ProductCard treatment as the rest of the site.
 
-8. **Mobile sticky add-to-cart bar** — keep existing.
+10. Tone & color discipline
+    - Remove the bright `text-badge-red` from price.
+    - Reserve sage strictly for: primary CTA, active tab underline, hover/active accents. Not for icons, pills, or backgrounds in the info column.
+    - Borders move from `header-border` to a new lighter `border-subtle` token (1px, ~6% black) used consistently everywhere on the PDP.
 
-### New / changed files
+### Files to add / modify
 
-- **edit** `src/pages/Product.tsx` — full rebuild around the 3-column structure and new sub-components
-- **new** `src/components/shop/pdp/MetaRow.tsx` — SKU · Brand · Return strip
-- **new** `src/components/shop/pdp/Highlights.tsx` — sage check bullets from short description
-- **new** `src/components/shop/pdp/UrgencyStrip.tsx` — sold/viewing lines (deterministic numbers from product id)
-- **new** `src/components/shop/pdp/PaymentBadges.tsx` — inline SVG payment icons + "Guaranteed Safe Checkout" divider
-- **new** `src/components/shop/pdp/SidebarTrustList.tsx` — vertical green trust bullets
-- **new** `src/components/shop/pdp/SidebarPromoCard.tsx` — "Buy 1 Get 1 Free" sage promo card
-- **new** `src/components/shop/pdp/RecentProductsWidget.tsx` — small stacked product list for sidebar
-- **new** `src/components/shop/pdp/SpecTable.tsx` — two-column spec key/values
-- **new** `src/components/shop/pdp/RecentlyViewedCard.tsx` — compact card with stock/sold progress
-- **new** `src/components/shop/pdp/ProductTabs.tsx` — Description / Reviews tab shell
+Add
+- `src/lib/woo/photos.ts` — curated Unsplash photo URLs per category (3 images each) so products look real immediately.
 
-### Technical notes
+Modify
+- `src/lib/woo/placeholder.ts` — pull image URLs from `photos.ts` instead of generating emoji SVGs. Keep all other product data unchanged.
+- `src/pages/Product.tsx` — new 6/4/2 grid, new spacing rhythm, eyebrow + Fraunces title, removed UrgencyStrip + PaymentBadges card, new "ships today" line, new CTA hierarchy, restructured sidebar.
+- `src/components/shop/pdp/Gallery.tsx` — warm off-white background, no inner padding, hairline border only, removed wishlist heart from gallery (moves to icon row beside the title).
+- `src/components/shop/pdp/Highlights.tsx` — replace filled sage circle checkmarks with thin sage check icons; tighter type.
+- `src/components/shop/pdp/PaymentBadges.tsx` — rewrite as a single inline row of monochrome SVG marks (no card wrapper, no label, no Bitcoin).
+- `src/components/shop/pdp/SidebarTrustList.tsx` — line icons, no pill backgrounds.
+- `src/components/shop/pdp/SidebarPromoCard.tsx` — typographic block, no illustration.
+- `src/components/shop/pdp/RecentProductsWidget.tsx` — Fraunces titles, no borders on thumbs.
+- `src/components/shop/pdp/ProductTabs.tsx` — flush layout, hairline divider, Fraunces tab labels.
+- `src/components/shop/pdp/RecentlyViewedCard.tsx` — match the standard premium ProductCard styling.
+- `src/index.css` & `tailwind.config.ts` — add `border-subtle` token, define a `--bg-warm` off-white surface for image backgrounds.
 
-- All product fields come from existing `Product` type. Fields the screenshot shows that aren't on `Product` yet (SKU, brand, item number, weight, etc.) are derived deterministically from `product.id` so the template is stable and ready for real Woo fields — when the REST integration lands, only `placeholder.ts` / the type needs to extend with `sku`, `brand`, `attributes`, etc.
-- Colors: sage green (`--sage`) drives accents to match the XStore green; white cards on `--background` cream; light gray rings via `--header-border`.
-- Responsiveness: 1-col `< md`, 2-col `md` (sidebar drops below center), 3-col `lg+`.
-- No new dependencies. Payment-method marks are inline SVGs.
-- `Header`, `Footer`, breadcrumbs, gallery, reviews, sticky mobile bar are all reused as-is.
+Remove from the PDP
+- `UrgencyStrip` component usage (the file stays but is no longer rendered).
+- The bordered "Description / Reviews" wrapper card.
+- The sage-tinted "Recently viewed items" container.
+
+### Non-goals
+
+- Header, footer, homepage, category, and cart pages are untouched in this pass.
+- Variant selector, quantity stepper, and review content remain functionally the same.
+- WooCommerce data layer / hooks are not modified.
+
+### Result
+
+A single, consistent, premium product template that flows top-to-bottom: breadcrumb → real photo + restrained info column → quiet trust rail → flush tabs → editorial "you may also like" — with one display serif, one sans, one accent color used sparingly, and a strict spacing scale.
