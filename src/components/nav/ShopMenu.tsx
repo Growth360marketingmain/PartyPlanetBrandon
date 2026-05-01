@@ -18,7 +18,7 @@ const OPEN_DELAY = 60;
 const CLOSE_DELAY = 160;
 const MAX_COLS = 4;
 const MAX_LEAVES_PER_COL = 9;
-const FLAT_TILE_LIMIT = 12;
+const FLAT_TILE_LIMIT = 15;
 
 const PROMO_BY_CATEGORY: Record<
   string,
