@@ -335,22 +335,36 @@ export const ShopMenu = () => {
                   )}
                 </>
               ) : (
-                // No children at all (e.g. Custom Printing)
-                <div className="rounded-xl border border-dashed border-header-border bg-background/60 p-6">
-                  <p className="text-[13px] font-semibold text-foreground">
-                    {activeCat?.name}
-                  </p>
-                  <p className="mt-1 text-[12.5px] text-foreground/60">
-                    {activeCat?.hint ?? `Browse all ${activeCat?.name}.`}
-                  </p>
-                  <Link
-                    to={categoryHref(activeCat!.slug)}
-                    onClick={() => setOpen(false)}
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.12em] text-background hover:bg-sage hover:text-sage-foreground"
-                  >
-                    Browse {activeCat?.name}
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+                // No children at all (e.g. Custom Printing) — fill with a hero CTA.
+                <div className="flex h-full min-h-[280px] flex-col justify-between rounded-2xl bg-gradient-to-br from-sage-soft/60 via-background to-background p-6 ring-1 ring-header-border/50">
+                  <div>
+                    <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-sage">
+                      {activeCat?.emoji} {activeCat?.name}
+                    </p>
+                    <h4 className="mt-3 text-[22px] font-extrabold leading-tight text-foreground">
+                      Make it personal.
+                    </h4>
+                    <p className="mt-2 max-w-[34ch] text-[13px] text-foreground/65">
+                      {activeCat?.hint ?? `Browse all ${activeCat?.name}.`} Upload artwork or work with our team to design something one-of-a-kind.
+                    </p>
+                  </div>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    <Link
+                      to={categoryHref(activeCat!.slug)}
+                      onClick={() => setOpen(false)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.12em] text-background transition-colors hover:bg-sage hover:text-sage-foreground"
+                    >
+                      Start a custom order
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <a
+                      href="tel:8133247325"
+                      onClick={() => setOpen(false)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-background px-4 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.12em] text-foreground transition-colors hover:border-foreground/40"
+                    >
+                      Call 813-324-7325
+                    </a>
+                  </div>
                 </div>
               )}
             </div>
