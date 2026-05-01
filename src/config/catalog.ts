@@ -449,3 +449,35 @@ export function flattenCategories(nodes: Category[] = CATALOG, prefix: string[] 
   }
   return out;
 }
+
+/* -------------------------------------------------------------------------- */
+/*  AUDIENCE FILTERS (contextual to Costumes)                                 */
+/* -------------------------------------------------------------------------- */
+
+export const AUDIENCE_FILTERS: AudienceFilter[] = [
+  { slug: "mens", name: "Men's" },
+  { slug: "womens", name: "Women's" },
+  { slug: "kids", name: "Kids" },
+  { slug: "plus-size", name: "Plus Size" },
+];
+
+/* -------------------------------------------------------------------------- */
+/*  MODE HELPERS                                                              */
+/* -------------------------------------------------------------------------- */
+
+export type CatalogMode = "type" | "occasion";
+
+export function getCategoriesByMode(mode: CatalogMode): Category[] {
+  return CATALOG.filter((c) => c.mode === mode);
+}
+
+/** Children that should appear in the curated mega menu surface. */
+export function pinnedChildren(parent: Category): Category[] {
+  return (parent.children ?? []).filter((c) => c.pinned);
+}
+
+/** True if a category path is inside Costumes (used to show the Audience filter). */
+export function isCostumesPath(parts: string[]): boolean {
+  return parts[0] === "costumes";
+}
+
