@@ -370,37 +370,41 @@ export const ShopMenu = () => {
             </div>
 
             {/* ── Right promo ── */}
-            <div className="border-l border-header-border/60 p-4">
+            <div className="border-l border-header-border/60 p-3">
               {promo ? (
                 <Link
                   to={promo.href}
                   onClick={() => setOpen(false)}
-                  className="group relative flex h-full min-h-[320px] flex-col justify-end overflow-hidden rounded-xl"
+                  className="group relative flex h-full min-h-[360px] flex-col justify-end overflow-hidden rounded-2xl shadow-md ring-1 ring-foreground/5"
                 >
                   <img
                     src={promo.image}
                     alt=""
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                   />
                   <div
                     aria-hidden
-                    className="absolute inset-0 bg-gradient-to-t from-foreground/85 via-foreground/40 to-transparent"
+                    className="absolute inset-x-0 bottom-0 h-[65%] bg-gradient-to-t from-foreground/95 via-foreground/55 to-transparent"
                   />
+                  <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.16em] text-foreground backdrop-blur">
+                    <span className="h-1.5 w-1.5 rounded-full bg-sage" />
+                    {promo.eyebrow}
+                  </span>
                   <div className="relative p-5 text-background">
-                    <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] opacity-85">
-                      {promo.eyebrow}
-                    </p>
-                    <p className="mt-1 text-[19px] font-extrabold leading-tight">
+                    <p
+                      className="text-[22px] font-bold leading-[1.1] tracking-tight"
+                      style={{ fontFamily: '"Playfair Display", Georgia, serif', fontStyle: "italic" }}
+                    >
                       {promo.title}
                     </p>
-                    <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-background px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-foreground transition-transform group-hover:translate-x-0.5">
+                    <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-background px-3.5 py-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground shadow-sm transition-all group-hover:translate-x-0.5 group-hover:bg-sage group-hover:text-sage-foreground">
                       {promo.cta}
                       <ArrowRight className="h-3 w-3" />
                     </span>
                   </div>
                 </Link>
               ) : (
-                <div className="h-full min-h-[320px] rounded-xl bg-muted/40" />
+                <div className="h-full min-h-[360px] rounded-2xl bg-muted/40" />
               )}
             </div>
           </div>
