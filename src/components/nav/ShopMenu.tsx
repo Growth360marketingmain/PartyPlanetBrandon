@@ -2,13 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, LayoutGrid } from "lucide-react";
 import { CATALOG, type Category, categoryHref, pinnedChildren } from "@/config/catalog";
-import balloonsImg from "@/assets/category-balloons.jpg";
-import costumesImg from "@/assets/category-costumes.jpg";
-import birthdayImg from "@/assets/hero-birthday.jpg";
-import seasonalImg from "@/assets/cat-seasonal.png";
-import partyImg from "@/assets/hero-balloons.jpg";
-import themesImg from "@/assets/hero-wedding.jpg";
-import customImg from "@/assets/cat-graduation.png";
+import balloonsImg from "@/assets/mega-menu/balloons.png";
+import costumesImg from "@/assets/mega-menu/costumes.png";
+import birthdayImg from "@/assets/mega-menu/birthdays.png";
+import seasonalImg from "@/assets/mega-menu/seasonal.png";
+import partyImg from "@/assets/mega-menu/party-supplies.png";
+import themesImg from "@/assets/mega-menu/themes-occasions.png";
+import customImg from "@/assets/mega-menu/custom-printing.png";
 
 /**
  * "Browse Now" mega menu.
