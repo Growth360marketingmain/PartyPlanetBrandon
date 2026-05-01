@@ -80,8 +80,8 @@ const Hero = () => {
               aria-label="Congratulations 2026 Graduates"
               className="absolute inset-0 h-full w-full object-cover object-[center_35%] transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
             />
-            {/* Refined gradient — only at bottom for headline readability */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+            {/* Soft bottom-to-transparent veil so CTA reads cleanly */}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
 
             {/* Top eyebrow */}
             <div className="absolute left-5 top-5 sm:left-7 sm:top-7 md:left-9 md:top-9 z-10">
@@ -91,15 +91,9 @@ const Hero = () => {
               </span>
             </div>
 
-            {/* Bottom content */}
+            {/* Bottom CTA — image already has typography baked in */}
             <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 md:p-10">
-              <h2 className="font-display text-white leading-[0.95] tracking-[-0.02em] text-[28px] sm:text-[40px] md:text-[52px] lg:text-[58px] max-w-[18ch] drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
-                Congrats, <em className="not-italic italic text-white/90">graduate.</em>
-              </h2>
-              <p className="mt-2 max-w-[36ch] text-[12px] sm:text-[13px] md:text-[14px] leading-relaxed text-white/85 drop-shadow-[0_1px_6px_rgba(0,0,0,0.35)]">
-                Caps, gowns, balloons & banners — everything you need to throw an unforgettable graduation party.
-              </p>
-              <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[13px] font-semibold text-foreground shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] transition-all duration-300 group-hover:gap-3 group-hover:shadow-[0_12px_28px_-10px_rgba(0,0,0,0.55)]">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[13px] font-semibold text-foreground shadow-[0_10px_24px_-10px_rgba(0,0,0,0.55)] transition-all duration-300 group-hover:gap-3 group-hover:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.6)]">
                 Shop the collection
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
               </span>
