@@ -54,10 +54,10 @@ export const ShopMenu = () => {
         onFocus={scheduleOpen}
         aria-expanded={open}
         aria-haspopup="true"
-        className={`inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold tracking-tight transition-colors ${
+        className={`inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-[13.5px] font-semibold tracking-tight transition-colors ${
           open
-            ? "bg-sage text-sage-foreground"
-            : "bg-sage-soft text-foreground hover:bg-sage hover:text-sage-foreground"
+            ? "border-foreground/30 bg-sage-soft/60 text-foreground"
+            : "border-header-border bg-transparent text-foreground hover:border-foreground/30 hover:bg-sage-soft/40"
         }`}
       >
         Shop
