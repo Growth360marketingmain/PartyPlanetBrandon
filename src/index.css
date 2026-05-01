@@ -188,19 +188,6 @@ All colors MUST be HSL.
   }
 }
 
-/* ===== Brand logo orbit ===== */
-@keyframes brand-orbit-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-.brand-orbit {
-  transform-origin: 300px 115px;
-  animation: brand-orbit-spin 60s linear infinite;
-  will-change: transform;
-}
-@media (prefers-reduced-motion: reduce) {
-  .brand-orbit { animation: none; }
-}
 
 /* ===== Premium card / rail utilities ===== */
 @layer components {
