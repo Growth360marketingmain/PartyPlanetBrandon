@@ -1,4 +1,5 @@
 import type { Category, Product } from "./types";
+import { photosFor } from "./photos";
 
 export const CATEGORIES: Category[] = [
   { slug: "balloons", label: "Balloons", emoji: "🎈" },
@@ -9,10 +10,7 @@ export const CATEGORIES: Category[] = [
   { slug: "gifts", label: "Gifts", emoji: "🎁" },
 ];
 
-const img = (emoji: string, bg: string) =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'><rect width='400' height='400' fill='${bg}'/><text x='50%' y='54%' font-size='220' text-anchor='middle' dominant-baseline='middle'>${emoji}</text></svg>`,
-  )}`;
+// Legacy emoji generator removed in favor of real Unsplash imagery.
 
 const colorVariants = {
   name: "Color",
