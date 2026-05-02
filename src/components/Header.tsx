@@ -3,7 +3,7 @@ import { Heart, Phone, Search, ShoppingCart, User } from "lucide-react";
 import { useCart } from "@/lib/woo";
 import InstantSearchOverlay from "@/components/search/InstantSearchOverlay";
 import BrandLogo from "@/components/brand/BrandLogo";
-import ShopMenu from "@/components/nav/ShopMenu";
+import ShopNavBar from "@/components/nav/ShopNavBar";
 import MobileNav from "@/components/nav/MobileNav";
 
 const utilLeftLinks = [
@@ -164,10 +164,10 @@ const Header = () => {
         </div>
       </div>
 
-      {/* Row 3 — Green nav strip */}
+      {/* Row 3 — Green nav strip with horizontal mega-nav */}
       <div className="hidden lg:block bg-party-green text-background">
-        <div className="mx-auto flex h-12 w-full max-w-[1450px] items-center justify-between px-4 md:px-6">
-          <ShopMenu />
+        <div className="mx-auto flex h-12 w-full max-w-[1450px] items-stretch justify-between px-4 md:px-6">
+          <ShopNavBar />
           <div className="flex items-center gap-6 text-[13.5px] font-semibold tracking-tight">
             <a
               href="#"
