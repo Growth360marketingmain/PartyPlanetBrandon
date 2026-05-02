@@ -32,11 +32,9 @@ const useDebouncedValue = <T,>(value: T, delay: number) => {
 export const InstantSearchOverlay = ({
   open,
   onClose,
-  id,
 }: {
   open: boolean;
   onClose: () => void;
-  id?: string;
 }) => {
   const [query, setQuery] = useState("");
   const [recent, setRecent] = useState<string[]>([]);
@@ -102,7 +100,6 @@ export const InstantSearchOverlay = ({
 
   return (
     <div
-      id={id}
       className="fixed inset-0 z-50 flex flex-col bg-foreground/40 backdrop-blur-sm"
       onClick={onClose}
     >
