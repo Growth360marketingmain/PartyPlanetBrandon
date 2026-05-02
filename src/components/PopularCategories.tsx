@@ -10,11 +10,13 @@ type Category = {
   hint: string;
   icon: string;
   href: string;
-  /** Tailwind classes for the soft tinted background gradient + halo color */
+  /** Tailwind classes for the rich tinted background + halo + accent color */
   tone: {
     bg: string;
     halo: string;
     accent: string;
+    chip: string;
+    ring: string;
   };
 };
 
@@ -25,9 +27,11 @@ const categories: Category[] = [
     icon: catBalloons,
     href: "/shop?category=balloons",
     tone: {
-      bg: "bg-[radial-gradient(120%_90%_at_50%_0%,hsl(358_90%_52%/0.10),transparent_60%),linear-gradient(180deg,hsl(45_38%_99%),hsl(45_38%_96%))]",
-      halo: "bg-[radial-gradient(closest-side,hsl(358_90%_52%/0.18),transparent_70%)]",
+      bg: "bg-[radial-gradient(130%_95%_at_50%_0%,hsl(358_90%_62%/0.32),transparent_65%),linear-gradient(180deg,hsl(12_85%_96%),hsl(358_70%_92%))]",
+      halo: "bg-[radial-gradient(closest-side,hsl(358_90%_55%/0.45),transparent_72%)]",
       accent: "text-logo-red",
+      chip: "bg-logo-red/10 text-logo-red",
+      ring: "ring-logo-red/25",
     },
   },
   {
@@ -36,9 +40,11 @@ const categories: Category[] = [
     icon: catGraduation,
     href: "/shop?category=decorations",
     tone: {
-      bg: "bg-[radial-gradient(120%_90%_at_50%_0%,hsl(215_95%_50%/0.10),transparent_60%),linear-gradient(180deg,hsl(45_38%_99%),hsl(45_38%_96%))]",
-      halo: "bg-[radial-gradient(closest-side,hsl(215_95%_50%/0.18),transparent_70%)]",
+      bg: "bg-[radial-gradient(130%_95%_at_50%_0%,hsl(215_95%_60%/0.32),transparent_65%),linear-gradient(180deg,hsl(210_90%_96%),hsl(215_85%_90%))]",
+      halo: "bg-[radial-gradient(closest-side,hsl(215_95%_55%/0.45),transparent_72%)]",
       accent: "text-logo-blue",
+      chip: "bg-logo-blue/10 text-logo-blue",
+      ring: "ring-logo-blue/25",
     },
   },
   {
@@ -47,9 +53,11 @@ const categories: Category[] = [
     icon: catColor,
     href: "/shop",
     tone: {
-      bg: "bg-[radial-gradient(120%_90%_at_50%_0%,hsl(285_75%_48%/0.10),transparent_60%),linear-gradient(180deg,hsl(45_38%_99%),hsl(45_38%_96%))]",
-      halo: "bg-[radial-gradient(closest-side,hsl(285_75%_48%/0.18),transparent_70%)]",
+      bg: "bg-[radial-gradient(130%_95%_at_50%_0%,hsl(285_85%_62%/0.32),transparent_65%),linear-gradient(180deg,hsl(290_85%_96%),hsl(285_70%_90%))]",
+      halo: "bg-[radial-gradient(closest-side,hsl(285_85%_55%/0.45),transparent_72%)]",
       accent: "text-logo-purple",
+      chip: "bg-logo-purple/10 text-logo-purple",
+      ring: "ring-logo-purple/25",
     },
   },
   {
@@ -58,9 +66,11 @@ const categories: Category[] = [
     icon: catSeasonal,
     href: "/shop?category=gifts",
     tone: {
-      bg: "bg-[radial-gradient(120%_90%_at_50%_0%,hsl(145_55%_45%/0.12),transparent_60%),linear-gradient(180deg,hsl(45_38%_99%),hsl(45_38%_96%))]",
-      halo: "bg-[radial-gradient(closest-side,hsl(145_55%_45%/0.20),transparent_70%)]",
+      bg: "bg-[radial-gradient(130%_95%_at_50%_0%,hsl(145_70%_50%/0.32),transparent_65%),linear-gradient(180deg,hsl(140_70%_95%),hsl(145_60%_88%))]",
+      halo: "bg-[radial-gradient(closest-side,hsl(145_70%_45%/0.45),transparent_72%)]",
       accent: "text-logo-green",
+      chip: "bg-logo-green/10 text-logo-green",
+      ring: "ring-logo-green/30",
     },
   },
 ];
@@ -95,7 +105,7 @@ const PopularCategories = () => {
               key={cat.label}
               to={cat.href}
               aria-label={`Shop ${cat.label}`}
-              className={`group relative flex flex-col items-center justify-end overflow-hidden rounded-[20px] ${cat.tone.bg} ring-1 ring-foreground/[0.06] shadow-card transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-card-hover hover:ring-foreground/10 aspect-[4/5] sm:aspect-[1/1] md:aspect-[5/6] p-4 sm:p-5 md:p-6`}
+              className={`group relative flex flex-col items-center justify-end overflow-hidden rounded-[22px] ${cat.tone.bg} ring-1 ${cat.tone.ring} shadow-[0_1px_0_0_rgba(255,255,255,0.7)_inset,0_2px_6px_-2px_rgba(15,23,42,0.06),0_18px_36px_-22px_rgba(15,23,42,0.28)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_4px_10px_-2px_rgba(15,23,42,0.08),0_30px_50px_-20px_rgba(15,23,42,0.35)] aspect-[4/5] sm:aspect-[1/1] md:aspect-[5/6] p-3 sm:p-4 md:p-5`}
             >
               {/* Premium grain overlay */}
               <span
@@ -108,41 +118,46 @@ const PopularCategories = () => {
                 }}
               />
 
+              {/* Confetti sparkles for personality */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0 opacity-70"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(circle at 12% 18%, hsl(45 100% 55% / 0.55) 1.5px, transparent 2px), radial-gradient(circle at 88% 22%, hsl(358 90% 60% / 0.45) 2px, transparent 2.5px), radial-gradient(circle at 18% 78%, hsl(215 95% 60% / 0.4) 1.5px, transparent 2px), radial-gradient(circle at 82% 70%, hsl(285 85% 60% / 0.4) 2px, transparent 2.5px)",
+                }}
+              />
+
               {/* Top-right hover affordance */}
               <span
                 aria-hidden
-                className={`absolute top-3 right-3 sm:top-4 sm:right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-background/80 ring-1 ring-foreground/10 backdrop-blur-sm opacity-0 -translate-y-1 transition-all duration-400 group-hover:opacity-100 group-hover:translate-y-0 ${cat.tone.accent}`}
+                className={`absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 ring-1 ring-foreground/10 backdrop-blur-sm shadow-sm opacity-0 -translate-y-1 transition-all duration-400 group-hover:opacity-100 group-hover:translate-y-0 ${cat.tone.accent}`}
               >
-                <ArrowUpRight className="h-4 w-4" strokeWidth={2.25} />
+                <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
               </span>
 
               {/* Image stage with halo */}
-              <div className="relative flex flex-1 w-full items-center justify-center">
-                <span aria-hidden className={`absolute inset-0 ${cat.tone.halo} blur-md transition-opacity duration-500 group-hover:opacity-90`} />
+              <div className="relative flex flex-1 w-full items-center justify-center pt-2">
+                <span aria-hidden className={`absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full ${cat.tone.halo} blur-xl transition-all duration-500 group-hover:scale-110`} />
                 <img
                   src={cat.icon}
                   alt=""
                   aria-hidden
                   loading="lazy"
-                  width={160}
-                  height={160}
-                  className="relative h-[88px] w-[88px] sm:h-[110px] sm:w-[110px] md:h-[128px] md:w-[128px] object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.15)] transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:scale-[1.06]"
+                  width={200}
+                  height={200}
+                  className="relative h-[120px] w-[120px] sm:h-[140px] sm:w-[140px] md:h-[160px] md:w-[160px] object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.22)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.08] group-hover:rotate-[-2deg]"
                 />
               </div>
 
-              {/* Label block */}
-              <div className="relative z-10 mt-3 sm:mt-4 flex w-full flex-col items-center text-center">
-                <span className="text-[14px] sm:text-[15px] md:text-[16px] font-semibold text-foreground tracking-tight">
+              {/* Label block — solid white plate for contrast */}
+              <div className="relative z-10 mt-3 flex w-full flex-col items-center rounded-[14px] bg-white/85 px-3 py-2.5 text-center backdrop-blur-md ring-1 ring-foreground/[0.05] shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
+                <span className="font-display text-[16px] sm:text-[17px] md:text-[19px] font-semibold text-foreground tracking-tight leading-none">
                   {cat.label}
                 </span>
-                <span className="mt-1 text-[11px] sm:text-[12px] font-medium text-foreground/55 tracking-wide">
+                <span className={`mt-1.5 inline-flex items-center rounded-full px-2 py-[2px] text-[10px] sm:text-[11px] font-semibold tracking-wide ${cat.tone.chip}`}>
                   {cat.hint}
                 </span>
-                {/* Underline accent that animates in */}
-                <span
-                  aria-hidden
-                  className={`mt-2 h-[2px] w-6 rounded-full bg-current ${cat.tone.accent} opacity-0 transition-all duration-500 group-hover:opacity-100 group-hover:w-10`}
-                />
               </div>
             </Link>
           ))}
