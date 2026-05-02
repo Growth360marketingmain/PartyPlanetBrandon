@@ -183,25 +183,31 @@ function CategoryPanel({
         if (rect) el.style.top = `${rect.bottom + 6}px`;
       }}
     >
-      <div className={hasChildren ? "grid grid-cols-[1fr_300px]" : "grid grid-cols-1"}>
-        <div className="min-w-0 px-7 py-6">
-          <div className="mb-5 flex items-end justify-between gap-4">
+      <div className={hasChildren ? "grid grid-cols-[1fr_320px]" : "grid grid-cols-1"}>
+        <div className="min-w-0 px-8 py-7">
+          <div className="mb-6 flex items-end justify-between gap-4">
             <div>
-              <h3 className="text-[18px] font-extrabold tracking-tight text-foreground">{cat.name}</h3>
-              {cat.hint && <p className="mt-0.5 text-[12px] text-foreground/55">{cat.hint}</p>}
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-party-green">
+                Shop by category
+              </p>
+              <h3 className="text-[19px] font-extrabold tracking-tight text-foreground">
+                {cat.name}
+              </h3>
+              {cat.hint && <p className="mt-1 text-[12.5px] text-foreground/55">{cat.hint}</p>}
             </div>
             <Link
               to={categoryHref(cat.slug)}
               onClick={onClose}
-              className="inline-flex shrink-0 items-center gap-1 text-[11.5px] font-bold uppercase tracking-[0.14em] text-party-green hover:underline"
+              className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-party-green/25 bg-party-green/5 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-party-green transition-all hover:bg-party-green hover:text-background"
             >
-              Shop all <ArrowRight className="h-3.5 w-3.5" />
+              Shop all
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
 
           {isDeep ? (
             <>
-              <div className={`grid gap-x-7 gap-y-7 ${columnsClass(columns.length)}`}>
+              <div className={`grid gap-x-8 gap-y-8 ${columnsClass(columns.length)}`}>
                 {columns.map((child) => {
                   const leaves = child.children ?? [];
                   const visible = leaves.slice(0, MAX_LEAVES_PER_COL);
@@ -211,20 +217,29 @@ function CategoryPanel({
                       <Link
                         to={categoryHref(cat.slug, child.slug)}
                         onClick={onClose}
-                        className="block border-b border-header-border/60 pb-2 text-[12.5px] font-bold uppercase tracking-[0.1em] text-foreground hover:text-party-green"
+                        className="group/head flex items-center gap-2.5 border-b border-header-border/60 pb-2.5 text-foreground transition-colors hover:text-party-green"
                       >
-                        {child.name}
+                        <span
+                          aria-hidden
+                          className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-party-green/10 text-[12px] font-extrabold text-party-green transition-colors group-hover/head:bg-party-green group-hover/head:text-background"
+                        >
+                          {child.emoji ?? child.name.charAt(0)}
+                        </span>
+                        <span className="text-[12.5px] font-bold uppercase tracking-[0.08em]">
+                          {child.name}
+                        </span>
                       </Link>
                       {visible.length > 0 ? (
-                        <ul className="mt-3 space-y-2">
+                        <ul className="mt-3 space-y-1">
                           {visible.map((leaf) => (
                             <li key={leaf.slug}>
                               <Link
                                 to={categoryHref(cat.slug, child.slug, leaf.slug)}
                                 onClick={onClose}
-                                className="block text-[12.5px] text-foreground/70 transition-colors hover:text-foreground"
+                                className="group/leaf -mx-2 flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[12.5px] text-foreground/70 transition-colors hover:bg-party-green/5 hover:text-foreground"
                               >
-                                {leaf.name}
+                                <span className="truncate">{leaf.name}</span>
+                                <ArrowRight className="h-3 w-3 shrink-0 text-transparent transition-all group-hover/leaf:translate-x-0.5 group-hover/leaf:text-party-green" />
                               </Link>
                             </li>
                           ))}
@@ -233,7 +248,7 @@ function CategoryPanel({
                               <Link
                                 to={categoryHref(cat.slug, child.slug)}
                                 onClick={onClose}
-                                className="inline-flex items-center gap-1 pt-1 text-[11px] font-bold uppercase tracking-[0.12em] text-party-green hover:underline"
+                                className="ml-2 inline-flex items-center gap-1 pt-2 text-[11px] font-bold uppercase tracking-[0.12em] text-party-green hover:underline"
                               >
                                 +{hidden} more <ArrowRight className="h-3 w-3" />
                               </Link>
