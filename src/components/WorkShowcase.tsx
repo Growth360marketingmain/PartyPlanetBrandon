@@ -99,16 +99,6 @@ export function WorkShowcase() {
         role="region"
         aria-label="Instagram feed carousel"
       >
-        {/* Edge fade masks */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 sm:w-28 bg-gradient-to-r from-background to-transparent"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 sm:w-28 bg-gradient-to-l from-background to-transparent"
-        />
-
         <div className="ig-marquee group/marquee">
           <ul className="ig-marquee-track flex shrink-0 items-stretch gap-5 px-4 sm:gap-6 sm:px-6 md:gap-7">
             {loop.map((post, i) => (
