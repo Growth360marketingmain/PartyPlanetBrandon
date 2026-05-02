@@ -1,6 +1,7 @@
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import PopularCategories from "@/components/PopularCategories";
+import RecommendedProducts from "@/components/RecommendedProducts";
 import PromoBanners from "@/components/PromoBanners";
 import WorkShowcase from "@/components/WorkShowcase";
 import Footer from "@/components/Footer";
@@ -32,6 +33,7 @@ const Index = () => {
       <main>
         <Hero />
         <PopularCategories />
+        <RecommendedProducts />
         <ProductCategorySection title="Latex Balloons" seeAllHref="/shop?category=balloons" products={latexBalloons} />
         <ProductCategorySection title="Costumes" seeAllHref="/shop?category=costumes" products={costumes} />
         <ProductCategorySection title="Piñatas" seeAllHref="/shop?category=pinatas" products={pinatas} />
