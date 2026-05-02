@@ -94,7 +94,7 @@ const Header = () => {
             <MobileNav trigger="pill" />
           </div>
 
-          <BrandLogo size="default" withTagline />
+          <BrandLogo size="default" />
 
           {/* Shop dropdown (desktop) */}
           <div className="hidden lg:block">
