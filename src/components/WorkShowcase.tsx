@@ -61,7 +61,7 @@ export function WorkShowcase() {
       return;
     }
 
-    const SPEED = 0.5; // px per ms — gentle continuous drift
+    const SPEED = 0.04; // px per ms — slow, smooth continuous drift
     let last = performance.now();
     let raf = 0;
 
