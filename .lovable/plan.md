@@ -1,72 +1,53 @@
-## Add a Google Reviews section under "Our Work"
+## Redesign the footer in the WoodMart layout
 
-A polished, brand-consistent reviews section pulling from your Google Business Profile (Party Planet).
+Match the structure from your reference: brand + socials at the top, multi-column link lists, a featured newsletter card, and a payment-methods strip — adapted to Party Planet's brand (cream background, sage accents, Fraunces display, real party-related links).
 
-### How Google reviews actually work
-
-Google does not offer a free, no-key way to embed reviews. There are three real options — pick one:
-
-**Option A — Live, automatic (recommended for "real")**
-Use the **Google Places API → Place Details** endpoint, which returns up to **5 most-relevant reviews** plus the overall rating and review count. Refreshes automatically.
-- Needs: a Google Cloud project, Places API enabled, and a paid API key (Google gives a $200/month free credit which more than covers a small site).
-- Limitation: only the latest 5 reviews are exposed by Google's API — this is a Google policy, not something we can work around. If you want more than 5 visible, you'd need to combine the live 5 with a few hand-curated ones.
-
-**Option B — Curated (no key, no cost)**
-You paste in 6–10 of your favorite real reviews (name, rating, date, text). Looks identical, never breaks, no API spend. Easy to update later.
-
-**Option C — Third-party widget (e.g. Elfsight, Trustmary, EmbedSocial)**
-Drop-in iframe. Pulls all reviews live. Costs $5–$15/mo and adds a third-party script to your site.
-
-### What gets built (regardless of option)
-
-A new `<CustomerReviews />` section placed in `src/pages/Index.tsx` directly below `<WorkShowcase />`.
+### Layout
 
 ```text
-┌──────────────────────── Customer Reviews ─────────────────────────┐
-│  [G logo]  4.9 ★★★★★   ·   based on 187 Google reviews            │
-│                                                                   │
-│  What our customers are saying                                    │
-│  Real reviews from celebrations across Tampa Bay.                 │
-│                                                                   │
-│  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────  │
-│  │ ★★★★★         │ │ ★★★★★         │ │ ★★★★★         │ │ ★★★★★    │
-│  │ "The arch... │ │ "Showed up.. │ │ "Best balloon│ │ "Made my  │
-│  │            " │ │            " │ │            " │ │         " │
-│  │ — Sarah M.   │ │ — Marcus T.  │ │ — Priya K.   │ │ — James B.│
-│  │ 2 weeks ago  │ │ a month ago  │ │ 3 months ago │ │ 5 mo ago  │
-│  └──────────────┘ └──────────────┘ └──────────────┘ └──────────  │
-│                                                                   │
-│           [ Read all reviews on Google → ]                        │
-└───────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────┐
+│  [Party Planet logo]                              Social Links  [IG][TT] │
+├──────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│  Get to Know Us       Shop                Help            ┌─────────────┐│
+│  About Us             Balloons            Track Order     │ Stay in the ││
+│  Our Story            Costumes            Delivery Info   │ loop 🎈     ││
+│  Careers              Party Supplies      Returns         │ tagline...  ││
+│  Press                Decorations         FAQs            │ [email][→]  ││
+│  Contact Us           Gift Cards          Contact         └─────────────┘│
+│                                                                          │
+│                                          🔒 Safe & Secure Checkout       │
+│                                          [visa][mc][amex][apple][gpay]   │
+├──────────────────────────────────────────────────────────────────────────┤
+│  © 2026 Party Planet · Tampa, FL                Privacy · Terms · Cookies│
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
-- 4-card grid on desktop, 2-up tablet, 1-up swipeable on mobile (reusing the same touch/drag pattern from the Our Work carousel).
-- Each card: 5 gold stars, large quote in Fraunces, reviewer name + relative date, small Google "G" mark.
-- Header band shows aggregate rating + total review count + Google logo for credibility.
-- "Read all reviews on Google" CTA links to your Business Profile.
-- Uses your existing tokens: `bg-card`, `ring-foreground/[0.06]`, sage accent for stars on hover, Fraunces for quotes, Inter for meta.
+### Key elements
 
-### Technical details (Option A)
+- **Top bar**: Big BrandLogo on the left; "Follow us" label + Instagram / TikTok / Facebook circular icon buttons on the right. Hairline divider underneath.
+- **Three link columns** (`Get to Know Us`, `Shop`, `Help`) with a clear column header in Fraunces and clean Inter links underneath. Hover transitions to sage.
+- **Newsletter card** (4th column, spans wider): rounded `bg-cream` card with a Fraunces headline, one-line tagline, inline email input + sage CTA arrow button.
+- **Safe & Secure Checkout strip** beneath the newsletter card: small lock icon + label + a row of payment method pills (Visa, Mastercard, Amex, Apple Pay, Google Pay, Discover) rendered as clean SVG pills using brand-correct colors.
+- **Bottom bar**: copyright on the left, legal links on the right. Hairline divider above.
+- Removes the current full-width black marquee — the reference doesn't use one.
 
-If you choose live reviews:
-1. Enable **Lovable Cloud** so we can store the API key as a secret.
-2. You add `GOOGLE_PLACES_API_KEY` (we'll request it via the secrets tool when ready).
-3. Edge function `get-google-reviews` calls
-   `https://places.googleapis.com/v1/places/{PLACE_ID}?fields=rating,userRatingCount,reviews`
-   with the API key. Returns the 5 reviews + aggregate.
-4. Frontend caches the response in `localStorage` for 24h to keep API calls minimal.
-5. We need your **Place ID** — it's not in the share link you sent. You can get it free at https://developers.google.com/maps/documentation/javascript/examples/places-placeid-finder (search "Party Planet Brandon").
+### Responsive behavior
 
-### Technical details (Option B — fastest, free)
+- **Mobile**: link columns stack into a 2-column grid; newsletter card becomes full width below them; payment pills wrap.
+- **Tablet**: 3 link columns + newsletter card full width below.
+- **Desktop**: 4-column layout exactly like the reference (3 link columns + newsletter card spanning columns 4–6 of a 6-col grid).
 
-Create `src/data/reviews.ts` with a typed array of reviews you provide (we can pre-fill plausible placeholders styled like real Google reviews until you copy/paste your actual ones from your profile). Component reads from this file. No backend, no key, no recurring cost.
+### Files to change
 
-### Files I'll create / change
+- `src/components/Footer.tsx` — full rewrite to the new structure.
+- New tiny inline SVG component file `src/components/footer/PaymentBadges.tsx` for clean, themed payment-method pills (no external images).
 
-- `src/components/CustomerReviews.tsx` (new)
-- `src/data/reviews.ts` (new — Option B) **or** `supabase/functions/get-google-reviews/index.ts` (Option A)
-- `src/pages/Index.tsx` (insert section under `<WorkShowcase />`)
+### Brand mapping
 
-### Question before I build
+- Background: `bg-background` (cream).
+- Newsletter card: `bg-cream-soft` / `bg-foreground/[0.04]` with `ring-foreground/10`.
+- CTA button: `bg-sage text-background` with hover lift, matching the rest of the site.
+- Headers: Fraunces `font-display`, body links: Inter at 13.5px / `text-foreground/70` → `text-foreground` on hover.
 
-Which option do you want? I'll ask you with a quick choice once you approve this plan.
+No new dependencies. Will be added in one pass once approved.
