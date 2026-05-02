@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { Star } from "lucide-react";
-import { PRODUCTS } from "@/lib/woo";
+import { ShoppingBag, Star } from "lucide-react";
+import { PRODUCTS, useCart } from "@/lib/woo";
 import type { Product } from "@/lib/woo/types";
 
 type RecommendedItem = {
@@ -11,7 +11,7 @@ type RecommendedItem = {
   hot: boolean;
 };
 
-/** Pick 12 products spread across categories so the grid feels curated. */
+/** Pick 8 products spread across categories so the grid feels curated. */
 const buildRecommended = (): RecommendedItem[] => {
   const byCategory = new Map<string, Product[]>();
   for (const p of PRODUCTS) {
@@ -20,11 +20,11 @@ const buildRecommended = (): RecommendedItem[] => {
     byCategory.set(p.category, list);
   }
 
-  // Round-robin across categories until we have 12.
+  // Round-robin across categories until we have 8.
   const buckets = Array.from(byCategory.values());
   const picked: Product[] = [];
   let i = 0;
-  while (picked.length < 12 && buckets.some((b) => b.length > 0)) {
+  while (picked.length < 8 && buckets.some((b) => b.length > 0)) {
     const bucket = buckets[i % buckets.length];
     if (bucket && bucket.length > 0) {
       const next = bucket.shift();
@@ -34,9 +34,9 @@ const buildRecommended = (): RecommendedItem[] => {
   }
 
   // Predetermined discount tiers cycling through the grid.
-  const discountTiers = [10, 15, 10, 15, 15, 10, 15, 10, 15, 15, 10, 15];
+  const discountTiers = [10, 15, 20, 10, 15, 10, 20, 15];
   // Two HOT items, evenly spaced.
-  const hotIndices = new Set([2, 4]);
+  const hotIndices = new Set([2, 5]);
 
   return picked.map((product, idx) => {
     const discountPct = discountTiers[idx] ?? 10;
@@ -83,6 +83,7 @@ const Stars = ({ rating, count }: { rating: number; count: number }) => {
 
 const RecommendedProducts = () => {
   const items = buildRecommended();
+  const { addItem } = useCart();
 
   if (items.length === 0) return null;
 
@@ -91,35 +92,33 @@ const RecommendedProducts = () => {
       aria-labelledby="recommended-products-heading"
       className="w-full bg-background"
     >
-      <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-12 sm:py-16 md:py-20">
-        <div className="mb-8 sm:mb-10 flex items-end justify-between gap-4">
-          <div>
-            <span className="eyebrow text-foreground/55">Hand-picked for you</span>
-            <h2
-              id="recommended-products-heading"
-              className="mt-2 font-display text-[26px] sm:text-[34px] md:text-[42px] font-semibold tracking-tight text-foreground leading-[1.02]"
-            >
-              More recommended products
-            </h2>
-          </div>
+      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 md:px-8 py-16 sm:py-20 md:py-24">
+        <div className="mb-10 sm:mb-14 flex flex-col items-start gap-3">
+          <span className="eyebrow text-foreground/55">Hand-picked for you</span>
+          <h2
+            id="recommended-products-heading"
+            className="font-display text-[28px] sm:text-[36px] md:text-[44px] font-semibold tracking-[-0.02em] text-foreground leading-[1.05]"
+          >
+            More recommended products
+          </h2>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-6 lg:gap-6">
+        <div className="grid grid-cols-2 gap-5 sm:gap-6 md:grid-cols-4 md:gap-7 lg:gap-8">
           {items.map(({ product, oldPrice, salePrice, discountPct, hot }) => (
             <Link
               key={product.id}
               to={`/product/${product.slug}`}
               aria-label={`View ${product.name}`}
-              className="group relative flex flex-col overflow-hidden rounded-[20px] bg-card ring-1 ring-foreground/[0.07] outline outline-1 outline-white/60 -outline-offset-[1px] shadow-[0_1px_0_0_rgba(255,255,255,0.7)_inset,0_2px_4px_-2px_rgba(15,23,42,0.05),0_18px_36px_-22px_rgba(15,23,42,0.22)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:ring-foreground/12 hover:shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_4px_10px_-2px_rgba(15,23,42,0.08),0_30px_50px_-20px_rgba(15,23,42,0.32)]"
+              className="group relative flex flex-col overflow-hidden rounded-[18px] bg-card ring-1 ring-foreground/[0.06] shadow-[0_1px_2px_-1px_rgba(15,23,42,0.04),0_12px_28px_-22px_rgba(15,23,42,0.18)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:ring-foreground/[0.12] hover:shadow-[0_2px_6px_-2px_rgba(15,23,42,0.06),0_28px_48px_-22px_rgba(15,23,42,0.28)]"
             >
               {/* Discount pill */}
-              <span className="absolute left-3 top-3 z-10 inline-flex items-center rounded-full bg-[hsl(var(--logo-green))] px-2.5 py-[4px] text-[10px] font-bold tracking-[0.04em] text-white shadow-[0_4px_10px_-3px_hsl(var(--logo-green)/0.55)] ring-1 ring-white/30">
+              <span className="absolute left-4 top-4 z-10 inline-flex items-center rounded-full bg-[hsl(var(--logo-green))] px-2.5 py-[4px] text-[10px] font-bold tracking-[0.04em] text-white shadow-[0_4px_10px_-3px_hsl(var(--logo-green)/0.55)] ring-1 ring-white/30">
                 -{discountPct}%
               </span>
 
               {/* HOT badge */}
               {hot && (
-                <span className="absolute right-3 top-3 z-10 inline-flex items-center rounded-md bg-[hsl(var(--logo-red))] px-2 py-[4px] text-[10px] font-bold tracking-[0.06em] text-white shadow-[0_4px_10px_-3px_hsl(var(--logo-red)/0.55)] ring-1 ring-white/30">
+                <span className="absolute right-4 top-4 z-10 inline-flex items-center rounded-md bg-[hsl(var(--logo-red))] px-2 py-[4px] text-[10px] font-bold tracking-[0.06em] text-white shadow-[0_4px_10px_-3px_hsl(var(--logo-red)/0.55)] ring-1 ring-white/30">
                   HOT
                 </span>
               )}
@@ -140,34 +139,57 @@ const RecommendedProducts = () => {
                   }}
                 />
                 {/* corner hairline frame for premium feel */}
-                <span className="pointer-events-none absolute inset-3 rounded-xl ring-1 ring-foreground/[0.05]" />
+                <span className="pointer-events-none absolute inset-4 rounded-xl ring-1 ring-foreground/[0.05]" />
               </div>
 
               {/* hairline divider between image + body */}
               <span aria-hidden className="block h-px w-full bg-foreground/[0.06]" />
 
               {/* Body */}
-              <div className="flex flex-1 flex-col items-center bg-card px-3 pb-5 pt-4 text-center">
-                <h3 className="line-clamp-2 min-h-[2.6em] font-display text-[14px] font-semibold leading-snug tracking-tight text-foreground sm:text-[15px]">
-                  {product.name}
-                </h3>
-                <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground/45 sm:text-[11px]">
+              <div className="relative flex flex-1 flex-col items-center bg-card px-5 pb-6 pt-5 text-center">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/45">
                   {product.categoryLabel}
                 </p>
+                <h3 className="mt-2 line-clamp-2 min-h-[2.6em] font-display text-[15px] font-semibold leading-snug tracking-tight text-foreground sm:text-[16px]">
+                  {product.name}
+                </h3>
 
                 {product.reviewCount > 0 && (
-                  <div className="mt-2.5">
+                  <div className="mt-3">
                     <Stars rating={product.rating} count={product.reviewCount} />
                   </div>
                 )}
 
-                <div className="mt-3.5 flex flex-1 items-end justify-center gap-1.5">
-                  <span className="text-[12px] font-medium text-muted-foreground/80 line-through sm:text-[13px]">
-                    {formatPrice(oldPrice)}
-                  </span>
-                  <span className="text-[15px] font-bold tracking-tight text-[hsl(var(--logo-red))] sm:text-[16px]">
-                    {formatPrice(salePrice)}
-                  </span>
+                {/* Price row — slides up & fades out on hover so the CTA can take its place */}
+                <div className="relative mt-4 flex h-10 w-full flex-1 items-end justify-center">
+                  <div className="flex items-baseline gap-2 transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:opacity-0">
+                    <span className="text-[12px] font-medium text-muted-foreground/80 line-through sm:text-[13px]">
+                      {formatPrice(oldPrice)}
+                    </span>
+                    <span className="text-[16px] font-bold tracking-tight text-[hsl(var(--logo-red))] sm:text-[17px]">
+                      {formatPrice(salePrice)}
+                    </span>
+                  </div>
+
+                  {/* Hover-reveal Add to cart */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      addItem({
+                        productId: product.id,
+                        slug: product.slug,
+                        name: product.name,
+                        image: product.images[0] ?? "",
+                        price: salePrice,
+                      });
+                    }}
+                    className="absolute inset-x-0 bottom-0 mx-auto inline-flex h-10 w-full max-w-[180px] translate-y-2 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-[11px] font-bold uppercase tracking-[0.1em] text-background opacity-0 shadow-[0_8px_20px_-10px_rgba(15,23,42,0.5)] transition-all duration-300 ease-out hover:bg-[hsl(var(--sage))] group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
+                  >
+                    <ShoppingBag className="h-3.5 w-3.5" />
+                    Add to cart
+                  </button>
                 </div>
               </div>
             </Link>
