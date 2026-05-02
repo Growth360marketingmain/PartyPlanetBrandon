@@ -29,32 +29,53 @@ const Header = () => {
       {/* Top utility bar — desktop only */}
       <div className="hidden lg:block border-b border-header-border">
         <div className="mx-auto flex h-9 w-full max-w-[1450px] items-center justify-between px-4 md:px-6 text-xs text-header-muted">
-          <nav className="flex items-center">
+          <nav aria-label="Secondary" className="flex items-center">
             {topLeftLinks.map((label, i) => (
               <div key={label} className="flex items-center">
                 {i > 0 && <span className="mx-3 h-3 w-px bg-header-border" aria-hidden />}
-                <a href="#" className="hover:text-foreground transition-colors">{label}</a>
+                <a
+                  href="#"
+                  className="rounded hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {label}
+                </a>
               </div>
             ))}
           </nav>
           <div className="flex items-center">
-            <a href="#" className="flex items-center gap-1.5 hover:text-foreground transition-colors">
-              <MapPin className="h-3.5 w-3.5" />
+            <a
+              href="#"
+              aria-label="Find a store location"
+              className="flex items-center gap-1.5 rounded hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <MapPin className="h-3.5 w-3.5" aria-hidden />
               Store Locations
             </a>
             <span className="mx-3 h-3 w-px bg-header-border" aria-hidden />
-            <a href="tel:8133247325" className="flex items-center gap-1.5 hover:text-foreground transition-colors">
-              <Phone className="h-3.5 w-3.5" />
+            <a
+              href="tel:8133247325"
+              aria-label="Call us at 813-324-7325"
+              className="flex items-center gap-1.5 rounded hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Phone className="h-3.5 w-3.5" aria-hidden />
               813-324-7325
             </a>
             <span className="mx-3 h-3 w-px bg-header-border" aria-hidden />
-            <a href="#" className="flex items-center gap-1.5 hover:text-foreground transition-colors">
-              <Heart className="h-3.5 w-3.5" />
+            <a
+              href="#"
+              aria-label="View your wishlist"
+              className="flex items-center gap-1.5 rounded hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Heart className="h-3.5 w-3.5" aria-hidden />
               Wishlist
             </a>
             <span className="mx-3 h-3 w-px bg-header-border" aria-hidden />
-            <a href="#" aria-label="Account" className="hover:text-foreground transition-colors">
-              <User className="h-4 w-4" />
+            <a
+              href="#"
+              aria-label="Your account"
+              className="rounded hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <User className="h-4 w-4" aria-hidden />
             </a>
           </div>
         </div>
@@ -84,7 +105,10 @@ const Header = () => {
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="hidden md:flex flex-1 max-w-2xl items-center gap-2 rounded-full border border-header-border bg-background px-4 h-11 text-sm text-header-muted text-left transition-colors hover:border-foreground/30 hover:text-foreground"
+            aria-expanded={searchOpen}
+            aria-controls="instant-search-overlay"
+            aria-label="Open product search"
+            className="hidden md:flex flex-1 max-w-2xl items-center gap-2 rounded-full border border-header-border bg-background px-4 h-11 text-sm text-header-muted text-left transition-colors hover:border-foreground/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Search className="h-4 w-4" aria-hidden />
             <span>Search products…</span>
@@ -93,20 +117,26 @@ const Header = () => {
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <a
               href="#"
-              aria-label="Account"
-              className="hidden md:flex lg:hidden h-11 w-11 items-center justify-center rounded-full text-foreground hover:bg-sage-soft transition-colors"
+              aria-label="Your account"
+              className="hidden md:flex lg:hidden h-11 w-11 items-center justify-center rounded-full text-foreground hover:bg-sage-soft transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <User className="h-5 w-5" />
+              <User className="h-5 w-5" aria-hidden />
             </a>
             <button
               type="button"
               onClick={openCart}
               aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
-              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage-soft text-foreground hover:bg-sage hover:text-sage-foreground transition-colors"
+              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage-soft text-foreground hover:bg-sage hover:text-sage-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <ShoppingCart className="h-5 w-5" />
+              <ShoppingCart className="h-5 w-5" aria-hidden />
+              <span className="sr-only" aria-live="polite">
+                {count > 0 ? `${count} item${count === 1 ? "" : "s"} in cart` : "Cart is empty"}
+              </span>
               {count > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-badge-red px-1 text-[10px] font-bold text-white">
+                <span
+                  aria-hidden
+                  className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-badge-red px-1 text-[10px] font-bold text-white"
+                >
                   {count}
                 </span>
               )}
@@ -118,7 +148,10 @@ const Header = () => {
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
-          className="mt-3 md:hidden flex w-full items-center gap-2 rounded-full border border-header-border bg-background px-4 h-11 text-sm text-header-muted text-left"
+          aria-expanded={searchOpen}
+          aria-controls="instant-search-overlay"
+          aria-label="Open product search"
+          className="mt-3 md:hidden flex w-full items-center gap-2 rounded-full border border-header-border bg-background px-4 h-11 text-sm text-header-muted text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Search className="h-4 w-4" aria-hidden />
           <span>Search products…</span>
