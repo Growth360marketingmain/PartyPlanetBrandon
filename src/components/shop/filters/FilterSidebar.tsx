@@ -1,3 +1,5 @@
+import { useState, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
 import { COLOR_FILTERS, AUDIENCE_FILTERS, isCostumesPath } from "@/config/catalog";
 
 export interface FiltersState {
@@ -7,6 +9,44 @@ export interface FiltersState {
   colors?: string[];
   audience?: string[];
 }
+
+const FilterSection = ({
+  title,
+  defaultOpen = true,
+  children,
+}: {
+  title: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) => {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between text-left"
+      >
+        <h3 className="text-[11px] font-bold uppercase tracking-[0.18em] text-foreground/55">
+          {title}
+        </h3>
+        <ChevronDown
+          className={`h-3.5 w-3.5 text-foreground/45 transition-transform duration-300 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+      <div
+        className={`grid transition-all duration-300 ease-out ${
+          open ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden">{children}</div>
+      </div>
+    </div>
+  );
+};
 
 export const FilterSidebar = ({
   value,
@@ -52,10 +92,7 @@ export const FilterSidebar = ({
       {/* Audience (contextual — Costumes only) */}
       {showAudience && (
         <>
-          <div>
-            <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-foreground/55">
-              Audience
-            </h3>
+          <FilterSection title="Audience">
             <div className="flex flex-wrap gap-2">
               {AUDIENCE_FILTERS.map((a) => {
                 const active = value.audience?.includes(a.slug);
@@ -76,16 +113,13 @@ export const FilterSidebar = ({
                 );
               })}
             </div>
-          </div>
+          </FilterSection>
           <div className="h-px bg-header-border/70" />
         </>
       )}
 
       {/* Price */}
-      <div>
-        <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-foreground/55">
-          Price
-        </h3>
+      <FilterSection title="Price">
         <div className="flex items-center gap-2">
           <label className="flex flex-1 flex-col gap-1">
             <span className="text-[11px] text-foreground/55">Min</span>
@@ -128,15 +162,12 @@ export const FilterSidebar = ({
             </div>
           </label>
         </div>
-      </div>
+      </FilterSection>
 
       <div className="h-px bg-header-border/70" />
 
       {/* Color */}
-      <div>
-        <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-foreground/55">
-          Color
-        </h3>
+      <FilterSection title="Color">
         <div className="grid grid-cols-7 gap-2">
           {COLOR_FILTERS.map((c) => {
             const active = value.colors?.includes(c.slug);
@@ -159,15 +190,12 @@ export const FilterSidebar = ({
             );
           })}
         </div>
-      </div>
+      </FilterSection>
 
       <div className="h-px bg-header-border/70" />
 
       {/* Offers */}
-      <div>
-        <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-foreground/55">
-          Offers
-        </h3>
+      <FilterSection title="Offers">
         <label className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-[14px] text-foreground/80 hover:bg-sage-soft/60">
           <input
             type="checkbox"
@@ -177,7 +205,7 @@ export const FilterSidebar = ({
           />
           <span>Show on sale only</span>
         </label>
-      </div>
+      </FilterSection>
     </div>
   );
 };
