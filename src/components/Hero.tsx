@@ -8,7 +8,6 @@ import heroBalloons from "@/assets/hero-balloons.jpg";
 type HeroCardProps = {
   href: string;
   label: string;
-  eyebrow: string;
   cta: string;
   /** Tailwind bg utility for the card's fallback colour */
   backgroundClass: string;
@@ -112,15 +111,6 @@ function useAutoplayVideo() {
   return videoRef;
 }
 
-function HeroEyebrow({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-black/40 px-2.5 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.18em] sm:tracking-[0.22em] text-white backdrop-blur-md ring-1 ring-white/20">
-      <span className="h-1.5 w-1.5 rounded-full bg-sage" />
-      {children}
-    </span>
-  );
-}
-
 function HeroCta({
   children,
   variant = "light",
@@ -146,7 +136,6 @@ function HeroCta({
 function HeroCard({
   href,
   label,
-  eyebrow,
   cta,
   backgroundClass,
   delayClass = "",
@@ -159,10 +148,6 @@ function HeroCard({
       className={`group relative block h-full overflow-hidden rounded-[20px] shadow-card ring-1 ring-foreground/5 animate-fade-in transition-all duration-500 hover:shadow-card-hover hover:-translate-y-0.5 ${backgroundClass} ${delayClass} ${focusRing}`}
     >
       {children}
-
-      <div className="absolute left-4 top-4 sm:left-6 sm:top-6 md:left-9 md:top-9 z-10">
-        <HeroEyebrow>{eyebrow}</HeroEyebrow>
-      </div>
 
       <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6 md:p-10">
         <HeroCta>{cta}</HeroCta>
