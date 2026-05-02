@@ -24,7 +24,6 @@ const productsForCategory = (cat: string): CategoryProduct[] =>
 
 const latexBalloons = productsForCategory("balloons");
 const costumes = productsForCategory("costumes");
-const pinatas = productsForCategory("pinatas");
 
 const Index = () => {
   return (
@@ -37,7 +36,6 @@ const Index = () => {
         <PromoBanners />
         <ProductCategorySection title="Latex Balloons" seeAllHref="/shop?category=balloons" products={latexBalloons} />
         <ProductCategorySection title="Costumes" seeAllHref="/shop?category=costumes" products={costumes} />
-        <ProductCategorySection title="Piñatas" seeAllHref="/shop?category=pinatas" products={pinatas} />
         <WorkShowcase />
       </main>
       <Footer />
