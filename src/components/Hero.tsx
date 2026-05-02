@@ -215,7 +215,7 @@ const Hero = () => {
               label="Shop balloon bouquets"
               eyebrow="Bestseller"
               cta="Build a bouquet"
-              backgroundClass="bg-[#e8efe2]"
+              backgroundClass="bg-[#fae0d0]"
               delayClass="[animation-delay:120ms]"
             >
               <img
