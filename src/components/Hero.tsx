@@ -184,7 +184,7 @@ const Hero = () => {
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
         <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]">
           {/* Left: Graduation video card */}
-          <div className="aspect-[16/9] sm:aspect-[2/1] md:aspect-[21/9] lg:aspect-auto lg:h-full">
+          <div className="aspect-[16/10] sm:aspect-[2/1] md:aspect-[21/9] lg:aspect-auto lg:h-full">
             <HeroCard
               href="#"
               label="Shop graduation collection"
@@ -202,14 +202,14 @@ const Hero = () => {
                 playsInline
                 preload="auto"
                 aria-label="Congratulations 2026 Graduates"
-                className={`absolute inset-0 h-full w-full object-cover object-[center_35%] ${mediaMotion}`}
+                className={`absolute inset-0 h-full w-full object-cover object-[center_45%] sm:object-[center_40%] md:object-[center_35%] ${mediaMotion}`}
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/15" />
             </HeroCard>
           </div>
 
           {/* Right: Balloon Bouquets editorial card */}
-          <div className="aspect-[3/2] sm:aspect-[2/1] md:aspect-[21/9] lg:aspect-auto lg:h-full">
+          <div className="aspect-[16/10] sm:aspect-[2/1] md:aspect-[21/9] lg:aspect-auto lg:h-full">
             <HeroCard
               href="/product/balloon-bouquet"
               label="Shop balloon bouquets"
@@ -225,13 +225,13 @@ const Hero = () => {
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/35 via-black/5 to-transparent" />
 
-              <div className="absolute left-0 right-0 top-[3.75rem] sm:top-[4.25rem] md:top-[4.75rem] z-10 px-5 sm:px-7 md:px-10">
-                <p className="font-serif italic text-white leading-[0.92] tracking-[-0.01em] text-[32px] sm:text-[44px] md:text-[52px] lg:text-[60px] max-w-[10ch] drop-shadow-[0_2px_14px_rgba(0,0,0,0.55)]">
+              <div className="absolute left-0 right-0 top-[3.25rem] sm:top-[3.75rem] md:top-[4.5rem] z-10 px-4 sm:px-6 md:px-10">
+                <p className="font-serif italic text-white leading-[0.92] tracking-[-0.01em] text-[28px] sm:text-[40px] md:text-[52px] lg:text-[60px] max-w-[10ch] drop-shadow-[0_2px_14px_rgba(0,0,0,0.55)]">
                   Balloon
                   <br />
                   Bouquets
                 </p>
-                <p className="mt-2 sm:mt-3 text-[10px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.28em] text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]">
+                <p className="mt-1.5 sm:mt-3 text-[9px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.28em] text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]">
                   For every celebration
                 </p>
               </div>
