@@ -1,56 +1,53 @@
-# Make the Party Planet logo more fun
+# Add "Recommended Products" Section
 
-Goal: keep the existing colorful stacked-letter wordmark, but inject the playfulness of the cartoon reference (smiling earth + stars + glossy bubble letters + bounce). All edits live in `src/components/brand/BrandLogo.tsx` and `src/index.css`.
+Add a new section directly under **Popular Categories** on the home page, modeled on the uploaded reference: a clean grid of product cards with a discount pill, optional "HOT" badge, product image, name, subcategory, star rating, and old/sale price.
 
-## What changes
+## Layout
 
-### 1. Glossier "bubble" letters
-- Replace the flat layered text-shadow with a chunkier cartoon-style stack:
-  - Crisp black 1.5px outline (multi-direction text-shadow) — matches the reference's bold black stroke.
-  - A soft white inner highlight on the top of each letter via a subtle linear-gradient `background-clip: text` (or a `::before` shine), giving the glossy "balloon" sheen.
-  - Deeper drop shadow (2–3px offset) for the 3D pop.
-- Use `font-black` (Inter 900) and very tight tracking so letters kiss like the reference.
+- Section heading: **"More recommended products"** (left-aligned, large bold).
+- Grid: 2 cols (mobile) → 3 cols (sm) → 4 cols (md) → 6 cols (lg), matching the 12 cards in the reference.
+- 12 products pulled from `PRODUCTS` (`src/lib/woo`), shuffled / mixed across categories so it feels curated.
 
-### 2. Mascot earth between the two rows
-- Add a small inline SVG cartoon earth (blue + green continents, big eyes, smile, party hat with star) sized ~1.1× row height.
-- Position it absolutely overlapping the gap between PARTY and PLANET (right-of-center), like the reference.
-- Hidden on `size="sm"` (header at small breakpoints) to keep the header compact; visible on `default` and `lg`.
+## Card design (matches reference)
 
-### 3. Floating stars
-- 3–4 tiny SVG stars (yellow with a smile, simplified) scattered around the mascot.
-- Each gets a staggered `animate-float-star` keyframe (gentle 3s ease-in-out up/down + slight rotate).
-- Decorative only (`aria-hidden`).
+```text
+┌─────────────────────────┐
+│ [-15%]          [HOT]   │  ← green discount pill (top-left), red HOT badge (top-right, optional)
+│                         │
+│       [product img]     │
+│                         │
+│      Product Name       │
+│      Subcategory        │
+│        ★★★★☆            │  ← optional, only when reviewCount exists
+│   $1,020.00  $918.00    │  ← old price (strikethrough, muted) + sale price (red, bold)
+└─────────────────────────┘
+```
 
-### 4. Playful idle motion
-- New keyframes in `src/index.css`:
-  - `logo-bounce` — very subtle 4s loop, 2px vertical bob on the whole wordmark.
-  - `logo-wiggle` — on hover, the mascot tilts ±6° and stars pulse-scale.
-  - `float-star` — slow drift used by the stars.
-- All wrapped in `@media (prefers-reduced-motion: reduce)` to disable.
+- White card, soft rounded corners, subtle shadow + ring; lifts slightly on hover.
+- Discount pill: rounded-full, `bg-logo-green` text white, e.g. "-15%".
+- HOT badge: rounded `bg-logo-red` text white, only on a couple of items.
+- Sale price uses `text-logo-red` (matches reference). Old price uses `line-through text-muted-foreground`.
+- Entire card is a link to the product page.
 
-### 5. Hover delight
-- On hover of the link: mascot does one wiggle, letters lift slightly more (current `-translate-y-[1px]` becomes `-2px` + tiny `rotate(-1deg)` on the wordmark).
+## File changes
 
-## Files touched
+1. **New file** `src/components/RecommendedProducts.tsx`
+   - Self-contained section component.
+   - Picks 12 products from `PRODUCTS`, computes a fake "old price" if `salePrice` missing (e.g. price * 1.15 rounded) so the strikethrough always renders, and assigns a `-10% / -15% / -20%` pill based on the discount.
+   - Marks 2 items as `hot`.
 
-- `src/components/brand/BrandLogo.tsx`
-  - Restructure markup to wrap the two letter rows + absolutely-positioned mascot + stars in a `relative` container.
-  - Add the SVG earth + star components inline (small, no new asset files).
-  - Update text-shadow recipe; add hover/idle classes.
-  - Keep public API (`size`, `withTagline`, `variant`, `className`, `asLink`) unchanged so `Header.tsx` and other usages keep working.
-- `src/index.css`
-  - Add `@keyframes logo-bounce`, `logo-wiggle`, `float-star` and matching utility classes.
-  - Honor `prefers-reduced-motion`.
+2. **Edit** `src/pages/Index.tsx`
+   - Import `RecommendedProducts`.
+   - Render it directly after `<PopularCategories />` and before the existing `ProductCategorySection` blocks.
+
+## Styling notes
+
+- Use semantic tokens only: `bg-card`, `text-foreground`, `text-muted-foreground`, `text-logo-red`, `bg-logo-green`, `bg-logo-red`, `ring-foreground/[0.06]`, `shadow-card` / `shadow-card-hover`.
+- Reuse the `mx-auto max-w-[1450px] px-3 sm:px-4 md:px-6` container pattern used elsewhere on the home page so it visually aligns with surrounding sections.
+- Section background: `bg-background` to blend with the page (the reference uses a light gray plate, but our cream background already provides contrast against white cards).
 
 ## Out of scope
 
-- Not replacing with the raster PNG (per your choice to enhance the current text logo).
-- No changes to header layout or other components.
-- No new dependencies.
-
-## Acceptance check
-
-- Logo in header still fits at all breakpoints (sm hides mascot/stars).
-- Letters look glossy with black outline like the reference.
-- Subtle idle bob + hover wiggle on mascot; reduced-motion users see static logo.
-- Existing `BrandLogo` props unchanged — no caller updates required.
+- No new data layer / no Cloud changes — reuses existing static `PRODUCTS`.
+- No "Add to cart" button on the card (reference doesn't show one); the whole card is a link.
+- No carousel — just a responsive grid like the reference.
