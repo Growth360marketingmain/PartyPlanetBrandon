@@ -1,12 +1,82 @@
 import type { Product } from "@/lib/woo";
+import { cn } from "@/lib/utils";
 import ProductCard from "./ProductCard";
+import EmptyState from "./EmptyState";
 
-export const ProductGrid = ({ products }: { products: Product[] }) => (
-  <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
-    {products.map((p) => (
-      <ProductCard key={p.id} product={p} />
-    ))}
+interface ProductGridProps {
+  products: Product[];
+  isLoading?: boolean;
+  showCategory?: boolean;
+  emptyTitle?: string;
+  emptyDescription?: string;
+  /** Max columns at the largest breakpoint. Lower breakpoints scale down sensibly. */
+  columns?: 2 | 3 | 4;
+  className?: string;
+}
+
+const SkeletonCard = () => (
+  <div className="flex flex-col overflow-hidden rounded-[14px] bg-card ring-1 ring-header-border/80 shadow-soft">
+    <div className="aspect-square w-full animate-pulse bg-sage-soft/50" />
+    <div className="flex flex-col gap-2 p-4">
+      <div className="h-3 w-1/3 animate-pulse rounded bg-sage-soft/70" />
+      <div className="h-4 w-4/5 animate-pulse rounded bg-sage-soft/70" />
+      <div className="h-4 w-2/3 animate-pulse rounded bg-sage-soft/70" />
+      <div className="mt-2 h-10 w-full animate-pulse rounded-full bg-sage-soft/60" />
+    </div>
   </div>
 );
+
+const gridClassByColumns = {
+  2: "grid-cols-2",
+  3: "grid-cols-2 sm:grid-cols-3",
+  4: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4",
+} as const;
+
+export const ProductGrid = ({
+  products,
+  isLoading = false,
+  showCategory = true,
+  emptyTitle,
+  emptyDescription,
+  columns = 4,
+  className,
+}: ProductGridProps) => {
+  const gridClass = gridClassByColumns[columns];
+
+  if (isLoading) {
+    const count = columns === 2 ? 4 : columns === 3 ? 6 : 8;
+    return (
+      <div className={cn("grid gap-3 sm:gap-4 lg:gap-5", gridClass, className)}>
+        {Array.from({ length: count }).map((_, i) => (
+          <SkeletonCard key={i} />
+        ))}
+      </div>
+    );
+  }
+
+  if (!products.length) {
+    return (
+      <EmptyState
+        title={emptyTitle ?? "No products found"}
+        description={
+          emptyDescription ?? "Try adjusting your filters or browse our full catalog."
+        }
+      />
+    );
+  }
+
+  return (
+    <div className={cn("grid gap-3 sm:gap-4 lg:gap-5", gridClass, className)}>
+      {products.map((p, i) => (
+        <ProductCard
+          key={p.id}
+          product={p}
+          showCategory={showCategory}
+          priority={i < 4}
+        />
+      ))}
+    </div>
+  );
+};
 
 export default ProductGrid;
