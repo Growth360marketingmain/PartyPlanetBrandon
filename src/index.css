@@ -413,3 +413,27 @@ All colors MUST be HSL.
 @media (prefers-reduced-motion: reduce) {
   .logo-bounce, .logo-mascot, .logo-star { animation: none; }
 }
+
+/* ─── Instagram "Our Work" carousel marquee ─────────────────────────── */
+.ig-marquee {
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.ig-marquee-track {
+  animation: ig-marquee-scroll 60s linear infinite;
+  will-change: transform;
+}
+.ig-marquee:hover .ig-marquee-track,
+.ig-marquee:focus-within .ig-marquee-track {
+  animation-play-state: paused;
+}
+@keyframes ig-marquee-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ig-marquee-track { animation: none; }
+}
