@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Heart, MapPin, Phone, Search, ShoppingCart, Sparkles, Truck } from "lucide-react";
+import { MapPin, Phone, Search, ShoppingCart, Truck } from "lucide-react";
 import { useCart } from "@/lib/woo";
 import InstantSearchOverlay from "@/components/search/InstantSearchOverlay";
 import BrandLogo from "@/components/brand/BrandLogo";
@@ -92,9 +92,6 @@ const Header = () => {
               <span className="flex-1 text-[13.5px] text-header-muted">
                 Search balloons, costumes, party supplies…
               </span>
-              <kbd className="hidden xl:inline-flex items-center gap-1 rounded-md border border-header-border bg-muted/40 px-1.5 py-0.5 text-[10.5px] font-semibold text-foreground/55">
-                ⌘K
-              </kbd>
               <span className="grid h-9 w-9 place-items-center rounded-full bg-party-green text-background shadow-sm transition-transform group-hover:scale-105">
                 <Search className="h-4 w-4" aria-hidden />
               </span>
@@ -181,25 +178,8 @@ const Header = () => {
           aria-hidden
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-party-green-deep/40 via-transparent to-party-green-deep/40"
         />
-        <div className="relative mx-auto flex h-12 w-full max-w-[1450px] items-stretch justify-between px-4 md:px-6">
+        <div className="relative mx-auto flex h-12 w-full max-w-[1450px] items-stretch px-4 md:px-6">
           <ShopNavBar />
-          <div className="flex items-center gap-3 text-[13px] font-semibold tracking-tight">
-            <a
-              href="#"
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-colors hover:bg-party-green-deep/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/60"
-            >
-              <Heart className="h-4 w-4" aria-hidden />
-              Wishlist
-            </a>
-            <span className="h-4 w-px bg-background/25" aria-hidden />
-            <a
-              href="#"
-              className="inline-flex items-center gap-1.5 rounded-full bg-background/15 px-3 py-1.5 ring-1 ring-background/25 backdrop-blur transition-colors hover:bg-background hover:text-party-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/60"
-            >
-              <Sparkles className="h-4 w-4" aria-hidden />
-              Today's Deals
-            </a>
-          </div>
         </div>
       </div>
 
