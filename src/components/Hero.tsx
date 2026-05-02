@@ -188,7 +188,6 @@ const Hero = () => {
             <HeroCard
               href="#"
               label="Shop graduation collection"
-              eyebrow="Class of 2026"
               cta="Shop the collection"
               backgroundClass="bg-[#0b1430]"
             >
@@ -213,7 +212,6 @@ const Hero = () => {
             <HeroCard
               href="/product/balloon-bouquet"
               label="Shop balloon bouquets"
-              eyebrow="Bestseller"
               cta="Build a bouquet"
               backgroundClass="bg-[#fae0d0]"
               delayClass="[animation-delay:120ms]"
