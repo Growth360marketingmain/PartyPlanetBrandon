@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Heart, Phone, Search, ShoppingCart, User } from "lucide-react";
+import { Heart, Phone, Search, ShoppingCart } from "lucide-react";
 import { useCart } from "@/lib/woo";
 import InstantSearchOverlay from "@/components/search/InstantSearchOverlay";
 import BrandLogo from "@/components/brand/BrandLogo";
@@ -175,14 +175,6 @@ const Header = () => {
             >
               <Heart className="h-4 w-4" aria-hidden />
               Wishlist
-            </a>
-            <span className="h-4 w-px bg-background/25" aria-hidden />
-            <a
-              href="#"
-              className="inline-flex items-center gap-1.5 rounded transition-colors hover:text-background/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/60"
-            >
-              <User className="h-4 w-4" aria-hidden />
-              Login / Register
             </a>
           </div>
         </div>
