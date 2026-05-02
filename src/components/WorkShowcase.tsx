@@ -50,10 +50,10 @@ function WorkCard({ item, isClone = false }: { item: WorkItem; isClone?: boolean
       aria-hidden={isClone || undefined}
       style={style}
       className="
-        group/tile relative shrink-0 overflow-hidden rounded-[22px]
-        w-[280px] sm:w-[340px] md:w-[380px] aspect-[4/5]
+        group/tile relative shrink-0 overflow-hidden rounded-[18px]
+        w-[240px] sm:w-[280px] md:w-[300px] aspect-[4/5]
         ring-1 ring-foreground/10
-        shadow-[0_24px_50px_-30px_rgba(0,0,0,0.55)]
+        shadow-[0_18px_40px_-26px_rgba(0,0,0,0.55)]
         transition-transform duration-500 hover:-translate-y-1
       "
     >
@@ -69,17 +69,17 @@ function WorkCard({ item, isClone = false }: { item: WorkItem; isClone?: boolean
         className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 via-black/15 to-transparent"
       />
 
-      <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-foreground shadow-sm backdrop-blur">
+      <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-foreground shadow-sm backdrop-blur">
         <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--accent)" }} />
         {category}
       </span>
 
-      <figcaption className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-        <div className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/85">
+      <figcaption className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4">
+        <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/85">
           <MapPin className="h-3 w-3" />
           {venue}
         </div>
-        <p className="mt-1.5 font-display text-[19px] sm:text-[22px] font-semibold leading-tight text-white drop-shadow-md">
+        <p className="mt-1 font-display text-[17px] sm:text-[19px] font-semibold leading-tight text-white drop-shadow-md">
           {title}
         </p>
       </figcaption>
@@ -89,7 +89,7 @@ function WorkCard({ item, isClone = false }: { item: WorkItem; isClone?: boolean
 
 function MarqueeGroup({ items, isClone = false }: { items: WorkItem[]; isClone?: boolean }) {
   return (
-    <div className="flex shrink-0 items-center gap-4 sm:gap-6 pr-4 sm:pr-6" aria-hidden={isClone || undefined}>
+    <div className="flex shrink-0 items-center gap-3 sm:gap-4 pr-3 sm:pr-4" aria-hidden={isClone || undefined}>
       {items.map((item, i) => (
         <WorkCard key={`${isClone ? "c" : "o"}-${i}`} item={item} isClone={isClone} />
       ))}
@@ -110,9 +110,6 @@ function WorkMarquee({
 
   return (
     <div className="work-showcase-row group/row relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 sm:w-32 bg-gradient-to-r from-background via-background/85 to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 sm:w-32 bg-gradient-to-l from-background via-background/85 to-transparent" />
-
       <div
         style={style}
         className={`work-showcase-track flex w-max items-center ${reverse ? "is-reverse" : ""}`}
@@ -124,125 +121,109 @@ function WorkMarquee({
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="flex flex-col items-center text-center">
-      <span className="font-display text-[28px] sm:text-[32px] font-semibold leading-none text-foreground">
-        {value}
-      </span>
-      <span className="mt-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/55">
-        {label}
-      </span>
-    </div>
-  );
-}
-
 export function WorkShowcase() {
   return (
     <section
       aria-labelledby="our-work-heading"
-      className="relative overflow-hidden bg-background py-20 sm:py-24 md:py-28"
+      className="relative overflow-hidden bg-background py-14 sm:py-20"
     >
-      {/* Soft sage glow accents */}
+      {/* Subtle backdrop */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-0">
-        <div className="absolute -left-32 top-10 h-80 w-80 rounded-full bg-sage/15 blur-3xl" />
-        <div className="absolute -right-32 bottom-20 h-96 w-96 rounded-full bg-sage-soft/60 blur-3xl" />
-        <div
-          className="absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 1px 1px, hsl(var(--foreground)) 1px, transparent 0)",
-            backgroundSize: "28px 28px",
-          }}
-        />
+        <div className="absolute -left-24 top-0 h-72 w-72 rounded-full bg-sage/10 blur-3xl" />
+        <div className="absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-sage-soft/50 blur-3xl" />
       </div>
 
       <div className="relative mx-auto w-full max-w-[1400px] px-4 sm:px-6">
-        {/* Header */}
-        <div className="mx-auto mb-12 max-w-3xl text-center sm:mb-16">
-          <p className="inline-flex items-center gap-2 rounded-full bg-sage-soft/70 px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-sage ring-1 ring-sage/20">
-            <Sparkles className="h-3 w-3" />
-            Our Work · Tampa, FL
-          </p>
+        {/* Compact two-column header */}
+        <div className="mb-8 grid items-end gap-6 sm:mb-10 md:grid-cols-[1.4fr_1fr] md:gap-10">
+          {/* Left: eyebrow + headline + CTAs */}
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-sage-soft/70 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-sage ring-1 ring-sage/20">
+              <Sparkles className="h-3 w-3" />
+              Our Work · Tampa, FL
+            </p>
 
-          <h2
-            id="our-work-heading"
-            className="mt-4 font-display text-[36px] sm:text-[48px] md:text-[58px] font-semibold leading-[1.02] tracking-tight text-foreground"
-          >
-            Party details that feel{" "}
-            <span className="relative inline-block text-sage">
-              polished
-              <svg
-                aria-hidden
-                viewBox="0 0 200 12"
-                className="absolute -bottom-1 left-0 h-2 w-full text-sage/45"
-                preserveAspectRatio="none"
+            <h2
+              id="our-work-heading"
+              className="mt-3 font-display text-[32px] sm:text-[42px] md:text-[50px] font-semibold leading-[1.04] tracking-tight text-foreground"
+            >
+              Party details that feel{" "}
+              <span className="relative inline-block text-sage">
+                polished
+                <svg
+                  aria-hidden
+                  viewBox="0 0 200 12"
+                  className="absolute -bottom-1 left-0 h-2 w-full text-sage/50"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    d="M2 8 Q 50 0, 100 6 T 198 4"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    fill="none"
+                  />
+                </svg>
+              </span>
+              , not predictable.
+            </h2>
+
+            <p className="mt-3 max-w-lg text-[14.5px] leading-relaxed text-foreground/65 sm:text-[15.5px]">
+              Custom balloon installs, arches, garlands, and statement pieces —
+              built to make the room feel elevated, playful, and ready to celebrate.
+            </p>
+
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <a
+                href="https://www.instagram.com/"
+                target="_blank"
+                rel="noreferrer"
+                className="group inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-[12.5px] font-semibold text-background transition-all hover:bg-sage hover:text-sage-foreground hover:-translate-y-0.5 hover:shadow-lg"
               >
-                <path
-                  d="M2 8 Q 50 0, 100 6 T 198 4"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-              </svg>
-            </span>
-            , not predictable.
-          </h2>
-
-          <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-foreground/65 sm:text-[16px]">
-            Custom balloon installs, arches, garlands, and statement pieces
-            designed to make the room feel elevated, playful, and ready to
-            celebrate.
-          </p>
-
-          <div className="mx-auto mt-8 grid max-w-md grid-cols-3 gap-4 sm:gap-8">
-            {stats.map((stat, index) => (
-              <div
-                key={stat.label}
-                className={index === 1 ? "border-x border-foreground/10" : ""}
+                <Instagram className="h-3.5 w-3.5" />
+                Follow @partyplanet
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-45" />
+              </a>
+              <a
+                href="/contact"
+                className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-2 text-[12.5px] font-semibold text-foreground ring-1 ring-foreground/15 transition-all hover:bg-sage-soft hover:ring-sage/30 hover:-translate-y-0.5"
               >
-                <Stat value={stat.value} label={stat.label} />
-              </div>
-            ))}
+                Book a custom install
+              </a>
+            </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="https://www.instagram.com/"
-              target="_blank"
-              rel="noreferrer"
-              className="group inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-[13px] font-semibold text-background transition-all hover:bg-sage hover:text-sage-foreground hover:-translate-y-0.5 hover:shadow-lg"
-            >
-              <Instagram className="h-4 w-4" />
-              Follow @partyplanet
-              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
-            </a>
-            <a
-              href="/contact"
-              className="inline-flex items-center gap-2 rounded-full bg-card px-5 py-2.5 text-[13px] font-semibold text-foreground ring-1 ring-foreground/15 transition-all hover:bg-sage-soft hover:ring-sage/30 hover:-translate-y-0.5"
-            >
-              Book a custom install
-            </a>
+          {/* Right: stats card */}
+          <div className="rounded-2xl bg-card/80 p-4 ring-1 ring-foreground/10 backdrop-blur-sm sm:p-5">
+            <div className="grid grid-cols-3 divide-x divide-foreground/10">
+              {stats.map((stat) => (
+                <div key={stat.label} className="flex flex-col items-center px-2 text-center">
+                  <span className="font-display text-[22px] sm:text-[26px] font-semibold leading-none text-foreground">
+                    {stat.value}
+                  </span>
+                  <span className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-foreground/55">
+                    {stat.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 flex items-center justify-center gap-x-3 gap-y-1 flex-wrap text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/50">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-sage" />
+                Tampa Bay
+              </span>
+              <span aria-hidden>·</span>
+              <span>Custom installs</span>
+              <span aria-hidden>·</span>
+              <span>Delivery</span>
+            </div>
           </div>
         </div>
 
-        {/* Two contra-flowing marquee rows */}
-        <div className="flex flex-col gap-5 sm:gap-6">
+        {/* Two tighter contra-flowing marquee rows */}
+        <div className="flex flex-col gap-3 sm:gap-4">
           <WorkMarquee items={rowOne} duration="68s" />
           <WorkMarquee items={rowTwo} reverse duration="76s" />
-        </div>
-
-        {/* Bottom social proof strip */}
-        <div className="mx-auto mt-12 flex max-w-2xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground/50">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-sage" />
-            Tampa Bay celebrations
-          </span>
-          <span aria-hidden className="hidden sm:inline">·</span>
-          <span>Custom installs</span>
-          <span aria-hidden className="hidden sm:inline">·</span>
-          <span>Delivery available</span>
         </div>
       </div>
     </section>
