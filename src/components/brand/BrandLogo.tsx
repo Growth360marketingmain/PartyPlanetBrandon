@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import logo from "@/assets/party-planet-logo.png";
+import logo from "@/assets/party-planet-logo.svg";
 
 type Size = "sm" | "default" | "lg";
 
