@@ -64,43 +64,54 @@ const Footer = () => {
 
   return (
     <footer className="relative w-full bg-party-green text-background">
-      <div className="mx-auto w-full max-w-[1450px] px-4 sm:px-6 lg:px-10">
-        {/* Top bar — brand + socials */}
-        <div className="flex flex-col items-start justify-between gap-6 py-10 md:flex-row md:items-center md:py-12">
-          <Link to="/" aria-label="Party Planet — home" className="-my-2 inline-flex">
+      <div className="mx-auto w-full max-w-[1450px] px-4 pt-10 sm:px-6 md:pt-12 lg:px-10">
+        {/* Top row — brand + newsletter side by side */}
+        <div className="grid items-center gap-6 md:grid-cols-12 md:gap-10">
+          <Link
+            to="/"
+            aria-label="Party Planet — home"
+            className="-my-2 inline-flex md:col-span-4"
+          >
             <BrandLogo size="default" />
           </Link>
 
-          <div className="flex items-center gap-3">
-            <span className="text-[13px] font-medium tracking-tight text-background/80">
-              Follow us
-            </span>
-            <div className="flex items-center gap-2">
-              {SOCIALS.map(({ Icon, label, href }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  className="grid h-10 w-10 place-items-center rounded-full bg-background/10 text-background ring-1 ring-background/20 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:bg-background hover:text-party-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background"
-                >
-                  <Icon className="h-[18px] w-[18px]" />
-                </a>
-              ))}
+          <form
+            onSubmit={(e) => e.preventDefault()}
+            className="flex w-full items-stretch gap-2 md:col-span-8"
+          >
+            <label htmlFor="footer-email" className="sr-only">
+              Email address
+            </label>
+            <div className="relative flex-1">
+              <input
+                id="footer-email"
+                type="email"
+                required
+                placeholder="Join the list — new drops, party tips, Tampa-only deals"
+                className="h-11 w-full rounded-full border border-background/25 bg-background/10 px-5 text-[13.5px] text-background placeholder:text-background/60 backdrop-blur focus:border-background focus:bg-background focus:text-foreground focus:outline-none focus:ring-2 focus:ring-background/40 focus:placeholder:text-foreground/40"
+              />
             </div>
-          </div>
+            <button
+              type="submit"
+              className="group inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-background px-5 text-[13px] font-semibold tracking-tight text-party-green transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-12px_rgba(0,0,0,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background"
+            >
+              Sign Up
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </button>
+          </form>
         </div>
 
         {/* Hairline */}
-        <div className="h-px w-full bg-background/15" />
+        <div className="mt-8 h-px w-full bg-background/15 md:mt-10" />
 
-        {/* Mid grid — link columns + newsletter */}
-        <div className="grid grid-cols-2 gap-x-8 gap-y-12 py-12 md:grid-cols-3 md:py-14 lg:grid-cols-12">
+        {/* Link columns + trust block */}
+        <div className="grid grid-cols-2 gap-x-8 gap-y-8 py-8 sm:grid-cols-4 md:py-10">
           {COLUMNS.map((col) => (
-            <nav key={col.title} aria-label={col.title} className="lg:col-span-2">
-              <h3 className="font-display text-[15px] font-semibold tracking-tight text-background">
+            <nav key={col.title} aria-label={col.title}>
+              <h3 className="font-display text-[14px] font-semibold tracking-tight text-background">
                 {col.title}
               </h3>
-              <ul className="mt-5 space-y-3 text-[13.5px] text-background/75">
+              <ul className="mt-3.5 space-y-2 text-[13.5px] text-background/75">
                 {col.items.map((item) => (
                   <li key={item.label}>
                     <Link
@@ -115,46 +126,29 @@ const Footer = () => {
             </nav>
           ))}
 
-          {/* Newsletter card + payments — spans wider on desktop */}
-          <div className="col-span-2 md:col-span-3 lg:col-span-6">
-            <form
-              onSubmit={(e) => e.preventDefault()}
-              className="rounded-2xl bg-background/10 p-6 ring-1 ring-background/20 backdrop-blur sm:p-7"
-            >
-              <h3 className="font-display text-[22px] font-medium leading-tight tracking-tight text-background sm:text-[24px]">
-                Stay in the loop <span aria-hidden>🎈</span>
-              </h3>
-              <p className="mt-1.5 max-w-md text-[13.5px] leading-relaxed text-background/75">
-                Join our list for new arrivals, party tips, and the occasional
-                Tampa-only deal. No spam, ever.
-              </p>
-              <div className="mt-5 flex w-full items-stretch gap-2">
-                <label htmlFor="footer-email" className="sr-only">
-                  Email address
-                </label>
-                <input
-                  id="footer-email"
-                  type="email"
-                  required
-                  placeholder="Your email address"
-                  className="h-11 min-w-0 flex-1 rounded-full border border-background/30 bg-background px-5 text-[13.5px] text-foreground placeholder:text-foreground/40 focus:border-background focus:outline-none focus:ring-2 focus:ring-background/40"
-                />
-                <button
-                  type="submit"
-                  className="group inline-flex h-11 items-center gap-1.5 rounded-full bg-background px-5 text-[13px] font-semibold tracking-tight text-party-green transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-12px_rgba(0,0,0,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background"
+          {/* Trust column — socials + safe checkout */}
+          <div className="col-span-2 sm:col-span-1">
+            <h3 className="font-display text-[14px] font-semibold tracking-tight text-background">
+              Follow us
+            </h3>
+            <div className="mt-3.5 flex items-center gap-2">
+              {SOCIALS.map(({ Icon, label, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  aria-label={label}
+                  className="grid h-9 w-9 place-items-center rounded-full bg-background/10 text-background ring-1 ring-background/20 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:bg-background hover:text-party-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background"
                 >
-                  Sign Up
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </button>
-              </div>
-            </form>
+                  <Icon className="h-[16px] w-[16px]" />
+                </a>
+              ))}
+            </div>
 
-            {/* Safe & Secure Checkout */}
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-tight text-background">
-                <Lock className="h-3.5 w-3.5" strokeWidth={2.5} />
-                Safe &amp; Secure Checkout
-              </div>
+            <div className="mt-6 inline-flex items-center gap-1.5 text-[12px] font-semibold tracking-tight text-background">
+              <Lock className="h-3 w-3" strokeWidth={2.5} />
+              Safe &amp; Secure Checkout
+            </div>
+            <div className="mt-2.5">
               <PaymentBadges />
             </div>
           </div>
