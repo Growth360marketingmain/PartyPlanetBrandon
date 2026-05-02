@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 
 type Size = "sm" | "default" | "lg";
@@ -67,7 +68,7 @@ const EarthMascot = ({ className = "" }: { className?: string }) => (
   </svg>
 );
 
-const SmileyStar = ({ className = "", style }: { className?: string; style?: React.CSSProperties }) => (
+const SmileyStar = ({ className = "", style }: { className?: string; style?: CSSProperties }) => (
   <svg viewBox="0 0 24 24" className={className} style={style} aria-hidden>
     <polygon
       points="12,2 14.7,8.6 22,9.3 16.5,14 18.2,21 12,17.3 5.8,21 7.5,14 2,9.3 9.3,8.6"
