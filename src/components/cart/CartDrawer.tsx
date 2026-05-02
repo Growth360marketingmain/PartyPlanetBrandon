@@ -1,4 +1,4 @@
-import { ShoppingBag, X } from "lucide-react";
+import { ShoppingBag, X, Truck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useCart, useUpsellProduct, buildWooCheckoutUrl } from "@/lib/woo";
@@ -72,6 +72,12 @@ export const CartDrawer = () => {
             </div>
 
             <footer className="border-t border-header-border bg-background px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <div className="mb-3 flex items-center gap-2 rounded-full bg-sage-soft/70 px-3 py-1.5 ring-1 ring-sage/15">
+                <Truck className="h-3.5 w-3.5 text-sage" aria-hidden />
+                <span className="text-[12px] font-semibold text-foreground/80">
+                  Local delivery starting at $30 across Tampa Bay
+                </span>
+              </div>
               <div className="mb-3 flex items-center justify-between text-[14px]">
                 <span className="text-foreground/70">Subtotal</span>
                 <span className="text-[16px] font-bold text-foreground tabular-nums">
