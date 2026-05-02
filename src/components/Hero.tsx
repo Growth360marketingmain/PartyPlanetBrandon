@@ -215,23 +215,23 @@ const Hero = () => {
               label="Shop balloon bouquets"
               eyebrow="Bestseller"
               cta="Build a bouquet"
-              backgroundClass="bg-[#5b2230]"
+              backgroundClass="bg-[#e8efe2]"
               delayClass="[animation-delay:120ms]"
             >
               <img
                 src={heroBalloons}
                 alt="Custom balloon bouquets — delivered for every occasion"
-                className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
+                className={`absolute inset-0 h-full w-full object-cover object-right ${mediaMotion}`}
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/55 via-black/15 to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/35 via-black/5 to-transparent" />
 
               <div className="absolute left-0 right-0 top-[3.75rem] sm:top-[4.25rem] md:top-[4.75rem] z-10 px-5 sm:px-7 md:px-10">
-                <p className="font-serif italic text-[#f6ead6] leading-[0.92] tracking-[-0.01em] text-[32px] sm:text-[44px] md:text-[52px] lg:text-[60px] max-w-[10ch] drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
+                <p className="font-serif italic text-white leading-[0.92] tracking-[-0.01em] text-[32px] sm:text-[44px] md:text-[52px] lg:text-[60px] max-w-[10ch] drop-shadow-[0_2px_14px_rgba(0,0,0,0.55)]">
                   Balloon
                   <br />
                   Bouquets
                 </p>
-                <p className="mt-2 sm:mt-3 text-[10px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.28em] text-[#f6ead6]/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]">
+                <p className="mt-2 sm:mt-3 text-[10px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.28em] text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]">
                   For every celebration
                 </p>
               </div>
