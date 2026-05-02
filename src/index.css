@@ -347,3 +347,43 @@ All colors MUST be HSL.
     transform: translate3d(0, 0, 0);
   }
 }
+
+/* WorkShowcase confetti + badge animations */
+@keyframes work-confetti-fall {
+  0%   { transform: translateY(-60px) rotate(0deg) translateX(0); opacity: 0; }
+  8%   { opacity: 1; }
+  90%  { opacity: 0.7; }
+  100% { transform: translateY(110vh) rotate(720deg) translateX(var(--drift, 0px)); opacity: 0; }
+}
+
+@keyframes work-pulse-glow {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+
+@keyframes work-float-badge {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+.work-confetti-piece {
+  position: absolute;
+  pointer-events: none;
+  animation: work-confetti-fall var(--fall-dur, 10s) var(--fall-delay, 0s) linear infinite;
+}
+
+.work-live-dot {
+  animation: work-pulse-glow 1.4s ease-in-out infinite;
+}
+
+.work-float-badge {
+  animation: work-float-badge 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-confetti-piece,
+  .work-live-dot,
+  .work-float-badge {
+    animation: none;
+  }
+}
