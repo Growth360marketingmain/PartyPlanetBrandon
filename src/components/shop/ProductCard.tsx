@@ -147,9 +147,9 @@ export const ProductCard = ({
           )}
         </div>
 
-        {/* Inline qty + add to cart, always visible (matches reference) */}
+        {/* Inline qty + add to cart — hover-reveal for a cleaner default state */}
         <div
-          className="mt-2 grid grid-cols-[auto_1fr] items-stretch gap-2"
+          className="mt-2 grid grid-cols-[auto_1fr] items-stretch gap-2 translate-y-1 opacity-0 transition-all duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 focus-within:translate-y-0 focus-within:opacity-100"
           onClick={stop}
         >
           <div className="inline-flex h-10 items-center rounded-full border border-header-border/80 bg-card">
