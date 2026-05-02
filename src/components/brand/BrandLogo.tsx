@@ -12,9 +12,9 @@ interface BrandLogoProps {
 }
 
 const SIZES: Record<Size, string> = {
-  sm: "h-10 max-w-[120px]",
-  default: "h-12 sm:h-14 md:h-16 lg:h-[72px] max-w-[180px] sm:max-w-[200px] md:max-w-[220px] lg:max-w-[240px]",
-  lg: "h-20 sm:h-24 md:h-28 max-w-[280px] md:max-w-[320px]",
+  sm: "h-16 max-w-[160px]",
+  default: "h-20 sm:h-24 md:h-28 lg:h-32 max-w-[240px] sm:max-w-[280px] md:max-w-[320px] lg:max-w-[360px]",
+  lg: "h-32 sm:h-36 md:h-40 max-w-[380px] md:max-w-[440px]",
 };
 
 const BrandLogo = ({ size = "default", className = "", asLink = true }: BrandLogoProps) => {
@@ -22,7 +22,7 @@ const BrandLogo = ({ size = "default", className = "", asLink = true }: BrandLog
     <img
       src={logo}
       alt="Party Planet"
-      className={`${SIZES[size]} w-auto object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.15)] transition-transform duration-300 ease-out group-hover:-translate-y-[2px] group-hover:rotate-[-2deg] ${className}`}
+      className={`${SIZES[size]} w-auto object-contain my-[-1rem] drop-shadow-[0_4px_12px_rgba(0,0,0,0.15)] transition-transform duration-300 ease-out group-hover:-translate-y-[2px] group-hover:rotate-[-2deg] ${className}`}
       draggable={false}
     />
   );
