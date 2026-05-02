@@ -63,7 +63,7 @@ const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative w-full bg-background">
+    <footer className="relative w-full bg-party-green text-background">
       <div className="mx-auto w-full max-w-[1450px] px-4 sm:px-6 lg:px-10">
         {/* Top bar — brand + socials */}
         <div className="flex flex-col items-start justify-between gap-6 py-10 md:flex-row md:items-center md:py-12">
@@ -72,7 +72,7 @@ const Footer = () => {
           </Link>
 
           <div className="flex items-center gap-3">
-            <span className="text-[13px] font-medium tracking-tight text-foreground/70">
+            <span className="text-[13px] font-medium tracking-tight text-background/80">
               Follow us
             </span>
             <div className="flex items-center gap-2">
@@ -81,7 +81,7 @@ const Footer = () => {
                   key={label}
                   href={href}
                   aria-label={label}
-                  className="grid h-10 w-10 place-items-center rounded-full bg-foreground text-background transition-all duration-200 hover:-translate-y-0.5 hover:bg-sage focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="grid h-10 w-10 place-items-center rounded-full bg-background/10 text-background ring-1 ring-background/20 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:bg-background hover:text-party-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background"
                 >
                   <Icon className="h-[18px] w-[18px]" />
                 </a>
@@ -91,21 +91,21 @@ const Footer = () => {
         </div>
 
         {/* Hairline */}
-        <div className="h-px w-full bg-foreground/10" />
+        <div className="h-px w-full bg-background/15" />
 
         {/* Mid grid — link columns + newsletter */}
         <div className="grid grid-cols-2 gap-x-8 gap-y-12 py-12 md:grid-cols-3 md:py-14 lg:grid-cols-12">
           {COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title} className="lg:col-span-2">
-              <h3 className="font-display text-[15px] font-semibold tracking-tight text-foreground">
+              <h3 className="font-display text-[15px] font-semibold tracking-tight text-background">
                 {col.title}
               </h3>
-              <ul className="mt-5 space-y-3 text-[13.5px] text-foreground/65">
+              <ul className="mt-5 space-y-3 text-[13.5px] text-background/75">
                 {col.items.map((item) => (
                   <li key={item.label}>
                     <Link
                       to={item.href}
-                      className="inline-block transition-colors duration-200 hover:text-sage"
+                      className="inline-block transition-colors duration-200 hover:text-background"
                     >
                       {item.label}
                     </Link>
@@ -119,12 +119,12 @@ const Footer = () => {
           <div className="col-span-2 md:col-span-3 lg:col-span-6">
             <form
               onSubmit={(e) => e.preventDefault()}
-              className="rounded-2xl bg-foreground/[0.04] p-6 ring-1 ring-foreground/10 sm:p-7"
+              className="rounded-2xl bg-background/10 p-6 ring-1 ring-background/20 backdrop-blur sm:p-7"
             >
-              <h3 className="font-display text-[22px] font-medium leading-tight tracking-tight text-foreground sm:text-[24px]">
+              <h3 className="font-display text-[22px] font-medium leading-tight tracking-tight text-background sm:text-[24px]">
                 Stay in the loop <span aria-hidden>🎈</span>
               </h3>
-              <p className="mt-1.5 max-w-md text-[13.5px] leading-relaxed text-foreground/60">
+              <p className="mt-1.5 max-w-md text-[13.5px] leading-relaxed text-background/75">
                 Join our list for new arrivals, party tips, and the occasional
                 Tampa-only deal. No spam, ever.
               </p>
@@ -137,11 +137,11 @@ const Footer = () => {
                   type="email"
                   required
                   placeholder="Your email address"
-                  className="h-11 min-w-0 flex-1 rounded-full border border-foreground/15 bg-background px-5 text-[13.5px] text-foreground placeholder:text-foreground/40 focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/30"
+                  className="h-11 min-w-0 flex-1 rounded-full border border-background/30 bg-background px-5 text-[13.5px] text-foreground placeholder:text-foreground/40 focus:border-background focus:outline-none focus:ring-2 focus:ring-background/40"
                 />
                 <button
                   type="submit"
-                  className="group inline-flex h-11 items-center gap-1.5 rounded-full bg-sage px-5 text-[13px] font-semibold tracking-tight text-background transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-12px_hsl(var(--sage)/0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="group inline-flex h-11 items-center gap-1.5 rounded-full bg-background px-5 text-[13px] font-semibold tracking-tight text-party-green transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-12px_rgba(0,0,0,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background"
                 >
                   Sign Up
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -151,7 +151,7 @@ const Footer = () => {
 
             {/* Safe & Secure Checkout */}
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-tight text-foreground">
+              <div className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-tight text-background">
                 <Lock className="h-3.5 w-3.5" strokeWidth={2.5} />
                 Safe &amp; Secure Checkout
               </div>
@@ -162,18 +162,18 @@ const Footer = () => {
       </div>
 
       {/* Bottom bar */}
-      <div className="border-t border-foreground/10">
-        <div className="mx-auto flex w-full max-w-[1450px] flex-col items-start justify-between gap-2 px-4 py-5 text-[12px] text-foreground/55 sm:flex-row sm:items-center sm:px-6 lg:px-10">
+      <div className="border-t border-background/15 bg-party-green-deep">
+        <div className="mx-auto flex w-full max-w-[1450px] flex-col items-start justify-between gap-2 px-4 py-5 text-[12px] text-background/70 sm:flex-row sm:items-center sm:px-6 lg:px-10">
           <p>
             © {year} Party Planet · Tampa, FL — Made with{" "}
-            <span className="text-sage" aria-hidden>♥</span> for great parties.
+            <span aria-hidden>♥</span> for great parties.
           </p>
           <ul className="flex flex-wrap gap-x-5">
             {["Privacy", "Terms", "Cookies"].map((l) => (
               <li key={l}>
                 <a
                   href="#"
-                  className="transition-colors duration-200 hover:text-foreground"
+                  className="transition-colors duration-200 hover:text-background"
                 >
                   {l}
                 </a>
