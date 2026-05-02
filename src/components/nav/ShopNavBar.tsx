@@ -281,16 +281,26 @@ function CategoryPanel({
             </>
           ) : flatTiles.length > 0 ? (
             <>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-3">
                 {flatTiles.map((child) => (
                   <Link
                     key={child.slug}
                     to={categoryHref(cat.slug, child.slug)}
                     onClick={onClose}
-                    className="group flex items-center justify-between gap-2 rounded-lg border border-header-border/60 bg-background/60 px-3.5 py-3 text-[13px] font-semibold text-foreground transition-all hover:-translate-y-0.5 hover:border-party-green/50 hover:bg-party-green/5 hover:shadow-sm"
+                    className="group flex items-center gap-3 rounded-xl border border-header-border/60 bg-background/70 p-3 text-foreground transition-all hover:-translate-y-0.5 hover:border-party-green/40 hover:bg-card hover:shadow-[0_10px_24px_-14px_rgba(20,30,50,0.25)]"
                   >
-                    <span className="truncate">{child.name}</span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-foreground/30 transition-all group-hover:translate-x-0.5 group-hover:text-party-green" />
+                    <span
+                      aria-hidden
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-party-green/15 to-party-green/5 text-[18px] font-extrabold text-party-green ring-1 ring-party-green/15 transition-colors group-hover:from-party-green group-hover:to-party-green-deep group-hover:text-background"
+                    >
+                      {child.emoji ?? child.name.charAt(0)}
+                    </span>
+                    <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                      <span className="truncate text-[13px] font-semibold tracking-tight">
+                        {child.name}
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-foreground/25 transition-all group-hover:translate-x-0.5 group-hover:text-party-green" />
+                    </span>
                   </Link>
                 ))}
               </div>
