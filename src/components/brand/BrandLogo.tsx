@@ -22,7 +22,7 @@ const BrandLogo = ({ size = "default", className = "", asLink = true }: BrandLog
     <img
       src={logo}
       alt="Party Planet"
-      className={`${SIZES[size]} w-auto object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.15)] transition-transform duration-300 ease-out group-hover:-translate-y-[2px] group-hover:rotate-[-2deg] ${className}`}
+      className={`${SIZES[size]} w-auto object-contain my-[-1rem] drop-shadow-[0_4px_12px_rgba(0,0,0,0.15)] transition-transform duration-300 ease-out group-hover:-translate-y-[2px] group-hover:rotate-[-2deg] ${className}`}
       draggable={false}
     />
   );
