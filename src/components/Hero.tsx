@@ -223,7 +223,7 @@ const Hero = () => {
                 alt="Custom balloon bouquets — delivered for every occasion"
                 className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/45" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/55 via-black/15 to-transparent" />
 
               <div className="absolute left-0 right-0 top-[3.75rem] sm:top-[4.25rem] md:top-[4.75rem] z-10 px-5 sm:px-7 md:px-10">
                 <p className="font-serif italic text-[#f6ead6] leading-[0.92] tracking-[-0.01em] text-[32px] sm:text-[44px] md:text-[52px] lg:text-[60px] max-w-[10ch] drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
