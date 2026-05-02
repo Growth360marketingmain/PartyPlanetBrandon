@@ -116,8 +116,10 @@ const ProductCard = ({ product }: { product: CategoryProduct }) => {
             className="
               inline-flex w-full items-center justify-center gap-2 rounded-xl
               bg-sage px-3 py-2.5 text-[13px] font-semibold text-sage-foreground
-              transition duration-300 ease-out
-              group-hover:bg-sage/90
+              opacity-0 translate-y-1
+              transition-all duration-300 ease-out
+              group-hover:opacity-100 group-hover:translate-y-0 group-hover:bg-sage/90
+              focus-within:opacity-100 focus-within:translate-y-0
             "
           >
             Select Options
