@@ -412,7 +412,7 @@ export const ShopMenu = () => {
           {/* Footer */}
           <div className="flex items-center justify-between border-t border-header-border/60 bg-muted/30 px-6 py-3">
             <p className="text-[12px] text-foreground/55">
-              Free local delivery over $75 · Tampa, FL
+              Same-day balloon delivery across Tampa Bay
             </p>
             <Link
               to="/shop"
