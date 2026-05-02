@@ -125,10 +125,10 @@ function HeroCta({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-4 py-2 sm:px-5 sm:py-2.5 text-[12px] sm:text-[13px] font-semibold shadow-[0_10px_24px_-10px_rgba(0,0,0,0.55)] transition-all duration-300 group-hover:gap-3 group-hover:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.6)] ${styles}`}
+      className={`inline-flex items-center gap-1 sm:gap-2 rounded-full px-3 py-1.5 sm:px-5 sm:py-2.5 text-[11px] sm:text-[13px] font-semibold shadow-[0_10px_24px_-10px_rgba(0,0,0,0.55)] transition-all duration-300 group-hover:gap-3 group-hover:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.6)] ${styles}`}
     >
       {children}
-      <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-300 group-hover:rotate-45" />
+      <ArrowUpRight className="h-3 w-3 sm:h-4 sm:w-4 transition-transform duration-300 group-hover:rotate-45" />
     </span>
   );
 }
@@ -149,7 +149,7 @@ function HeroCard({
     >
       {children}
 
-      <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6 md:p-10">
+      <div className="absolute inset-x-0 bottom-0 z-10 p-3 sm:p-6 md:p-10">
         <HeroCta>{cta}</HeroCta>
       </div>
     </a>
