@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { ArrowUpRight, Heart, Instagram, MessageCircle } from "lucide-react";
 
 import arch from "@/assets/work/balloon-arch-pastel.jpg";
@@ -42,6 +43,105 @@ const formatCount = (n: number) =>
   n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : `${n}`;
 
 export function WorkShowcase() {
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const pauseUntilRef = useRef<number>(0);
+  const draggingRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragStartScrollRef = useRef(0);
+  const movedRef = useRef(false);
+
+  // Auto-scroll loop with seamless wrap-around. Pauses while the user
+  // touches/drags/hovers/wheels, then resumes after a short idle window.
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+
+    if (typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const SPEED = 0.5; // px per ms — gentle continuous drift
+    let last = performance.now();
+    let raf = 0;
+
+    const tick = (now: number) => {
+      const dt = now - last;
+      last = now;
+      if (now > pauseUntilRef.current && !draggingRef.current) {
+        const half = el.scrollWidth / 2;
+        let next = el.scrollLeft + dt * SPEED;
+        if (next >= half) next -= half;
+        el.scrollLeft = next;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    const pause = (ms = 1800) => {
+      pauseUntilRef.current = performance.now() + ms;
+    };
+
+    // Keep the scroll position within the first copy so the loop is seamless.
+    const onScroll = () => {
+      const half = el.scrollWidth / 2;
+      if (el.scrollLeft >= half) el.scrollLeft -= half;
+      else if (el.scrollLeft < 0) el.scrollLeft += half;
+    };
+
+    const onWheel = () => pause(1800);
+    const onPointerEnter = () => pause(1_000_000); // effectively pause while hovered
+    const onPointerLeave = () => pause(400);
+
+    el.addEventListener("scroll", onScroll, { passive: true });
+    el.addEventListener("wheel", onWheel, { passive: true });
+    el.addEventListener("pointerenter", onPointerEnter);
+    el.addEventListener("pointerleave", onPointerLeave);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("scroll", onScroll);
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("pointerenter", onPointerEnter);
+      el.removeEventListener("pointerleave", onPointerLeave);
+    };
+  }, []);
+
+  // Mouse drag-to-scroll (desktop). Touch already scrolls natively via
+  // overflow-x: auto + -webkit-overflow-scrolling: touch.
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const el = scrollerRef.current;
+    if (!el) return;
+    draggingRef.current = true;
+    movedRef.current = false;
+    dragStartXRef.current = e.clientX;
+    dragStartScrollRef.current = el.scrollLeft;
+    el.setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current) return;
+    const el = scrollerRef.current;
+    if (!el) return;
+    const dx = e.clientX - dragStartXRef.current;
+    if (Math.abs(dx) > 4) movedRef.current = true;
+    el.scrollLeft = dragStartScrollRef.current - dx;
+  };
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    pauseUntilRef.current = performance.now() + 1500;
+    try { scrollerRef.current?.releasePointerCapture(e.pointerId); } catch {}
+  };
+  // Suppress click after a real drag so cards don't open mid-swipe.
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (movedRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      movedRef.current = false;
+    }
+  };
+
   return (
     <section
       aria-labelledby="our-work-heading"
@@ -99,8 +199,16 @@ export function WorkShowcase() {
         role="region"
         aria-label="Instagram feed carousel"
       >
-        <div className="ig-marquee group/marquee">
-          <ul className="ig-marquee-track flex shrink-0 items-stretch gap-5 px-4 sm:gap-6 sm:px-6 md:gap-7">
+        <div
+          ref={scrollerRef}
+          className="ig-scroller cursor-grab active:cursor-grabbing select-none"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onClickCapture={onClickCapture}
+        >
+          <ul className="flex w-max items-stretch gap-5 px-4 sm:gap-6 sm:px-6 md:gap-7">
             {loop.map((post, i) => (
               <li
                 key={`${post.src}-${i}`}
@@ -111,6 +219,7 @@ export function WorkShowcase() {
                   href={post.permalink}
                   target="_blank"
                   rel="noreferrer"
+                  draggable={false}
                   className="group/card relative block overflow-hidden rounded-[20px] bg-card shadow-[0_2px_8px_-4px_rgba(15,23,42,0.08),0_24px_48px_-28px_rgba(15,23,42,0.35)] ring-1 ring-foreground/[0.06] transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_4px_12px_-4px_rgba(15,23,42,0.1),0_36px_60px_-28px_rgba(15,23,42,0.45)] hover:ring-foreground/[0.12]"
                 >
                   <div className="aspect-square w-full overflow-hidden bg-foreground/5">
@@ -118,6 +227,7 @@ export function WorkShowcase() {
                       src={post.src}
                       alt={post.caption}
                       loading="lazy"
+                      draggable={false}
                       className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover/card:scale-[1.06]"
                     />
                   </div>

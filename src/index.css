@@ -414,24 +414,15 @@ All colors MUST be HSL.
   .logo-bounce, .logo-mascot, .logo-star { animation: none; }
 }
 
-/* ─── Instagram "Our Work" carousel marquee ─────────────────────────── */
-.ig-marquee {
-  display: flex;
+/* ─── Instagram "Our Work" carousel (touch + drag scroller) ──────────── */
+.ig-scroller {
+  display: block;
   width: 100%;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none; /* Firefox */
+  touch-action: pan-x;
 }
-.ig-marquee-track {
-  animation: ig-marquee-scroll 60s linear infinite;
-  will-change: transform;
-}
-.ig-marquee:hover .ig-marquee-track,
-.ig-marquee:focus-within .ig-marquee-track {
-  animation-play-state: paused;
-}
-@keyframes ig-marquee-scroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ig-marquee-track { animation: none; }
-}
+.ig-scroller::-webkit-scrollbar { display: none; } /* WebKit */
