@@ -30,39 +30,82 @@ function useAutoplayVideo() {
     const video = videoRef.current;
     if (!video) return;
 
+    // Required for cross-browser autoplay (Safari/iOS especially).
+    // Set both the property AND the attribute — Safari needs the attribute
+    // present at the time `play()` is called.
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
     video.setAttribute("muted", "");
     video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.setAttribute("disableRemotePlayback", "");
 
-    const play = () => {
-      video.play().catch(() => {
-        // Autoplay can be blocked by the browser.
-        // The poster image still keeps the hero looking polished.
-      });
+    let cancelled = false;
+
+    const tryPlay = () => {
+      if (cancelled || video.paused === false) return;
+      // Re-assert muted right before play() — some extensions/devtools flip it.
+      video.muted = true;
+      const p = video.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          // Autoplay blocked — poster keeps the hero looking good.
+          // We'll retry on the next user interaction or visibility change.
+        });
+      }
     };
 
-    play();
+    // Initial attempt + retries as the media becomes ready
+    tryPlay();
+    video.addEventListener("loadedmetadata", tryPlay);
+    video.addEventListener("canplay", tryPlay);
+    video.addEventListener("canplaythrough", tryPlay);
 
-    video.addEventListener("loadedmetadata", play);
-    video.addEventListener("canplay", play);
+    // Retry on first user gesture (covers strict mobile autoplay policies)
+    const onInteraction = () => tryPlay();
+    const interactionOpts: AddEventListenerOptions = { once: true, passive: true };
+    window.addEventListener("pointerdown", onInteraction, interactionOpts);
+    window.addEventListener("touchstart", onInteraction, interactionOpts);
+    window.addEventListener("keydown", onInteraction, interactionOpts);
+    window.addEventListener("scroll", onInteraction, interactionOpts);
 
-    const playAfterInteraction = () => play();
-    window.addEventListener("pointerdown", playAfterInteraction, { once: true });
-    window.addEventListener("keydown", playAfterInteraction, { once: true });
-
-    const handleVisibilityChange = () => {
-      if (!document.hidden) play();
+    // Pause when tab is hidden, resume when visible
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (!video.paused) video.pause();
+      } else {
+        tryPlay();
+      }
     };
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    // Pause when scrolled out of view; resume when back
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) tryPlay();
+                else if (!video.paused) video.pause();
+              }
+            },
+            { threshold: 0.15 },
+          )
+        : null;
+    io?.observe(video);
 
     return () => {
-      video.removeEventListener("loadedmetadata", play);
-      video.removeEventListener("canplay", play);
-      window.removeEventListener("pointerdown", playAfterInteraction);
-      window.removeEventListener("keydown", playAfterInteraction);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      cancelled = true;
+      video.removeEventListener("loadedmetadata", tryPlay);
+      video.removeEventListener("canplay", tryPlay);
+      video.removeEventListener("canplaythrough", tryPlay);
+      window.removeEventListener("pointerdown", onInteraction);
+      window.removeEventListener("touchstart", onInteraction);
+      window.removeEventListener("keydown", onInteraction);
+      window.removeEventListener("scroll", onInteraction);
+      document.removeEventListener("visibilitychange", onVisibility);
+      io?.disconnect();
     };
   }, []);
 
