@@ -145,7 +145,7 @@ function HeroCard({
     <a
       href={href}
       aria-label={label}
-      className={`group relative block h-full overflow-hidden rounded-[20px] shadow-card ring-1 ring-foreground/5 animate-fade-in transition-all duration-500 hover:shadow-card-hover hover:-translate-y-0.5 ${backgroundClass} ${delayClass} ${focusRing}`}
+      className={`group relative block h-full overflow-hidden rounded-[24px] ring-1 ring-black/10 outline outline-1 -outline-offset-[1px] outline-white/40 shadow-[0_1px_0_0_rgba(255,255,255,0.6)_inset,0_18px_40px_-18px_rgba(15,23,42,0.35),0_4px_12px_-4px_rgba(15,23,42,0.18)] animate-fade-in transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_1px_0_0_rgba(255,255,255,0.6)_inset,0_28px_60px_-20px_rgba(15,23,42,0.45),0_8px_18px_-6px_rgba(15,23,42,0.22)] hover:ring-black/15 ${backgroundClass} ${delayClass} ${focusRing}`}
     >
       {children}
 
