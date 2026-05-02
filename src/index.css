@@ -37,6 +37,10 @@ All colors MUST be HSL.
     --sage-foreground: 0 0% 100%;
     --sage-soft: 140 50% 85%;
 
+    /* Party green — fun footer background */
+    --party-green: 145 62% 32%;
+    --party-green-deep: 148 70% 20%;
+
     /* Promo banner: warm dusty blue, complements sage */
     --cream-banner: 200 35% 65%;
     --cream-banner-foreground: 222 30% 15%;
