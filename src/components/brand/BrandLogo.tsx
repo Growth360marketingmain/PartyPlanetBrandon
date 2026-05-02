@@ -12,9 +12,9 @@ interface BrandLogoProps {
 }
 
 const SIZES: Record<Size, string> = {
-  sm: "h-10 max-w-[120px]",
-  default: "h-12 sm:h-14 md:h-16 lg:h-[72px] max-w-[180px] sm:max-w-[200px] md:max-w-[220px] lg:max-w-[240px]",
-  lg: "h-20 sm:h-24 md:h-28 max-w-[280px] md:max-w-[320px]",
+  sm: "h-16 max-w-[160px]",
+  default: "h-20 sm:h-24 md:h-28 lg:h-32 max-w-[240px] sm:max-w-[280px] md:max-w-[320px] lg:max-w-[360px]",
+  lg: "h-32 sm:h-36 md:h-40 max-w-[380px] md:max-w-[440px]",
 };
 
 const BrandLogo = ({ size = "default", className = "", asLink = true }: BrandLogoProps) => {
