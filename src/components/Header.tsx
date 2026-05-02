@@ -35,7 +35,7 @@ const Header = () => {
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
       {/* Row 1 — Dark utility bar (desktop only) */}
-      <div className="hidden lg:block bg-[hsl(225_45%_11%)] text-white/75">
+      <div className="relative hidden lg:block bg-[hsl(225_45%_11%)] text-white/75">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-0 h-9 bg-gradient-to-r from-transparent via-party-green/10 to-transparent"
