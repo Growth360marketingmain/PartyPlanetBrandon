@@ -154,7 +154,7 @@ export function CustomerReviews() {
           onClickCapture={onClickCapture}
         >
           <ul className="flex w-max items-stretch gap-5 px-4 sm:gap-6 sm:px-6 lg:grid lg:w-full lg:grid-cols-3 lg:gap-6 lg:px-8">
-            {reviews.map((r, i) => (
+            {reviews.slice(0, 3).map((r, i) => (
               <li
                 key={`${r.name}-${i}`}
                 className="flex w-[300px] shrink-0 sm:w-[340px] lg:w-auto"
