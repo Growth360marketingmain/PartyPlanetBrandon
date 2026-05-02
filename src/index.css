@@ -317,3 +317,33 @@ All colors MUST be HSL.
       radial-gradient(circle at 94% 84%, hsl(var(--logo-purple) / 0.45) 2.5px, transparent 3px);
   }
 }
+
+/* WorkShowcase marquee */
+@keyframes work-showcase-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.work-showcase-track {
+  animation: work-showcase-marquee var(--duration, 68s) linear infinite;
+  will-change: transform;
+}
+
+.work-showcase-track.is-reverse {
+  animation-direction: reverse;
+}
+
+.work-showcase-row:hover .work-showcase-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-showcase-track {
+    animation: none;
+    transform: translate3d(0, 0, 0);
+  }
+}

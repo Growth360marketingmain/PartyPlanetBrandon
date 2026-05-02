@@ -109,19 +109,13 @@ function WorkMarquee({
   const style: MarqueeStyle = { "--duration": duration };
 
   return (
-    <div className="group/row relative overflow-hidden">
+    <div className="work-showcase-row group/row relative overflow-hidden">
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 sm:w-32 bg-gradient-to-r from-background via-background/85 to-transparent" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 sm:w-32 bg-gradient-to-l from-background via-background/85 to-transparent" />
 
       <div
         style={style}
-        className={`
-          flex w-max items-center
-          ${reverse ? "animate-marquee-reverse" : "animate-marquee-slow"}
-          [animation-duration:var(--duration)]
-          group-hover/row:[animation-play-state:paused]
-          motion-reduce:animate-none
-        `}
+        className={`work-showcase-track flex w-max items-center ${reverse ? "is-reverse" : ""}`}
       >
         <MarqueeGroup items={items} />
         <MarqueeGroup items={items} isClone />
