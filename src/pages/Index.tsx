@@ -4,6 +4,7 @@ import PopularCategories from "@/components/PopularCategories";
 import RecommendedProducts from "@/components/RecommendedProducts";
 import PromoBanners from "@/components/PromoBanners";
 import WorkShowcase from "@/components/WorkShowcase";
+import CustomerReviews from "@/components/CustomerReviews";
 import Footer from "@/components/Footer";
 import ProductCategorySection, {
   type CategoryProduct,
@@ -37,6 +38,7 @@ const Index = () => {
         <ProductCategorySection title="Latex Balloons" seeAllHref="/shop?category=balloons" products={latexBalloons} />
         <ProductCategorySection title="Costumes" seeAllHref="/shop?category=costumes" products={costumes} />
         <WorkShowcase />
+        <CustomerReviews />
       </main>
       <Footer />
     </div>

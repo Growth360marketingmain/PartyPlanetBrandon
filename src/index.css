@@ -426,3 +426,19 @@ All colors MUST be HSL.
   touch-action: pan-x;
 }
 .ig-scroller::-webkit-scrollbar { display: none; } /* WebKit */
+
+/* ─── Customer Reviews scroller (touch + drag, grid on lg+) ──────────── */
+.reviews-scroller {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.reviews-scroller::-webkit-scrollbar { display: none; }
+@media (min-width: 1024px) {
+  .reviews-scroller { overflow: visible; }
+}
