@@ -29,6 +29,10 @@ export default {
           foreground: "hsl(var(--sage-foreground))",
           soft: "hsl(var(--sage-soft))",
         },
+        "party-green": {
+          DEFAULT: "hsl(var(--party-green))",
+          deep: "hsl(var(--party-green-deep))",
+        },
         "cream-banner": {
           DEFAULT: "hsl(var(--cream-banner))",
           foreground: "hsl(var(--cream-banner-foreground))",
