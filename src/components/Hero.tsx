@@ -10,15 +10,18 @@ type HeroCardProps = {
   label: string;
   eyebrow: string;
   cta: string;
+  /** Tailwind bg utility for the card's fallback colour */
   backgroundClass: string;
+  /** Animation delay class e.g. "[animation-delay:120ms]" */
+  delayClass?: string;
   children: ReactNode;
 };
 
 const mediaMotion =
-  "transition-transform duration-[1400ms] ease-out group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100";
+  "transition-transform duration-[1600ms] ease-out will-change-transform group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100";
 
-const focusStyles =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 function useAutoplayVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -77,14 +80,19 @@ function HeroEyebrow({ children }: { children: ReactNode }) {
 
 function HeroCta({
   children,
-  className = "bg-white text-foreground",
+  variant = "light",
 }: {
   children: ReactNode;
-  className?: string;
+  variant?: "light" | "dark";
 }) {
+  const styles =
+    variant === "light"
+      ? "bg-white text-foreground"
+      : "bg-foreground/90 text-white backdrop-blur-sm";
+
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-semibold shadow-[0_10px_24px_-10px_rgba(0,0,0,0.55)] transition-all duration-300 group-hover:gap-3 group-hover:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.6)] ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-semibold shadow-[0_10px_24px_-10px_rgba(0,0,0,0.55)] transition-all duration-300 group-hover:gap-3 group-hover:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.6)] ${styles}`}
     >
       {children}
       <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
@@ -98,13 +106,14 @@ function HeroCard({
   eyebrow,
   cta,
   backgroundClass,
+  delayClass = "",
   children,
 }: HeroCardProps) {
   return (
     <a
       href={href}
       aria-label={label}
-      className={`group relative block h-full overflow-hidden rounded-[20px] shadow-card ring-1 ring-foreground/5 animate-fade-in transition-all duration-500 hover:shadow-card-hover hover:-translate-y-0.5 ${backgroundClass} ${focusStyles}`}
+      className={`group relative block h-full overflow-hidden rounded-[20px] shadow-card ring-1 ring-foreground/5 animate-fade-in transition-all duration-500 hover:shadow-card-hover hover:-translate-y-0.5 ${backgroundClass} ${delayClass} ${focusRing}`}
     >
       {children}
 
@@ -126,7 +135,7 @@ const Hero = () => {
   return (
     <section aria-labelledby={headingId} className="w-full bg-background">
       <h2 id={headingId} className="sr-only">
-        Party Planet featured collections
+        Featured collections
       </h2>
 
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
@@ -152,18 +161,19 @@ const Hero = () => {
                 aria-label="Congratulations 2026 Graduates"
                 className={`absolute inset-0 h-full w-full object-cover object-[center_35%] ${mediaMotion}`}
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/15" />
             </HeroCard>
           </div>
 
           {/* Right: Balloon Bouquets editorial card */}
-          <div className="aspect-[3/2] sm:aspect-[2/1] md:aspect-[21/9] lg:aspect-auto lg:h-full [animation-delay:120ms]">
+          <div className="aspect-[3/2] sm:aspect-[2/1] md:aspect-[21/9] lg:aspect-auto lg:h-full">
             <HeroCard
               href="/product/balloon-bouquet"
               label="Shop balloon bouquets"
               eyebrow="Bestseller"
               cta="Build a bouquet"
               backgroundClass="bg-[#5b2230]"
+              delayClass="[animation-delay:120ms]"
             >
               <img
                 src={heroBalloons}
