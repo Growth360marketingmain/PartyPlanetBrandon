@@ -34,10 +34,10 @@ const Index = () => {
         <Hero />
         <PopularCategories />
         <RecommendedProducts />
+        <PromoBanners />
         <ProductCategorySection title="Latex Balloons" seeAllHref="/shop?category=balloons" products={latexBalloons} />
         <ProductCategorySection title="Costumes" seeAllHref="/shop?category=costumes" products={costumes} />
         <ProductCategorySection title="Piñatas" seeAllHref="/shop?category=pinatas" products={pinatas} />
-        <PromoBanners />
         <WorkShowcase />
       </main>
       <Footer />
