@@ -114,7 +114,7 @@ function useAutoplayVideo() {
 
 function HeroEyebrow({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-white backdrop-blur-md ring-1 ring-white/20">
+    <span className="inline-flex items-center gap-2 rounded-full bg-black/40 px-2.5 py-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.18em] sm:tracking-[0.22em] text-white backdrop-blur-md ring-1 ring-white/20">
       <span className="h-1.5 w-1.5 rounded-full bg-sage" />
       {children}
     </span>
@@ -135,10 +135,10 @@ function HeroCta({
 
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-semibold shadow-[0_10px_24px_-10px_rgba(0,0,0,0.55)] transition-all duration-300 group-hover:gap-3 group-hover:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.6)] ${styles}`}
+      className={`inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-4 py-2 sm:px-5 sm:py-2.5 text-[12px] sm:text-[13px] font-semibold shadow-[0_10px_24px_-10px_rgba(0,0,0,0.55)] transition-all duration-300 group-hover:gap-3 group-hover:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.6)] ${styles}`}
     >
       {children}
-      <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
+      <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-300 group-hover:rotate-45" />
     </span>
   );
 }
@@ -160,11 +160,11 @@ function HeroCard({
     >
       {children}
 
-      <div className="absolute left-5 top-5 sm:left-7 sm:top-7 md:left-9 md:top-9 z-10">
+      <div className="absolute left-4 top-4 sm:left-6 sm:top-6 md:left-9 md:top-9 z-10">
         <HeroEyebrow>{eyebrow}</HeroEyebrow>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7 md:p-10">
+      <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6 md:p-10">
         <HeroCta>{cta}</HeroCta>
       </div>
     </a>
