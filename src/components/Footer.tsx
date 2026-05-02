@@ -250,7 +250,7 @@ const Footer = () => {
           <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
             {/* Brand panel — 5 cols */}
             <div className="lg:col-span-5">
-              <BrandLogo size="lg" variant="dark" withTagline />
+              <BrandLogo size="lg" variant="dark" />
 
               <p className="mt-5 max-w-md font-display text-[17px] italic leading-snug text-background/90">
                 <Sparkles className="mr-1 -mt-0.5 inline h-3.5 w-3.5 text-sage" aria-hidden />
