@@ -352,7 +352,7 @@ function CategoryPanel({
       </div>
 
       <div className="flex items-center justify-between border-t border-header-border/60 bg-muted/30 px-6 py-3">
-        <p className="text-[12px] text-foreground/55">Free local delivery over $75 · Tampa, FL</p>
+        <p className="text-[12px] text-foreground/55">Same-day balloon delivery across Tampa Bay</p>
         <Link to="/shop" onClick={onClose} className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-foreground hover:text-party-green">
           Shop all products <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
