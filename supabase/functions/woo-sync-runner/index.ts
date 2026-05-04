@@ -59,6 +59,9 @@ Deno.serve(async (req) => {
     return { ok: res.ok, status: res.status, body };
   };
 
+  const startedAt = Date.now();
+  const log: any[] = [];
+
   // Optional manual reset: ?reset=1 sets phase=categories, page=1
   const url = new URL(req.url);
   if (url.searchParams.get("reset") === "1") {
@@ -89,9 +92,6 @@ Deno.serve(async (req) => {
     }
     return json(200, { ok: true, op: "normalize", duration_ms: Date.now() - startedAt, total_updated: totalUpdated, log: out });
   }
-
-  const startedAt = Date.now();
-  const log: any[] = [];
 
   const { data: stateRow, error: stateErr } = await supabase
     .from("sync_state").select("*").eq("id", 1).single();
