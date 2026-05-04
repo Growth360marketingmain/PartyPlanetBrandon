@@ -49,9 +49,16 @@ Deno.serve(async (req) => {
     }
 
     const endpoint = `${storeUrl}/wp-json/wc/store/v1/products/categories?per_page=100&hide_empty=false`;
-    const res = await fetch(endpoint, {
-      headers: { Accept: "application/json" },
-    });
+    const headers: Record<string, string> = {
+      Accept: "application/json",
+      "User-Agent": "LovableStorefront/1.0 (+edge-function)",
+    };
+    const ck = Deno.env.get("WOO_CONSUMER_KEY");
+    const cs = Deno.env.get("WOO_CONSUMER_SECRET");
+    if (ck && cs) {
+      headers.Authorization = `Basic ${btoa(`${ck}:${cs}`)}`;
+    }
+    const res = await fetch(endpoint, { headers });
 
     if (!res.ok) {
       const text = await res.text().catch(() => "");
@@ -67,6 +74,22 @@ Deno.serve(async (req) => {
       );
     }
 
+    const contentType = res.headers.get("content-type") ?? "";
+    if (!contentType.includes("application/json")) {
+      const text = await res.text().catch(() => "");
+      return json(
+        {
+          error:
+            "WooCommerce returned non-JSON response. Check WOO_STORE_URL and that the staging site isn't behind a maintenance/login wall.",
+          contentType,
+          detail: text.slice(0, 300),
+          categories: [],
+          fetchedAt: Date.now(),
+          cached: false,
+        },
+        502,
+      );
+    }
     const raw = (await res.json()) as Array<Record<string, unknown>>;
     const categories: WooCategory[] = raw.map((c) => ({
       id: Number(c.id),
