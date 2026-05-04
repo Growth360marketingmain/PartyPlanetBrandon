@@ -209,7 +209,7 @@ Deno.serve(async (req) => {
     const page = Math.max(Number.isFinite(pageRaw) ? pageRaw : 1, 1);
     const force = url.searchParams.get("refresh") === "1";
 
-    const cacheKey = `${editorial}|${editorialFor}|${category}|${includeChildren ? "ic" : ""}|${per_page}|${page}`;
+    const cacheKey = `${editorial}|${editorialFor}|${category}|${slug}|${includeChildren ? "ic" : ""}|${per_page}|${page}`;
     const hit = cache.get(cacheKey);
     if (!force && hit && Date.now() - hit.at < CACHE_TTL_MS) {
       return json({ ...hit.payload, cached: true });
