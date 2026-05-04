@@ -215,6 +215,48 @@ export type Database = {
         }
         Relationships: []
       }
+      sync_state: {
+        Row: {
+          failed_pages: number[]
+          id: number
+          last_error: string | null
+          last_error_page: number | null
+          last_run_at: string | null
+          last_success_at: string | null
+          next_page: number
+          per_page: number
+          phase: string
+          total_pages: number | null
+          updated_at: string
+        }
+        Insert: {
+          failed_pages?: number[]
+          id?: number
+          last_error?: string | null
+          last_error_page?: number | null
+          last_run_at?: string | null
+          last_success_at?: string | null
+          next_page?: number
+          per_page?: number
+          phase?: string
+          total_pages?: number | null
+          updated_at?: string
+        }
+        Update: {
+          failed_pages?: number[]
+          id?: number
+          last_error?: string | null
+          last_error_page?: number | null
+          last_run_at?: string | null
+          last_success_at?: string | null
+          next_page?: number
+          per_page?: number
+          phase?: string
+          total_pages?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
