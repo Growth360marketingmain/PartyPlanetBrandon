@@ -197,6 +197,13 @@ Deno.serve(async (req) => {
 
   const url = new URL(req.url);
   const kind = url.searchParams.get("kind") || "products";
+
+  // Hard guard: kind=full is permanently disabled. Use paginated batches.
+  if (kind === "full") {
+    return json(400, {
+      error: "kind=full is disabled. Use kind=categories, kind=products&page=N&per_page=50, or kind=recompute.",
+    });
+  }
   const pageParam = parseInt(url.searchParams.get("page") || "1", 10);
   const perPageParam = Math.min(
     100,
