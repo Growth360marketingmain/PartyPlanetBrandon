@@ -1,8 +1,10 @@
 // Maps editorial (front-end) categories to one or more WooCommerce category
-// slugs that should roll up into them. Adding a new Woo subcategory to a
-// section is a one-line change here.
-//
-// Keep the list of editorial slugs aligned with src/config/catalog.ts.
+// slugs that should roll up into them. The mapping itself lives in
+// `supabase/functions/_shared/editorialCategories.json` so that both the
+// client and the woo-products edge function read from a single source of
+// truth. Add new Woo subcategories there — never duplicate the list here.
+
+import EDITORIAL_JSON from "../../supabase/functions/_shared/editorialCategories.json";
 
 export type EditorialSlug =
   | "balloons"
@@ -13,123 +15,8 @@ export type EditorialSlug =
   | "themes-occasions"
   | "custom-printing";
 
-export const EDITORIAL_TO_WOO: Record<EditorialSlug, string[]> = {
-  balloons: [
-    "balloons",
-    "balloon-accessories",
-    "balloon-kits",
-    "balloon-numbers-toppers",
-    "balloon-shapes-bouquet",
-    "balloon-weights",
-    "balloon-weights-bouquet",
-    "birthday-balloons",
-    "bouquets",
-    "graduation-balloons",
-    "airloonz-airwalker",
-    "5-inch",
-    "11-inch",
-    "17-inch",
-    "24-inch",
-    "36-inch",
-    "260q",
-    "deluxe",
-    "latex",
-    "mylar",
-    "shapes",
-    "heart",
-    "jumbo-plus",
-  ],
-  birthdays: [
-    "birthdays",
-    "sonic",
-    "avengers",
-    "baby-shark",
-    "barbie",
-    "batman",
-    "bluey",
-    "building-blocks",
-    "cars",
-    "coco-melon",
-    "construction",
-    "disney-princess",
-    "encanto",
-    "dr-seuss",
-    "cartoon-characters",
-    "dc",
-    "babies",
-    "boys",
-    "16th",
-    "18th",
-    "21st",
-    "30th",
-    "40th",
-    "50th",
-    "60th",
-    "70th",
-    "80th",
-    "90th",
-    "100th",
-  ],
-  costumes: [
-    "costumes",
-    "accessories",
-    "beach-tropical-costumes",
-    "fantasy-fairy-angel-witch",
-    "clowns",
-    "animals",
-    "demons",
-    "army",
-    "airforce",
-    "coast-guard",
-  ],
-  seasonal: [
-    "christmas",
-    "christmas-seasonal",
-    "easter",
-    "fall",
-    "fathers-day",
-    "fiesta",
-    "breast-cancer",
-  ],
-  "party-supplies": [
-    "candles",
-    "candy",
-    "favor-bags",
-    "beads",
-    "buttons",
-    "curtains",
-    "catering",
-    "wrapping-paper",
-    "gift-wrap",
-    "plates",
-    "napkins",
-    "cups",
-    "tableware",
-  ],
-  "themes-occasions": [
-    "baby-shower",
-    "bachelorette",
-    "retirement",
-    "graduation",
-    "anniversary",
-    "gender-reveal",
-    "casino",
-    "college",
-    "disco",
-    "decades",
-    "1920s",
-    "20s",
-    "70s",
-    "80s",
-    "80s-decades",
-    "90s",
-    "90s-decades",
-    "baseball",
-    "basketball",
-    "fishing",
-  ],
-  "custom-printing": ["custom-printing"],
-};
+export const EDITORIAL_TO_WOO: Record<EditorialSlug, string[]> =
+  EDITORIAL_JSON as Record<EditorialSlug, string[]>;
 
 // Keyword fallback rules — applied ONLY to products that come back without
 // any matching Woo category (i.e. Uncategorized). Conservative on purpose;
