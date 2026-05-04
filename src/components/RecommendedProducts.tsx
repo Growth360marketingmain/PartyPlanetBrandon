@@ -99,7 +99,7 @@ const RecommendedProducts = () => {
             id="recommended-products-heading"
             className="font-display text-[28px] sm:text-[36px] md:text-[44px] font-semibold tracking-[-0.02em] text-foreground leading-[1.05]"
           >
-            More recommended products
+            Recommended Products
           </h2>
         </div>
 
