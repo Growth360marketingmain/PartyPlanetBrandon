@@ -103,71 +103,88 @@ const RecommendedProducts = () => {
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-6">
-          {items.map(({ product, oldPrice, salePrice, discountPct }) => (
-            <div key={product.id} className="group flex flex-col">
-              <Link
-                to={`/product/${product.slug}`}
-                aria-label={`View ${product.name}`}
-                className="relative block overflow-hidden rounded-lg bg-white"
-              >
-                <span className="absolute left-3 top-3 z-10 inline-flex items-center rounded-full bg-foreground px-2 py-[3px] text-[10px] font-semibold tracking-[0.04em] text-background">
-                  -{discountPct}%
-                </span>
-                <div className="relative aspect-square w-full overflow-hidden">
-                  {product.images[0] && (
-                    <img
-                      src={product.images[0]}
-                      alt={product.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="absolute inset-0 h-full w-full object-contain p-4 transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                    />
-                  )}
-                </div>
-              </Link>
-
-              <div className="mt-3 flex flex-col gap-1.5">
-                <Link to={`/product/${product.slug}`} className="block">
-                  <h3 className="line-clamp-2 text-[14px] font-medium leading-snug text-foreground hover:underline">
-                    {product.name}
-                  </h3>
+        <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4 md:gap-x-6">
+          {items.map(({ product, oldPrice, salePrice, discountPct }, idx) => {
+            // Rotating soft pastel tile colors keyed off logo palette.
+            const tilePalette = [
+              "hsl(var(--logo-yellow) / 0.14)",
+              "hsl(var(--logo-pink) / 0.14)",
+              "hsl(var(--logo-blue) / 0.14)",
+              "hsl(var(--logo-green) / 0.14)",
+              "hsl(var(--logo-purple) / 0.14)",
+              "hsl(var(--logo-red) / 0.12)",
+            ];
+            const tileBg = tilePalette[idx % tilePalette.length];
+            return (
+              <div key={product.id} className="group flex h-full flex-col">
+                <Link
+                  to={`/product/${product.slug}`}
+                  aria-label={`View ${product.name}`}
+                  className="relative block overflow-hidden rounded-2xl ring-1 ring-foreground/[0.05] transition-shadow duration-300 group-hover:ring-foreground/[0.12] group-hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.25)]"
+                  style={{ backgroundColor: tileBg }}
+                >
+                  <span className="absolute left-3 top-3 z-10 inline-flex items-center rounded-full bg-[hsl(var(--logo-red))] px-2.5 py-[4px] text-[10px] font-bold tracking-[0.04em] text-white shadow-[0_4px_10px_-3px_hsl(var(--logo-red)/0.5)]">
+                    -{discountPct}%
+                  </span>
+                  <div className="relative aspect-square w-full overflow-hidden">
+                    {product.images[0] && (
+                      <img
+                        src={product.images[0]}
+                        alt={product.name}
+                        loading="lazy"
+                        decoding="async"
+                        width={1250}
+                        height={1250}
+                        className="absolute inset-0 h-full w-full object-contain p-6 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      />
+                    )}
+                  </div>
                 </Link>
 
-                {product.reviewCount > 0 && (
-                  <div className="flex justify-start">
-                    <Stars rating={product.rating} count={product.reviewCount} />
+                <div className="mt-4 flex flex-1 flex-col gap-2">
+                  <Link to={`/product/${product.slug}`} className="block">
+                    <h3 className="line-clamp-2 min-h-[2.6em] text-[14px] font-semibold leading-snug text-foreground transition-colors group-hover:text-[hsl(var(--logo-purple))]">
+                      {product.name}
+                    </h3>
+                  </Link>
+
+                  <div className="min-h-[16px]">
+                    {product.reviewCount > 0 && (
+                      <div className="flex justify-start">
+                        <Stars rating={product.rating} count={product.reviewCount} />
+                      </div>
+                    )}
                   </div>
-                )}
 
-                <div className="flex items-baseline gap-2">
-                  <span className="text-[14px] font-semibold text-foreground">
-                    {formatPrice(salePrice)}
-                  </span>
-                  <span className="text-[12px] text-muted-foreground/80 line-through">
-                    {formatPrice(oldPrice)}
-                  </span>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-[15px] font-bold text-[hsl(var(--logo-red))]">
+                      {formatPrice(salePrice)}
+                    </span>
+                    <span className="text-[12px] text-muted-foreground/80 line-through">
+                      {formatPrice(oldPrice)}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItem({
+                        productId: product.id,
+                        slug: product.slug,
+                        name: product.name,
+                        image: product.images[0] ?? "",
+                        price: salePrice,
+                      })
+                    }
+                    className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-[hsl(var(--logo-purple))] hover:shadow-[0_10px_22px_-10px_hsl(var(--logo-purple)/0.7)]"
+                  >
+                    <ShoppingBag className="h-3.5 w-3.5" />
+                    Add to cart
+                  </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    addItem({
-                      productId: product.id,
-                      slug: product.slug,
-                      name: product.name,
-                      image: product.images[0] ?? "",
-                      price: salePrice,
-                    })
-                  }
-                  className="mt-2 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-foreground/15 bg-background text-[12px] font-semibold uppercase tracking-[0.08em] text-foreground transition-colors hover:bg-foreground hover:text-background"
-                >
-                  <ShoppingBag className="h-3.5 w-3.5" />
-                  Add to cart
-                </button>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
