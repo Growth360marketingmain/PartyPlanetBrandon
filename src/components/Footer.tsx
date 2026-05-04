@@ -61,6 +61,7 @@ const SOCIALS = [
 ];
 
 const Footer = () => {
+  // (Balloon defined below)
   const year = new Date().getFullYear();
 
   return (
