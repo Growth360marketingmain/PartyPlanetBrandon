@@ -122,9 +122,13 @@ export function useWooProducts(
   return state;
 }
 
+export function useWooProductBySlug(slug: string | undefined) {
+  const state = useWooProducts({ slug, perPage: 1 });
+  return { product: state.products[0] ?? null, loading: state.loading, error: state.error };
+}
+
 export function formatWooPrice(p: WooProduct["prices"]): string {
-  // marker
-  void 0;
+  if (!p) return "";
   if (!p) return "";
   const minor = Math.max(0, p.currency_minor_unit ?? 2);
   const symbol = p.currency_symbol || "$";
