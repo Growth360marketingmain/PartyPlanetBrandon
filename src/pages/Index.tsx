@@ -24,7 +24,7 @@ const Index = () => {
           <PromoBanners />
           <WooProductCategorySection title="Latex Balloons" category="balloons" perPage={4} />
           <WooProductCategorySection title="Birthday Balloons" category="birthday-balloons" perPage={4} />
-          <WooProductCategorySection title="Balloon Bouquets" category="balloon-shapes-bouquet" perPage={4} />
+          <WooProductCategorySection title="Balloon Bouquets" category="bouquets" perPage={4} />
           <WorkShowcase />
           <CustomerReviews />
         </Suspense>
