@@ -135,19 +135,6 @@ export const LiveSearch = ({
           aria-controls="live-search-results"
           className="min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground placeholder:text-foreground/45 focus:outline-none"
         />
-        {trimmed && (
-          <button
-            type="button"
-            onClick={() => {
-              setQuery("");
-              inputRef.current?.focus();
-            }}
-            aria-label="Clear search"
-            className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-foreground/40 transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        )}
         <button
           type="submit"
           aria-label="Search"
