@@ -1,3 +1,5 @@
+import EDITORIAL_TO_WOO_JSON from "../_shared/editorialCategories.json" with { type: "json" };
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -46,42 +48,7 @@ type ProductPayload = {
   sourceStatus?: number;
 };
 
-const EDITORIAL_TO_WOO: Record<string, string[]> = {
-  balloons: [
-    "balloons", "balloon-accessories", "balloon-kits", "balloon-numbers-toppers",
-    "balloon-shapes-bouquet", "balloon-weights", "balloon-weights-bouquet",
-    "birthday-balloons", "bouquets", "graduation-balloons", "airloonz-airwalker",
-    "5-inch", "11-inch", "17-inch", "24-inch", "36-inch", "260q", "deluxe",
-    "latex", "mylar", "shapes", "heart", "jumbo-plus",
-  ],
-  birthdays: [
-    "birthdays", "sonic", "avengers", "baby-shark", "barbie", "batman", "bluey",
-    "building-blocks", "cars", "coco-melon", "construction", "disney-princess",
-    "encanto", "dr-seuss", "cartoon-characters", "dc", "babies", "boys",
-    "16th", "18th", "21st", "30th", "40th", "50th", "60th", "70th", "80th",
-    "90th", "100th",
-  ],
-  costumes: [
-    "costumes", "accessories", "beach-tropical-costumes",
-    "fantasy-fairy-angel-witch", "clowns", "animals", "demons", "army",
-    "airforce", "coast-guard",
-  ],
-  seasonal: [
-    "christmas", "christmas-seasonal", "easter", "fall", "fathers-day",
-    "fiesta", "breast-cancer",
-  ],
-  "party-supplies": [
-    "candles", "candy", "favor-bags", "beads", "buttons", "curtains", "catering",
-    "wrapping-paper", "gift-wrap", "plates", "napkins", "cups", "tableware",
-  ],
-  "themes-occasions": [
-    "baby-shower", "bachelorette", "casino", "college", "disco", "decades",
-    "1920s", "20s", "70s", "80s", "80s-decades", "90s", "90s-decades",
-    "baseball", "basketball", "fishing",
-    "retirement", "graduation", "anniversary", "gender-reveal",
-  ],
-  "custom-printing": ["custom-printing"],
-};
+const EDITORIAL_TO_WOO: Record<string, string[]> = EDITORIAL_TO_WOO_JSON as Record<string, string[]>;
 
 const KEYWORD_RULES: Array<{ editorial: string; patterns: RegExp[] }> = [
   { editorial: "balloons", patterns: [/\bballoon/i, /\bmylar\b/i, /\blatex\b/i, /\bfoil\b/i, /\bhelium\b/i, /\bbouquet/i] },
