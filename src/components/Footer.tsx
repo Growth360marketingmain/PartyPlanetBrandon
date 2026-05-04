@@ -90,19 +90,39 @@ const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative w-full overflow-hidden bg-gradient-to-b from-background via-background to-party-green/5 pt-20 md:pt-24">
-      {/* ── Festive scalloped top edge (party bunting) ── */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-6 overflow-hidden">
+    <footer className="relative w-full">
+      {/* ── Separator: rainbow bunting ribbon sitting above the footer card ── */}
+      <div aria-hidden className="relative h-10 w-full bg-background">
         <div
-          className="h-full w-full"
+          className="absolute inset-x-0 top-0 h-2.5"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 12px 0, hsl(var(--logo-red)) 8px, transparent 9px), radial-gradient(circle at 36px 0, hsl(var(--logo-orange)) 8px, transparent 9px), radial-gradient(circle at 60px 0, hsl(var(--logo-yellow)) 8px, transparent 9px), radial-gradient(circle at 84px 0, hsl(var(--logo-green)) 8px, transparent 9px), radial-gradient(circle at 108px 0, hsl(var(--logo-blue)) 8px, transparent 9px), radial-gradient(circle at 132px 0, hsl(var(--logo-purple)) 8px, transparent 9px)",
-            backgroundSize: "144px 24px",
+              "linear-gradient(90deg, hsl(var(--logo-red)) 0 16.66%, hsl(var(--logo-orange)) 16.66% 33.33%, hsl(var(--logo-yellow)) 33.33% 50%, hsl(var(--logo-green)) 50% 66.66%, hsl(var(--logo-blue)) 66.66% 83.33%, hsl(var(--logo-purple)) 83.33% 100%)",
+          }}
+        />
+        <div
+          className="absolute inset-x-0 top-2.5 h-7"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 12px 0, hsl(var(--logo-red)) 9px, transparent 10px), radial-gradient(circle at 36px 0, hsl(var(--logo-orange)) 9px, transparent 10px), radial-gradient(circle at 60px 0, hsl(var(--logo-yellow)) 9px, transparent 10px), radial-gradient(circle at 84px 0, hsl(var(--logo-green)) 9px, transparent 10px), radial-gradient(circle at 108px 0, hsl(var(--logo-blue)) 9px, transparent 10px), radial-gradient(circle at 132px 0, hsl(var(--logo-purple)) 9px, transparent 10px)",
+            backgroundSize: "144px 28px",
             backgroundRepeat: "repeat-x",
           }}
         />
       </div>
+
+      <div className="relative overflow-hidden bg-[#0d1424] pt-20 text-background md:pt-24 shadow-[0_-20px_40px_-30px_rgba(15,23,42,0.4)]">
+      {/* subtle vignette + grid */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 1px 1px, white 1px, transparent 0)",
+          backgroundSize: "32px 32px",
+        }}
+      />
+      <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-[280px] w-[120%] -translate-x-1/2 rounded-[100%] bg-gradient-to-b from-party-green/15 to-transparent blur-2xl" />
 
       {/* ── Floating balloons (decorative) ── */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -136,15 +156,15 @@ const Footer = () => {
             <Link to="/" aria-label="Party Planet — home" className="inline-flex">
                   <BrandLogo size="default" />
                 </Link>
-            <p className="mt-5 max-w-[40ch] text-[14px] leading-relaxed text-foreground/65">
+            <p className="mt-5 max-w-[40ch] text-[14px] leading-relaxed text-background/70">
               Tampa Bay's go-to party shop for custom balloon bouquets, costumes,
               and everything you need to throw an unforgettable party.
             </p>
 
-            <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-logo-green/15 via-logo-yellow/15 to-logo-orange/15 px-3.5 py-1.5 text-[12px] font-bold text-party-green ring-1 ring-party-green/25">
+            <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3.5 py-1.5 text-[12px] font-bold text-background ring-1 ring-white/15 backdrop-blur">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-party-green/60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-party-green" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-logo-green/70" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-logo-green" />
               </span>
               🎉 Same-day delivery in Tampa Bay
             </span>
@@ -155,7 +175,7 @@ const Footer = () => {
                   key={label}
                   href={href}
                   aria-label={label}
-                  className="group grid h-10 w-10 place-items-center rounded-full bg-muted/50 text-foreground/70 ring-1 ring-header-border/60 transition-all duration-300 hover:-translate-y-1 hover:rotate-[-8deg] hover:text-background hover:ring-2 focus-visible:outline-none focus-visible:ring-2"
+                  className="group relative grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-white/[0.06] text-background/80 ring-1 ring-white/15 transition-all duration-300 hover:-translate-y-1 hover:rotate-[-8deg] hover:text-background hover:ring-2 focus-visible:outline-none focus-visible:ring-2"
                   style={{
                     ['--social-bg' as string]: `hsl(var(--logo-${["red","blue","purple"][i]}))`,
                   }}
@@ -174,7 +194,7 @@ const Footer = () => {
           <div className="grid grid-cols-2 gap-8 md:col-span-7 md:grid-cols-3 lg:col-span-5 lg:gap-10">
             {COLUMNS.map((col, i) => (
               <nav key={col.title} aria-label={col.title}>
-                <h3 className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-foreground/70">
+                <h3 className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-background">
                   <span
                     className="h-2 w-2 rounded-full"
                     style={{ backgroundColor: `hsl(var(--logo-${["red","blue","purple"][i % 3]}))` }}
@@ -186,9 +206,9 @@ const Footer = () => {
                     <li key={item.label}>
                       <Link
                         to={item.href}
-                        className="group inline-flex items-center gap-1.5 text-foreground/70 transition-all duration-200 hover:translate-x-1 hover:text-party-green"
+                        className="group inline-flex items-center gap-1.5 text-background/65 transition-all duration-200 hover:translate-x-1 hover:text-background"
                       >
-                        <span className="h-1 w-0 rounded-full bg-party-green transition-all duration-200 group-hover:w-3" />
+                        <span className="h-1 w-0 rounded-full bg-logo-yellow transition-all duration-200 group-hover:w-3" />
                         {item.label}
                       </Link>
                     </li>
@@ -200,7 +220,7 @@ const Footer = () => {
 
           {/* Get in touch column */}
           <div className="md:col-span-12 lg:col-span-3">
-            <h3 className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-foreground/70">
+            <h3 className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-background">
               <span className="h-2 w-2 rounded-full bg-logo-orange" />
               Get in touch
             </h3>
@@ -213,7 +233,7 @@ const Footer = () => {
         </div>
 
         {/* ── Oversized wordmark ── */}
-        <div className="relative mt-16 hidden border-t border-header-border/50 pt-10 md:block" aria-hidden>
+        <div className="relative mt-16 hidden border-t border-white/10 pt-10 md:block" aria-hidden>
           <p
             className="animate-wordmark-shine select-none bg-clip-text text-center font-bold leading-[0.9] tracking-tight text-transparent"
             style={{
@@ -232,25 +252,25 @@ const Footer = () => {
         </div>
 
         {/* ── Bottom bar ── */}
-        <div className="mt-10 border-t border-header-border/60 py-6 md:mt-12">
+        <div className="mt-10 border-t border-white/10 py-6 md:mt-12">
           <div className="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center">
-            <p className="text-[12px] text-foreground/55">
+            <p className="text-[12px] text-background/55">
               © {year} Party Planet · Tampa, FL — Made with{" "}
               <span aria-hidden>♥</span> for great parties.
             </p>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold tracking-tight text-foreground/65">
+              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold tracking-tight text-background/70">
                 <Lock className="h-3 w-3" strokeWidth={2.5} />
                 Safe &amp; Secure Checkout
               </span>
               <PaymentBadges />
             </div>
 
-            <ul className="flex flex-wrap gap-x-5 text-[12px] text-foreground/55">
+            <ul className="flex flex-wrap gap-x-5 text-[12px] text-background/55">
               {["Privacy", "Terms", "Cookies", "Accessibility"].map((l) => (
                 <li key={l}>
-                  <a href="#" className="transition-colors duration-200 hover:text-foreground">
+                  <a href="#" className="transition-colors duration-200 hover:text-background">
                     {l}
                   </a>
                 </li>
@@ -258,6 +278,7 @@ const Footer = () => {
             </ul>
           </div>
         </div>
+      </div>
       </div>
     </footer>
   );
@@ -277,16 +298,16 @@ const ContactRow = ({
   <li>
     <a
       href={href}
-      className="group flex items-start gap-3 text-foreground/75 transition-colors hover:text-party-green"
+      className="group flex items-start gap-3 text-background/80 transition-colors hover:text-background"
     >
-      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-party-green/8 text-party-green ring-1 ring-party-green/15 transition-colors group-hover:bg-party-green group-hover:text-background group-hover:ring-party-green">
+      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/[0.06] text-logo-yellow ring-1 ring-white/15 transition-colors group-hover:bg-logo-yellow group-hover:text-foreground group-hover:ring-logo-yellow">
         <Icon className="h-3.5 w-3.5" />
       </span>
       <span className="leading-tight">
-        <span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-foreground/50">
+        <span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-background/50">
           {label}
         </span>
-        <span className="mt-0.5 block text-[13.5px] font-semibold tracking-tight text-foreground group-hover:text-party-green">
+        <span className="mt-0.5 block text-[13.5px] font-semibold tracking-tight text-background group-hover:text-logo-yellow">
           {value}
         </span>
       </span>
