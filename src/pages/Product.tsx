@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { ShoppingBag, ArrowRight, Sparkles, PartyPopper } from "lucide-react";
+import { ShoppingBag, ArrowRight, Sparkles, PartyPopper, Truck, Wrench, Palette, Package } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
@@ -13,7 +13,7 @@ import Highlights from "@/components/shop/pdp/Highlights";
 import PaymentBadges from "@/components/shop/pdp/PaymentBadges";
 import ProductTabs from "@/components/shop/pdp/ProductTabs";
 import RecentlyViewedCard from "@/components/shop/pdp/RecentlyViewedCard";
-import { getHighlights, getStockNumbers } from "@/components/shop/pdp/derived";
+import { getStockNumbers, getProductProfile } from "@/components/shop/pdp/derived";
 import {
   useProduct,
   useRelatedProducts,
@@ -49,12 +49,29 @@ const Product = () => {
 
   const effectivePrice = product.salePrice ?? product.price;
   const { available } = getStockNumbers(product);
+  const profile = getProductProfile(product);
+  const FulfillIcon =
+    profile.fulfillment.tone === "rental"
+      ? Wrench
+      : profile.fulfillment.tone === "custom"
+        ? Palette
+        : profile.fulfillment.tone === "delivery"
+          ? Truck
+          : Package;
+  const fulfillTint =
+    profile.fulfillment.tone === "rental"
+      ? "bg-[hsl(var(--logo-purple)/0.1)] text-[hsl(var(--logo-purple))] ring-[hsl(var(--logo-purple)/0.25)]"
+      : profile.fulfillment.tone === "custom"
+        ? "bg-[hsl(var(--logo-pink)/0.1)] text-[hsl(var(--logo-pink))] ring-[hsl(var(--logo-pink)/0.25)]"
+        : profile.fulfillment.tone === "delivery"
+          ? "bg-[hsl(var(--logo-blue)/0.1)] text-[hsl(var(--logo-blue))] ring-[hsl(var(--logo-blue)/0.25)]"
+          : "bg-sage-soft/45 text-foreground/80 ring-sage/20";
   const recentlyViewed = (
     related.length >= 4
       ? related
       : [...related, ...allProducts.filter((p) => p.id !== product.id && !related.find((r) => r.id === p.id))]
   ).slice(0, 4);
-  const highlights = getHighlights(product);
+  const highlights = profile.highlights;
 
   const handleAdd = () => {
     addItem({
@@ -112,7 +129,7 @@ const Product = () => {
               <div>
                 <p className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-sage">
                   <PartyPopper className="h-3 w-3" strokeWidth={2} />
-                  {product.categoryLabel}
+                  {profile.badge}
                 </p>
                 <h1 className="mt-2.5 font-display text-[32px] sm:text-[36px] md:text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-foreground">
                   {product.name}
@@ -147,19 +164,28 @@ const Product = () => {
                 {product.shortDescription}
               </p>
 
-              <div className="inline-flex w-fit items-center gap-2 rounded-full bg-sage-soft/45 px-3 py-1.5 text-[12px] font-medium text-foreground/80 ring-1 ring-sage/20">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-60" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-sage" />
+              <div className={`inline-flex w-fit max-w-full flex-col gap-0.5 rounded-2xl px-3.5 py-2 ring-1 ${fulfillTint}`}>
+                <span className="inline-flex items-center gap-2 text-[12.5px] font-semibold">
+                  <FulfillIcon className="h-3.5 w-3.5" strokeWidth={2.25} />
+                  {profile.fulfillment.primary}
                 </span>
-                In stock — {available} ready · Ships within 24 hrs
+                {profile.fulfillment.secondary && (
+                  <span className="pl-[22px] text-[11.5px] font-medium opacity-75">
+                    {profile.fulfillment.secondary}
+                  </span>
+                )}
+                {profile.fulfillment.tone === "stock" && (
+                  <span className="pl-[22px] text-[11.5px] font-medium opacity-75">
+                    In stock — {available} ready
+                  </span>
+                )}
               </div>
 
               <div className="h-px w-full bg-border-subtle" />
 
               <Highlights items={highlights} />
 
-              {product.variants && product.variants.length > 0 && (
+              {profile.showVariants && product.variants && product.variants.length > 0 && (
                 <>
                   <div className="h-px w-full bg-border-subtle" />
                   <VariantSelector
@@ -180,7 +206,7 @@ const Product = () => {
                   className="group/cta relative flex h-13 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)]"
                 >
                   <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
-                  Add to cart — ${(effectivePrice * qty).toFixed(2)}
+                  {profile.ctaPrimaryLabel} — ${(effectivePrice * qty).toFixed(2)}
                 </button>
               </div>
               <button
@@ -189,7 +215,7 @@ const Product = () => {
                 className="group/buy flex h-13 w-full items-center justify-center gap-2 rounded-full bg-sage px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5 hover:bg-sage/95 hover:shadow-[0_10px_28px_-10px_hsl(var(--sage)/0.65)]"
               >
                 <Sparkles className="h-[15px] w-[15px] transition-transform group-hover/buy:rotate-12" strokeWidth={2} />
-                Buy it now — let's party
+                {profile.ctaSecondaryLabel}
               </button>
 
               <MetaRow product={product} />
