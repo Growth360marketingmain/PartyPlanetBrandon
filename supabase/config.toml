@@ -2,3 +2,12 @@ project_id = "reqbruiygikwbtduuxpw"
 
 [functions.woo-categories]
 verify_jwt = false
+
+[functions.products-list]
+verify_jwt = false
+
+[functions.woo-webhook]
+verify_jwt = false
+
+[functions.woo-sync]
+verify_jwt = false
