@@ -214,7 +214,8 @@ Deno.serve(async (req) => {
     .single();
   const runId = runRow?.id;
 
-  try {
+  const doSync = async () => {
+   try {
     console.log(`[woo-sync] starting ${kind} sync`);
     const t0 = Date.now();
     const rawCats = await fetchWooPaged(origin, "products/categories", 100);
@@ -274,15 +275,8 @@ Deno.serve(async (req) => {
         finished_at: new Date().toISOString(),
       }).eq("id", runId);
     }
-
-    return json(200, {
-      ok: true,
-      kind,
-      products_synced: productRows.length,
-      categories_synced: catRows.length,
-      duration_ms: duration,
-    });
-  } catch (err) {
+    console.log(`[woo-sync] completed ${kind} in ${duration}ms`);
+   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[woo-sync] failed:", message);
     if (runId) {
@@ -293,6 +287,17 @@ Deno.serve(async (req) => {
         finished_at: new Date().toISOString(),
       }).eq("id", runId);
     }
-    return json(500, { error: message });
+   }
+  };
+
+  // Run in background to avoid 150s edge function idle timeout
+  // @ts-ignore - EdgeRuntime is provided by Supabase edge runtime
+  if (typeof EdgeRuntime !== "undefined" && EdgeRuntime.waitUntil) {
+    // @ts-ignore
+    EdgeRuntime.waitUntil(doSync());
+  } else {
+    doSync();
   }
+
+  return json(202, { ok: true, kind, run_id: runId, status: "running" });
 });
