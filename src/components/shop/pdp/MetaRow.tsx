@@ -1,47 +1,62 @@
 import type { Product } from "@/lib/woo";
+import { Hash, Tag, RotateCcw, Clock, CalendarRange } from "lucide-react";
 import { getProductSku, getProductBrand, getProductProfile } from "./derived";
+
+type LucideIcon = typeof Hash;
 
 export const MetaRow = ({ product }: { product: Product }) => {
   const sku = getProductSku(product);
   const brand = getProductBrand(product);
   const profile = getProductProfile(product);
 
-  const items: Array<{ label: string; value: React.ReactNode }> = [];
+  const items: Array<{ key: string; icon: LucideIcon; label: string; value: React.ReactNode }> = [];
   for (const m of profile.meta) {
-    if (m === "sku") items.push({ label: "SKU", value: <span className="text-foreground/65">{sku}</span> });
+    if (m === "sku")
+      items.push({ key: "sku", icon: Hash, label: "SKU", value: sku });
     if (m === "brand")
       items.push({
+        key: "brand",
+        icon: Tag,
         label: "Brand",
         value: (
           <a
             href="#"
             onClick={(e) => e.preventDefault()}
-            className="text-sage hover:underline underline-offset-2"
+            className="text-foreground hover:text-sage transition-colors"
           >
             {brand}
           </a>
         ),
       });
     if (m === "return")
-      items.push({ label: "Returns", value: <span className="text-foreground/65">30 days, free</span> });
+      items.push({ key: "return", icon: RotateCcw, label: "Returns", value: "30 days, free" });
     if (m === "lead-time")
-      items.push({ label: "Lead time", value: <span className="text-foreground/65">3–5 business days</span> });
+      items.push({ key: "lead", icon: Clock, label: "Lead time", value: "3–5 business days" });
     if (m === "rental-window")
-      items.push({ label: "Rental window", value: <span className="text-foreground/65">4 hr · day · weekend</span> });
+      items.push({ key: "rental", icon: CalendarRange, label: "Rental window", value: "4 hr · day · weekend" });
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-foreground/70">
-      {items.map((it, i) => (
-        <span key={it.label} className="flex items-center gap-x-4">
-          {i > 0 && <span className="h-3 w-px bg-header-border" aria-hidden />}
-          <span>
-            <span className="font-semibold text-foreground/80">{it.label}:</span>{" "}
-            {it.value}
+    <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+      {items.map(({ key, icon: Icon, label, value }) => (
+        <div
+          key={key}
+          className="group flex items-center gap-2.5 rounded-xl border border-border-subtle/70 bg-card/60 px-3 py-2.5 backdrop-blur-sm transition-colors hover:border-sage/30 hover:bg-card"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sage-soft/50 text-sage">
+            <Icon className="h-3.5 w-3.5" strokeWidth={2.25} />
           </span>
-        </span>
+          <div className="flex min-w-0 flex-col leading-tight">
+            <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground/45">
+              {label}
+            </dt>
+            <dd className="truncate text-[12.5px] font-medium text-foreground/85">
+              {value}
+            </dd>
+          </div>
+        </div>
       ))}
-    </div>
+    </dl>
   );
 };
 
