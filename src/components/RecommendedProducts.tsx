@@ -1,62 +1,7 @@
 import { Link } from "react-router-dom";
 import { ShoppingBag, Star } from "lucide-react";
-import { PRODUCTS, useCart } from "@/lib/woo";
-import type { Product } from "@/lib/woo/types";
-
-type RecommendedItem = {
-  product: Product;
-  oldPrice: number;
-  salePrice: number;
-  discountPct: number;
-  hot: boolean;
-};
-
-/** Pick 8 products spread across categories so the grid feels curated. */
-const buildRecommended = (): RecommendedItem[] => {
-  const byCategory = new Map<string, Product[]>();
-  for (const p of PRODUCTS) {
-    const list = byCategory.get(p.category) ?? [];
-    list.push(p);
-    byCategory.set(p.category, list);
-  }
-
-  // Round-robin across categories until we have 8.
-  const buckets = Array.from(byCategory.values());
-  const picked: Product[] = [];
-  let i = 0;
-  while (picked.length < 8 && buckets.some((b) => b.length > 0)) {
-    const bucket = buckets[i % buckets.length];
-    if (bucket && bucket.length > 0) {
-      const next = bucket.shift();
-      if (next) picked.push(next);
-    }
-    i++;
-  }
-
-  // Predetermined discount tiers cycling through the grid.
-  const discountTiers = [10, 15, 20, 10, 15, 10, 20, 15];
-  // Two HOT items, evenly spaced.
-  const hotIndices = new Set([2, 5]);
-
-  return picked.map((product, idx) => {
-    const discountPct = discountTiers[idx] ?? 10;
-    const sale = product.salePrice ?? product.price;
-    // If no real salePrice, fabricate an "old" price from the discount tier.
-    const oldPrice = product.salePrice
-      ? product.price
-      : Math.round((sale / (1 - discountPct / 100)) * 100) / 100;
-    return {
-      product,
-      oldPrice,
-      salePrice: sale,
-      discountPct,
-      hot: hotIndices.has(idx),
-    };
-  });
-};
-
-const formatPrice = (n: number) =>
-  `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+import { useCart } from "@/lib/woo";
+import { useWooProducts, formatWooPrice } from "@/lib/woo/useWooProducts";
 
 const Stars = ({ rating, count }: { rating: number; count: number }) => {
   const rounded = Math.max(0, Math.min(5, Math.round(rating)));
@@ -82,10 +27,12 @@ const Stars = ({ rating, count }: { rating: number; count: number }) => {
 };
 
 const RecommendedProducts = () => {
-  const items = buildRecommended();
+  const { products, loading } = useWooProducts({ perPage: 8 });
   const { addItem } = useCart();
 
-  if (items.length === 0) return null;
+  if (loading && products.length === 0) return null;
+  if (products.length === 0) return null;
+  const items = products.slice(0, 8);
 
   return (
     <section
@@ -104,7 +51,15 @@ const RecommendedProducts = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4 md:gap-x-6">
-          {items.map(({ product, salePrice }) => {
+          {items.map((product) => {
+            const image = product.images[0]?.src ?? "";
+            const priceLabel = formatWooPrice(product.prices);
+            const minor = Math.max(0, product.prices?.currency_minor_unit ?? 2);
+            const numericPrice = product.prices
+              ? Number(product.prices.price) / 10 ** minor
+              : 0;
+            const rating = product.average_rating ? Number(product.average_rating) : 0;
+            const reviewCount = product.review_count ?? 0;
             return (
               <div
                 key={product.id}
@@ -116,9 +71,9 @@ const RecommendedProducts = () => {
                   className="relative block overflow-hidden border-b border-foreground/10 bg-white"
                 >
                   <div className="relative aspect-square w-full overflow-hidden">
-                    {product.images[0] && (
+                    {image && (
                       <img
-                        src={product.images[0]}
+                        src={image}
                         alt={product.name}
                         loading="lazy"
                         decoding="async"
@@ -138,16 +93,16 @@ const RecommendedProducts = () => {
                   </Link>
 
                   <div className="min-h-[16px]">
-                    {product.reviewCount > 0 && (
+                    {reviewCount > 0 && (
                       <div className="flex justify-start">
-                        <Stars rating={product.rating} count={product.reviewCount} />
+                        <Stars rating={rating} count={reviewCount} />
                       </div>
                     )}
                   </div>
 
                   <div className="flex items-baseline gap-2">
                     <span className="text-[15px] font-bold text-foreground">
-                      {formatPrice(salePrice)}
+                      {priceLabel}
                     </span>
                   </div>
 
@@ -155,11 +110,11 @@ const RecommendedProducts = () => {
                     type="button"
                     onClick={() =>
                       addItem({
-                        productId: product.id,
+                        productId: String(product.id),
                         slug: product.slug,
                         name: product.name,
-                        image: product.images[0] ?? "",
-                        price: salePrice,
+                        image,
+                        price: numericPrice,
                       })
                     }
                     className="mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-sage text-[12px] font-bold uppercase tracking-[0.1em] text-sage-foreground shadow-[0_6px_16px_-8px_hsl(var(--sage)/0.55)] transition-all hover:bg-sage/90 hover:shadow-[0_10px_22px_-10px_hsl(var(--sage)/0.7)]"
