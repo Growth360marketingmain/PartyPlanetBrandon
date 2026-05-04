@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
-import { MapPin, Phone, Search, ShoppingCart, Truck } from "lucide-react";
+import { MapPin, Phone, ShoppingCart, Truck } from "lucide-react";
 import { useCart } from "@/lib/woo";
-import InstantSearchOverlay from "@/components/search/InstantSearchOverlay";
+import LiveSearch from "@/components/search/LiveSearch";
 import BrandLogo from "@/components/brand/BrandLogo";
 import ShopNavBar from "@/components/nav/ShopNavBar";
 import MobileNav from "@/components/nav/MobileNav";
@@ -14,20 +13,7 @@ const utilRightLinks = [
 ];
 
 const Header = () => {
-  const [searchOpen, setSearchOpen] = useState(false);
   const { count, open: openCart } = useCart();
-
-  // Global ⌘K / Ctrl+K shortcut to open search
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setSearchOpen((v) => !v);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 
   return (
     <header
@@ -79,23 +65,10 @@ const Header = () => {
 
             <BrandLogo size="default" />
 
-            {/* Premium search pill */}
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-expanded={searchOpen}
-              aria-controls="instant-search-overlay"
-              aria-label="Open product search"
-              className="hidden md:flex group relative flex-1 max-w-3xl items-center gap-3 rounded-full bg-background h-12 pl-5 pr-1.5 text-left ring-1 ring-header-border/80 shadow-[0_1px_0_0_rgba(255,255,255,0.6)_inset,0_2px_10px_-6px_rgba(20,30,50,0.18)] transition-all hover:ring-foreground/25 hover:shadow-[0_1px_0_0_rgba(255,255,255,0.6)_inset,0_4px_18px_-8px_rgba(20,30,50,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green"
-            >
-              <Search className="h-4 w-4 text-foreground/40" aria-hidden />
-              <span className="flex-1 text-[13.5px] text-header-muted">
-                Search balloons, costumes, party supplies…
-              </span>
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-party-green text-background shadow-sm transition-transform group-hover:scale-105">
-                <Search className="h-4 w-4" aria-hidden />
-              </span>
-            </button>
+            {/* Live search (desktop/tablet) */}
+            <div className="hidden md:block flex-1 max-w-3xl">
+              <LiveSearch />
+            </div>
 
             <div className="flex items-center gap-3 sm:gap-4 shrink-0">
               {/* Hotline (desktop) */}
@@ -155,20 +128,10 @@ const Header = () => {
             </div>
           </div>
 
-          {/* Mobile search */}
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            aria-expanded={searchOpen}
-            aria-controls="instant-search-overlay"
-            aria-label="Open product search"
-            className="mt-3 md:hidden flex w-full items-center gap-2 rounded-full bg-background h-11 pl-4 pr-2 text-sm text-header-muted text-left ring-1 ring-header-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green"
-          >
-            <span className="flex-1">Search for products…</span>
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-party-green text-background">
-              <Search className="h-4 w-4" aria-hidden />
-            </span>
-          </button>
+          {/* Mobile live search */}
+          <div className="mt-3 md:hidden">
+            <LiveSearch variant="compact" placeholder="Search for products…" />
+          </div>
         </div>
       </div>
 
@@ -182,8 +145,6 @@ const Header = () => {
           <ShopNavBar />
         </div>
       </div>
-
-      <InstantSearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
     </header>
   );
 };
