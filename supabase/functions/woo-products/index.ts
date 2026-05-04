@@ -150,7 +150,13 @@ Deno.serve(async (req) => {
       if (aliases.length === 0) {
         return json({ error: `Unknown editorial slug: ${editorial}`, products: [] }, 404);
       }
-      const payload = await fetchEditorial(storeOrigin, headers, aliases, per_page);
+      const payload = await fetchEditorial(
+        storeOrigin,
+        headers,
+        aliases,
+        per_page,
+        editorial,
+      );
       cache.set(cacheKey, { at: Date.now(), payload });
       return json(payload);
     }
@@ -237,15 +243,12 @@ async function fetchEditorial(
   headers: Record<string, string>,
   aliases: string[],
   per_page: number,
+  editorial: string,
 ) {
   // Resolve every alias slug to its Woo id (in parallel; cached).
   const ids = (
     await Promise.all(aliases.map((s) => resolveCategoryId(storeOrigin, s)))
   ).filter((x): x is number => typeof x === "number" && x > 0);
-
-  if (ids.length === 0) {
-    return { products: [], total: 0, totalPages: 0, page: 1, per_page, fetchedAt: Date.now(), cached: false };
-  }
 
   // Fetch each category page (limited per_page each) in parallel, dedupe by id.
   const pageSize = Math.min(per_page, 20);
@@ -272,6 +275,25 @@ async function fetchEditorial(
     }
   }
 
+  // Auto-route Uncategorized: any product in the "uncategorized" Woo bucket
+  // that matches this editorial section by keyword rules (or alias name in
+  // its title/description) is folded in here so nothing gets stranded.
+  try {
+    const rescued = await fetchUncategorizedForEditorial(
+      storeOrigin,
+      headers,
+      editorial,
+      aliases,
+    );
+    for (const p of rescued) {
+      if (!p.id || seen.has(p.id)) continue;
+      seen.add(p.id);
+      merged.push(p);
+    }
+  } catch (e) {
+    console.warn("uncategorized rescue failed", e);
+  }
+
   // Sort by review_count then average_rating as a popularity proxy.
   merged.sort((a, b) => {
     const rc = (b.review_count ?? 0) - (a.review_count ?? 0);
@@ -289,6 +311,51 @@ async function fetchEditorial(
     fetchedAt: Date.now(),
     cached: false,
   };
+}
+
+// Pulls the Woo "uncategorized" bucket once, classifies each product, and
+// returns those that belong in the given editorial section. Results are
+// memoised at the module level for the cache TTL window.
+const uncatPoolCache: { at: number; products: WooProduct[] } = { at: 0, products: [] };
+async function getUncategorizedPool(
+  storeOrigin: string,
+  headers: Record<string, string>,
+): Promise<WooProduct[]> {
+  if (Date.now() - uncatPoolCache.at < CACHE_TTL_MS && uncatPoolCache.products.length) {
+    return uncatPoolCache.products;
+  }
+  const id = await resolveCategoryId(storeOrigin, "uncategorized");
+  if (!id) return [];
+  const endpoint =
+    `${storeOrigin}/?rest_route=/wc/store/v1/products` +
+    `&per_page=100&orderby=popularity&order=desc&category=${id}`;
+  const res = await fetch(endpoint, { headers });
+  const ct = res.headers.get("content-type") ?? "";
+  if (!res.ok || !ct.includes("application/json")) return [];
+  const raw = (await res.json()) as Array<Record<string, unknown>>;
+  const products = raw.map(normalize);
+  uncatPoolCache.at = Date.now();
+  uncatPoolCache.products = products;
+  return products;
+}
+
+async function fetchUncategorizedForEditorial(
+  storeOrigin: string,
+  headers: Record<string, string>,
+  editorial: string,
+  aliases: string[],
+): Promise<WooProduct[]> {
+  const pool = await getUncategorizedPool(storeOrigin, headers);
+  if (pool.length === 0) return [];
+  const aliasTokens = aliases
+    .map((a) => a.replace(/-/g, " ").toLowerCase())
+    .filter((a) => a.length >= 3);
+  return pool.filter((p) => {
+    const hay = `${p.name} ${p.short_description ?? ""}`;
+    if (classifyByKeywords(hay) === editorial) return true;
+    const lower = hay.toLowerCase();
+    return aliasTokens.some((t) => lower.includes(t));
+  });
 }
 
 async function fetchUncategorized(
