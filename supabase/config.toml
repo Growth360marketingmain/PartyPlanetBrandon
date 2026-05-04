@@ -14,3 +14,6 @@ verify_jwt = false
 
 [functions.woo-sync-runner]
 verify_jwt = true
+
+[functions.category-facets]
+verify_jwt = false
