@@ -62,13 +62,6 @@ export const PaymentBadges = () => (
       <span className="ml-0.5 text-[8px] font-semibold leading-none text-white">Pay</span>
     </Pill>
 
-    {/* Google Pay */}
-    <Pill label="Google Pay" bg="bg-white">
-      <span className="text-[8px] font-bold uppercase leading-none tracking-tight">
-        <span className="text-[#4285F4]">G</span>
-        <span className="text-[#EA4335]">Pay</span>
-      </span>
-    </Pill>
   </div>
 );
 
