@@ -1,15 +1,15 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Facebook, Instagram, Lock } from "lucide-react";
+import { ArrowUpRight, Facebook, Instagram, Lock, Mail, MapPin, Phone } from "lucide-react";
 
 import BrandLogo from "@/components/brand/BrandLogo";
 import PaymentBadges from "@/components/footer/PaymentBadges";
 
 /**
- * Footer — multi-column layout:
- *   • top bar:    brand + social links
- *   • mid grid:   3 link columns + newsletter card
- *   • mid extras: safe-checkout strip with payment pills
- *   • bottom bar: copyright + legal links
+ * Footer — premium card layout, no newsletter signup.
+ *   • Brand block + 3 link columns
+ *   • Contact tiles row (email · call/text · visit store)
+ *   • Decorative oversized wordmark
+ *   • Bottom bar: copyright · payment badges · legal
  */
 
 const TikTokIcon = ({ className }: { className?: string }) => (
@@ -22,23 +22,24 @@ type LinkItem = { label: string; href: string };
 
 const COLUMNS: { title: string; items: LinkItem[] }[] = [
   {
-    title: "Get to Know Us",
+    title: "Explore",
     items: [
-      { label: "About Us", href: "#" },
-      { label: "Our Story", href: "#" },
-      { label: "Careers", href: "#" },
-      { label: "Press", href: "#" },
-      { label: "Contact Us", href: "#" },
+      { label: "Home", href: "/" },
+      { label: "Shop All", href: "/shop" },
+      { label: "Balloons", href: "/shop/balloons" },
+      { label: "Custom Printing", href: "/shop/custom-printing" },
+      { label: "Same-Day Delivery", href: "#" },
     ],
   },
   {
     title: "Shop",
     items: [
-      { label: "Balloons", href: "/shop?category=balloons" },
-      { label: "Costumes", href: "/shop?category=costumes" },
-      { label: "Party Supplies", href: "#" },
-      { label: "Decorations", href: "#" },
-      { label: "Gift Cards", href: "#" },
+      { label: "Balloons", href: "/shop/balloons" },
+      { label: "Costumes", href: "/shop/costumes" },
+      { label: "Birthdays", href: "/shop/birthdays" },
+      { label: "Seasonal", href: "/shop/seasonal" },
+      { label: "Party Supplies", href: "/shop/party-supplies" },
+      { label: "Themes & Occasions", href: "/shop/themes-occasions" },
     ],
   },
   {
@@ -47,8 +48,8 @@ const COLUMNS: { title: string; items: LinkItem[] }[] = [
       { label: "Track Order", href: "#" },
       { label: "Delivery Info", href: "#" },
       { label: "Returns", href: "#" },
-      { label: "FAQs", href: "#" },
       { label: "Contact", href: "#" },
+      { label: "FAQs", href: "#" },
     ],
   },
 ];
@@ -63,121 +64,195 @@ const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative w-full bg-party-green text-background">
-      <div className="mx-auto w-full max-w-[1450px] px-4 pt-10 sm:px-6 md:pt-12 lg:px-10">
-        {/* Top row — brand + newsletter side by side */}
-        <div className="grid items-center gap-6 md:grid-cols-12 md:gap-10">
-          <Link
-            to="/"
-            aria-label="Party Planet — home"
-            className="-my-2 inline-flex md:col-span-4"
-          >
-            <BrandLogo size="default" />
-          </Link>
+    <footer className="relative w-full bg-background pt-12 pb-6 md:pt-16">
+      {/* soft top fade */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-party-green/[0.04] to-transparent"
+      />
 
-          <form
-            onSubmit={(e) => e.preventDefault()}
-            className="flex w-full items-stretch gap-2 md:col-span-8"
-          >
-            <label htmlFor="footer-email" className="sr-only">
-              Email address
-            </label>
-            <div className="relative flex-1">
-              <input
-                id="footer-email"
-                type="email"
-                required
-                placeholder="Join the list — new drops, party tips, Tampa-only deals"
-                className="h-11 w-full rounded-full border border-background/25 bg-background/10 px-5 text-[13.5px] text-background placeholder:text-background/60 backdrop-blur focus:border-background focus:bg-background focus:text-foreground focus:outline-none focus:ring-2 focus:ring-background/40 focus:placeholder:text-foreground/40"
-              />
-            </div>
-            <button
-              type="submit"
-              className="group inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-background px-5 text-[13px] font-semibold tracking-tight text-party-green transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-12px_rgba(0,0,0,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background"
-            >
-              Sign Up
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </button>
-          </form>
-        </div>
+      <div className="relative mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-[28px] bg-card ring-1 ring-header-border/70 shadow-[0_1px_2px_hsl(220_15%_20%/0.04),0_24px_60px_-30px_hsl(220_15%_20%/0.18)]">
+          <div className="px-6 pt-10 pb-6 sm:px-10 md:pt-12">
+            {/* Top grid: brand + 3 columns */}
+            <div className="grid gap-10 md:grid-cols-12 md:gap-8">
+              {/* Brand block */}
+              <div className="md:col-span-5">
+                <Link to="/" aria-label="Party Planet — home" className="-my-1 inline-flex">
+                  <BrandLogo size="default" />
+                </Link>
+                <p className="mt-5 max-w-[42ch] text-[14px] leading-relaxed text-foreground/65">
+                  Tampa Bay's go-to party shop for custom balloon bouquets, costumes,
+                  and everything you need to throw an unforgettable party. Same-day
+                  balloon delivery and personalized service since day one.
+                </p>
 
-        {/* Hairline */}
-        <div className="mt-8 h-px w-full bg-background/15 md:mt-10" />
+                <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-party-green/25 bg-party-green/5 px-3 py-1.5 text-[12px] font-semibold text-party-green">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-party-green/60" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-party-green" />
+                  </span>
+                  Same-day delivery in Tampa Bay
+                </span>
 
-        {/* Link columns + trust block */}
-        <div className="grid grid-cols-2 gap-x-8 gap-y-8 py-8 sm:grid-cols-4 md:py-10">
-          {COLUMNS.map((col) => (
-            <nav key={col.title} aria-label={col.title}>
-              <h3 className="font-display text-[14px] font-semibold tracking-tight text-background">
-                {col.title}
-              </h3>
-              <ul className="mt-3.5 space-y-2 text-[13.5px] text-background/75">
-                {col.items.map((item) => (
-                  <li key={item.label}>
-                    <Link
-                      to={item.href}
-                      className="inline-block transition-colors duration-200 hover:text-background"
+                <div className="mt-6 flex items-center gap-2">
+                  {SOCIALS.map(({ Icon, label, href }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      aria-label={label}
+                      className="grid h-9 w-9 place-items-center rounded-lg bg-muted/60 text-foreground/65 ring-1 ring-header-border/60 transition-all duration-200 hover:-translate-y-0.5 hover:bg-party-green hover:text-background hover:ring-party-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green"
                     >
-                      {item.label}
-                    </Link>
+                      <Icon className="h-[15px] w-[15px]" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              {/* Link columns */}
+              <div className="grid grid-cols-2 gap-8 md:col-span-7 md:grid-cols-3">
+                {COLUMNS.map((col) => (
+                  <nav key={col.title} aria-label={col.title}>
+                    <h3 className="border-b border-header-border/60 pb-3 text-[10.5px] font-bold uppercase tracking-[0.16em] text-foreground/55">
+                      {col.title}
+                    </h3>
+                    <ul className="mt-4 space-y-2.5 text-[13.5px]">
+                      {col.items.map((item) => (
+                        <li key={item.label}>
+                          <Link
+                            to={item.href}
+                            className="group inline-flex items-center gap-2 text-foreground/70 transition-colors duration-200 hover:text-party-green"
+                          >
+                            <span
+                              aria-hidden
+                              className="h-1.5 w-1.5 rounded-full bg-party-green/30 transition-colors group-hover:bg-party-green"
+                            />
+                            {item.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                ))}
+              </div>
+            </div>
+
+            {/* Contact tiles */}
+            <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <ContactTile
+                href="mailto:hello@partyplanet.com"
+                eyebrow="Email"
+                value="hello@partyplanet.com"
+                Icon={Mail}
+              />
+              <ContactTile
+                href="tel:8133247325"
+                eyebrow="Call or Text"
+                value="(813) 324-7325"
+                Icon={Phone}
+              />
+              <Link
+                to="#"
+                className="group relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl bg-party-green-deep px-5 py-4 text-background ring-1 ring-foreground/10 transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-18px_hsl(var(--party-green-deep)/0.7)]"
+              >
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-party-green/40 blur-3xl"
+                />
+                <div className="relative flex items-center gap-3">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-background/10 ring-1 ring-background/20">
+                    <MapPin className="h-4 w-4" aria-hidden />
+                  </span>
+                  <div className="leading-tight">
+                    <p className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-background/70">
+                      Visit our store
+                    </p>
+                    <p className="mt-0.5 text-[14px] font-bold tracking-tight">
+                      Tampa, FL · Open daily
+                    </p>
+                  </div>
+                </div>
+                <span className="relative grid h-9 w-9 place-items-center rounded-full bg-background/10 ring-1 ring-background/20 transition-transform group-hover:translate-x-0.5">
+                  <ArrowUpRight className="h-4 w-4" aria-hidden />
+                </span>
+              </Link>
+            </div>
+
+            {/* Decorative oversized wordmark */}
+            <div className="relative mt-10 hidden md:block" aria-hidden>
+              <p
+                className="select-none bg-gradient-to-b from-party-green/25 to-party-green/0 bg-clip-text text-center font-bold leading-[0.9] tracking-tight text-transparent"
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontStyle: "italic",
+                  fontSize: "clamp(80px, 14vw, 200px)",
+                }}
+              >
+                Party Planet
+              </p>
+            </div>
+          </div>
+
+          {/* Bottom bar */}
+          <div className="border-t border-header-border/60 bg-muted/30 px-6 py-5 sm:px-10">
+            <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
+              <p className="text-[12px] text-foreground/55">
+                © {year} Party Planet · Tampa, FL — Made with{" "}
+                <span aria-hidden>♥</span> for great parties.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold tracking-tight text-foreground/70">
+                  <Lock className="h-3 w-3" strokeWidth={2.5} />
+                  Safe &amp; Secure Checkout
+                </span>
+                <PaymentBadges />
+              </div>
+
+              <ul className="flex flex-wrap gap-x-5 text-[12px] text-foreground/55">
+                {["Privacy", "Terms", "Cookies", "Accessibility"].map((l) => (
+                  <li key={l}>
+                    <a href="#" className="transition-colors duration-200 hover:text-foreground">
+                      {l}
+                    </a>
                   </li>
                 ))}
               </ul>
-            </nav>
-          ))}
-
-          {/* Trust column — socials + safe checkout */}
-          <div className="col-span-2 sm:col-span-1">
-            <h3 className="font-display text-[14px] font-semibold tracking-tight text-background">
-              Follow us
-            </h3>
-            <div className="mt-3.5 flex items-center gap-2">
-              {SOCIALS.map(({ Icon, label, href }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  className="grid h-9 w-9 place-items-center rounded-full bg-background/10 text-background ring-1 ring-background/20 backdrop-blur transition-all duration-200 hover:-translate-y-0.5 hover:bg-background hover:text-party-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background"
-                >
-                  <Icon className="h-[16px] w-[16px]" />
-                </a>
-              ))}
-            </div>
-
-            <div className="mt-6 inline-flex items-center gap-1.5 text-[12px] font-semibold tracking-tight text-background">
-              <Lock className="h-3 w-3" strokeWidth={2.5} />
-              Safe &amp; Secure Checkout
-            </div>
-            <div className="mt-2.5">
-              <PaymentBadges />
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Bottom bar */}
-      <div className="border-t border-background/15 bg-party-green-deep">
-        <div className="mx-auto flex w-full max-w-[1450px] flex-col items-start justify-between gap-2 px-4 py-5 text-[12px] text-background/70 sm:flex-row sm:items-center sm:px-6 lg:px-10">
-          <p>
-            © {year} Party Planet · Tampa, FL — Made with{" "}
-            <span aria-hidden>♥</span> for great parties.
-          </p>
-          <ul className="flex flex-wrap gap-x-5">
-            {["Privacy", "Terms", "Cookies"].map((l) => (
-              <li key={l}>
-                <a
-                  href="#"
-                  className="transition-colors duration-200 hover:text-background"
-                >
-                  {l}
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </footer>
   );
 };
+
+const ContactTile = ({
+  href,
+  eyebrow,
+  value,
+  Icon,
+}: {
+  href: string;
+  eyebrow: string;
+  value: string;
+  Icon: React.ComponentType<{ className?: string }>;
+}) => (
+  <a
+    href={href}
+    className="group flex items-center gap-3 rounded-2xl border border-header-border/60 bg-background/60 px-5 py-4 transition-all hover:-translate-y-0.5 hover:border-party-green/40 hover:bg-card hover:shadow-[0_14px_30px_-18px_rgba(20,30,50,0.25)]"
+  >
+    <span className="grid h-10 w-10 place-items-center rounded-xl bg-party-green/10 text-party-green ring-1 ring-party-green/20 transition-colors group-hover:bg-party-green group-hover:text-background">
+      <Icon className="h-4 w-4" />
+    </span>
+    <div className="min-w-0 leading-tight">
+      <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-foreground/55">
+        {eyebrow}
+      </p>
+      <p className="mt-0.5 truncate text-[14px] font-bold tracking-tight text-foreground">
+        {value}
+      </p>
+    </div>
+  </a>
+);
 
 export default Footer;
