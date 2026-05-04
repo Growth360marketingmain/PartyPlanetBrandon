@@ -117,7 +117,7 @@ export function useWooProducts(
     return () => {
       cancelled = true;
     };
-  }, [key, category, editorial, editorialFor, perPage]);
+  }, [key, category, editorial, editorialFor, slug, perPage]);
 
   return state;
 }
