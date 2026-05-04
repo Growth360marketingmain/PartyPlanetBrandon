@@ -76,24 +76,20 @@ const Shop = () => {
   const editorialSlug: EditorialSlug | undefined =
     topSlug && topSlug in EDITORIAL_TO_WOO ? (topSlug as EditorialSlug) : undefined;
 
+  // Live Woo data: editorial fan-out when on a known section, otherwise
+  // fetch the latest products for the root /shop page.
   const { products: wooProducts, loading: wooLoading } = useWooProducts({
     editorial: editorialSlug,
     perPage: 24,
   });
 
   const liveProducts = useMemo(
-    () => (editorialSlug ? wooProducts.map(wooToProduct) : []),
-    [editorialSlug, wooProducts],
+    () => wooProducts.map(wooToProduct),
+    [wooProducts],
   );
 
-  const { products: legacyProducts, total: legacyTotal } = useProducts({
-    ...filters,
-    sort,
-    perPage: 24,
-  });
-
-  const products = editorialSlug ? liveProducts : legacyProducts;
-  const total = editorialSlug ? liveProducts.length : legacyTotal;
+  const products = liveProducts;
+  const total = liveProducts.length;
 
   const reset = () => {
     setFilters({});
