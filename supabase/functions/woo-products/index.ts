@@ -232,6 +232,106 @@ async function resolveCategoryId(storeOrigin: string, slug: string): Promise<num
   return null;
 }
 
+async function fetchEditorial(
+  storeOrigin: string,
+  headers: Record<string, string>,
+  aliases: string[],
+  per_page: number,
+) {
+  // Resolve every alias slug to its Woo id (in parallel; cached).
+  const ids = (
+    await Promise.all(aliases.map((s) => resolveCategoryId(storeOrigin, s)))
+  ).filter((x): x is number => typeof x === "number" && x > 0);
+
+  if (ids.length === 0) {
+    return { products: [], total: 0, totalPages: 0, page: 1, per_page, fetchedAt: Date.now(), cached: false };
+  }
+
+  // Fetch each category page (limited per_page each) in parallel, dedupe by id.
+  const pageSize = Math.min(per_page, 20);
+  const batches = await Promise.all(
+    ids.map(async (id) => {
+      const endpoint =
+        `${storeOrigin}/?rest_route=/wc/store/v1/products` +
+        `&per_page=${pageSize}&orderby=popularity&order=desc&category=${id}`;
+      const res = await fetch(endpoint, { headers });
+      const ct = res.headers.get("content-type") ?? "";
+      if (!res.ok || !ct.includes("application/json")) return [] as Array<Record<string, unknown>>;
+      return (await res.json()) as Array<Record<string, unknown>>;
+    }),
+  );
+
+  const seen = new Set<number>();
+  const merged: WooProduct[] = [];
+  for (const batch of batches) {
+    for (const raw of batch) {
+      const p = normalize(raw);
+      if (!p.id || seen.has(p.id)) continue;
+      seen.add(p.id);
+      merged.push(p);
+    }
+  }
+
+  // Sort by review_count then average_rating as a popularity proxy.
+  merged.sort((a, b) => {
+    const rc = (b.review_count ?? 0) - (a.review_count ?? 0);
+    if (rc !== 0) return rc;
+    return Number(b.average_rating ?? 0) - Number(a.average_rating ?? 0);
+  });
+
+  const products = merged.slice(0, per_page);
+  return {
+    products,
+    total: merged.length,
+    totalPages: 1,
+    page: 1,
+    per_page,
+    fetchedAt: Date.now(),
+    cached: false,
+  };
+}
+
+async function fetchUncategorized(
+  storeOrigin: string,
+  headers: Record<string, string>,
+  per_page: number,
+  editorialFilter: string | null,
+) {
+  const id = await resolveCategoryId(storeOrigin, "uncategorized");
+  if (!id) {
+    return { products: [], total: 0, totalPages: 0, page: 1, per_page, fetchedAt: Date.now(), cached: false };
+  }
+  // Pull the first 100 uncategorized products to classify locally.
+  const endpoint =
+    `${storeOrigin}/?rest_route=/wc/store/v1/products` +
+    `&per_page=100&orderby=popularity&order=desc&category=${id}`;
+  const res = await fetch(endpoint, { headers });
+  const ct = res.headers.get("content-type") ?? "";
+  if (!res.ok || !ct.includes("application/json")) {
+    return { products: [], total: 0, totalPages: 0, page: 1, per_page, fetchedAt: Date.now(), cached: false };
+  }
+  const raw = (await res.json()) as Array<Record<string, unknown>>;
+  const all = raw.map(normalize);
+
+  let filtered = all;
+  if (editorialFilter) {
+    filtered = all.filter((p) => {
+      const hay = `${p.name} ${p.short_description ?? ""}`;
+      return classifyByKeywords(hay) === editorialFilter;
+    });
+  }
+
+  return {
+    products: filtered.slice(0, per_page),
+    total: filtered.length,
+    totalPages: 1,
+    page: 1,
+    per_page,
+    fetchedAt: Date.now(),
+    cached: false,
+  };
+}
+
 function normalize(p: Record<string, unknown>): WooProduct {
   const images = Array.isArray(p.images)
     ? (p.images as Array<Record<string, unknown>>).map((img) => ({
