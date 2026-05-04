@@ -90,19 +90,39 @@ const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative w-full overflow-hidden bg-gradient-to-b from-background via-background to-party-green/5 pt-20 md:pt-24">
-      {/* ── Festive scalloped top edge (party bunting) ── */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-6 overflow-hidden">
+    <footer className="relative w-full">
+      {/* ── Separator: rainbow bunting ribbon sitting above the footer card ── */}
+      <div aria-hidden className="relative h-10 w-full bg-background">
         <div
-          className="h-full w-full"
+          className="absolute inset-x-0 top-0 h-2.5"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 12px 0, hsl(var(--logo-red)) 8px, transparent 9px), radial-gradient(circle at 36px 0, hsl(var(--logo-orange)) 8px, transparent 9px), radial-gradient(circle at 60px 0, hsl(var(--logo-yellow)) 8px, transparent 9px), radial-gradient(circle at 84px 0, hsl(var(--logo-green)) 8px, transparent 9px), radial-gradient(circle at 108px 0, hsl(var(--logo-blue)) 8px, transparent 9px), radial-gradient(circle at 132px 0, hsl(var(--logo-purple)) 8px, transparent 9px)",
-            backgroundSize: "144px 24px",
+              "linear-gradient(90deg, hsl(var(--logo-red)) 0 16.66%, hsl(var(--logo-orange)) 16.66% 33.33%, hsl(var(--logo-yellow)) 33.33% 50%, hsl(var(--logo-green)) 50% 66.66%, hsl(var(--logo-blue)) 66.66% 83.33%, hsl(var(--logo-purple)) 83.33% 100%)",
+          }}
+        />
+        <div
+          className="absolute inset-x-0 top-2.5 h-7"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 12px 0, hsl(var(--logo-red)) 9px, transparent 10px), radial-gradient(circle at 36px 0, hsl(var(--logo-orange)) 9px, transparent 10px), radial-gradient(circle at 60px 0, hsl(var(--logo-yellow)) 9px, transparent 10px), radial-gradient(circle at 84px 0, hsl(var(--logo-green)) 9px, transparent 10px), radial-gradient(circle at 108px 0, hsl(var(--logo-blue)) 9px, transparent 10px), radial-gradient(circle at 132px 0, hsl(var(--logo-purple)) 9px, transparent 10px)",
+            backgroundSize: "144px 28px",
             backgroundRepeat: "repeat-x",
           }}
         />
       </div>
+
+      <div className="relative overflow-hidden bg-[#0d1424] pt-20 text-background md:pt-24 shadow-[0_-20px_40px_-30px_rgba(15,23,42,0.4)]">
+      {/* subtle vignette + grid */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 1px 1px, white 1px, transparent 0)",
+          backgroundSize: "32px 32px",
+        }}
+      />
+      <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-[280px] w-[120%] -translate-x-1/2 rounded-[100%] bg-gradient-to-b from-party-green/15 to-transparent blur-2xl" />
 
       {/* ── Floating balloons (decorative) ── */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -258,6 +278,7 @@ const Footer = () => {
             </ul>
           </div>
         </div>
+      </div>
       </div>
     </footer>
   );
