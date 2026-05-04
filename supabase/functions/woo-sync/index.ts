@@ -1,6 +1,5 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { normalizeProduct } from "../_shared/normalizer.ts";
-import { loadDictionaries, normalizeProductWithDict } from "../_shared/normalizer_v2.ts";
+import { loadDictionaries, normalizeProductWithDict, type Dictionaries } from "../_shared/normalizer_v2.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -135,7 +134,7 @@ function flatten<T>(arr: T[][]): T[] {
   return ([] as T[]).concat(...arr);
 }
 
-function mapProduct(p: any, catById: Map<number, any>) {
+function mapProduct(p: any, catById: Map<number, any>, dict: Dictionaries) {
   const cats = Array.isArray(p.categories) ? p.categories : [];
   const category_ids: number[] = cats.map((c: any) => c.id);
   const category_slugs: string[] = cats.map((c: any) => c.slug);
@@ -160,7 +159,7 @@ function mapProduct(p: any, catById: Map<number, any>) {
     const n = typeof v === "string" ? Number(v) : (typeof v === "number" ? v : NaN);
     return Number.isFinite(n) ? n : null;
   };
-  const norm = normalizeProduct(p, category_slugs);
+  const norm = normalizeProductWithDict(p, category_slugs, dict);
   return {
     woo_id: p.id,
     name: p.name,
@@ -459,6 +458,7 @@ Deno.serve(async (req) => {
         .select("id,slug,name,ancestor_ids,ancestor_slugs,ancestor_names");
       const catById = new Map<number, any>();
       for (const c of catData ?? []) catById.set(c.id as number, c);
+      const dict = await loadDictionaries(supabase);
 
       const { batch, totalPages, total } = await fetchWooSinglePage(
         origin,
@@ -501,7 +501,7 @@ Deno.serve(async (req) => {
         });
       }
 
-      const productRows = batch.map((p) => mapProduct(p, catById));
+      const productRows = batch.map((p) => mapProduct(p, catById, dict));
       const { error: pErr } = await supabase
         .from("products")
         .upsert(productRows, { onConflict: "woo_id" });
