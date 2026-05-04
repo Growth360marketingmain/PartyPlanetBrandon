@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Facebook, Instagram, Lock, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Facebook, Instagram, Lock, Mail, MapPin, PartyPopper, Phone, Sparkles } from "lucide-react";
 
 import BrandLogo from "@/components/brand/BrandLogo";
 import PaymentBadges from "@/components/footer/PaymentBadges";
@@ -64,20 +64,36 @@ const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative w-full bg-background pt-12 pb-6 md:pt-16">
+    <footer className="relative w-full overflow-hidden bg-background pt-14 pb-6 md:pt-20">
+      {/* Confetti rainbow top border */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-400 via-amber-300 via-party-green via-sky-400 to-fuchsia-400"
+      />
       {/* soft top fade */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-party-green/[0.04] to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-party-green/[0.05] to-transparent"
       />
+
+      <FloatingBalloons />
+      <Confetti />
 
       <div className="relative mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-[28px] bg-card ring-1 ring-header-border/70 shadow-[0_1px_2px_hsl(220_15%_20%/0.04),0_24px_60px_-30px_hsl(220_15%_20%/0.18)]">
-          <div className="px-6 pt-10 pb-6 sm:px-10 md:pt-12">
+          {/* Card-internal balloon glow accents */}
+          <div aria-hidden className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-rose-300/15 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -right-20 top-20 h-72 w-72 rounded-full bg-party-green/10 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute bottom-24 left-1/3 h-40 w-40 rounded-full bg-amber-300/15 blur-3xl" />
+
+          <div className="relative px-6 pt-10 pb-6 sm:px-10 md:pt-12">
             {/* Top grid: brand + 3 columns */}
             <div className="grid gap-10 md:grid-cols-12 md:gap-8">
               {/* Brand block */}
               <div className="md:col-span-5">
+                <span className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-rose-500/10 via-amber-400/10 to-party-green/10 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-foreground/70 ring-1 ring-foreground/5">
+                  <PartyPopper className="h-3 w-3 text-rose-500" /> Let's celebrate
+                </span>
                 <Link to="/" aria-label="Party Planet — home" className="-my-1 inline-flex">
                   <BrandLogo size="default" />
                 </Link>
@@ -180,8 +196,11 @@ const Footer = () => {
 
             {/* Decorative oversized wordmark */}
             <div className="relative mt-10 hidden md:block" aria-hidden>
+              <Sparkles className="absolute left-[8%] top-2 h-6 w-6 animate-pulse text-amber-400/70" />
+              <Sparkles className="absolute right-[12%] top-10 h-4 w-4 animate-pulse text-rose-400/70 [animation-delay:600ms]" />
+              <Sparkles className="absolute bottom-2 left-1/2 h-5 w-5 animate-pulse text-party-green/70 [animation-delay:1200ms]" />
               <p
-                className="select-none bg-gradient-to-b from-party-green/25 to-party-green/0 bg-clip-text text-center font-bold leading-[0.9] tracking-tight text-transparent"
+                className="select-none bg-gradient-to-b from-party-green/30 via-rose-400/15 to-transparent bg-clip-text text-center font-bold leading-[0.9] tracking-tight text-transparent"
                 style={{
                   fontFamily: 'var(--font-display)',
                   fontStyle: "italic",
@@ -194,7 +213,7 @@ const Footer = () => {
           </div>
 
           {/* Bottom bar */}
-          <div className="border-t border-header-border/60 bg-muted/30 px-6 py-5 sm:px-10">
+          <div className="relative border-t border-header-border/60 bg-muted/30 px-6 py-5 sm:px-10">
             <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
               <p className="text-[12px] text-foreground/55">
                 © {year} Party Planet · Tampa, FL — Made with{" "}
@@ -225,6 +244,71 @@ const Footer = () => {
     </footer>
   );
 };
+
+/* ─────────────── Floating balloons ─────────────── */
+
+const BALLOONS: { left: string; size: number; color: string; delay: string; duration: string }[] = [
+  { left: "4%",  size: 40, color: "hsl(350 85% 70%)", delay: "0s",   duration: "16s" },
+  { left: "16%", size: 28, color: "hsl(45 95% 65%)",  delay: "3s",   duration: "20s" },
+  { left: "30%", size: 48, color: "hsl(200 85% 65%)", delay: "1.5s", duration: "18s" },
+  { left: "48%", size: 32, color: "hsl(150 60% 55%)", delay: "5s",   duration: "22s" },
+  { left: "63%", size: 38, color: "hsl(290 70% 70%)", delay: "2s",   duration: "19s" },
+  { left: "78%", size: 26, color: "hsl(20 90% 65%)",  delay: "6s",   duration: "21s" },
+  { left: "92%", size: 44, color: "hsl(330 80% 72%)", delay: "0.5s", duration: "17s" },
+];
+
+const FloatingBalloons = () => (
+  <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+    <style>{`
+      @keyframes pp-float-up {
+        0%   { transform: translate3d(0, 110%, 0) rotate(-4deg); opacity: 0; }
+        10%  { opacity: 0.55; }
+        50%  { transform: translate3d(12px, 40%, 0) rotate(4deg); opacity: 0.5; }
+        90%  { opacity: 0.4; }
+        100% { transform: translate3d(-8px, -10%, 0) rotate(-3deg); opacity: 0; }
+      }
+      .pp-balloon { animation: pp-float-up linear infinite; will-change: transform, opacity; }
+      @media (prefers-reduced-motion: reduce) { .pp-balloon { animation: none; opacity: 0.2; } }
+    `}</style>
+    {BALLOONS.map((b, i) => (
+      <span
+        key={i}
+        className="pp-balloon absolute bottom-0 block"
+        style={{ left: b.left, width: b.size, height: b.size * 1.2, animationDelay: b.delay, animationDuration: b.duration }}
+      >
+        <span
+          className="block h-full w-full rounded-[50%] shadow-[inset_-6px_-10px_18px_rgba(0,0,0,0.18),inset_4px_6px_10px_rgba(255,255,255,0.55)]"
+          style={{ background: `radial-gradient(circle at 30% 30%, white 0%, ${b.color} 55%, ${b.color} 100%)` }}
+        />
+        <span className="absolute left-1/2 top-full block h-8 w-px -translate-x-1/2 bg-foreground/15" />
+      </span>
+    ))}
+  </div>
+);
+
+/* ─────────────── Confetti dots ─────────────── */
+
+const CONFETTI = [
+  { top: "12%", left: "8%",  c: "bg-rose-400",       r: "rotate-[15deg]"  },
+  { top: "22%", left: "92%", c: "bg-amber-300",      r: "rotate-[-22deg]" },
+  { top: "38%", left: "5%",  c: "bg-sky-400",        r: "rotate-[8deg]"   },
+  { top: "55%", left: "95%", c: "bg-fuchsia-400",    r: "rotate-[35deg]"  },
+  { top: "70%", left: "3%",  c: "bg-party-green",    r: "rotate-[-10deg]" },
+  { top: "82%", left: "90%", c: "bg-amber-400",      r: "rotate-[20deg]"  },
+  { top: "8%",  left: "55%", c: "bg-party-green/70", r: "rotate-[12deg]"  },
+];
+
+const Confetti = () => (
+  <div aria-hidden className="pointer-events-none absolute inset-0">
+    {CONFETTI.map((d, i) => (
+      <span
+        key={i}
+        className={`absolute h-2 w-3 rounded-[2px] opacity-70 ${d.c} ${d.r}`}
+        style={{ top: d.top, left: d.left }}
+      />
+    ))}
+  </div>
+);
 
 const ContactTile = ({
   href,
