@@ -16,91 +16,187 @@ export type Database = {
     Tables: {
       products: {
         Row: {
+          age_group: string | null
+          audience_gender: string | null
+          balloon_type: string | null
+          best_seller: boolean
+          brand: string | null
           catalog_visibility: string | null
           category_ids: number[]
           category_names: string[]
           category_paths: string[]
           category_slugs: string[]
+          character_name: string[]
+          color_exact: string[]
+          color_family: string[]
           created_at: string
           date_created: string | null
           date_modified: string | null
+          decade: string | null
+          delivery_available: boolean
+          dietary: string[]
           featured: boolean
+          finish: string | null
+          flavor: string[]
           full_payload: Json | null
+          holiday: string[]
           id: string
+          indoor_outdoor: string | null
+          inflation_type: string | null
+          license: string[]
+          local_pickup_available: boolean
           main_image_alt: string | null
           main_image_url: string | null
+          material: string[]
           name: string
+          occasion: string[]
           on_sale: boolean
+          pack_count: number | null
+          placement: string | null
           price: number | null
           primary_category_id: number | null
           primary_category_slug: string | null
           product_type: string | null
+          product_type_norm: string | null
           regular_price: number | null
+          reusable_disposable: string | null
           sale_price: number | null
+          search_text: unknown
+          season: string | null
+          shape: string | null
           short_description: string | null
+          size_group: string | null
+          size_norm: string[]
+          sku: string | null
           slug: string
           status: string | null
           stock_status: string | null
+          tags_norm: string[]
+          theme: string[]
           total_sales: number
           updated_at: string
           woo_id: number
         }
         Insert: {
+          age_group?: string | null
+          audience_gender?: string | null
+          balloon_type?: string | null
+          best_seller?: boolean
+          brand?: string | null
           catalog_visibility?: string | null
           category_ids?: number[]
           category_names?: string[]
           category_paths?: string[]
           category_slugs?: string[]
+          character_name?: string[]
+          color_exact?: string[]
+          color_family?: string[]
           created_at?: string
           date_created?: string | null
           date_modified?: string | null
+          decade?: string | null
+          delivery_available?: boolean
+          dietary?: string[]
           featured?: boolean
+          finish?: string | null
+          flavor?: string[]
           full_payload?: Json | null
+          holiday?: string[]
           id?: string
+          indoor_outdoor?: string | null
+          inflation_type?: string | null
+          license?: string[]
+          local_pickup_available?: boolean
           main_image_alt?: string | null
           main_image_url?: string | null
+          material?: string[]
           name: string
+          occasion?: string[]
           on_sale?: boolean
+          pack_count?: number | null
+          placement?: string | null
           price?: number | null
           primary_category_id?: number | null
           primary_category_slug?: string | null
           product_type?: string | null
+          product_type_norm?: string | null
           regular_price?: number | null
+          reusable_disposable?: string | null
           sale_price?: number | null
+          search_text?: unknown
+          season?: string | null
+          shape?: string | null
           short_description?: string | null
+          size_group?: string | null
+          size_norm?: string[]
+          sku?: string | null
           slug: string
           status?: string | null
           stock_status?: string | null
+          tags_norm?: string[]
+          theme?: string[]
           total_sales?: number
           updated_at?: string
           woo_id: number
         }
         Update: {
+          age_group?: string | null
+          audience_gender?: string | null
+          balloon_type?: string | null
+          best_seller?: boolean
+          brand?: string | null
           catalog_visibility?: string | null
           category_ids?: number[]
           category_names?: string[]
           category_paths?: string[]
           category_slugs?: string[]
+          character_name?: string[]
+          color_exact?: string[]
+          color_family?: string[]
           created_at?: string
           date_created?: string | null
           date_modified?: string | null
+          decade?: string | null
+          delivery_available?: boolean
+          dietary?: string[]
           featured?: boolean
+          finish?: string | null
+          flavor?: string[]
           full_payload?: Json | null
+          holiday?: string[]
           id?: string
+          indoor_outdoor?: string | null
+          inflation_type?: string | null
+          license?: string[]
+          local_pickup_available?: boolean
           main_image_alt?: string | null
           main_image_url?: string | null
+          material?: string[]
           name?: string
+          occasion?: string[]
           on_sale?: boolean
+          pack_count?: number | null
+          placement?: string | null
           price?: number | null
           primary_category_id?: number | null
           primary_category_slug?: string | null
           product_type?: string | null
+          product_type_norm?: string | null
           regular_price?: number | null
+          reusable_disposable?: string | null
           sale_price?: number | null
+          search_text?: unknown
+          season?: string | null
+          shape?: string | null
           short_description?: string | null
+          size_group?: string | null
+          size_norm?: string[]
+          sku?: string | null
           slug?: string
           status?: string | null
           stock_status?: string | null
+          tags_norm?: string[]
+          theme?: string[]
           total_sales?: number
           updated_at?: string
           woo_id?: number
