@@ -14,15 +14,6 @@ interface ProductCardProps {
   index?: number;
 }
 
-const TILE_PALETTE = [
-  "hsl(var(--logo-yellow) / 0.14)",
-  "hsl(var(--logo-pink) / 0.14)",
-  "hsl(var(--logo-blue) / 0.14)",
-  "hsl(var(--logo-green) / 0.14)",
-  "hsl(var(--logo-purple) / 0.14)",
-  "hsl(var(--logo-red) / 0.12)",
-];
-
 export const ProductCard = ({
   product,
   showCategory = true,
@@ -33,7 +24,6 @@ export const ProductCard = ({
   const { addItem } = useCart();
   const [wished, setWished] = useState(false);
   const effectivePrice = product.salePrice ?? product.price;
-  const tileBg = TILE_PALETTE[index % TILE_PALETTE.length];
 
   const stop = (e: React.MouseEvent | React.PointerEvent) => {
     e.preventDefault();
@@ -62,8 +52,7 @@ export const ProductCard = ({
       <Link
         to={`/product/${product.slug}`}
         aria-label={`View ${product.name}`}
-        className="relative block overflow-hidden border-b border-foreground/10"
-        style={{ backgroundColor: tileBg }}
+        className="relative block overflow-hidden bg-white"
       >
         <button
           type="button"
@@ -87,7 +76,7 @@ export const ProductCard = ({
             fetchPriority={priority ? "high" : "auto"}
             width={1250}
             height={1250}
-            className="absolute inset-0 h-full w-full object-contain p-6 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           />
         </div>
       </Link>
