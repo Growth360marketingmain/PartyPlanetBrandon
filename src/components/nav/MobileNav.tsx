@@ -19,7 +19,6 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import {
-  CATALOG,
   type Category,
   type CatalogMode,
   categoryHref,

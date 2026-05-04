@@ -15,7 +15,8 @@ import {
   Truck,
   type LucideIcon,
 } from "lucide-react";
-import { CATALOG, type Category, categoryHref, pinnedChildren } from "@/config/catalog";
+import { type Category, categoryHref, pinnedChildren } from "@/config/catalog";
+import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
 import balloonsImg from "@/assets/mega-menu/balloons.png";
 import costumesImg from "@/assets/mega-menu/costumes.png";
 import birthdayImg from "@/assets/mega-menu/birthdays.png";
@@ -151,6 +152,7 @@ export const ShopNavBar = () => {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
+  const { catalog } = useHydratedCatalog();
 
   const clearTimers = () => {
     if (openTimer.current) window.clearTimeout(openTimer.current);
@@ -198,7 +200,7 @@ export const ShopNavBar = () => {
       onMouseLeave={scheduleClose}
     >
       <ul className="flex items-stretch gap-0.5">
-        {CATALOG.map((cat) => (
+        {catalog.map((cat) => (
           <li key={cat.slug} className="flex">
             <CategoryTrigger
               cat={cat}
@@ -214,6 +216,7 @@ export const ShopNavBar = () => {
       {openSlug && (
         <CategoryPanel
           slug={openSlug}
+          catalog={catalog}
           onMouseEnter={clearTimers}
           onMouseLeave={scheduleClose}
           onClose={() => setOpenSlug(null)}
@@ -258,14 +261,15 @@ function CategoryTrigger({
 }
 
 function CategoryPanel({
-  slug, onMouseEnter, onMouseLeave, onClose,
+  slug, catalog, onMouseEnter, onMouseLeave, onClose,
 }: {
   slug: string;
+  catalog: Category[];
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onClose: () => void;
 }) {
-  const cat = CATALOG.find((c) => c.slug === slug);
+  const cat = catalog.find((c) => c.slug === slug);
   const theme = THEME[slug] ?? FALLBACK_THEME;
   const Icon = theme.icon;
 

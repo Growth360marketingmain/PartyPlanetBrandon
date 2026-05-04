@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { FEATURED_CATEGORIES, categoryHref } from "@/config/catalog";
+import { categoryHref } from "@/config/catalog";
+import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
 import balloonsImg from "@/assets/category-balloons.png";
 import birthdaysImg from "@/assets/category-birthdays.png";
 import costumesImg from "@/assets/category-costumes.png";
@@ -36,10 +37,12 @@ export const CategoryCardsRail = ({
 }: {
   activeSlug?: string;
 }) => {
+  const { catalog } = useHydratedCatalog();
+  const featured = catalog.filter((c) => c.featured);
   return (
     <div className="-mx-3 sm:-mx-4 md:-mx-6">
       <div className="rail-scroll grid auto-cols-[minmax(170px,1fr)] grid-flow-col gap-4 overflow-x-auto px-3 sm:px-4 md:px-6 pb-2 lg:grid-cols-6 lg:grid-flow-row lg:auto-cols-auto">
-        {FEATURED_CATEGORIES.map((cat) => {
+        {featured.map((cat) => {
           const bg = TILE_BG[cat.slug] ?? "hsl(var(--logo-yellow) / 0.14)";
           const img = TILE_IMG[cat.slug];
           const active = activeSlug === cat.slug;
