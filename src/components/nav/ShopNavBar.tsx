@@ -174,6 +174,20 @@ export const ShopNavBar = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Preload all mega-menu hero images during browser idle so panels open instantly.
+  useEffect(() => {
+    const preload = () => {
+      Object.values(THEME).forEach((t) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = t.image;
+      });
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(preload);
+    else window.setTimeout(preload, 600);
+  }, []);
+
   return (
     <nav
       aria-label="Shop categories"
