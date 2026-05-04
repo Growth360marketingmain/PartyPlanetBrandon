@@ -269,3 +269,29 @@ const ContactRow = ({
 );
 
 export default Footer;
+
+const Balloon = ({
+  className = "",
+  color,
+  delay = "0s",
+  size = "md",
+}: {
+  className?: string;
+  color: string;
+  delay?: string;
+  size?: "xs" | "sm" | "md";
+}) => {
+  const dims = size === "xs" ? "h-8 w-6" : size === "sm" ? "h-12 w-9" : "h-16 w-12";
+  return (
+    <div className={`absolute ${className}`} style={{ animationDelay: delay }}>
+      <div
+        className={`${dims} rounded-[50%] opacity-40 shadow-[inset_-4px_-6px_10px_rgba(0,0,0,0.15),inset_4px_4px_8px_rgba(255,255,255,0.4)]`}
+        style={{ backgroundColor: `hsl(var(--${color}))` }}
+      />
+      <div
+        className="mx-auto h-10 w-px opacity-30"
+        style={{ background: `hsl(var(--${color}))` }}
+      />
+    </div>
+  );
+};
