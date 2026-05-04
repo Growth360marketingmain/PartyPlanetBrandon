@@ -59,6 +59,9 @@ Deno.serve(async (req) => {
     return { ok: res.ok, status: res.status, body };
   };
 
+  const startedAt = Date.now();
+  const log: any[] = [];
+
   // Optional manual reset: ?reset=1 sets phase=categories, page=1
   const url = new URL(req.url);
   if (url.searchParams.get("reset") === "1") {
@@ -72,8 +75,23 @@ Deno.serve(async (req) => {
     }).eq("id", 1);
   }
 
-  const startedAt = Date.now();
-  const log: any[] = [];
+  // ===== ONE-SHOT: normalize all existing products via woo-sync kind=normalize
+  // Runs sequential pages until done or soft deadline. Does not touch sync_state phase.
+  if (url.searchParams.get("op") === "normalize") {
+    const batchSize = parseInt(url.searchParams.get("per_page") || "300", 10);
+    let page = parseInt(url.searchParams.get("page") || "1", 10);
+    const out: any[] = [];
+    let totalUpdated = 0;
+    while ((Date.now() - startedAt) < SOFT_DEADLINE_MS) {
+      const r = await callWooSync({ kind: "normalize", page: String(page), per_page: String(batchSize) });
+      out.push({ page, status: r.status, updated: r.body?.updated, ms: r.body?.duration_ms, total_pages: r.body?.total_pages });
+      if (!r.ok) break;
+      totalUpdated += r.body?.updated ?? 0;
+      if (r.body?.done) break;
+      page = r.body?.next_page ?? page + 1;
+    }
+    return json(200, { ok: true, op: "normalize", duration_ms: Date.now() - startedAt, total_updated: totalUpdated, log: out });
+  }
 
   const { data: stateRow, error: stateErr } = await supabase
     .from("sync_state").select("*").eq("id", 1).single();

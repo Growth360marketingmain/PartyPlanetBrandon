@@ -1,4 +1,5 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { normalizeProduct } from "../_shared/normalizer.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -158,6 +159,7 @@ function mapProduct(p: any, catById: Map<number, any>) {
     const n = typeof v === "string" ? Number(v) : (typeof v === "number" ? v : NaN);
     return Number.isFinite(n) ? n : null;
   };
+  const norm = normalizeProduct(p, category_slugs);
   return {
     woo_id: p.id,
     name: p.name,
@@ -184,6 +186,36 @@ function mapProduct(p: any, catById: Map<number, any>) {
     date_created: p.date_created_gmt ? `${p.date_created_gmt}Z` : null,
     date_modified: p.date_modified_gmt ? `${p.date_modified_gmt}Z` : null,
     full_payload: p,
+    // Normalized attributes (powering filters & search)
+    sku: norm.sku,
+    brand: norm.brand,
+    product_type_norm: norm.product_type_norm,
+    color_family: norm.color_family,
+    color_exact: norm.color_exact,
+    finish: norm.finish,
+    size_norm: norm.size_norm,
+    size_group: norm.size_group,
+    pack_count: norm.pack_count,
+    material: norm.material,
+    shape: norm.shape,
+    theme: norm.theme,
+    character_name: norm.character_name,
+    license: norm.license,
+    occasion: norm.occasion,
+    holiday: norm.holiday,
+    season: norm.season,
+    decade: norm.decade,
+    audience_gender: norm.audience_gender,
+    age_group: norm.age_group,
+    balloon_type: norm.balloon_type,
+    inflation_type: norm.inflation_type,
+    indoor_outdoor: norm.indoor_outdoor,
+    placement: norm.placement,
+    reusable_disposable: norm.reusable_disposable,
+    tags_norm: norm.tags_norm,
+    dietary: norm.dietary,
+    flavor: norm.flavor,
+    // search_text tsvector handled via SQL after upsert
   };
 }
 
@@ -286,6 +318,75 @@ Deno.serve(async (req) => {
       const { error: rcErr } = await supabase.rpc("recompute_category_counts");
       if (rcErr) throw new Error("recompute: " + rcErr.message);
       return json(200, { ok: true, kind, duration_ms: Date.now() - startedAt });
+    }
+
+    // ===== NORMALIZE EXISTING PRODUCTS (no Woo refetch) =====
+    // Re-runs the normalizer over already-synced rows using full_payload.
+    // Pages over the products table to stay under the function timeout.
+    if (kind === "normalize") {
+      const batchSize = Math.min(500, Math.max(50, perPageParam));
+      const startPage = Math.max(1, pageParam);
+      const from = (startPage - 1) * batchSize;
+      const to = from + batchSize - 1;
+
+      const { data: rows, error: rErr, count } = await supabase
+        .from("products")
+        .select("woo_id,category_slugs,full_payload", { count: "exact" })
+        .order("woo_id", { ascending: true })
+        .range(from, to);
+      if (rErr) throw new Error("normalize fetch: " + rErr.message);
+
+      let updated = 0;
+      for (const r of rows ?? []) {
+        const norm = normalizeProduct(r.full_payload ?? {}, r.category_slugs ?? []);
+        const { error: uErr } = await supabase.from("products").update({
+          sku: norm.sku,
+          brand: norm.brand,
+          product_type_norm: norm.product_type_norm,
+          color_family: norm.color_family,
+          color_exact: norm.color_exact,
+          finish: norm.finish,
+          size_norm: norm.size_norm,
+          size_group: norm.size_group,
+          pack_count: norm.pack_count,
+          material: norm.material,
+          shape: norm.shape,
+          theme: norm.theme,
+          character_name: norm.character_name,
+          license: norm.license,
+          occasion: norm.occasion,
+          holiday: norm.holiday,
+          season: norm.season,
+          decade: norm.decade,
+          audience_gender: norm.audience_gender,
+          age_group: norm.age_group,
+          balloon_type: norm.balloon_type,
+          inflation_type: norm.inflation_type,
+          indoor_outdoor: norm.indoor_outdoor,
+          placement: norm.placement,
+          reusable_disposable: norm.reusable_disposable,
+          tags_norm: norm.tags_norm,
+          dietary: norm.dietary,
+          flavor: norm.flavor,
+        }).eq("woo_id", r.woo_id);
+        if (!uErr) updated++;
+      }
+
+      const total = count ?? 0;
+      const totalPages = Math.max(1, Math.ceil(total / batchSize));
+      const done = startPage >= totalPages;
+      return json(200, {
+        ok: true,
+        kind,
+        page: startPage,
+        per_page: batchSize,
+        total,
+        total_pages: totalPages,
+        updated,
+        next_page: done ? null : startPage + 1,
+        done,
+        duration_ms: Date.now() - startedAt,
+      });
     }
 
     // ===== PRODUCTS BATCH (single page) =====
