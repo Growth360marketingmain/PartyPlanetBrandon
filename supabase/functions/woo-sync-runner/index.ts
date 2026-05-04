@@ -93,6 +93,12 @@ Deno.serve(async (req) => {
     return json(200, { ok: true, op: "normalize", duration_ms: Date.now() - startedAt, total_updated: totalUpdated, log: out });
   }
 
+  // ===== ONE-SHOT: sample audit (no writes), proxies woo-sync kind=sample-audit
+  if (url.searchParams.get("op") === "sample-audit") {
+    const r = await callWooSync({ kind: "sample-audit" });
+    return json(r.status, r.body);
+  }
+
   const { data: stateRow, error: stateErr } = await supabase
     .from("sync_state").select("*").eq("id", 1).single();
   if (stateErr || !stateRow) return json(500, { error: "sync_state not initialized" });
