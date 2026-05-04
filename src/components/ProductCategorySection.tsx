@@ -72,11 +72,11 @@ const TILE_PALETTE = [
 const ProductCard = ({ product, index }: { product: CategoryProduct; index: number }) => {
   const tileBg = TILE_PALETTE[index % TILE_PALETTE.length];
   return (
-    <div className="group flex h-full flex-col">
+    <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-card shadow-[0_2px_4px_-2px_rgba(15,23,42,0.06),0_12px_28px_-18px_rgba(15,23,42,0.18)] transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-[0_8px_16px_-6px_rgba(15,23,42,0.1),0_24px_48px_-20px_rgba(15,23,42,0.28)]">
       <a
         href={product.href}
         aria-label={`View options for ${product.name}`}
-        className="relative block overflow-hidden rounded-2xl ring-1 ring-foreground/[0.05] transition-shadow duration-300 group-hover:ring-foreground/[0.12] group-hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.25)]"
+        className="relative block overflow-hidden border-b border-foreground/10"
         style={{ backgroundColor: tileBg }}
       >
         <div className="relative aspect-square w-full overflow-hidden">
@@ -93,7 +93,7 @@ const ProductCard = ({ product, index }: { product: CategoryProduct; index: numb
         </div>
       </a>
 
-      <div className="mt-4 flex flex-1 flex-col gap-2">
+      <div className="flex flex-1 flex-col gap-2 p-4">
         <a href={product.href} className="block">
           <h3 className="line-clamp-2 min-h-[2.6em] text-[14px] font-semibold leading-snug text-foreground transition-colors group-hover:text-[hsl(var(--logo-purple))]">
             {product.name}
@@ -110,7 +110,7 @@ const ProductCard = ({ product, index }: { product: CategoryProduct; index: numb
 
         <a
           href={product.href}
-          className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-[hsl(var(--logo-purple))] hover:shadow-[0_10px_22px_-10px_hsl(var(--logo-purple)/0.7)]"
+          className="mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-[hsl(var(--logo-purple))] hover:shadow-[0_10px_22px_-10px_hsl(var(--logo-purple)/0.7)]"
         >
           Select Options
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
