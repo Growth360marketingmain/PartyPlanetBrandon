@@ -9,6 +9,7 @@ import {
   MapPin,
   Phone,
   Search,
+  Truck,
   User,
   X,
 } from "lucide-react";
@@ -33,14 +34,23 @@ import partyImg from "@/assets/mega-menu/party-supplies.png";
 import themesImg from "@/assets/mega-menu/themes-occasions.png";
 import customImg from "@/assets/mega-menu/custom-printing.png";
 
-const HERO_BY_SLUG: Record<string, { image: string; eyebrow: string; title: string }> = {
-  balloons: { image: balloonsImg, eyebrow: "Featured", title: "Custom balloon bouquets" },
-  birthdays: { image: birthdaysImg, eyebrow: "Bestseller", title: "Themed birthday kits" },
-  costumes: { image: costumesImg, eyebrow: "Trending", title: "Halloween & dress-up" },
-  seasonal: { image: seasonalImg, eyebrow: "In season", title: "Holiday décor & supplies" },
-  "party-supplies": { image: partyImg, eyebrow: "Essentials", title: "Tableware, favors & décor" },
-  "themes-occasions": { image: themesImg, eyebrow: "Plan ahead", title: "Showers, sports & more" },
-  "custom-printing": { image: customImg, eyebrow: "Made for you", title: "Personalized signs & banners" },
+type CatMeta = {
+  image: string;
+  eyebrow: string;
+  title: string;
+  /** tailwind gradient pair for accents */
+  from: string;
+  to: string;
+};
+
+const META: Record<string, CatMeta> = {
+  balloons: { image: balloonsImg, eyebrow: "Featured", title: "Custom balloon bouquets", from: "from-rose-400/30", to: "to-amber-300/30" },
+  birthdays: { image: birthdaysImg, eyebrow: "Bestseller", title: "Themed birthday kits", from: "from-pink-400/30", to: "to-purple-400/30" },
+  costumes: { image: costumesImg, eyebrow: "Trending", title: "Halloween & dress-up", from: "from-orange-500/30", to: "to-red-500/30" },
+  seasonal: { image: seasonalImg, eyebrow: "In season", title: "Holiday décor & supplies", from: "from-amber-400/30", to: "to-emerald-400/30" },
+  "party-supplies": { image: partyImg, eyebrow: "Essentials", title: "Tableware, favors & décor", from: "from-sky-400/30", to: "to-violet-400/30" },
+  "themes-occasions": { image: themesImg, eyebrow: "Plan ahead", title: "Showers, sports & more", from: "from-emerald-400/30", to: "to-teal-400/30" },
+  "custom-printing": { image: customImg, eyebrow: "Made for you", title: "Personalized signs & banners", from: "from-indigo-400/30", to: "to-fuchsia-400/30" },
 };
 
 type Trigger = "hamburger" | "pill";
@@ -111,31 +121,36 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
 
       <SheetContent
         side="left"
-        className="w-screen sm:max-w-[440px] bg-background p-0 flex flex-col gap-0 [&>button]:hidden"
+        className="w-screen sm:max-w-[460px] bg-background p-0 flex flex-col gap-0 [&>button]:hidden"
       >
         {/* Sticky header */}
         <div className="relative z-10 border-b border-header-border bg-background/95 backdrop-blur">
-          <div className="flex h-14 items-center justify-between px-4">
+          <div className="flex h-14 items-center justify-between px-3">
             {stack.length > 0 ? (
               <button
                 onClick={back}
                 aria-label="Back"
-                className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-sage-soft -ml-2"
+                className="flex h-11 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold text-foreground hover:bg-sage-soft -ml-1"
               >
                 <ChevronLeft className="h-5 w-5" />
+                <span className="truncate max-w-[140px]">
+                  {stack.length > 1 ? stack[stack.length - 2].name : "Browse"}
+                </span>
               </button>
             ) : (
-              <span className="font-display text-[18px] font-semibold tracking-tight">
+              <span className="pl-1 font-display text-[18px] font-semibold tracking-tight">
                 Browse
               </span>
             )}
-            <span className="absolute left-1/2 -translate-x-1/2 truncate font-display text-[15px] font-semibold tracking-tight max-w-[55%] text-center">
-              {current?.name ?? ""}
-            </span>
+            {stack.length > 0 && (
+              <span className="absolute left-1/2 -translate-x-1/2 truncate font-display text-[15px] font-semibold tracking-tight max-w-[50%] text-center">
+                {current?.name ?? ""}
+              </span>
+            )}
             <button
               onClick={close}
               aria-label="Close menu"
-              className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-sage-soft -mr-2"
+              className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-sage-soft -mr-1"
             >
               <X className="h-5 w-5" />
             </button>
@@ -144,13 +159,13 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
           {stack.length === 0 && (
             <div className="px-4 pb-3 space-y-3">
               <label className="relative block">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search categories…"
-                  className="h-11 w-full rounded-full border border-header-border bg-background pl-10 pr-9 text-[14px] placeholder:text-foreground/40 focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/15"
+                  className="h-11 w-full rounded-full border border-header-border bg-muted/40 pl-10 pr-9 text-[14px] placeholder:text-foreground/40 focus:border-party-green focus:bg-background focus:outline-none focus:ring-2 focus:ring-party-green/15"
                 />
                 {query && (
                   <button
@@ -167,7 +182,7 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
               {!isSearching && (
                 <div
                   role="tablist"
-                  className="grid grid-cols-2 gap-1 rounded-full bg-sage-soft/60 p-1"
+                  className="grid grid-cols-2 gap-1 rounded-full bg-muted/60 p-1"
                 >
                   {(["type", "occasion"] as const).map((m) => {
                     const active = m === mode;
@@ -181,7 +196,7 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
                         className={`rounded-full px-3 py-2 text-[12.5px] font-semibold transition-all ${
                           active
                             ? "bg-card text-foreground shadow-sm"
-                            : "text-foreground/60"
+                            : "text-foreground/55 hover:text-foreground/80"
                         }`}
                       >
                         {m === "type" ? "By Type" : "By Occasion"}
@@ -209,6 +224,16 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
             />
           )}
         </div>
+
+        {/* Sticky footer for delivery callout */}
+        {stack.length === 0 && !isSearching && (
+          <div className="border-t border-header-border/60 bg-muted/30 px-4 py-2.5">
+            <p className="flex items-center gap-2 text-[12px] text-foreground/65">
+              <Truck className="h-3.5 w-3.5 text-party-green" aria-hidden />
+              Same-day balloon delivery across Tampa Bay
+            </p>
+          </div>
+        )}
       </SheetContent>
     </Sheet>
   );
@@ -224,43 +249,59 @@ const RootLevel = ({
   onDrillIn: (c: Category) => void;
   onPick: () => void;
 }) => (
-  <div className="pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-    <ul className="divide-y divide-header-border/50">
+  <div className="px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
+    <ul className="grid grid-cols-2 gap-2.5">
       {tops.map((cat) => {
         const hasChildren = !!cat.children?.length;
-        const Row = (
-          <div className="flex min-h-16 items-center gap-3 px-4 py-3 text-left transition-colors active:bg-sage-soft/60">
+        const meta = META[cat.slug];
+        const Inner = (
+          <div
+            className={`group relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-foreground/5 shadow-sm transition-all active:scale-[0.98] ${
+              meta ? "" : "bg-muted/40"
+            }`}
+          >
+            {meta && (
+              <>
+                <img src={meta.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                <div
+                  aria-hidden
+                  className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/40 to-transparent"
+                />
+                <div
+                  aria-hidden
+                  className={`absolute inset-0 bg-gradient-to-br ${meta.from} ${meta.to} mix-blend-overlay opacity-60`}
+                />
+              </>
+            )}
             {cat.emoji && (
-              <span aria-hidden className="text-[22px] leading-none">
+              <span
+                aria-hidden
+                className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-background/90 text-[18px] leading-none shadow-sm backdrop-blur"
+              >
                 {cat.emoji}
               </span>
             )}
-            <div className="flex-1 min-w-0">
-              <div className="text-[15.5px] font-semibold text-foreground">
+            <div className="absolute inset-x-0 bottom-0 p-3 text-background">
+              <p className="text-[14.5px] font-bold leading-tight tracking-tight">
                 {cat.name}
-              </div>
+              </p>
               {cat.hint && (
-                <div className="mt-0.5 truncate text-[12px] text-foreground/55">
+                <p className="mt-0.5 line-clamp-1 text-[11px] text-background/80">
                   {cat.hint}
-                </div>
+                </p>
               )}
             </div>
-            <ChevronRight className="h-5 w-5 shrink-0 text-foreground/30" />
           </div>
         );
         return (
           <li key={cat.slug}>
             {hasChildren ? (
-              <button
-                type="button"
-                onClick={() => onDrillIn(cat)}
-                className="block w-full"
-              >
-                {Row}
+              <button type="button" onClick={() => onDrillIn(cat)} className="block w-full text-left">
+                {Inner}
               </button>
             ) : (
               <Link to={categoryHref(cat.slug)} onClick={onPick} className="block">
-                {Row}
+                {Inner}
               </Link>
             )}
           </li>
@@ -269,14 +310,14 @@ const RootLevel = ({
     </ul>
 
     {/* Utility footer */}
-    <div className="mt-3 border-t border-header-border/60 bg-muted/30 px-2 py-3">
+    <div className="mt-5 rounded-2xl border border-header-border/60 bg-muted/30 p-2">
       <div className="grid grid-cols-2 gap-1">
         <UtilityLink href="#" icon={<User className="h-4 w-4" />} label="Account" />
         <UtilityLink href="#" icon={<Heart className="h-4 w-4" />} label="Wishlist" />
         <UtilityLink href="#" icon={<MapPin className="h-4 w-4" />} label="Stores" />
         <UtilityLink href="tel:8133247325" icon={<Phone className="h-4 w-4" />} label="813-324-7325" />
       </div>
-      <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 px-2 pt-2 border-t border-header-border/60 text-[12.5px] text-foreground/65">
+      <div className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 border-t border-header-border/60 px-2 pt-2 text-[12.5px] text-foreground/65">
         <a href="#" className="py-1.5 hover:text-foreground">About Us</a>
         <a href="#" className="py-1.5 hover:text-foreground">Contact Us</a>
         <a href="#" className="py-1.5 hover:text-foreground">Delivery</a>
@@ -291,7 +332,7 @@ const UtilityLink = ({ href, icon, label }: { href: string; icon: React.ReactNod
     href={href}
     className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-foreground/80 hover:bg-card hover:text-foreground"
   >
-    <span className="text-foreground/60">{icon}</span>
+    <span className="text-party-green">{icon}</span>
     {label}
   </a>
 );
@@ -309,37 +350,41 @@ const CategoryLevel = ({
   onPick: () => void;
 }) => {
   const isTopLevel = chain.length === 1;
-  const hero = isTopLevel ? HERO_BY_SLUG[category.slug] : undefined;
+  const meta = isTopLevel ? META[category.slug] : undefined;
   const children = category.children ?? [];
 
   return (
     <div className="pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-      {hero && (
+      {meta && (
         <div className="px-4 pt-4">
           <Link
             to={categoryHref(...chain)}
             onClick={onPick}
-            className="group relative flex aspect-[16/10] flex-col justify-end overflow-hidden rounded-2xl shadow-md ring-1 ring-foreground/5"
+            className="group relative flex aspect-[16/9] flex-col justify-end overflow-hidden rounded-2xl shadow-md ring-1 ring-foreground/5"
           >
             <img
-              src={hero.image}
+              src={meta.image}
               alt=""
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
             />
             <div
               aria-hidden
-              className="absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-foreground/95 via-foreground/55 to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/45 to-transparent"
             />
-            <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-foreground backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-sage" />
-              {hero.eyebrow}
+            <div
+              aria-hidden
+              className={`absolute inset-0 bg-gradient-to-br ${meta.from} ${meta.to} mix-blend-overlay opacity-60`}
+            />
+            <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-background/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-foreground backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-party-green" />
+              {meta.eyebrow}
             </span>
             <div className="relative p-4 text-background">
               <p
                 className="text-[19px] font-bold leading-[1.15] tracking-tight"
                 style={{ fontFamily: '"Playfair Display", Georgia, serif', fontStyle: "italic" }}
               >
-                {hero.title}
+                {meta.title}
               </p>
               <span className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold uppercase tracking-[0.12em]">
                 Shop all {category.name}
@@ -350,15 +395,14 @@ const CategoryLevel = ({
         </div>
       )}
 
-      {/* Shop all link (when there's no hero, e.g. level 2) */}
-      {!hero && (
+      {!meta && (
         <Link
           to={categoryHref(...chain)}
           onClick={onPick}
-          className="mx-4 mt-4 flex items-center justify-between rounded-xl bg-sage-soft/60 px-4 py-3 text-[13.5px] font-semibold text-foreground hover:bg-sage-soft"
+          className="mx-4 mt-4 flex items-center justify-between rounded-xl bg-party-green/10 px-4 py-3 text-[13.5px] font-semibold text-foreground hover:bg-party-green/15"
         >
           Shop all {category.name}
-          <ArrowRight className="h-4 w-4 text-sage" />
+          <ArrowRight className="h-4 w-4 text-party-green" />
         </Link>
       )}
 
@@ -367,9 +411,15 @@ const CategoryLevel = ({
           const childChain = [...chain, child.slug];
           const hasGrand = !!child.children?.length;
           const Row = (
-            <div className="flex min-h-14 items-center gap-3 px-4 py-3 active:bg-sage-soft/60">
+            <div className="flex min-h-14 items-center gap-3 px-4 py-3 active:bg-party-green/5">
+              <span
+                aria-hidden
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-party-green/10 text-[14px] font-extrabold text-party-green ring-1 ring-party-green/15"
+              >
+                {child.emoji ?? child.name.charAt(0)}
+              </span>
               <div className="flex-1 min-w-0">
-                <div className="text-[14.5px] font-medium text-foreground">
+                <div className="text-[14.5px] font-semibold text-foreground">
                   {child.name}
                 </div>
                 {hasGrand && (
@@ -378,7 +428,7 @@ const CategoryLevel = ({
                   </div>
                 )}
               </div>
-              <ChevronRight className="h-4.5 w-4.5 shrink-0 text-foreground/30" />
+              <ChevronRight className="h-5 w-5 shrink-0 text-foreground/30" />
             </div>
           );
           return (
@@ -426,7 +476,7 @@ const SearchResults = ({
             <Link
               to={categoryHref(...chain)}
               onClick={onPick}
-              className="flex min-h-14 items-center gap-3 px-4 py-3 active:bg-sage-soft/60"
+              className="flex min-h-14 items-center gap-3 px-4 py-3 active:bg-party-green/5"
             >
               <div className="flex-1 min-w-0">
                 <div className="text-[14.5px] font-medium text-foreground">{node.name}</div>
