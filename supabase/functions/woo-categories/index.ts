@@ -1,10 +1,6 @@
-// Edge function: proxies WooCommerce Store API categories with in-memory caching.
-// GET /functions/v1/woo-categories  ->  { categories: WooCategory[], fetchedAt: number, cached: boolean }
-
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
 };
 
@@ -18,7 +14,18 @@ type WooCategory = {
   image?: { src: string; alt?: string } | null;
 };
 
-// 5-minute in-memory cache (per warm instance). For longer/global caching use a KV store.
+type CategoriesPayload = {
+  categories: WooCategory[];
+  fetchedAt: number;
+  cached: boolean;
+  fallback?: boolean;
+  stale?: boolean;
+  error?: string;
+  detail?: string;
+  contentType?: string;
+  sourceStatus?: number;
+};
+
 const CACHE_TTL_MS = 5 * 60 * 1000;
 let cache: { at: number; data: WooCategory[] } | null = null;
 
@@ -36,70 +43,41 @@ Deno.serve(async (req) => {
     }
 
     const rawStoreUrl = (Deno.env.get("WOO_STORE_URL") ?? "").trim();
-    let storeOrigin = "";
-    try {
-      storeOrigin = new URL(rawStoreUrl).origin;
-    } catch {
-      /* fall through to error below */
-    }
+    const storeOrigin = getStoreOrigin(rawStoreUrl);
     if (!storeOrigin) {
-      return json(
-        {
-          error: "WOO_STORE_URL is not configured or invalid",
-          categories: [],
-          fetchedAt: Date.now(),
-          cached: false,
-        },
-        500,
-      );
+      return json(buildFallback("WOO_STORE_URL is not configured or invalid"));
     }
 
-    const headers: Record<string, string> = {
-      Accept: "application/json",
-      "User-Agent": "LovableStorefront/1.0 (+edge-function)",
-    };
-    const ck = Deno.env.get("WOO_CONSUMER_KEY");
-    const cs = Deno.env.get("WOO_CONSUMER_SECRET");
-    if (ck && cs) {
-      headers.Authorization = `Basic ${btoa(`${ck}:${cs}`)}`;
-    }
-
-    // Paginate — Store API caps per_page at 100. Walk pages until exhausted.
+    const headers = buildWooHeaders();
     const all: Array<Record<string, unknown>> = [];
+
     for (let page = 1; page <= 20; page++) {
       const endpoint =
         `${storeOrigin}/?rest_route=/wc/store/v1/products/categories` +
         `&per_page=100&hide_empty=false&page=${page}`;
       const res = await fetch(endpoint, { headers });
-      if (!res.ok) {
-        const text = await res.text().catch(() => "");
-        return json(
-          {
-            error: `WooCommerce request failed [${res.status}] on page ${page}`,
-            detail: text.slice(0, 500),
-            categories: [],
-            fetchedAt: Date.now(),
-            cached: false,
-          },
-          502,
-        );
-      }
       const contentType = res.headers.get("content-type") ?? "";
-      if (!contentType.includes("application/json")) {
-        const text = await res.text().catch(() => "");
+
+      if (!res.ok) {
+        const detail = await safeReadText(res);
         return json(
-          {
-            error:
-              "WooCommerce returned non-JSON response. Check WOO_STORE_URL and staging access.",
-            contentType,
-            detail: text.slice(0, 300),
-            categories: [],
-            fetchedAt: Date.now(),
-            cached: false,
-          },
-          502,
+          buildFallback(`WooCommerce request failed [${res.status}] on page ${page}`, {
+            detail: detail.slice(0, 500),
+            sourceStatus: res.status,
+          }),
         );
       }
+
+      if (!contentType.includes("application/json")) {
+        const detail = await safeReadText(res);
+        return json(
+          buildFallback("WooCommerce returned non-JSON response. Check staging access.", {
+            contentType,
+            detail: detail.slice(0, 300),
+          }),
+        );
+      }
+
       const batch = (await res.json()) as Array<Record<string, unknown>>;
       if (!Array.isArray(batch) || batch.length === 0) break;
       all.push(...batch);
@@ -127,12 +105,49 @@ Deno.serve(async (req) => {
   } catch (err) {
     console.error("woo-categories error", err);
     const message = err instanceof Error ? err.message : "Unknown error";
-    return json(
-      { error: message, categories: [], fetchedAt: Date.now(), cached: false },
-      500,
-    );
+    return json(buildFallback(message));
   }
 });
+
+function getStoreOrigin(rawStoreUrl: string) {
+  try {
+    return new URL(rawStoreUrl).origin;
+  } catch {
+    return "";
+  }
+}
+
+function buildWooHeaders() {
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "User-Agent": "LovableStorefront/1.0 (+edge-function)",
+  };
+  const ck = Deno.env.get("WOO_CONSUMER_KEY");
+  const cs = Deno.env.get("WOO_CONSUMER_SECRET");
+  if (ck && cs) {
+    headers.Authorization = `Basic ${btoa(`${ck}:${cs}`)}`;
+  }
+  return headers;
+}
+
+async function safeReadText(res: Response) {
+  return await res.text().catch(() => "");
+}
+
+function buildFallback(
+  error: string,
+  extra: Partial<CategoriesPayload> = {},
+): CategoriesPayload {
+  return {
+    categories: cache?.data ?? [],
+    fetchedAt: Date.now(),
+    cached: false,
+    fallback: true,
+    stale: Boolean(cache?.data?.length),
+    error,
+    ...extra,
+  };
+}
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {

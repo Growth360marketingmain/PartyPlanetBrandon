@@ -1,13 +1,3 @@
-// Edge function: proxies WooCommerce Store API products with caching.
-// GET /functions/v1/woo-products?category=<slug|id>&per_page=10&page=1
-//   - category=<slug|id>            single Woo category (legacy / direct)
-//   - editorial=<slug>              fan-out across multiple Woo aliases
-//   - editorial=uncategorized       products with no top-level cat match
-//   - editorial_for=<slug>          when set with editorial=uncategorized,
-//                                   only return uncategorized products whose
-//                                   name/description matches that section
-//   -> { products: WooProduct[], total: number, totalPages: number, cached: boolean, fetchedAt: number }
-
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -40,7 +30,22 @@ type WooProduct = {
   categories?: Array<{ id: number; name: string; slug: string }>;
 };
 
-// --- Editorial routing config (kept in sync with src/config/categoryRouting.ts) ---
+type ProductPayload = {
+  products: WooProduct[];
+  total: number;
+  totalPages: number;
+  page: number;
+  per_page: number;
+  fetchedAt: number;
+  cached: boolean;
+  fallback?: boolean;
+  stale?: boolean;
+  error?: string;
+  detail?: string;
+  contentType?: string;
+  sourceStatus?: number;
+};
+
 const EDITORIAL_TO_WOO: Record<string, string[]> = {
   balloons: [
     "balloons", "balloon-accessories", "balloon-kits", "balloon-numbers-toppers",
@@ -91,9 +96,10 @@ function classifyByKeywords(haystack: string): string | null {
   return null;
 }
 
-// 5-minute in-memory cache per (category|per_page|page) key.
 const CACHE_TTL_MS = 5 * 60 * 1000;
-const cache = new Map<string, { at: number; payload: unknown }>();
+const cache = new Map<string, { at: number; payload: ProductPayload }>();
+const catIdCache = new Map<string, number>();
+const uncatPoolCache: { at: number; products: WooProduct[] } = { at: 0, products: [] };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -114,64 +120,52 @@ Deno.serve(async (req) => {
     const cacheKey = `${editorial}|${editorialFor}|${category}|${per_page}|${page}`;
     const hit = cache.get(cacheKey);
     if (!force && hit && Date.now() - hit.at < CACHE_TTL_MS) {
-      return json({ ...(hit.payload as object), cached: true });
+      return json({ ...hit.payload, cached: true });
     }
 
-    const rawStoreUrl = (Deno.env.get("WOO_STORE_URL") ?? "").trim();
-    let storeOrigin = "";
-    try {
-      storeOrigin = new URL(rawStoreUrl).origin;
-    } catch { /* noop */ }
+    const storeOrigin = getStoreOrigin((Deno.env.get("WOO_STORE_URL") ?? "").trim());
     if (!storeOrigin) {
-      return json({ error: "WOO_STORE_URL is not configured", products: [] }, 500);
+      return json(buildFallback({ category, editorial, per_page, page, error: "WOO_STORE_URL is not configured" }));
     }
 
-    const headers: Record<string, string> = {
-      Accept: "application/json",
-      "User-Agent": "LovableStorefront/1.0 (+edge-function)",
-    };
-    const ck = Deno.env.get("WOO_CONSUMER_KEY");
-    const cs = Deno.env.get("WOO_CONSUMER_SECRET");
-    if (ck && cs) headers.Authorization = `Basic ${btoa(`${ck}:${cs}`)}`;
+    const headers = buildWooHeaders();
 
-    // --- Editorial fan-out path ---------------------------------------------
     if (editorial) {
       if (editorial === "uncategorized") {
-        const payload = await fetchUncategorized(
-          storeOrigin,
-          headers,
-          per_page,
-          editorialFor || null,
-        );
+        const payload = await fetchUncategorized(storeOrigin, headers, per_page, editorialFor || null);
         cache.set(cacheKey, { at: Date.now(), payload });
         return json(payload);
       }
+
       const aliases = EDITORIAL_TO_WOO[editorial] ?? [];
       if (aliases.length === 0) {
-        return json({ error: `Unknown editorial slug: ${editorial}`, products: [] }, 404);
+        const payload = buildFallback({ editorial, per_page, page, error: `Unknown editorial slug: ${editorial}` });
+        cache.set(cacheKey, { at: Date.now(), payload });
+        return json(payload);
       }
-      const payload = await fetchEditorial(
-        storeOrigin,
-        headers,
-        aliases,
-        per_page,
-        editorial,
-      );
+
+      const payload = await fetchEditorial(storeOrigin, headers, aliases, per_page, editorial);
       cache.set(cacheKey, { at: Date.now(), payload });
       return json(payload);
     }
 
-    // Build query — Store API accepts `category` as a numeric id list.
-    // If a slug was passed, resolve to id first via the categories endpoint.
     let categoryParam = "";
     if (category) {
       const asNum = Number(category);
       if (Number.isFinite(asNum) && asNum > 0) {
         categoryParam = `&category=${asNum}`;
       } else {
-        const id = await resolveCategoryId(storeOrigin, category);
+        const id = await resolveCategoryId(storeOrigin, headers, category);
         if (!id) {
-          return json({ error: `Category not found: ${category}`, products: [] }, 404);
+          const payload = buildFallback({
+            category,
+            per_page,
+            page,
+            error: `Category not found: ${category}`,
+            detail: "Category slug missing or unavailable in Woo staging.",
+          });
+          cache.set(cacheKey, { at: Date.now(), payload });
+          return json(payload);
         }
         categoryParam = `&category=${id}`;
       }
@@ -184,15 +178,18 @@ Deno.serve(async (req) => {
     const res = await fetch(endpoint, { headers });
     const ct = res.headers.get("content-type") ?? "";
     if (!res.ok || !ct.includes("application/json")) {
-      const text = await res.text().catch(() => "");
+      const text = await safeReadText(res);
       return json(
-        {
+        buildFallback({
+          category,
+          editorial,
+          per_page,
+          page,
           error: `WooCommerce request failed [${res.status}]`,
-          contentType: ct,
           detail: text.slice(0, 300),
-          products: [],
-        },
-        502,
+          contentType: ct,
+          sourceStatus: res.status,
+        }),
       );
     }
 
@@ -201,7 +198,7 @@ Deno.serve(async (req) => {
     const raw = (await res.json()) as Array<Record<string, unknown>>;
     const products: WooProduct[] = raw.map(normalize);
 
-    const payload = {
+    const payload: ProductPayload = {
       products,
       total,
       totalPages,
@@ -215,20 +212,97 @@ Deno.serve(async (req) => {
   } catch (err) {
     console.error("woo-products error", err);
     const message = err instanceof Error ? err.message : "Unknown error";
-    return json({ error: message, products: [] }, 500);
+    return json(buildFallback({ error: message }));
   }
 });
 
-// --- helpers ---
+function getStoreOrigin(rawStoreUrl: string) {
+  try {
+    return new URL(rawStoreUrl).origin;
+  } catch {
+    return "";
+  }
+}
 
-const catIdCache = new Map<string, number>();
-async function resolveCategoryId(storeOrigin: string, slug: string): Promise<number | null> {
+function buildWooHeaders() {
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "User-Agent": "LovableStorefront/1.0 (+edge-function)",
+  };
+  const ck = Deno.env.get("WOO_CONSUMER_KEY");
+  const cs = Deno.env.get("WOO_CONSUMER_SECRET");
+  if (ck && cs) headers.Authorization = `Basic ${btoa(`${ck}:${cs}`)}`;
+  return headers;
+}
+
+async function safeReadText(res: Response) {
+  return await res.text().catch(() => "");
+}
+
+function buildFallback(opts: {
+  category?: string;
+  editorial?: string;
+  per_page?: number;
+  page?: number;
+  error?: string;
+  detail?: string;
+  contentType?: string;
+  sourceStatus?: number;
+}): ProductPayload {
+  const { category = "", editorial = "", per_page = 10, page = 1, error, detail, contentType, sourceStatus } = opts;
+  const stalePayload = getBestStalePayload({ category, editorial, per_page, page });
+  return {
+    ...stalePayload,
+    cached: false,
+    fallback: true,
+    stale: stalePayload.products.length > 0,
+    error,
+    detail,
+    contentType,
+    sourceStatus,
+  };
+}
+
+function getBestStalePayload(opts: {
+  category?: string;
+  editorial?: string;
+  per_page: number;
+  page: number;
+}): ProductPayload {
+  const { category = "", editorial = "", per_page, page } = opts;
+  const candidates = [
+    `${editorial}|${""}|${category}|${per_page}|${page}`,
+    `||${category}|${per_page}|${page}`,
+    `${editorial}|||${per_page}|${page}`,
+  ];
+  for (const key of candidates) {
+    const hit = cache.get(key);
+    if (hit) return { ...hit.payload };
+  }
+  return {
+    products: [],
+    total: 0,
+    totalPages: 1,
+    page,
+    per_page,
+    fetchedAt: Date.now(),
+    cached: false,
+  };
+}
+
+async function resolveCategoryId(
+  storeOrigin: string,
+  headers: Record<string, string>,
+  slug: string,
+): Promise<number | null> {
   const key = slug.toLowerCase();
   if (catIdCache.has(key)) return catIdCache.get(key)!;
+
   const url =
     `${storeOrigin}/?rest_route=/wc/store/v1/products/categories&slug=${encodeURIComponent(slug)}`;
-  const res = await fetch(url, { headers: { Accept: "application/json" } });
-  if (!res.ok) return null;
+  const res = await fetch(url, { headers });
+  const contentType = res.headers.get("content-type") ?? "";
+  if (!res.ok || !contentType.includes("application/json")) return null;
   const data = (await res.json()) as Array<{ id: number; slug: string }>;
   const match = Array.isArray(data) ? data.find((c) => c.slug?.toLowerCase() === key) : null;
   if (match?.id) {
@@ -244,13 +318,11 @@ async function fetchEditorial(
   aliases: string[],
   per_page: number,
   editorial: string,
-) {
-  // Resolve every alias slug to its Woo id (in parallel; cached).
+): Promise<ProductPayload> {
   const ids = (
-    await Promise.all(aliases.map((s) => resolveCategoryId(storeOrigin, s)))
+    await Promise.all(aliases.map((s) => resolveCategoryId(storeOrigin, headers, s)))
   ).filter((x): x is number => typeof x === "number" && x > 0);
 
-  // Fetch each category page (limited per_page each) in parallel, dedupe by id.
   const pageSize = Math.min(per_page, 20);
   const batches = await Promise.all(
     ids.map(async (id) => {
@@ -275,16 +347,8 @@ async function fetchEditorial(
     }
   }
 
-  // Auto-route Uncategorized: any product in the "uncategorized" Woo bucket
-  // that matches this editorial section by keyword rules (or alias name in
-  // its title/description) is folded in here so nothing gets stranded.
   try {
-    const rescued = await fetchUncategorizedForEditorial(
-      storeOrigin,
-      headers,
-      editorial,
-      aliases,
-    );
+    const rescued = await fetchUncategorizedForEditorial(storeOrigin, headers, editorial, aliases);
     for (const p of rescued) {
       if (!p.id || seen.has(p.id)) continue;
       seen.add(p.id);
@@ -294,16 +358,14 @@ async function fetchEditorial(
     console.warn("uncategorized rescue failed", e);
   }
 
-  // Sort by review_count then average_rating as a popularity proxy.
   merged.sort((a, b) => {
     const rc = (b.review_count ?? 0) - (a.review_count ?? 0);
     if (rc !== 0) return rc;
     return Number(b.average_rating ?? 0) - Number(a.average_rating ?? 0);
   });
 
-  const products = merged.slice(0, per_page);
   return {
-    products,
+    products: merged.slice(0, per_page),
     total: merged.length,
     totalPages: 1,
     page: 1,
@@ -313,10 +375,6 @@ async function fetchEditorial(
   };
 }
 
-// Pulls the Woo "uncategorized" bucket once, classifies each product, and
-// returns those that belong in the given editorial section. Results are
-// memoised at the module level for the cache TTL window.
-const uncatPoolCache: { at: number; products: WooProduct[] } = { at: 0, products: [] };
 async function getUncategorizedPool(
   storeOrigin: string,
   headers: Record<string, string>,
@@ -324,7 +382,7 @@ async function getUncategorizedPool(
   if (Date.now() - uncatPoolCache.at < CACHE_TTL_MS && uncatPoolCache.products.length) {
     return uncatPoolCache.products;
   }
-  const id = await resolveCategoryId(storeOrigin, "uncategorized");
+  const id = await resolveCategoryId(storeOrigin, headers, "uncategorized");
   if (!id) return [];
   const endpoint =
     `${storeOrigin}/?rest_route=/wc/store/v1/products` +
@@ -363,20 +421,30 @@ async function fetchUncategorized(
   headers: Record<string, string>,
   per_page: number,
   editorialFilter: string | null,
-) {
-  const id = await resolveCategoryId(storeOrigin, "uncategorized");
+): Promise<ProductPayload> {
+  const id = await resolveCategoryId(storeOrigin, headers, "uncategorized");
   if (!id) {
-    return { products: [], total: 0, totalPages: 0, page: 1, per_page, fetchedAt: Date.now(), cached: false };
+    return buildFallback({ editorial: editorialFilter ?? "uncategorized", per_page, page: 1, error: "Category not found: uncategorized" });
   }
-  // Pull the first 100 uncategorized products to classify locally.
+
   const endpoint =
     `${storeOrigin}/?rest_route=/wc/store/v1/products` +
     `&per_page=100&orderby=popularity&order=desc&category=${id}`;
   const res = await fetch(endpoint, { headers });
   const ct = res.headers.get("content-type") ?? "";
   if (!res.ok || !ct.includes("application/json")) {
-    return { products: [], total: 0, totalPages: 0, page: 1, per_page, fetchedAt: Date.now(), cached: false };
+    const detail = await safeReadText(res);
+    return buildFallback({
+      editorial: editorialFilter ?? "uncategorized",
+      per_page,
+      page: 1,
+      error: `WooCommerce request failed [${res.status}]`,
+      detail: detail.slice(0, 300),
+      contentType: ct,
+      sourceStatus: res.status,
+    });
   }
+
   const raw = (await res.json()) as Array<Record<string, unknown>>;
   const all = raw.map(normalize);
 
