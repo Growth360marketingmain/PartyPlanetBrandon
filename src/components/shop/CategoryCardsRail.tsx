@@ -23,7 +23,7 @@ export const CategoryCardsRail = ({
 }) => {
   return (
     <div className="-mx-3 sm:-mx-4 md:-mx-6">
-      <div className="rail-scroll grid auto-cols-[minmax(180px,1fr)] grid-flow-col gap-4 overflow-x-auto px-3 sm:px-4 md:px-6 pb-2 lg:grid-cols-6 lg:grid-flow-row lg:auto-cols-auto">
+      <div className="rail-scroll grid auto-cols-[minmax(170px,1fr)] grid-flow-col gap-4 overflow-x-auto px-3 sm:px-4 md:px-6 pb-2 lg:grid-cols-6 lg:grid-flow-row lg:auto-cols-auto">
         {FEATURED_CATEGORIES.map((cat) => {
           const bg = TILE_BG[cat.slug] ?? "hsl(var(--logo-yellow) / 0.14)";
           const active = activeSlug === cat.slug;
@@ -31,20 +31,28 @@ export const CategoryCardsRail = ({
             <Link
               key={cat.slug}
               to={categoryHref(cat.slug)}
-              className={`group flex flex-col items-center gap-3 rounded-2xl border bg-card p-5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.25)] ${
+              className={`group relative flex flex-col items-center gap-3 overflow-hidden rounded-2xl border bg-card px-5 pt-6 pb-5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-[0_20px_40px_-24px_rgba(15,23,42,0.28)] ${
                 active ? "border-foreground/30 shadow-[0_8px_20px_-12px_rgba(15,23,42,0.25)]" : "border-foreground/10"
               }`}
             >
+              {/* soft top color wash */}
               <span
-                className="flex h-16 w-16 items-center justify-center rounded-full text-[30px] transition-transform duration-300 group-hover:scale-110"
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-0 h-24"
+                style={{
+                  background: `linear-gradient(180deg, ${bg}, transparent)`,
+                }}
+              />
+              <span
+                className="relative flex h-16 w-16 items-center justify-center rounded-full text-[28px] ring-1 ring-foreground/5 transition-transform duration-300 group-hover:scale-110"
                 style={{ backgroundColor: bg }}
               >
                 {cat.emoji}
               </span>
-              <h3 className="text-[14px] font-semibold leading-tight text-foreground">
+              <h3 className="relative font-display text-[15px] font-semibold leading-tight tracking-tight text-foreground">
                 {cat.name}
               </h3>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/55 transition-colors group-hover:text-sage">
+              <span className="relative inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/55 transition-colors group-hover:text-sage">
                 Shop
                 <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5" />
               </span>
