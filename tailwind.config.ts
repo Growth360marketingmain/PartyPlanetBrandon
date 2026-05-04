@@ -148,6 +148,19 @@ export default {
           "75%": { transform: "translate3d(0.5%, -0.5%, 0) scale(1.05)" },
           "100%": { transform: "translate3d(0%, 0%, 0) scale(1.03)" },
         },
+        "balloon-float": {
+          "0%, 100%": { transform: "translateY(0) rotate(-2deg)" },
+          "50%": { transform: "translateY(-14px) rotate(2deg)" },
+        },
+        "confetti-fall": {
+          "0%": { transform: "translateY(-20px) rotate(0deg)", opacity: "0" },
+          "10%": { opacity: "1" },
+          "100%": { transform: "translateY(120px) rotate(360deg)", opacity: "0" },
+        },
+        "wordmark-shine": {
+          "0%, 100%": { backgroundPosition: "0% 50%" },
+          "50%": { backgroundPosition: "100% 50%" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -161,6 +174,9 @@ export default {
         "marquee-reverse": "marquee-reverse 70s linear infinite",
         "graduation-pan": "graduation-pan 15s ease-in-out infinite",
         "graduation-float": "graduation-float 9s ease-in-out infinite",
+        "balloon-float": "balloon-float 6s ease-in-out infinite",
+        "confetti-fall": "confetti-fall 5s linear infinite",
+        "wordmark-shine": "wordmark-shine 8s ease-in-out infinite",
       },
     },
   },
