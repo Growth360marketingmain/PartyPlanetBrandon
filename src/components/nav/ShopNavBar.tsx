@@ -15,7 +15,8 @@ import {
   Truck,
   type LucideIcon,
 } from "lucide-react";
-import { CATALOG, type Category, categoryHref, pinnedChildren } from "@/config/catalog";
+import { type Category, categoryHref, pinnedChildren } from "@/config/catalog";
+import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
 import balloonsImg from "@/assets/mega-menu/balloons.png";
 import costumesImg from "@/assets/mega-menu/costumes.png";
 import birthdayImg from "@/assets/mega-menu/birthdays.png";
@@ -198,7 +199,7 @@ export const ShopNavBar = () => {
       onMouseLeave={scheduleClose}
     >
       <ul className="flex items-stretch gap-0.5">
-        {CATALOG.map((cat) => (
+        {catalog.map((cat) => (
           <li key={cat.slug} className="flex">
             <CategoryTrigger
               cat={cat}
