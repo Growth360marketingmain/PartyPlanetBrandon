@@ -229,19 +229,6 @@ const FloatingBalloons = () => (
       .pp-balloon { animation: pp-float-up linear infinite; will-change: transform, opacity; }
       @media (prefers-reduced-motion: reduce) { .pp-balloon { animation: none; opacity: 0.2; } }
     `}</style>
-    {BALLOONS.map((b, i) => (
-      <span
-        key={i}
-        className="pp-balloon absolute bottom-0 block"
-        style={{ left: b.left, width: b.size, height: b.size * 1.2, animationDelay: b.delay, animationDuration: b.duration }}
-      >
-        <span
-          className="block h-full w-full rounded-[50%] shadow-[inset_-6px_-10px_18px_rgba(0,0,0,0.18),inset_4px_6px_10px_rgba(255,255,255,0.55)]"
-          style={{ background: `radial-gradient(circle at 30% 30%, white 0%, ${b.color} 55%, ${b.color} 100%)` }}
-        />
-        <span className="absolute left-1/2 top-full block h-8 w-px -translate-x-1/2 bg-foreground/15" />
-      </span>
-    ))}
   </div>
 );
 
@@ -267,35 +254,6 @@ const Confetti = () => (
       />
     ))}
   </div>
-);
-
-const ContactTile = ({
-  href,
-  eyebrow,
-  value,
-  Icon,
-}: {
-  href: string;
-  eyebrow: string;
-  value: string;
-  Icon: React.ComponentType<{ className?: string }>;
-}) => (
-  <a
-    href={href}
-    className="group flex items-center gap-3 rounded-2xl border border-header-border/60 bg-background/60 px-5 py-4 transition-all hover:-translate-y-0.5 hover:border-party-green/40 hover:bg-card hover:shadow-[0_14px_30px_-18px_rgba(20,30,50,0.25)]"
-  >
-    <span className="grid h-10 w-10 place-items-center rounded-xl bg-party-green/10 text-party-green ring-1 ring-party-green/20 transition-colors group-hover:bg-party-green group-hover:text-background">
-      <Icon className="h-4 w-4" />
-    </span>
-    <div className="min-w-0 leading-tight">
-      <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-foreground/55">
-        {eyebrow}
-      </p>
-      <p className="mt-0.5 truncate text-[14px] font-bold tracking-tight text-foreground">
-        {value}
-      </p>
-    </div>
-  </a>
 );
 
 export default Footer;
