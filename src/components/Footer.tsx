@@ -216,44 +216,4 @@ const ContactRow = ({
   </li>
 );
 
-const FloatingBalloons = () => (
-  <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-    <style>{`
-      @keyframes pp-float-up {
-        0%   { transform: translate3d(0, 110%, 0) rotate(-4deg); opacity: 0; }
-        10%  { opacity: 0.55; }
-        50%  { transform: translate3d(12px, 40%, 0) rotate(4deg); opacity: 0.5; }
-        90%  { opacity: 0.4; }
-        100% { transform: translate3d(-8px, -10%, 0) rotate(-3deg); opacity: 0; }
-      }
-      .pp-balloon { animation: pp-float-up linear infinite; will-change: transform, opacity; }
-      @media (prefers-reduced-motion: reduce) { .pp-balloon { animation: none; opacity: 0.2; } }
-    `}</style>
-  </div>
-);
-
-/* ─────────────── Confetti dots ─────────────── */
-
-const CONFETTI = [
-  { top: "12%", left: "8%",  c: "bg-rose-400",       r: "rotate-[15deg]"  },
-  { top: "22%", left: "92%", c: "bg-amber-300",      r: "rotate-[-22deg]" },
-  { top: "38%", left: "5%",  c: "bg-sky-400",        r: "rotate-[8deg]"   },
-  { top: "55%", left: "95%", c: "bg-fuchsia-400",    r: "rotate-[35deg]"  },
-  { top: "70%", left: "3%",  c: "bg-party-green",    r: "rotate-[-10deg]" },
-  { top: "82%", left: "90%", c: "bg-amber-400",      r: "rotate-[20deg]"  },
-  { top: "8%",  left: "55%", c: "bg-party-green/70", r: "rotate-[12deg]"  },
-];
-
-const Confetti = () => (
-  <div aria-hidden className="pointer-events-none absolute inset-0">
-    {CONFETTI.map((d, i) => (
-      <span
-        key={i}
-        className={`absolute h-2 w-3 rounded-[2px] opacity-70 ${d.c} ${d.r}`}
-        style={{ top: d.top, left: d.left }}
-      />
-    ))}
-  </div>
-);
-
 export default Footer;
