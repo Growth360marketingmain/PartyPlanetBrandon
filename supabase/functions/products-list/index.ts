@@ -36,7 +36,28 @@ Deno.serve(async (req) => {
   const perPage = Math.min(60, Math.max(1, parseInt(params.get("per_page") || "24", 10)));
   const refresh = params.get("refresh") === "1";
 
-  const cacheKey = JSON.stringify({ slug, category, includeChildren, featured, onSale, search, sort, page, perPage });
+  // Dynamic facet filters (multi-value array-overlap or scalar in())
+  const ARRAY_FACETS = [
+    "color_family","color_exact","size_norm","material","theme",
+    "character_name","license","occasion","holiday","tags_norm","dietary","flavor",
+  ];
+  const SCALAR_FACETS = [
+    "balloon_type","inflation_type","size_group","shape","finish",
+    "audience_gender","age_group","brand","season","decade",
+    "indoor_outdoor","placement","reusable_disposable","product_type_norm","pack_count",
+  ];
+  const facetParams: Record<string, string[]> = {};
+  for (const key of [...ARRAY_FACETS, ...SCALAR_FACETS]) {
+    const raw = params.get(`f_${key}`);
+    if (raw) {
+      const vals = raw.split(",").map((s) => s.trim()).filter(Boolean);
+      if (vals.length) facetParams[key] = vals;
+    }
+  }
+  const minPrice = params.get("min_price") ? Number(params.get("min_price")) : undefined;
+  const maxPrice = params.get("max_price") ? Number(params.get("max_price")) : undefined;
+
+  const cacheKey = JSON.stringify({ slug, category, includeChildren, featured, onSale, search, sort, page, perPage, facetParams, minPrice, maxPrice });
   if (!refresh) {
     const hit = CACHE.get(cacheKey);
     if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
@@ -104,6 +125,17 @@ Deno.serve(async (req) => {
     if (featured) q = q.eq("featured", true);
     if (onSale) q = q.eq("on_sale", true);
     if (search) q = q.ilike("name", `%${search}%`);
+    if (minPrice != null && !Number.isNaN(minPrice)) q = q.gte("price", minPrice);
+    if (maxPrice != null && !Number.isNaN(maxPrice)) q = q.lte("price", maxPrice);
+    for (const [key, vals] of Object.entries(facetParams)) {
+      if (ARRAY_FACETS.includes(key)) {
+        q = q.overlaps(key, vals);
+      } else if (key === "pack_count") {
+        q = q.in(key, vals.map((v) => Number(v)).filter((n) => !Number.isNaN(n)));
+      } else {
+        q = q.in(key, vals);
+      }
+    }
 
     switch (sort) {
       case "newest":
