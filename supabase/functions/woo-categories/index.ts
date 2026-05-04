@@ -51,6 +51,7 @@ Deno.serve(async (req) => {
     // Use ?rest_route= form so it works even when WP pretty permalinks are
     // disabled (otherwise /wp-json/* hits the WP page router and returns HTML).
     const endpoint = `${storeUrl}/?rest_route=/wc/store/v1/products/categories&per_page=100&hide_empty=false`;
+    console.log("woo-categories endpoint:", endpoint);
     const headers: Record<string, string> = {
       Accept: "application/json",
       "User-Agent": "LovableStorefront/1.0 (+edge-function)",
