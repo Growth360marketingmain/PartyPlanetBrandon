@@ -129,7 +129,6 @@ export function useWooProductBySlug(slug: string | undefined) {
 
 export function formatWooPrice(p: WooProduct["prices"]): string {
   if (!p) return "";
-  if (!p) return "";
   const minor = Math.max(0, p.currency_minor_unit ?? 2);
   const symbol = p.currency_symbol || "$";
   const toMajor = (raw: string) => {
