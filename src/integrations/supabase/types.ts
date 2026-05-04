@@ -14,6 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
+      normalization_dictionary: {
+        Row: {
+          confidence: number
+          created_at: string
+          id: string
+          kind: string
+          normalized_group: string | null
+          normalized_value: string
+          notes: string | null
+          raw_value: string
+          reviewed: boolean
+          source: string
+          updated_at: string
+        }
+        Insert: {
+          confidence?: number
+          created_at?: string
+          id?: string
+          kind: string
+          normalized_group?: string | null
+          normalized_value: string
+          notes?: string | null
+          raw_value: string
+          reviewed?: boolean
+          source?: string
+          updated_at?: string
+        }
+        Update: {
+          confidence?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          normalized_group?: string | null
+          normalized_value?: string
+          notes?: string | null
+          raw_value?: string
+          reviewed?: boolean
+          source?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      normalization_unmapped: {
+        Row: {
+          example_product_id: string | null
+          example_product_name: string | null
+          first_seen_at: string
+          id: string
+          kind: string
+          last_seen_at: string
+          occurrences: number
+          raw_value: string
+          resolved: boolean
+        }
+        Insert: {
+          example_product_id?: string | null
+          example_product_name?: string | null
+          first_seen_at?: string
+          id?: string
+          kind: string
+          last_seen_at?: string
+          occurrences?: number
+          raw_value: string
+          resolved?: boolean
+        }
+        Update: {
+          example_product_id?: string | null
+          example_product_name?: string | null
+          first_seen_at?: string
+          id?: string
+          kind?: string
+          last_seen_at?: string
+          occurrences?: number
+          raw_value?: string
+          resolved?: boolean
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           age_group: string | null
@@ -439,6 +517,15 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      log_unmapped: {
+        Args: {
+          _kind: string
+          _product_id: string
+          _product_name: string
+          _raw: string
+        }
+        Returns: undefined
       }
       recompute_category_counts: { Args: never; Returns: undefined }
       show_limit: { Args: never; Returns: number }
