@@ -1,0 +1,284 @@
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+};
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
+function getStoreOrigin(raw: string): string | null {
+  if (!raw) return null;
+  try {
+    const u = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
+    return `${u.protocol}//${u.host}`;
+  } catch {
+    return null;
+  }
+}
+
+function authHeader() {
+  const ck = Deno.env.get("WOO_CONSUMER_KEY") ?? "";
+  const cs = Deno.env.get("WOO_CONSUMER_SECRET") ?? "";
+  if (!ck || !cs) return null;
+  return "Basic " + btoa(`${ck}:${cs}`);
+}
+
+async function fetchWooPaged(
+  origin: string,
+  resource: "products" | "products/categories",
+  perPage = 100,
+  filters: Record<string, string> = {},
+) {
+  const auth = authHeader();
+  if (!auth) throw new Error("Missing WOO_CONSUMER_KEY / WOO_CONSUMER_SECRET");
+  const all: any[] = [];
+  for (let page = 1; page <= 200; page++) {
+    const qs = new URLSearchParams({
+      per_page: String(perPage),
+      page: String(page),
+      ...filters,
+    });
+    const url = `${origin}/wp-json/wc/v3/${resource}?${qs.toString()}`;
+    const res = await fetch(url, {
+      headers: { Authorization: auth, Accept: "application/json" },
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => "");
+      throw new Error(`Woo ${resource} page ${page} ${res.status}: ${txt.slice(0, 300)}`);
+    }
+    const batch = (await res.json()) as any[];
+    if (!Array.isArray(batch) || batch.length === 0) break;
+    all.push(...batch);
+    if (batch.length < perPage) break;
+  }
+  return all;
+}
+
+function buildCategoryAncestry(cats: any[]) {
+  const byId = new Map<number, any>();
+  for (const c of cats) byId.set(c.id, c);
+  const climb = (id: number) => {
+    const chain: any[] = [];
+    const seen = new Set<number>();
+    let curId = byId.get(id)?.parent ?? 0;
+    while (curId && !seen.has(curId)) {
+      const p = byId.get(curId);
+      if (!p) break;
+      chain.unshift(p);
+      seen.add(curId);
+      curId = p.parent ?? 0;
+    }
+    return chain;
+  };
+  return cats.map((c) => {
+    const ancestors = climb(c.id);
+    return {
+      id: c.id,
+      name: c.name,
+      slug: c.slug,
+      parent_id: c.parent || null,
+      description: c.description ?? null,
+      image_url: c.image?.src ?? null,
+      menu_order: c.menu_order ?? 0,
+      ancestor_ids: ancestors.map((a) => a.id),
+      ancestor_slugs: ancestors.map((a) => a.slug),
+      ancestor_names: ancestors.map((a) => a.name),
+      depth: ancestors.length,
+    };
+  });
+}
+
+function flatten<T>(arr: T[][]): T[] {
+  return ([] as T[]).concat(...arr);
+}
+
+function mapProduct(p: any, catById: Map<number, any>) {
+  const cats = Array.isArray(p.categories) ? p.categories : [];
+  const category_ids: number[] = cats.map((c: any) => c.id);
+  const category_slugs: string[] = cats.map((c: any) => c.slug);
+  const category_names: string[] = cats.map((c: any) => c.name);
+  // primary = deepest category by depth in tree
+  let primary = cats[0];
+  let primaryDepth = -1;
+  const paths: string[] = [];
+  for (const c of cats) {
+    const meta = catById.get(c.id);
+    const ancestors: any[] = meta?.ancestor_slugs ?? [];
+    const path = [...ancestors, c.slug].join("/");
+    paths.push(path);
+    const depth = ancestors.length;
+    if (depth > primaryDepth) {
+      primaryDepth = depth;
+      primary = c;
+    }
+  }
+  const img = Array.isArray(p.images) ? p.images[0] : null;
+  const num = (v: unknown) => {
+    const n = typeof v === "string" ? Number(v) : (typeof v === "number" ? v : NaN);
+    return Number.isFinite(n) ? n : null;
+  };
+  return {
+    woo_id: p.id,
+    name: p.name,
+    slug: p.slug,
+    product_type: p.type ?? "simple",
+    status: p.status ?? "publish",
+    catalog_visibility: p.catalog_visibility ?? "visible",
+    stock_status: p.stock_status ?? "instock",
+    price: num(p.price),
+    regular_price: num(p.regular_price),
+    sale_price: num(p.sale_price),
+    on_sale: !!p.on_sale,
+    featured: !!p.featured,
+    short_description: p.short_description ?? null,
+    main_image_url: img?.src ?? null,
+    main_image_alt: img?.alt ?? null,
+    category_ids,
+    category_slugs,
+    category_names,
+    category_paths: paths,
+    primary_category_id: primary?.id ?? null,
+    primary_category_slug: primary?.slug ?? null,
+    total_sales: p.total_sales ?? 0,
+    date_created: p.date_created_gmt ? `${p.date_created_gmt}Z` : null,
+    date_modified: p.date_modified_gmt ? `${p.date_modified_gmt}Z` : null,
+    full_payload: p,
+  };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+
+  const url = new URL(req.url);
+  const kind = url.searchParams.get("kind") || "full";
+
+  // Authorization: admins only OR cron secret header
+  const cronSecret = Deno.env.get("WOO_SYNC_SECRET");
+  const isCron = cronSecret && req.headers.get("x-sync-secret") === cronSecret;
+  let triggeredBy: string | null = null;
+  if (!isCron) {
+    const authH = req.headers.get("Authorization") ?? "";
+    if (!authH.startsWith("Bearer ")) {
+      return json(401, { error: "Unauthorized" });
+    }
+    const userClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authH } } },
+    );
+    const { data: claims, error: cErr } = await userClient.auth.getClaims(
+      authH.replace("Bearer ", ""),
+    );
+    if (cErr || !claims?.claims?.sub) return json(401, { error: "Unauthorized" });
+    triggeredBy = claims.claims.sub as string;
+    const { data: isAdmin } = await supabase.rpc("has_role", {
+      _user_id: triggeredBy,
+      _role: "admin",
+    });
+    if (!isAdmin) return json(403, { error: "Admins only" });
+  }
+
+  const origin = getStoreOrigin(Deno.env.get("WOO_STORE_URL") ?? "");
+  if (!origin) return json(500, { error: "WOO_STORE_URL not configured" });
+
+  const startedAt = Date.now();
+  const { data: runRow } = await supabase
+    .from("sync_runs")
+    .insert({ kind, status: "running", triggered_by: triggeredBy })
+    .select("id")
+    .single();
+  const runId = runRow?.id;
+
+  try {
+    console.log(`[woo-sync] starting ${kind} sync`);
+    const t0 = Date.now();
+    const rawCats = await fetchWooPaged(origin, "products/categories", 100);
+    console.log(`[woo-sync] fetched ${rawCats.length} categories in ${Date.now() - t0}ms`);
+
+    const catRows = buildCategoryAncestry(rawCats);
+    if (catRows.length) {
+      const { error: catErr } = await supabase
+        .from("woo_categories")
+        .upsert(catRows, { onConflict: "id" });
+      if (catErr) throw new Error("category upsert: " + catErr.message);
+    }
+    const catById = new Map(catRows.map((c) => [c.id, c]));
+
+    const t1 = Date.now();
+    // Only published, visible products
+    const rawProducts = await fetchWooPaged(origin, "products", 100, {
+      status: "publish",
+    });
+    console.log(`[woo-sync] fetched ${rawProducts.length} products in ${Date.now() - t1}ms`);
+
+    const productRows = rawProducts.map((p) => mapProduct(p, catById));
+    // upsert in chunks of 200 to stay under payload limits
+    const chunkSize = 200;
+    for (let i = 0; i < productRows.length; i += chunkSize) {
+      const chunk = productRows.slice(i, i + chunkSize);
+      const { error: pErr } = await supabase
+        .from("products")
+        .upsert(chunk, { onConflict: "woo_id" });
+      if (pErr) throw new Error(`product upsert chunk ${i}: ${pErr.message}`);
+    }
+
+    // Delete products no longer in Woo (only on full sync)
+    if (kind === "full") {
+      const liveIds = productRows.map((p) => p.woo_id);
+      if (liveIds.length) {
+        const { error: delErr } = await supabase
+          .from("products")
+          .delete()
+          .not("woo_id", "in", `(${liveIds.join(",")})`);
+        if (delErr) console.warn("[woo-sync] delete stale failed:", delErr.message);
+      }
+    }
+
+    const t2 = Date.now();
+    const { error: rcErr } = await supabase.rpc("recompute_category_counts");
+    if (rcErr) console.warn("[woo-sync] recompute counts:", rcErr.message);
+    console.log(`[woo-sync] recompute counts in ${Date.now() - t2}ms`);
+
+    const duration = Date.now() - startedAt;
+    if (runId) {
+      await supabase.from("sync_runs").update({
+        status: "success",
+        products_synced: productRows.length,
+        categories_synced: catRows.length,
+        duration_ms: duration,
+        finished_at: new Date().toISOString(),
+      }).eq("id", runId);
+    }
+
+    return json(200, {
+      ok: true,
+      kind,
+      products_synced: productRows.length,
+      categories_synced: catRows.length,
+      duration_ms: duration,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[woo-sync] failed:", message);
+    if (runId) {
+      await supabase.from("sync_runs").update({
+        status: "error",
+        error_message: message,
+        duration_ms: Date.now() - startedAt,
+        finished_at: new Date().toISOString(),
+      }).eq("id", runId);
+    }
+    return json(500, { error: message });
+  }
+});

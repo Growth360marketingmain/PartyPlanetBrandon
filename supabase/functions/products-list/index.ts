@@ -1,0 +1,149 @@
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "GET, OPTIONS",
+};
+
+const json = (status: number, body: unknown, extra?: Record<string, string>) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json", ...(extra ?? {}) },
+  });
+
+// Memory cache (per edge instance) for hot category queries
+type CacheEntry = { at: number; payload: unknown };
+const CACHE = new Map<string, CacheEntry>();
+const CACHE_TTL_MS = 60_000;
+
+const SELECT_FIELDS =
+  "id,woo_id,name,slug,product_type,stock_status,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created";
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const url = new URL(req.url);
+  const params = url.searchParams;
+  const slug = (params.get("slug") || "").toLowerCase().trim();
+  const category = (params.get("category") || "").toLowerCase().trim();
+  const includeChildren = params.get("include_children") === "1";
+  const featured = params.get("featured") === "1";
+  const onSale = params.get("on_sale") === "1";
+  const search = (params.get("search") || "").trim();
+  const sort = params.get("sort") || "popular"; // popular | newest | price_asc | price_desc
+  const page = Math.max(1, parseInt(params.get("page") || "1", 10));
+  const perPage = Math.min(60, Math.max(1, parseInt(params.get("per_page") || "24", 10)));
+  const refresh = params.get("refresh") === "1";
+
+  const cacheKey = JSON.stringify({ slug, category, includeChildren, featured, onSale, search, sort, page, perPage });
+  if (!refresh) {
+    const hit = CACHE.get(cacheKey);
+    if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
+      return json(200, { ...(hit.payload as object), cached: true });
+    }
+  }
+
+  const t0 = Date.now();
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+
+  try {
+    // Single-product lookup (PDP)
+    if (slug) {
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .eq("slug", slug)
+        .maybeSingle();
+      if (error) throw error;
+      const payload = { product: data ?? null, products: data ? [data] : [], elapsed_ms: Date.now() - t0, source: "db" };
+      CACHE.set(cacheKey, { at: Date.now(), payload });
+      return json(200, payload);
+    }
+
+    // Category resolution → slug list
+    let slugFilter: string[] | null = null;
+    let resolvedCategory: { id: number; slug: string; name: string; product_count: number; descendant_product_count: number } | null = null;
+    if (category) {
+      const { data: cat, error: cErr } = await supabase
+        .from("woo_categories")
+        .select("id,slug,name,product_count,descendant_product_count")
+        .eq("slug", category)
+        .maybeSingle();
+      if (cErr) throw cErr;
+      if (cat) {
+        resolvedCategory = cat;
+        slugFilter = [cat.slug];
+        if (includeChildren) {
+          const { data: descendants } = await supabase
+            .from("woo_categories")
+            .select("slug")
+            .contains("ancestor_ids", [cat.id]);
+          if (descendants?.length) {
+            slugFilter = [cat.slug, ...descendants.map((d) => d.slug)];
+          }
+        }
+      } else {
+        // unknown category — return empty fast
+        const empty = { products: [], total: 0, page, per_page: perPage, elapsed_ms: Date.now() - t0, source: "db", category: null };
+        CACHE.set(cacheKey, { at: Date.now(), payload: empty });
+        return json(200, empty);
+      }
+    }
+
+    let q = supabase
+      .from("products")
+      .select(SELECT_FIELDS, { count: "exact" })
+      .eq("status", "publish")
+      .in("catalog_visibility", ["visible", "catalog"]);
+
+    if (slugFilter) q = q.overlaps("category_slugs", slugFilter);
+    if (featured) q = q.eq("featured", true);
+    if (onSale) q = q.eq("on_sale", true);
+    if (search) q = q.ilike("name", `%${search}%`);
+
+    switch (sort) {
+      case "newest":
+        q = q.order("date_created", { ascending: false, nullsFirst: false });
+        break;
+      case "price_asc":
+        q = q.order("price", { ascending: true, nullsFirst: false });
+        break;
+      case "price_desc":
+        q = q.order("price", { ascending: false, nullsFirst: false });
+        break;
+      case "popular":
+      default:
+        q = q.order("total_sales", { ascending: false, nullsFirst: false })
+             .order("date_created", { ascending: false, nullsFirst: false });
+    }
+
+    const from = (page - 1) * perPage;
+    const to = from + perPage - 1;
+    q = q.range(from, to);
+
+    const { data, error, count } = await q;
+    if (error) throw error;
+
+    const payload = {
+      products: data ?? [],
+      total: count ?? 0,
+      page,
+      per_page: perPage,
+      total_pages: count ? Math.ceil(count / perPage) : 0,
+      category: resolvedCategory,
+      elapsed_ms: Date.now() - t0,
+      source: "db",
+    };
+    console.log(`[products-list] ${cacheKey} → ${payload.products.length}/${payload.total} in ${payload.elapsed_ms}ms`);
+    CACHE.set(cacheKey, { at: Date.now(), payload });
+    return json(200, payload);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[products-list] error:", message);
+    return json(500, { error: message, products: [], total: 0 });
+  }
+});
