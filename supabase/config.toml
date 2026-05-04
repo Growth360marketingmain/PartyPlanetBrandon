@@ -1,1 +1,4 @@
 project_id = "reqbruiygikwbtduuxpw"
+
+[functions.woo-categories]
+verify_jwt = false
