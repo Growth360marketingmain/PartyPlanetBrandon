@@ -3,7 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { CartProvider } from "@/lib/woo";
+import { CartProvider, FulfillmentProvider } from "@/lib/woo";
 import CartDrawer from "@/components/cart/CartDrawer";
 import Index from "./pages/Index.tsx";
 import Shop from "./pages/Shop.tsx";
@@ -29,6 +29,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <CartProvider>
+        <FulfillmentProvider>
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
@@ -43,6 +44,7 @@ const App = () => (
           </Routes>
           <CartDrawer />
         </BrowserRouter>
+        </FulfillmentProvider>
       </CartProvider>
     </TooltipProvider>
   </QueryClientProvider>

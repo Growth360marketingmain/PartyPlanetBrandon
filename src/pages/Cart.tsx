@@ -5,13 +5,22 @@ import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import EmptyState from "@/components/shop/EmptyState";
 import FreeShippingBar from "@/components/cart/FreeShippingBar";
-import { useCart, buildWooCheckoutUrl } from "@/lib/woo";
+import { useCart, useFulfillment, buildWooCheckoutUrl } from "@/lib/woo";
+import FulfillmentPicker from "@/components/cart/FulfillmentPicker";
+
+const DELIVERY_FEE = 12;
 
 const Cart = () => {
   const { items, subtotal, freeShippingThreshold, updateQuantity, removeItem, count } = useCart();
+  const { method, zip, deliveryEligible } = useFulfillment();
+  const fee = method === "delivery" && deliveryEligible ? DELIVERY_FEE : 0;
+  const total = subtotal + fee;
+  const canCheckout =
+    items.length > 0 && (method === "pickup" || (method === "delivery" && deliveryEligible));
 
   const goCheckout = () => {
-    window.location.href = buildWooCheckoutUrl(items);
+    if (!canCheckout) return;
+    window.location.href = buildWooCheckoutUrl(items, { fulfillment: method, zip });
   };
 
   return (
@@ -117,26 +126,38 @@ const Cart = () => {
                   <div className="mt-4">
                     <FreeShippingBar subtotal={subtotal} threshold={freeShippingThreshold} />
                   </div>
+                  <div className="mt-4">
+                    <FulfillmentPicker deliveryFee={DELIVERY_FEE} />
+                  </div>
                   <dl className="mt-5 space-y-2.5 text-[14px]">
                     <div className="flex items-center justify-between">
                       <dt className="text-foreground/70">Items ({count})</dt>
                       <dd className="tabular-nums">${subtotal.toFixed(2)}</dd>
                     </div>
                     <div className="flex items-center justify-between">
-                      <dt className="text-foreground/70">Shipping</dt>
-                      <dd className="text-foreground/70">Calculated at checkout</dd>
+                      <dt className="text-foreground/70">
+                        {method === "delivery" ? "Delivery" : "Pickup"}
+                      </dt>
+                      <dd className="tabular-nums text-foreground/80">
+                        {method === "delivery"
+                          ? deliveryEligible
+                            ? `$${fee.toFixed(2)}`
+                            : "Enter ZIP"
+                          : "Free"}
+                      </dd>
                     </div>
                   </dl>
                   <div className="mt-4 flex items-baseline justify-between border-t border-header-border pt-4">
-                    <span className="text-[14px] font-semibold text-foreground/80">Subtotal</span>
+                    <span className="text-[14px] font-semibold text-foreground/80">Total</span>
                     <span className="text-[20px] font-bold text-foreground tabular-nums">
-                      ${subtotal.toFixed(2)}
+                      ${total.toFixed(2)}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={goCheckout}
-                    className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90"
+                    disabled={!canCheckout}
+                    className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Checkout <ArrowRight className="h-4 w-4" />
                   </button>

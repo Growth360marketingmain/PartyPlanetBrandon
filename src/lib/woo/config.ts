@@ -9,10 +9,15 @@
  *
  * If unset, the app uses local placeholder data so everything stays browsable.
  */
-export const WOO_REST_URL: string | undefined = import.meta.env.VITE_WOO_REST_URL;
+// Staging WordPress site — read-only product pull only. No live URL anywhere.
+const STAGING_BASE = "https://env-partyplanetbrandon-lovable.kinsta.cloud";
+export const WOO_REST_URL: string =
+  (import.meta.env.VITE_WOO_REST_URL as string | undefined) ?? STAGING_BASE;
 export const WOO_CONSUMER_KEY: string | undefined = import.meta.env.VITE_WOO_CONSUMER_KEY;
 export const WOO_CONSUMER_SECRET: string | undefined = import.meta.env.VITE_WOO_CONSUMER_SECRET;
-export const WOO_CHECKOUT_URL: string | undefined = import.meta.env.VITE_WOO_CHECKOUT_URL;
+export const WOO_CHECKOUT_URL: string =
+  (import.meta.env.VITE_WOO_CHECKOUT_URL as string | undefined) ??
+  `${STAGING_BASE}/checkout`;
 
 export const isWooConfigured = (): boolean =>
   typeof WOO_REST_URL === "string" && WOO_REST_URL.length > 0;

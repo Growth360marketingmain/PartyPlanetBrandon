@@ -5,7 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import EmptyState from "@/components/shop/EmptyState";
-import { useCart, buildWooCheckoutUrl } from "@/lib/woo";
+import { useCart, useFulfillment, buildWooCheckoutUrl } from "@/lib/woo";
 
 /**
  * Checkout handoff page. Displays an order review and forwards the visitor to
@@ -13,14 +13,17 @@ import { useCart, buildWooCheckoutUrl } from "@/lib/woo";
  */
 const Checkout = () => {
   const { items, subtotal, count } = useCart();
+  const { method, zip, deliveryEligible } = useFulfillment();
+  const fee = method === "delivery" && deliveryEligible ? 12 : 0;
+  const total = subtotal + fee;
 
   useEffect(() => {
     if (items.length === 0) return;
     const t = setTimeout(() => {
-      window.location.href = buildWooCheckoutUrl(items);
+      window.location.href = buildWooCheckoutUrl(items, { fulfillment: method, zip });
     }, 1400);
     return () => clearTimeout(t);
-  }, [items]);
+  }, [items, method, zip]);
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
@@ -79,7 +82,7 @@ const Checkout = () => {
 
                 <button
                   type="button"
-                  onClick={() => (window.location.href = buildWooCheckoutUrl(items))}
+                  onClick={() => (window.location.href = buildWooCheckoutUrl(items, { fulfillment: method, zip }))}
                   className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-sage px-6 text-[14px] font-semibold text-sage-foreground hover:bg-sage/90"
                 >
                   Continue to checkout <ArrowRight className="h-4 w-4" />
@@ -117,8 +120,10 @@ const Checkout = () => {
                     ))}
                   </ul>
                   <div className="mt-4 flex items-baseline justify-between border-t border-header-border pt-4">
-                    <span className="text-[14px] text-foreground/70">Subtotal ({count} items)</span>
-                    <span className="text-[18px] font-bold tabular-nums">${subtotal.toFixed(2)}</span>
+                    <span className="text-[14px] text-foreground/70">
+                      {method === "delivery" ? `Delivery to ${zip || "—"}` : "In-store pickup"} · {count} items
+                    </span>
+                    <span className="text-[18px] font-bold tabular-nums">${total.toFixed(2)}</span>
                   </div>
                 </div>
               </aside>

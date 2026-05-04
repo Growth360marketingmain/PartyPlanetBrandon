@@ -1,5 +1,11 @@
 import { WOO_CHECKOUT_URL } from "./config";
 import type { CartItem } from "./types";
+import type { FulfillmentMethod } from "./fulfillment-store";
+
+export interface CheckoutHandoffOpts {
+  fulfillment?: FulfillmentMethod;
+  zip?: string;
+}
 
 /**
  * Builds an external WooCommerce checkout URL handing off the cart line items.
@@ -7,14 +13,23 @@ import type { CartItem } from "./types";
  * understands. For multi-item handoff we encode a comma-separated list which
  * Woo's "Cart All In One For WooCommerce" plugin (or a small mu-plugin) can
  * parse — falls back to first item if you don't have that plugin installed.
+ *
+ * Optional fulfillment + zip are appended as query params so a small mu-plugin
+ * can persist them as order meta (e.g. `_pp_fulfillment`, `_pp_delivery_zip`).
  */
-export const buildWooCheckoutUrl = (items: CartItem[]): string => {
-  const base = WOO_CHECKOUT_URL ?? "https://example.com/checkout";
-  if (items.length === 0) return base;
-  const ids = items.map((i) => i.productId).join(",");
-  const qtys = items.map((i) => i.quantity).join(",");
+export const buildWooCheckoutUrl = (
+  items: CartItem[],
+  opts: CheckoutHandoffOpts = {},
+): string => {
+  const base = WOO_CHECKOUT_URL;
   const url = new URL(base);
-  url.searchParams.set("add-to-cart", ids);
-  url.searchParams.set("quantity", qtys);
+  if (items.length > 0) {
+    const ids = items.map((i) => i.productId).join(",");
+    const qtys = items.map((i) => i.quantity).join(",");
+    url.searchParams.set("add-to-cart", ids);
+    url.searchParams.set("quantity", qtys);
+  }
+  if (opts.fulfillment) url.searchParams.set("pp_fulfillment", opts.fulfillment);
+  if (opts.zip) url.searchParams.set("pp_zip", opts.zip);
   return url.toString();
 };
