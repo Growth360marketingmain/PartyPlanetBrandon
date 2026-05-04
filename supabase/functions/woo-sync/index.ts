@@ -62,6 +62,39 @@ async function fetchWooPaged(
   return all;
 }
 
+/**
+ * Fetch a single page from WooCommerce. Returns the batch and the total page
+ * count from the WP `X-WP-TotalPages` response header so callers can drive
+ * pagination without doing a HEAD-style probe.
+ */
+async function fetchWooSinglePage(
+  origin: string,
+  resource: "products" | "products/categories",
+  page: number,
+  perPage: number,
+  filters: Record<string, string> = {},
+): Promise<{ batch: any[]; totalPages: number; total: number }> {
+  const auth = authHeader();
+  if (!auth) throw new Error("Missing WOO_CONSUMER_KEY / WOO_CONSUMER_SECRET");
+  const qs = new URLSearchParams({
+    per_page: String(perPage),
+    page: String(page),
+    ...filters,
+  });
+  const url = `${origin}/wp-json/wc/v3/${resource}?${qs.toString()}`;
+  const res = await fetch(url, {
+    headers: { Authorization: auth, Accept: "application/json" },
+  });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    throw new Error(`Woo ${resource} page ${page} ${res.status}: ${txt.slice(0, 300)}`);
+  }
+  const totalPages = Number(res.headers.get("x-wp-totalpages") ?? "0") || 0;
+  const total = Number(res.headers.get("x-wp-total") ?? "0") || 0;
+  const batch = (await res.json()) as any[];
+  return { batch: Array.isArray(batch) ? batch : [], totalPages, total };
+}
+
 function buildCategoryAncestry(cats: any[]) {
   const byId = new Map<number, any>();
   for (const c of cats) byId.set(c.id, c);
