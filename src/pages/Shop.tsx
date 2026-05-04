@@ -12,6 +12,9 @@ import FilterDrawer from "@/components/shop/filters/FilterDrawer";
 import SortDropdown, { type SortValue } from "@/components/shop/filters/SortDropdown";
 import ActiveFilterChips from "@/components/shop/filters/ActiveFilterChips";
 import { useProducts } from "@/lib/woo";
+import { useWooProducts } from "@/lib/woo/useWooProducts";
+import { wooToProduct } from "@/lib/woo/adapters";
+import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
 import {
   categoryHref,
   findCategoryBySlugPath,
@@ -66,27 +69,31 @@ const Shop = () => {
     setParams(next, { replace: true });
   }, [filters, sort, setParams]);
 
-  // The placeholder data layer only knows the legacy 6 category slugs.
-  // We pass the FIRST segment so the closest top-level still scopes products
-  // correctly until live Woo data is wired in.
-  const legacyCategorySlug = useMemo(() => {
-    const map: Record<string, string> = {
-      balloons: "balloons",
-      costumes: "costumes",
-      "party-supplies": "decorations", // closest analog in placeholder set
-      seasonal: "decorations",
-      birthdays: "balloons",
-      "themes-occasions": "decorations",
-    };
-    return activePath.length ? map[activePath[0]] : undefined;
-  }, [activePath]);
+  // Use the editorial fan-out when the top-level slug matches a known section.
+  // Fall back to the legacy placeholder data layer otherwise so /shop still
+  // renders something on first paint and on unknown paths.
+  const topSlug = activePath[0];
+  const editorialSlug: EditorialSlug | undefined =
+    topSlug && topSlug in EDITORIAL_TO_WOO ? (topSlug as EditorialSlug) : undefined;
 
-  const { products, total } = useProducts({
+  const { products: wooProducts, loading: wooLoading } = useWooProducts({
+    editorial: editorialSlug,
+    perPage: 24,
+  });
+
+  const liveProducts = useMemo(
+    () => (editorialSlug ? wooProducts.map(wooToProduct) : []),
+    [editorialSlug, wooProducts],
+  );
+
+  const { products: legacyProducts, total: legacyTotal } = useProducts({
     ...filters,
-    category: legacyCategorySlug,
     sort,
     perPage: 24,
   });
+
+  const products = editorialSlug ? liveProducts : legacyProducts;
+  const total = editorialSlug ? liveProducts.length : legacyTotal;
 
   const reset = () => {
     setFilters({});
