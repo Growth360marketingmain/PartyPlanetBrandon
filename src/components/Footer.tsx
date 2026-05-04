@@ -73,11 +73,17 @@ const Footer = () => {
       <div className="relative mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {/* ── The Card ── */}
         <div className="relative overflow-hidden rounded-[28px] border border-header-border/60 bg-card shadow-[0_30px_80px_-40px_rgba(15,23,42,0.18)]">
-          {/* tiny party flourishes: corner balloons */}
-          <span aria-hidden className="pointer-events-none absolute top-4 left-8 text-2xl select-none">🎈</span>
-          <span aria-hidden className="pointer-events-none absolute top-5 right-12 text-xl rotate-12 select-none">🎉</span>
+          {/* subtle top accent bar for a clean, organized feel */}
+          <div
+            aria-hidden
+            className="absolute inset-x-0 top-0 h-1"
+            style={{
+              backgroundImage:
+                "linear-gradient(90deg, hsl(var(--logo-red)), hsl(var(--logo-yellow)), hsl(var(--logo-green)), hsl(var(--logo-blue)), hsl(var(--logo-purple)))",
+            }}
+          />
 
-          <div className="px-6 pt-16 pb-10 sm:px-10 md:px-12 md:pt-20">
+          <div className="px-6 pt-12 pb-10 sm:px-10 md:px-12 md:pt-14">
             {/* ── Top: brand + 3 link cols ── */}
             <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-10">
               {/* Brand */}
@@ -188,28 +194,32 @@ const Footer = () => {
             </div>
 
             {/* ── Bottom bar ── */}
-            <div className="mt-8 flex flex-col items-start justify-between gap-5 border-t border-header-border/60 pt-6 lg:flex-row lg:items-center">
-              <p className="inline-flex items-center gap-2 text-[12px] text-foreground/55">
-                © {year} Party Planet
-                <span className="text-foreground/30">·</span>
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="h-3 w-3" /> Tampa, FL
-                </span>
-                <span className="text-foreground/30">·</span>
-                Made with <span aria-hidden>♥</span> for great parties
-              </p>
+            <div className="mt-10 border-t border-header-border/60 pt-6">
+              <div className="flex flex-col items-center justify-between gap-5 lg:flex-row lg:items-center">
+                <p className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12px] text-foreground/55 lg:justify-start">
+                  <span>© {year} Party Planet</span>
+                  <span className="text-foreground/30">·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3 w-3" /> Tampa, FL
+                  </span>
+                  <span className="text-foreground/30">·</span>
+                  <span>
+                    Made with <span aria-hidden>♥</span> for great parties
+                  </span>
+                </p>
 
-              <PaymentBadges />
+                <PaymentBadges />
 
-              <ul className="flex flex-wrap gap-x-5 text-[12px] text-foreground/55">
-                {["Privacy", "Terms", "Cookies", "Accessibility"].map((l) => (
-                  <li key={l}>
-                    <a href="#" className="transition-colors duration-200 hover:text-foreground">
-                      {l}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+                <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[12px] text-foreground/55">
+                  {["Privacy", "Terms", "Cookies", "Accessibility"].map((l) => (
+                    <li key={l}>
+                      <a href="#" className="transition-colors duration-200 hover:text-foreground">
+                        {l}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </div>
