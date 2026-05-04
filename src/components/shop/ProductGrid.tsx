@@ -32,6 +32,8 @@ const gridClassByColumns = {
   4: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4",
 } as const;
 
+const GRID_CLASS = "grid gap-x-5 gap-y-10 lg:gap-x-6";
+
 export const ProductGrid = ({
   products,
   isLoading = false,
@@ -46,7 +48,7 @@ export const ProductGrid = ({
   if (isLoading) {
     const count = columns === 2 ? 4 : columns === 3 ? 6 : 8;
     return (
-      <div className={cn("grid gap-3 sm:gap-4 lg:gap-5", gridClass, className)}>
+      <div className={cn(GRID_CLASS, gridClass, className)}>
         {Array.from({ length: count }).map((_, i) => (
           <SkeletonCard key={i} />
         ))}
@@ -66,13 +68,14 @@ export const ProductGrid = ({
   }
 
   return (
-    <div className={cn("grid gap-3 sm:gap-4 lg:gap-5", gridClass, className)}>
+    <div className={cn(GRID_CLASS, gridClass, className)}>
       {products.map((p, i) => (
         <ProductCard
           key={p.id}
           product={p}
           showCategory={showCategory}
           priority={i < 4}
+          index={i}
         />
       ))}
     </div>
