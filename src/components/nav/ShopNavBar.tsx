@@ -174,6 +174,20 @@ export const ShopNavBar = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Preload all mega-menu hero images during browser idle so panels open instantly.
+  useEffect(() => {
+    const preload = () => {
+      Object.values(THEME).forEach((t) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = t.image;
+      });
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(preload);
+    else window.setTimeout(preload, 600);
+  }, []);
+
   return (
     <nav
       aria-label="Shop categories"
@@ -294,6 +308,7 @@ function CategoryPanel({
                   src={theme.image}
                   alt={theme.title}
                   loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                 />
                 <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-background/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-foreground shadow-sm">
@@ -394,7 +409,7 @@ function CategoryPanel({
         <div className="grid grid-cols-[360px_1fr]">
           <div className="p-5">
             <div className="relative h-full min-h-[320px] overflow-hidden rounded-2xl bg-muted/30 ring-1 ring-foreground/5 shadow-[0_20px_40px_-20px_rgba(20,30,50,0.4)]">
-              <img src={theme.image} alt={theme.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={theme.image} alt={theme.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
             </div>
           </div>
           <div className="relative flex flex-col justify-center p-8">
