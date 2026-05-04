@@ -196,7 +196,12 @@ Deno.serve(async (req) => {
   );
 
   const url = new URL(req.url);
-  const kind = url.searchParams.get("kind") || "full";
+  const kind = url.searchParams.get("kind") || "products";
+  const pageParam = parseInt(url.searchParams.get("page") || "1", 10);
+  const perPageParam = Math.min(
+    100,
+    Math.max(1, parseInt(url.searchParams.get("per_page") || "20", 10)),
+  );
 
   // Authorization: admins only OR cron secret header
   const cronSecret = normalizeSecret(Deno.env.get("WOO_SYNC_SECRET"));
@@ -240,97 +245,134 @@ Deno.serve(async (req) => {
   if (!origin) return json(500, { error: "WOO_STORE_URL not configured" });
 
   const startedAt = Date.now();
-  const { data: runRow } = await supabase
-    .from("sync_runs")
-    .insert({ kind, status: "running", triggered_by: triggeredBy })
-    .select("id")
-    .single();
-  const runId = runRow?.id;
 
-  const doSync = async () => {
-   try {
-    console.log(`[woo-sync] starting ${kind} sync`);
-    const t0 = Date.now();
-    const rawCats = await fetchWooPaged(origin, "products/categories", 100);
-    console.log(`[woo-sync] fetched ${rawCats.length} categories in ${Date.now() - t0}ms`);
-
-    const catRows = buildCategoryAncestry(rawCats);
-    if (catRows.length) {
-      const { error: catErr } = await supabase
-        .from("woo_categories")
-        .upsert(catRows, { onConflict: "id" });
-      if (catErr) throw new Error("category upsert: " + catErr.message);
+  try {
+    // ===== CATEGORIES BATCH =====
+    if (kind === "categories") {
+      const t0 = Date.now();
+      const rawCats = await fetchWooPaged(origin, "products/categories", 100);
+      const catRows = buildCategoryAncestry(rawCats);
+      if (catRows.length) {
+        const { error: catErr } = await supabase
+          .from("woo_categories")
+          .upsert(catRows, { onConflict: "id" });
+        if (catErr) throw new Error("category upsert: " + catErr.message);
+      }
+      await supabase.from("sync_jobs").insert({
+        kind: "categories",
+        status: "success",
+        categories_synced: catRows.length,
+        last_synced_page: 1,
+        total_pages: 1,
+        per_page: 100,
+      });
+      return json(200, {
+        ok: true,
+        kind,
+        categories_synced: catRows.length,
+        duration_ms: Date.now() - t0,
+      });
     }
-    const catById = new Map(catRows.map((c) => [c.id, c]));
 
-    const t1 = Date.now();
-    // Only published, visible products
-    const rawProducts = await fetchWooPaged(origin, "products", 20, {
-      status: "publish",
-    });
-    console.log(`[woo-sync] fetched ${rawProducts.length} products in ${Date.now() - t1}ms`);
+    // ===== RECOMPUTE COUNTS =====
+    if (kind === "recompute") {
+      const { error: rcErr } = await supabase.rpc("recompute_category_counts");
+      if (rcErr) throw new Error("recompute: " + rcErr.message);
+      return json(200, { ok: true, kind, duration_ms: Date.now() - startedAt });
+    }
 
-    const productRows = rawProducts.map((p) => mapProduct(p, catById));
-    // upsert in chunks of 200 to stay under payload limits
-    const chunkSize = 200;
-    for (let i = 0; i < productRows.length; i += chunkSize) {
-      const chunk = productRows.slice(i, i + chunkSize);
+    // ===== PRODUCTS BATCH (single page) =====
+    if (kind === "products") {
+      // Load category map (small) for ancestry/path mapping
+      const { data: catData } = await supabase
+        .from("woo_categories")
+        .select("id,slug,name,ancestor_ids,ancestor_slugs,ancestor_names");
+      const catById = new Map<number, any>();
+      for (const c of catData ?? []) catById.set(c.id as number, c);
+
+      const { batch, totalPages, total } = await fetchWooSinglePage(
+        origin,
+        "products",
+        pageParam,
+        perPageParam,
+        { status: "publish" },
+      );
+
+      const jobInsert = await supabase
+        .from("sync_jobs")
+        .insert({
+          kind: "products",
+          status: "running",
+          last_synced_page: pageParam,
+          total_pages: totalPages,
+          per_page: perPageParam,
+        })
+        .select("id")
+        .single();
+      const jobId = jobInsert.data?.id;
+
+      if (batch.length === 0) {
+        if (jobId) {
+          await supabase.from("sync_jobs").update({
+            status: "success",
+            products_synced: 0,
+          }).eq("id", jobId);
+        }
+        return json(200, {
+          ok: true,
+          kind,
+          page: pageParam,
+          per_page: perPageParam,
+          total_pages: totalPages,
+          total,
+          products_synced: 0,
+          done: true,
+          duration_ms: Date.now() - startedAt,
+        });
+      }
+
+      const productRows = batch.map((p) => mapProduct(p, catById));
       const { error: pErr } = await supabase
         .from("products")
-        .upsert(chunk, { onConflict: "woo_id" });
-      if (pErr) throw new Error(`product upsert chunk ${i}: ${pErr.message}`);
-    }
-
-    // Delete products no longer in Woo (only on full sync)
-    if (kind === "full") {
-      const liveIds = productRows.map((p) => p.woo_id);
-      if (liveIds.length) {
-        const { error: delErr } = await supabase
-          .from("products")
-          .delete()
-          .not("woo_id", "in", `(${liveIds.join(",")})`);
-        if (delErr) console.warn("[woo-sync] delete stale failed:", delErr.message);
+        .upsert(productRows, { onConflict: "woo_id" });
+      if (pErr) {
+        if (jobId) {
+          await supabase.from("sync_jobs").update({
+            status: "error",
+            error: pErr.message,
+          }).eq("id", jobId);
+        }
+        throw new Error(`product upsert page ${pageParam}: ${pErr.message}`);
       }
-    }
 
-    const t2 = Date.now();
-    const { error: rcErr } = await supabase.rpc("recompute_category_counts");
-    if (rcErr) console.warn("[woo-sync] recompute counts:", rcErr.message);
-    console.log(`[woo-sync] recompute counts in ${Date.now() - t2}ms`);
+      if (jobId) {
+        await supabase.from("sync_jobs").update({
+          status: "success",
+          products_synced: productRows.length,
+        }).eq("id", jobId);
+      }
 
-    const duration = Date.now() - startedAt;
-    if (runId) {
-      await supabase.from("sync_runs").update({
-        status: "success",
+      const done = pageParam >= totalPages;
+      return json(200, {
+        ok: true,
+        kind,
+        page: pageParam,
+        per_page: perPageParam,
+        total_pages: totalPages,
+        total,
         products_synced: productRows.length,
-        categories_synced: catRows.length,
-        duration_ms: duration,
-        finished_at: new Date().toISOString(),
-      }).eq("id", runId);
+        next_page: done ? null : pageParam + 1,
+        done,
+        duration_ms: Date.now() - startedAt,
+      });
     }
-    console.log(`[woo-sync] completed ${kind} in ${duration}ms`);
-   } catch (err) {
+
+    return json(400, {
+      error: "Unknown kind. Use kind=categories | products | recompute",
+    });
+  } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[woo-sync] failed:", message);
-    if (runId) {
-      await supabase.from("sync_runs").update({
-        status: "error",
-        error_message: message,
-        duration_ms: Date.now() - startedAt,
-        finished_at: new Date().toISOString(),
-      }).eq("id", runId);
-    }
-   }
-  };
-
-  // Run in background to avoid 150s edge function idle timeout
-  // @ts-ignore - EdgeRuntime is provided by Supabase edge runtime
-  if (typeof EdgeRuntime !== "undefined" && EdgeRuntime.waitUntil) {
-    // @ts-ignore
-    EdgeRuntime.waitUntil(doSync());
-  } else {
-    doSync();
+    return json(500, { error: message });
   }
-
-  return json(202, { ok: true, kind, run_id: runId, status: "running" });
 });
