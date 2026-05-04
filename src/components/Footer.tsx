@@ -187,23 +187,6 @@ const Footer = () => {
               </a>
             </div>
 
-            {/* ── Oversized rainbow wordmark ── */}
-            <div className="relative mt-10 hidden md:block" aria-hidden>
-              <p
-                className="select-none bg-clip-text text-center font-bold leading-[0.85] tracking-tight text-transparent"
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontStyle: "italic",
-                  fontSize: "clamp(72px, 13vw, 168px)",
-                  backgroundImage:
-                    "linear-gradient(180deg, hsl(var(--logo-blue)) 0%, hsl(var(--logo-blue) / 0.55) 60%, hsl(var(--logo-blue) / 0) 100%)",
-                  WebkitBackgroundClip: "text",
-                }}
-              >
-                Party Planet
-              </p>
-            </div>
-
             {/* ── Bottom bar ── */}
             <div className="mt-8 flex flex-col items-start justify-between gap-5 border-t border-header-border/60 pt-6 lg:flex-row lg:items-center">
               <p className="inline-flex items-center gap-2 text-[12px] text-foreground/55">
