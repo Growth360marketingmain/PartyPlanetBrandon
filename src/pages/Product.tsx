@@ -21,11 +21,17 @@ import {
   useCart,
   buildWooCheckoutUrl,
 } from "@/lib/woo";
+import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
+import { wooToProduct } from "@/lib/woo/adapters";
 import NotFound from "./NotFound";
 
 const Product = () => {
   const { slug } = useParams();
-  const product = useProduct(slug);
+  const placeholderProduct = useProduct(slug);
+  const { product: wooRaw, loading: wooLoading } = useWooProductBySlug(
+    placeholderProduct ? undefined : slug,
+  );
+  const product = placeholderProduct ?? (wooRaw ? wooToProduct(wooRaw) : undefined);
   const related = useRelatedProducts(product, 5);
   const { products: allProducts } = useProducts({ perPage: 24 });
   const { addItem } = useCart();
@@ -45,7 +51,20 @@ const Product = () => {
     return parts.length > 0 ? parts.join(" / ") : undefined;
   }, [product, variants]);
 
-  if (!product) return <NotFound />;
+  if (!product) {
+    if (wooLoading) {
+      return (
+        <div className="min-h-screen w-full bg-background">
+          <Header />
+          <div className="mx-auto w-full max-w-[1450px] px-3 py-20 sm:px-4 md:px-6">
+            <div className="h-8 w-64 animate-pulse rounded bg-foreground/5" />
+          </div>
+          <Footer />
+        </div>
+      );
+    }
+    return <NotFound />;
+  }
 
   const effectivePrice = product.salePrice ?? product.price;
   const { available } = getStockNumbers(product);

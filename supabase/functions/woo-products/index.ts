@@ -111,6 +111,7 @@ Deno.serve(async (req) => {
     const category = url.searchParams.get("category")?.trim() ?? "";
     const editorial = url.searchParams.get("editorial")?.trim() ?? "";
     const editorialFor = url.searchParams.get("editorial_for")?.trim() ?? "";
+    const slug = url.searchParams.get("slug")?.trim() ?? "";
     const perPageRaw = Number(url.searchParams.get("per_page") ?? "10");
     const per_page = Math.min(Math.max(Number.isFinite(perPageRaw) ? perPageRaw : 10, 1), 100);
     const pageRaw = Number(url.searchParams.get("page") ?? "1");
@@ -129,6 +130,39 @@ Deno.serve(async (req) => {
     }
 
     const headers = buildWooHeaders();
+
+    if (slug) {
+      const endpoint =
+        `${storeOrigin}/?rest_route=/wc/store/v1/products&slug=${encodeURIComponent(slug)}&per_page=1`;
+      const res = await fetch(endpoint, { headers });
+      const ct = res.headers.get("content-type") ?? "";
+      if (!res.ok || !ct.includes("application/json")) {
+        const text = await safeReadText(res);
+        return json(
+          buildFallback({
+            per_page,
+            page,
+            error: `WooCommerce request failed [${res.status}]`,
+            detail: text.slice(0, 300),
+            contentType: ct,
+            sourceStatus: res.status,
+          }),
+        );
+      }
+      const raw = (await res.json()) as Array<Record<string, unknown>>;
+      const products = raw.map(normalize);
+      const payload: ProductPayload = {
+        products,
+        total: products.length,
+        totalPages: 1,
+        page: 1,
+        per_page,
+        fetchedAt: Date.now(),
+        cached: false,
+      };
+      cache.set(cacheKey, { at: Date.now(), payload });
+      return json(payload);
+    }
 
     if (editorial) {
       if (editorial === "uncategorized") {
