@@ -35,8 +35,25 @@ const cache = new Map<string, WooProduct[]>();
  * Fetch up to `perPage` products for a given Woo category slug.
  * Results are memoised in-module so re-mounts and tab switches are instant.
  */
-export function useWooProducts(category?: string, perPage = 10): State {
-  const key = `${category ?? ""}|${perPage}`;
+export type WooQueryOpts = {
+  category?: string;
+  /** Editorial slug (fan-out across multiple Woo aliases). */
+  editorial?: string;
+  /** When editorial="uncategorized", scope to a section by keyword rules. */
+  editorialFor?: string;
+  perPage?: number;
+};
+
+export function useWooProducts(
+  categoryOrOpts?: string | WooQueryOpts,
+  perPageArg = 10,
+): State {
+  const opts: WooQueryOpts =
+    typeof categoryOrOpts === "string" || categoryOrOpts == null
+      ? { category: categoryOrOpts as string | undefined, perPage: perPageArg }
+      : { perPage: perPageArg, ...categoryOrOpts };
+  const { category, editorial, editorialFor, perPage = 10 } = opts;
+  const key = `${editorial ?? ""}|${editorialFor ?? ""}|${category ?? ""}|${perPage}`;
   const [state, setState] = useState<State>(() => ({
     products: cache.get(key) ?? [],
     loading: !cache.has(key),
@@ -53,6 +70,8 @@ export function useWooProducts(category?: string, perPage = 10): State {
     (async () => {
       try {
         const params = new URLSearchParams();
+        if (editorial) params.set("editorial", editorial);
+        if (editorialFor) params.set("editorial_for", editorialFor);
         if (category) params.set("category", category);
         params.set("per_page", String(perPage));
         const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/woo-products`;
@@ -77,7 +96,7 @@ export function useWooProducts(category?: string, perPage = 10): State {
     return () => {
       cancelled = true;
     };
-  }, [key, category, perPage]);
+  }, [key, category, editorial, editorialFor, perPage]);
 
   return state;
 }
