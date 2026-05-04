@@ -31,7 +31,7 @@ export const CategoryCardsRail = ({
             <Link
               key={cat.slug}
               to={categoryHref(cat.slug)}
-              className={`group relative flex flex-col items-center gap-3 overflow-hidden rounded-2xl border bg-card px-5 pt-6 pb-5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-[0_20px_40px_-24px_rgba(15,23,42,0.28)] ${
+              className={`group relative flex h-full min-h-[200px] flex-col items-center justify-between gap-3 overflow-hidden rounded-2xl border bg-card px-4 pt-6 pb-5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-[0_20px_40px_-24px_rgba(15,23,42,0.28)] ${
                 active ? "border-foreground/30 shadow-[0_8px_20px_-12px_rgba(15,23,42,0.25)]" : "border-foreground/10"
               }`}
             >
@@ -44,12 +44,12 @@ export const CategoryCardsRail = ({
                 }}
               />
               <span
-                className="relative flex h-16 w-16 items-center justify-center rounded-full text-[28px] ring-1 ring-foreground/5 transition-transform duration-300 group-hover:scale-110"
+                className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-[28px] ring-1 ring-foreground/5 transition-transform duration-300 group-hover:scale-110"
                 style={{ backgroundColor: bg }}
               >
                 {cat.emoji}
               </span>
-              <h3 className="relative font-display text-[15px] font-semibold leading-tight tracking-tight text-foreground">
+              <h3 className="relative line-clamp-2 min-h-[2.4em] font-display text-[14px] font-semibold leading-tight tracking-tight text-foreground">
                 {cat.name}
               </h3>
               <span className="relative inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/55 transition-colors group-hover:text-sage">
