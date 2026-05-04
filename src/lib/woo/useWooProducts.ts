@@ -123,7 +123,7 @@ export function useWooProducts(
     return () => {
       cancelled = true;
     };
-  }, [key, category, editorial, editorialFor, slug, perPage]);
+  }, [key, category, editorial, editorialFor, slug, perPage, includeChildren]);
 
   return state;
 }
