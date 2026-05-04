@@ -43,6 +43,7 @@ export type WooQueryOpts = {
   category?: string;
   editorial?: string;
   editorialFor?: string;
+  slug?: string;
   perPage?: number;
 };
 
@@ -54,8 +55,8 @@ export function useWooProducts(
     typeof categoryOrOpts === "string" || categoryOrOpts == null
       ? { category: categoryOrOpts as string | undefined, perPage: perPageArg }
       : { perPage: perPageArg, ...categoryOrOpts };
-  const { category, editorial, editorialFor, perPage = 10 } = opts;
-  const key = `${editorial ?? ""}|${editorialFor ?? ""}|${category ?? ""}|${perPage}`;
+  const { category, editorial, editorialFor, slug, perPage = 10 } = opts;
+  const key = `${editorial ?? ""}|${editorialFor ?? ""}|${category ?? ""}|${slug ?? ""}|${perPage}`;
   const [state, setState] = useState<State>(() => ({
     products: cache.get(key) ?? [],
     loading: !cache.has(key),
@@ -78,6 +79,7 @@ export function useWooProducts(
         if (editorial) params.set("editorial", editorial);
         if (editorialFor) params.set("editorial_for", editorialFor);
         if (category) params.set("category", category);
+        if (slug) params.set("slug", slug);
         params.set("per_page", String(perPage));
         const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/woo-products`;
         const res = await fetch(`${base}?${params.toString()}`, {
