@@ -60,77 +60,63 @@ const ProductStars = ({
   );
 };
 
-const ProductCard = ({ product }: { product: CategoryProduct }) => {
+const TILE_PALETTE = [
+  "hsl(var(--logo-yellow) / 0.14)",
+  "hsl(var(--logo-pink) / 0.14)",
+  "hsl(var(--logo-blue) / 0.14)",
+  "hsl(var(--logo-green) / 0.14)",
+  "hsl(var(--logo-purple) / 0.14)",
+  "hsl(var(--logo-red) / 0.12)",
+];
+
+const ProductCard = ({ product, index }: { product: CategoryProduct; index: number }) => {
+  const tileBg = TILE_PALETTE[index % TILE_PALETTE.length];
   return (
-    <a
-      href={product.href}
-      aria-label={`View options for ${product.name}`}
-      className="
-        group flex min-h-full flex-col overflow-hidden rounded-2xl bg-card
-        ring-1 ring-foreground/[0.08]
-        shadow-[0_8px_30px_-22px_rgba(0,0,0,0.45)]
-        transition duration-300 ease-out
-        hover:-translate-y-1 hover:ring-sage/30
-        hover:shadow-[0_18px_45px_-28px_rgba(0,0,0,0.55)]
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/60
-        focus-visible:ring-offset-2 focus-visible:ring-offset-background
-      "
-    >
-      <div className="relative aspect-square overflow-hidden bg-white">
-        <div
-          aria-hidden="true"
-          className="absolute inset-3 rounded-2xl bg-gradient-to-br from-sage-soft/35 via-transparent to-background/40"
-        />
-        <img
-          src={product.image}
-          alt={product.name}
-          loading="lazy"
-          decoding="async"
-          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 50vw"
-          className="
-            relative z-10 h-full w-full object-contain p-5
-            transition duration-500 ease-out
-            group-hover:scale-[1.045]
-            motion-reduce:transition-none motion-reduce:group-hover:scale-100
-          "
-        />
-      </div>
-
-      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-        <h3 className="line-clamp-2 min-h-[2.6em] text-[14px] font-semibold leading-snug text-foreground sm:text-[15px]">
-          {product.name}
-        </h3>
-
-        <div className="mt-2">
-          <ProductStars
-            rating={product.rating}
-            reviewCount={product.reviewCount}
+    <div className="group flex h-full flex-col">
+      <a
+        href={product.href}
+        aria-label={`View options for ${product.name}`}
+        className="relative block overflow-hidden rounded-2xl ring-1 ring-foreground/[0.05] transition-shadow duration-300 group-hover:ring-foreground/[0.12] group-hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.25)]"
+        style={{ backgroundColor: tileBg }}
+      >
+        <div className="relative aspect-square w-full overflow-hidden">
+          <img
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+            decoding="async"
+            width={1250}
+            height={1250}
+            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 50vw"
+            className="absolute inset-0 h-full w-full object-contain p-6 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         </div>
+      </a>
 
-        <div className="mt-3 flex flex-1 flex-col justify-end gap-3">
-          <p className="text-[15px] font-bold tracking-tight text-sage sm:text-[16px]">
-            {product.priceRange}
-          </p>
-          <span
-            className="
-              inline-flex w-full items-center justify-center gap-2 rounded-xl
-              bg-sage px-3 py-2.5 text-[13px] font-semibold text-sage-foreground
-              opacity-0 translate-y-1
-              transition-all duration-300 ease-out
-              group-hover:opacity-100 group-hover:translate-y-0 group-hover:bg-sage/90
-              focus-within:opacity-100 focus-within:translate-y-0
-            "
-          >
-            Select Options
-            <ArrowRight
-              className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </span>
+      <div className="mt-4 flex flex-1 flex-col gap-2">
+        <a href={product.href} className="block">
+          <h3 className="line-clamp-2 min-h-[2.6em] text-[14px] font-semibold leading-snug text-foreground transition-colors group-hover:text-[hsl(var(--logo-purple))]">
+            {product.name}
+          </h3>
+        </a>
+
+        <div className="min-h-[16px]">
+          <ProductStars rating={product.rating} reviewCount={product.reviewCount} />
         </div>
+
+        <p className="text-[15px] font-bold text-[hsl(var(--logo-red))]">
+          {product.priceRange}
+        </p>
+
+        <a
+          href={product.href}
+          className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-[hsl(var(--logo-purple))] hover:shadow-[0_10px_22px_-10px_hsl(var(--logo-purple)/0.7)]"
+        >
+          Select Options
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
       </div>
-    </a>
+    </div>
   );
 };
 
@@ -180,9 +166,9 @@ const ProductCategorySection = ({
           </a>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
-          {products.map((product) => (
-            <ProductCard key={`${product.name}-${product.href}`} product={product} />
+        <div className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+          {products.map((product, idx) => (
+            <ProductCard key={`${product.name}-${product.href}`} product={product} index={idx} />
           ))}
         </div>
       </div>
