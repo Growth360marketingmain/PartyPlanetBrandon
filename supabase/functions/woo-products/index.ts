@@ -29,7 +29,11 @@ type WooProduct = {
   images: WooImage[];
   average_rating?: string;
   review_count?: number;
-  categories?: Array<{ id: number; name: string; slug: string }>;
+  categories?: Array<{ id: number; name: string; slug: string; parent?: number; path?: string }>;
+  primary_category?: { id: number; name: string; slug: string; path: string } | null;
+  category_ids?: number[];
+  category_slugs?: string[];
+  category_paths?: string[];
 };
 
 type ProductPayload = {
@@ -71,6 +75,66 @@ const cache = new Map<string, { at: number; payload: ProductPayload }>();
 const catIdCache = new Map<string, number>();
 const uncatPoolCache: { at: number; products: WooProduct[] } = { at: 0, products: [] };
 
+type WooCatNode = { id: number; name: string; slug: string; parent: number };
+const catTreeCache: { at: number; byId: Map<number, WooCatNode>; bySlug: Map<string, WooCatNode> } = {
+  at: 0,
+  byId: new Map(),
+  bySlug: new Map(),
+};
+
+async function loadCategoryTree(storeOrigin: string, headers: Record<string, string>) {
+  if (Date.now() - catTreeCache.at < CACHE_TTL_MS && catTreeCache.byId.size) return catTreeCache;
+  const all: WooCatNode[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const url =
+      `${storeOrigin}/?rest_route=/wc/store/v1/products/categories&per_page=100&hide_empty=false&page=${page}`;
+    const res = await fetch(url, { headers });
+    const ct = res.headers.get("content-type") ?? "";
+    if (!res.ok || !ct.includes("application/json")) break;
+    const batch = (await res.json()) as Array<Record<string, unknown>>;
+    if (!Array.isArray(batch) || batch.length === 0) break;
+    for (const c of batch) {
+      all.push({
+        id: Number(c.id),
+        name: String(c.name ?? ""),
+        slug: String(c.slug ?? ""),
+        parent: Number(c.parent ?? 0),
+      });
+    }
+    if (batch.length < 100) break;
+  }
+  catTreeCache.at = Date.now();
+  catTreeCache.byId = new Map(all.map((c) => [c.id, c]));
+  catTreeCache.bySlug = new Map(all.map((c) => [c.slug.toLowerCase(), c]));
+  return catTreeCache;
+}
+
+function categoryPath(tree: typeof catTreeCache, id: number): string {
+  const parts: string[] = [];
+  let cur = tree.byId.get(id);
+  let guard = 0;
+  while (cur && guard++ < 10) {
+    parts.unshift(cur.name);
+    cur = cur.parent ? tree.byId.get(cur.parent) : undefined;
+  }
+  return parts.join(" > ");
+}
+
+function descendantIds(tree: typeof catTreeCache, rootId: number): number[] {
+  const out = new Set<number>([rootId]);
+  const queue = [rootId];
+  while (queue.length) {
+    const cur = queue.shift()!;
+    for (const node of tree.byId.values()) {
+      if (node.parent === cur && !out.has(node.id)) {
+        out.add(node.id);
+        queue.push(node.id);
+      }
+    }
+  }
+  return [...out];
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -82,13 +146,14 @@ Deno.serve(async (req) => {
     const editorial = url.searchParams.get("editorial")?.trim() ?? "";
     const editorialFor = url.searchParams.get("editorial_for")?.trim() ?? "";
     const slug = url.searchParams.get("slug")?.trim() ?? "";
+    const includeChildren = url.searchParams.get("include_children") === "1";
     const perPageRaw = Number(url.searchParams.get("per_page") ?? "10");
     const per_page = Math.min(Math.max(Number.isFinite(perPageRaw) ? perPageRaw : 10, 1), 100);
     const pageRaw = Number(url.searchParams.get("page") ?? "1");
     const page = Math.max(Number.isFinite(pageRaw) ? pageRaw : 1, 1);
     const force = url.searchParams.get("refresh") === "1";
 
-    const cacheKey = `${editorial}|${editorialFor}|${category}|${per_page}|${page}`;
+    const cacheKey = `${editorial}|${editorialFor}|${category}|${includeChildren ? "ic" : ""}|${per_page}|${page}`;
     const hit = cache.get(cacheKey);
     if (!force && hit && Date.now() - hit.at < CACHE_TTL_MS) {
       return json({ ...hit.payload, cached: true });
@@ -156,11 +221,12 @@ Deno.serve(async (req) => {
     let categoryParam = "";
     if (category) {
       const asNum = Number(category);
+      let baseId: number | null = null;
       if (Number.isFinite(asNum) && asNum > 0) {
-        categoryParam = `&category=${asNum}`;
+        baseId = asNum;
       } else {
-        const id = await resolveCategoryId(storeOrigin, headers, category);
-        if (!id) {
+        baseId = await resolveCategoryId(storeOrigin, headers, category);
+        if (!baseId) {
           const payload = buildFallback({
             category,
             per_page,
@@ -171,7 +237,16 @@ Deno.serve(async (req) => {
           cache.set(cacheKey, { at: Date.now(), payload });
           return json(payload);
         }
-        categoryParam = `&category=${id}`;
+      }
+      if (includeChildren) {
+        const tree = await loadCategoryTree(storeOrigin, headers);
+        const ids = descendantIds(tree, baseId);
+        categoryParam =
+          ids.length > 1
+            ? `&category=${ids.join(",")}&category_operator=in`
+            : `&category=${baseId}`;
+      } else {
+        categoryParam = `&category=${baseId}`;
       }
     }
 
@@ -200,7 +275,13 @@ Deno.serve(async (req) => {
     const total = Number(res.headers.get("x-wp-total") ?? "0");
     const totalPages = Number(res.headers.get("x-wp-totalpages") ?? "1");
     const raw = (await res.json()) as Array<Record<string, unknown>>;
-    const products: WooProduct[] = raw.map(normalize);
+    const tree = await loadCategoryTree(storeOrigin, headers).catch(() => null);
+    const products: WooProduct[] = raw.map((r) => enrich(normalize(r), tree));
+    for (const p of products) {
+      console.log(
+        `[woo-products] #${p.id} "${p.name}" cats=${(p.category_slugs ?? []).join(",")} primary=${p.primary_category?.path ?? "-"}`,
+      );
+    }
 
     const payload: ProductPayload = {
       products,
@@ -502,6 +583,32 @@ function normalize(p: Record<string, unknown>): WooProduct {
     average_rating: typeof p.average_rating === "string" ? p.average_rating : undefined,
     review_count: typeof p.review_count === "number" ? p.review_count : undefined,
     categories,
+  };
+}
+
+function enrich(p: WooProduct, tree: typeof catTreeCache | null): WooProduct {
+  const cats = (p.categories ?? []).map((c) => {
+    const node = tree?.byId.get(c.id);
+    const parent = node?.parent ?? 0;
+    const path = tree ? categoryPath(tree, c.id) : c.name;
+    return { ...c, parent, path };
+  });
+  // Filter out the meaningless "Uncategorized" if any real category exists.
+  const realCats = cats.filter((c) => c.slug !== "uncategorized");
+  const finalCats = realCats.length ? realCats : cats;
+  // Primary = deepest path (longest segment count).
+  const primary = finalCats
+    .slice()
+    .sort((a, b) => (b.path?.split(" > ").length ?? 0) - (a.path?.split(" > ").length ?? 0))[0];
+  return {
+    ...p,
+    categories: finalCats,
+    primary_category: primary
+      ? { id: primary.id, name: primary.name, slug: primary.slug, path: primary.path ?? primary.name }
+      : null,
+    category_ids: finalCats.map((c) => c.id),
+    category_slugs: finalCats.map((c) => c.slug),
+    category_paths: finalCats.map((c) => c.path ?? c.name),
   };
 }
 
