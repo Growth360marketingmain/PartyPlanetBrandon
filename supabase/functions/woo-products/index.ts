@@ -33,6 +33,7 @@ type WooProduct = {
   primary_category?: { id: number; name: string; slug: string; path: string } | null;
   category_ids?: number[];
   category_slugs?: string[];
+  category_names?: string[];
   category_paths?: string[];
 };
 
@@ -118,6 +119,46 @@ function categoryPath(tree: typeof catTreeCache, id: number): string {
     cur = cur.parent ? tree.byId.get(cur.parent) : undefined;
   }
   return parts.join(" > ");
+}
+
+function lineageForCategory(tree: typeof catTreeCache, id: number) {
+  const nodes: WooCatNode[] = [];
+  let cur = tree.byId.get(id);
+  let guard = 0;
+  while (cur && guard++ < 25) {
+    nodes.unshift(cur);
+    cur = cur.parent ? tree.byId.get(cur.parent) : undefined;
+  }
+  return nodes;
+}
+
+function sortResolvedCategories(categories: Array<{ id: number; name: string; slug: string; parent?: number; path?: string }>) {
+  return categories.slice().sort((a, b) => {
+    const depthA = a.path?.split(" > ").length ?? 0;
+    const depthB = b.path?.split(" > ").length ?? 0;
+    if (depthA !== depthB) return depthA - depthB;
+    return (a.path ?? a.name).localeCompare(b.path ?? b.name);
+  });
+}
+
+function logCategoryResolution(product: WooProduct, rawCategories: Array<{ id: number; name: string; slug: string }>) {
+  console.log(
+    `[woo-products] #${product.id} "${product.name}" raw_categories=${JSON.stringify(rawCategories)}` +
+      ` resolved_names=${(product.category_names ?? []).join(" | ")}` +
+      ` resolved_paths=${(product.category_paths ?? []).join(" | ")}` +
+      ` saved_ids=${(product.category_ids ?? []).join(",")}` +
+      ` saved_slugs=${(product.category_slugs ?? []).join(",")}`,
+  );
+}
+
+function buildProduct(raw: Record<string, unknown>, tree: typeof catTreeCache | null): WooProduct {
+  const normalized = normalize(raw);
+  const product = enrich(normalized, tree);
+  logCategoryResolution(
+    product,
+    (normalized.categories ?? []).map(({ id, name, slug }) => ({ id, name, slug })),
+  );
+  return product;
 }
 
 function descendantIds(tree: typeof catTreeCache, rootId: number): number[] {
