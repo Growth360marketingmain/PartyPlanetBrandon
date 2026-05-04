@@ -28,9 +28,16 @@ export interface Product {
   categoryLabel: string;
   /** All Woo categories this product belongs to (slugs). */
   categorySlugs?: string[];
-  /** All Woo categories with hierarchy info. */
+  /** All Woo category IDs this product belongs to. */
+  categoryIds?: number[];
+  /** All Woo category display names this product belongs to. */
+  categoryNames?: string[];
+  /** All Woo categories with hierarchy info ("Parent > Child > Leaf"). */
   categoryPaths?: string[];
+  /** Ordered parent chains (root → leaf) for each Woo category. */
+  categoryLineages?: Array<Array<{ id: number; name: string; slug: string }>>;
   primaryCategoryPath?: string;
+  primaryCategoryLineage?: Array<{ id: number; name: string; slug: string }>;
   price: Money;
   salePrice?: Money;
   rating: number; // 0-5

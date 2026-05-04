@@ -29,12 +29,27 @@ type WooProduct = {
   images: WooImage[];
   average_rating?: string;
   review_count?: number;
-  categories?: Array<{ id: number; name: string; slug: string; parent?: number; path?: string }>;
-  primary_category?: { id: number; name: string; slug: string; path: string } | null;
+  categories?: Array<{
+    id: number;
+    name: string;
+    slug: string;
+    parent?: number;
+    path?: string;
+    lineage?: Array<{ id: number; name: string; slug: string }>;
+  }>;
+  primary_category?: {
+    id: number;
+    name: string;
+    slug: string;
+    path: string;
+    lineage: Array<{ id: number; name: string; slug: string }>;
+  } | null;
   category_ids?: number[];
   category_slugs?: string[];
   category_names?: string[];
   category_paths?: string[];
+  /** Ordered parent chains for each Woo category, root → leaf. */
+  category_lineages?: Array<Array<{ id: number; name: string; slug: string }>>;
 };
 
 type ProductPayload = {
@@ -633,10 +648,14 @@ function normalize(p: Record<string, unknown>): WooProduct {
 
 function enrich(p: WooProduct, tree: typeof catTreeCache | null): WooProduct {
   const cats = (p.categories ?? []).map((c) => {
+    const lineageNodes = tree ? lineageForCategory(tree, c.id) : [];
+    const lineage = lineageNodes.length
+      ? lineageNodes.map((n) => ({ id: n.id, name: n.name, slug: n.slug }))
+      : [{ id: c.id, name: c.name, slug: c.slug }];
+    const path = lineage.map((n) => n.name).join(" > ");
     const node = tree?.byId.get(c.id);
     const parent = node?.parent ?? 0;
-    const path = tree ? categoryPath(tree, c.id) : c.name;
-    return { ...c, parent, path };
+    return { ...c, parent, path, lineage };
   });
   // Filter out the meaningless "Uncategorized" if any real category exists.
   const realCats = cats.filter((c) => c.slug !== "uncategorized");
@@ -644,16 +663,24 @@ function enrich(p: WooProduct, tree: typeof catTreeCache | null): WooProduct {
   // Primary = deepest path (longest segment count).
   const primary = finalCats
     .slice()
-    .sort((a, b) => (b.path?.split(" > ").length ?? 0) - (a.path?.split(" > ").length ?? 0))[0];
+    .sort((a, b) => (b.lineage?.length ?? 0) - (a.lineage?.length ?? 0))[0];
   return {
     ...p,
     categories: finalCats,
     primary_category: primary
-      ? { id: primary.id, name: primary.name, slug: primary.slug, path: primary.path ?? primary.name }
+      ? {
+          id: primary.id,
+          name: primary.name,
+          slug: primary.slug,
+          path: primary.path ?? primary.name,
+          lineage: primary.lineage ?? [{ id: primary.id, name: primary.name, slug: primary.slug }],
+        }
       : null,
     category_ids: finalCats.map((c) => c.id),
     category_slugs: finalCats.map((c) => c.slug),
+    category_names: finalCats.map((c) => c.name),
     category_paths: finalCats.map((c) => c.path ?? c.name),
+    category_lineages: finalCats.map((c) => c.lineage ?? [{ id: c.id, name: c.name, slug: c.slug }]),
   };
 }
 
