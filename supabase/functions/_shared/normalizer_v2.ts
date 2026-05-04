@@ -229,15 +229,23 @@ export function normalizeProductWithDict(p: any, categorySlugs: string[], dict: 
   const attrColors: string[] = [];
   const attrSizes: string[] = [];
   const attrMaterials: string[] = [];
+  const attrAllOptions: string[] = [];
   for (const a of attrs) {
     const name = String(a?.name ?? "").toLowerCase();
     const opts: string[] = Array.isArray(a?.options) ? a.options.map((x: any) => decodeEntities(String(x))) : [];
+    attrAllOptions.push(...opts);
     if (name.includes("color") || name.includes("colour")) attrColors.push(...opts);
     if (name.includes("size")) attrSizes.push(...opts);
     if (name.includes("material")) attrMaterials.push(...opts);
   }
 
-  const fam = categoryFamily(categorySlugs);
+  // Determine product family from category slugs OR title (catches "Uncategorized" cases)
+  const titleLow = lower(title);
+  const fam = {
+    isBalloon: categoryFamily(categorySlugs).isBalloon || /balloon/.test(titleLow),
+    isCostume: categoryFamily(categorySlugs).isCostume || /costume/.test(titleLow),
+    isCandy:   categoryFamily(categorySlugs).isCandy   || /candy|favor/.test(titleLow),
+  };
   const unmapped: Array<{ kind: string; raw: string }> = [];
 
   // ── Color: dictionary first, then token fallback ──
@@ -260,12 +268,13 @@ export function normalizeProductWithDict(p: any, categorySlugs: string[], dict: 
   let size_norm: string[] = [];
   let size_group: string | null = null;
   if (fam.isBalloon) {
-    const r = extractBalloonSizes(dict, [title, ...attrSizes].join(" "));
+    // Scan title AND any attribute options (Woo often uses "Variant" instead of "Size")
+    const r = extractBalloonSizes(dict, [title, ...attrSizes, ...attrAllOptions].join(" "));
     size_norm = r.values;
     size_group = r.groups[0] ?? null;
     for (const raw of r.raws) unmapped.push({ kind: "balloon_size", raw });
   } else if (fam.isCostume) {
-    const r = extractCostumeSizes(dict, [title, ...attrSizes].join(" "));
+    const r = extractCostumeSizes(dict, [title, ...attrSizes, ...attrAllOptions].join(" "));
     size_norm = r.values;
     size_group = r.groups[0] ?? null;
     for (const raw of r.raws) unmapped.push({ kind: "costume_size", raw });
