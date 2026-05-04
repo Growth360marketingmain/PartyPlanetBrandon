@@ -30,7 +30,11 @@ Deno.serve(async (req) => {
 
   const cronSecret = normalizeSecret(Deno.env.get("WOO_SYNC_SECRET"));
   const requestSecret = normalizeSecret(req.headers.get("x-sync-secret"));
-  if (!cronSecret || requestSecret !== cronSecret) {
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const isServiceRole = !!serviceRoleKey && authHeader === `Bearer ${serviceRoleKey}`;
+  const isCronSecret = !!cronSecret && requestSecret === cronSecret;
+  if (!isCronSecret && !isServiceRole) {
     return json(401, { error: "Unauthorized" });
   }
 
