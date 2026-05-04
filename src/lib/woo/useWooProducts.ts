@@ -20,11 +20,26 @@ export type WooProduct = {
   images: Array<{ src: string; alt?: string }>;
   average_rating?: string;
   review_count?: number;
-  categories?: Array<{ id: number; name: string; slug: string; parent?: number; path?: string }>;
-  primary_category?: { id: number; name: string; slug: string; path: string } | null;
+  categories?: Array<{
+    id: number;
+    name: string;
+    slug: string;
+    parent?: number;
+    path?: string;
+    lineage?: Array<{ id: number; name: string; slug: string }>;
+  }>;
+  primary_category?: {
+    id: number;
+    name: string;
+    slug: string;
+    path: string;
+    lineage?: Array<{ id: number; name: string; slug: string }>;
+  } | null;
   category_ids?: number[];
   category_slugs?: string[];
+  category_names?: string[];
   category_paths?: string[];
+  category_lineages?: Array<Array<{ id: number; name: string; slug: string }>>;
 };
 
 type State = {
