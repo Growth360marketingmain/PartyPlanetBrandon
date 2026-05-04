@@ -6,8 +6,10 @@ import { useWooProducts, formatWooPrice } from "@/lib/woo/useWooProducts";
 
 type Props = {
   title: string;
-  /** Woo category slug (e.g. "balloons", "costumes"). */
-  category: string;
+  /** Direct Woo category slug (e.g. "balloons"). */
+  category?: string;
+  /** Editorial slug — fans out across multiple Woo aliases. */
+  editorial?: string;
   /** Optional override for the "All products" link. */
   seeAllHref?: string;
   /** Number of products to load (default 10). */
@@ -23,10 +25,11 @@ type Props = {
 const WooProductCategorySection = ({
   title,
   category,
+  editorial,
   seeAllHref,
   perPage = 10,
 }: Props) => {
-  const { products, loading, error } = useWooProducts(category, perPage);
+  const { products, loading, error } = useWooProducts({ category, editorial, perPage });
 
   const items: CategoryProduct[] = useMemo(
     () =>
@@ -71,10 +74,16 @@ const WooProductCategorySection = ({
 
   if (error || items.length === 0) return null;
 
+  const fallbackHref = editorial
+    ? `/shop/${encodeURIComponent(editorial)}`
+    : category
+      ? `/shop?category=${encodeURIComponent(category)}`
+      : "/shop";
+
   return (
     <ProductCategorySection
       title={title}
-      seeAllHref={seeAllHref ?? `/shop?category=${encodeURIComponent(category)}`}
+      seeAllHref={seeAllHref ?? fallbackHref}
       products={items}
     />
   );
