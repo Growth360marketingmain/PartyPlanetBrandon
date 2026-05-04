@@ -26,6 +26,11 @@ export interface Product {
   name: string;
   category: string; // category slug
   categoryLabel: string;
+  /** All Woo categories this product belongs to (slugs). */
+  categorySlugs?: string[];
+  /** All Woo categories with hierarchy info. */
+  categoryPaths?: string[];
+  primaryCategoryPath?: string;
   price: Money;
   salePrice?: Money;
   rating: number; // 0-5

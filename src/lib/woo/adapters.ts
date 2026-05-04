@@ -12,13 +12,16 @@ export function wooToProduct(p: WooProduct): Product {
   const regular = toMajor(p.prices?.regular_price);
   const price = toMajor(p.prices?.price);
   const onSale = p.on_sale && regular > 0 && price < regular;
-  const cat = p.categories?.[0];
+  const primary = p.primary_category ?? p.categories?.[0];
   return {
     id: String(p.id),
     slug: p.slug,
     name: p.name,
-    category: cat?.slug ?? "uncategorized",
-    categoryLabel: cat?.name ?? "Uncategorized",
+    category: primary?.slug ?? "uncategorized",
+    categoryLabel: primary?.name ?? "Uncategorized",
+    categorySlugs: p.category_slugs ?? p.categories?.map((c) => c.slug) ?? [],
+    categoryPaths: p.category_paths ?? [],
+    primaryCategoryPath: p.primary_category?.path,
     price: regular || price,
     salePrice: onSale ? price : undefined,
     rating: p.average_rating ? Number(p.average_rating) : 0,

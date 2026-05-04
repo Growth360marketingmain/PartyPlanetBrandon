@@ -68,18 +68,23 @@ const Shop = () => {
     setParams(next, { replace: true });
   }, [filters, sort, setParams]);
 
-  // Use the editorial fan-out when the top-level slug matches a known section.
-  // Fall back to the legacy placeholder data layer otherwise so /shop still
-  // renders something on first paint and on unknown paths.
+  // Routing strategy:
+  //  - /shop                       -> latest products
+  //  - /shop/:top                  -> editorial fan-out (rolls up many Woo cats)
+  //  - /shop/:top/:sub[/...]       -> filter by deepest slug, include children
   const topSlug = activePath[0];
+  const leafSlug = activePath[activePath.length - 1];
+  const isLeafQuery = activePath.length >= 2;
   const editorialSlug: EditorialSlug | undefined =
-    topSlug && topSlug in EDITORIAL_TO_WOO ? (topSlug as EditorialSlug) : undefined;
+    !isLeafQuery && topSlug && topSlug in EDITORIAL_TO_WOO
+      ? (topSlug as EditorialSlug)
+      : undefined;
 
-  // Live Woo data: editorial fan-out when on a known section, otherwise
-  // fetch the latest products for the root /shop page.
   const { products: wooProducts } = useWooProducts({
     editorial: editorialSlug,
-    perPage: 24,
+    category: isLeafQuery ? leafSlug : undefined,
+    includeChildren: isLeafQuery,
+    perPage: 48,
   });
 
   const liveProducts = useMemo(
