@@ -74,15 +74,15 @@ const Footer = () => {
         {/* ── The Card ── */}
         <div className="relative overflow-hidden rounded-[28px] border border-header-border/60 bg-card shadow-[0_30px_80px_-40px_rgba(15,23,42,0.18)]">
           {/* tiny party flourishes: corner balloons */}
-          <span aria-hidden className="pointer-events-none absolute -top-3 left-8 text-2xl select-none">🎈</span>
-          <span aria-hidden className="pointer-events-none absolute -top-2 right-12 text-xl rotate-12 select-none">🎉</span>
+          <span aria-hidden className="pointer-events-none absolute top-4 left-8 text-2xl select-none">🎈</span>
+          <span aria-hidden className="pointer-events-none absolute top-5 right-12 text-xl rotate-12 select-none">🎉</span>
 
-          <div className="px-6 pt-12 pb-10 sm:px-10 md:px-12 md:pt-14">
+          <div className="px-6 pt-16 pb-10 sm:px-10 md:px-12 md:pt-20">
             {/* ── Top: brand + 3 link cols ── */}
             <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-10">
               {/* Brand */}
               <div className="md:col-span-5 lg:col-span-4">
-                <Link to="/" aria-label="Party Planet — home" className="inline-flex">
+                <Link to="/" aria-label="Party Planet — home" className="inline-flex max-w-full">
                   <BrandLogo size="default" />
                 </Link>
                 <p className="mt-5 max-w-[42ch] text-[14px] leading-relaxed text-foreground/65">
