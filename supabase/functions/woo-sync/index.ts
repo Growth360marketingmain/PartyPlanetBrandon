@@ -231,7 +231,7 @@ Deno.serve(async (req) => {
 
     const t1 = Date.now();
     // Only published, visible products
-    const rawProducts = await fetchWooPaged(origin, "products", 100, {
+    const rawProducts = await fetchWooPaged(origin, "products", 20, {
       status: "publish",
     });
     console.log(`[woo-sync] fetched ${rawProducts.length} products in ${Date.now() - t1}ms`);
