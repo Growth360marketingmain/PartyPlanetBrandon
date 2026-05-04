@@ -88,10 +88,10 @@ const Shop = () => {
 
   const sortMap: Record<SortValue, "popular" | "newest" | "price_asc" | "price_desc"> = {
     featured: "popular",
-    popular: "popular",
     newest: "newest",
-    price_asc: "price_asc",
-    price_desc: "price_desc",
+    "price-asc": "price_asc",
+    "price-desc": "price_desc",
+    rating: "popular",
   };
 
   const queryCategory = isLeafQuery ? leafSlug : undefined;
