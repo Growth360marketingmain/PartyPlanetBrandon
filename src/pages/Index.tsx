@@ -1,15 +1,19 @@
+import { lazy, Suspense } from "react";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import PopularCategories from "@/components/PopularCategories";
-import RecommendedProducts from "@/components/RecommendedProducts";
-import PromoBanners from "@/components/PromoBanners";
-import WorkShowcase from "@/components/WorkShowcase";
-import CustomerReviews from "@/components/CustomerReviews";
 import Footer from "@/components/Footer";
 import ProductCategorySection, {
   type CategoryProduct,
 } from "@/components/ProductCategorySection";
 import { PRODUCTS } from "@/lib/woo";
+
+const RecommendedProducts = lazy(() => import("@/components/RecommendedProducts"));
+const PromoBanners = lazy(() => import("@/components/PromoBanners"));
+const WorkShowcase = lazy(() => import("@/components/WorkShowcase"));
+const CustomerReviews = lazy(() => import("@/components/CustomerReviews"));
+
+const SectionFallback = () => <div className="min-h-[400px]" aria-hidden />;
 
 const productsForCategory = (cat: string): CategoryProduct[] =>
   PRODUCTS.filter((p) => p.category === cat)
@@ -33,12 +37,14 @@ const Index = () => {
       <main>
         <Hero />
         <PopularCategories />
-        <RecommendedProducts />
-        <PromoBanners />
-        <ProductCategorySection title="Latex Balloons" seeAllHref="/shop?category=balloons" products={latexBalloons} />
-        <ProductCategorySection title="Costumes" seeAllHref="/shop?category=costumes" products={costumes} />
-        <WorkShowcase />
-        <CustomerReviews />
+        <Suspense fallback={<SectionFallback />}>
+          <RecommendedProducts />
+          <PromoBanners />
+          <ProductCategorySection title="Latex Balloons" seeAllHref="/shop?category=balloons" products={latexBalloons} />
+          <ProductCategorySection title="Costumes" seeAllHref="/shop?category=costumes" products={costumes} />
+          <WorkShowcase />
+          <CustomerReviews />
+        </Suspense>
       </main>
       <Footer />
     </div>

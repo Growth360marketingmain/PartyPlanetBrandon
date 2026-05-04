@@ -204,6 +204,9 @@ const Hero = () => {
               <img
                 src={heroBalloons}
                 alt="Custom balloon bouquets — delivered for every occasion"
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 className={`absolute inset-0 h-full w-full object-cover object-right ${mediaMotion}`}
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/35 via-black/5 to-transparent" />
