@@ -20,8 +20,15 @@ export function wooToProduct(p: WooProduct): Product {
     category: primary?.slug ?? "uncategorized",
     categoryLabel: primary?.name ?? "Uncategorized",
     categorySlugs: p.category_slugs ?? p.categories?.map((c) => c.slug) ?? [],
+    categoryIds: p.category_ids ?? p.categories?.map((c) => c.id) ?? [],
+    categoryNames: p.category_names ?? p.categories?.map((c) => c.name) ?? [],
     categoryPaths: p.category_paths ?? [],
+    categoryLineages:
+      p.category_lineages ??
+      p.categories?.map((c) => c.lineage ?? [{ id: c.id, name: c.name, slug: c.slug }]) ??
+      [],
     primaryCategoryPath: p.primary_category?.path,
+    primaryCategoryLineage: p.primary_category?.lineage,
     price: regular || price,
     salePrice: onSale ? price : undefined,
     rating: p.average_rating ? Number(p.average_rating) : 0,
