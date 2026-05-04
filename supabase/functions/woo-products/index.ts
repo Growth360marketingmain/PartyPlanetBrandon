@@ -185,7 +185,8 @@ Deno.serve(async (req) => {
         );
       }
       const raw = (await res.json()) as Array<Record<string, unknown>>;
-      const products = raw.map(normalize);
+      const tree = await loadCategoryTree(storeOrigin, headers).catch(() => null);
+      const products = raw.map((r) => enrich(normalize(r), tree));
       const payload: ProductPayload = {
         products,
         total: products.length,
@@ -423,9 +424,10 @@ async function fetchEditorial(
 
   const seen = new Set<number>();
   const merged: WooProduct[] = [];
+  const tree = await loadCategoryTree(storeOrigin, headers).catch(() => null);
   for (const batch of batches) {
     for (const raw of batch) {
-      const p = normalize(raw);
+      const p = enrich(normalize(raw), tree);
       if (!p.id || seen.has(p.id)) continue;
       seen.add(p.id);
       merged.push(p);
