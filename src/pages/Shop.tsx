@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -39,6 +39,20 @@ const Shop = () => {
     audience: params.get("audience")?.split(",").filter(Boolean),
   }));
   const [sort, setSort] = useState<SortValue>((params.get("sort") as SortValue) || "featured");
+
+  // When the category path changes (e.g. the user clicks a tile in the rail),
+  // reset transient filters so stale chips like "audience=kids" don't leak
+  // across categories. Skip the very first render so initial URL params load.
+  const isFirstPathRender = useRef(true);
+  useEffect(() => {
+    if (isFirstPathRender.current) {
+      isFirstPathRender.current = false;
+      return;
+    }
+    setFilters({});
+    setSort("featured");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   // Sync URL <-> filter state for shareable links (excluding category, which is in the path).
   useEffect(() => {
