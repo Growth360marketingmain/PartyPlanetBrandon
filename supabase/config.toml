@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.woo-sync]
 verify_jwt = false
+
+[functions.woo-sync-runner]
+verify_jwt = true

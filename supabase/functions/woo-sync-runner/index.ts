@@ -30,11 +30,12 @@ Deno.serve(async (req) => {
 
   const cronSecret = normalizeSecret(Deno.env.get("WOO_SYNC_SECRET"));
   const requestSecret = normalizeSecret(req.headers.get("x-sync-secret"));
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-  const authHeader = req.headers.get("Authorization") ?? "";
-  const isServiceRole = !!serviceRoleKey && authHeader === `Bearer ${serviceRoleKey}`;
+  // Platform-level JWT verification (verify_jwt=true) ensures only valid
+  // Supabase JWTs (anon/service-role) can reach this function. We additionally
+  // accept x-sync-secret for manual curl-driven runs.
   const isCronSecret = !!cronSecret && requestSecret === cronSecret;
-  if (!isCronSecret && !isServiceRole) {
+  const hasAuth = !!req.headers.get("Authorization");
+  if (!isCronSecret && !hasAuth) {
     return json(401, { error: "Unauthorized" });
   }
 
