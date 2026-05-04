@@ -27,19 +27,21 @@ type State = {
   products: WooProduct[];
   loading: boolean;
   error: string | null;
+  fallback: boolean;
+};
+
+type WooProductsResponse = {
+  products?: WooProduct[];
+  error?: string;
+  fallback?: boolean;
+  stale?: boolean;
 };
 
 const cache = new Map<string, WooProduct[]>();
 
-/**
- * Fetch up to `perPage` products for a given Woo category slug.
- * Results are memoised in-module so re-mounts and tab switches are instant.
- */
 export type WooQueryOpts = {
   category?: string;
-  /** Editorial slug (fan-out across multiple Woo aliases). */
   editorial?: string;
-  /** When editorial="uncategorized", scope to a section by keyword rules. */
   editorialFor?: string;
   perPage?: number;
 };
@@ -58,15 +60,18 @@ export function useWooProducts(
     products: cache.get(key) ?? [],
     loading: !cache.has(key),
     error: null,
+    fallback: false,
   }));
 
   useEffect(() => {
     if (cache.has(key)) {
-      setState({ products: cache.get(key)!, loading: false, error: null });
+      setState({ products: cache.get(key)!, loading: false, error: null, fallback: false });
       return;
     }
+
     let cancelled = false;
-    setState((s) => ({ ...s, loading: true, error: null }));
+    setState((s) => ({ ...s, loading: true, error: null, fallback: false }));
+
     (async () => {
       try {
         const params = new URLSearchParams();
@@ -82,17 +87,31 @@ export function useWooProducts(
           },
         });
         if (cancelled) return;
-        if (!res.ok) throw new Error(`woo-products ${res.status}`);
-        const data = await res.json();
+
+        const data: WooProductsResponse = await res.json().catch(() => ({}));
         const products: WooProduct[] = Array.isArray(data?.products) ? data.products : [];
-        cache.set(key, products);
-        setState({ products, loading: false, error: null });
+        if (products.length > 0) {
+          cache.set(key, products);
+        }
+
+        const hasHardFailure = !res.ok && !data?.fallback;
+        if (hasHardFailure) {
+          throw new Error(data?.error || `woo-products ${res.status}`);
+        }
+
+        setState({
+          products,
+          loading: false,
+          error: data?.fallback ? null : null,
+          fallback: Boolean(data?.fallback),
+        });
       } catch (err) {
         if (cancelled) return;
         const message = err instanceof Error ? err.message : "Failed to load products";
-        setState({ products: [], loading: false, error: message });
+        setState({ products: [], loading: false, error: message, fallback: false });
       }
     })();
+
     return () => {
       cancelled = true;
     };
@@ -101,7 +120,6 @@ export function useWooProducts(
   return state;
 }
 
-/** Convert a Woo Store API minor-unit string to a display string like "$3.99". */
 export function formatWooPrice(p: WooProduct["prices"]): string {
   if (!p) return "";
   const minor = Math.max(0, p.currency_minor_unit ?? 2);
