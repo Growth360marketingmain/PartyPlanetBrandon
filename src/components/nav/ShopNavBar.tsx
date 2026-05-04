@@ -287,36 +287,31 @@ function CategoryPanel({
             <Link
               to={theme.href}
               onClick={onClose}
-              className="group relative flex h-full min-h-[400px] flex-col justify-end overflow-hidden rounded-2xl ring-1 ring-foreground/5 shadow-[0_20px_40px_-20px_rgba(20,30,50,0.4)]"
+              className="group flex h-full min-h-[400px] flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/5 shadow-[0_20px_40px_-20px_rgba(20,30,50,0.4)]"
             >
-              <img
-                src={theme.image}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-              />
-              <div
-                aria-hidden
-                className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/40 to-transparent"
-              />
-              <div
-                aria-hidden
-                className={`absolute inset-0 bg-gradient-to-br ${theme.heroTint} mix-blend-overlay`}
-              />
-              <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-background/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-foreground backdrop-blur">
-                <span className="h-1.5 w-1.5 rounded-full bg-party-green" />
-                {theme.eyebrow}
-              </span>
-              <div className="relative p-5 text-background">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted/30">
+                <img
+                  src={theme.image}
+                  alt={theme.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                />
+                <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-background/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-foreground shadow-sm">
+                  <span className="h-1.5 w-1.5 rounded-full bg-party-green" />
+                  {theme.eyebrow}
+                </span>
+              </div>
+              <div className="flex flex-1 flex-col p-5">
                 <p
-                  className="text-[24px] font-bold leading-[1.05] tracking-tight"
+                  className="text-[22px] font-bold leading-[1.1] tracking-tight text-foreground"
                   style={{ fontFamily: '"Playfair Display", Georgia, serif', fontStyle: "italic" }}
                 >
                   {theme.title}
                 </p>
-                <p className="mt-2 max-w-[28ch] text-[12.5px] leading-relaxed text-background/80">
+                <p className="mt-2 text-[12.5px] leading-relaxed text-foreground/65">
                   {cat.hint ?? `Explore the full ${cat.name.toLowerCase()} collection.`}
                 </p>
-                <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-background px-3.5 py-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground shadow-sm transition-all group-hover:translate-x-0.5 group-hover:bg-party-green group-hover:text-background">
+                <span className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full bg-foreground px-3.5 py-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-background shadow-sm transition-all group-hover:translate-x-0.5 group-hover:bg-party-green">
                   {theme.cta} <ArrowRight className="h-3 w-3" />
                 </span>
               </div>
@@ -398,10 +393,8 @@ function CategoryPanel({
         // No-children fallback (Custom Printing)
         <div className="grid grid-cols-[360px_1fr]">
           <div className="p-5">
-            <div className="relative h-full min-h-[320px] overflow-hidden rounded-2xl ring-1 ring-foreground/5 shadow-[0_20px_40px_-20px_rgba(20,30,50,0.4)]">
-              <img src={theme.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
-              <div aria-hidden className={`absolute inset-0 bg-gradient-to-br ${theme.heroTint} mix-blend-overlay`} />
-              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/30 to-transparent" />
+            <div className="relative h-full min-h-[320px] overflow-hidden rounded-2xl bg-muted/30 ring-1 ring-foreground/5 shadow-[0_20px_40px_-20px_rgba(20,30,50,0.4)]">
+              <img src={theme.image} alt={theme.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             </div>
           </div>
           <div className="relative flex flex-col justify-center p-8">
