@@ -14,16 +14,258 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      products: {
+        Row: {
+          catalog_visibility: string | null
+          category_ids: number[]
+          category_names: string[]
+          category_paths: string[]
+          category_slugs: string[]
+          created_at: string
+          date_created: string | null
+          date_modified: string | null
+          featured: boolean
+          full_payload: Json | null
+          id: string
+          main_image_alt: string | null
+          main_image_url: string | null
+          name: string
+          on_sale: boolean
+          price: number | null
+          primary_category_id: number | null
+          primary_category_slug: string | null
+          product_type: string | null
+          regular_price: number | null
+          sale_price: number | null
+          short_description: string | null
+          slug: string
+          status: string | null
+          stock_status: string | null
+          total_sales: number
+          updated_at: string
+          woo_id: number
+        }
+        Insert: {
+          catalog_visibility?: string | null
+          category_ids?: number[]
+          category_names?: string[]
+          category_paths?: string[]
+          category_slugs?: string[]
+          created_at?: string
+          date_created?: string | null
+          date_modified?: string | null
+          featured?: boolean
+          full_payload?: Json | null
+          id?: string
+          main_image_alt?: string | null
+          main_image_url?: string | null
+          name: string
+          on_sale?: boolean
+          price?: number | null
+          primary_category_id?: number | null
+          primary_category_slug?: string | null
+          product_type?: string | null
+          regular_price?: number | null
+          sale_price?: number | null
+          short_description?: string | null
+          slug: string
+          status?: string | null
+          stock_status?: string | null
+          total_sales?: number
+          updated_at?: string
+          woo_id: number
+        }
+        Update: {
+          catalog_visibility?: string | null
+          category_ids?: number[]
+          category_names?: string[]
+          category_paths?: string[]
+          category_slugs?: string[]
+          created_at?: string
+          date_created?: string | null
+          date_modified?: string | null
+          featured?: boolean
+          full_payload?: Json | null
+          id?: string
+          main_image_alt?: string | null
+          main_image_url?: string | null
+          name?: string
+          on_sale?: boolean
+          price?: number | null
+          primary_category_id?: number | null
+          primary_category_slug?: string | null
+          product_type?: string | null
+          regular_price?: number | null
+          sale_price?: number | null
+          short_description?: string | null
+          slug?: string
+          status?: string | null
+          stock_status?: string | null
+          total_sales?: number
+          updated_at?: string
+          woo_id?: number
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      sync_runs: {
+        Row: {
+          categories_synced: number
+          duration_ms: number | null
+          error_message: string | null
+          finished_at: string | null
+          id: string
+          kind: string
+          products_synced: number
+          started_at: string
+          status: string
+          triggered_by: string | null
+        }
+        Insert: {
+          categories_synced?: number
+          duration_ms?: number | null
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          kind: string
+          products_synced?: number
+          started_at?: string
+          status: string
+          triggered_by?: string | null
+        }
+        Update: {
+          categories_synced?: number
+          duration_ms?: number | null
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          kind?: string
+          products_synced?: number
+          started_at?: string
+          status?: string
+          triggered_by?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      woo_categories: {
+        Row: {
+          ancestor_ids: number[]
+          ancestor_names: string[]
+          ancestor_slugs: string[]
+          created_at: string
+          depth: number
+          descendant_product_count: number
+          description: string | null
+          id: number
+          image_url: string | null
+          menu_order: number
+          name: string
+          parent_id: number | null
+          product_count: number
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          ancestor_ids?: number[]
+          ancestor_names?: string[]
+          ancestor_slugs?: string[]
+          created_at?: string
+          depth?: number
+          descendant_product_count?: number
+          description?: string | null
+          id: number
+          image_url?: string | null
+          menu_order?: number
+          name: string
+          parent_id?: number | null
+          product_count?: number
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          ancestor_ids?: number[]
+          ancestor_names?: string[]
+          ancestor_slugs?: string[]
+          created_at?: string
+          depth?: number
+          descendant_product_count?: number
+          description?: string | null
+          id?: number
+          image_url?: string | null
+          menu_order?: number
+          name?: string
+          parent_id?: number | null
+          product_count?: number
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      recompute_category_counts: { Args: never; Returns: undefined }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +392,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const
