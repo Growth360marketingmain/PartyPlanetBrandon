@@ -167,7 +167,12 @@ Deno.serve(async (req) => {
   const cronSecret = Deno.env.get("WOO_SYNC_SECRET");
   const isCron = cronSecret && req.headers.get("x-sync-secret") === cronSecret;
   let triggeredBy: string | null = null;
-  if (!isCron) {
+  // Allow service-role bearer (used by pg_cron / internal triggers)
+  const authHeaderRaw = req.headers.get("Authorization") ?? "";
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const isServiceRole =
+    !!serviceRoleKey && authHeaderRaw === `Bearer ${serviceRoleKey}`;
+  if (!isCron && !isServiceRole) {
     const authH = req.headers.get("Authorization") ?? "";
     if (!authH.startsWith("Bearer ")) {
       return json(401, { error: "Unauthorized" });
