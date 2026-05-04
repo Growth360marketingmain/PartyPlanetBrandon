@@ -93,7 +93,7 @@ const RecommendedProducts = () => {
       className="w-full bg-background"
     >
       <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 md:px-8 py-16 sm:py-20 md:py-24">
-        <div className="mb-10 sm:mb-14 flex flex-col items-start gap-3">
+        <div className="mb-8 sm:mb-10 flex flex-col items-start gap-3">
           <span className="eyebrow text-foreground/55">Hand-picked for you</span>
           <h2
             id="recommended-products-heading"
@@ -103,91 +103,70 @@ const RecommendedProducts = () => {
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 gap-5 sm:gap-6 md:grid-cols-4 md:gap-7 lg:gap-8">
-          {items.map(({ product, oldPrice, salePrice, discountPct, hot }) => (
-            <Link
-              key={product.id}
-              to={`/product/${product.slug}`}
-              aria-label={`View ${product.name}`}
-              className="group relative flex flex-col overflow-hidden rounded-[18px] bg-card ring-1 ring-foreground/[0.06] shadow-[0_1px_2px_-1px_rgba(15,23,42,0.04),0_12px_28px_-22px_rgba(15,23,42,0.18)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:ring-foreground/[0.12] hover:shadow-[0_2px_6px_-2px_rgba(15,23,42,0.06),0_28px_48px_-22px_rgba(15,23,42,0.28)]"
-            >
-              {/* Discount pill */}
-              <span className="absolute left-4 top-4 z-10 inline-flex items-center rounded-full bg-[hsl(var(--logo-green))] px-2.5 py-[4px] text-[10px] font-bold tracking-[0.04em] text-white shadow-[0_4px_10px_-3px_hsl(var(--logo-green)/0.55)] ring-1 ring-white/30">
-                -{discountPct}%
-              </span>
-
-              {/* HOT badge */}
-              {hot && (
-                <span className="absolute right-4 top-4 z-10 inline-flex items-center rounded-md bg-[hsl(var(--logo-red))] px-2 py-[4px] text-[10px] font-bold tracking-[0.06em] text-white shadow-[0_4px_10px_-3px_hsl(var(--logo-red)/0.55)] ring-1 ring-white/30">
-                  HOT
+        <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-6">
+          {items.map(({ product, oldPrice, salePrice, discountPct }) => (
+            <div key={product.id} className="group flex flex-col">
+              <Link
+                to={`/product/${product.slug}`}
+                aria-label={`View ${product.name}`}
+                className="relative block overflow-hidden rounded-lg bg-white"
+              >
+                <span className="absolute left-3 top-3 z-10 inline-flex items-center rounded-full bg-foreground px-2 py-[3px] text-[10px] font-semibold tracking-[0.04em] text-background">
+                  -{discountPct}%
                 </span>
-              )}
+                <div className="relative aspect-square w-full overflow-hidden">
+                  {product.images[0] && (
+                    <img
+                      src={product.images[0]}
+                      alt={product.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-contain p-4 transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                  )}
+                </div>
+              </Link>
 
-              {/* Product image */}
-              <div className="relative aspect-square w-full overflow-hidden bg-[linear-gradient(180deg,hsl(45_38%_99%),hsl(45_30%_94%))]">
-                {product.images[0] && (
-                  <img
-                    src={product.images[0]}
-                    alt={product.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full object-contain p-6 transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                )}
-                <span className="pointer-events-none absolute inset-4 rounded-xl ring-1 ring-foreground/[0.05]" />
-              </div>
-
-              {/* hairline divider between image + body */}
-              <span aria-hidden className="block h-px w-full bg-foreground/[0.06]" />
-
-              {/* Body */}
-              <div className="relative flex flex-1 flex-col items-center bg-card px-5 pb-6 pt-5 text-center">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/45">
-                  {product.categoryLabel}
-                </p>
-                <h3 className="mt-2 line-clamp-2 min-h-[2.6em] font-display text-[15px] font-semibold leading-snug tracking-tight text-foreground sm:text-[16px]">
-                  {product.name}
-                </h3>
+              <div className="mt-3 flex flex-col gap-1.5">
+                <Link to={`/product/${product.slug}`} className="block">
+                  <h3 className="line-clamp-2 text-[14px] font-medium leading-snug text-foreground hover:underline">
+                    {product.name}
+                  </h3>
+                </Link>
 
                 {product.reviewCount > 0 && (
-                  <div className="mt-3">
+                  <div className="flex justify-start">
                     <Stars rating={product.rating} count={product.reviewCount} />
                   </div>
                 )}
 
-                {/* Price row — slides up & fades out on hover so the CTA can take its place */}
-                <div className="relative mt-4 flex h-10 w-full flex-1 items-end justify-center">
-                  <div className="flex items-baseline gap-2 transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:opacity-0">
-                    <span className="text-[12px] font-medium text-muted-foreground/80 line-through sm:text-[13px]">
-                      {formatPrice(oldPrice)}
-                    </span>
-                    <span className="text-[16px] font-bold tracking-tight text-[hsl(var(--logo-red))] sm:text-[17px]">
-                      {formatPrice(salePrice)}
-                    </span>
-                  </div>
-
-                  {/* Hover-reveal Add to cart */}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      addItem({
-                        productId: product.id,
-                        slug: product.slug,
-                        name: product.name,
-                        image: product.images[0] ?? "",
-                        price: salePrice,
-                      });
-                    }}
-                    className="absolute inset-x-0 bottom-0 mx-auto inline-flex h-10 w-full max-w-[180px] translate-y-2 items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-[11px] font-bold uppercase tracking-[0.1em] text-background opacity-0 shadow-[0_8px_20px_-10px_rgba(15,23,42,0.5)] transition-all duration-300 ease-out hover:bg-[hsl(var(--sage))] group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
-                  >
-                    <ShoppingBag className="h-3.5 w-3.5" />
-                    Add to cart
-                  </button>
+                <div className="flex items-baseline gap-2">
+                  <span className="text-[14px] font-semibold text-foreground">
+                    {formatPrice(salePrice)}
+                  </span>
+                  <span className="text-[12px] text-muted-foreground/80 line-through">
+                    {formatPrice(oldPrice)}
+                  </span>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    addItem({
+                      productId: product.id,
+                      slug: product.slug,
+                      name: product.name,
+                      image: product.images[0] ?? "",
+                      price: salePrice,
+                    })
+                  }
+                  className="mt-2 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-foreground/15 bg-background text-[12px] font-semibold uppercase tracking-[0.08em] text-foreground transition-colors hover:bg-foreground hover:text-background"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5" />
+                  Add to cart
+                </button>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       </div>
