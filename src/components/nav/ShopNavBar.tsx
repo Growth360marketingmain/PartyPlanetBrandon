@@ -174,18 +174,21 @@ export const ShopNavBar = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Preload all mega-menu hero images during browser idle so panels open instantly.
+  // Preload all mega-menu hero images immediately so switching categories is instant.
+  const preloadedRef = useRef(false);
+  const preloadAll = () => {
+    if (preloadedRef.current) return;
+    preloadedRef.current = true;
+    Object.values(THEME).forEach((t) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = t.image;
+    });
+  };
   useEffect(() => {
-    const preload = () => {
-      Object.values(THEME).forEach((t) => {
-        const img = new Image();
-        img.decoding = "async";
-        img.src = t.image;
-      });
-    };
     const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
-    if (w.requestIdleCallback) w.requestIdleCallback(preload);
-    else window.setTimeout(preload, 600);
+    if (w.requestIdleCallback) w.requestIdleCallback(preloadAll);
+    else window.setTimeout(preloadAll, 200);
   }, []);
 
   return (
@@ -200,8 +203,8 @@ export const ShopNavBar = () => {
             <CategoryTrigger
               cat={cat}
               isOpen={openSlug === cat.slug}
-              onEnter={() => scheduleOpen(cat.slug)}
-              onFocus={() => scheduleOpen(cat.slug)}
+              onEnter={() => { preloadAll(); scheduleOpen(cat.slug); }}
+              onFocus={() => { preloadAll(); scheduleOpen(cat.slug); }}
               onClick={() => setOpenSlug((s) => (s === cat.slug ? null : cat.slug))}
             />
           </li>
