@@ -1,0 +1,83 @@
+import { useMemo } from "react";
+import ProductCategorySection, {
+  type CategoryProduct,
+} from "@/components/ProductCategorySection";
+import { useWooProducts, formatWooPrice } from "@/lib/woo/useWooProducts";
+
+type Props = {
+  title: string;
+  /** Woo category slug (e.g. "balloons", "costumes"). */
+  category: string;
+  /** Optional override for the "All products" link. */
+  seeAllHref?: string;
+  /** Number of products to load (default 10). */
+  perPage?: number;
+};
+
+/**
+ * Fetches up to `perPage` live WooCommerce products for a category and renders
+ * them through the existing `ProductCategorySection` UI. Falls back to a
+ * lightweight skeleton while loading and renders nothing if the category has
+ * no products (or errors), keeping the homepage clean.
+ */
+const WooProductCategorySection = ({
+  title,
+  category,
+  seeAllHref,
+  perPage = 10,
+}: Props) => {
+  const { products, loading, error } = useWooProducts(category, perPage);
+
+  const items: CategoryProduct[] = useMemo(
+    () =>
+      products.map((p) => ({
+        name: p.name,
+        image: p.images[0]?.src ?? "",
+        priceRange: formatWooPrice(p.prices),
+        href: `/product/${p.slug}`,
+        rating: p.average_rating ? Number(p.average_rating) : undefined,
+        reviewCount: p.review_count,
+      })),
+    [products],
+  );
+
+  if (loading && items.length === 0) {
+    return (
+      <section
+        aria-label={`${title} loading`}
+        className="w-full bg-background"
+      >
+        <div className="mx-auto w-full max-w-[1450px] px-3 py-7 sm:px-4 sm:py-9 md:px-6 md:py-11">
+          <div className="mb-5 h-8 w-48 animate-pulse rounded bg-foreground/5" />
+          <div className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex h-full flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-card"
+              >
+                <div className="aspect-square w-full animate-pulse bg-foreground/5" />
+                <div className="space-y-2 p-4">
+                  <div className="h-4 w-3/4 animate-pulse rounded bg-foreground/5" />
+                  <div className="h-4 w-1/3 animate-pulse rounded bg-foreground/5" />
+                  <div className="mt-2 h-11 w-full animate-pulse rounded-full bg-foreground/5" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error || items.length === 0) return null;
+
+  return (
+    <ProductCategorySection
+      title={title}
+      seeAllHref={seeAllHref ?? `/shop?category=${encodeURIComponent(category)}`}
+      products={items}
+    />
+  );
+};
+
+export default WooProductCategorySection;
