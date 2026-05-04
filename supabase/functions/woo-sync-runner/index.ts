@@ -22,8 +22,8 @@ const normalizeSecret = (v: string | null) => v?.trim() ?? "";
  * - Phases: idle/categories -> products (looping pages) -> recompute -> done -> idle
  */
 
-const MAX_BATCHES_PER_RUN = 8; // ~8 * ~7s = under 60s, well under 150s timeout
-const SOFT_DEADLINE_MS = 90_000; // stop starting new batches after this
+const MAX_BATCHES_PER_RUN = 16; // ~16 * ~7s = ~110s, under 150s timeout
+const SOFT_DEADLINE_MS = 120_000; // stop starting new batches after this
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
