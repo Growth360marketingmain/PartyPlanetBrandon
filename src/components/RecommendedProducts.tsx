@@ -123,22 +123,17 @@ const RecommendedProducts = () => {
                 </span>
               )}
 
-              {/* Image placeholder — intentionally blank, premium tinted surface */}
-              <div
-                aria-hidden
-                className="relative aspect-square w-full overflow-hidden bg-[radial-gradient(120%_90%_at_50%_0%,hsl(var(--sage)/0.08),transparent_60%),linear-gradient(180deg,hsl(45_38%_99%),hsl(45_30%_94%))]"
-              >
-                {/* subtle grain */}
-                <span
-                  className="pointer-events-none absolute inset-0 opacity-[0.5]"
-                  style={{
-                    backgroundImage:
-                      "radial-gradient(hsl(220 15% 20% / 0.05) 1px, transparent 1px)",
-                    backgroundSize: "3px 3px",
-                    maskImage: "linear-gradient(180deg, black, transparent 75%)",
-                  }}
-                />
-                {/* corner hairline frame for premium feel */}
+              {/* Product image */}
+              <div className="relative aspect-square w-full overflow-hidden bg-[linear-gradient(180deg,hsl(45_38%_99%),hsl(45_30%_94%))]">
+                {product.images[0] && (
+                  <img
+                    src={product.images[0]}
+                    alt={product.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-contain p-6 transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                )}
                 <span className="pointer-events-none absolute inset-4 rounded-xl ring-1 ring-foreground/[0.05]" />
               </div>
 
