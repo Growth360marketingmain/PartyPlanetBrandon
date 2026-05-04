@@ -35,11 +35,17 @@ Deno.serve(async (req) => {
       return json({ categories: cache.data, fetchedAt: cache.at, cached: true });
     }
 
-    const storeUrl = (Deno.env.get("WOO_STORE_URL") ?? "").replace(/\/+$/, "");
-    if (!storeUrl) {
+    const rawStoreUrl = (Deno.env.get("WOO_STORE_URL") ?? "").trim();
+    let storeOrigin = "";
+    try {
+      storeOrigin = new URL(rawStoreUrl).origin;
+    } catch {
+      /* fall through to error below */
+    }
+    if (!storeOrigin) {
       return json(
         {
-          error: "WOO_STORE_URL is not configured",
+          error: "WOO_STORE_URL is not configured or invalid",
           categories: [],
           fetchedAt: Date.now(),
           cached: false,
@@ -48,7 +54,9 @@ Deno.serve(async (req) => {
       );
     }
 
-    const endpoint = `${storeUrl}/wp-json/wc/store/v1/products/categories?per_page=100&hide_empty=false`;
+    // Use ?rest_route= form so it works even when WP pretty permalinks are
+    // disabled (otherwise /wp-json/* hits the WP page router and returns HTML).
+    const endpoint = `${storeOrigin}/?rest_route=/wc/store/v1/products/categories&per_page=100&hide_empty=false`;
     const headers: Record<string, string> = {
       Accept: "application/json",
       "User-Agent": "LovableStorefront/1.0 (+edge-function)",
