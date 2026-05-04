@@ -104,17 +104,7 @@ const RecommendedProducts = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4 md:gap-x-6">
-          {items.map(({ product, salePrice }, idx) => {
-            // Rotating soft pastel tile colors keyed off logo palette.
-            const tilePalette = [
-              "hsl(var(--logo-yellow) / 0.14)",
-              "hsl(var(--logo-pink) / 0.14)",
-              "hsl(var(--logo-blue) / 0.14)",
-              "hsl(var(--logo-green) / 0.14)",
-              "hsl(var(--logo-purple) / 0.14)",
-              "hsl(var(--logo-red) / 0.12)",
-            ];
-            const tileBg = tilePalette[idx % tilePalette.length];
+          {items.map(({ product, salePrice }) => {
             return (
               <div
                 key={product.id}
@@ -123,8 +113,7 @@ const RecommendedProducts = () => {
                 <Link
                   to={`/product/${product.slug}`}
                   aria-label={`View ${product.name}`}
-                  className="relative block overflow-hidden border-b border-foreground/10"
-                  style={{ backgroundColor: tileBg }}
+                  className="relative block overflow-hidden border-b border-foreground/10 bg-white"
                 >
                   <div className="relative aspect-square w-full overflow-hidden">
                     {product.images[0] && (

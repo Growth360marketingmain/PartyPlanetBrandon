@@ -60,24 +60,13 @@ const ProductStars = ({
   );
 };
 
-const TILE_PALETTE = [
-  "hsl(var(--logo-yellow) / 0.14)",
-  "hsl(var(--logo-pink) / 0.14)",
-  "hsl(var(--logo-blue) / 0.14)",
-  "hsl(var(--logo-green) / 0.14)",
-  "hsl(var(--logo-purple) / 0.14)",
-  "hsl(var(--logo-red) / 0.12)",
-];
-
-const ProductCard = ({ product, index }: { product: CategoryProduct; index: number }) => {
-  const tileBg = TILE_PALETTE[index % TILE_PALETTE.length];
+const ProductCard = ({ product }: { product: CategoryProduct; index?: number }) => {
   return (
     <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-card shadow-[0_2px_4px_-2px_rgba(15,23,42,0.06),0_12px_28px_-18px_rgba(15,23,42,0.18)] transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-[0_8px_16px_-6px_rgba(15,23,42,0.1),0_24px_48px_-20px_rgba(15,23,42,0.28)]">
       <a
         href={product.href}
         aria-label={`View options for ${product.name}`}
-        className="relative block overflow-hidden border-b border-foreground/10"
-        style={{ backgroundColor: tileBg }}
+        className="relative block overflow-hidden border-b border-foreground/10 bg-white"
       >
         <div className="relative aspect-square w-full overflow-hidden">
           <img
@@ -167,8 +156,8 @@ const ProductCategorySection = ({
         </div>
 
         <div className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
-          {products.map((product, idx) => (
-            <ProductCard key={`${product.name}-${product.href}`} product={product} index={idx} />
+          {products.map((product) => (
+            <ProductCard key={`${product.name}-${product.href}`} product={product} />
           ))}
         </div>
       </div>
