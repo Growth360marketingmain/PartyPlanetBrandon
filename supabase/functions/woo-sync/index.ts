@@ -1,5 +1,6 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { normalizeProduct } from "../_shared/normalizer.ts";
+import { loadDictionaries, normalizeProductWithDict } from "../_shared/normalizer_v2.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -318,6 +319,67 @@ Deno.serve(async (req) => {
       const { error: rcErr } = await supabase.rpc("recompute_category_counts");
       if (rcErr) throw new Error("recompute: " + rcErr.message);
       return json(200, { ok: true, kind, duration_ms: Date.now() - startedAt });
+    }
+
+    // ===== SAMPLE AUDIT (no writes) =====
+    // Returns a representative cross-category sample with dictionary-driven
+    // normalization so the user can review before applying to the full catalog.
+    if (kind === "sample-audit") {
+      const dict = await loadDictionaries(supabase);
+      // Sample mix: balloons, costumes, tableware, decor, candy/favors, seasonal
+      const buckets = [
+        { label: "Balloons", filter: "balloon" },
+        { label: "Costumes", filter: "costume" },
+        { label: "Tableware", filter: "plate" },
+        { label: "Tableware", filter: "napkin" },
+        { label: "Decor", filter: "decor" },
+        { label: "Decor", filter: "banner" },
+        { label: "Candy/Favor", filter: "candy" },
+        { label: "Candy/Favor", filter: "favor" },
+        { label: "Seasonal", filter: "halloween" },
+        { label: "Seasonal", filter: "christmas" },
+      ];
+      const out: any[] = [];
+      for (const b of buckets) {
+        const { data } = await supabase
+          .from("products")
+          .select("woo_id,name,category_slugs,category_names,full_payload")
+          .or(`name.ilike.%${b.filter}%,category_slugs.cs.{${b.filter}}`)
+          .limit(5);
+        for (const r of data ?? []) {
+          const norm = normalizeProductWithDict(r.full_payload ?? {}, r.category_slugs ?? [], dict);
+          out.push({
+            bucket: b.label,
+            woo_id: r.woo_id,
+            title: r.name,
+            categories: r.category_names,
+            woo_attributes: (r.full_payload?.attributes ?? []).map((a: any) => ({ name: a.name, options: a.options })),
+            woo_tags: (r.full_payload?.tags ?? []).map((t: any) => t.name),
+            normalized: {
+              product_type: norm.product_type_norm,
+              color_exact: norm.color_exact,
+              color_family: norm.color_family,
+              size_norm: norm.size_norm,
+              size_group: norm.size_group,
+              pack_count: norm.pack_count,
+              material: norm.material,
+              brand: norm.brand,
+              theme: norm.theme,
+              character: norm.character_name,
+              license: norm.license,
+              occasion: norm.occasion,
+              holiday: norm.holiday,
+              audience: norm.audience_gender,
+              age_group: norm.age_group,
+              balloon_type: norm.balloon_type,
+              inflation_type: norm.inflation_type,
+            },
+            confidence: norm.confidence,
+            unmapped: norm.unmapped,
+          });
+        }
+      }
+      return json(200, { ok: true, kind, sample_size: out.length, sample: out });
     }
 
     // ===== NORMALIZE EXISTING PRODUCTS (no Woo refetch) =====
