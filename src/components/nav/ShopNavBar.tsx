@@ -12,6 +12,7 @@ import {
   Gift,
   CalendarHeart,
   Printer,
+  Truck,
   type LucideIcon,
 } from "lucide-react";
 import { CATALOG, type Category, categoryHref, pinnedChildren } from "@/config/catalog";
@@ -25,117 +26,126 @@ import customImg from "@/assets/mega-menu/custom-printing.png";
 
 /**
  * Horizontal mega-nav across the green strip.
- * Each top-level category is its own trigger; hovering opens a per-category panel.
+ * Each top-level category opens a per-category panel with:
+ *   • featured image hero (left)
+ *   • playful emoji tile grid of subcategories (right)
+ *   • "Shop all" CTA + delivery footer
  */
 
 const OPEN_DELAY = 50;
 const CLOSE_DELAY = 140;
-const MAX_COLS = 4;
-const MAX_LEAVES_PER_COL = 8;
-const FLAT_TILE_LIMIT = 12;
+const TILE_LIMIT = 12;
 
-type CatMeta = {
+/** Quick fun emoji-fallbacks per top-level so leaves without an emoji still feel playful. */
+const SUBCATEGORY_EMOJI: Record<string, Record<string, string>> = {
+  balloons: {
+    latex: "🎈", mylar: "✨", shapes: "⭐", bouquets: "💐",
+    "birthday-balloons": "🎂", "balloon-accessories": "🎀",
+  },
+  birthdays: {
+    milestone: "🎯", barbie: "💖", bluey: "🐶", encanto: "🦋",
+    frozen: "❄️", "harry-potter": "⚡", mario: "🍄", "mickey-mouse": "🐭",
+    "paw-patrol": "🐾", spiderman: "🕷️",
+  },
+  costumes: {
+    theme: "🎭", accessories: "👑", superheroes: "🦸",
+    "horror-scary": "👻", "beach-tropical": "🌴", funny: "🤡",
+    "movie-tv": "🎬",
+  },
+  seasonal: {
+    christmas: "🎄", easter: "🐰", fall: "🍂", halloween: "🎃",
+    "fathers-day": "👔", "mothers-day": "💐", "new-years": "🎆",
+    "st-patricks-day": "☘️", thanksgiving: "🦃", "valentines-day": "💝",
+  },
+  "party-supplies": {
+    candles: "🕯️", candy: "🍬", "favor-bags": "🎁", "gift-bags": "🛍️",
+    "party-favors": "🎉", pinatas: "🪅", streamers: "🎊",
+    "tiaras-crowns": "👑", "tissue-paper": "🌸", "wrapping-paper": "🎁",
+  },
+  "themes-occasions": {
+    "baby-shower": "👶", bachelorette: "💍", casino: "🎰",
+    decades: "📻", fiesta: "🌶️", graduation: "🎓",
+    military: "🎖️", patriotic: "🇺🇸", pride: "🌈", retirement: "🏖️",
+  },
+};
+
+type CatTheme = {
   icon: LucideIcon;
   image: string;
   eyebrow: string;
   title: string;
   cta: string;
   href: string;
-  /** Tailwind gradient classes for the column header / decorative accents. */
-  accentFrom: string;
-  accentTo: string;
+  /** Tile background (Tailwind classes): soft pastel surface */
+  tileBg: string;
+  /** Tile hover ring color */
+  tileHover: string;
+  /** Hero overlay tint */
+  heroTint: string;
+  /** Header chip color */
+  chipText: string;
+  chipBg: string;
 };
 
-const META_BY_CATEGORY: Record<string, CatMeta> = {
+const THEME: Record<string, CatTheme> = {
   balloons: {
-    icon: Sparkles,
-    image: balloonsImg,
-    eyebrow: "Featured",
-    title: "Custom balloon bouquets",
-    cta: "Build a bouquet",
-    href: "/shop/balloons/bouquets",
-    accentFrom: "from-rose-400/20",
-    accentTo: "to-amber-300/20",
+    icon: Sparkles, image: balloonsImg, eyebrow: "Featured", title: "Custom balloon bouquets",
+    cta: "Build a bouquet", href: "/shop/balloons/bouquets",
+    tileBg: "bg-rose-50", tileHover: "hover:ring-rose-300",
+    heroTint: "from-rose-500/30 to-amber-400/20",
+    chipText: "text-rose-700", chipBg: "bg-rose-100",
   },
   birthdays: {
-    icon: Cake,
-    image: birthdayImg,
-    eyebrow: "Bestseller",
-    title: "Themed birthday kits",
-    cta: "Shop themes",
-    href: "/shop/birthdays",
-    accentFrom: "from-pink-400/20",
-    accentTo: "to-purple-400/20",
+    icon: Cake, image: birthdayImg, eyebrow: "Bestseller", title: "Themed birthday kits",
+    cta: "Shop themes", href: "/shop/birthdays",
+    tileBg: "bg-pink-50", tileHover: "hover:ring-pink-300",
+    heroTint: "from-pink-500/30 to-purple-500/20",
+    chipText: "text-pink-700", chipBg: "bg-pink-100",
   },
   costumes: {
-    icon: Drama,
-    image: costumesImg,
-    eyebrow: "Trending",
-    title: "Halloween & dress-up",
-    cta: "Find your look",
-    href: "/shop/costumes",
-    accentFrom: "from-orange-500/20",
-    accentTo: "to-red-500/20",
+    icon: Drama, image: costumesImg, eyebrow: "Trending", title: "Halloween & dress-up",
+    cta: "Find your look", href: "/shop/costumes",
+    tileBg: "bg-orange-50", tileHover: "hover:ring-orange-300",
+    heroTint: "from-orange-600/35 to-red-500/20",
+    chipText: "text-orange-700", chipBg: "bg-orange-100",
   },
   seasonal: {
-    icon: Leaf,
-    image: seasonalImg,
-    eyebrow: "In season",
-    title: "Holiday décor & supplies",
-    cta: "Shop seasonal",
-    href: "/shop/seasonal",
-    accentFrom: "from-amber-400/20",
-    accentTo: "to-emerald-400/20",
+    icon: Leaf, image: seasonalImg, eyebrow: "In season", title: "Holiday décor & supplies",
+    cta: "Shop seasonal", href: "/shop/seasonal",
+    tileBg: "bg-amber-50", tileHover: "hover:ring-amber-300",
+    heroTint: "from-amber-500/30 to-emerald-500/20",
+    chipText: "text-amber-700", chipBg: "bg-amber-100",
   },
   "party-supplies": {
-    icon: PartyPopper,
-    image: partyImg,
-    eyebrow: "Essentials",
-    title: "Tableware, favors & décor",
-    cta: "Shop supplies",
-    href: "/shop/party-supplies",
-    accentFrom: "from-sky-400/20",
-    accentTo: "to-violet-400/20",
+    icon: PartyPopper, image: partyImg, eyebrow: "Essentials", title: "Tableware, favors & décor",
+    cta: "Shop supplies", href: "/shop/party-supplies",
+    tileBg: "bg-sky-50", tileHover: "hover:ring-sky-300",
+    heroTint: "from-sky-500/30 to-violet-500/20",
+    chipText: "text-sky-700", chipBg: "bg-sky-100",
   },
   "themes-occasions": {
-    icon: CalendarHeart,
-    image: themesImg,
-    eyebrow: "Plan ahead",
-    title: "Showers, sports & more",
-    cta: "Browse occasions",
-    href: "/shop/themes-occasions",
-    accentFrom: "from-emerald-400/20",
-    accentTo: "to-teal-400/20",
+    icon: CalendarHeart, image: themesImg, eyebrow: "Plan ahead", title: "Showers, sports & more",
+    cta: "Browse occasions", href: "/shop/themes-occasions",
+    tileBg: "bg-emerald-50", tileHover: "hover:ring-emerald-300",
+    heroTint: "from-emerald-500/30 to-teal-500/20",
+    chipText: "text-emerald-700", chipBg: "bg-emerald-100",
   },
   "custom-printing": {
-    icon: Printer,
-    image: customImg,
-    eyebrow: "Made for you",
-    title: "Personalized signs & banners",
-    cta: "Start a custom order",
-    href: "/shop/custom-printing",
-    accentFrom: "from-indigo-400/20",
-    accentTo: "to-fuchsia-400/20",
+    icon: Printer, image: customImg, eyebrow: "Made for you", title: "Personalized signs & banners",
+    cta: "Start a custom order", href: "/shop/custom-printing",
+    tileBg: "bg-indigo-50", tileHover: "hover:ring-indigo-300",
+    heroTint: "from-indigo-500/30 to-fuchsia-500/20",
+    chipText: "text-indigo-700", chipBg: "bg-indigo-100",
   },
 };
 
-const FALLBACK_META: CatMeta = {
-  icon: Gift,
-  image: partyImg,
-  eyebrow: "Featured",
-  title: "Shop the collection",
-  cta: "Explore",
-  href: "/shop",
-  accentFrom: "from-party-green/20",
-  accentTo: "to-party-green-deep/10",
+const FALLBACK_THEME: CatTheme = {
+  icon: Gift, image: partyImg, eyebrow: "Featured", title: "Shop the collection",
+  cta: "Explore", href: "/shop",
+  tileBg: "bg-muted/40", tileHover: "hover:ring-party-green/40",
+  heroTint: "from-party-green/30 to-party-green-deep/20",
+  chipText: "text-party-green", chipBg: "bg-party-green/10",
 };
-
-function columnsClass(n: number) {
-  if (n <= 1) return "grid-cols-1";
-  if (n === 2) return "grid-cols-2";
-  if (n === 3) return "grid-cols-3";
-  return "grid-cols-4";
-}
 
 export const ShopNavBar = () => {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
@@ -202,8 +212,8 @@ function CategoryTrigger({
   cat: Category; isOpen: boolean;
   onEnter: () => void; onFocus: () => void; onClick: () => void;
 }) {
-  const Meta = META_BY_CATEGORY[cat.slug] ?? FALLBACK_META;
-  const Icon = Meta.icon;
+  const Theme = THEME[cat.slug] ?? FALLBACK_THEME;
+  const Icon = Theme.icon;
   return (
     <button
       type="button"
@@ -239,34 +249,22 @@ function CategoryPanel({
   onClose: () => void;
 }) {
   const cat = CATALOG.find((c) => c.slug === slug);
-  const meta = META_BY_CATEGORY[slug] ?? FALLBACK_META;
-  const Icon = meta.icon;
+  const theme = THEME[slug] ?? FALLBACK_THEME;
+  const Icon = theme.icon;
 
-  const { columns, hiddenCount } = useMemo(() => {
-    if (!cat) return { columns: [] as Category[], hiddenCount: 0 };
-    const pinned = pinnedChildren(cat);
-    const source = pinned.length ? pinned : cat.children ?? [];
-    const cols = source.slice(0, MAX_COLS);
-    const hidden = Math.max(0, (cat.children?.length ?? 0) - cols.length);
-    return { columns: cols, hiddenCount: hidden };
-  }, [cat]);
-
-  const isDeep = useMemo(() => {
-    if (columns.length === 0) return false;
-    const withKids = columns.filter((c) => (c.children?.length ?? 0) >= 3).length;
-    return withKids >= Math.ceil(columns.length / 2);
-  }, [columns]);
-
-  const flatTiles = useMemo(() => {
+  const tiles = useMemo(() => {
     if (!cat) return [] as Category[];
     const pinned = pinnedChildren(cat);
     const source = pinned.length ? pinned : cat.children ?? [];
-    return source.slice(0, FLAT_TILE_LIMIT);
+    return source.slice(0, TILE_LIMIT);
   }, [cat]);
-  const flatHidden = Math.max(0, (cat?.children?.length ?? 0) - flatTiles.length);
+
+  const totalChildren = cat?.children?.length ?? 0;
+  const hiddenCount = Math.max(0, totalChildren - tiles.length);
 
   if (!cat) return null;
-  const hasChildren = (cat.children?.length ?? 0) > 0;
+  const hasChildren = totalChildren > 0;
+  const emojiMap = SUBCATEGORY_EMOJI[slug] ?? {};
 
   return (
     <div
@@ -282,229 +280,163 @@ function CategoryPanel({
         if (rect) el.style.top = `${rect.bottom + 6}px`;
       }}
     >
-      {/* subtle decorative gradient ribbon */}
-      <div
-        aria-hidden
-        className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r ${meta.accentFrom} ${meta.accentTo}`}
-      />
-
-      <div className={hasChildren ? "grid grid-cols-[1fr_340px]" : "grid grid-cols-1"}>
-        <div className="min-w-0 px-8 py-7">
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <span
-                aria-hidden
-                className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${meta.accentFrom} ${meta.accentTo} text-party-green ring-1 ring-foreground/5 shadow-sm`}
-              >
-                <Icon className="h-5 w-5" strokeWidth={2.25} />
-              </span>
-              <div>
-                <p className="mb-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-party-green">
-                  Shop by category
-                </p>
-                <h3 className="text-[19px] font-extrabold tracking-tight text-foreground">
-                  {cat.name}
-                </h3>
-                {cat.hint && <p className="mt-0.5 text-[12.5px] text-foreground/55">{cat.hint}</p>}
-              </div>
-            </div>
+      {hasChildren ? (
+        <div className="grid grid-cols-[360px_1fr]">
+          {/* LEFT — featured hero card */}
+          <div className="p-5">
             <Link
-              to={categoryHref(cat.slug)}
+              to={theme.href}
               onClick={onClose}
-              className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-party-green/25 bg-party-green/5 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-party-green transition-all hover:bg-party-green hover:text-background"
-            >
-              Shop all
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-
-          {isDeep ? (
-            <>
-              <div className={`grid gap-x-8 gap-y-7 ${columnsClass(columns.length)}`}>
-                {columns.map((child) => {
-                  const leaves = child.children ?? [];
-                  const visible = leaves.slice(0, MAX_LEAVES_PER_COL);
-                  const hidden = leaves.length - visible.length;
-                  return (
-                    <div key={child.slug} className="min-w-0">
-                      <Link
-                        to={categoryHref(cat.slug, child.slug)}
-                        onClick={onClose}
-                        className="group/head flex items-center gap-2.5 border-b border-header-border/60 pb-2.5 text-foreground transition-colors hover:text-party-green"
-                      >
-                        <span
-                          aria-hidden
-                          className={`grid h-7 w-7 shrink-0 place-items-center rounded-md bg-gradient-to-br ${meta.accentFrom} ${meta.accentTo} text-[12px] font-extrabold text-party-green ring-1 ring-foreground/5 transition-colors group-hover/head:from-party-green group-hover/head:to-party-green-deep group-hover/head:text-background`}
-                        >
-                          {child.emoji ?? child.name.charAt(0)}
-                        </span>
-                        <span className="text-[12.5px] font-bold uppercase tracking-[0.08em]">
-                          {child.name}
-                        </span>
-                      </Link>
-                      {visible.length > 0 ? (
-                        <ul className="mt-3 space-y-0.5">
-                          {visible.map((leaf) => (
-                            <li key={leaf.slug}>
-                              <Link
-                                to={categoryHref(cat.slug, child.slug, leaf.slug)}
-                                onClick={onClose}
-                                className="group/leaf -mx-2 flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[12.5px] text-foreground/70 transition-colors hover:bg-party-green/5 hover:text-foreground"
-                              >
-                                <span className="truncate">{leaf.name}</span>
-                                <ArrowRight className="h-3 w-3 shrink-0 -translate-x-1 text-transparent transition-all group-hover/leaf:translate-x-0 group-hover/leaf:text-party-green" />
-                              </Link>
-                            </li>
-                          ))}
-                          {hidden > 0 && (
-                            <li>
-                              <Link
-                                to={categoryHref(cat.slug, child.slug)}
-                                onClick={onClose}
-                                className="ml-2 inline-flex items-center gap-1 pt-2 text-[11px] font-bold uppercase tracking-[0.12em] text-party-green hover:underline"
-                              >
-                                +{hidden} more <ArrowRight className="h-3 w-3" />
-                              </Link>
-                            </li>
-                          )}
-                        </ul>
-                      ) : (
-                        <Link
-                          to={categoryHref(cat.slug, child.slug)}
-                          onClick={onClose}
-                          className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold text-party-green hover:underline"
-                        >
-                          Shop {child.name} <ArrowRight className="h-3 w-3" />
-                        </Link>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              {hiddenCount > 0 && (
-                <Link
-                  to={categoryHref(cat.slug)}
-                  onClick={onClose}
-                  className="mt-7 inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-foreground/70 hover:text-party-green"
-                >
-                  View all {cat.children?.length ?? 0} {cat.name.toLowerCase()} categories
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-              )}
-            </>
-          ) : flatTiles.length > 0 ? (
-            <>
-              <div className="grid grid-cols-3 gap-3">
-                {flatTiles.map((child) => (
-                  <Link
-                    key={child.slug}
-                    to={categoryHref(cat.slug, child.slug)}
-                    onClick={onClose}
-                    className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-header-border/60 bg-background/70 p-3 text-foreground transition-all hover:-translate-y-0.5 hover:border-party-green/40 hover:bg-card hover:shadow-[0_14px_30px_-18px_rgba(20,30,50,0.3)]"
-                  >
-                    <span
-                      aria-hidden
-                      className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${meta.accentFrom} ${meta.accentTo} text-[18px] font-extrabold text-party-green ring-1 ring-party-green/15 transition-colors group-hover:from-party-green group-hover:to-party-green-deep group-hover:text-background group-hover:ring-party-green-deep/30`}
-                    >
-                      {child.emoji ?? child.name.charAt(0)}
-                    </span>
-                    <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-                      <span className="truncate text-[13px] font-semibold tracking-tight">
-                        {child.name}
-                      </span>
-                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-foreground/25 transition-all group-hover:translate-x-0.5 group-hover:text-party-green" />
-                    </span>
-                  </Link>
-                ))}
-              </div>
-              {flatHidden > 0 && (
-                <Link
-                  to={categoryHref(cat.slug)}
-                  onClick={onClose}
-                  className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.12em] text-foreground/70 hover:text-party-green"
-                >
-                  View all {cat.children?.length ?? 0} {cat.name.toLowerCase()} categories
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
-              )}
-            </>
-          ) : (
-            <div className="relative flex h-full min-h-[260px] flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-party-green/10 via-background to-background p-6 ring-1 ring-header-border/50">
-              <div
-                aria-hidden
-                className={`pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-gradient-to-br ${meta.accentFrom} ${meta.accentTo} blur-3xl opacity-70`}
-              />
-              <div className="relative">
-                <p className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-party-green">
-                  <Icon className="h-3.5 w-3.5" strokeWidth={2.5} /> {cat.name}
-                </p>
-                <h4 className="mt-3 text-[22px] font-extrabold leading-tight text-foreground">Make it personal.</h4>
-                <p className="mt-2 max-w-[34ch] text-[13px] text-foreground/65">
-                  {cat.hint ?? `Browse all ${cat.name}.`} Upload artwork or work with our team to design something one-of-a-kind.
-                </p>
-              </div>
-              <div className="relative mt-5 flex flex-wrap gap-2">
-                <Link
-                  to={categoryHref(cat.slug)}
-                  onClick={onClose}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.12em] text-background transition-colors hover:bg-party-green"
-                >
-                  Start a custom order <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-                <a
-                  href="tel:8133247325"
-                  onClick={onClose}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-background px-4 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.12em] text-foreground transition-colors hover:border-foreground/40"
-                >
-                  Call 813-324-7325
-                </a>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {hasChildren && (
-          <div className="border-l border-header-border/60 bg-muted/20 p-3">
-            <Link
-              to={meta.href}
-              onClick={onClose}
-              className="group relative flex h-full min-h-[340px] flex-col justify-end overflow-hidden rounded-2xl shadow-[0_20px_40px_-20px_rgba(20,30,50,0.4)] ring-1 ring-foreground/5"
+              className="group relative flex h-full min-h-[400px] flex-col justify-end overflow-hidden rounded-2xl ring-1 ring-foreground/5 shadow-[0_20px_40px_-20px_rgba(20,30,50,0.4)]"
             >
               <img
-                src={meta.image}
+                src={theme.image}
                 alt=""
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
               />
               <div
                 aria-hidden
-                className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/45 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/40 to-transparent"
               />
               <div
                 aria-hidden
-                className={`absolute inset-0 bg-gradient-to-br ${meta.accentFrom} ${meta.accentTo} mix-blend-overlay opacity-60`}
+                className={`absolute inset-0 bg-gradient-to-br ${theme.heroTint} mix-blend-overlay`}
               />
-              <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-background/95 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.16em] text-foreground backdrop-blur">
+              <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-background/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-foreground backdrop-blur">
                 <span className="h-1.5 w-1.5 rounded-full bg-party-green" />
-                {meta.eyebrow}
+                {theme.eyebrow}
               </span>
               <div className="relative p-5 text-background">
                 <p
-                  className="text-[20px] font-bold leading-[1.1] tracking-tight"
+                  className="text-[24px] font-bold leading-[1.05] tracking-tight"
                   style={{ fontFamily: '"Playfair Display", Georgia, serif', fontStyle: "italic" }}
                 >
-                  {meta.title}
+                  {theme.title}
+                </p>
+                <p className="mt-2 max-w-[28ch] text-[12.5px] leading-relaxed text-background/80">
+                  {cat.hint ?? `Explore the full ${cat.name.toLowerCase()} collection.`}
                 </p>
                 <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-background px-3.5 py-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground shadow-sm transition-all group-hover:translate-x-0.5 group-hover:bg-party-green group-hover:text-background">
-                  {meta.cta} <ArrowRight className="h-3 w-3" />
+                  {theme.cta} <ArrowRight className="h-3 w-3" />
                 </span>
               </div>
             </Link>
           </div>
-        )}
-      </div>
+
+          {/* RIGHT — header + tile grid */}
+          <div className="min-w-0 px-7 py-6 pl-2">
+            <div className="mb-5 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${theme.chipBg} ${theme.chipText} ring-1 ring-foreground/5`}>
+                  <Icon className="h-5 w-5" strokeWidth={2.25} />
+                </span>
+                <div>
+                  <p className={`text-[10px] font-bold uppercase tracking-[0.18em] ${theme.chipText}`}>
+                    Shop by category
+                  </p>
+                  <h3 className="text-[18px] font-extrabold tracking-tight text-foreground">
+                    {cat.name}
+                  </h3>
+                </div>
+              </div>
+              <Link
+                to={categoryHref(cat.slug)}
+                onClick={onClose}
+                className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-foreground/10 bg-background px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground transition-all hover:border-party-green hover:bg-party-green hover:text-background"
+              >
+                Shop all
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              {tiles.map((child) => {
+                const childCount = child.children?.length ?? 0;
+                const emoji = child.emoji ?? emojiMap[child.slug] ?? "🎉";
+                return (
+                  <Link
+                    key={child.slug}
+                    to={categoryHref(cat.slug, child.slug)}
+                    onClick={onClose}
+                    className={`group relative flex items-center gap-3 overflow-hidden rounded-xl ${theme.tileBg} px-3 py-2.5 ring-1 ring-foreground/5 transition-all hover:-translate-y-0.5 ${theme.tileHover} hover:ring-2 hover:shadow-[0_12px_24px_-14px_rgba(20,30,50,0.25)]`}
+                  >
+                    <span
+                      aria-hidden
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-card text-[22px] leading-none ring-1 ring-foreground/5 shadow-sm transition-transform group-hover:rotate-[-6deg] group-hover:scale-110"
+                    >
+                      {emoji}
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-[13px] font-bold tracking-tight text-foreground">
+                        {child.name}
+                      </span>
+                      {childCount > 0 && (
+                        <span className="text-[10.5px] font-medium text-foreground/55">
+                          {childCount} options
+                        </span>
+                      )}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-foreground/30 transition-all group-hover:translate-x-0.5 group-hover:text-foreground" />
+                  </Link>
+                );
+              })}
+            </div>
+
+            {hiddenCount > 0 && (
+              <Link
+                to={categoryHref(cat.slug)}
+                onClick={onClose}
+                className="mt-4 inline-flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-[0.14em] text-foreground/60 hover:text-party-green"
+              >
+                +{hiddenCount} more {cat.name.toLowerCase()} categories
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+          </div>
+        </div>
+      ) : (
+        // No-children fallback (Custom Printing)
+        <div className="grid grid-cols-[360px_1fr]">
+          <div className="p-5">
+            <div className="relative h-full min-h-[320px] overflow-hidden rounded-2xl ring-1 ring-foreground/5 shadow-[0_20px_40px_-20px_rgba(20,30,50,0.4)]">
+              <img src={theme.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <div aria-hidden className={`absolute inset-0 bg-gradient-to-br ${theme.heroTint} mix-blend-overlay`} />
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/30 to-transparent" />
+            </div>
+          </div>
+          <div className="relative flex flex-col justify-center p-8">
+            <p className={`inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.18em] ${theme.chipText}`}>
+              <Icon className="h-3.5 w-3.5" strokeWidth={2.5} /> {cat.name}
+            </p>
+            <h4 className="mt-3 text-[26px] font-extrabold leading-tight text-foreground">Make it personal.</h4>
+            <p className="mt-2 max-w-[42ch] text-[13.5px] leading-relaxed text-foreground/65">
+              {cat.hint ?? `Browse all ${cat.name}.`} Upload artwork or work with our team to design something one-of-a-kind.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Link
+                to={categoryHref(cat.slug)}
+                onClick={onClose}
+                className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.12em] text-background transition-colors hover:bg-party-green"
+              >
+                Start a custom order <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <a
+                href="tel:8133247325"
+                onClick={onClose}
+                className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-background px-4 py-2.5 text-[11.5px] font-bold uppercase tracking-[0.12em] text-foreground transition-colors hover:border-foreground/40"
+              >
+                Call 813-324-7325
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="flex items-center justify-between border-t border-header-border/60 bg-muted/30 px-6 py-3">
-        <p className="text-[12px] text-foreground/55">Same-day balloon delivery across Tampa Bay</p>
+        <p className="inline-flex items-center gap-2 text-[12px] text-foreground/60">
+          <Truck className="h-3.5 w-3.5 text-party-green" aria-hidden />
+          Same-day balloon delivery across Tampa Bay
+        </p>
         <Link to="/shop" onClick={onClose} className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-foreground hover:text-party-green">
           Shop all products <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
