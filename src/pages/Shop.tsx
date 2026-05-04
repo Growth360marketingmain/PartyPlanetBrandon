@@ -77,7 +77,7 @@ const Shop = () => {
 
   // Live Woo data: editorial fan-out when on a known section, otherwise
   // fetch the latest products for the root /shop page.
-  const { products: wooProducts, loading: wooLoading } = useWooProducts({
+  const { products: wooProducts } = useWooProducts({
     editorial: editorialSlug,
     perPage: 24,
   });
