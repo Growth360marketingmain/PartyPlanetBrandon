@@ -54,9 +54,6 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Use ?rest_route= form so it works even when WP pretty permalinks are
-    // disabled (otherwise /wp-json/* hits the WP page router and returns HTML).
-    const endpoint = `${storeOrigin}/?rest_route=/wc/store/v1/products/categories&per_page=100&hide_empty=false`;
     const headers: Record<string, string> = {
       Accept: "application/json",
       "User-Agent": "LovableStorefront/1.0 (+edge-function)",
@@ -66,40 +63,50 @@ Deno.serve(async (req) => {
     if (ck && cs) {
       headers.Authorization = `Basic ${btoa(`${ck}:${cs}`)}`;
     }
-    const res = await fetch(endpoint, { headers });
 
-    if (!res.ok) {
-      const text = await res.text().catch(() => "");
-      return json(
-        {
-          error: `WooCommerce request failed [${res.status}]`,
-          detail: text.slice(0, 500),
-          categories: [],
-          fetchedAt: Date.now(),
-          cached: false,
-        },
-        502,
-      );
+    // Paginate — Store API caps per_page at 100. Walk pages until exhausted.
+    const all: Array<Record<string, unknown>> = [];
+    for (let page = 1; page <= 20; page++) {
+      const endpoint =
+        `${storeOrigin}/?rest_route=/wc/store/v1/products/categories` +
+        `&per_page=100&hide_empty=false&page=${page}`;
+      const res = await fetch(endpoint, { headers });
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        return json(
+          {
+            error: `WooCommerce request failed [${res.status}] on page ${page}`,
+            detail: text.slice(0, 500),
+            categories: [],
+            fetchedAt: Date.now(),
+            cached: false,
+          },
+          502,
+        );
+      }
+      const contentType = res.headers.get("content-type") ?? "";
+      if (!contentType.includes("application/json")) {
+        const text = await res.text().catch(() => "");
+        return json(
+          {
+            error:
+              "WooCommerce returned non-JSON response. Check WOO_STORE_URL and staging access.",
+            contentType,
+            detail: text.slice(0, 300),
+            categories: [],
+            fetchedAt: Date.now(),
+            cached: false,
+          },
+          502,
+        );
+      }
+      const batch = (await res.json()) as Array<Record<string, unknown>>;
+      if (!Array.isArray(batch) || batch.length === 0) break;
+      all.push(...batch);
+      if (batch.length < 100) break;
     }
 
-    const contentType = res.headers.get("content-type") ?? "";
-    if (!contentType.includes("application/json")) {
-      const text = await res.text().catch(() => "");
-      return json(
-        {
-          error:
-            "WooCommerce returned non-JSON response. Check WOO_STORE_URL and that the staging site isn't behind a maintenance/login wall.",
-          contentType,
-          detail: text.slice(0, 300),
-          categories: [],
-          fetchedAt: Date.now(),
-          cached: false,
-        },
-        502,
-      );
-    }
-    const raw = (await res.json()) as Array<Record<string, unknown>>;
-    const categories: WooCategory[] = raw.map((c) => ({
+    const categories: WooCategory[] = all.map((c) => ({
       id: Number(c.id),
       name: String(c.name ?? ""),
       slug: String(c.slug ?? ""),
