@@ -58,14 +58,38 @@ const Product = () => {
         : profile.fulfillment.tone === "delivery"
           ? Truck
           : Package;
-  const fulfillTint =
-    profile.fulfillment.tone === "rental"
-      ? "bg-[hsl(var(--logo-purple)/0.1)] text-[hsl(var(--logo-purple))] ring-[hsl(var(--logo-purple)/0.25)]"
-      : profile.fulfillment.tone === "custom"
-        ? "bg-[hsl(var(--logo-pink)/0.1)] text-[hsl(var(--logo-pink))] ring-[hsl(var(--logo-pink)/0.25)]"
-        : profile.fulfillment.tone === "delivery"
-          ? "bg-[hsl(var(--logo-blue)/0.1)] text-[hsl(var(--logo-blue))] ring-[hsl(var(--logo-blue)/0.25)]"
-          : "bg-sage-soft/45 text-foreground/80 ring-sage/20";
+  // Premium per-tone treatment: soft gradient surface, tinted ring, matching
+  // icon chip. Uses semantic logo tokens so light/dark stay in sync.
+  const fulfillTone = {
+    stock: {
+      surface:
+        "bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.55),hsl(var(--sage-soft)/0.15))] ring-sage/25",
+      heading: "text-foreground",
+      sub: "text-foreground/60",
+      chip: "bg-sage text-sage-foreground shadow-[0_4px_12px_-4px_hsl(var(--sage)/0.55)]",
+    },
+    rental: {
+      surface:
+        "bg-[linear-gradient(135deg,hsl(var(--logo-purple)/0.14),hsl(var(--logo-purple)/0.04))] ring-[hsl(var(--logo-purple)/0.3)]",
+      heading: "text-[hsl(var(--logo-purple))]",
+      sub: "text-[hsl(var(--logo-purple)/0.75)]",
+      chip: "bg-[hsl(var(--logo-purple))] text-white shadow-[0_4px_12px_-4px_hsl(var(--logo-purple)/0.55)]",
+    },
+    custom: {
+      surface:
+        "bg-[linear-gradient(135deg,hsl(var(--logo-pink)/0.14),hsl(var(--logo-pink)/0.04))] ring-[hsl(var(--logo-pink)/0.3)]",
+      heading: "text-[hsl(var(--logo-pink))]",
+      sub: "text-[hsl(var(--logo-pink)/0.75)]",
+      chip: "bg-[hsl(var(--logo-pink))] text-white shadow-[0_4px_12px_-4px_hsl(var(--logo-pink)/0.55)]",
+    },
+    delivery: {
+      surface:
+        "bg-[linear-gradient(135deg,hsl(var(--logo-blue)/0.14),hsl(var(--logo-blue)/0.04))] ring-[hsl(var(--logo-blue)/0.3)]",
+      heading: "text-[hsl(var(--logo-blue))]",
+      sub: "text-[hsl(var(--logo-blue)/0.75)]",
+      chip: "bg-[hsl(var(--logo-blue))] text-white shadow-[0_4px_12px_-4px_hsl(var(--logo-blue)/0.55)]",
+    },
+  }[profile.fulfillment.tone];
   const recentlyViewed = (
     related.length >= 4
       ? related
@@ -164,21 +188,26 @@ const Product = () => {
                 {product.shortDescription}
               </p>
 
-              <div className={`inline-flex w-fit max-w-full flex-col gap-0.5 rounded-2xl px-3.5 py-2 ring-1 ${fulfillTint}`}>
-                <span className="inline-flex items-center gap-2 text-[12.5px] font-semibold">
-                  <FulfillIcon className="h-3.5 w-3.5" strokeWidth={2.25} />
-                  {profile.fulfillment.primary}
+              <div
+                className={`flex items-start gap-3 rounded-2xl p-3 sm:p-3.5 ring-1 backdrop-blur-sm ${fulfillTone.surface}`}
+              >
+                <span
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${fulfillTone.chip}`}
+                >
+                  <FulfillIcon className="h-4 w-4" strokeWidth={2.25} />
                 </span>
-                {profile.fulfillment.secondary && (
-                  <span className="pl-[22px] text-[11.5px] font-medium opacity-75">
-                    {profile.fulfillment.secondary}
+                <span className="flex min-w-0 flex-col leading-tight">
+                  <span className={`text-[13px] font-semibold tracking-[-0.005em] ${fulfillTone.heading}`}>
+                    {profile.fulfillment.primary}
                   </span>
-                )}
-                {profile.fulfillment.tone === "stock" && (
-                  <span className="pl-[22px] text-[11.5px] font-medium opacity-75">
-                    In stock — {available} ready
+                  <span className={`mt-0.5 text-[11.5px] font-medium ${fulfillTone.sub}`}>
+                    {profile.fulfillment.tone === "stock"
+                      ? `In stock — ${available} ready${
+                          profile.fulfillment.secondary ? ` · ${profile.fulfillment.secondary}` : ""
+                        }`
+                      : profile.fulfillment.secondary}
                   </span>
-                )}
+                </span>
               </div>
 
               <div className="h-px w-full bg-border-subtle" />
