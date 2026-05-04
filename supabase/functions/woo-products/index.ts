@@ -478,7 +478,8 @@ async function getUncategorizedPool(
   const ct = res.headers.get("content-type") ?? "";
   if (!res.ok || !ct.includes("application/json")) return [];
   const raw = (await res.json()) as Array<Record<string, unknown>>;
-  const products = raw.map(normalize);
+  const tree = await loadCategoryTree(storeOrigin, headers).catch(() => null);
+  const products = raw.map((r) => enrich(normalize(r), tree));
   uncatPoolCache.at = Date.now();
   uncatPoolCache.products = products;
   return products;
@@ -533,7 +534,8 @@ async function fetchUncategorized(
   }
 
   const raw = (await res.json()) as Array<Record<string, unknown>>;
-  const all = raw.map(normalize);
+  const tree = await loadCategoryTree(storeOrigin, headers).catch(() => null);
+  const all = raw.map((r) => enrich(normalize(r), tree));
 
   let filtered = all;
   if (editorialFilter) {
