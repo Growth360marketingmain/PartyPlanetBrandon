@@ -1,53 +1,80 @@
-## Redesign the footer in the WoodMart layout
+# Footer Redesign Plan
 
-Match the structure from your reference: brand + socials at the top, multi-column link lists, a featured newsletter card, and a payment-methods strip — adapted to Party Planet's brand (cream background, sage accents, Fraunces display, real party-related links).
+Rebuild `src/components/Footer.tsx` to match the uploaded reference's structure and feel (clean, card-based, organized columns, prominent contact tiles, oversized brand wordmark). All newsletter signup UI is removed entirely.
 
-### Layout
+## Reference takeaways
+
+From the screenshot:
+- Light, soft background with a single rounded "card" containing the footer content.
+- 4-column layout: Brand block + 3 link columns (Explore / Solutions / Company).
+- Brand block has logo, short description, a small status pill ("Accepting new clients"), and round social icons.
+- Below the columns: 3 contact/CTA tiles in a row — Email, Call/Text, and a dark "Ready to launch" CTA tile.
+- Oversized translucent brand wordmark behind the bottom area.
+- Very small bottom bar: copyright on left, legal links on right.
+
+## What we keep / change
+
+- Remove: newsletter form (input + Sign Up button) entirely. No email capture anywhere in the footer.
+- Remove: green `bg-party-green` full-bleed look. Replace with light cream surface (`bg-background`) and a single inset card (`bg-card`) so it matches the reference vibe and our existing warm cream theme.
+- Keep: BrandLogo, social icons (Facebook, Instagram, TikTok), PaymentBadges component, legal links, copyright.
+
+## New structure (top to bottom)
 
 ```text
-┌──────────────────────────────────────────────────────────────────────────┐
-│  [Party Planet logo]                              Social Links  [IG][TT] │
-├──────────────────────────────────────────────────────────────────────────┤
-│                                                                          │
-│  Get to Know Us       Shop                Help            ┌─────────────┐│
-│  About Us             Balloons            Track Order     │ Stay in the ││
-│  Our Story            Costumes            Delivery Info   │ loop 🎈     ││
-│  Careers              Party Supplies      Returns         │ tagline...  ││
-│  Press                Decorations         FAQs            │ [email][→]  ││
-│  Contact Us           Gift Cards          Contact         └─────────────┘│
-│                                                                          │
-│                                          🔒 Safe & Secure Checkout       │
-│                                          [visa][mc][amex][apple][gpay]   │
-├──────────────────────────────────────────────────────────────────────────┤
-│  © 2026 Party Planet · Tampa, FL                Privacy · Terms · Cookies│
-└──────────────────────────────────────────────────────────────────────────┘
+┌─ footer (bg-background, soft top fade) ───────────────────┐
+│  ┌─ rounded card (bg-card, ring, shadow) ──────────────┐  │
+│  │  ── Top grid (12 col) ──                            │  │
+│  │  Brand block (5 col)        Explore (2)             │  │
+│  │   • Logo                    Shop (2)                │  │
+│  │   • 3-line description      Help (2)                │  │
+│  │   • "Open in Tampa" pill                            │  │
+│  │   • 4 round social icons                            │  │
+│  │                                                     │  │
+│  │  ── Hairline ──                                     │  │
+│  │                                                     │  │
+│  │  ── Contact tiles (3 cols) ──                       │  │
+│  │  [Email tile] [Call/Text tile] [Visit Store tile*]  │  │
+│  │     *dark accent tile in party-green-deep           │  │
+│  │                                                     │  │
+│  │  ── Oversized wordmark (decorative) ──              │  │
+│  │   "Party Planet" gradient text, opacity ~25%        │  │
+│  │                                                     │  │
+│  │  ── Bottom bar ──                                   │  │
+│  │  © 2026 Party Planet · Tampa, FL    Privacy · Terms │  │
+│  │  Safe & Secure Checkout + PaymentBadges             │  │
+│  └─────────────────────────────────────────────────────┘  │
+└───────────────────────────────────────────────────────────┘
 ```
 
-### Key elements
+## Link columns (curated for the store)
 
-- **Top bar**: Big BrandLogo on the left; "Follow us" label + Instagram / TikTok / Facebook circular icon buttons on the right. Hairline divider underneath.
-- **Three link columns** (`Get to Know Us`, `Shop`, `Help`) with a clear column header in Fraunces and clean Inter links underneath. Hover transitions to sage.
-- **Newsletter card** (4th column, spans wider): rounded `bg-cream` card with a Fraunces headline, one-line tagline, inline email input + sage CTA arrow button.
-- **Safe & Secure Checkout strip** beneath the newsletter card: small lock icon + label + a row of payment method pills (Visa, Mastercard, Amex, Apple Pay, Google Pay, Discover) rendered as clean SVG pills using brand-correct colors.
-- **Bottom bar**: copyright on the left, legal links on the right. Hairline divider above.
-- Removes the current full-width black marquee — the reference doesn't use one.
+- Explore: Home, Shop All, Balloons, Custom Printing, Same-Day Delivery
+- Shop: Balloons, Costumes, Birthdays, Seasonal, Party Supplies, Themes & Occasions
+- Help: Track Order, Delivery Info, Returns, Contact, FAQs
 
-### Responsive behavior
+## Contact tiles (replaces newsletter)
 
-- **Mobile**: link columns stack into a 2-column grid; newsletter card becomes full width below them; payment pills wrap.
-- **Tablet**: 3 link columns + newsletter card full width below.
-- **Desktop**: 4-column layout exactly like the reference (3 link columns + newsletter card spanning columns 4–6 of a 6-col grid).
+1. Email tile — `hello@partyplanet.com` (mailto)
+2. Call / Text tile — `(813) 324-7325` (tel)
+3. Visit Store tile (dark, party-green-deep bg) — Tampa address + arrow → links to a store/contact page (`#` for now)
 
-### Files to change
+Each tile: rounded-2xl, icon chip on the left, small uppercase eyebrow + bold value, hover lift.
 
-- `src/components/Footer.tsx` — full rewrite to the new structure.
-- New tiny inline SVG component file `src/components/footer/PaymentBadges.tsx` for clean, themed payment-method pills (no external images).
+## Visual tokens
 
-### Brand mapping
+- Card: `bg-card`, `ring-1 ring-header-border/70`, `shadow-[var(--shadow-card)]`, `rounded-3xl`.
+- Headings: small uppercase tracking-wide eyebrow style for column titles ("EXPLORE", "SHOP", "HELP").
+- Links: `text-foreground/70` with hover to `text-party-green` and small bullet dot before each item (matches reference).
+- Status pill: small `party-green` dot + "Same-day delivery in Tampa Bay" — replaces the "Accepting new clients" pill.
+- Oversized wordmark: "Party Planet" using `--font-display`, `bg-gradient-to-b from-party-green/30 to-party-green/0 bg-clip-text text-transparent`, sized responsively (clamp).
 
-- Background: `bg-background` (cream).
-- Newsletter card: `bg-cream-soft` / `bg-foreground/[0.04]` with `ring-foreground/10`.
-- CTA button: `bg-sage text-background` with hover lift, matching the rest of the site.
-- Headers: Fraunces `font-display`, body links: Inter at 13.5px / `text-foreground/70` → `text-foreground` on hover.
+## Files to change
 
-No new dependencies. Will be added in one pass once approved.
+- `src/components/Footer.tsx` — full rewrite per structure above; no newsletter form, no email input.
+- No changes to `PaymentBadges.tsx`, `BrandLogo.tsx`, `index.css`, or any other file. All colors via existing semantic tokens (`party-green`, `party-green-deep`, `card`, `background`, `header-border`, `foreground`).
+
+## Out of scope
+
+- Wiring real routes for `Returns`, `Track Order`, etc. (kept as `#` like today).
+- Adding a contact/store page.
+- Any newsletter / email-capture mechanism.
