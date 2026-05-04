@@ -104,7 +104,7 @@ const RecommendedProducts = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4 md:gap-x-6">
-          {items.map(({ product, oldPrice, salePrice, discountPct }, idx) => {
+          {items.map(({ product, salePrice }, idx) => {
             // Rotating soft pastel tile colors keyed off logo palette.
             const tilePalette = [
               "hsl(var(--logo-yellow) / 0.14)",
@@ -123,9 +123,6 @@ const RecommendedProducts = () => {
                   className="relative block overflow-hidden rounded-2xl ring-1 ring-foreground/[0.05] transition-shadow duration-300 group-hover:ring-foreground/[0.12] group-hover:shadow-[0_18px_40px_-24px_rgba(15,23,42,0.25)]"
                   style={{ backgroundColor: tileBg }}
                 >
-                  <span className="absolute left-3 top-3 z-10 inline-flex items-center rounded-full bg-[hsl(var(--logo-red))] px-2.5 py-[4px] text-[10px] font-bold tracking-[0.04em] text-white shadow-[0_4px_10px_-3px_hsl(var(--logo-red)/0.5)]">
-                    -{discountPct}%
-                  </span>
                   <div className="relative aspect-square w-full overflow-hidden">
                     {product.images[0] && (
                       <img
@@ -159,9 +156,6 @@ const RecommendedProducts = () => {
                   <div className="flex items-baseline gap-2">
                     <span className="text-[15px] font-bold text-[hsl(var(--logo-red))]">
                       {formatPrice(salePrice)}
-                    </span>
-                    <span className="text-[12px] text-muted-foreground/80 line-through">
-                      {formatPrice(oldPrice)}
                     </span>
                   </div>
 
