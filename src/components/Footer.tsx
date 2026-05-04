@@ -156,15 +156,15 @@ const Footer = () => {
             <Link to="/" aria-label="Party Planet — home" className="inline-flex">
                   <BrandLogo size="default" />
                 </Link>
-            <p className="mt-5 max-w-[40ch] text-[14px] leading-relaxed text-foreground/65">
+            <p className="mt-5 max-w-[40ch] text-[14px] leading-relaxed text-background/70">
               Tampa Bay's go-to party shop for custom balloon bouquets, costumes,
               and everything you need to throw an unforgettable party.
             </p>
 
-            <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-logo-green/15 via-logo-yellow/15 to-logo-orange/15 px-3.5 py-1.5 text-[12px] font-bold text-party-green ring-1 ring-party-green/25">
+            <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3.5 py-1.5 text-[12px] font-bold text-background ring-1 ring-white/15 backdrop-blur">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-party-green/60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-party-green" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-logo-green/70" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-logo-green" />
               </span>
               🎉 Same-day delivery in Tampa Bay
             </span>
@@ -175,7 +175,7 @@ const Footer = () => {
                   key={label}
                   href={href}
                   aria-label={label}
-                  className="group grid h-10 w-10 place-items-center rounded-full bg-muted/50 text-foreground/70 ring-1 ring-header-border/60 transition-all duration-300 hover:-translate-y-1 hover:rotate-[-8deg] hover:text-background hover:ring-2 focus-visible:outline-none focus-visible:ring-2"
+                  className="group relative grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-white/[0.06] text-background/80 ring-1 ring-white/15 transition-all duration-300 hover:-translate-y-1 hover:rotate-[-8deg] hover:text-background hover:ring-2 focus-visible:outline-none focus-visible:ring-2"
                   style={{
                     ['--social-bg' as string]: `hsl(var(--logo-${["red","blue","purple"][i]}))`,
                   }}
@@ -194,7 +194,7 @@ const Footer = () => {
           <div className="grid grid-cols-2 gap-8 md:col-span-7 md:grid-cols-3 lg:col-span-5 lg:gap-10">
             {COLUMNS.map((col, i) => (
               <nav key={col.title} aria-label={col.title}>
-                <h3 className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-foreground/70">
+                <h3 className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-background">
                   <span
                     className="h-2 w-2 rounded-full"
                     style={{ backgroundColor: `hsl(var(--logo-${["red","blue","purple"][i % 3]}))` }}
@@ -206,9 +206,9 @@ const Footer = () => {
                     <li key={item.label}>
                       <Link
                         to={item.href}
-                        className="group inline-flex items-center gap-1.5 text-foreground/70 transition-all duration-200 hover:translate-x-1 hover:text-party-green"
+                        className="group inline-flex items-center gap-1.5 text-background/65 transition-all duration-200 hover:translate-x-1 hover:text-background"
                       >
-                        <span className="h-1 w-0 rounded-full bg-party-green transition-all duration-200 group-hover:w-3" />
+                        <span className="h-1 w-0 rounded-full bg-logo-yellow transition-all duration-200 group-hover:w-3" />
                         {item.label}
                       </Link>
                     </li>
@@ -220,7 +220,7 @@ const Footer = () => {
 
           {/* Get in touch column */}
           <div className="md:col-span-12 lg:col-span-3">
-            <h3 className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-foreground/70">
+            <h3 className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-background">
               <span className="h-2 w-2 rounded-full bg-logo-orange" />
               Get in touch
             </h3>
@@ -233,7 +233,7 @@ const Footer = () => {
         </div>
 
         {/* ── Oversized wordmark ── */}
-        <div className="relative mt-16 hidden border-t border-header-border/50 pt-10 md:block" aria-hidden>
+        <div className="relative mt-16 hidden border-t border-white/10 pt-10 md:block" aria-hidden>
           <p
             className="animate-wordmark-shine select-none bg-clip-text text-center font-bold leading-[0.9] tracking-tight text-transparent"
             style={{
@@ -252,25 +252,25 @@ const Footer = () => {
         </div>
 
         {/* ── Bottom bar ── */}
-        <div className="mt-10 border-t border-header-border/60 py-6 md:mt-12">
+        <div className="mt-10 border-t border-white/10 py-6 md:mt-12">
           <div className="flex flex-col items-start justify-between gap-5 lg:flex-row lg:items-center">
-            <p className="text-[12px] text-foreground/55">
+            <p className="text-[12px] text-background/55">
               © {year} Party Planet · Tampa, FL — Made with{" "}
               <span aria-hidden>♥</span> for great parties.
             </p>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold tracking-tight text-foreground/65">
+              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold tracking-tight text-background/70">
                 <Lock className="h-3 w-3" strokeWidth={2.5} />
                 Safe &amp; Secure Checkout
               </span>
               <PaymentBadges />
             </div>
 
-            <ul className="flex flex-wrap gap-x-5 text-[12px] text-foreground/55">
+            <ul className="flex flex-wrap gap-x-5 text-[12px] text-background/55">
               {["Privacy", "Terms", "Cookies", "Accessibility"].map((l) => (
                 <li key={l}>
-                  <a href="#" className="transition-colors duration-200 hover:text-foreground">
+                  <a href="#" className="transition-colors duration-200 hover:text-background">
                     {l}
                   </a>
                 </li>
