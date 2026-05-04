@@ -107,23 +107,14 @@ export function useHydratedCatalog(): {
 } {
   const { bySlug, loading, error } = useWooCategories();
 
-  const catalog = useMemo(() => {
-    if (loading || error || bySlug.size === 0) return CATALOG;
-    return filterTree(CATALOG, bySlug);
-  }, [bySlug, loading, error]);
+  // Always show the full editorial CATALOG. Woo data is used elsewhere to
+  // enrich (counts, ids, images), but missing Woo slugs should never hide
+  // editorial categories — that previously caused entire top-level sections
+  // (Seasonal, Party Supplies, Themes) to disappear from the menu.
+  const catalog = useMemo(() => CATALOG, []);
+  // bySlug is still surfaced via useWooCategories() for callers that want to
+  // light up "live" badges or counts.
+  void bySlug;
 
   return { catalog, loading, error };
-}
-
-function filterTree(
-  nodes: Category[],
-  bySlug: Map<string, WooCategory>,
-): Category[] {
-  const out: Category[] = [];
-  for (const node of nodes) {
-    if (!bySlug.has(node.slug.toLowerCase())) continue;
-    const children = node.children ? filterTree(node.children, bySlug) : undefined;
-    out.push({ ...node, children });
-  }
-  return out;
 }
