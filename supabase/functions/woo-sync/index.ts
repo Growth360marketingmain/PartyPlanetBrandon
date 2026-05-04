@@ -12,6 +12,8 @@ const json = (status: number, body: unknown) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
+const normalizeSecret = (value: string | null) => value?.trim() ?? "";
+
 function getStoreOrigin(raw: string): string | null {
   if (!raw) return null;
   try {
@@ -164,17 +166,24 @@ Deno.serve(async (req) => {
   const kind = url.searchParams.get("kind") || "full";
 
   // Authorization: admins only OR cron secret header
-  const cronSecret = Deno.env.get("WOO_SYNC_SECRET");
-  const isCron = cronSecret && req.headers.get("x-sync-secret") === cronSecret;
+  const cronSecret = normalizeSecret(Deno.env.get("WOO_SYNC_SECRET"));
+  const requestSyncSecret = normalizeSecret(req.headers.get("x-sync-secret"));
+  const isCron = !!cronSecret && requestSyncSecret === cronSecret;
   let triggeredBy: string | null = null;
   // Allow service-role bearer (used by pg_cron / internal triggers)
   const authHeaderRaw = req.headers.get("Authorization") ?? "";
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   const isServiceRole =
     !!serviceRoleKey && authHeaderRaw === `Bearer ${serviceRoleKey}`;
+
+  console.log(
+    `[woo-sync] auth check kind=${kind} hasSyncSecret=${!!requestSyncSecret} syncSecretLength=${requestSyncSecret.length} envSecretConfigured=${!!cronSecret} envSecretLength=${cronSecret.length} hasAuthorization=${!!authHeaderRaw} isCron=${isCron} isServiceRole=${isServiceRole}`,
+  );
+
   if (!isCron && !isServiceRole) {
     const authH = req.headers.get("Authorization") ?? "";
     if (!authH.startsWith("Bearer ")) {
+      console.warn("[woo-sync] unauthorized: missing bearer auth and x-sync-secret did not match");
       return json(401, { error: "Unauthorized" });
     }
     const userClient = createClient(
