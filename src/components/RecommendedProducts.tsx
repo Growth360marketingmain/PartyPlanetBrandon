@@ -157,7 +157,7 @@ const RecommendedProducts = () => {
                   </div>
 
                   <div className="flex items-baseline gap-2">
-                    <span className="text-[15px] font-bold text-[hsl(var(--logo-red))]">
+                    <span className="text-[15px] font-bold text-foreground">
                       {formatPrice(salePrice)}
                     </span>
                   </div>
@@ -173,7 +173,7 @@ const RecommendedProducts = () => {
                         price: salePrice,
                       })
                     }
-                    className="mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-[hsl(var(--logo-purple))] hover:shadow-[0_10px_22px_-10px_hsl(var(--logo-purple)/0.7)]"
+                    className="mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-sage text-[12px] font-bold uppercase tracking-[0.1em] text-sage-foreground shadow-[0_6px_16px_-8px_hsl(var(--sage)/0.55)] transition-all hover:bg-sage/90 hover:shadow-[0_10px_22px_-10px_hsl(var(--sage)/0.7)]"
                   >
                     <ShoppingBag className="h-3.5 w-3.5" />
                     Add to cart
