@@ -1,7 +1,8 @@
 import { SlidersHorizontal } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import FilterSidebar, { type FiltersState } from "./FilterSidebar";
+import DynamicFilterSidebar, { type DynamicFiltersState } from "./DynamicFilterSidebar";
 import CategorySidebar from "@/components/shop/CategorySidebar";
+import type { FacetConfig } from "@/lib/woo/useCategoryFacets";
 
 export const FilterDrawer = ({
   value,
@@ -9,12 +10,16 @@ export const FilterDrawer = ({
   onReset,
   resultCount,
   activePath,
+  facets,
+  loading,
 }: {
-  value: FiltersState;
-  onChange: (next: FiltersState) => void;
+  value: DynamicFiltersState;
+  onChange: (next: DynamicFiltersState) => void;
   onReset: () => void;
   resultCount: number;
   activePath?: string[];
+  facets: FacetConfig[];
+  loading?: boolean;
 }) => (
   <Sheet>
     <SheetTrigger asChild>
@@ -30,7 +35,7 @@ export const FilterDrawer = ({
       <h2 className="mb-5 font-display text-[22px] font-medium tracking-tight">Browse</h2>
       <CategorySidebar activePath={activePath} />
       <div className="my-6 h-px bg-header-border/70" />
-      <FilterSidebar value={value} onChange={onChange} onReset={onReset} activePath={activePath} />
+      <DynamicFilterSidebar facets={facets} value={value} onChange={onChange} onReset={onReset} loading={loading} />
       <div className="sticky bottom-0 -mx-5 mt-8 border-t border-header-border bg-background p-5">
         <SheetClose asChild>
           <button
