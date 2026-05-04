@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 
 export type WooProduct = {
   id: number;
@@ -56,11 +55,16 @@ export function useWooProducts(category?: string, perPage = 10): State {
         const params = new URLSearchParams();
         if (category) params.set("category", category);
         params.set("per_page", String(perPage));
-        const { data, error } = await supabase.functions.invoke(
-          `woo-products?${params.toString()}`,
-        );
+        const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/woo-products`;
+        const res = await fetch(`${base}?${params.toString()}`, {
+          headers: {
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+        });
         if (cancelled) return;
-        if (error) throw error;
+        if (!res.ok) throw new Error(`woo-products ${res.status}`);
+        const data = await res.json();
         const products: WooProduct[] = Array.isArray(data?.products) ? data.products : [];
         cache.set(key, products);
         setState({ products, loading: false, error: null });
