@@ -298,16 +298,16 @@ const ContactRow = ({
   <li>
     <a
       href={href}
-      className="group flex items-start gap-3 text-foreground/75 transition-colors hover:text-party-green"
+      className="group flex items-start gap-3 text-background/80 transition-colors hover:text-background"
     >
-      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-party-green/8 text-party-green ring-1 ring-party-green/15 transition-colors group-hover:bg-party-green group-hover:text-background group-hover:ring-party-green">
+      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/[0.06] text-logo-yellow ring-1 ring-white/15 transition-colors group-hover:bg-logo-yellow group-hover:text-foreground group-hover:ring-logo-yellow">
         <Icon className="h-3.5 w-3.5" />
       </span>
       <span className="leading-tight">
-        <span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-foreground/50">
+        <span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-background/50">
           {label}
         </span>
-        <span className="mt-0.5 block text-[13.5px] font-semibold tracking-tight text-foreground group-hover:text-party-green">
+        <span className="mt-0.5 block text-[13.5px] font-semibold tracking-tight text-background group-hover:text-logo-yellow">
           {value}
         </span>
       </span>
