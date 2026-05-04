@@ -11,7 +11,6 @@ import FilterSidebar, { type FiltersState } from "@/components/shop/filters/Filt
 import FilterDrawer from "@/components/shop/filters/FilterDrawer";
 import SortDropdown, { type SortValue } from "@/components/shop/filters/SortDropdown";
 import ActiveFilterChips from "@/components/shop/filters/ActiveFilterChips";
-import { useProducts } from "@/lib/woo";
 import { useWooProducts } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
