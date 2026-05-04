@@ -134,6 +134,48 @@ export type Database = {
         }
         Relationships: []
       }
+      sync_jobs: {
+        Row: {
+          categories_synced: number
+          error: string | null
+          id: string
+          kind: string
+          last_synced_page: number
+          per_page: number
+          products_synced: number
+          started_at: string
+          status: string
+          total_pages: number | null
+          updated_at: string
+        }
+        Insert: {
+          categories_synced?: number
+          error?: string | null
+          id?: string
+          kind: string
+          last_synced_page?: number
+          per_page?: number
+          products_synced?: number
+          started_at?: string
+          status?: string
+          total_pages?: number | null
+          updated_at?: string
+        }
+        Update: {
+          categories_synced?: number
+          error?: string | null
+          id?: string
+          kind?: string
+          last_synced_page?: number
+          per_page?: number
+          products_synced?: number
+          started_at?: string
+          status?: string
+          total_pages?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       sync_runs: {
         Row: {
           categories_synced: number
