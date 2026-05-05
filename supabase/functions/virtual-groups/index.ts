@@ -102,9 +102,10 @@ function stripBalloonSize(name: string): { base: string; sizeLabel: string | nul
 
 function sizeSortKey(label: string): number {
   const l = label.toLowerCase();
-  // balloon inches
   const inch = l.match(/(\d+)\s*(?:inch|in|")/);
   if (inch) return parseInt(inch[1], 10);
+  const q = l.match(/^(\d+)\s*q$/);
+  if (q) return 1000 + parseInt(q[1], 10);
   const order = ["xxs","xs","s","small","m","medium","l","large","xl","x-large","xxl","2xl","3xl","4xl","5xl"];
   for (let i = 0; i < order.length; i++) if (l === order[i] || l.startsWith(order[i] + " ")) return 100 + i;
   const num = l.match(/^(\d+)/);
@@ -141,8 +142,42 @@ function isCostume(p: ProductRow): boolean {
 
 function isLatexBalloon(p: ProductRow): boolean {
   const slugs = [...(p.category_slugs || []), ...(p.derived_category_slugs || [])].map((x) => x.toLowerCase());
-  if (slugs.some((s) => s.includes("latex"))) return true;
-  return /\blatex\b/i.test(p.name);
+  if (slugs.some((s) => s.includes("latex") || s === "260q" || s.endsWith("-inch") || s === "balloons")) {
+    // Only count if also clearly a latex SKU (not a mask, etc.)
+    if (/\blatex\b/i.test(p.name) || slugs.some((s) => s.includes("latex") || s === "260q")) return true;
+  }
+  return /\blatex\s+balloon/i.test(p.name);
+}
+
+// Color detection from multiple signals (title, normalized fields, slugs).
+const COLOR_WORDS = [
+  "white","black","silver","gold","rose gold","red","crimson","burgundy","maroon",
+  "pink","hot pink","light pink","fuchsia","magenta","coral","peach","salmon",
+  "orange","yellow","mustard","cream","ivory","beige","tan","brown","chocolate",
+  "green","lime","mint","sage","emerald","forest","teal","turquoise","aqua",
+  "blue","navy","royal blue","baby blue","sky blue","light blue","cobalt",
+  "purple","lavender","lilac","violet","plum","mauve","grey","gray","clear","assorted","multi","rainbow",
+];
+function detectColor(p: ProductRow): { exact: string | null; family: string | null } {
+  const exact = (p.color_exact && p.color_exact[0]) || null;
+  const family = (p.color_family && p.color_family[0]) || null;
+  if (exact || family) return { exact, family };
+  const lname = p.name.toLowerCase();
+  for (const c of COLOR_WORDS) {
+    if (new RegExp(`\\b${c.replace(/ /g, "\\s+")}\\b`, "i").test(lname)) {
+      return { exact: c.replace(/\b\w/g, (x) => x.toUpperCase()), family: null };
+    }
+  }
+  // From "shop by color" style slugs
+  const slugs = [...(p.category_slugs || []), ...(p.derived_category_slugs || [])];
+  for (const s of slugs) {
+    const m = s.match(/^(?:color-|shop-by-color-)?([a-z]+(?:-[a-z]+)?)$/);
+    if (m && COLOR_WORDS.includes(m[1].replace(/-/g, " "))) {
+      const c = m[1].replace(/-/g, " ");
+      return { exact: c.replace(/\b\w/g, (x) => x.toUpperCase()), family: null };
+    }
+  }
+  return { exact: null, family: null };
 }
 
 // Group key normalization: lower, strip non-alnum
