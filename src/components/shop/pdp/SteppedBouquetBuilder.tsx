@@ -423,58 +423,48 @@ function PickGrid({
           type="button"
           onClick={onAdd}
           aria-label={`${placeholder}. Tap to choose.`}
-          className="focus-ring group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl border-2 border-dashed border-border-subtle bg-[linear-gradient(135deg,hsl(var(--cream)/0.45),hsl(var(--background)))] p-3.5 text-left text-foreground/60 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-out motion-safe:hover:-translate-y-0.5 hover:border-foreground/50 hover:bg-background hover:text-foreground hover:shadow-[0_12px_28px_-12px_hsl(var(--foreground)/0.28)]"
+          className="focus-ring group relative flex aspect-square w-full max-w-[180px] flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border-subtle bg-[linear-gradient(135deg,hsl(var(--cream)/0.5),hsl(var(--background)))] p-4 text-foreground/55 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-out motion-safe:hover:-translate-y-0.5 hover:border-foreground/55 hover:bg-background hover:text-foreground hover:shadow-[0_14px_32px_-14px_hsl(var(--foreground)/0.3)]"
         >
-          <span className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-background ring-1 ring-border-subtle transition-[box-shadow,background-color] duration-300 group-hover:ring-foreground/30">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground/[0.04] text-foreground/55 ring-1 ring-border-subtle/70 transition-[transform,background-color,color,box-shadow] duration-300 group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground motion-safe:group-hover:scale-110">
-              <Plus className="h-4 w-4" strokeWidth={2.25} />
-            </span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-background text-foreground/55 ring-1 ring-border-subtle transition-[transform,background-color,color,box-shadow] duration-300 group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground motion-safe:group-hover:scale-110">
+            <Plus className="h-5 w-5" strokeWidth={2.25} />
           </span>
-          <div className="min-w-0 flex-1 leading-tight">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground/40 transition-colors group-hover:text-foreground/55">Tap to choose</p>
-            <p className="mt-1 text-[15px] font-semibold tracking-[-0.01em] text-foreground/85">{placeholder}</p>
-            <p className="mt-1 text-[11px] text-foreground/50">Browse curated options</p>
-          </div>
-          <ChevronDown className="h-4 w-4 -rotate-90 text-foreground/35 transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-foreground/70" />
+          <span className="mt-3 text-center text-[11.5px] font-semibold uppercase tracking-[0.16em] text-foreground/55 transition-colors group-hover:text-foreground/85">
+            {placeholder}
+          </span>
         </button>
       );
     }
     return (
-      <div className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-foreground/15 bg-background p-3.5 shadow-[0_4px_18px_-10px_hsl(var(--foreground)/0.22)] transition-[box-shadow,border-color] duration-300 ease-out motion-safe:animate-fade-in hover:border-foreground/35 hover:shadow-[0_10px_28px_-10px_hsl(var(--foreground)/0.3)]">
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-[linear-gradient(180deg,hsl(var(--sage)),hsl(var(--sage)/0.3))]" />
-        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,hsl(var(--cream)/0.7),hsl(var(--background)))] ring-1 ring-border-subtle/70 transition-transform duration-500 motion-safe:group-hover:scale-[1.02]">
-          {item.image ? (
-            <img src={item.image} alt={item.name} className="h-full w-full object-contain p-2 transition-transform duration-500 motion-safe:group-hover:scale-110" />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-[10px] text-foreground/40">No image</div>
-          )}
-          <span className="absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-sage text-sage-foreground shadow-[0_3px_8px_hsl(var(--sage)/0.4)] ring-2 ring-background motion-safe:animate-scale-in">
-            <Check className="h-3.5 w-3.5" strokeWidth={3} />
-          </span>
-        </div>
-        <div className="min-w-0 flex-1 leading-snug">
-          <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-sage">Selected</p>
-          <p className="mt-1 text-[14px] font-semibold tracking-[-0.005em] line-clamp-2 break-words" title={item.name}>{item.name}</p>
-          {item.price != null && item.price > 0 && (
-            <p className="mt-1 text-[11.5px] font-medium tabular-nums text-foreground/65">+${item.price.toFixed(2)}</p>
-          )}
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <button
-            type="button"
-            aria-label="Remove"
-            onClick={() => onRemove(0)}
-            className="focus-ring flex h-7 w-7 items-center justify-center rounded-full text-foreground/40 transition-colors duration-200 hover:bg-foreground/5 hover:text-foreground"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={onAdd}
-            className="focus-ring rounded-full border border-border-subtle bg-background px-3.5 py-1.5 text-[11.5px] font-semibold text-foreground/75 transition-[background-color,border-color,color] duration-200 hover:border-foreground hover:bg-foreground hover:text-background"
-          >
-            Change
-          </button>
+      <div className="group relative aspect-square w-full max-w-[180px] overflow-hidden rounded-2xl border border-foreground/15 bg-background shadow-[0_6px_22px_-12px_hsl(var(--foreground)/0.28)] transition-[box-shadow,border-color,transform] duration-300 ease-out motion-safe:animate-fade-in hover:border-foreground/35 hover:shadow-[0_12px_32px_-12px_hsl(var(--foreground)/0.34)] motion-safe:hover:-translate-y-0.5">
+        {item.image ? (
+          <img
+            src={item.image}
+            alt=""
+            aria-hidden="true"
+            className="h-full w-full object-contain p-3 transition-transform duration-500 motion-safe:group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-[10px] text-foreground/40">No image</div>
+        )}
+        {/* Hover overlay with Change/Remove */}
+        <div className="pointer-events-none absolute inset-0 flex items-end justify-center bg-[linear-gradient(180deg,transparent_55%,hsl(var(--foreground)/0.55))] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
+          <div className="pointer-events-auto mb-3 flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onAdd}
+              className="focus-ring rounded-full bg-background/95 px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-md transition-colors hover:bg-background"
+            >
+              Change
+            </button>
+            <button
+              type="button"
+              aria-label="Remove"
+              onClick={() => onRemove(0)}
+              className="focus-ring flex h-7 w-7 items-center justify-center rounded-full bg-background/95 text-foreground shadow-md transition-colors hover:bg-foreground hover:text-background"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -539,57 +529,59 @@ function LatexPicker({
           type="button"
           onClick={onAdd}
           aria-label="Pick a balloon style"
-          className="focus-ring group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl border-2 border-dashed border-border-subtle bg-[linear-gradient(135deg,hsl(var(--cream)/0.45),hsl(var(--background)))] p-3.5 text-left text-foreground/60 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-out motion-safe:hover:-translate-y-0.5 hover:border-foreground/50 hover:bg-background hover:text-foreground hover:shadow-[0_12px_28px_-12px_hsl(var(--foreground)/0.28)]"
+          className="focus-ring group relative flex aspect-square w-full max-w-[180px] flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border-subtle bg-[linear-gradient(135deg,hsl(var(--cream)/0.5),hsl(var(--background)))] p-4 text-foreground/55 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-out motion-safe:hover:-translate-y-0.5 hover:border-foreground/55 hover:bg-background hover:text-foreground hover:shadow-[0_14px_32px_-14px_hsl(var(--foreground)/0.3)]"
         >
-          <span className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-background ring-1 ring-border-subtle transition-[box-shadow] duration-300 group-hover:ring-foreground/30">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground/[0.04] text-foreground/55 ring-1 ring-border-subtle/70 transition-[transform,background-color,color,box-shadow] duration-300 group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground motion-safe:group-hover:scale-110">
-              <Plus className="h-4 w-4" strokeWidth={2.25} />
-            </span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-background text-foreground/55 ring-1 ring-border-subtle transition-[transform,background-color,color,box-shadow] duration-300 group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground motion-safe:group-hover:scale-110">
+            <Plus className="h-5 w-5" strokeWidth={2.25} />
           </span>
-          <div className="min-w-0 flex-1 leading-tight">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground/40 transition-colors group-hover:text-foreground/55">Tap to choose</p>
-            <p className="mt-1 text-[15px] font-semibold tracking-[-0.01em] text-foreground/85">Pick a balloon style</p>
-            <p className="mt-1 text-[11px] text-foreground/50">Add up to {maxStyles} styles · {totalMax} balloons total</p>
-          </div>
-          <ChevronDown className="h-4 w-4 -rotate-90 text-foreground/35 transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-foreground/70" />
+          <span className="mt-3 text-center text-[11.5px] font-semibold uppercase tracking-[0.16em] text-foreground/55 transition-colors group-hover:text-foreground/85">
+            Pick a balloon
+          </span>
         </button>
       ) : (
-        <ul className="space-y-2.5">
+        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {groups.map(({ item, count }, idx) => (
             <li
               key={item.id}
               style={{ animationDelay: `${idx * 40}ms` }}
-              className="group relative flex items-center gap-4 overflow-hidden rounded-2xl border border-foreground/15 bg-background p-3.5 shadow-[0_4px_18px_-10px_hsl(var(--foreground)/0.22)] transition-[box-shadow,border-color] duration-300 ease-out motion-safe:animate-fade-in hover:border-foreground/35 hover:shadow-[0_10px_28px_-10px_hsl(var(--foreground)/0.3)]"
+              className="group relative flex aspect-square flex-col overflow-hidden rounded-2xl border border-foreground/15 bg-background shadow-[0_6px_22px_-12px_hsl(var(--foreground)/0.28)] transition-[box-shadow,border-color,transform] duration-300 ease-out motion-safe:animate-fade-in hover:border-foreground/35 hover:shadow-[0_12px_32px_-12px_hsl(var(--foreground)/0.34)] motion-safe:hover:-translate-y-0.5"
             >
-              <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-[linear-gradient(180deg,hsl(var(--logo-pink)),hsl(var(--logo-blue)))]" />
-              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,hsl(var(--cream)/0.7),hsl(var(--background)))] ring-1 ring-border-subtle/70 transition-transform duration-500 motion-safe:group-hover:scale-[1.02]">
-                {item.image ? (
-                  <img src={item.image} alt={item.name} className="h-full w-full object-contain p-2 transition-transform duration-500 motion-safe:group-hover:scale-110" />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-[10px] text-foreground/40">No image</div>
-                )}
-                <span className="absolute -top-1.5 -right-1.5 flex h-6 min-w-[1.6rem] items-center justify-center rounded-full bg-foreground px-1.5 text-[11px] font-bold tabular-nums text-background shadow-md ring-2 ring-background">
-                  ×{count}
-                </span>
-              </div>
-              <div className="min-w-0 flex-1 leading-snug">
-                <p className="text-[14px] font-semibold tracking-[-0.005em] line-clamp-2 break-words" title={item.name}>{item.name}</p>
-                {item.price != null && item.price > 0 && (
-                  <p className="mt-1 text-[11px] tabular-nums text-foreground/55">${item.price.toFixed(2)} ea</p>
-                )}
-              </div>
-              <div className="flex items-center gap-1 rounded-full border border-border-subtle bg-cream/40 p-1 shadow-inner">
+              {item.image ? (
+                <img
+                  src={item.image}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-full w-full flex-1 object-contain p-3 transition-transform duration-500 motion-safe:group-hover:scale-[1.04]"
+                />
+              ) : (
+                <div className="flex h-full w-full flex-1 items-center justify-center text-[10px] text-foreground/40">No image</div>
+              )}
+              {/* Quantity badge top-left */}
+              <span className="absolute left-2 top-2 flex h-6 min-w-[1.6rem] items-center justify-center rounded-full bg-foreground px-1.5 text-[11px] font-bold tabular-nums text-background shadow-md">
+                ×{count}
+              </span>
+              {/* Remove top-right */}
+              <button
+                type="button"
+                aria-label="Remove balloon"
+                onClick={() => onSetQty(item, 0)}
+                className="focus-ring absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-background/90 text-foreground/65 shadow opacity-0 transition-opacity duration-200 hover:bg-foreground hover:text-background group-hover:opacity-100 group-focus-within:opacity-100"
+              >
+                <X className="h-3 w-3" />
+              </button>
+              {/* Bottom stepper bar */}
+              <div className="flex items-center justify-between gap-1 border-t border-border-subtle/70 bg-cream/40 px-2 py-1.5">
                 <button
                   type="button"
                   aria-label="Decrease"
                   onClick={() => onSetQty(item, count - 1)}
-                  className="focus-ring flex h-8 w-8 items-center justify-center rounded-full bg-background text-foreground/75 ring-1 ring-border-subtle transition-[transform,background-color,color,box-shadow] duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95 hover:bg-foreground hover:text-background hover:ring-foreground"
+                  className="focus-ring flex h-7 w-7 items-center justify-center rounded-full bg-background text-foreground/75 ring-1 ring-border-subtle transition-[transform,background-color,color,box-shadow] duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95 hover:bg-foreground hover:text-background hover:ring-foreground"
                 >
-                  <Minus className="h-3.5 w-3.5" strokeWidth={2.5} />
+                  <Minus className="h-3 w-3" strokeWidth={2.5} />
                 </button>
                 <span
                   key={count}
-                  className="min-w-[1.75rem] text-center text-[15px] font-bold tabular-nums motion-safe:animate-scale-in"
+                  className="text-[13px] font-bold tabular-nums motion-safe:animate-scale-in"
                 >
                   {count}
                 </span>
@@ -598,13 +590,29 @@ function LatexPicker({
                   aria-label="Increase"
                   onClick={() => onSetQty(item, count + 1)}
                   disabled={remaining <= 0}
-                  className="focus-ring flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background ring-1 ring-foreground transition-[transform,background-color,color,box-shadow] duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:bg-foreground/15 disabled:text-foreground/35 disabled:ring-foreground/15 motion-safe:disabled:hover:scale-100"
+                  className="focus-ring flex h-7 w-7 items-center justify-center rounded-full bg-foreground text-background ring-1 ring-foreground transition-[transform,background-color,color,box-shadow] duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:bg-foreground/15 disabled:text-foreground/35 disabled:ring-foreground/15 motion-safe:disabled:hover:scale-100"
                 >
-                  <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
+                  <Plus className="h-3 w-3" strokeWidth={2.5} />
                 </button>
               </div>
             </li>
           ))}
+          {/* Add another style tile */}
+          {canAddStyle && (
+            <li>
+              <button
+                type="button"
+                onClick={onAdd}
+                aria-label="Add another balloon style"
+                className="focus-ring group flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-subtle bg-[linear-gradient(135deg,hsl(var(--cream)/0.5),hsl(var(--background)))] p-3 text-foreground/55 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-out motion-safe:hover:-translate-y-0.5 hover:border-foreground/55 hover:bg-background hover:text-foreground hover:shadow-[0_12px_28px_-14px_hsl(var(--foreground)/0.28)]"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground/55 ring-1 ring-border-subtle transition-[transform,background-color,color,box-shadow] duration-300 group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground motion-safe:group-hover:scale-110">
+                  <Plus className="h-4 w-4" strokeWidth={2.25} />
+                </span>
+                <span className="text-center text-[10px] font-semibold uppercase tracking-[0.14em]">Add style</span>
+              </button>
+            </li>
+          )}
         </ul>
       )}
 
@@ -617,15 +625,11 @@ function LatexPicker({
             <span className="font-bold text-foreground tabular-nums">{groups.length}</span>
             <span className="text-foreground/45">/{maxStyles}</span> styles
           </p>
-          <button
-            type="button"
-            onClick={onAdd}
-            disabled={!canAddStyle}
-            className="focus-ring inline-flex items-center gap-1.5 rounded-full border border-foreground bg-foreground px-3.5 py-1.5 text-[11.5px] font-semibold text-background transition-[transform,background-color,color,border-color] duration-200 motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97] disabled:cursor-not-allowed disabled:border-foreground/15 disabled:bg-foreground/10 disabled:text-foreground/40 motion-safe:disabled:hover:scale-100"
-          >
-            <Plus className="h-3 w-3" strokeWidth={2.5} />
-            {groups.length >= maxStyles ? "Style limit reached" : remaining <= 0 ? "Bouquet full" : "Add another style"}
-          </button>
+          {!canAddStyle && (
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/55">
+              {groups.length >= maxStyles ? "Style limit reached" : "Bouquet full"}
+            </span>
+          )}
         </div>
       )}
     </div>

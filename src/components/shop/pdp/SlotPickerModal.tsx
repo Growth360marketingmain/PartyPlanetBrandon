@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { X, Search, Check } from "lucide-react";
+import { X, Search } from "lucide-react";
 import type { SlotItem } from "@/lib/bouquet-slots";
 
 type Props = {
@@ -165,7 +165,6 @@ export default function SlotPickerModal({
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
               {filtered.map((item) => {
                 const selected = item.id === selectedId;
-                const fam = item.color_family?.[0];
                 return (
                   <button
                     key={item.id}
@@ -178,16 +177,12 @@ export default function SlotPickerModal({
                         : "border-border-subtle hover:border-foreground/50 hover:shadow-[0_8px_20px_-8px_hsl(var(--foreground)/0.22)]")
                     }
                   >
-                    {selected && (
-                      <span className="absolute right-2 top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background shadow-md">
-                        <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-                      </span>
-                    )}
-                    <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[linear-gradient(135deg,hsl(var(--cream)/0.6),hsl(var(--background)))] ring-1 ring-border-subtle/60">
+                    <div className={`relative aspect-square w-full overflow-hidden rounded-xl bg-[linear-gradient(135deg,hsl(var(--cream)/0.6),hsl(var(--background)))] ring-1 transition-[box-shadow,ring] duration-200 ${selected ? "ring-2 ring-foreground shadow-[0_8px_22px_-10px_hsl(var(--foreground)/0.4)]" : "ring-border-subtle/60"}`}>
                       {item.image ? (
                         <img
                           src={item.image}
-                          alt={item.name}
+                          alt=""
+                          aria-hidden="true"
                           loading="lazy"
                           className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-110"
                         />
@@ -196,24 +191,8 @@ export default function SlotPickerModal({
                           No image
                         </div>
                       )}
-                      {fam && (
-                        <span
-                          className="absolute bottom-1.5 left-1.5 h-3.5 w-3.5 rounded-full ring-2 ring-background shadow-sm"
-                          style={{ backgroundColor: colorSwatch(fam) }}
-                          title={fam}
-                        />
-                      )}
                     </div>
-                    <div className="px-0.5 pb-0.5">
-                      <p className="line-clamp-2 text-[12px] font-medium leading-snug text-foreground">
-                        {item.name}
-                      </p>
-                      {item.price != null && item.price > 0 && (
-                        <p className="mt-1 text-[11px] font-semibold tabular-nums text-foreground/70">
-                          ${item.price.toFixed(2)}
-                        </p>
-                      )}
-                    </div>
+                    <span className="sr-only">{item.name}</span>
                   </button>
                 );
               })}
