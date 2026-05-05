@@ -265,7 +265,7 @@ const Product = () => {
         slug: product.slug,
         name: cartName,
         image: cartImage,
-        price: effectivePrice,
+        price: effectivePrice + addOnTotal,
         variantSummary: cartVariantSummary,
         customizations: meta,
         quantity: qty,
