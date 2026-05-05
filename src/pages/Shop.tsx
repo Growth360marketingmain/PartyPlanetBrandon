@@ -50,6 +50,10 @@ const Shop = () => {
   });
   const [sort, setSort] = useState<SortValue>((params.get("sort") as SortValue) || "featured");
 
+  // Pagination — Load More appends pages.
+  const PER_PAGE = 48;
+  const [page, setPage] = useState(1);
+
   // In-page search box (debounced) — scoped to the current category.
   const [searchInput, setSearchInput] = useState<string>(params.get("q") ?? "");
   const [searchQuery, setSearchQuery] = useState<string>(params.get("q") ?? "");
@@ -71,8 +75,12 @@ const Shop = () => {
     setSort("featured");
     setSearchInput("");
     setSearchQuery("");
+    setPage(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
+
+  // Reset to page 1 whenever filters/sort/search change
+  useEffect(() => { setPage(1); }, [filters, sort, searchQuery]);
 
   // Sync URL <-> filter state for shareable links (excluding category, which is in the path).
   useEffect(() => {
@@ -100,22 +108,33 @@ const Shop = () => {
       ? (topSlug as EditorialSlug)
       : undefined;
 
-  const sortMap: Record<SortValue, "popular" | "newest" | "price_asc" | "price_desc"> = {
-    featured: "popular",
+  const sortMap: Record<SortValue, NonNullable<Parameters<typeof useDbProducts>[0]["sort"]>> = {
+    featured: "featured",
+    "best-sellers": "best_sellers",
     newest: "newest",
     "price-asc": "price_asc",
     "price-desc": "price_desc",
+    "name-asc": "name_asc",
+    "name-desc": "name_desc",
+    "in-stock": "in_stock",
+    "on-sale": "on_sale",
+    updated: "updated",
     rating: "popular",
   };
 
+  // Editorial top-level (e.g. /shop/balloons) → multi-slug roll-up.
+  // Deep paths (e.g. /shop/balloons/latex) → single slug + descendants.
   const queryCategory = isLeafQuery ? leafSlug : undefined;
+  const queryCategories = editorialSlug ? EDITORIAL_TO_WOO[editorialSlug] : undefined;
   const { rows, total, loading } = useDbProducts({
     category: queryCategory,
-    includeChildren: isLeafQuery,
+    categories: queryCategories,
+    includeChildren: isLeafQuery || !!editorialSlug,
     onSale: filters.onSaleOnly,
     search: searchQuery || undefined,
-    sort: sortMap[sort] ?? "popular",
-    perPage: 48,
+    sort: sortMap[sort] ?? "featured",
+    page,
+    perPage: PER_PAGE * page,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
     facets: filters.facets,
@@ -133,6 +152,7 @@ const Shop = () => {
     setSort("featured");
     setSearchInput("");
     setSearchQuery("");
+    setPage(1);
   };
 
   const isRoot = activePath.length === 0;
@@ -213,9 +233,21 @@ const Shop = () => {
                       loading={facetsLoading}
                     />
                     <p className="text-[13px] text-foreground/65">
-                      Showing{" "}
-                      <strong className="font-semibold text-foreground tabular-nums">{total}</strong>{" "}
-                      {total === 1 ? "product" : "products"}
+                      {total === 0 ? (
+                        <>No products</>
+                      ) : (
+                        <>
+                          Showing{" "}
+                          <strong className="font-semibold text-foreground tabular-nums">
+                            1–{Math.min(products.length, total).toLocaleString()}
+                          </strong>{" "}
+                          of{" "}
+                          <strong className="font-semibold text-foreground tabular-nums">
+                            {total.toLocaleString()}
+                          </strong>{" "}
+                          {activeLeaf ? activeLeaf.name : total === 1 ? "product" : "products"}
+                        </>
+                      )}
                       {searchQuery && (
                         <> for &ldquo;<span className="font-medium text-foreground">{searchQuery}</span>&rdquo;</>
                       )}
@@ -267,7 +299,22 @@ const Shop = () => {
                     ctaHref="/shop"
                   />
                 ) : (
-                  <ProductGrid products={products} />
+                  <>
+                    <ProductGrid products={products} />
+                    {products.length < total && (
+                      <div className="mt-10 flex justify-center">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setPage((p) => p + 1)}
+                          disabled={loading}
+                          className="h-11 px-8 text-[13px] font-semibold"
+                        >
+                          {loading ? "Loading…" : `Load more (${(total - products.length).toLocaleString()} left)`}
+                        </Button>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </div>
