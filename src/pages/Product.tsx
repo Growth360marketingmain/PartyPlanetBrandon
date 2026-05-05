@@ -259,20 +259,20 @@ const Product = () => {
 
   const handleAdd = () => {
     if (isCustomBouquet) {
-      const missing = validateRequired(customFields, customValues);
+      const missing = validateSlotSelection(bouquetSlots, slotSelection);
       if (missing.length) {
         setCustomError(`Please choose: ${missing.join(", ")}`);
         return;
       }
       setCustomError(null);
-      const meta = valuesToCartMeta(customFields, customValues);
+      const meta = selectionToCartMeta(bouquetSlots, slotSelection);
       addItem({
         productId: cartProductId,
         variationId,
         slug: product.slug,
         name: cartName,
         image: cartImage,
-        price: effectivePrice + addOnTotal,
+        price: effectivePrice,
         variantSummary: cartVariantSummary,
         customizations: meta,
         quantity: qty,
