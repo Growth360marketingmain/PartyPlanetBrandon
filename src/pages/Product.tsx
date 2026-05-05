@@ -363,8 +363,15 @@ const Product = () => {
           {/* Main 3-column product area */}
           <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-16">
             {/* LEFT: Gallery — dominant, sticks while customizing */}
-            <div className="lg:col-span-7 lg:self-start lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:[transform:translateZ(0)] lg:will-change-transform">
-              <div className="lg:max-h-[calc(100vh-7rem)] lg:overflow-hidden">
+            <div
+              className={
+                "lg:col-span-7 lg:self-start " +
+                (isCustomBouquet
+                  ? ""
+                  : "lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:[transform:translateZ(0)] lg:will-change-transform")
+              }
+            >
+              <div className={isCustomBouquet ? "" : "lg:max-h-[calc(100vh-7rem)] lg:overflow-hidden"}>
                 <Gallery images={galleryImages} alt={product.name} />
               </div>
             </div>
@@ -503,50 +510,54 @@ const Product = () => {
               ) : isCustomBouquet ? (
                 <>
                   <div className="h-px w-full bg-border-subtle" />
-                  {/* Bouquet fulfillment + rules strip */}
-                  <div className="grid gap-2 rounded-2xl bg-[linear-gradient(135deg,hsl(var(--logo-blue)/0.10),hsl(var(--logo-pink)/0.06))] p-3.5 ring-1 ring-[hsl(var(--logo-blue)/0.22)]">
-                    <div className="flex items-start gap-2.5">
-                      <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--logo-blue))]" strokeWidth={2.25} />
-                      <p className="text-[12.5px] leading-snug text-foreground/80">
-                        <span className="font-semibold text-foreground">Local delivery from our shop</span> or free in-store pickup. Bouquets are the only items we deliver.
-                      </p>
+                  <div className="lg:sticky lg:top-24 lg:z-10 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:[scrollbar-gutter:stable] lg:[transform:translateZ(0)]">
+                    {/* Bouquet fulfillment + rules strip */}
+                    <div className="grid gap-2 rounded-2xl bg-[linear-gradient(135deg,hsl(var(--logo-blue)/0.10),hsl(var(--logo-pink)/0.06))] p-3.5 ring-1 ring-[hsl(var(--logo-blue)/0.22)]">
+                      <div className="flex items-start gap-2.5">
+                        <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--logo-blue))]" strokeWidth={2.25} />
+                        <p className="text-[12.5px] leading-snug text-foreground/80">
+                          <span className="font-semibold text-foreground">Local delivery from our shop</span> or free in-store pickup. Bouquets are the only items we deliver.
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <ShoppingBasket className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--logo-pink))]" strokeWidth={2.25} />
+                        <p className="text-[12.5px] leading-snug text-foreground/80">
+                          <span className="font-semibold text-foreground">Transport bag included</span> — required to keep balloons photo-ready.
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <ShieldOff className="mt-0.5 h-4 w-4 shrink-0 text-foreground/55" strokeWidth={2.25} />
+                        <p className="text-[12.5px] leading-snug text-foreground/80">
+                          <span className="font-semibold text-foreground">Final sale</span> — custom bouquets are non-returnable.
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex items-start gap-2.5">
-                      <ShoppingBasket className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--logo-pink))]" strokeWidth={2.25} />
-                      <p className="text-[12.5px] leading-snug text-foreground/80">
-                        <span className="font-semibold text-foreground">Transport bag included</span> — required to keep balloons photo-ready.
-                      </p>
-                    </div>
-                    <div className="flex items-start gap-2.5">
-                      <ShieldOff className="mt-0.5 h-4 w-4 shrink-0 text-foreground/55" strokeWidth={2.25} />
-                      <p className="text-[12.5px] leading-snug text-foreground/80">
-                        <span className="font-semibold text-foreground">Final sale</span> — custom bouquets are non-returnable.
-                      </p>
+                    <div className="mt-3 space-y-3 pb-1">
+                      {useStepped && bouquetRule ? (
+                        <SteppedBouquetBuilder
+                          rule={bouquetRule}
+                          selection={steppedSelection}
+                          onChange={setSteppedSelection}
+                        />
+                      ) : (
+                        <VisualBouquetBuilder
+                          baseImageUrl={product.images[0]}
+                          baseName={product.name}
+                          selection={slotSelection}
+                          onChange={setSlotSelection}
+                        />
+                      )}
+                      {customError && (
+                        <p className="text-[12.5px] font-medium text-destructive">{customError}</p>
+                      )}
+                      {!bouquetReady && (
+                        <p className="inline-flex items-center gap-1.5 text-[12px] font-medium text-foreground/60">
+                          <Wand2 className="h-3.5 w-3.5" strokeWidth={2.25} />
+                          Customize your bouquet above to add it to cart.
+                        </p>
+                      )}
                     </div>
                   </div>
-                  {useStepped && bouquetRule ? (
-                    <SteppedBouquetBuilder
-                      rule={bouquetRule}
-                      selection={steppedSelection}
-                      onChange={setSteppedSelection}
-                    />
-                  ) : (
-                    <VisualBouquetBuilder
-                      baseImageUrl={product.images[0]}
-                      baseName={product.name}
-                      selection={slotSelection}
-                      onChange={setSlotSelection}
-                    />
-                  )}
-                  {customError && (
-                    <p className="text-[12.5px] font-medium text-destructive">{customError}</p>
-                  )}
-                  {!bouquetReady && (
-                    <p className="inline-flex items-center gap-1.5 text-[12px] font-medium text-foreground/60">
-                      <Wand2 className="h-3.5 w-3.5" strokeWidth={2.25} />
-                      Customize your bouquet above to add it to cart.
-                    </p>
-                  )}
                 </>
               ) : hasRealVariations ? (
                 <>
