@@ -20,6 +20,14 @@ type BagProduct = {
   price: number | null;
 };
 
+type BuilderCandidate = {
+  woo_id: number;
+  name: string;
+  price: number | null;
+  image: string | null;
+  balloon_type: string | null;
+};
+
 type Slot = { id: string; slot_key: string; label: string };
 
 const COLOR_FAMILIES = [
@@ -35,6 +43,7 @@ export default function AdminBouquets() {
   const [rulesByWooId, setRulesByWooId] = useState<Record<number, BouquetRule>>({});
   const [bagOptions, setBagOptions] = useState<BagProduct[]>([]);
   const [slots, setSlots] = useState<Slot[]>([]);
+  const [builderCandidates, setBuilderCandidates] = useState<BuilderCandidate[]>([]);
   const [activeWooId, setActiveWooId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -66,6 +75,24 @@ export default function AdminBouquets() {
             .order("name", { ascending: true })
             .limit(50),
         ]);
+
+      // Builder-only candidates: anything hidden from catalog OR explicitly tagged builder-only.
+      const { data: candRows } = await supabase
+        .from("products")
+        .select("woo_id,name,price,main_image_url,balloon_type,catalog_visibility,tags_norm")
+        .eq("status", "publish")
+        .or("catalog_visibility.eq.hidden,tags_norm.cs.{builder-only}")
+        .order("name", { ascending: true })
+        .limit(500);
+      setBuilderCandidates(
+        (candRows ?? []).map((p: any) => ({
+          woo_id: Number(p.woo_id),
+          name: String(p.name),
+          price: p.price != null ? Number(p.price) : null,
+          image: p.main_image_url ?? null,
+          balloon_type: p.balloon_type ?? null,
+        })),
+      );
 
       const ruleMap: Record<number, BouquetRule> = {};
       for (const r of ruleRows ?? []) {
@@ -170,6 +197,7 @@ export default function AdminBouquets() {
                   rule={activeRule}
                   slots={slots}
                   bagOptions={bagOptions}
+                  builderCandidates={builderCandidates}
                   onSaved={upsertLocalRule}
                 />
               ) : (
@@ -190,12 +218,14 @@ function BouquetEditor({
   rule,
   slots,
   bagOptions,
+  builderCandidates,
   onSaved,
 }: {
   product: BouquetProduct;
   rule: BouquetRule | null;
   slots: Slot[];
   bagOptions: BagProduct[];
+  builderCandidates: BuilderCandidate[];
   onSaved: (r: BouquetRule) => void;
 }) {
   const empty: BouquetRule = {
@@ -263,6 +293,9 @@ function BouquetEditor({
       notes: form.notes,
       bag_woo_product_id: form.bag_woo_product_id,
       bag_count: form.bag_count,
+      topper_woo_ids: form.topper_woo_ids,
+      latex_woo_ids: form.latex_woo_ids,
+      weight_woo_ids: form.weight_woo_ids,
       treatment_enabled: form.treatment_enabled,
       treatment_flat_price: form.treatment_flat_price,
       treatment_per_balloon_price: form.treatment_per_balloon_price,
