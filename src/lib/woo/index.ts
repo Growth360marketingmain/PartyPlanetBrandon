@@ -12,3 +12,4 @@ export {
 } from "./fulfillment-store";
 export { useProductVariations, findMatchingVariation } from "./useProductVariations";
 export type { VariationOption, VariationAttribute } from "./useProductVariations";
+export { useDbProducts, useDbProductBySlug, dbRowToProduct, detailRowToProduct } from "./useDbProducts";
