@@ -54,9 +54,8 @@ async function fetchProducts(filter: { kind: ItemKind }): Promise<SlotItem[]> {
     image: p.main_image_url ?? null,
     price: p.price != null ? Number(p.price) : null,
     sku: p.sku ?? null,
-    // @ts-expect-error attach color_family for client-side filtering
-    color_family: Array.isArray(p.color_family) ? p.color_family : [],
-  }));
+    ...({ color_family: Array.isArray(p.color_family) ? p.color_family : [] } as object),
+  })) as SlotItem[];
 }
 
 export default function SteppedBouquetBuilder({ rule, selection, onChange }: Props) {
