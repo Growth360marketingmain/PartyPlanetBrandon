@@ -66,6 +66,10 @@ const Product = () => {
   const [customError, setCustomError] = useState<string | null>(null);
   const isCustomBouquet = !!product && isCustomizableBouquet(product as any);
   const { fields: customFields } = useCustomizerFields();
+  const addOnTotal = useMemo(
+    () => (isCustomBouquet ? calcAddOnTotal(customFields, customValues) : 0),
+    [isCustomBouquet, customFields, customValues],
+  );
 
   const isVirtualGroup = !!product?.isVirtualGroup;
   const productNumericId = isVirtualGroup ? undefined : product?.id;
