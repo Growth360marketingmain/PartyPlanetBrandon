@@ -44,9 +44,8 @@ const Product = () => {
   const [qty, setQty] = useState(1);
 
   const productNumericId = product?.id;
-  const isVariable = product ? product.id && (Number.isFinite(Number(product.id))) : false;
   const { attributes: realAttributes, variations: realVariations, loading: variationsLoading } =
-    useProductVariations(isVariable ? productNumericId : undefined);
+    useProductVariations(productNumericId);
   const matchedVariation = useMemo(
     () => findMatchingVariation(realVariations, variantAttrs),
     [realVariations, variantAttrs],
