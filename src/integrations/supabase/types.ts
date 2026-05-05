@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      bouquet_customizer_config: {
+        Row: {
+          config: Json
+          created_at: string
+          enabled: boolean
+          field_key: string
+          field_type: string
+          help_text: string | null
+          id: string
+          label: string
+          options: Json
+          position: number
+          required: boolean
+          updated_at: string
+        }
+        Insert: {
+          config?: Json
+          created_at?: string
+          enabled?: boolean
+          field_key: string
+          field_type?: string
+          help_text?: string | null
+          id?: string
+          label: string
+          options?: Json
+          position?: number
+          required?: boolean
+          updated_at?: string
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          enabled?: boolean
+          field_key?: string
+          field_type?: string
+          help_text?: string | null
+          id?: string
+          label?: string
+          options?: Json
+          position?: number
+          required?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       category_filter_config: {
         Row: {
           applies_to_root: string | null
