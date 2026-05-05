@@ -29,6 +29,8 @@ const SELECT_FIELDS =
 // Categories whose products are *only* used inside the bouquet builder. They
 // must never surface in storefront menus, category pages, search, or grids.
 const HIDDEN_BUILDER_SLUGS = [
+  "balloon-numbers-toppers",
+  "balloon-shapes-bouquet",
   "standard-bouquet-toppers",
   "super-shape-bouquet-toppers",
   "latex-balloons-builder",

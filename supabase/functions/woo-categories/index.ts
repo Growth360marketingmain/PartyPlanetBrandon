@@ -29,6 +29,18 @@ type CategoriesPayload = {
 const CACHE_TTL_MS = 5 * 60 * 1000;
 let cache: { at: number; data: WooCategory[] } | null = null;
 
+// Builder-only categories whose products live exclusively inside the
+// bouquet builder. Hide them from every storefront menu/nav response.
+const HIDDEN_BUILDER_SLUGS = new Set([
+  "balloon-numbers-toppers",
+  "balloon-shapes-bouquet",
+  "standard-bouquet-toppers",
+  "super-shape-bouquet-toppers",
+  "latex-balloons-builder",
+  "balloon-weights",
+  "balloon-weights-bouquet",
+]);
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -98,7 +110,7 @@ Deno.serve(async (req) => {
               alt: String((c.image as Record<string, unknown>).alt ?? ""),
             }
           : null,
-    }));
+    })).filter((c) => !HIDDEN_BUILDER_SLUGS.has(c.slug));
 
     cache = { at: Date.now(), data: categories };
     return json({ categories, fetchedAt: cache.at, cached: false });
