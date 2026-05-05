@@ -179,6 +179,29 @@ const Shop = () => {
     [rows, activeSizeFilter],
   );
 
+  // Custom display order for the Bouquets collection:
+  // Table Bouquets → Floor Bouquets → #1, #2, #3 … (numeric, ascending).
+  // Applies whenever the active path ends at "bouquets" and the user hasn't
+  // overridden sort beyond the default.
+  const isBouquetsLeaf = activePath[activePath.length - 1] === "bouquets";
+  const orderedProducts = useMemo(() => {
+    if (!isBouquetsLeaf || sort !== "featured") return products;
+    const rank = (name: string): number => {
+      const n = name.trim().toLowerCase();
+      if (n.startsWith("table ")) return -2_000_000;
+      if (n.startsWith("floor ")) return -1_000_000;
+      const m = n.match(/^#\s*(\d+)/);
+      if (m) return parseInt(m[1], 10);
+      return Number.MAX_SAFE_INTEGER; // anything else, alpha last
+    };
+    return [...products].sort((a, b) => {
+      const ra = rank(a.name);
+      const rb = rank(b.name);
+      if (ra !== rb) return ra - rb;
+      return a.name.localeCompare(b.name);
+    });
+  }, [products, isBouquetsLeaf, sort]);
+
   const { facets: facetConfig, loading: facetsLoading } = useCategoryFacets({
     category: queryCategory,
     editorial: editorialSlug,
