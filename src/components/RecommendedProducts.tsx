@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ShoppingBag, Star } from "lucide-react";
 import { useCart } from "@/lib/woo";
-import { useWooProducts, formatWooPrice } from "@/lib/woo/useWooProducts";
+import { useDbProducts } from "@/lib/woo/useDbProducts";
 
 const Stars = ({ rating, count }: { rating: number; count: number }) => {
   const rounded = Math.max(0, Math.min(5, Math.round(rating)));
@@ -27,10 +27,31 @@ const Stars = ({ rating, count }: { rating: number; count: number }) => {
 };
 
 const RecommendedProducts = () => {
-  const { products, loading } = useWooProducts({ perPage: 8 });
+  const { rows, loading } = useDbProducts({ sort: "featured", perPage: 8 });
+  const products = rows;
   const { addItem } = useCart();
 
-  if (loading && products.length === 0) return null;
+  if (loading && products.length === 0) {
+    return (
+      <section aria-label="Recommended products loading" className="w-full bg-background">
+        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 md:px-8 py-16 sm:py-20 md:py-24">
+          <div className="mb-8 h-10 w-72 animate-pulse rounded bg-foreground/5" />
+          <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4 md:gap-x-6">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="overflow-hidden rounded-2xl border border-foreground/10 bg-card">
+                <div className="aspect-square w-full animate-pulse bg-foreground/5" />
+                <div className="space-y-2 p-4">
+                  <div className="h-4 w-3/4 animate-pulse rounded bg-foreground/5" />
+                  <div className="h-4 w-1/3 animate-pulse rounded bg-foreground/5" />
+                  <div className="mt-2 h-11 w-full animate-pulse rounded-full bg-foreground/5" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
   if (products.length === 0) return null;
   const items = products.slice(0, 8);
 
@@ -52,14 +73,13 @@ const RecommendedProducts = () => {
 
         <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4 md:gap-x-6">
           {items.map((product) => {
-            const image = product.images[0]?.src ?? "";
-            const priceLabel = formatWooPrice(product.prices);
-            const minor = Math.max(0, product.prices?.currency_minor_unit ?? 2);
-            const numericPrice = product.prices
-              ? Number(product.prices.price) / 10 ** minor
-              : 0;
-            const rating = product.average_rating ? Number(product.average_rating) : 0;
-            const reviewCount = product.review_count ?? 0;
+            const image = product.main_image_url ?? "";
+            const sale = product.sale_price && Number(product.sale_price) > 0 ? Number(product.sale_price) : null;
+            const regular = Number(product.regular_price ?? 0) || Number(product.price ?? 0) || 0;
+            const numericPrice = sale ?? regular;
+            const priceLabel = numericPrice ? `$${numericPrice.toFixed(2)}` : "";
+            const rating = 0;
+            const reviewCount = 0;
             return (
               <div
                 key={product.id}
