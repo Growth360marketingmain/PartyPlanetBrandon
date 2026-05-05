@@ -122,31 +122,22 @@ export default function AdminAudit() {
     setLoading(true);
     setError(null);
     try {
-      const { data, error } = await supabase.functions.invoke("woo-sync-runner", {
-        body: {},
+      const { data: { session } } = await supabase.auth.getSession();
+      // Read-only sample audit. Never trigger the orchestrator from page load.
+      const url = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/woo-sync?kind=sample-audit`;
+      const res = await fetch(url, {
         method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.access_token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        },
       });
-      // invoke doesn't pass query params; call full URL instead
-      if (error) throw error;
-      setData(data as AuditResponse);
-    } catch (e) {
-      // Fallback: hit URL with ?op=sample-audit
-      try {
-        const url = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/woo-sync-runner?op=sample-audit`;
-        const res = await fetch(url, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          },
-        });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json?.error ?? `HTTP ${res.status}`);
-        setData(json as AuditResponse);
-      } catch (e2: any) {
-        setError(e2?.message ?? String(e2));
-      }
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error ?? `HTTP ${res.status}`);
+      setData(json as AuditResponse);
+    } catch (e: any) {
+      setError(e?.message ?? String(e));
     } finally {
       setLoading(false);
     }
