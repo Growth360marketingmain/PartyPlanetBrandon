@@ -23,6 +23,7 @@ import {
   buildWooCheckoutUrl,
   useProductVariations,
   findMatchingVariation,
+  useDbProductBySlug,
 } from "@/lib/woo";
 import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
@@ -31,10 +32,17 @@ import NotFound from "./NotFound";
 const Product = () => {
   const { slug } = useParams();
   const placeholderProduct = useProduct(slug);
-  const { product: wooRaw, loading: wooLoading } = useWooProductBySlug(
+  // 1) DB-backed lookup first — resolves both real products and approved
+  //    virtual groups (no Woo round-trip needed).
+  const { product: dbProduct, loading: dbLoading } = useDbProductBySlug(
     placeholderProduct ? undefined : slug,
   );
-  const product = placeholderProduct ?? (wooRaw ? wooToProduct(wooRaw) : undefined);
+  // 2) Fallback to live Woo if not found in DB (legacy / not-yet-synced).
+  const { product: wooRaw, loading: wooLoading } = useWooProductBySlug(
+    placeholderProduct || dbProduct ? undefined : slug,
+  );
+  const product =
+    placeholderProduct ?? dbProduct ?? (wooRaw ? wooToProduct(wooRaw) : undefined);
   const related = useRelatedProducts(product, 5);
   const { products: allProducts } = useProducts({ perPage: 24 });
   const { addItem } = useCart();
@@ -42,8 +50,11 @@ const Product = () => {
   const [variants, setVariants] = useState<SelectedVariants>({});
   const [variantAttrs, setVariantAttrs] = useState<SelectedAttrs>({});
   const [qty, setQty] = useState(1);
+  // Selected option for virtual-group products
+  const [vgOptionId, setVgOptionId] = useState<string | null>(null);
 
-  const productNumericId = product?.id;
+  const isVirtualGroup = !!product?.isVirtualGroup;
+  const productNumericId = isVirtualGroup ? undefined : product?.id;
   const { attributes: realAttributes, variations: realVariations, loading: variationsLoading } =
     useProductVariations(productNumericId);
   const matchedVariation = useMemo(
@@ -51,6 +62,20 @@ const Product = () => {
     [realVariations, variantAttrs],
   );
   const hasRealVariations = realAttributes.length > 0 && realVariations.length > 0;
+
+  // Auto-select the first in-stock virtual option
+  useEffect(() => {
+    if (!isVirtualGroup || vgOptionId) return;
+    const first = (product?.virtualOptions ?? []).find(
+      (o) => o.stockStatus !== "outofstock",
+    ) ?? product?.virtualOptions?.[0];
+    if (first) setVgOptionId(first.id);
+  }, [isVirtualGroup, vgOptionId, product]);
+
+  const selectedVgOption = useMemo(
+    () => (product?.virtualOptions ?? []).find((o) => o.id === vgOptionId) ?? null,
+    [product, vgOptionId],
+  );
 
   // Auto-select the first available value for any single-option attribute so
   // the user only has to choose between actual decisions.
@@ -88,7 +113,7 @@ const Product = () => {
   }, [product, variants, hasRealVariations, variantAttrs]);
 
   if (!product) {
-    if (wooLoading) {
+    if (wooLoading || dbLoading) {
       return (
         <div className="min-h-screen w-full bg-background">
           <Header />
@@ -102,14 +127,33 @@ const Product = () => {
     return <NotFound />;
   }
 
-  const effectivePrice = matchedVariation
-    ? matchedVariation.salePrice ?? matchedVariation.price
-    : product.salePrice ?? product.price;
-  const variationId = matchedVariation ? String(matchedVariation.id) : undefined;
-  const allRequiredSelected = hasRealVariations
-    ? realAttributes.every((a) => !!variantAttrs[a.name])
-    : true;
-  const ctaDisabled = hasRealVariations && (!allRequiredSelected || !matchedVariation || !matchedVariation.inStock);
+  const effectivePrice = isVirtualGroup
+    ? Number(selectedVgOption?.salePrice ?? selectedVgOption?.price ?? product.price)
+    : matchedVariation
+      ? matchedVariation.salePrice ?? matchedVariation.price
+      : product.salePrice ?? product.price;
+  const variationId = isVirtualGroup
+    ? selectedVgOption?.wooVariationId
+      ? String(selectedVgOption.wooVariationId)
+      : undefined
+    : matchedVariation
+      ? String(matchedVariation.id)
+      : undefined;
+  // For virtual groups, addToCart targets the option's real Woo product id,
+  // not the synthetic group id.
+  const cartProductId = isVirtualGroup
+    ? selectedVgOption
+      ? String(selectedVgOption.wooProductId)
+      : product.id
+    : product.id;
+  const allRequiredSelected = isVirtualGroup
+    ? !!selectedVgOption
+    : hasRealVariations
+      ? realAttributes.every((a) => !!variantAttrs[a.name])
+      : true;
+  const ctaDisabled = isVirtualGroup
+    ? !selectedVgOption || selectedVgOption.stockStatus === "outofstock"
+    : hasRealVariations && (!allRequiredSelected || !matchedVariation || !matchedVariation.inStock);
   const { available } = getStockNumbers(product);
   const profile = getProductProfile(product);
   const FulfillIcon =
@@ -159,15 +203,27 @@ const Product = () => {
   ).slice(0, 4);
   const highlights = profile.highlights;
 
+  const cartImage = isVirtualGroup
+    ? selectedVgOption?.imageUrl ?? product.images[0]
+    : matchedVariation?.image ?? product.images[0];
+  const cartName = isVirtualGroup && selectedVgOption
+    ? selectedVgOption.sourceTitle || `${product.name} — ${selectedVgOption.optionLabel}`
+    : product.name;
+  const cartVariantSummary = isVirtualGroup
+    ? selectedVgOption
+      ? `${selectedVgOption.optionType}: ${selectedVgOption.optionLabel}`
+      : undefined
+    : variantSummary;
+
   const handleAdd = () => {
     addItem({
-      productId: product.id,
+      productId: cartProductId,
       variationId,
       slug: product.slug,
-      name: product.name,
-      image: matchedVariation?.image ?? product.images[0],
+      name: cartName,
+      image: cartImage,
       price: effectivePrice,
-      variantSummary,
+      variantSummary: cartVariantSummary,
       quantity: qty,
     });
   };
@@ -177,14 +233,14 @@ const Product = () => {
     handleAdd();
     const url = buildWooCheckoutUrl([
       {
-        productId: product.id,
+        productId: cartProductId,
         variationId,
         slug: product.slug,
-        name: product.name,
-        image: matchedVariation?.image ?? product.images[0],
+        name: cartName,
+        image: cartImage,
         price: effectivePrice,
         quantity: qty,
-        variantSummary,
+        variantSummary: cartVariantSummary,
       },
     ]);
     window.location.href = url;
