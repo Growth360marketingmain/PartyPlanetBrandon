@@ -26,6 +26,7 @@ type BuilderCandidate = {
   price: number | null;
   image: string | null;
   balloon_type: string | null;
+  category_slugs: string[];
 };
 
 type Slot = { id: string; slot_key: string; label: string };
@@ -101,6 +102,7 @@ export default function AdminBouquets() {
           price: p.price != null ? Number(p.price) : null,
           image: p.main_image_url ?? null,
           balloon_type: p.balloon_type ?? null,
+          category_slugs: Array.isArray(p.category_slugs) ? p.category_slugs : [],
         })),
       );
 
