@@ -17,3 +17,9 @@ verify_jwt = true
 
 [functions.category-facets]
 verify_jwt = false
+
+[functions.classification-audit]
+verify_jwt = false
+
+[functions.classification-apply]
+verify_jwt = false
