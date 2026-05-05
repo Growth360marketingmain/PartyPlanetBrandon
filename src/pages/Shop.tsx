@@ -50,9 +50,9 @@ const Shop = () => {
   });
   const [sort, setSort] = useState<SortValue>((params.get("sort") as SortValue) || "featured");
 
-  // Pagination — Load More appends pages.
-  const PER_PAGE = 48;
-  const [page, setPage] = useState(1);
+  // Pagination — numbered pages, fixed 18 per page (3×6 desktop grid).
+  const PER_PAGE = 18;
+  const [page, setPage] = useState(() => Math.max(1, parseInt(params.get("page") || "1", 10)));
 
   // In-page search box (debounced) — scoped to the current category.
   const [searchInput, setSearchInput] = useState<string>(params.get("q") ?? "");
@@ -80,7 +80,11 @@ const Shop = () => {
   }, [pathname]);
 
   // Reset to page 1 whenever filters/sort/search change
-  useEffect(() => { setPage(1); }, [filters, sort, searchQuery]);
+  const isFirstResetRender = useRef(true);
+  useEffect(() => {
+    if (isFirstResetRender.current) { isFirstResetRender.current = false; return; }
+    setPage(1);
+  }, [filters, sort, searchQuery]);
 
   // Sync URL <-> filter state for shareable links (excluding category, which is in the path).
   useEffect(() => {
@@ -93,8 +97,9 @@ const Shop = () => {
     }
     if (sort !== "featured") next.set("sort", sort);
     if (searchQuery) next.set("q", searchQuery);
+    if (page > 1) next.set("page", String(page));
     setParams(next, { replace: true });
-  }, [filters, sort, searchQuery, setParams]);
+  }, [filters, sort, searchQuery, page, setParams]);
 
   // Routing strategy:
   //  - /shop                       -> latest products
@@ -134,7 +139,7 @@ const Shop = () => {
     search: searchQuery || undefined,
     sort: sortMap[sort] ?? "featured",
     page,
-    perPage: PER_PAGE * page,
+    perPage: PER_PAGE,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
     facets: filters.facets,
