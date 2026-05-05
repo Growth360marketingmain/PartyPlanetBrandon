@@ -208,7 +208,9 @@ const Shop = () => {
                   <ActiveFilterChips value={filters} onChange={setFilters} facets={facetConfig} />
                 </div>
 
-                {!loading && products.length === 0 ? (
+                {loading ? (
+                  <ProductGrid products={[]} isLoading />
+                ) : products.length === 0 ? (
                   <EmptyState
                     title="No products match your filters"
                     description="Try clearing a filter or browse all products."
