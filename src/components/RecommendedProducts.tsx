@@ -82,7 +82,7 @@ const RecommendedProducts = () => {
             const reviewCount = 0;
             return (
               <div
-                key={product.id}
+                key={product.woo_id}
                 className="group flex h-full flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-card shadow-[0_2px_4px_-2px_rgba(15,23,42,0.06),0_12px_28px_-18px_rgba(15,23,42,0.18)] transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-[0_8px_16px_-6px_rgba(15,23,42,0.1),0_24px_48px_-20px_rgba(15,23,42,0.28)]"
               >
                 <Link
@@ -130,7 +130,7 @@ const RecommendedProducts = () => {
                     type="button"
                     onClick={() =>
                       addItem({
-                        productId: String(product.id),
+                        productId: String(product.woo_id),
                         slug: product.slug,
                         name: product.name,
                         image,
