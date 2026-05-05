@@ -179,7 +179,9 @@ const Product = () => {
       : true;
   const ctaDisabled = isVirtualGroup
     ? !selectedVgOption || selectedVgOption.stockStatus === "outofstock"
-    : hasRealVariations && (!allRequiredSelected || !matchedVariation || !matchedVariation.inStock);
+    : isCustomBouquet
+      ? !bouquetReady
+      : hasRealVariations && (!allRequiredSelected || !matchedVariation || !matchedVariation.inStock);
   const { available } = getStockNumbers(product);
   const profile = getProductProfile(product);
   const FulfillIcon =
