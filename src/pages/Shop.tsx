@@ -87,20 +87,31 @@ const Shop = () => {
     setPage(1);
   }, [filters, sort, searchQuery]);
 
-  // Sync URL <-> filter state for shareable links (excluding category, which is in the path).
+  // Debounced filter state — fed to data fetches AND to the URL so back/forward works.
+  const [debouncedFilters, setDebouncedFilters] = useState(filters);
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedFilters(filters), 200);
+    return () => clearTimeout(t);
+  }, [filters]);
+
+  // Sync URL <-> debounced state. Use `push` so the back button restores prior filter
+  // sets; only collapse the very first hydration into a replace.
+  const isFirstUrlSync = useRef(true);
   useEffect(() => {
     const next = new URLSearchParams();
-    if (filters.onSaleOnly) next.set("sale", "1");
-    if (filters.minPrice != null) next.set("min", String(filters.minPrice));
-    if (filters.maxPrice != null) next.set("max", String(filters.maxPrice));
-    for (const [k, vals] of Object.entries(filters.facets)) {
+    if (debouncedFilters.onSaleOnly) next.set("sale", "1");
+    if (debouncedFilters.minPrice != null) next.set("min", String(debouncedFilters.minPrice));
+    if (debouncedFilters.maxPrice != null) next.set("max", String(debouncedFilters.maxPrice));
+    for (const [k, vals] of Object.entries(debouncedFilters.facets)) {
       if (vals.length) next.set(`f_${k}`, vals.join(","));
     }
     if (sort !== "featured") next.set("sort", sort);
     if (searchQuery) next.set("q", searchQuery);
     if (page > 1) next.set("page", String(page));
-    setParams(next, { replace: true });
-  }, [filters, sort, searchQuery, page, setParams]);
+    const replace = isFirstUrlSync.current;
+    isFirstUrlSync.current = false;
+    setParams(next, { replace });
+  }, [debouncedFilters, sort, searchQuery, page, setParams]);
 
   // Routing strategy:
   //  - /shop                       -> latest products
@@ -136,14 +147,14 @@ const Shop = () => {
     category: queryCategory,
     categories: queryCategories,
     includeChildren: isLeafQuery || !!editorialSlug,
-    onSale: filters.onSaleOnly,
+    onSale: debouncedFilters.onSaleOnly,
     search: searchQuery || undefined,
     sort: sortMap[sort] ?? "featured",
     page,
     perPage: PER_PAGE,
-    minPrice: filters.minPrice,
-    maxPrice: filters.maxPrice,
-    facets: filters.facets,
+    minPrice: debouncedFilters.minPrice,
+    maxPrice: debouncedFilters.maxPrice,
+    facets: debouncedFilters.facets,
   });
   const products = useMemo(() => rows.map(dbRowToProduct), [rows]);
 
@@ -151,6 +162,11 @@ const Shop = () => {
     category: queryCategory,
     editorial: editorialSlug,
     includeChildren: isLeafQuery,
+    selected: debouncedFilters.facets,
+    onSale: debouncedFilters.onSaleOnly,
+    minPrice: debouncedFilters.minPrice,
+    maxPrice: debouncedFilters.maxPrice,
+    search: searchQuery || undefined,
   });
 
   const reset = () => {

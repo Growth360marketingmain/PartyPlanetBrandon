@@ -23,9 +23,30 @@ export function useCategoryFacets(opts: {
   category?: string;
   editorial?: string;
   includeChildren?: boolean;
+  /** Active facet selection — used by the server to recompute counts. */
+  selected?: Record<string, string[]>;
+  onSale?: boolean;
+  minPrice?: number;
+  maxPrice?: number;
+  search?: string;
 }): State {
-  const { category, editorial, includeChildren } = opts;
-  const key = `${editorial ?? ""}|${category ?? ""}|${includeChildren ? "ic" : ""}`;
+  const { category, editorial, includeChildren, selected, onSale, minPrice, maxPrice, search } = opts;
+  const selectedKey = JSON.stringify(
+    Object.entries(selected ?? {})
+      .filter(([, v]) => v && v.length)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => [k, [...v].sort()]),
+  );
+  const key = [
+    editorial ?? "",
+    category ?? "",
+    includeChildren ? "ic" : "",
+    selectedKey,
+    onSale ? "s" : "",
+    minPrice ?? "",
+    maxPrice ?? "",
+    search ?? "",
+  ].join("|");
   const [state, setState] = useState<State>(() => ({
     facets: cache.get(key) ?? [],
     loading: !cache.has(key),
@@ -45,6 +66,13 @@ export function useCategoryFacets(opts: {
         if (category) params.set("category", category);
         if (editorial) params.set("editorial", editorial);
         if (includeChildren) params.set("include_children", "1");
+        for (const [k, vals] of Object.entries(selected ?? {})) {
+          if (vals && vals.length) params.set(`f_${k}`, vals.join(","));
+        }
+        if (onSale) params.set("sale", "1");
+        if (minPrice != null) params.set("min", String(minPrice));
+        if (maxPrice != null) params.set("max", String(maxPrice));
+        if (search) params.set("q", search);
         const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/category-facets`;
         const res = await fetch(`${base}?${params.toString()}`, {
           headers: {

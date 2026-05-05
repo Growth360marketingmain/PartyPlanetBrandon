@@ -50,7 +50,19 @@ Deno.serve(async (req) => {
   const includeChildren = url.searchParams.get("include_children") === "1";
   const refresh = url.searchParams.get("refresh") === "1";
 
-  const cacheKey = JSON.stringify({ categorySlug, editorial, includeChildren });
+  // Active filter selection — used to narrow value counts (leave-one-out per facet)
+  const selected: Record<string, string[]> = {};
+  for (const [k, v] of url.searchParams.entries()) {
+    if (k.startsWith("f_") && v) selected[k.slice(2)] = v.split(",").filter(Boolean);
+  }
+  const onSale = url.searchParams.get("sale") === "1";
+  const minPrice = url.searchParams.get("min") ? Number(url.searchParams.get("min")) : null;
+  const maxPrice = url.searchParams.get("max") ? Number(url.searchParams.get("max")) : null;
+  const searchQ = (url.searchParams.get("q") || "").trim().toLowerCase();
+
+  const cacheKey = JSON.stringify({
+    categorySlug, editorial, includeChildren, selected, onSale, minPrice, maxPrice, searchQ,
+  });
   if (!refresh) {
     const hit = CACHE.get(cacheKey);
     if (hit && Date.now() - hit.at < TTL) return json(200, { ...(hit.payload as object), cached: true });
@@ -124,7 +136,9 @@ Deno.serve(async (req) => {
       .map((f) => f.facet_key)
       .filter((k) => ARRAY_FACETS.has(k) || SCALAR_FACETS.has(k));
     const needPrice = facets.some((f) => f.facet_key === "price");
-    const cols = ["id", ...(needPrice ? ["price"] : []), ...facetCols].join(",");
+    const extraCols = new Set<string>(["id", "price", "on_sale", "name", "sku"]);
+    const cols = Array.from(new Set(["id", ...(needPrice ? ["price"] : []), "on_sale", "name", "sku", ...facetCols])).join(",");
+    void extraCols;
 
     let q = supabase
       .from("products")
@@ -136,14 +150,60 @@ Deno.serve(async (req) => {
     const { data: rows, error } = await q;
     if (error) throw error;
 
+    const allRows = (rows ?? []) as Array<Record<string, unknown>>;
+
+    // Per-row pass/fail per filter dimension. Leave-one-out: when counting facet X,
+    // exclude rowMatches[X] from the AND product so users can broaden a single facet
+    // without seeing every other value collapse to zero.
+    type Mask = Record<string, boolean>;
+    const matches: Mask[] = new Array(allRows.length);
+
+    const matchFacet = (row: Record<string, unknown>, key: string, vals: string[]): boolean => {
+      if (!vals.length) return true;
+      const v = row[key];
+      if (v == null) return false;
+      if (Array.isArray(v)) return vals.some((sel) => v.map(String).includes(sel));
+      return vals.includes(String(v));
+    };
+
+    for (let i = 0; i < allRows.length; i++) {
+      const row = allRows[i];
+      const m: Mask = {};
+      // facet selections
+      for (const [key, vals] of Object.entries(selected)) m[key] = matchFacet(row, key, vals);
+      // price + sale + search treated as separate dims (not leave-one-out for facet groups)
+      m.__price =
+        (minPrice == null || (typeof row.price === "number" && row.price >= minPrice)) &&
+        (maxPrice == null || (typeof row.price === "number" && row.price <= maxPrice));
+      m.__sale = !onSale || row.on_sale === true;
+      m.__search =
+        !searchQ ||
+        String(row.name ?? "").toLowerCase().includes(searchQ) ||
+        String(row.sku ?? "").toLowerCase().includes(searchQ);
+      matches[i] = m;
+    }
+
+    const passesAllExcept = (m: Mask, exceptKey: string | null): boolean => {
+      for (const k of Object.keys(m)) {
+        if (k === exceptKey) continue;
+        if (!m[k]) return false;
+      }
+      return true;
+    };
+
     const counts: Record<string, Record<string, number>> = {};
     let priceMin = Infinity, priceMax = -Infinity;
-    for (const row of (rows ?? []) as Array<Record<string, unknown>>) {
-      if (needPrice && typeof row.price === "number") {
+
+    for (let i = 0; i < allRows.length; i++) {
+      const row = allRows[i];
+      const m = matches[i];
+      // price range derived from rows passing every dim except price
+      if (needPrice && typeof row.price === "number" && passesAllExcept(m, "__price")) {
         if (row.price < priceMin) priceMin = row.price;
         if (row.price > priceMax) priceMax = row.price;
       }
       for (const key of facetCols) {
+        if (!passesAllExcept(m, key)) continue;
         const v = row[key];
         if (v == null) continue;
         if (Array.isArray(v)) {
@@ -160,21 +220,24 @@ Deno.serve(async (req) => {
       }
     }
 
-    const facetsOut = facets.map((f) => {
+    const facetsOut = facets.flatMap((f) => {
       if (f.facet_key === "price") {
-        return {
-          ...f,
-          values: [],
-          range: priceMin === Infinity
-            ? null
-            : { min: Math.floor(priceMin), max: Math.ceil(priceMax) },
-        };
+        if (priceMin === Infinity) return []; // hide if no products
+        return [{ ...f, values: [], range: { min: Math.floor(priceMin), max: Math.ceil(priceMax) } }];
+      }
+      if (f.facet_key === "on_sale" || f.display === "toggle") {
+        // Always allow user to flip the on-sale toggle
+        return [{ ...f, values: [], range: null }];
       }
       const map = counts[f.facet_key] ?? {};
+      const sel = new Set(selected[f.facet_key] ?? []);
       const values = Object.entries(map)
+        .filter(([value, count]) => count > 0 || sel.has(value))
         .map(([value, count]) => ({ value, count }))
         .sort((a, b) => b.count - a.count);
-      return { ...f, values, range: null };
+      // Hide entire group if no values remain
+      if (values.length === 0) return [];
+      return [{ ...f, values, range: null }];
     });
 
     const payload = {
