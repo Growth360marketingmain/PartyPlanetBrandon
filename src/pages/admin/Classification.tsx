@@ -39,12 +39,17 @@ export default function AdminClassification() {
   const [useAi, setUseAi] = useState(true);
   const [applying, setApplying] = useState(false);
   const [applyProgress, setApplyProgress] = useState<{ page: number; total_pages: number; updated: number } | null>(null);
+  const [minConf, setMinConf] = useState(0.6);
+  const [applyAi, setApplyAi] = useState(false);
+  const [queue, setQueue] = useState<any[]>([]);
+  const [queueLoading, setQueueLoading] = useState(false);
+  const [totalQueued, setTotalQueued] = useState(0);
 
   const fnUrl = (op: string, extra = "") =>
     `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/classification-audit?op=${op}${extra}`;
 
   const applyUrl = (page: number, perPage = 200) =>
-    `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/classification-apply?page=${page}&per_page=${perPage}`;
+    `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/classification-apply?page=${page}&per_page=${perPage}&min_conf=${minConf}&ai=${applyAi ? 1 : 0}`;
 
   const headers = () => ({
     "Content-Type": "application/json",
@@ -93,7 +98,7 @@ export default function AdminClassification() {
 
   const applySiteWide = async () => {
     if (applying) return;
-    if (!confirm("Apply classification rules to ALL products in the catalog? This updates derived_category_slugs and normalized attributes for every row.")) return;
+    if (!confirm(`Apply classification rules to ALL products?\n\n• Will only assign categories where confidence ≥ ${minConf}\n• Uncertain products go to the review queue\n• AI fallback: ${applyAi ? "ON" : "OFF"}\n• Original WooCommerce data is never overwritten`)) return;
     setApplying(true);
     setError(null);
     setApplyProgress(null);
@@ -111,6 +116,7 @@ export default function AdminClassification() {
         if (data.done || !data.next_page) break;
         page = data.next_page;
       }
+      await loadQueue();
     } catch (e: any) {
       setError(e?.message ?? String(e));
     } finally {
@@ -118,7 +124,29 @@ export default function AdminClassification() {
     }
   };
 
-  useEffect(() => { loadLatest(); }, []);
+  const loadQueue = async () => {
+    setQueueLoading(true);
+    try {
+      const { data, count } = await supabase
+        .from("classification_review_queue")
+        .select("*", { count: "exact" })
+        .eq("status", "pending")
+        .order("confidence", { ascending: true })
+        .limit(50);
+      setQueue(data ?? []);
+      setTotalQueued(count ?? 0);
+    } finally {
+      setQueueLoading(false);
+    }
+  };
+
+  const resolveQueueItem = async (id: string, status: "approved" | "rejected") => {
+    await supabase.from("classification_review_queue").update({ status }).eq("id", id);
+    setQueue((prev) => prev.filter((q) => q.id !== id));
+    setTotalQueued((n) => Math.max(0, n - 1));
+  };
+
+  useEffect(() => { loadLatest(); loadQueue(); }, []);
 
   const byBucket = useMemo(() => {
     const m = new Map<string, Item[]>();
@@ -175,10 +203,24 @@ export default function AdminClassification() {
             >
               {loading ? "Loading…" : "Reload"}
             </button>
+            <div className="ml-2 flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm">
+              <label className="flex items-center gap-1">
+                Min conf
+                <input
+                  type="number" min={0} max={1} step={0.05} value={minConf}
+                  onChange={(e) => setMinConf(Math.max(0, Math.min(1, parseFloat(e.target.value || "0.6"))))}
+                  className="w-16 rounded-md border border-border bg-background px-2 py-1"
+                />
+              </label>
+              <label className="flex items-center gap-1">
+                <input type="checkbox" checked={applyAi} onChange={(e) => setApplyAi(e.target.checked)} />
+                AI fallback
+              </label>
+            </div>
             <button
               onClick={applySiteWide} disabled={applying}
               className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
-              title="Apply rules to every product in the catalog"
+              title="Apply rules to every product in the catalog (confidence-gated)"
             >
               {applying
                 ? `Applying… ${applyProgress ? `page ${applyProgress.page}/${applyProgress.total_pages} · ${applyProgress.updated} updated` : ""}`
@@ -186,6 +228,69 @@ export default function AdminClassification() {
             </button>
           </div>
         </header>
+
+        <section className="mb-8 rounded-lg border border-border bg-card p-5">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold">Review queue</h2>
+              <p className="text-xs text-muted-foreground">
+                Products where the system wasn't confident enough to auto-assign. WooCommerce data is never modified.
+                Showing {queue.length} of {totalQueued} pending.
+              </p>
+            </div>
+            <button
+              onClick={loadQueue} disabled={queueLoading}
+              className="rounded-md border border-border bg-background px-3 py-1.5 text-sm hover:bg-muted disabled:opacity-50"
+            >
+              {queueLoading ? "Loading…" : "Refresh queue"}
+            </button>
+          </div>
+          {queue.length === 0 && !queueLoading && (
+            <p className="text-sm text-muted-foreground">No pending review items. Run "Apply site-wide" to populate.</p>
+          )}
+          <div className="space-y-3">
+            {queue.map((q) => (
+              <article key={q.id} className="rounded-md border border-border bg-background p-4">
+                <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-medium">{q.product_name}</h3>
+                    <div className="text-xs text-muted-foreground">
+                      ID {q.woo_id} · current: {fmt(q.current_categories)} · conf {Math.round((q.confidence ?? 0) * 100)}%
+                      {q.ai_used && " · AI consulted"}
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => resolveQueueItem(q.id, "approved")}
+                      className="rounded-md bg-emerald-500 px-3 py-1 text-xs font-medium text-white"
+                    >Approve</button>
+                    <button
+                      onClick={() => resolveQueueItem(q.id, "rejected")}
+                      className="rounded-md bg-rose-500 px-3 py-1 text-xs font-medium text-white"
+                    >Reject</button>
+                  </div>
+                </div>
+                <div className="grid gap-2 text-xs md:grid-cols-2">
+                  <div>
+                    <div className="font-semibold uppercase tracking-wide text-muted-foreground">Proposed slugs</div>
+                    <ul>
+                      {(q.proposed_derived_slugs ?? []).map((p: any, i: number) => (
+                        <li key={i}>
+                          <span className="font-mono">{p.slug}</span> · {Math.round((p.confidence ?? 0) * 100)}% · <span className="text-muted-foreground">{p.source}</span> — {p.reason}
+                        </li>
+                      ))}
+                      {(!q.proposed_derived_slugs || q.proposed_derived_slugs.length === 0) && <li className="italic">none</li>}
+                    </ul>
+                  </div>
+                  <div>
+                    <div className="font-semibold uppercase tracking-wide text-muted-foreground">Reasons</div>
+                    <ul>{(q.reasons ?? []).map((r: string, i: number) => <li key={i}>· {r}</li>)}</ul>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
 
         {applyProgress && !applying && (
           <div className="mb-6 rounded-md border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-800">
