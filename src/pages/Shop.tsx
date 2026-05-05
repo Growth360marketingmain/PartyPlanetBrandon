@@ -156,7 +156,18 @@ const Shop = () => {
     maxPrice: debouncedFilters.maxPrice,
     facets: debouncedFilters.facets,
   });
-  const products = useMemo(() => rows.map(dbRowToProduct), [rows]);
+  const activeSizeFilter = debouncedFilters.facets?.size_norm?.[0];
+  const products = useMemo(
+    () =>
+      rows.map((r) => {
+        const matched =
+          activeSizeFilter && Array.isArray(r.size_norm) && r.size_norm.includes(activeSizeFilter)
+            ? activeSizeFilter
+            : undefined;
+        return dbRowToProduct(r, { matchedSize: matched });
+      }),
+    [rows, activeSizeFilter],
+  );
 
   const { facets: facetConfig, loading: facetsLoading } = useCategoryFacets({
     category: queryCategory,
