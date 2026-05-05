@@ -223,6 +223,13 @@ const Product = () => {
       sub: "text-[hsl(var(--logo-blue)/0.75)]",
       chip: "bg-[hsl(var(--logo-blue))] text-white shadow-[0_4px_12px_-4px_hsl(var(--logo-blue)/0.55)]",
     },
+    pickup: {
+      surface:
+        "bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.55),hsl(var(--sage-soft)/0.10))] ring-sage/25",
+      heading: "text-foreground",
+      sub: "text-foreground/60",
+      chip: "bg-sage text-sage-foreground shadow-[0_4px_12px_-4px_hsl(var(--sage)/0.55)]",
+    },
   }[profile.fulfillment.tone];
   const recentlyViewed = (
     related.length >= 4
