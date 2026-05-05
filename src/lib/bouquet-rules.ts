@@ -21,6 +21,12 @@ export type BouquetRule = {
   notes: string | null;
   bag_woo_product_id: number | null;
   bag_count: number;
+  bag_unit_price: number;
+  bag_required: boolean;
+  topper_count: number;
+  latex_count: number;
+  weight_count: number;
+  max_latex_colors: number;
   treatment_enabled: boolean;
   treatment_flat_price: number;
   treatment_per_balloon_price: number;
@@ -47,6 +53,12 @@ function rowToRule(row: any): BouquetRule {
     notes: row.notes ?? null,
     bag_woo_product_id: row.bag_woo_product_id ?? null,
     bag_count: Number(row.bag_count ?? 1),
+    bag_unit_price: Number(row.bag_unit_price ?? 1),
+    bag_required: row.bag_required ?? true,
+    topper_count: Number(row.topper_count ?? 1),
+    latex_count: Number(row.latex_count ?? 5),
+    weight_count: Number(row.weight_count ?? 1),
+    max_latex_colors: Number(row.max_latex_colors ?? 3),
     treatment_enabled: !!row.treatment_enabled,
     treatment_flat_price: Number(row.treatment_flat_price ?? 0),
     treatment_per_balloon_price: Number(row.treatment_per_balloon_price ?? 0),
