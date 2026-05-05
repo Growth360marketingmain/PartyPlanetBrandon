@@ -818,7 +818,7 @@ function CuratedPicker({
           Clear all
         </button>
         <span className="text-[10.5px] text-foreground/45">
-          Tip: "Select entire category" auto-includes any new products you add later.
+          Tip: leave empty to auto-use the entire builder category (new products included automatically).
         </span>
       </div>
       <input
