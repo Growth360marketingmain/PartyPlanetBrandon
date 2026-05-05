@@ -42,8 +42,6 @@ export default function SlotPickerModal({
 }: Props) {
   const [query, setQuery] = useState("");
   const [activeColor, setActiveColor] = useState<string | null>(null);
-  if (!open) return null;
-
   // All distinct color families across items (only used when colorFilter is on)
   const allColors = useMemo(() => {
     if (!colorFilter) return [] as string[];
@@ -51,6 +49,8 @@ export default function SlotPickerModal({
     for (const i of items) for (const f of i.color_family ?? []) s.add(f);
     return [...s].sort();
   }, [items, colorFilter]);
+
+  if (!open) return null;
 
   const q = query.trim().toLowerCase();
   const filtered = items.filter((i) => {
