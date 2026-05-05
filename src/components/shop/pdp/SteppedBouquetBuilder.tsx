@@ -464,6 +464,99 @@ function PickGrid({
   );
 }
 
+/* ─── Latex picker: chosen styles with inline qty steppers ─── */
+function LatexPicker({
+  groups, totalSelected, totalMax, maxStyles, onAdd, onSetQty,
+}: {
+  groups: { item: SlotItem; count: number }[];
+  totalSelected: number;
+  totalMax: number;
+  maxStyles: number;
+  onAdd: () => void;
+  onSetQty: (item: SlotItem, qty: number) => void;
+}) {
+  const remaining = totalMax - totalSelected;
+  const canAddStyle = groups.length < maxStyles && remaining > 0;
+
+  return (
+    <div className="space-y-3">
+      {groups.length === 0 ? (
+        <button
+          type="button"
+          onClick={onAdd}
+          className="group flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-subtle bg-cream/30 px-4 py-8 text-foreground/55 transition-all hover:-translate-y-0.5 hover:border-foreground/50 hover:bg-background hover:text-foreground hover:shadow-[0_8px_22px_-10px_hsl(var(--foreground)/0.25)]"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-background ring-1 ring-border-subtle group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground">
+            <Plus className="h-4 w-4" strokeWidth={2.25} />
+          </span>
+          <span className="text-[12px] font-semibold uppercase tracking-[0.14em]">Pick a balloon style</span>
+        </button>
+      ) : (
+        <ul className="space-y-2.5">
+          {groups.map(({ item, count }) => (
+            <li
+              key={item.id}
+              className="group flex items-center gap-3 rounded-2xl border border-foreground/15 bg-background p-2.5 shadow-[0_2px_10px_-6px_hsl(var(--foreground)/0.18)] transition-all hover:border-foreground/30 hover:shadow-[0_6px_18px_-8px_hsl(var(--foreground)/0.25)]"
+            >
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[linear-gradient(135deg,hsl(var(--cream)/0.6),hsl(var(--background)))] ring-1 ring-border-subtle/60">
+                {item.image ? (
+                  <img src={item.image} alt={item.name} className="h-full w-full object-contain p-1.5" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-[9px] text-foreground/40">No image</div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1 leading-tight">
+                <p className="truncate text-[13px] font-semibold tracking-[-0.005em]">{item.name}</p>
+                <p className="mt-0.5 text-[11px] text-foreground/55">
+                  Quantity in bouquet
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5 rounded-full border border-border-subtle bg-cream/30 p-1">
+                <button
+                  type="button"
+                  aria-label="Decrease"
+                  onClick={() => onSetQty(item, count - 1)}
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-background text-foreground/70 ring-1 ring-border-subtle transition-colors hover:bg-foreground hover:text-background hover:ring-foreground"
+                >
+                  <Minus className="h-3 w-3" strokeWidth={2.5} />
+                </button>
+                <span className="min-w-[1.5rem] text-center text-[14px] font-bold tabular-nums">{count}</span>
+                <button
+                  type="button"
+                  aria-label="Increase"
+                  onClick={() => onSetQty(item, count + 1)}
+                  disabled={remaining <= 0}
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-foreground text-background ring-1 ring-foreground transition-all hover:scale-105 disabled:cursor-not-allowed disabled:bg-foreground/20 disabled:text-foreground/40 disabled:ring-foreground/20"
+                >
+                  <Plus className="h-3 w-3" strokeWidth={2.5} />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {groups.length > 0 && (
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <p className="text-[11px] text-foreground/55">
+            <span className="font-semibold text-foreground">{totalSelected}</span>/{totalMax} balloons ·{" "}
+            <span className="font-semibold text-foreground">{groups.length}</span>/{maxStyles} styles
+          </p>
+          <button
+            type="button"
+            onClick={onAdd}
+            disabled={!canAddStyle}
+            className="inline-flex items-center gap-1.5 rounded-full border border-foreground/25 bg-background px-3 py-1.5 text-[11.5px] font-semibold transition-all hover:border-foreground hover:bg-foreground hover:text-background disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-foreground/25 disabled:hover:bg-background disabled:hover:text-foreground"
+          >
+            <Plus className="h-3 w-3" strokeWidth={2.5} />
+            {groups.length >= maxStyles ? "Style limit reached" : remaining <= 0 ? "Bouquet full" : "Add another style"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* tiny color->css helper for the palette chips (kept loose; falls back gracefully) */
 function colorSwatch(family: string): string {
   const k = family.toLowerCase();
