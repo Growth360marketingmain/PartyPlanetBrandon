@@ -335,7 +335,48 @@ const Product = () => {
 
               <Highlights items={highlights} />
 
-              {hasRealVariations ? (
+              {isVirtualGroup && product.virtualOptions && product.virtualOptions.length > 0 ? (
+                <>
+                  <div className="h-px w-full bg-border-subtle" />
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/55">
+                      {product.virtualOptions[0].optionType === "size" ? "Size" : "Option"}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {product.virtualOptions.map((o) => {
+                        const out = o.stockStatus === "outofstock";
+                        const selected = vgOptionId === o.id;
+                        return (
+                          <button
+                            key={o.id}
+                            type="button"
+                            disabled={out}
+                            onClick={() => setVgOptionId(o.id)}
+                            className={
+                              "rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors " +
+                              (selected
+                                ? "border-foreground bg-foreground text-background"
+                                : out
+                                  ? "cursor-not-allowed border-border-subtle text-foreground/35 line-through"
+                                  : "border-border-subtle text-foreground/80 hover:border-foreground/50")
+                            }
+                            title={o.sku ? `SKU ${o.sku}` : undefined}
+                          >
+                            {o.optionLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {selectedVgOption && (
+                      <p className="mt-2 text-[11.5px] text-foreground/55">
+                        {selectedVgOption.sku ? `SKU ${selectedVgOption.sku}` : ""}
+                        {selectedVgOption.sku && selectedVgOption.stockStatus ? " · " : ""}
+                        {selectedVgOption.stockStatus === "outofstock" ? "Out of stock" : "In stock"}
+                      </p>
+                    )}
+                  </div>
+                </>
+              ) : hasRealVariations ? (
                 <>
                   <div className="h-px w-full bg-border-subtle" />
                   <VariationPicker
