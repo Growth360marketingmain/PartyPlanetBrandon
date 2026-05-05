@@ -147,14 +147,14 @@ const Shop = () => {
     category: queryCategory,
     categories: queryCategories,
     includeChildren: isLeafQuery || !!editorialSlug,
-    onSale: filters.onSaleOnly,
+    onSale: debouncedFilters.onSaleOnly,
     search: searchQuery || undefined,
     sort: sortMap[sort] ?? "featured",
     page,
     perPage: PER_PAGE,
-    minPrice: filters.minPrice,
-    maxPrice: filters.maxPrice,
-    facets: filters.facets,
+    minPrice: debouncedFilters.minPrice,
+    maxPrice: debouncedFilters.maxPrice,
+    facets: debouncedFilters.facets,
   });
   const products = useMemo(() => rows.map(dbRowToProduct), [rows]);
 
@@ -162,6 +162,11 @@ const Shop = () => {
     category: queryCategory,
     editorial: editorialSlug,
     includeChildren: isLeafQuery,
+    selected: debouncedFilters.facets,
+    onSale: debouncedFilters.onSaleOnly,
+    minPrice: debouncedFilters.minPrice,
+    maxPrice: debouncedFilters.maxPrice,
+    search: searchQuery || undefined,
   });
 
   const reset = () => {
