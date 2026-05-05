@@ -189,7 +189,9 @@ const Product = () => {
         ? Palette
         : profile.fulfillment.tone === "delivery"
           ? Truck
-          : Package;
+          : profile.fulfillment.tone === "pickup"
+            ? Store
+            : Package;
   // Premium per-tone treatment: soft gradient surface, tinted ring, matching
   // icon chip. Uses semantic logo tokens so light/dark stay in sync.
   const fulfillTone = {
