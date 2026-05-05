@@ -7,8 +7,8 @@ export const SpecTable = ({ product }: { product: Product }) => {
     ["Item Number", getItemNumber(product)],
     ["SKU", getProductSku(product)],
     ["Brand", getProductBrand(product)],
-    ["Category", product.categoryLabel],
   ];
+  if (product.categoryLabel) rows.push(["Category", product.categoryLabel]);
   if (profile.showWeight) rows.push(["Weight", `${getWeightLb(product)} lb`]);
   if (profile.kind === "rental") {
     rows.push(["Rental window", "4 hr · full day · weekend"]);
