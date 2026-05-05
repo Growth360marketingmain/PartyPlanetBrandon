@@ -26,6 +26,129 @@ const CACHE_TTL_MS = 60_000;
 const SELECT_FIELDS =
   "id,woo_id,name,slug,product_type,stock_status,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,color_family,color_exact,balloon_type";
 
+// ---------- approved virtual-group helpers ----------
+
+// Fetch approved virtual groups (with options) that overlap the given category
+// slugs. If slugFilter is null, returns all approved groups.
+async function fetchApprovedVirtualGroups(
+  supabase: any,
+  slugFilter: string[] | null,
+): Promise<any[]> {
+  let q = supabase
+    .from("virtual_product_groups")
+    .select("id, display_name, slug, image_url, primary_category_slugs, effective_category_slugs, product_type, grouping_type, virtual_product_options(*)")
+    .eq("approved", true)
+    .order("display_name", { ascending: true });
+  const { data, error } = await q;
+  if (error) throw error;
+  if (!slugFilter) return data ?? [];
+  const want = new Set(slugFilter.map((s) => s.toLowerCase()));
+  return (data ?? []).filter((g: any) => {
+    const cats = [
+      ...(g.primary_category_slugs ?? []),
+      ...(g.effective_category_slugs ?? []),
+    ].map((s: string) => String(s).toLowerCase());
+    return cats.some((c: string) => want.has(c));
+  });
+}
+
+// Map an approved virtual group into a row shape compatible with the
+// front-end product listing renderer.
+function virtualGroupToListRow(g: any): any {
+  const opts: any[] = Array.isArray(g.virtual_product_options) ? g.virtual_product_options : [];
+  const sortedOpts = opts.slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  const sizeLabels = sortedOpts.map((o) => o.option_label).filter(Boolean);
+  const prices = sortedOpts.map((o) => Number(o.price ?? 0)).filter((n) => n > 0);
+  const minPrice = prices.length ? Math.min(...prices) : null;
+  const onSale = sortedOpts.some((o) => o.sale_price != null);
+  const inStock = sortedOpts.some((o) => o.stock_status !== "outofstock");
+  return {
+    // Use a synthetic id namespace so the list grid never collides with real
+    // products. The frontend treats this row as a "virtual group" link.
+    id: `vg:${g.id}`,
+    woo_id: 0,
+    name: g.display_name,
+    slug: g.slug,
+    product_type: "virtual_group",
+    stock_status: inStock ? "instock" : "outofstock",
+    price: minPrice,
+    regular_price: minPrice,
+    sale_price: onSale ? Math.min(...sortedOpts.map((o) => Number(o.sale_price ?? Infinity))) : null,
+    on_sale: onSale,
+    featured: false,
+    main_image_url: g.image_url,
+    main_image_alt: g.display_name,
+    category_ids: [],
+    category_slugs: g.effective_category_slugs ?? [],
+    category_names: [],
+    category_paths: [],
+    primary_category_id: null,
+    primary_category_slug: (g.primary_category_slugs ?? [])[0] ?? null,
+    date_created: null,
+    size_norm: sizeLabels,
+    color_family: [],
+    color_exact: [],
+    balloon_type: null,
+    is_virtual_group: true,
+    virtual_group_id: g.id,
+  };
+}
+
+// Build a synthetic "product" payload for a virtual group, used on the PDP.
+function virtualGroupToProduct(g: any): any {
+  const opts: any[] = Array.isArray(g.virtual_product_options) ? g.virtual_product_options : [];
+  const sortedOpts = opts.slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  const prices = sortedOpts.map((o) => Number(o.price ?? 0)).filter((n) => n > 0);
+  const minPrice = prices.length ? Math.min(...prices) : null;
+  const inStock = sortedOpts.some((o) => o.stock_status !== "outofstock");
+  return {
+    id: `vg:${g.id}`,
+    woo_id: 0,
+    name: g.display_name,
+    slug: g.slug,
+    product_type: "virtual_group",
+    stock_status: inStock ? "instock" : "outofstock",
+    price: minPrice,
+    regular_price: minPrice,
+    sale_price: null,
+    on_sale: false,
+    featured: false,
+    short_description: "",
+    main_image_url: g.image_url,
+    main_image_alt: g.display_name,
+    category_ids: [],
+    category_slugs: g.effective_category_slugs ?? [],
+    category_names: [],
+    category_paths: [],
+    primary_category_id: null,
+    primary_category_slug: (g.primary_category_slugs ?? [])[0] ?? null,
+    is_virtual_group: true,
+    virtual_group: {
+      id: g.id,
+      display_name: g.display_name,
+      grouping_type: g.grouping_type,
+      image_url: g.image_url,
+      options: sortedOpts.map((o: any) => ({
+        id: o.id,
+        option_type: o.option_type,
+        option_label: o.option_label,
+        position: o.position ?? 0,
+        woo_product_id: o.woo_product_id,
+        woo_variation_id: o.woo_variation_id,
+        sku: o.sku,
+        price: o.price,
+        sale_price: o.sale_price,
+        stock_status: o.stock_status,
+        stock_quantity: o.stock_quantity,
+        image_url: o.image_url,
+        source_product_title: o.source_product_title,
+        source_type: o.source_type,
+      })),
+    },
+    full_payload: null,
+  };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -87,6 +210,21 @@ Deno.serve(async (req) => {
   try {
     // Single-product lookup (PDP)
     if (slug) {
+      // Try virtual group first — its slug namespace is decided by admin.
+      {
+        const { data: g } = await supabase
+          .from("virtual_product_groups")
+          .select("id, display_name, slug, image_url, primary_category_slugs, effective_category_slugs, product_type, grouping_type, virtual_product_options(*)")
+          .eq("slug", slug)
+          .eq("approved", true)
+          .maybeSingle();
+        if (g) {
+          const product = virtualGroupToProduct(g);
+          const payload = { product, products: [product], elapsed_ms: Date.now() - t0, source: "db", virtual: true };
+          CACHE.set(cacheKey, { at: Date.now(), payload });
+          return json(200, payload);
+        }
+      }
       const { data, error } = await supabase
         .from("products")
         .select("*")
@@ -156,6 +294,25 @@ Deno.serve(async (req) => {
       Object.keys(facetParams).length > 0;
     const countMode: "exact" | "planned" | undefined = hasExtraFilters ? "planned" : undefined;
 
+    // ---- approved virtual groups for this scope ----
+    // We hide every Woo product that's a "source" of an approved group from
+    // grids/search, and surface the virtual group instead.
+    let virtualRows: any[] = [];
+    let hiddenWooIds: number[] = [];
+    try {
+      const groups = await fetchApprovedVirtualGroups(supabase, slugFilter);
+      virtualRows = groups.map(virtualGroupToListRow);
+      const ids = new Set<number>();
+      for (const g of groups) {
+        for (const o of (g.virtual_product_options ?? [])) {
+          if (o.woo_product_id) ids.add(Number(o.woo_product_id));
+        }
+      }
+      hiddenWooIds = Array.from(ids);
+    } catch (e) {
+      console.warn("[products-list] virtual group lookup failed", e);
+    }
+
     let q = supabase
       .from("products")
       .select(SELECT_FIELDS, countMode ? { count: countMode } : undefined)
@@ -163,6 +320,7 @@ Deno.serve(async (req) => {
       .in("catalog_visibility", ["visible", "catalog"]);
 
     if (slugFilter) q = q.overlaps("category_slugs", slugFilter);
+    if (hiddenWooIds.length) q = q.not("woo_id", "in", `(${hiddenWooIds.join(",")})`);
     if (featured) q = q.eq("featured", true);
     if (onSale) q = q.eq("on_sale", true);
     if (search) {
@@ -224,12 +382,29 @@ Deno.serve(async (req) => {
              .order("date_created", { ascending: false, nullsFirst: false });
     }
 
-    const from = (page - 1) * perPage;
-    const to = from + perPage - 1;
-    q = q.range(from, to);
+    // Virtual rows live at the very top of the listing across pagination so
+    // the "grouped" cards are discoverable. Adjust the range we ask Postgres
+    // for accordingly.
+    const virtualCount = virtualRows.length;
+    const productOffset = (page - 1) * perPage;
+    const productSliceStart = Math.max(0, productOffset - virtualCount);
+    const virtualSlice = virtualRows.slice(
+      Math.max(0, productOffset),
+      Math.max(0, productOffset) + perPage,
+    );
+    const productsNeeded = perPage - virtualSlice.length;
+    if (productsNeeded > 0) {
+      q = q.range(productSliceStart, productSliceStart + productsNeeded - 1);
+    } else {
+      // No product rows needed for this page — ask for an empty slice but
+      // keep the count query running.
+      q = q.range(0, -1);
+    }
 
     const { data, error, count } = await q;
     if (error) throw error;
+    const productRows = data ?? [];
+    const merged = [...virtualSlice, ...productRows];
 
     // Prefer precomputed category counts when available; fall back to a
     // head-only exact count if precomputed values are missing/stale.
@@ -269,13 +444,19 @@ Deno.serve(async (req) => {
       total = headCount ?? 0;
     }
 
+    // Total combines virtual rows + real products (real total already
+    // excludes hidden source products via the NOT IN filter).
+    const totalCombined = total + virtualCount;
+
     const payload = {
-      products: data ?? [],
-      total,
+      products: merged,
+      total: totalCombined,
       page,
       per_page: perPage,
-      total_pages: total ? Math.ceil(total / perPage) : 0,
+      total_pages: totalCombined ? Math.ceil(totalCombined / perPage) : 0,
       category: resolvedCategory,
+      virtual_count: virtualCount,
+      hidden_source_count: hiddenWooIds.length,
       elapsed_ms: Date.now() - t0,
       source: "db",
       count_mode: countMode ?? (resolvedCategory ? "precomputed" : "none"),

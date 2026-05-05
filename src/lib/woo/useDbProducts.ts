@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Product } from "./types";
+import type { Product, VirtualOption } from "./types";
 
 export type DbProductRow = {
   id: string;
@@ -26,6 +26,8 @@ export type DbProductRow = {
   color_family?: string[] | null;
   color_exact?: string[] | null;
   balloon_type?: string | null;
+  is_virtual_group?: boolean;
+  virtual_group_id?: string;
 };
 
 export type DbQueryOpts = {
@@ -97,7 +99,104 @@ export function dbRowToProduct(r: DbProductRow, opts?: { matchedSize?: string })
     inStock: r.stock_status !== "outofstock",
     sizes: Array.isArray(r.size_norm) ? r.size_norm : undefined,
     matchedSize: opts?.matchedSize,
+    isVirtualGroup: !!r.is_virtual_group,
   };
+}
+
+// ---------- single-product lookup (PDP) ----------
+
+type DbProductDetail = DbProductRow & {
+  short_description?: string | null;
+  full_payload?: any;
+  virtual_group?: {
+    id: string;
+    display_name: string;
+    grouping_type: string;
+    image_url: string | null;
+    options: Array<{
+      id: string;
+      option_type: string;
+      option_label: string;
+      position: number;
+      woo_product_id: number;
+      woo_variation_id: number | null;
+      sku: string | null;
+      price: number | null;
+      sale_price: number | null;
+      stock_status: string | null;
+      stock_quantity: number | null;
+      image_url: string | null;
+      source_product_title: string;
+      source_type: "simple" | "variation";
+    }>;
+  };
+};
+
+export function detailRowToProduct(r: DbProductDetail): Product {
+  const base = dbRowToProduct(r);
+  if (r.virtual_group) {
+    const opts: VirtualOption[] = r.virtual_group.options.map((o) => ({
+      id: o.id,
+      optionType: o.option_type,
+      optionLabel: o.option_label,
+      position: o.position ?? 0,
+      wooProductId: Number(o.woo_product_id),
+      wooVariationId: o.woo_variation_id ?? null,
+      sku: o.sku,
+      price: o.price != null ? Number(o.price) : null,
+      salePrice: o.sale_price != null ? Number(o.sale_price) : null,
+      stockStatus: o.stock_status,
+      stockQuantity: o.stock_quantity ?? null,
+      imageUrl: o.image_url,
+      sourceTitle: o.source_product_title,
+      sourceType: o.source_type,
+    }));
+    return {
+      ...base,
+      isVirtualGroup: true,
+      virtualOptions: opts,
+      shortDescription: r.short_description ?? "",
+      sizes: opts.map((o) => o.optionLabel),
+    };
+  }
+  return { ...base, shortDescription: r.short_description ?? base.shortDescription };
+}
+
+export function useDbProductBySlug(slug: string | undefined): {
+  product: Product | null;
+  loading: boolean;
+  error: string | null;
+} {
+  const [state, setState] = useState<{ product: Product | null; loading: boolean; error: string | null }>({
+    product: null,
+    loading: !!slug,
+    error: null,
+  });
+  useEffect(() => {
+    if (!slug) { setState({ product: null, loading: false, error: null }); return; }
+    let cancelled = false;
+    setState({ product: null, loading: true, error: null });
+    (async () => {
+      try {
+        const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
+        const res = await fetch(`${base}?slug=${encodeURIComponent(slug)}`, {
+          headers: {
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        const row = data?.product as DbProductDetail | null | undefined;
+        setState({ product: row ? detailRowToProduct(row) : null, loading: false, error: data?.error ?? null });
+      } catch (e) {
+        if (cancelled) return;
+        setState({ product: null, loading: false, error: e instanceof Error ? e.message : "Failed" });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [slug]);
+  return state;
 }
 
 type State = { rows: DbProductRow[]; total: number; loading: boolean; error: string | null };

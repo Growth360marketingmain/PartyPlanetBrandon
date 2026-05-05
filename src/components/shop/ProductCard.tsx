@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ShoppingBag, Heart } from "lucide-react";
+import { ShoppingBag, Heart, Layers } from "lucide-react";
 import { useState } from "react";
 import type { Product } from "@/lib/woo";
 import { useCart } from "@/lib/woo";
@@ -34,8 +34,11 @@ export const ProductCard = ({
     e.stopPropagation();
   };
 
+  const isVirtualGroup = !!product.isVirtualGroup;
+
   const handleAdd = (e: React.MouseEvent) => {
     stop(e);
+    if (isVirtualGroup) return; // navigation handled via the surrounding Link
     addItem({
       productId: product.id,
       slug: product.slug,
@@ -109,14 +112,24 @@ export const ProductCard = ({
         <p className="text-[15px] font-bold text-foreground tabular-nums">
           ${effectivePrice.toFixed(2)}
         </p>
-        <button
-          type="button"
-          onClick={handleAdd}
-          className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-sage text-[12px] font-bold uppercase tracking-[0.1em] text-sage-foreground shadow-[0_6px_16px_-8px_hsl(var(--sage)/0.55)] transition-all hover:bg-sage/90 hover:shadow-[0_10px_22px_-10px_hsl(var(--sage)/0.7)]"
-        >
-          <ShoppingBag className="h-3.5 w-3.5" />
-          Add to cart
-        </button>
+        {isVirtualGroup ? (
+          <Link
+            to={`/product/${product.slug}`}
+            className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-foreground/90"
+          >
+            <Layers className="h-3.5 w-3.5" />
+            Choose options
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={handleAdd}
+            className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-sage text-[12px] font-bold uppercase tracking-[0.1em] text-sage-foreground shadow-[0_6px_16px_-8px_hsl(var(--sage)/0.55)] transition-all hover:bg-sage/90 hover:shadow-[0_10px_22px_-10px_hsl(var(--sage)/0.7)]"
+          >
+            <ShoppingBag className="h-3.5 w-3.5" />
+            Add to cart
+          </button>
+        )}
       </div>
     </div>
   );
