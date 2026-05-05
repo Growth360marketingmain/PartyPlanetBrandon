@@ -32,9 +32,11 @@ export const RecentlyViewedCard = ({ product }: { product: Product }) => {
         </span>
       </Link>
       <div className="mt-4 flex flex-col">
-        <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-foreground/45">
-          {product.categoryLabel}
-        </p>
+        {product.categoryLabel && (
+          <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-foreground/45">
+            {product.categoryLabel}
+          </p>
+        )}
         <h3 className="mt-1 font-display text-[15.5px] font-medium leading-snug tracking-[-0.005em] text-foreground">
           <Link to={`/product/${product.slug}`} className="transition-colors group-hover:text-sage">
             {product.name}
