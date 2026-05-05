@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import ProductGrid from "@/components/shop/ProductGrid";
+import NumberedPagination from "@/components/shop/NumberedPagination";
 import EmptyState from "@/components/shop/EmptyState";
 import CategoryCardsRail from "@/components/shop/CategoryCardsRail";
 import CategorySidebar from "@/components/shop/CategorySidebar";
@@ -50,9 +51,9 @@ const Shop = () => {
   });
   const [sort, setSort] = useState<SortValue>((params.get("sort") as SortValue) || "featured");
 
-  // Pagination — Load More appends pages.
-  const PER_PAGE = 48;
-  const [page, setPage] = useState(1);
+  // Pagination — numbered pages, fixed 18 per page (3×6 desktop grid).
+  const PER_PAGE = 18;
+  const [page, setPage] = useState(() => Math.max(1, parseInt(params.get("page") || "1", 10)));
 
   // In-page search box (debounced) — scoped to the current category.
   const [searchInput, setSearchInput] = useState<string>(params.get("q") ?? "");
@@ -80,7 +81,11 @@ const Shop = () => {
   }, [pathname]);
 
   // Reset to page 1 whenever filters/sort/search change
-  useEffect(() => { setPage(1); }, [filters, sort, searchQuery]);
+  const isFirstResetRender = useRef(true);
+  useEffect(() => {
+    if (isFirstResetRender.current) { isFirstResetRender.current = false; return; }
+    setPage(1);
+  }, [filters, sort, searchQuery]);
 
   // Sync URL <-> filter state for shareable links (excluding category, which is in the path).
   useEffect(() => {
@@ -93,8 +98,9 @@ const Shop = () => {
     }
     if (sort !== "featured") next.set("sort", sort);
     if (searchQuery) next.set("q", searchQuery);
+    if (page > 1) next.set("page", String(page));
     setParams(next, { replace: true });
-  }, [filters, sort, searchQuery, setParams]);
+  }, [filters, sort, searchQuery, page, setParams]);
 
   // Routing strategy:
   //  - /shop                       -> latest products
@@ -134,7 +140,7 @@ const Shop = () => {
     search: searchQuery || undefined,
     sort: sortMap[sort] ?? "featured",
     page,
-    perPage: PER_PAGE * page,
+    perPage: PER_PAGE,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
     facets: filters.facets,
@@ -239,7 +245,8 @@ const Shop = () => {
                         <>
                           Showing{" "}
                           <strong className="font-semibold text-foreground tabular-nums">
-                            1–{Math.min(products.length, total).toLocaleString()}
+                            {((page - 1) * PER_PAGE + 1).toLocaleString()}–
+                            {Math.min(page * PER_PAGE, total).toLocaleString()}
                           </strong>{" "}
                           of{" "}
                           <strong className="font-semibold text-foreground tabular-nums">
@@ -300,20 +307,16 @@ const Shop = () => {
                   />
                 ) : (
                   <>
-                    <ProductGrid products={products} />
-                    {products.length < total && (
-                      <div className="mt-10 flex justify-center">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => setPage((p) => p + 1)}
-                          disabled={loading}
-                          className="h-11 px-8 text-[13px] font-semibold"
-                        >
-                          {loading ? "Loading…" : `Load more (${(total - products.length).toLocaleString()} left)`}
-                        </Button>
-                      </div>
-                    )}
+                    <ProductGrid products={products} columns={3} />
+                    <NumberedPagination
+                      page={page}
+                      pageSize={PER_PAGE}
+                      total={total}
+                      onChange={(p) => {
+                        setPage(p);
+                        if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                    />
                   </>
                 )}
               </div>
