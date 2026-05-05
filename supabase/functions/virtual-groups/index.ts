@@ -480,39 +480,52 @@ async function suggest(supabase: any, productType: "costume" | "latex_balloon", 
     };
   }
 
-  // Persist as suggestions (only if a group with the same slug doesn't already exist).
+  // Persist as suggestions. Bulk-load existing slugs once to dedupe.
+  const { data: existingRows } = await supabase
+    .from("virtual_product_groups")
+    .select("slug")
+    .in("slug", proposals.map((p) => p.slug));
+  const existingSlugs = new Set((existingRows || []).map((r: any) => r.slug));
+  const fresh = proposals.filter((p) => !existingSlugs.has(p.slug));
+
   let inserted = 0;
-  for (const prop of proposals) {
-    const { data: existing } = await supabase
+  // Insert groups in batches of 50 with .select() to recover ids, then bulk-insert options.
+  for (let i = 0; i < fresh.length; i += 50) {
+    const batch = fresh.slice(i, i + 50);
+    const { data: insGroups, error: gErr } = await supabase
       .from("virtual_product_groups")
-      .select("id")
-      .eq("slug", prop.slug)
-      .maybeSingle();
-    if (existing?.id) continue;
-    const { data: g, error: gErr } = await supabase
-      .from("virtual_product_groups")
-      .insert({
-        display_name: prop.display_name,
-        base_name: prop.base_name,
-        product_type: prop.product_type,
-        grouping_type: prop.grouping_type,
-        primary_category_slugs: prop.primary_category_slugs,
-        effective_category_slugs: prop.effective_category_slugs,
-        image_url: prop.image_url,
-        shared_attributes: prop.shared_attributes,
-        confidence: prop.confidence,
-        reasons: prop.reasons,
-        warnings: prop.warnings,
-        slug: prop.slug,
+      .insert(batch.map((p) => ({
+        display_name: p.display_name,
+        base_name: p.base_name,
+        product_type: p.product_type,
+        grouping_type: p.grouping_type,
+        primary_category_slugs: p.primary_category_slugs,
+        effective_category_slugs: p.effective_category_slugs,
+        image_url: p.image_url,
+        shared_attributes: p.shared_attributes,
+        confidence: p.confidence,
+        reasons: p.reasons,
+        warnings: p.warnings,
+        slug: p.slug,
         status: "suggested",
         approved: false,
-      })
-      .select("id")
-      .single();
-    if (gErr || !g) continue;
-    const rows = prop.options.map((o) => ({ ...o, virtual_group_id: g.id }));
-    await supabase.from("virtual_product_options").insert(rows);
-    inserted++;
+      })))
+      .select("id,slug");
+    if (gErr || !insGroups) continue;
+    const slugToId = new Map<string, string>(insGroups.map((g: any) => [g.slug, g.id]));
+    const optionRows: any[] = [];
+    for (const p of batch) {
+      const gid = slugToId.get(p.slug);
+      if (!gid) continue;
+      for (const o of p.options) optionRows.push({ ...o, virtual_group_id: gid });
+    }
+    if (optionRows.length) {
+      // Insert options in chunks to stay under request limits.
+      for (let j = 0; j < optionRows.length; j += 500) {
+        await supabase.from("virtual_product_options").insert(optionRows.slice(j, j + 500));
+      }
+    }
+    inserted += insGroups.length;
   }
   return {
     inserted,
