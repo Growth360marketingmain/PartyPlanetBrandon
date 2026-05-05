@@ -134,7 +134,49 @@ function flatten<T>(arr: T[][]): T[] {
   return ([] as T[]).concat(...arr);
 }
 
-function mapProduct(p: any, catById: Map<number, any>, dict: Dictionaries) {
+async function fetchVariations(origin: string, productId: number): Promise<any[]> {
+  const auth = authHeader();
+  if (!auth) return [];
+  const all: any[] = [];
+  for (let page = 1; page <= 10; page++) {
+    const url = `${origin}/wp-json/wc/v3/products/${productId}/variations?per_page=100&page=${page}`;
+    const res = await fetch(url, { headers: { Authorization: auth, Accept: "application/json" } });
+    if (!res.ok) break;
+    const batch = (await res.json()) as any[];
+    if (!Array.isArray(batch) || batch.length === 0) break;
+    all.push(...batch);
+    if (batch.length < 100) break;
+  }
+  return all;
+}
+
+function deriveFromVariations(variations: any[]) {
+  const prices: number[] = [];
+  const regulars: number[] = [];
+  const sales: number[] = [];
+  let anyInStock = false;
+  let anyOnSale = false;
+  for (const v of variations) {
+    const price = Number(v.price);
+    const reg = Number(v.regular_price);
+    const sale = Number(v.sale_price);
+    if (Number.isFinite(price) && price > 0) prices.push(price);
+    if (Number.isFinite(reg) && reg > 0) regulars.push(reg);
+    if (Number.isFinite(sale) && sale > 0) sales.push(sale);
+    if (v.stock_status === "instock") anyInStock = true;
+    if (v.on_sale) anyOnSale = true;
+  }
+  return {
+    minPrice: prices.length ? Math.min(...prices) : null,
+    maxPrice: prices.length ? Math.max(...prices) : null,
+    minRegular: regulars.length ? Math.min(...regulars) : null,
+    minSale: sales.length ? Math.min(...sales) : null,
+    inStock: anyInStock,
+    onSale: anyOnSale,
+  };
+}
+
+function mapProduct(p: any, catById: Map<number, any>, dict: Dictionaries, variations?: any[]) {
   const cats = Array.isArray(p.categories) ? p.categories : [];
   const category_ids: number[] = cats.map((c: any) => c.id);
   const category_slugs: string[] = cats.map((c: any) => c.slug);
@@ -160,6 +202,19 @@ function mapProduct(p: any, catById: Map<number, any>, dict: Dictionaries) {
     return Number.isFinite(n) ? n : null;
   };
   const norm = normalizeProductWithDict(p, category_slugs, dict);
+  let price = num(p.price);
+  let regular_price = num(p.regular_price);
+  let sale_price = num(p.sale_price);
+  let on_sale = !!p.on_sale;
+  let stock_status = p.stock_status ?? "instock";
+  if (p.type === "variable" && variations && variations.length > 0) {
+    const d = deriveFromVariations(variations);
+    if (!price || price <= 0) price = d.minPrice;
+    if (!regular_price || regular_price <= 0) regular_price = d.minRegular ?? d.minPrice;
+    if ((!sale_price || sale_price <= 0) && d.minSale) sale_price = d.minSale;
+    if (!p.on_sale) on_sale = d.onSale;
+    if (p.stock_status !== "instock" && d.inStock) stock_status = "instock";
+  }
   return {
     woo_id: p.id,
     name: p.name,
@@ -167,11 +222,11 @@ function mapProduct(p: any, catById: Map<number, any>, dict: Dictionaries) {
     product_type: p.type ?? "simple",
     status: p.status ?? "publish",
     catalog_visibility: p.catalog_visibility ?? "visible",
-    stock_status: p.stock_status ?? "instock",
-    price: num(p.price),
-    regular_price: num(p.regular_price),
-    sale_price: num(p.sale_price),
-    on_sale: !!p.on_sale,
+    stock_status,
+    price,
+    regular_price,
+    sale_price,
+    on_sale,
     featured: !!p.featured,
     short_description: p.short_description ?? null,
     main_image_url: img?.src ?? null,
@@ -489,7 +544,21 @@ Deno.serve(async (req) => {
         });
       }
 
-      const productRows = batch.map((p) => mapProduct(p, catById, dict));
+      // For variable products, fetch variations to derive accurate min/max prices
+      // and stock status (Woo REST returns empty `price` at the parent level).
+      const productRows = await Promise.all(
+        batch.map(async (p) => {
+          let variations: any[] | undefined;
+          if (p.type === "variable") {
+            try {
+              variations = await fetchVariations(origin, p.id);
+            } catch (e) {
+              console.warn(`[woo-sync] variations fetch failed for ${p.id}:`, (e as Error).message);
+            }
+          }
+          return mapProduct(p, catById, dict, variations);
+        }),
+      );
       const { error: pErr } = await supabase
         .from("products")
         .upsert(productRows, { onConflict: "woo_id" });
