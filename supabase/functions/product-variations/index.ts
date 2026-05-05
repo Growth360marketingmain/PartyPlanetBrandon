@@ -64,41 +64,93 @@ Deno.serve(async (req) => {
     );
     if (!parentRes.ok) return json(502, { error: `parent ${parentRes.status}` });
     const parent = await parentRes.json() as Record<string, unknown>;
-    const variationIds: number[] = Array.isArray(parent.variations)
-      ? (parent.variations as Array<number | { id: number }>).map((v) => typeof v === "number" ? v : v.id).filter((n) => Number.isFinite(n))
+    // Parent.variations is an array of { id, attributes:[{name,value}] } — that
+    // attribute mapping is the SOURCE OF TRUTH for variation→attribute.
+    type ParentVar = { id: number; attributes: Array<{ name: string; value: string }> };
+    const parentVars: ParentVar[] = Array.isArray(parent.variations)
+      ? (parent.variations as Array<unknown>)
+          .map((v) => {
+            if (typeof v === "number") return { id: v, attributes: [] as Array<{ name: string; value: string }> };
+            const obj = v as Record<string, unknown>;
+            const id = Number(obj.id ?? 0);
+            const attrs = Array.isArray(obj.attributes)
+              ? (obj.attributes as Array<{ name?: string; value?: string }>)
+                  .map((a) => ({ name: String(a.name ?? ""), value: String(a.value ?? "") }))
+                  .filter((a) => a.name && a.value)
+              : [];
+            return { id, attributes: attrs };
+          })
+          .filter((v) => Number.isFinite(v.id) && v.id > 0)
       : [];
-    if (variationIds.length === 0) {
+    if (parentVars.length === 0) {
       const payload = { attributes: [], variations: [] };
       CACHE.set(cacheKey, { at: Date.now(), payload });
       return json(200, payload);
     }
 
-    // Fetch in batches via include= filter
-    const variations: Array<Record<string, unknown>> = [];
-    const chunk = 20;
-    for (let i = 0; i < variationIds.length; i += chunk) {
-      const ids = variationIds.slice(i, i + chunk).join(",");
-      const res = await fetch(
-        `${origin}/?rest_route=/wc/store/v1/products&include=${ids}&per_page=${chunk}`,
-        { headers },
-      );
-      if (!res.ok) continue;
-      const arr = await res.json() as Array<Record<string, unknown>>;
-      if (Array.isArray(arr)) variations.push(...arr);
+    // Build display label map from parent's variation attributes (which use
+    // raw value slugs like "one-size") to the parent's attribute options
+    // (display labels like "One Size").
+    const labelMap: Record<string, Record<string, string>> = {};
+    const parentAttrs = Array.isArray(parent.attributes)
+      ? (parent.attributes as Array<Record<string, unknown>>)
+      : [];
+    for (const a of parentAttrs) {
+      const name = String(a.name ?? "");
+      if (!name) continue;
+      const opts = Array.isArray(a.terms)
+        ? (a.terms as Array<{ name?: string; slug?: string }>).map((t) => ({
+            slug: String(t.slug ?? "").toLowerCase(),
+            label: String(t.name ?? t.slug ?? ""),
+          }))
+        : Array.isArray(a.options)
+          ? (a.options as string[]).map((o) => ({ slug: o.toLowerCase(), label: o }))
+          : [];
+      labelMap[name] = Object.fromEntries(opts.map((o) => [o.slug, o.label]));
     }
+    const labelFor = (attrName: string, value: string) => {
+      const m = labelMap[attrName];
+      if (!m) return value;
+      const lower = value.toLowerCase();
+      return m[lower] ?? value;
+    };
 
+    // Fetch each variation individually (Woo Store API doesn't support include= for variations).
+    // Run with a small concurrency cap.
     const minor = Number((parent.prices as { currency_minor_unit?: number } | null)?.currency_minor_unit ?? 2);
-    const attrSet: Record<string, Set<string>> = {};
-    const norm = variations.map((v) => {
+    const fetchOne = async (id: number) => {
+      try {
+        const r = await fetch(`${origin}/?rest_route=/wc/store/v1/products/${id}`, { headers });
+        if (!r.ok) return null;
+        return await r.json() as Record<string, unknown>;
+      } catch { return null; }
+    };
+    const concurrency = 6;
+    const fetched: Array<Record<string, unknown> | null> = new Array(parentVars.length);
+    let next = 0;
+    await Promise.all(
+      Array.from({ length: Math.min(concurrency, parentVars.length) }, async () => {
+        while (true) {
+          const i = next++;
+          if (i >= parentVars.length) break;
+          fetched[i] = await fetchOne(parentVars[i].id);
+        }
+      }),
+    );
+
+    const attrSet: Record<string, { slug: string; label: string }[]> = {};
+    const seen: Record<string, Set<string>> = {};
+    const norm = parentVars.map((pv, i) => {
+      const v = fetched[i] ?? {};
       const attrs: Record<string, string> = {};
-      const rawAttrs = (v.attributes ?? []) as Array<{ name?: string; value?: string; option?: string }>;
-      for (const a of rawAttrs) {
-        const name = (a.name ?? "").toString();
-        const val = (a.value ?? a.option ?? "").toString();
-        if (!name || !val) continue;
-        attrs[name] = val;
-        if (!attrSet[name]) attrSet[name] = new Set();
-        attrSet[name].add(val);
+      for (const a of pv.attributes) {
+        const label = labelFor(a.name, a.value);
+        attrs[a.name] = label;
+        if (!attrSet[a.name]) { attrSet[a.name] = []; seen[a.name] = new Set(); }
+        if (!seen[a.name].has(label.toLowerCase())) {
+          seen[a.name].add(label.toLowerCase());
+          attrSet[a.name].push({ slug: a.value, label });
+        }
       }
       const prices = (v.prices ?? null) as { price?: string; regular_price?: string; sale_price?: string; currency_minor_unit?: number } | null;
       const m = Number(prices?.currency_minor_unit ?? minor);
@@ -106,19 +158,19 @@ Deno.serve(async (req) => {
       const price = toMajor(prices?.price, m);
       const sale = toMajor(prices?.sale_price, m);
       return {
-        id: Number(v.id),
+        id: pv.id,
         sku: (v.sku as string | undefined) ?? null,
         attributes: attrs,
         price: regular || price,
         salePrice: sale > 0 && sale < (regular || price) ? sale : undefined,
-        inStock: Boolean(v.is_in_stock ?? true),
+        inStock: v.is_in_stock == null ? true : Boolean(v.is_in_stock),
         image: ((v.images as Array<{ src?: string }> | undefined)?.[0]?.src) ?? null,
       };
     });
 
-    const attributes = Object.entries(attrSet).map(([name, set]) => ({
+    const attributes = Object.entries(attrSet).map(([name, opts]) => ({
       name,
-      options: Array.from(set),
+      options: opts.map((o) => o.label),
     }));
 
     const payload = { attributes, variations: norm };
