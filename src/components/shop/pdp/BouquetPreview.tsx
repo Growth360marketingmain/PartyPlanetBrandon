@@ -30,119 +30,113 @@ export default function BouquetPreview({
   const weight = selection.weight[0] ?? null;
   const hasAnyPick = !!topper || latexGroups.length > 0 || !!weight;
 
+  const slots: {
+    key: "topper" | "latex" | "weight";
+    label: string;
+    icon: JSX.Element;
+    item: { image: string | null; name: string } | null;
+    badge?: string;
+    extras?: { image: string | null; name: string }[];
+  }[] = [
+    {
+      key: "topper",
+      label: "Topper",
+      icon: <Sparkles className="h-3.5 w-3.5" />,
+      item: topper ? { image: topper.image, name: topper.name } : null,
+    },
+    {
+      key: "latex",
+      label: "Latex",
+      icon: <CircleDot className="h-3.5 w-3.5" />,
+      item: latexGroups[0] ? { image: latexGroups[0].image, name: latexGroups[0].name } : null,
+      badge: selection.latex.length > 0 ? `×${selection.latex.length}` : undefined,
+      extras: latexGroups.slice(1).map((g) => ({ image: g.image, name: g.name })),
+    },
+    {
+      key: "weight",
+      label: "Weight",
+      icon: <Scale className="h-3.5 w-3.5" />,
+      item: weight ? { image: weight.image, name: weight.name } : null,
+    },
+  ];
+
   return (
-    <div className="space-y-3">
-      {/* Hero — real product photo */}
-      <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-border-subtle bg-[linear-gradient(180deg,hsl(var(--cream)/0.35),hsl(var(--background)))]">
-        {fallbackImage ? (
-          <img
-            src={fallbackImage}
-            alt={productName}
-            className="absolute inset-0 h-full w-full object-contain p-4"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-foreground/30">No image</div>
-        )}
+    <div className="flex flex-col-reverse gap-4 sm:flex-row sm:gap-5">
+      {/* Polaroid pick strip — mirrors Gallery thumbnail rail */}
+      <div className="flex shrink-0 gap-2.5 overflow-x-auto sm:flex-col sm:overflow-visible">
+        {slots.map((slot, i) => {
+          const tilt = (i % 3) - 1;
+          const filled = !!slot.item;
+          return (
+            <div
+              key={slot.key}
+              style={{ transform: `rotate(${filled ? 0 : tilt * 1.8}deg)` }}
+              className={
+                "group/thumb relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-all duration-300 hover:rotate-0 hover:-translate-y-0.5 " +
+                (filled
+                  ? "ring-2 ring-sage ring-offset-2 ring-offset-background"
+                  : "ring-1 ring-dashed ring-border-subtle")
+              }
+              title={slot.item?.name ?? slot.label}
+            >
+              <span className="relative block h-full w-full overflow-hidden rounded-[6px] bg-bg-warm">
+                {slot.item?.image ? (
+                  <img
+                    src={slot.item.image}
+                    alt={slot.item.name}
+                    className="h-full w-full object-cover animate-in fade-in zoom-in-95 duration-200"
+                  />
+                ) : (
+                  <span className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-foreground/40">
+                    {slot.icon}
+                    <span className="text-[8.5px] font-bold uppercase tracking-[0.14em]">
+                      {slot.label}
+                    </span>
+                  </span>
+                )}
+                {slot.badge && (
+                  <span className="absolute right-0.5 top-0.5 rounded-full bg-foreground px-1.5 py-0.5 text-[9px] font-bold tabular-nums text-background shadow-sm">
+                    {slot.badge}
+                  </span>
+                )}
+                {slot.extras && slot.extras.length > 0 && (
+                  <span className="absolute bottom-0.5 left-0.5 flex -space-x-1">
+                    {slot.extras.slice(0, 3).map((e, j) => (
+                      <span
+                        key={j}
+                        className="h-3.5 w-3.5 overflow-hidden rounded-full border border-white bg-bg-warm ring-1 ring-foreground/10"
+                      >
+                        {e.image && (
+                          <img src={e.image} alt={e.name} className="h-full w-full object-cover" />
+                        )}
+                      </span>
+                    ))}
+                  </span>
+                )}
+              </span>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Your picks — live thumbnails */}
-      <div className="rounded-2xl border border-border-subtle bg-background p-3.5 shadow-[0_1px_0_hsl(var(--foreground)/0.04)]">
-        <div className="mb-2.5 flex items-center justify-between">
-          <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-foreground/55">
-            Your picks
-          </p>
-          {!hasAnyPick && (
-            <p className="text-[11px] text-foreground/45">Start choosing below →</p>
+      {/* Hero — real bouquet photo, identical framing to Gallery */}
+      <div className="group relative flex-1 overflow-hidden rounded-[18px] bg-bg-warm corner-sparkles shadow-[0_1px_2px_hsl(220_15%_20%/0.04),0_24px_50px_-26px_hsl(220_15%_20%/0.22)]">
+        <span className="pointer-events-none absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/80 shadow-[0_2px_8px_-2px_hsl(220_15%_20%/0.18)] backdrop-blur">
+          <Sparkles className="h-3 w-3 text-sage" strokeWidth={2.25} />
+          {hasAnyPick ? "Your bouquet" : "Party-ready"}
+        </span>
+        <div className="aspect-square w-full overflow-hidden">
+          {fallbackImage ? (
+            <img
+              src={fallbackImage}
+              alt={productName}
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-foreground/30">No image</div>
           )}
         </div>
-        <div className="grid grid-cols-3 gap-2.5">
-          <PickSlot
-            icon={<Sparkles className="h-3.5 w-3.5" />}
-            label="Topper"
-            item={topper ? { image: topper.image, name: topper.name } : null}
-          />
-          <PickSlot
-            icon={<CircleDot className="h-3.5 w-3.5" />}
-            label="Latex"
-            item={latexGroups[0] ? { image: latexGroups[0].image, name: latexGroups[0].name } : null}
-            badge={selection.latex.length > 0 ? `×${selection.latex.length}` : undefined}
-            extras={latexGroups.slice(1).map((g) => ({ image: g.image, name: g.name }))}
-          />
-          <PickSlot
-            icon={<Scale className="h-3.5 w-3.5" />}
-            label="Weight"
-            item={weight ? { image: weight.image, name: weight.name } : null}
-          />
-        </div>
       </div>
-    </div>
-  );
-}
-
-function PickSlot({
-  icon,
-  label,
-  item,
-  badge,
-  extras,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  item: { image: string | null; name: string } | null;
-  badge?: string;
-  extras?: { image: string | null; name: string }[];
-}) {
-  return (
-    <div className="relative">
-      <div
-        className={
-          "relative aspect-square w-full overflow-hidden rounded-xl border bg-background transition-all " +
-          (item
-            ? "border-foreground/20 shadow-[0_2px_8px_-4px_hsl(var(--foreground)/0.18)]"
-            : "border-dashed border-border-subtle")
-        }
-        title={item?.name ?? label}
-      >
-        {item?.image ? (
-          <img
-            src={item.image}
-            alt={item.name}
-            className="absolute inset-0 h-full w-full object-contain p-2 animate-in fade-in zoom-in-95 duration-200"
-          />
-        ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-foreground/40">
-            {icon}
-            <span className="text-[9.5px] font-semibold uppercase tracking-[0.16em]">{label}</span>
-          </div>
-        )}
-        {badge && (
-          <span className="absolute right-1.5 top-1.5 rounded-full bg-foreground px-1.5 py-0.5 text-[9.5px] font-bold tabular-nums text-background shadow-sm">
-            {badge}
-          </span>
-        )}
-        {extras && extras.length > 0 && (
-          <div className="absolute bottom-1.5 left-1.5 flex -space-x-1">
-            {extras.slice(0, 3).map((e, i) => (
-              <div
-                key={i}
-                className="h-5 w-5 overflow-hidden rounded-full border border-background bg-background ring-1 ring-foreground/10"
-              >
-                {e.image && (
-                  <img src={e.image} alt={e.name} className="h-full w-full object-contain p-0.5" />
-                )}
-              </div>
-            ))}
-            {extras.length > 3 && (
-              <span className="ml-1 self-end text-[9.5px] font-bold text-foreground/60">
-                +{extras.length - 3}
-              </span>
-            )}
-          </div>
-        )}
-      </div>
-      <p className="mt-1 truncate text-center text-[10.5px] font-medium text-foreground/65" title={item?.name}>
-        {item?.name ?? label}
-      </p>
     </div>
   );
 }
