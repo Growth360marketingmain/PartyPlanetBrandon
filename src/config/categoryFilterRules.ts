@@ -26,7 +26,7 @@ export type FacetKey =
 
 /** Allowlist by deepest-leaf slug (Woo subcategory). */
 const LEAF_RULES: Record<string, FacetKey[]> = {
-  latex: ["color_family", "size_norm", "price", "finish"],
+  latex: ["color_family", "size_norm", "price"],
   mylar: ["color_family", "size_norm", "shape", "theme", "occasion", "character_name", "license", "price"],
   foil: ["color_family", "size_norm", "shape", "theme", "occasion", "character_name", "license", "price"],
   "letter-balloons": ["color_family", "size_norm", "material", "price"],
