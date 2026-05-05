@@ -16,7 +16,7 @@ const json = (status: number, body: unknown) =>
 
 type CacheEntry = { at: number; payload: unknown };
 const CACHE = new Map<string, CacheEntry>();
-const CACHE_TTL_MS = 5 * 60 * 1000;
+const CACHE_TTL_MS = 60 * 1000;
 
 function getStoreOrigin(raw: string) {
   try { return new URL(raw).origin; } catch { return ""; }
@@ -39,6 +39,87 @@ function toMajor(raw: string | undefined, minor: number) {
   return Number.isFinite(n) ? n / 10 ** Math.max(0, minor) : 0;
 }
 
+type Payload = {
+  attributes: Array<{ name: string; options: string[] }>;
+  variations: Array<{
+    id: number;
+    sku: string | null;
+    attributes: Record<string, string>;
+    price: number;
+    salePrice?: number;
+    inStock: boolean;
+    stockQuantity?: number | null;
+    image: string | null;
+  }>;
+  source: "cache" | "live";
+};
+
+async function loadFromCache(productId: number): Promise<Payload | null> {
+  const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+  const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!SUPABASE_URL || !SERVICE_KEY) return null;
+  const url =
+    `${SUPABASE_URL}/rest/v1/product_variations` +
+    `?select=woo_variation_id,sku,price,regular_price,sale_price,stock_status,attributes,image_url,position` +
+    `,stock_quantity` +
+    `&woo_product_id=eq.${productId}&order=position.asc`;
+  const res = await fetch(url, {
+    headers: {
+      apikey: SERVICE_KEY,
+      Authorization: `Bearer ${SERVICE_KEY}`,
+      Accept: "application/json",
+    },
+  });
+  if (!res.ok) return null;
+  const rows = (await res.json()) as Array<{
+    woo_variation_id: number;
+    sku: string | null;
+    price: string | number | null;
+    regular_price: string | number | null;
+    sale_price: string | number | null;
+    stock_status: string | null;
+    stock_quantity: number | null;
+    attributes: Array<{ name?: string; option?: string; slug?: string }>;
+    image_url: string | null;
+    position: number;
+  }>;
+  if (!rows || rows.length === 0) return null;
+
+  const num = (v: unknown) => {
+    const n = typeof v === "string" ? Number(v) : (typeof v === "number" ? v : NaN);
+    return Number.isFinite(n) ? n : 0;
+  };
+  const attrSet: Record<string, Set<string>> = {};
+  const variations = rows.map((r) => {
+    const attrs: Record<string, string> = {};
+    for (const a of r.attributes ?? []) {
+      const name = String(a?.name ?? "").trim();
+      const value = String(a?.option ?? a?.slug ?? "").trim();
+      if (!name || !value) continue;
+      attrs[name] = value;
+      (attrSet[name] ??= new Set()).add(value);
+    }
+    const reg = num(r.regular_price);
+    const price = num(r.price) || reg;
+    const sale = num(r.sale_price);
+    return {
+      id: r.woo_variation_id,
+      sku: r.sku,
+      attributes: attrs,
+      price: price || reg,
+      salePrice: sale > 0 && sale < (reg || price) ? sale : undefined,
+      inStock: r.stock_status ? r.stock_status === "instock" : true,
+      stockQuantity: r.stock_quantity ?? null,
+      image: r.image_url,
+    };
+  });
+  const attributes = Object.entries(attrSet).map(([name, opts]) => ({
+    name,
+    options: Array.from(opts),
+  }));
+  return { attributes, variations, source: "cache" };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const url = new URL(req.url);
@@ -51,8 +132,22 @@ Deno.serve(async (req) => {
     return json(200, { ...(hit.payload as object), cached: true });
   }
 
+  // 1) Prefer the synced product_variations table (Woo is source of truth,
+  //    but webhooks/sync keep this fresh and it's much faster than live calls).
+  try {
+    const cached = await loadFromCache(Number(productId));
+    if (cached) {
+      CACHE.set(cacheKey, { at: Date.now(), payload: cached });
+      return json(200, cached);
+    }
+  } catch (e) {
+    console.warn("[product-variations] cache lookup failed:", (e as Error).message);
+  }
+
   const origin = getStoreOrigin(Deno.env.get("WOO_STORE_URL") ?? "");
-  if (!origin) return json(500, { error: "WOO_STORE_URL not configured" });
+  if (!origin) {
+    return json(200, { attributes: [], variations: [], source: "empty" });
+  }
 
   try {
     // Store API exposes the parent product with variation IDs; fetch each as a

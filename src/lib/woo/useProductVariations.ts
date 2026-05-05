@@ -7,6 +7,7 @@ export type VariationOption = {
   price: number;
   salePrice?: number;
   inStock: boolean;
+  stockQuantity?: number | null;
   image: string | null;
 };
 
