@@ -223,7 +223,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         title="Hi-Float treatment"
         subtitle={
           rule.treatment_enabled
-            ? `Untreated: 6–8 hrs · Treated: up to 3 days${rule.treatment_per_balloon_price ? ` · +$${rule.treatment_per_balloon_price.toFixed(2)}/balloon` : ""}`
+            ? `Untreated: 6–8 hrs · Treated: up to 3 days${rule.treatment_per_balloon_price ? ` · +$${rule.treatment_per_balloon_price.toFixed(2)} per latex balloon` : ""} · Latex only`
             : "Not available for this bouquet"
         }
         icon={<Wand2 className="h-4 w-4" />}
