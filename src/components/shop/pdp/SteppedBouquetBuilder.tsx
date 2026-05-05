@@ -337,6 +337,16 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
             : picker === "latex" ? "Choose a latex balloon"
               : picker === "weight" ? "Choose a balloon weight" : ""
         }
+        subtitle={
+          picker === "latex"
+            ? `Up to ${rule.max_latex_colors} different colors. Tap to add.`
+            : picker === "topper"
+              ? "Pick the centerpiece of your bouquet."
+              : picker === "weight"
+                ? "Anchors your bouquet so it floats beautifully."
+                : undefined
+        }
+        colorFilter={picker === "latex"}
         items={picker ? items[picker] : []}
         selectedId={null}
         onClose={() => setPicker(null)}
