@@ -544,7 +544,21 @@ Deno.serve(async (req) => {
         });
       }
 
-      const productRows = batch.map((p) => mapProduct(p, catById, dict));
+      // For variable products, fetch variations to derive accurate min/max prices
+      // and stock status (Woo REST returns empty `price` at the parent level).
+      const productRows = await Promise.all(
+        batch.map(async (p) => {
+          let variations: any[] | undefined;
+          if (p.type === "variable") {
+            try {
+              variations = await fetchVariations(origin, p.id);
+            } catch (e) {
+              console.warn(`[woo-sync] variations fetch failed for ${p.id}:`, (e as Error).message);
+            }
+          }
+          return mapProduct(p, catById, dict, variations);
+        }),
+      );
       const { error: pErr } = await supabase
         .from("products")
         .upsert(productRows, { onConflict: "woo_id" });
