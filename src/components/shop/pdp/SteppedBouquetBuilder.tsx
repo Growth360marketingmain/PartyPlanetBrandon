@@ -36,18 +36,37 @@ type Props = {
 
 type ItemKind = "topper" | "latex" | "weight";
 
-async function fetchProducts(filter: { kind: ItemKind }): Promise<SlotItem[]> {
+async function fetchProducts(opts: { kind: ItemKind; curatedIds?: number[] }): Promise<SlotItem[]> {
+  // Curated list takes precedence — fetches by woo_id regardless of catalog
+  // visibility so admin-hidden builder products still show up here.
+  if (opts.curatedIds && opts.curatedIds.length > 0) {
+    const { data } = await supabase
+      .from("products")
+      .select("id, woo_id, name, main_image_url, price, sku, balloon_type, color_family")
+      .in("woo_id", opts.curatedIds);
+    const byId = new Map((data ?? []).map((p: any) => [Number(p.woo_id), p]));
+    return opts.curatedIds
+      .map((id) => byId.get(id))
+      .filter(Boolean)
+      .map(toSlotItem);
+  }
+
+  // Fallback: auto-discover by balloon_type, but only visible ones.
   let q = supabase
     .from("products")
     .select("id, woo_id, name, main_image_url, price, sku, balloon_type, color_family")
     .eq("status", "publish")
     .in("catalog_visibility", ["visible", "catalog"])
     .limit(120);
-  if (filter.kind === "topper") q = q.eq("balloon_type", "foil");
-  else if (filter.kind === "latex") q = q.eq("balloon_type", "latex");
+  if (opts.kind === "topper") q = q.eq("balloon_type", "foil");
+  else if (opts.kind === "latex") q = q.eq("balloon_type", "latex");
   else q = q.or("name.ilike.%weight%,name.ilike.%anchor%");
   const { data } = await q;
-  return (data ?? []).map((p: any) => ({
+  return (data ?? []).map(toSlotItem);
+}
+
+function toSlotItem(p: any): SlotItem {
+  return {
     id: String(p.id),
     woo_id: Number(p.woo_id),
     name: String(p.name ?? ""),
@@ -55,7 +74,7 @@ async function fetchProducts(filter: { kind: ItemKind }): Promise<SlotItem[]> {
     price: p.price != null ? Number(p.price) : null,
     sku: p.sku ?? null,
     ...({ color_family: Array.isArray(p.color_family) ? p.color_family : [] } as object),
-  })) as SlotItem[];
+  } as SlotItem;
 }
 
 export default function SteppedBouquetBuilder({ rule, selection, onChange }: Props) {
@@ -67,14 +86,14 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
     (async () => {
       setLoading(true);
       const [t, l, w] = await Promise.all([
-        fetchProducts({ kind: "topper" }),
-        fetchProducts({ kind: "latex" }),
-        fetchProducts({ kind: "weight" }),
+        fetchProducts({ kind: "topper", curatedIds: rule.topper_woo_ids }),
+        fetchProducts({ kind: "latex", curatedIds: rule.latex_woo_ids }),
+        fetchProducts({ kind: "weight", curatedIds: rule.weight_woo_ids }),
       ]);
       setItems({ topper: t, latex: l, weight: w });
       setLoading(false);
     })();
-  }, []);
+  }, [rule.topper_woo_ids, rule.latex_woo_ids, rule.weight_woo_ids]);
 
   const set = (patch: Partial<SteppedSelection>) => onChange({ ...selection, ...patch });
 
