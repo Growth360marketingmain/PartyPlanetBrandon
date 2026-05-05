@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { X, Search, Check } from "lucide-react";
+import { X, Search } from "lucide-react";
 import type { SlotItem } from "@/lib/bouquet-slots";
 
 type Props = {
