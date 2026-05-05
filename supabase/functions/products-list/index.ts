@@ -438,41 +438,22 @@ Deno.serve(async (req) => {
     const productRows = data ?? [];
     const merged = [...virtualSlice, ...productRows];
 
-    // Prefer precomputed category counts when available; fall back to a
-    // head-only exact count if precomputed values are missing/stale.
+    // Always run a head-only exact count that mirrors the row query's
+    // visibility filters — including the builder-only category exclusion —
+    // so "Showing X of Y" matches the actual storefront grid. Precomputed
+    // category counts can't be trusted here because they still include the
+    // hidden builder products (toppers, weights, latex, etc.).
     let total = count ?? 0;
-    if (!hasExtraFilters && resolvedCategory) {
-      const pre = includeChildren
-        ? (resolvedCategory.descendant_product_count || resolvedCategory.product_count)
-        : resolvedCategory.product_count;
-      if (pre && pre > 0) {
-        total = pre;
-      } else {
-        let hq = supabase
-          .from("products")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "publish")
-          .in("catalog_visibility", ["visible", "catalog"])
-          .overlaps("category_slugs", slugFilter!);
-        const { count: headCount } = await hq;
-        total = headCount ?? 0;
-      }
-    } else if (!hasExtraFilters && !resolvedCategory && !slugFilter) {
-      // Global shop — single head-only exact count (no row payload, fast).
-      const { count: headCount } = await supabase
-        .from("products")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "publish")
-        .in("catalog_visibility", ["visible", "catalog"]);
-      total = headCount ?? 0;
-    } else if (!hasExtraFilters && slugFilter && !resolvedCategory) {
-      // Multi-slug roll-up (editorial top-level) — head-only exact count.
-      const { count: headCount } = await supabase
+    if (!hasExtraFilters) {
+      let hq = supabase
         .from("products")
         .select("id", { count: "exact", head: true })
         .eq("status", "publish")
         .in("catalog_visibility", ["visible", "catalog"])
-        .overlaps("category_slugs", slugFilter);
+        .not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
+      if (slugFilter) hq = hq.overlaps("category_slugs", slugFilter);
+      if (hiddenWooIds.length) hq = hq.not("woo_id", "in", `(${hiddenWooIds.join(",")})`);
+      const { count: headCount } = await hq;
       total = headCount ?? 0;
     }
 
