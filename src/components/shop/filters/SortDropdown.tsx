@@ -6,14 +6,30 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-export type SortValue = "featured" | "price-asc" | "price-desc" | "newest" | "rating";
+export type SortValue =
+  | "featured"
+  | "best-sellers"
+  | "newest"
+  | "price-asc"
+  | "price-desc"
+  | "name-asc"
+  | "name-desc"
+  | "in-stock"
+  | "on-sale"
+  | "updated"
+  | "rating";
 
 const options: { value: SortValue; label: string }[] = [
   { value: "featured", label: "Featured" },
+  { value: "best-sellers", label: "Best sellers" },
   { value: "newest", label: "Newest" },
-  { value: "rating", label: "Top rated" },
   { value: "price-asc", label: "Price: Low to high" },
   { value: "price-desc", label: "Price: High to low" },
+  { value: "name-asc", label: "Name: A–Z" },
+  { value: "name-desc", label: "Name: Z–A" },
+  { value: "in-stock", label: "In stock first" },
+  { value: "on-sale", label: "Sale items" },
+  { value: "updated", label: "Recently updated" },
 ];
 
 export const SortDropdown = ({
