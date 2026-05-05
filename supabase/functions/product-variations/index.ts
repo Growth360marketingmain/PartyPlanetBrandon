@@ -48,6 +48,7 @@ type Payload = {
     price: number;
     salePrice?: number;
     inStock: boolean;
+    stockQuantity?: number | null;
     image: string | null;
   }>;
   source: "cache" | "live";
@@ -76,6 +77,7 @@ async function loadFromCache(productId: number): Promise<Payload | null> {
     regular_price: string | number | null;
     sale_price: string | number | null;
     stock_status: string | null;
+    stock_quantity: number | null;
     attributes: Array<{ name?: string; option?: string; slug?: string }>;
     image_url: string | null;
     position: number;
@@ -106,6 +108,7 @@ async function loadFromCache(productId: number): Promise<Payload | null> {
       price: price || reg,
       salePrice: sale > 0 && sale < (reg || price) ? sale : undefined,
       inStock: r.stock_status ? r.stock_status === "instock" : true,
+      stockQuantity: r.stock_quantity ?? null,
       image: r.image_url,
     };
   });
