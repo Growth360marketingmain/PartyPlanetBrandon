@@ -517,9 +517,9 @@ const Product = () => {
                   </div>
                 </>
               ) : isCustomBouquet ? (
-                <section className="contents lg:block lg:self-start lg:sticky lg:top-24 lg:z-10">
+                <section className="contents lg:block lg:self-start">
                   <div className="h-px w-full bg-border-subtle" />
-                  <div className="lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:[scrollbar-gutter:stable] lg:[transform:translateZ(0)]">
+                  <div>
                     {/* Bouquet fulfillment + rules strip */}
                     <div className="grid gap-2 rounded-2xl bg-[linear-gradient(135deg,hsl(var(--logo-blue)/0.10),hsl(var(--logo-pink)/0.06))] p-3.5 ring-1 ring-[hsl(var(--logo-blue)/0.22)]">
                       <div className="flex items-start gap-2.5">

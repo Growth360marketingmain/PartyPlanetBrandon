@@ -539,77 +539,94 @@ function LatexPicker({
           </span>
         </button>
       ) : (
-        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+        <ul className="space-y-2.5">
           {groups.map(({ item, count }, idx) => (
             <li
               key={item.id}
               style={{ animationDelay: `${idx * 40}ms` }}
-              className="group relative flex aspect-square flex-col overflow-hidden rounded-2xl border border-foreground/15 bg-background shadow-[0_6px_22px_-12px_hsl(var(--foreground)/0.28)] transition-[box-shadow,border-color,transform] duration-300 ease-out motion-safe:animate-fade-in hover:border-foreground/35 hover:shadow-[0_12px_32px_-12px_hsl(var(--foreground)/0.34)] motion-safe:hover:-translate-y-0.5"
+              className="group relative flex items-center gap-3.5 overflow-hidden rounded-2xl border border-foreground/15 bg-background p-2.5 shadow-[0_4px_14px_-10px_hsl(var(--foreground)/0.28)] transition-[box-shadow,border-color] duration-300 ease-out motion-safe:animate-fade-in hover:border-foreground/35 hover:shadow-[0_8px_22px_-10px_hsl(var(--foreground)/0.34)]"
             >
-              {item.image ? (
-                <img
-                  src={item.image}
-                  alt=""
-                  aria-hidden="true"
-                  className="min-h-0 w-full flex-1 object-contain p-3 transition-transform duration-500 motion-safe:group-hover:scale-[1.04]"
-                />
-              ) : (
-                <div className="flex min-h-0 w-full flex-1 items-center justify-center text-[10px] text-foreground/40">No image</div>
-              )}
-              {/* Quantity badge top-left */}
-              <span className="absolute left-2 top-2 flex h-6 min-w-[1.6rem] items-center justify-center rounded-full bg-foreground px-1.5 text-[11px] font-bold tabular-nums text-background shadow-md">
-                ×{count}
-              </span>
-              {/* Remove top-right */}
-              <button
-                type="button"
-                aria-label="Remove balloon"
-                onClick={() => onSetQty(item, 0)}
-                className="focus-ring absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-background/90 text-foreground/65 shadow opacity-0 transition-opacity duration-200 hover:bg-foreground hover:text-background group-hover:opacity-100 group-focus-within:opacity-100"
-              >
-                <X className="h-3 w-3" />
-              </button>
-              {/* Bottom stepper bar */}
-              <div className="flex items-center justify-between gap-1 border-t border-border-subtle/70 bg-cream/40 px-2 py-1.5">
-                <button
-                  type="button"
-                  aria-label="Decrease"
-                  onClick={() => onSetQty(item, count - 1)}
-                  className="focus-ring flex h-7 w-7 items-center justify-center rounded-full bg-background text-foreground/75 ring-1 ring-border-subtle transition-[transform,background-color,color,box-shadow] duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95 hover:bg-foreground hover:text-background hover:ring-foreground"
-                >
-                  <Minus className="h-3 w-3" strokeWidth={2.5} />
-                </button>
-                <span
-                  key={count}
-                  className="text-[13px] font-bold tabular-nums motion-safe:animate-scale-in"
-                >
-                  {count}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Increase"
-                  onClick={() => onSetQty(item, count + 1)}
-                  disabled={remaining <= 0}
-                  className="focus-ring flex h-7 w-7 items-center justify-center rounded-full bg-foreground text-background ring-1 ring-foreground transition-[transform,background-color,color,box-shadow] duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:bg-foreground/15 disabled:text-foreground/35 disabled:ring-foreground/15 motion-safe:disabled:hover:scale-100"
-                >
-                  <Plus className="h-3 w-3" strokeWidth={2.5} />
-                </button>
+              {/* Large image — fully visible */}
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-cream/30 ring-1 ring-border-subtle/70">
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-full w-full object-contain p-2"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-[10px] text-foreground/40">No image</div>
+                )}
+              </div>
+
+              {/* Name + stepper */}
+              <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="line-clamp-2 text-[12.5px] font-semibold leading-snug tracking-[-0.005em]" title={item.name}>
+                    {item.name}
+                  </p>
+                  <button
+                    type="button"
+                    aria-label="Remove balloon"
+                    onClick={() => onSetQty(item, 0)}
+                    className="focus-ring shrink-0 rounded-full p-1 text-foreground/45 transition-colors hover:bg-foreground/5 hover:text-foreground"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-foreground/45">
+                    Quantity
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-label="Decrease"
+                      onClick={() => onSetQty(item, count - 1)}
+                      className="focus-ring flex h-8 w-8 items-center justify-center rounded-full bg-background text-foreground/75 ring-1 ring-border-subtle transition-[transform,background-color,color,box-shadow] duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95 hover:bg-foreground hover:text-background hover:ring-foreground"
+                    >
+                      <Minus className="h-3.5 w-3.5" strokeWidth={2.5} />
+                    </button>
+                    <span
+                      key={count}
+                      className="min-w-[1.5rem] text-center text-[15px] font-bold tabular-nums motion-safe:animate-scale-in"
+                    >
+                      {count}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Increase"
+                      onClick={() => onSetQty(item, count + 1)}
+                      disabled={remaining <= 0}
+                      className="focus-ring flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background ring-1 ring-foreground transition-[transform,background-color,color,box-shadow] duration-200 motion-safe:hover:scale-105 motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:bg-foreground/15 disabled:text-foreground/35 disabled:ring-foreground/15 motion-safe:disabled:hover:scale-100"
+                    >
+                      <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
+                    </button>
+                  </div>
+                </div>
               </div>
             </li>
           ))}
-          {/* Add another style tile */}
+
+          {/* Add another style row */}
           {canAddStyle && (
             <li>
               <button
                 type="button"
                 onClick={onAdd}
                 aria-label="Add another balloon style"
-                className="focus-ring group flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-subtle bg-[linear-gradient(135deg,hsl(var(--cream)/0.5),hsl(var(--background)))] p-3 text-foreground/55 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-out motion-safe:hover:-translate-y-0.5 hover:border-foreground/55 hover:bg-background hover:text-foreground hover:shadow-[0_12px_28px_-14px_hsl(var(--foreground)/0.28)]"
+                className="focus-ring group flex w-full items-center gap-3.5 rounded-2xl border-2 border-dashed border-border-subtle bg-[linear-gradient(135deg,hsl(var(--cream)/0.5),hsl(var(--background)))] p-2.5 text-left text-foreground/55 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-out hover:border-foreground/55 hover:bg-background hover:text-foreground hover:shadow-[0_8px_22px_-12px_hsl(var(--foreground)/0.24)]"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground/55 ring-1 ring-border-subtle transition-[transform,background-color,color,box-shadow] duration-300 group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground motion-safe:group-hover:scale-110">
-                  <Plus className="h-4 w-4" strokeWidth={2.25} />
+                <span className="flex h-20 w-20 items-center justify-center rounded-xl bg-background text-foreground/55 ring-1 ring-border-subtle transition-[transform,background-color,color] duration-300 group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground">
+                  <Plus className="h-5 w-5" strokeWidth={2.25} />
                 </span>
-                <span className="text-center text-[10px] font-semibold uppercase tracking-[0.14em]">Add style</span>
+                <div className="leading-tight">
+                  <p className="text-[13px] font-semibold tracking-[-0.005em]">Add another style</p>
+                  <p className="mt-0.5 text-[11px] text-foreground/55">
+                    {maxStyles - groups.length} {maxStyles - groups.length === 1 ? "slot" : "slots"} remaining
+                  </p>
+                </div>
               </button>
             </li>
           )}
