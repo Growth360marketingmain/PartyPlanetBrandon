@@ -580,7 +580,9 @@ const Product = () => {
                       {(isVirtualGroup && !selectedVgOption) ||
                       (hasRealVariations && !allRequiredSelected)
                         ? "Select options"
-                        : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${((effectivePrice * qty)).toFixed(2)}`}
+                        : isCustomBouquet && !bouquetReady
+                          ? "Customize to continue"
+                          : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${((effectivePrice * qty)).toFixed(2)}`}
                     </button>
                   </div>
                   <button
@@ -665,7 +667,11 @@ const Product = () => {
             className="ml-auto flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-sage text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] hover:bg-sage/95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Sparkles className="h-4 w-4" />
-            {hasRealVariations && !allRequiredSelected ? "Select options" : "Add to cart"}
+            {hasRealVariations && !allRequiredSelected
+              ? "Select options"
+              : isCustomBouquet && !bouquetReady
+                ? "Customize to continue"
+                : "Add to cart"}
           </button>
         </div>
       </div>
