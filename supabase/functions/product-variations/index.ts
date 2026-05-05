@@ -61,6 +61,7 @@ async function loadFromCache(productId: number): Promise<Payload | null> {
   const url =
     `${SUPABASE_URL}/rest/v1/product_variations` +
     `?select=woo_variation_id,sku,price,regular_price,sale_price,stock_status,attributes,image_url,position` +
+    `,stock_quantity` +
     `&woo_product_id=eq.${productId}&order=position.asc`;
   const res = await fetch(url, {
     headers: {
