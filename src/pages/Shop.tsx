@@ -209,11 +209,12 @@ const Shop = () => {
             <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:gap-8">
               {/* Desktop sidebar */}
               <aside className="hidden lg:block">
-                <div className="sticky top-28 space-y-5">
-                  <div className="rounded-[14px] bg-card p-5 ring-1 ring-header-border/80 shadow-soft">
+                <div className="sticky top-24 max-h-[calc(100vh-7rem)] space-y-4 overflow-y-auto pr-1
+                                [scrollbar-width:thin] [scrollbar-color:hsl(var(--sage)/0.3)_transparent]">
+                  <div className="rounded-2xl border border-header-border/70 bg-card p-5 shadow-[0_1px_2px_rgba(20,20,30,0.04),0_8px_24px_-12px_rgba(20,20,30,0.08)]">
                     <CategorySidebar activePath={activePath} />
                   </div>
-                  <div className="rounded-[14px] bg-card p-5 ring-1 ring-header-border/80 shadow-soft">
+                  <div className="rounded-2xl border border-header-border/70 bg-card p-5 shadow-[0_1px_2px_rgba(20,20,30,0.04),0_8px_24px_-12px_rgba(20,20,30,0.08)]">
                     <DynamicFilterSidebar
                       facets={facetConfig}
                       value={filters}
