@@ -460,19 +460,12 @@ const Product = () => {
               ) : isCustomBouquet ? (
                 <>
                   <div className="h-px w-full bg-border-subtle" />
-                  <BouquetCustomizer
-                    fields={customFields}
-                    values={customValues}
-                    onChange={setCustomValues}
+                  <VisualBouquetBuilder
+                    baseImageUrl={product.images[0]}
+                    baseName={product.name}
+                    selection={slotSelection}
+                    onChange={setSlotSelection}
                   />
-                  {addOnTotal > 0 && (
-                    <p className="text-[12.5px] text-foreground/65">
-                      Add-ons:{" "}
-                      <span className="font-semibold text-foreground">
-                        +${addOnTotal.toFixed(2)}
-                      </span>
-                    </p>
-                  )}
                   {customError && (
                     <p className="text-[12.5px] font-medium text-destructive">{customError}</p>
                   )}
