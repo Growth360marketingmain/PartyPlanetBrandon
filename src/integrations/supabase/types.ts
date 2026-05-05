@@ -130,6 +130,60 @@ export type Database = {
           },
         ]
       }
+      classification_review_queue: {
+        Row: {
+          ai_used: boolean
+          confidence: number
+          created_at: string
+          current_attributes: Json
+          current_categories: Json
+          current_tags: Json
+          id: string
+          product_name: string
+          proposed_attributes: Json
+          proposed_derived_slugs: Json
+          reasons: Json
+          source: string
+          status: string
+          updated_at: string
+          woo_id: number
+        }
+        Insert: {
+          ai_used?: boolean
+          confidence?: number
+          created_at?: string
+          current_attributes?: Json
+          current_categories?: Json
+          current_tags?: Json
+          id?: string
+          product_name: string
+          proposed_attributes?: Json
+          proposed_derived_slugs?: Json
+          reasons?: Json
+          source?: string
+          status?: string
+          updated_at?: string
+          woo_id: number
+        }
+        Update: {
+          ai_used?: boolean
+          confidence?: number
+          created_at?: string
+          current_attributes?: Json
+          current_categories?: Json
+          current_tags?: Json
+          id?: string
+          product_name?: string
+          proposed_attributes?: Json
+          proposed_derived_slugs?: Json
+          reasons?: Json
+          source?: string
+          status?: string
+          updated_at?: string
+          woo_id?: number
+        }
+        Relationships: []
+      }
       classification_runs: {
         Row: {
           created_at: string
