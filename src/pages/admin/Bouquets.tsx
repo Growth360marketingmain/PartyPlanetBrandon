@@ -20,6 +20,14 @@ type BagProduct = {
   price: number | null;
 };
 
+type BuilderCandidate = {
+  woo_id: number;
+  name: string;
+  price: number | null;
+  image: string | null;
+  balloon_type: string | null;
+};
+
 type Slot = { id: string; slot_key: string; label: string };
 
 const COLOR_FAMILIES = [
@@ -35,6 +43,7 @@ export default function AdminBouquets() {
   const [rulesByWooId, setRulesByWooId] = useState<Record<number, BouquetRule>>({});
   const [bagOptions, setBagOptions] = useState<BagProduct[]>([]);
   const [slots, setSlots] = useState<Slot[]>([]);
+  const [builderCandidates, setBuilderCandidates] = useState<BuilderCandidate[]>([]);
   const [activeWooId, setActiveWooId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -66,6 +75,24 @@ export default function AdminBouquets() {
             .order("name", { ascending: true })
             .limit(50),
         ]);
+
+      // Builder-only candidates: anything hidden from catalog OR explicitly tagged builder-only.
+      const { data: candRows } = await supabase
+        .from("products")
+        .select("woo_id,name,price,main_image_url,balloon_type,catalog_visibility,tags_norm")
+        .eq("status", "publish")
+        .or("catalog_visibility.eq.hidden,tags_norm.cs.{builder-only}")
+        .order("name", { ascending: true })
+        .limit(500);
+      setBuilderCandidates(
+        (candRows ?? []).map((p: any) => ({
+          woo_id: Number(p.woo_id),
+          name: String(p.name),
+          price: p.price != null ? Number(p.price) : null,
+          image: p.main_image_url ?? null,
+          balloon_type: p.balloon_type ?? null,
+        })),
+      );
 
       const ruleMap: Record<number, BouquetRule> = {};
       for (const r of ruleRows ?? []) {
@@ -170,6 +197,7 @@ export default function AdminBouquets() {
                   rule={activeRule}
                   slots={slots}
                   bagOptions={bagOptions}
+                  builderCandidates={builderCandidates}
                   onSaved={upsertLocalRule}
                 />
               ) : (
@@ -190,12 +218,14 @@ function BouquetEditor({
   rule,
   slots,
   bagOptions,
+  builderCandidates,
   onSaved,
 }: {
   product: BouquetProduct;
   rule: BouquetRule | null;
   slots: Slot[];
   bagOptions: BagProduct[];
+  builderCandidates: BuilderCandidate[];
   onSaved: (r: BouquetRule) => void;
 }) {
   const empty: BouquetRule = {
@@ -216,6 +246,9 @@ function BouquetEditor({
     latex_count: 5,
     weight_count: 1,
     max_latex_colors: 3,
+    topper_woo_ids: [],
+    latex_woo_ids: [],
+    weight_woo_ids: [],
     treatment_enabled: true,
     treatment_flat_price: 0,
     treatment_per_balloon_price: 1.5,
@@ -260,6 +293,9 @@ function BouquetEditor({
       notes: form.notes,
       bag_woo_product_id: form.bag_woo_product_id,
       bag_count: form.bag_count,
+      topper_woo_ids: form.topper_woo_ids,
+      latex_woo_ids: form.latex_woo_ids,
+      weight_woo_ids: form.weight_woo_ids,
       treatment_enabled: form.treatment_enabled,
       treatment_flat_price: form.treatment_flat_price,
       treatment_per_balloon_price: form.treatment_per_balloon_price,
@@ -402,6 +438,37 @@ function BouquetEditor({
             className="w-full rounded-md border border-border-subtle p-2 text-sm"
           />
         </Field>
+      </Section>
+
+      {/* Builder products (curated, hidden from storefront) */}
+      <Section title="Builder products (toppers, latex, weights)">
+        <p className="text-[12px] text-foreground/60">
+          Pick the exact builder-only products allowed in each slot. These products should be marked
+          <strong> Catalog visibility: Hidden</strong> in WooCommerce so they don't appear in the shop.
+          Anything hidden or tagged <code>builder-only</code> shows up below.
+        </p>
+        <CuratedPicker
+          label="Toppers (foil)"
+          candidates={builderCandidates.filter(
+            (c) => c.balloon_type === "foil" || /topper|foil/i.test(c.name),
+          )}
+          selected={form.topper_woo_ids}
+          onChange={(ids) => set("topper_woo_ids", ids)}
+        />
+        <CuratedPicker
+          label="Latex balloons"
+          candidates={builderCandidates.filter(
+            (c) => c.balloon_type === "latex" || /latex/i.test(c.name),
+          )}
+          selected={form.latex_woo_ids}
+          onChange={(ids) => set("latex_woo_ids", ids)}
+        />
+        <CuratedPicker
+          label="Weights / anchors"
+          candidates={builderCandidates.filter((c) => /weight|anchor/i.test(c.name))}
+          selected={form.weight_woo_ids}
+          onChange={(ids) => set("weight_woo_ids", ids)}
+        />
       </Section>
 
       {/* Bag */}
@@ -664,5 +731,84 @@ function NumInput({
       }}
       className="w-full rounded-md border border-border-subtle bg-background p-2 text-sm"
     />
+  );
+}
+
+function CuratedPicker({
+  label,
+  candidates,
+  selected,
+  onChange,
+}: {
+  label: string;
+  candidates: BuilderCandidate[];
+  selected: number[];
+  onChange: (ids: number[]) => void;
+}) {
+  const [q, setQ] = useState("");
+  const selectedSet = new Set(selected);
+  const filtered = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    if (!t) return candidates;
+    return candidates.filter((c) => c.name.toLowerCase().includes(t));
+  }, [q, candidates]);
+  const toggle = (id: number) => {
+    const next = new Set(selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    onChange(Array.from(next));
+  };
+  return (
+    <div className="rounded-md border border-border-subtle p-3">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <p className="text-[12.5px] font-semibold">{label}</p>
+        <p className="text-[11px] text-foreground/55">
+          {selected.length} selected · {candidates.length} available
+        </p>
+      </div>
+      <input
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={`Search ${label.toLowerCase()}…`}
+        className="mb-2 w-full rounded border border-border-subtle p-1.5 text-[12px]"
+      />
+      {candidates.length === 0 ? (
+        <p className="text-[11.5px] text-foreground/50">
+          No builder-only products found yet. In WooCommerce, set Catalog visibility to Hidden
+          and/or add the <code>builder-only</code> tag, then re-sync.
+        </p>
+      ) : (
+        <div className="max-h-60 overflow-y-auto rounded border border-border-subtle">
+          {filtered.map((c) => {
+            const on = selectedSet.has(c.woo_id);
+            return (
+              <label
+                key={c.woo_id}
+                className={
+                  "flex cursor-pointer items-center gap-2 border-b border-border-subtle/60 px-2 py-1.5 text-[12px] last:border-0 " +
+                  (on ? "bg-foreground/5" : "hover:bg-foreground/[0.03]")
+                }
+              >
+                <input
+                  type="checkbox"
+                  checked={on}
+                  onChange={() => toggle(c.woo_id)}
+                  className="h-3.5 w-3.5"
+                />
+                <div className="h-7 w-7 shrink-0 overflow-hidden rounded bg-cream/40">
+                  {c.image && (
+                    <img src={c.image} alt="" className="h-full w-full object-contain" />
+                  )}
+                </div>
+                <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                <span className="shrink-0 text-[11px] text-foreground/50">
+                  {c.price != null ? `$${c.price.toFixed(2)}` : ""}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }

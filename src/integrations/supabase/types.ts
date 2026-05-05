@@ -75,6 +75,7 @@ export type Database = {
           enabled: boolean
           id: string
           latex_count: number
+          latex_woo_ids: number[]
           max_balloons: number | null
           max_latex_colors: number
           min_balloons: number | null
@@ -82,6 +83,7 @@ export type Database = {
           product_slug: string | null
           reviews: Json
           topper_count: number
+          topper_woo_ids: number[]
           treatment_enabled: boolean
           treatment_flat_price: number
           treatment_helper: string
@@ -89,6 +91,7 @@ export type Database = {
           treatment_per_balloon_price: number
           updated_at: string
           weight_count: number
+          weight_woo_ids: number[]
           what_you_get: Json
           woo_product_id: number
         }
@@ -107,6 +110,7 @@ export type Database = {
           enabled?: boolean
           id?: string
           latex_count?: number
+          latex_woo_ids?: number[]
           max_balloons?: number | null
           max_latex_colors?: number
           min_balloons?: number | null
@@ -114,6 +118,7 @@ export type Database = {
           product_slug?: string | null
           reviews?: Json
           topper_count?: number
+          topper_woo_ids?: number[]
           treatment_enabled?: boolean
           treatment_flat_price?: number
           treatment_helper?: string
@@ -121,6 +126,7 @@ export type Database = {
           treatment_per_balloon_price?: number
           updated_at?: string
           weight_count?: number
+          weight_woo_ids?: number[]
           what_you_get?: Json
           woo_product_id: number
         }
@@ -139,6 +145,7 @@ export type Database = {
           enabled?: boolean
           id?: string
           latex_count?: number
+          latex_woo_ids?: number[]
           max_balloons?: number | null
           max_latex_colors?: number
           min_balloons?: number | null
@@ -146,6 +153,7 @@ export type Database = {
           product_slug?: string | null
           reviews?: Json
           topper_count?: number
+          topper_woo_ids?: number[]
           treatment_enabled?: boolean
           treatment_flat_price?: number
           treatment_helper?: string
@@ -153,6 +161,7 @@ export type Database = {
           treatment_per_balloon_price?: number
           updated_at?: string
           weight_count?: number
+          weight_woo_ids?: number[]
           what_you_get?: Json
           woo_product_id?: number
         }
