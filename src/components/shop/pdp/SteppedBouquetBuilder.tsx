@@ -414,6 +414,63 @@ function PickGrid({
 }: {
   picks: SlotItem[]; max: number; onAdd: () => void; onRemove: (i: number) => void; placeholder: string;
 }) {
+  // Single-pick (most common for topper / weight): render as a premium row
+  if (max === 1) {
+    const item = picks[0];
+    if (!item) {
+      return (
+        <button
+          type="button"
+          onClick={onAdd}
+          className="group flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-subtle bg-cream/30 px-4 py-8 text-foreground/55 transition-all hover:-translate-y-0.5 hover:border-foreground/50 hover:bg-background hover:text-foreground hover:shadow-[0_8px_22px_-10px_hsl(var(--foreground)/0.25)]"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-background ring-1 ring-border-subtle group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground">
+            <Plus className="h-4 w-4" strokeWidth={2.25} />
+          </span>
+          <span className="text-[12px] font-semibold uppercase tracking-[0.14em]">{placeholder}</span>
+        </button>
+      );
+    }
+    return (
+      <div className="group flex items-center gap-3 rounded-2xl border border-foreground/15 bg-background p-2.5 shadow-[0_2px_10px_-6px_hsl(var(--foreground)/0.18)] transition-all hover:border-foreground/30 hover:shadow-[0_6px_18px_-8px_hsl(var(--foreground)/0.25)]">
+        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[linear-gradient(135deg,hsl(var(--cream)/0.6),hsl(var(--background)))] ring-1 ring-border-subtle/60">
+          {item.image ? (
+            <img src={item.image} alt={item.name} className="h-full w-full object-contain p-1.5" />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-[9px] text-foreground/40">No image</div>
+          )}
+          <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-sage text-sage-foreground shadow-md ring-2 ring-background">
+            <Check className="h-3 w-3" strokeWidth={3} />
+          </span>
+        </div>
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="truncate text-[13px] font-semibold tracking-[-0.005em]">{item.name}</p>
+          {item.price != null && item.price > 0 ? (
+            <p className="mt-0.5 text-[11px] tabular-nums text-foreground/60">${item.price.toFixed(2)}</p>
+          ) : (
+            <p className="mt-0.5 text-[11px] text-foreground/55">Selected</p>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={onAdd}
+          className="rounded-full border border-border-subtle bg-background px-3 py-1.5 text-[11px] font-semibold text-foreground/70 transition-all hover:border-foreground hover:text-foreground"
+        >
+          Change
+        </button>
+        <button
+          type="button"
+          aria-label="Remove"
+          onClick={() => onRemove(0)}
+          className="flex h-7 w-7 items-center justify-center rounded-full text-foreground/45 transition-colors hover:bg-foreground/5 hover:text-foreground"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    );
+  }
+
+  // Multi-pick fallback (kept for any future slots with max > 1 that aren't latex)
   const slots = Array.from({ length: max });
   return (
     <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
@@ -427,7 +484,7 @@ function PickGrid({
               onClick={onAdd}
               className="group flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-subtle/80 bg-cream/30 p-2 text-center text-foreground/50 transition-all hover:-translate-y-0.5 hover:border-foreground/50 hover:bg-background hover:text-foreground hover:shadow-[0_4px_14px_-6px_hsl(var(--foreground)/0.18)]"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-background ring-1 ring-border-subtle transition-colors group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-background ring-1 ring-border-subtle group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground">
                 <Plus className="h-3.5 w-3.5" strokeWidth={2.25} />
               </span>
               <span className="text-[9.5px] font-semibold uppercase tracking-[0.12em]">{placeholder}</span>
@@ -435,26 +492,13 @@ function PickGrid({
           );
         }
         return (
-          <div
-            key={i}
-            className="group relative aspect-square overflow-hidden rounded-xl border border-foreground/25 bg-[linear-gradient(180deg,hsl(var(--background)),hsl(var(--cream)/0.4))] shadow-[0_2px_10px_-4px_hsl(var(--foreground)/0.18)] transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_18px_-6px_hsl(var(--foreground)/0.22)]"
-          >
+          <div key={i} className="group relative aspect-square overflow-hidden rounded-xl border border-foreground/25 bg-[linear-gradient(180deg,hsl(var(--background)),hsl(var(--cream)/0.4))] shadow-[0_2px_10px_-4px_hsl(var(--foreground)/0.18)]">
             {item.image ? (
               <img src={item.image} alt={item.name} className="h-full w-full object-contain p-2.5" />
             ) : (
               <div className="flex h-full items-center justify-center text-[10px] text-foreground/40">No image</div>
             )}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,hsl(var(--foreground)/0.06))] px-1.5 pb-1 pt-4">
-              <p className="truncate text-center text-[9px] font-medium uppercase tracking-[0.08em] text-foreground/65">
-                {item.name}
-              </p>
-            </div>
-            <button
-              type="button"
-              aria-label="Remove"
-              onClick={() => onRemove(i)}
-              className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-background opacity-0 shadow-md transition-opacity group-hover:opacity-100"
-            >
+            <button type="button" aria-label="Remove" onClick={() => onRemove(i)} className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-background opacity-0 shadow-md transition-opacity group-hover:opacity-100">
               <X className="h-3 w-3" />
             </button>
           </div>
