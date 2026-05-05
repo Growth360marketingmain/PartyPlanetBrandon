@@ -23,78 +23,102 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 // ---------- size detection ----------
-const COSTUME_SIZE_TOKENS = [
-  "xxs","xs","s","m","l","xl","xxl","2xl","3xl","4xl","5xl",
-  "small","medium","large","x-large","xlarge","one size","onesize","os",
-  "infant","toddler","child","kids","kid","youth","adult","plus",
-  "newborn","0-3m","3-6m","6-9m","9-12m","12-18m","18-24m",
-  "2t","3t","4t","2t-3t","3t-4t","4-6","4-6x","4-7","6-7","7-8","8-10","10-12","12-14","14-16","16-18",
-];
-
-const BALLOON_SIZE_TOKENS = [
-  "5 inch","9 inch","11 inch","12 inch","16 inch","17 inch","18 inch","24 inch","36 inch",
-  "5\"","9\"","11\"","12\"","16\"","17\"","18\"","24\"","36\"",
-  "5in","9in","11in","12in","16in","17in","18in","24in","36in",
-];
-
 function normalizeForMatch(s: string) {
   return s.toLowerCase().replace(/[\s\-_/]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
-// Find a trailing size suffix and return { base, sizeLabel, sizeNorm }.
-function stripCostumeSize(name: string): { base: string; sizeLabel: string | null; sizeNorm: string | null } {
-  const original = name.trim();
-  // Try matching common costume size patterns at the end.
-  // Patterns: "Size M", "M 7-8", "Adult XL", "Child Medium", "12-14", "XL", "Plus Size", "One Size", "3T-4T"
-  const patterns: RegExp[] = [
-    /\s*[\-–—,]?\s*(adult|child|kids?|youth|toddler|infant)\s+(xx?s|xx?l|s|m|l|xl|2xl|3xl|small|medium|large|x-?large|one\s*size)\b\s*$/i,
-    /\s*[\-–—,]?\s*(xx?s|xx?l|s|m|l|xl|2xl|3xl|4xl)\s+\d{1,2}\s*[-–]\s*\d{1,2}\s*$/i, // "M 7-8"
-    /\s*[\-–—,]?\s*\d{1,2}\s*[-–]\s*\d{1,2}\s*$/i,                                       // "7-8"
-    /\s*[\-–—,]?\s*\d{1,2}\s*[-–]\s*\d{1,2}\s*x?\s*$/i,                                  // "4-6X"
-    /\s*[\-–—,]?\s*\d{1,2}\s*t\s*[-–]\s*\d{1,2}\s*t\s*$/i,                               // "3T-4T"
-    /\s*[\-–—,]?\s*\d{1,2}\s*t\s*$/i,                                                    // "4T"
-    /\s*[\-–—,]?\s*(plus\s*size|one\s*size|os)\s*$/i,
-    /\s*[\-–—,]?\s*(x-?large|xx-?large|small|medium|large)\s*$/i,
-    /\s*[\-–—,]?\s*(xx?s|xx?l|s|m|l|xl|2xl|3xl|4xl|5xl)\s*$/i,
-  ];
-  for (const p of patterns) {
-    const m = original.match(p);
-    if (m) {
-      const sizeLabel = m[0].replace(/^[\s,\-–—]+/, "").trim();
-      const base = original.slice(0, original.length - m[0].length).replace(/[\s,\-–—]+$/, "").trim();
-      if (base.length >= 4) {
-        return { base, sizeLabel, sizeNorm: normalizeForMatch(sizeLabel) };
-      }
-    }
+// Costume size detection. Loosely scans the whole title (not just the end), captures
+// every size/audience token it finds, then strips them to leave a base name.
+const COSTUME_LETTER_SIZE = /\b(xxs|xs|s|m|l|xl|xxl|2xl|3xl|4xl|5xl|small|medium|large|x-?large|xx-?large)\b/gi;
+const COSTUME_NUMERIC_RANGE = /\b\d{1,2}\s*(?:t|to|–|—|-)\s*\d{1,2}\s*x?\b/gi; // 7-8, 10 to 12, 4-6X, 3T-4T (handled below)
+const COSTUME_TODDLER_T = /\b\d{1,2}t(?:\s*[-–—]\s*\d{1,2}t)?\b/gi;            // 3T or 3T-4T
+const COSTUME_AUDIENCE  = /\b(adult|adults|child|children|kid|kids|youth|toddler|infant|newborn|teen|baby|men'?s|mens|women'?s|womens|boy'?s|boys|girl'?s|girls)\b/gi;
+const COSTUME_QUALIFIER = /\b(deluxe|classic|standard|std|one\s*size|onesize|os|plus\s*size|plus)\b/gi;
+const COSTUME_TRAILING_NUMS = /\s*\d{2,3}\s*[-–to]+\s*\d{2,3}\s*$/i; // "42 to 46"
+
+function detectCostumeSizes(name: string): string[] {
+  const sizes = new Set<string>();
+  for (const m of name.matchAll(COSTUME_LETTER_SIZE)) sizes.add(m[0].toUpperCase().replace(/\s+/g, "").replace("X-LARGE","XL").replace("XX-LARGE","XXL"));
+  for (const m of name.matchAll(COSTUME_TODDLER_T)) sizes.add(m[0].toUpperCase().replace(/\s+/g, ""));
+  for (const m of name.matchAll(COSTUME_NUMERIC_RANGE)) {
+    const cleaned = m[0].toUpperCase().replace(/\s*TO\s*/i, "-").replace(/\s+/g, "");
+    if (/T/.test(cleaned)) continue; // already captured via COSTUME_TODDLER_T
+    sizes.add(cleaned);
   }
-  return { base: original, sizeLabel: null, sizeNorm: null };
+  if (/\bone\s*size\b|\bos\b/i.test(name)) sizes.add("OS");
+  if (/\bplus\s*size\b/i.test(name)) sizes.add("PLUS");
+  return [...sizes];
 }
 
-function stripBalloonSize(name: string): { base: string; sizeLabel: string | null; sizeNorm: string | null } {
-  const original = name.trim();
-  const patterns: RegExp[] = [
-    /\s*[\-–—,]?\s*(\d{1,2})\s*(?:inch|in|"|”)\s*$/i,
-    /\s*[\-–—,]?\s*(\d{1,2})\s*(?:inch|in|"|”)\s*(?:latex)?\s*balloons?\s*$/i,
-  ];
-  for (const p of patterns) {
-    const m = original.match(p);
-    if (m) {
-      const inches = m[1];
-      const sizeLabel = `${inches} inch`;
-      const base = original.slice(0, m.index!).replace(/[\s,\-–—]+$/, "").trim();
-      if (base.length >= 3) {
-        return { base, sizeLabel, sizeNorm: sizeLabel };
-      }
+function stripCostumeSize(name: string): { base: string; sizeLabel: string | null; sizeNorm: string | null } {
+  const sizes = detectCostumeSizes(name);
+  if (!sizes.length) return { base: name.trim(), sizeLabel: null, sizeNorm: null };
+
+  // Build a human size label: prefer letter+range (e.g. "M 7-8"); else any.
+  const letter = sizes.find((s) => /^(XXS|XS|S|M|L|XL|XXL|2XL|3XL|4XL|5XL|SMALL|MEDIUM|LARGE)$/.test(s));
+  const range  = sizes.find((s) => /^\d/.test(s));
+  const sizeLabel = [letter, range].filter(Boolean).join(" ") || sizes[0];
+
+  // Strip every detected size + audience + qualifier + "Costume" + trailing numeric ranges
+  let base = name;
+  base = base.replace(COSTUME_LETTER_SIZE, " ");
+  base = base.replace(COSTUME_TODDLER_T, " ");
+  base = base.replace(COSTUME_NUMERIC_RANGE, " ");
+  base = base.replace(COSTUME_AUDIENCE, " ");
+  base = base.replace(COSTUME_QUALIFIER, " ");
+  base = base.replace(COSTUME_TRAILING_NUMS, " ");
+  base = base.replace(/\bcostume\b/gi, " ");
+  base = base.replace(/[\s\-–—,()]+/g, " ").replace(/\s+/g, " ").trim();
+  if (base.length < 3) return { base: name.trim(), sizeLabel: null, sizeNorm: null };
+  return { base, sizeLabel, sizeNorm: normalizeForMatch(sizeLabel) };
+}
+
+// Balloon size detection: scans the whole title for inch sizes and Q-form sizes.
+// NOTE: no trailing \b after the unit because " and ” are non-word characters.
+const BALLOON_INCH = /\b(\d{1,2})\s*(?:inches?|inch|in\b|"|”|''|'')/gi;
+const BALLOON_Q    = /\b(160|260|350)\s*[qb]?\b/gi;
+const BALLOON_SHAPE_TOKEN = /\b(jumbo|super\s*shape|supershape|microfoil|standard|round|heart|star)\b/gi;
+
+function detectBalloonSizes(name: string, slugs: string[] = []): string[] {
+  const sizes = new Set<string>();
+  for (const m of name.matchAll(BALLOON_INCH)) {
+    const n = parseInt(m[1], 10);
+    if (n >= 3 && n <= 60) sizes.add(`${n} inch`);
+  }
+  for (const m of name.matchAll(BALLOON_Q)) sizes.add(`${m[1]}Q`);
+  if (/\bjumbo\b/i.test(name)) sizes.add("Jumbo");
+  // Fallback: infer size from category slugs (e.g. "260q", "5-inch", "11-inch")
+  if (sizes.size === 0) {
+    for (const s of slugs.map((x) => x.toLowerCase())) {
+      const inch = s.match(/^(\d{1,2})-inch$/);
+      if (inch) { sizes.add(`${parseInt(inch[1], 10)} inch`); continue; }
+      const q = s.match(/^(160|260|350)q$/);
+      if (q) { sizes.add(`${q[1]}Q`); continue; }
     }
   }
-  return { base: original, sizeLabel: null, sizeNorm: null };
+  return [...sizes];
+}
+
+function stripBalloonSize(name: string, slugs: string[] = []): { base: string; sizeLabel: string | null; sizeNorm: string | null } {
+  const sizes = detectBalloonSizes(name, slugs);
+  if (!sizes.length) return { base: name.trim(), sizeLabel: null, sizeNorm: null };
+  const sizeLabel = sizes[0];
+  let base = name;
+  base = base.replace(BALLOON_INCH, " ");
+  base = base.replace(BALLOON_Q, " ");
+  // Don't kill words like "Latex Balloon" — those are part of base. Just normalize.
+  base = base.replace(/\b(\d{1,3})\s*(?:ct|pk|pack|count)\.?/gi, " ");
+  base = base.replace(/[\s\-–—,()&]+/g, " ").replace(/\s+/g, " ").trim();
+  if (base.length < 3) return { base: name.trim(), sizeLabel, sizeNorm: sizeLabel };
+  return { base, sizeLabel, sizeNorm: sizeLabel };
 }
 
 function sizeSortKey(label: string): number {
   const l = label.toLowerCase();
-  // balloon inches
   const inch = l.match(/(\d+)\s*(?:inch|in|")/);
   if (inch) return parseInt(inch[1], 10);
+  const q = l.match(/^(\d+)\s*q$/);
+  if (q) return 1000 + parseInt(q[1], 10);
   const order = ["xxs","xs","s","small","m","medium","l","large","xl","x-large","xxl","2xl","3xl","4xl","5xl"];
   for (let i = 0; i < order.length; i++) if (l === order[i] || l.startsWith(order[i] + " ")) return 100 + i;
   const num = l.match(/^(\d+)/);
@@ -131,8 +155,42 @@ function isCostume(p: ProductRow): boolean {
 
 function isLatexBalloon(p: ProductRow): boolean {
   const slugs = [...(p.category_slugs || []), ...(p.derived_category_slugs || [])].map((x) => x.toLowerCase());
-  if (slugs.some((s) => s.includes("latex"))) return true;
-  return /\blatex\b/i.test(p.name);
+  if (slugs.some((s) => s.includes("latex") || s === "260q" || s.endsWith("-inch") || s === "balloons")) {
+    // Only count if also clearly a latex SKU (not a mask, etc.)
+    if (/\blatex\b/i.test(p.name) || slugs.some((s) => s.includes("latex") || s === "260q")) return true;
+  }
+  return /\blatex\s+balloon/i.test(p.name);
+}
+
+// Color detection from multiple signals (title, normalized fields, slugs).
+const COLOR_WORDS = [
+  "white","black","silver","gold","rose gold","red","crimson","burgundy","maroon",
+  "pink","hot pink","light pink","fuchsia","magenta","coral","peach","salmon",
+  "orange","yellow","mustard","cream","ivory","beige","tan","brown","chocolate",
+  "green","lime","mint","sage","emerald","forest","teal","turquoise","aqua",
+  "blue","navy","royal blue","baby blue","sky blue","light blue","cobalt",
+  "purple","lavender","lilac","violet","plum","mauve","grey","gray","clear","assorted","multi","rainbow",
+];
+function detectColor(p: ProductRow): { exact: string | null; family: string | null } {
+  const exact = (p.color_exact && p.color_exact[0]) || null;
+  const family = (p.color_family && p.color_family[0]) || null;
+  if (exact || family) return { exact, family };
+  const lname = p.name.toLowerCase();
+  for (const c of COLOR_WORDS) {
+    if (new RegExp(`\\b${c.replace(/ /g, "\\s+")}\\b`, "i").test(lname)) {
+      return { exact: c.replace(/\b\w/g, (x) => x.toUpperCase()), family: null };
+    }
+  }
+  // From "shop by color" style slugs
+  const slugs = [...(p.category_slugs || []), ...(p.derived_category_slugs || [])];
+  for (const s of slugs) {
+    const m = s.match(/^(?:color-|shop-by-color-)?([a-z]+(?:-[a-z]+)?)$/);
+    if (m && COLOR_WORDS.includes(m[1].replace(/-/g, " "))) {
+      const c = m[1].replace(/-/g, " ");
+      return { exact: c.replace(/\b\w/g, (x) => x.toUpperCase()), family: null };
+    }
+  }
+  return { exact: null, family: null };
 }
 
 // Group key normalization: lower, strip non-alnum
@@ -184,37 +242,83 @@ function median(nums: number[]): number {
   return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
 }
 
+type Reject = { woo_id: number; name: string; reason: string };
+
 function buildSimpleSizeGroups(
   products: ProductRow[],
   productType: "costume" | "latex_balloon",
+  debug: { rejects: Reject[]; stats: Record<string, number> },
 ): Proposal[] {
-  const stripper = productType === "costume" ? stripCostumeSize : stripBalloonSize;
-  const buckets = new Map<string, { base: string; items: Array<{ p: ProductRow; sizeLabel: string }> }>();
+  const stripFn = (p: ProductRow) =>
+    productType === "costume"
+      ? stripCostumeSize(p.name)
+      : stripBalloonSize(p.name, [...(p.category_slugs || []), ...(p.derived_category_slugs || [])]);
+  type Item = { p: ProductRow; sizeLabel: string; color?: { exact: string|null; family: string|null } };
+  const buckets = new Map<string, { base: string; items: Item[] }>();
 
   for (const p of products) {
-    if (p.product_type === "variable") continue; // handled in variable path
-    const { base, sizeLabel } = stripper(p.name);
-    if (!sizeLabel) continue;
-    const key = groupKey(base);
+    if (p.product_type === "variable") {
+      debug.stats[`${productType}_variable_skipped`] = (debug.stats[`${productType}_variable_skipped`] || 0) + 1;
+      continue;
+    }
+    debug.stats[`${productType}_simple_scanned`] = (debug.stats[`${productType}_simple_scanned`] || 0) + 1;
+    const { base, sizeLabel } = stripFn(p);
+    if (!sizeLabel) {
+      debug.rejects.push({ woo_id: p.woo_id, name: p.name, reason: "no size token detected in title" });
+      continue;
+    }
+    debug.stats[`${productType}_size_detected`] = (debug.stats[`${productType}_size_detected`] || 0) + 1;
+
+    let key: string;
+    let color: { exact: string|null; family: string|null } | undefined;
+    if (productType === "latex_balloon") {
+      color = detectColor(p);
+      if (color.exact || color.family) {
+        debug.stats.latex_color_detected = (debug.stats.latex_color_detected || 0) + 1;
+      } else {
+        debug.rejects.push({ woo_id: p.woo_id, name: p.name, reason: "latex: no color detected from title/category/attribute" });
+        continue;
+      }
+      // form: 260Q vs round inch latex
+      const isQ = /\b(160|260|350)\s*[qb]\b/i.test(p.name);
+      const form = isQ ? "Q" : "ROUND";
+      const colorKey = (color.exact || color.family || "").toLowerCase();
+      key = `latex|${form}|${colorKey}`;
+    } else {
+      key = `costume|${groupKey(base)}`;
+    }
     if (!key) continue;
     if (!buckets.has(key)) buckets.set(key, { base, items: [] });
-    buckets.get(key)!.items.push({ p, sizeLabel });
+    buckets.get(key)!.items.push({ p, sizeLabel, color });
   }
 
   const proposals: Proposal[] = [];
   for (const { base, items } of buckets.values()) {
-    if (items.length < 2) continue;
+    if (items.length < 2) {
+      if (items.length === 1) {
+        debug.rejects.push({ woo_id: items[0].p.woo_id, name: items[0].p.name, reason: "only 1 size in candidate group (need 2+)" });
+      }
+      continue;
+    }
+    // De-dup identical sizes within a bucket
+    const bySize = new Map<string, Item>();
+    for (const it of items) if (!bySize.has(it.sizeLabel)) bySize.set(it.sizeLabel, it);
+    const uniqItems = [...bySize.values()];
+    if (uniqItems.length < 2) {
+      debug.rejects.push({ woo_id: items[0].p.woo_id, name: items[0].p.name, reason: "all candidates collapsed to one unique size" });
+      continue;
+    }
     const reasons: string[] = [];
     const warnings: string[] = [];
     let confidence = 0.5;
 
     // Confidence boosters: shared category slugs, shared image domain, similar prices.
-    const allSlugs = items.map((i) => new Set(i.p.category_slugs || []));
+    const allSlugs = uniqItems.map((i) => new Set(i.p.category_slugs || []));
     const sharedSlugs = [...allSlugs[0]].filter((s) => allSlugs.every((set) => set.has(s)));
     if (sharedSlugs.length) { confidence += 0.15; reasons.push(`shared categories: ${sharedSlugs.join(", ")}`); }
     else { warnings.push("source products do not share any WooCommerce category"); }
 
-    const prices = items.map((i) => Number(i.p.price ?? i.p.regular_price ?? 0)).filter((n) => n > 0);
+    const prices = uniqItems.map((i) => Number(i.p.price ?? i.p.regular_price ?? 0)).filter((n) => n > 0);
     if (prices.length >= 2) {
       const med = median(prices);
       const spread = (Math.max(...prices) - Math.min(...prices)) / Math.max(med, 1);
@@ -222,16 +326,25 @@ function buildSimpleSizeGroups(
       else { warnings.push(`price spread ${(spread*100).toFixed(0)}% across sizes — review`); confidence -= 0.05; }
     }
 
-    if (items.length >= 3) { confidence += 0.05; reasons.push(`${items.length} sizes detected`); }
+    if (uniqItems.length >= 3) { confidence += 0.05; reasons.push(`${uniqItems.length} sizes detected`); }
     confidence = Math.max(0, Math.min(1, confidence));
 
-    const effectiveCats = Array.from(new Set(items.flatMap((i) => i.p.category_slugs || [])));
-    const sortedItems = items.slice().sort((a, b) => sizeSortKey(a.sizeLabel) - sizeSortKey(b.sizeLabel));
+    const effectiveCats = Array.from(new Set(uniqItems.flatMap((i) => i.p.category_slugs || [])));
+    const sortedItems = uniqItems.slice().sort((a, b) => sizeSortKey(a.sizeLabel) - sizeSortKey(b.sizeLabel));
     const firstImg = sortedItems.find((i) => i.p.main_image_url)?.p.main_image_url || null;
+
+    // Build a friendlier display name for latex groups: "<Color> Latex Balloon"
+    let displayName = base;
+    if (productType === "latex_balloon") {
+      const c = sortedItems[0].color;
+      const colorLabel = c?.exact || c?.family || "";
+      const isQ = /\b(160|260|350)\s*[qb]\b/i.test(sortedItems[0].p.name);
+      displayName = `${colorLabel} ${isQ ? "Q-Twist Latex Balloon" : "Latex Balloon"}`.replace(/\s+/g, " ").trim();
+    }
 
     proposals.push({
       base_name: base,
-      display_name: base,
+      display_name: displayName,
       product_type: productType,
       grouping_type: "by_size",
       primary_category_slugs: sharedSlugs,
@@ -241,7 +354,7 @@ function buildSimpleSizeGroups(
       confidence,
       reasons,
       warnings,
-      slug: slugify(`${productType}-${base}`),
+      slug: slugify(`${productType}-${displayName}`),
       options: sortedItems.map((i, idx) => ({
         option_type: "size",
         option_label: i.sizeLabel,
@@ -345,50 +458,81 @@ async function suggest(supabase: any, productType: "costume" | "latex_balloon", 
   }
 
   const filtered = all.filter((p) => productType === "costume" ? isCostume(p) : isLatexBalloon(p));
+  const debug = { rejects: [] as Reject[], stats: {} as Record<string, number> };
+  debug.stats[`${productType}_total_scanned`] = filtered.length;
+  debug.stats.all_products_scanned = all.length;
 
-  const simple = buildSimpleSizeGroups(filtered, productType);
+  const simple = buildSimpleSizeGroups(filtered, productType, debug);
   const variable = buildVariableGroups(filtered, productType);
+  debug.stats[`${productType}_simple_groups`] = simple.length;
+  debug.stats[`${productType}_variable_groups`] = variable.length;
+
   const proposals = [...simple, ...variable].sort((a, b) => b.confidence - a.confidence);
 
+  // Cap rejects to first 200 to keep response small
+  const rejectedSample = debug.rejects.slice(0, 200);
+
   if (dryRun) {
-    return { proposals, counts: { candidates: filtered.length, simple_groups: simple.length, variable_groups: variable.length } };
+    return {
+      proposals,
+      counts: { candidates: filtered.length, simple_groups: simple.length, variable_groups: variable.length },
+      debug: { stats: debug.stats, rejected: rejectedSample, rejected_total: debug.rejects.length },
+    };
   }
 
-  // Persist as suggestions (only if a group with the same slug doesn't already exist).
+  // Persist as suggestions. Bulk-load existing slugs once to dedupe.
+  const { data: existingRows } = await supabase
+    .from("virtual_product_groups")
+    .select("slug")
+    .in("slug", proposals.map((p) => p.slug));
+  const existingSlugs = new Set((existingRows || []).map((r: any) => r.slug));
+  const fresh = proposals.filter((p) => !existingSlugs.has(p.slug));
+
   let inserted = 0;
-  for (const prop of proposals) {
-    const { data: existing } = await supabase
+  // Insert groups in batches of 50 with .select() to recover ids, then bulk-insert options.
+  for (let i = 0; i < fresh.length; i += 50) {
+    const batch = fresh.slice(i, i + 50);
+    const { data: insGroups, error: gErr } = await supabase
       .from("virtual_product_groups")
-      .select("id")
-      .eq("slug", prop.slug)
-      .maybeSingle();
-    if (existing?.id) continue;
-    const { data: g, error: gErr } = await supabase
-      .from("virtual_product_groups")
-      .insert({
-        display_name: prop.display_name,
-        base_name: prop.base_name,
-        product_type: prop.product_type,
-        grouping_type: prop.grouping_type,
-        primary_category_slugs: prop.primary_category_slugs,
-        effective_category_slugs: prop.effective_category_slugs,
-        image_url: prop.image_url,
-        shared_attributes: prop.shared_attributes,
-        confidence: prop.confidence,
-        reasons: prop.reasons,
-        warnings: prop.warnings,
-        slug: prop.slug,
+      .insert(batch.map((p) => ({
+        display_name: p.display_name,
+        base_name: p.base_name,
+        product_type: p.product_type,
+        grouping_type: p.grouping_type,
+        primary_category_slugs: p.primary_category_slugs,
+        effective_category_slugs: p.effective_category_slugs,
+        image_url: p.image_url,
+        shared_attributes: p.shared_attributes,
+        confidence: p.confidence,
+        reasons: p.reasons,
+        warnings: p.warnings,
+        slug: p.slug,
         status: "suggested",
         approved: false,
-      })
-      .select("id")
-      .single();
-    if (gErr || !g) continue;
-    const rows = prop.options.map((o) => ({ ...o, virtual_group_id: g.id }));
-    await supabase.from("virtual_product_options").insert(rows);
-    inserted++;
+      })))
+      .select("id,slug");
+    if (gErr || !insGroups) continue;
+    const slugToId = new Map<string, string>(insGroups.map((g: any) => [g.slug, g.id]));
+    const optionRows: any[] = [];
+    for (const p of batch) {
+      const gid = slugToId.get(p.slug);
+      if (!gid) continue;
+      for (const o of p.options) optionRows.push({ ...o, virtual_group_id: gid });
+    }
+    if (optionRows.length) {
+      // Insert options in chunks to stay under request limits.
+      for (let j = 0; j < optionRows.length; j += 500) {
+        await supabase.from("virtual_product_options").insert(optionRows.slice(j, j + 500));
+      }
+    }
+    inserted += insGroups.length;
   }
-  return { inserted, total_proposals: proposals.length, counts: { candidates: filtered.length } };
+  return {
+    inserted,
+    total_proposals: proposals.length,
+    counts: { candidates: filtered.length },
+    debug: { stats: debug.stats, rejected: rejectedSample, rejected_total: debug.rejects.length },
+  };
 }
 
 Deno.serve(async (req) => {
