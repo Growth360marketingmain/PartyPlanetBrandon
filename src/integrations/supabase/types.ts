@@ -59,6 +59,87 @@ export type Database = {
         }
         Relationships: []
       }
+      bouquet_rules: {
+        Row: {
+          allowed_balloon_types: string[]
+          allowed_color_families: string[]
+          allowed_slot_keys: string[]
+          bag_count: number
+          bag_woo_product_id: number | null
+          content_generated_at: string | null
+          content_status: string
+          created_at: string
+          description_md: string | null
+          enabled: boolean
+          id: string
+          max_balloons: number | null
+          min_balloons: number | null
+          notes: string | null
+          product_slug: string | null
+          reviews: Json
+          treatment_enabled: boolean
+          treatment_flat_price: number
+          treatment_helper: string
+          treatment_label: string
+          treatment_per_balloon_price: number
+          updated_at: string
+          what_you_get: Json
+          woo_product_id: number
+        }
+        Insert: {
+          allowed_balloon_types?: string[]
+          allowed_color_families?: string[]
+          allowed_slot_keys?: string[]
+          bag_count?: number
+          bag_woo_product_id?: number | null
+          content_generated_at?: string | null
+          content_status?: string
+          created_at?: string
+          description_md?: string | null
+          enabled?: boolean
+          id?: string
+          max_balloons?: number | null
+          min_balloons?: number | null
+          notes?: string | null
+          product_slug?: string | null
+          reviews?: Json
+          treatment_enabled?: boolean
+          treatment_flat_price?: number
+          treatment_helper?: string
+          treatment_label?: string
+          treatment_per_balloon_price?: number
+          updated_at?: string
+          what_you_get?: Json
+          woo_product_id: number
+        }
+        Update: {
+          allowed_balloon_types?: string[]
+          allowed_color_families?: string[]
+          allowed_slot_keys?: string[]
+          bag_count?: number
+          bag_woo_product_id?: number | null
+          content_generated_at?: string | null
+          content_status?: string
+          created_at?: string
+          description_md?: string | null
+          enabled?: boolean
+          id?: string
+          max_balloons?: number | null
+          min_balloons?: number | null
+          notes?: string | null
+          product_slug?: string | null
+          reviews?: Json
+          treatment_enabled?: boolean
+          treatment_flat_price?: number
+          treatment_helper?: string
+          treatment_label?: string
+          treatment_per_balloon_price?: number
+          updated_at?: string
+          what_you_get?: Json
+          woo_product_id?: number
+        }
+        Relationships: []
+      }
       bouquet_slot_items: {
         Row: {
           created_at: string
