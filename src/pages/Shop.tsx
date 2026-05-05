@@ -18,6 +18,7 @@ import { Search, X } from "lucide-react";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
 import { useCategoryFacets } from "@/lib/woo/useCategoryFacets";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
+import { allowedFacetKeys } from "@/config/categoryFilterRules";
 import {
   categoryHref,
   findCategoryBySlugPath,
@@ -180,6 +181,15 @@ const Shop = () => {
     search: searchQuery || undefined,
   });
 
+  // Strict per-category allowlist — hides any facets that drift in from the DB
+  // config (e.g. theme/character on /shop/balloons/latex). Price/on_sale always
+  // pass through if allowed.
+  const allowed = useMemo(() => allowedFacetKeys(activePath), [activePath]);
+  const filteredFacetConfig = useMemo(
+    () => facetConfig.filter((f) => allowed.has(f.facet_key)),
+    [facetConfig, allowed],
+  );
+
   const reset = () => {
     setFilters({ facets: {} });
     setSort("featured");
@@ -243,7 +253,7 @@ const Shop = () => {
                   </div>
                   <div className="rounded-2xl border border-header-border/70 bg-card p-5 shadow-[0_1px_2px_rgba(20,20,30,0.04),0_8px_24px_-12px_rgba(20,20,30,0.08)]">
                     <DynamicFilterSidebar
-                      facets={facetConfig}
+                      facets={filteredFacetConfig}
                       value={filters}
                       onChange={setFilters}
                       onReset={reset}
@@ -279,7 +289,7 @@ const Shop = () => {
                         onReset={reset}
                         resultCount={total}
                         activePath={activePath}
-                        facets={facetConfig}
+                        facets={filteredFacetConfig}
                         loading={facetsLoading}
                       />
                       <p className="text-[13px] text-foreground/65">
@@ -340,7 +350,7 @@ const Shop = () => {
 
                   {/* Active filter chips row (only when present) */}
                   <div className="empty:hidden border-t border-header-border/60 bg-sage-soft/20 px-5 py-3 sm:px-6">
-                    <ActiveFilterChips value={filters} onChange={setFilters} facets={facetConfig} />
+                    <ActiveFilterChips value={filters} onChange={setFilters} facets={filteredFacetConfig} />
                   </div>
                 </div>
 

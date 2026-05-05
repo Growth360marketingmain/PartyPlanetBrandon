@@ -149,7 +149,7 @@ export default function AdminAudit() {
                           <div>
                             <h3 className="text-base font-medium">{it.title}</h3>
                             <div className="mt-1 text-xs text-muted-foreground">
-                              ID {it.woo_id} · {it.categories.join(" / ") || "Uncategorized"}
+                              ID {it.woo_id} · {it.categories.filter((c) => c.toLowerCase() !== "uncategorized").join(" / ") || "Needs review"}
                             </div>
                           </div>
                           <div className="text-xs">

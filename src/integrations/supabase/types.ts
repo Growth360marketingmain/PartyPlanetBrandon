@@ -295,6 +295,7 @@ export type Database = {
       products: {
         Row: {
           age_group: string | null
+          attribute_sources: Json
           audience_gender: string | null
           balloon_type: string | null
           best_seller: boolean
@@ -355,10 +356,12 @@ export type Database = {
           theme: string[]
           total_sales: number
           updated_at: string
+          variation_sizes: string[]
           woo_id: number
         }
         Insert: {
           age_group?: string | null
+          attribute_sources?: Json
           audience_gender?: string | null
           balloon_type?: string | null
           best_seller?: boolean
@@ -419,10 +422,12 @@ export type Database = {
           theme?: string[]
           total_sales?: number
           updated_at?: string
+          variation_sizes?: string[]
           woo_id: number
         }
         Update: {
           age_group?: string | null
+          attribute_sources?: Json
           audience_gender?: string | null
           balloon_type?: string | null
           best_seller?: boolean
@@ -483,6 +488,7 @@ export type Database = {
           theme?: string[]
           total_sales?: number
           updated_at?: string
+          variation_sizes?: string[]
           woo_id?: number
         }
         Relationships: []
@@ -655,6 +661,54 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      value_approvals: {
+        Row: {
+          approved: boolean
+          approved_at: string | null
+          approved_by: string | null
+          confidence: number
+          created_at: string
+          id: string
+          kind: string
+          normalized_value: string | null
+          raw_value: string
+          reason: string | null
+          reviewed: boolean
+          source: string
+          updated_at: string
+        }
+        Insert: {
+          approved?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
+          confidence?: number
+          created_at?: string
+          id?: string
+          kind: string
+          normalized_value?: string | null
+          raw_value: string
+          reason?: string | null
+          reviewed?: boolean
+          source?: string
+          updated_at?: string
+        }
+        Update: {
+          approved?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
+          confidence?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          normalized_value?: string | null
+          raw_value?: string
+          reason?: string | null
+          reviewed?: boolean
+          source?: string
+          updated_at?: string
         }
         Relationships: []
       }
