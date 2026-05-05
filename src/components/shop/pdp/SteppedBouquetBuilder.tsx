@@ -551,10 +551,10 @@ function LatexPicker({
                   src={item.image}
                   alt=""
                   aria-hidden="true"
-                  className="h-full w-full flex-1 object-contain p-3 transition-transform duration-500 motion-safe:group-hover:scale-[1.04]"
+                  className="min-h-0 w-full flex-1 object-contain p-3 transition-transform duration-500 motion-safe:group-hover:scale-[1.04]"
                 />
               ) : (
-                <div className="flex h-full w-full flex-1 items-center justify-center text-[10px] text-foreground/40">No image</div>
+                <div className="flex min-h-0 w-full flex-1 items-center justify-center text-[10px] text-foreground/40">No image</div>
               )}
               {/* Quantity badge top-left */}
               <span className="absolute left-2 top-2 flex h-6 min-w-[1.6rem] items-center justify-center rounded-full bg-foreground px-1.5 text-[11px] font-bold tabular-nums text-background shadow-md">
