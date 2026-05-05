@@ -22,13 +22,12 @@ export type CustomizerField = {
 };
 
 /**
- * A product is bouquet-customizable when ANY of the following is true:
- * - it has the "Balloon Bouquets" category, AND
- *   the "customizable-bouquet" tag OR attribute customizable_bouquet=true
- * - OR (loose check) tag/attribute alone is set, since admins may use one signal.
+ * A product is bouquet-customizable ONLY when explicitly marked:
+ *   - tag = "customizable-bouquet", OR
+ *   - attribute customizable_bouquet = true
  *
- * Spec from PM:
- *  category=Balloon Bouquets AND (tag=customizable-bouquet OR attribute customizable_bouquet=true)
+ * Category alone (e.g. "Balloon Bouquets") is NEVER sufficient — it is only
+ * used as a sanity log/secondary check, never as the trigger.
  */
 export function isCustomizableBouquet(p: {
   category?: string;
@@ -40,18 +39,6 @@ export function isCustomizableBouquet(p: {
   attributes?: Record<string, unknown> | Array<{ name?: string; options?: string[]; slug?: string }>;
   full_payload?: any;
 }): boolean {
-  const slugs = [
-    ...(p.category_slugs ?? []),
-    p.category ?? "",
-  ].map((s) => String(s).toLowerCase());
-  const names = [
-    ...(p.category_names ?? []),
-    p.categoryLabel ?? "",
-  ].map((s) => String(s).toLowerCase());
-  const isBalloonBouquet =
-    slugs.some((s) => s.includes("balloon-bouquet") || s === "bouquets" || s.includes("bouquet")) ||
-    names.some((n) => n.includes("balloon bouquet") || n.includes("bouquet"));
-
   const tagList = [
     ...(p.tags ?? []),
     ...(p.tags_norm ?? []),
@@ -79,11 +66,8 @@ export function isCustomizableBouquet(p: {
     hasCustomAttr = String(v).toLowerCase() === "true" || v === true;
   }
 
-  // Per spec: must be a bouquet AND have one of the signals.
-  // Also accept a loose match if the customizable tag/attr is set on its own
-  // (admins sometimes only set one of the two).
-  if (isBalloonBouquet && (hasCustomTag || hasCustomAttr)) return true;
-  return false;
+  // Strict: explicit signal required. Category is intentionally ignored.
+  return hasCustomTag || hasCustomAttr;
 }
 
 export function useCustomizerFields() {
