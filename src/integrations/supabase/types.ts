@@ -712,6 +712,146 @@ export type Database = {
         }
         Relationships: []
       }
+      virtual_product_groups: {
+        Row: {
+          approved: boolean
+          base_name: string
+          confidence: number
+          created_at: string
+          display_name: string
+          effective_category_slugs: string[]
+          grouping_type: string
+          id: string
+          image_url: string | null
+          primary_category_slugs: string[]
+          product_type: string
+          reasons: Json
+          reviewed: boolean
+          shared_attributes: Json
+          slug: string | null
+          status: string
+          updated_at: string
+          warnings: Json
+        }
+        Insert: {
+          approved?: boolean
+          base_name: string
+          confidence?: number
+          created_at?: string
+          display_name: string
+          effective_category_slugs?: string[]
+          grouping_type: string
+          id?: string
+          image_url?: string | null
+          primary_category_slugs?: string[]
+          product_type: string
+          reasons?: Json
+          reviewed?: boolean
+          shared_attributes?: Json
+          slug?: string | null
+          status?: string
+          updated_at?: string
+          warnings?: Json
+        }
+        Update: {
+          approved?: boolean
+          base_name?: string
+          confidence?: number
+          created_at?: string
+          display_name?: string
+          effective_category_slugs?: string[]
+          grouping_type?: string
+          id?: string
+          image_url?: string | null
+          primary_category_slugs?: string[]
+          product_type?: string
+          reasons?: Json
+          reviewed?: boolean
+          shared_attributes?: Json
+          slug?: string | null
+          status?: string
+          updated_at?: string
+          warnings?: Json
+        }
+        Relationships: []
+      }
+      virtual_product_options: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string | null
+          normalized_color_exact: string | null
+          normalized_color_family: string | null
+          normalized_size: string | null
+          option_label: string
+          option_type: string
+          position: number
+          price: number | null
+          sale_price: number | null
+          sku: string | null
+          source_product_title: string | null
+          source_type: string
+          stock_quantity: number | null
+          stock_status: string | null
+          updated_at: string
+          virtual_group_id: string
+          woo_product_id: number
+          woo_variation_id: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          normalized_color_exact?: string | null
+          normalized_color_family?: string | null
+          normalized_size?: string | null
+          option_label: string
+          option_type: string
+          position?: number
+          price?: number | null
+          sale_price?: number | null
+          sku?: string | null
+          source_product_title?: string | null
+          source_type?: string
+          stock_quantity?: number | null
+          stock_status?: string | null
+          updated_at?: string
+          virtual_group_id: string
+          woo_product_id: number
+          woo_variation_id?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          normalized_color_exact?: string | null
+          normalized_color_family?: string | null
+          normalized_size?: string | null
+          option_label?: string
+          option_type?: string
+          position?: number
+          price?: number | null
+          sale_price?: number | null
+          sku?: string | null
+          source_product_title?: string | null
+          source_type?: string
+          stock_quantity?: number | null
+          stock_status?: string | null
+          updated_at?: string
+          virtual_group_id?: string
+          woo_product_id?: number
+          woo_variation_id?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "virtual_product_options_virtual_group_id_fkey"
+            columns: ["virtual_group_id"]
+            isOneToOne: false
+            referencedRelation: "virtual_product_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       woo_categories: {
         Row: {
           ancestor_ids: number[]
