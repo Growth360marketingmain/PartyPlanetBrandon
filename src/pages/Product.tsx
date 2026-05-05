@@ -168,11 +168,13 @@ const Product = () => {
     return <NotFound />;
   }
 
-  const effectivePrice = isVirtualGroup
+  const baseEffectivePrice = isVirtualGroup
     ? Number(selectedVgOption?.salePrice ?? selectedVgOption?.price ?? product.price)
     : matchedVariation
       ? matchedVariation.salePrice ?? matchedVariation.price
       : product.salePrice ?? product.price;
+  const bouquetExtras = useStepped && bouquetRule ? steppedExtras(bouquetRule, steppedSelection) : null;
+  const effectivePrice = bouquetExtras ? baseEffectivePrice + bouquetExtras.total : baseEffectivePrice;
   const variationId = isVirtualGroup
     ? selectedVgOption?.wooVariationId
       ? String(selectedVgOption.wooVariationId)
@@ -290,6 +292,26 @@ const Product = () => {
 
   const handleAdd = () => {
     if (isCustomBouquet) {
+      if (useStepped && bouquetRule) {
+        if (!isSteppedSelectionComplete(bouquetRule, steppedSelection)) {
+          setCustomError("Please complete each step before adding to cart.");
+          return;
+        }
+        setCustomError(null);
+        const meta = steppedSelectionToCartMeta(bouquetRule, steppedSelection);
+        addItem({
+          productId: cartProductId,
+          variationId,
+          slug: product.slug,
+          name: cartName,
+          image: cartImage,
+          price: effectivePrice,
+          variantSummary: cartVariantSummary,
+          customizations: meta,
+          quantity: qty,
+        });
+        return;
+      }
       const missing = validateSlotSelection(bouquetSlots, slotSelection);
       if (missing.length) {
         setCustomError(`Please choose: ${missing.join(", ")}`);
@@ -320,24 +342,6 @@ const Product = () => {
       variantSummary: cartVariantSummary,
       quantity: qty,
     });
-  };
-
-  const handleBuyNow = () => {
-    if (ctaDisabled) return;
-    handleAdd();
-    const url = buildWooCheckoutUrl([
-      {
-        productId: cartProductId,
-        variationId,
-        slug: product.slug,
-        name: cartName,
-        image: cartImage,
-        price: effectivePrice,
-        quantity: qty,
-        variantSummary: cartVariantSummary,
-      },
-    ]);
-    window.location.href = url;
   };
 
   return (
