@@ -74,20 +74,33 @@ function stripCostumeSize(name: string): { base: string; sizeLabel: string | nul
 }
 
 // Balloon size detection: scans the whole title for inch sizes and Q-form sizes.
-const BALLOON_INCH = /\b(\d{1,2})\s*(?:inch|in|"|”|''|'')\b/gi;
-const BALLOON_Q    = /\b(160|260|350)\s*(?:q|b)\b/gi;
+// NOTE: no trailing \b after the unit because " and ” are non-word characters.
+const BALLOON_INCH = /\b(\d{1,2})\s*(?:inches?|inch|in\b|"|”|''|'')/gi;
+const BALLOON_Q    = /\b(160|260|350)\s*[qb]?\b/gi;
 const BALLOON_SHAPE_TOKEN = /\b(jumbo|super\s*shape|supershape|microfoil|standard|round|heart|star)\b/gi;
 
-function detectBalloonSizes(name: string): string[] {
+function detectBalloonSizes(name: string, slugs: string[] = []): string[] {
   const sizes = new Set<string>();
-  for (const m of name.matchAll(BALLOON_INCH)) sizes.add(`${parseInt(m[1], 10)} inch`);
+  for (const m of name.matchAll(BALLOON_INCH)) {
+    const n = parseInt(m[1], 10);
+    if (n >= 3 && n <= 60) sizes.add(`${n} inch`);
+  }
   for (const m of name.matchAll(BALLOON_Q)) sizes.add(`${m[1]}Q`);
   if (/\bjumbo\b/i.test(name)) sizes.add("Jumbo");
+  // Fallback: infer size from category slugs (e.g. "260q", "5-inch", "11-inch")
+  if (sizes.size === 0) {
+    for (const s of slugs.map((x) => x.toLowerCase())) {
+      const inch = s.match(/^(\d{1,2})-inch$/);
+      if (inch) { sizes.add(`${parseInt(inch[1], 10)} inch`); continue; }
+      const q = s.match(/^(160|260|350)q$/);
+      if (q) { sizes.add(`${q[1]}Q`); continue; }
+    }
+  }
   return [...sizes];
 }
 
-function stripBalloonSize(name: string): { base: string; sizeLabel: string | null; sizeNorm: string | null } {
-  const sizes = detectBalloonSizes(name);
+function stripBalloonSize(name: string, slugs: string[] = []): { base: string; sizeLabel: string | null; sizeNorm: string | null } {
+  const sizes = detectBalloonSizes(name, slugs);
   if (!sizes.length) return { base: name.trim(), sizeLabel: null, sizeNorm: null };
   const sizeLabel = sizes[0];
   let base = name;
