@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
   const search = (params.get("search") || "").trim();
   const sort = params.get("sort") || "popular"; // popular | newest | price_asc | price_desc
   const page = Math.max(1, parseInt(params.get("page") || "1", 10));
-  const perPage = Math.min(60, Math.max(1, parseInt(params.get("per_page") || "24", 10)));
+  const perPage = Math.min(200, Math.max(1, parseInt(params.get("per_page") || "18", 10)));
   const refresh = params.get("refresh") === "1";
 
   // Dynamic facet filters (multi-value array-overlap or scalar in())
