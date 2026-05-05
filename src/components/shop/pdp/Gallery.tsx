@@ -1,16 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 
 export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
   const [active, setActive] = useState(0);
   const safeImages = images.length > 0 ? images : ["/placeholder.svg"];
+  // When the incoming images change (e.g. customer picks a different variant /
+  // balloon option), snap back to the first image so the preview reflects
+  // exactly what they just selected instead of a stale thumbnail.
+  const firstImage = safeImages[0];
+  useEffect(() => {
+    setActive(0);
+  }, [firstImage]);
+  // Guard against an out-of-range index if the array shrinks.
+  const activeIndex = Math.min(active, safeImages.length - 1);
   return (
     <div className="flex flex-col-reverse gap-4 sm:flex-row sm:gap-5">
       {safeImages.length > 1 && (
         <div className="flex shrink-0 gap-2.5 overflow-x-auto sm:flex-col sm:overflow-visible">
           {safeImages.map((src, i) => {
             const tilt = (i % 3) - 1; // -1, 0, 1 for a playful polaroid stagger
-            const isActive = i === active;
+            const isActive = i === activeIndex;
             return (
               <button
                 key={i}
@@ -44,12 +53,12 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
         {/* Image counter */}
         {safeImages.length > 1 && (
           <span className="pointer-events-none absolute bottom-4 right-4 z-10 rounded-full bg-foreground/85 px-2.5 py-1 text-[11px] font-medium tabular-nums text-background backdrop-blur">
-            {active + 1} / {safeImages.length}
+            {activeIndex + 1} / {safeImages.length}
           </span>
         )}
         <div className="aspect-square w-full overflow-hidden">
           <img
-            src={safeImages[active]}
+            src={safeImages[activeIndex]}
             alt={alt}
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
