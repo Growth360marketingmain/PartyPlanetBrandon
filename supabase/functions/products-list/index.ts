@@ -24,7 +24,7 @@ const CACHE = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 60_000;
 
 const SELECT_FIELDS =
-  "id,woo_id,name,slug,product_type,stock_status,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,color_family,color_exact,balloon_type";
+  "id,woo_id,name,slug,product_type,stock_status,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,variation_sizes,color_family,color_exact,balloon_type";
 
 // ---------- approved virtual-group helpers ----------
 
@@ -287,12 +287,13 @@ Deno.serve(async (req) => {
 
     // Decide whether we need an exact count. For pure category/global browses
     // we can use the precomputed count from woo_categories (or skip). For
-    // filtered queries an estimated count is plenty for pagination.
+    // filtered queries we now ask Postgres for an EXACT count so the
+    // "Showing X of Y" text always matches what the user actually filtered.
     const hasExtraFilters =
       featured || onSale || !!search ||
       minPrice != null || maxPrice != null ||
       Object.keys(facetParams).length > 0;
-    const countMode: "exact" | "planned" | undefined = hasExtraFilters ? "planned" : undefined;
+    const countMode: "exact" | "planned" | undefined = hasExtraFilters ? "exact" : undefined;
 
     // ---- approved virtual groups for this scope ----
     // We hide every Woo product that's a "source" of an approved group from
@@ -332,7 +333,16 @@ Deno.serve(async (req) => {
     if (maxPrice != null && !Number.isNaN(maxPrice)) q = q.lte("price", maxPrice);
     for (const [key, vals] of Object.entries(facetParams)) {
       if (ARRAY_FACETS.includes(key)) {
-        q = q.overlaps(key, vals);
+        if (key === "size_norm") {
+          // Variation-aware: a product matches if EITHER its parent
+          // size_norm OR any of its variation_sizes overlaps.
+          const list = vals.map((v) => `"${v.replace(/"/g, '\\"')}"`).join(",");
+          q = q.or(
+            `size_norm.ov.{${list}},variation_sizes.ov.{${list}}`,
+          );
+        } else {
+          q = q.overlaps(key, vals);
+        }
       } else if (key === "pack_count") {
         q = q.in(key, vals.map((v) => Number(v)).filter((n) => !Number.isNaN(n)));
       } else {

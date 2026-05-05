@@ -141,7 +141,14 @@ Deno.serve(async (req) => {
       .filter((k) => ARRAY_FACETS.has(k) || SCALAR_FACETS.has(k));
     const needPrice = facets.some((f) => f.facet_key === "price");
     const extraCols = new Set<string>(["id", "price", "on_sale", "name", "sku"]);
-    const cols = Array.from(new Set(["id", ...(needPrice ? ["price"] : []), "on_sale", "name", "sku", ...facetCols])).join(",");
+    const needsSize = facetCols.includes("size_norm");
+    const cols = Array.from(new Set([
+      "id",
+      ...(needPrice ? ["price"] : []),
+      "on_sale", "name", "sku",
+      ...facetCols,
+      ...(needsSize ? ["variation_sizes"] : []),
+    ])).join(",");
     void extraCols;
 
     let q = supabase
@@ -164,10 +171,18 @@ Deno.serve(async (req) => {
 
     const matchFacet = (row: Record<string, unknown>, key: string, vals: string[]): boolean => {
       if (!vals.length) return true;
+      const collect: string[] = [];
       const v = row[key];
-      if (v == null) return false;
-      if (Array.isArray(v)) return vals.some((sel) => v.map(String).includes(sel));
-      return vals.includes(String(v));
+      if (Array.isArray(v)) collect.push(...v.map(String));
+      else if (v != null) collect.push(String(v));
+      // Variation-aware size matching
+      if (key === "size_norm") {
+        const vs = row["variation_sizes"];
+        if (Array.isArray(vs)) collect.push(...vs.map(String));
+      }
+      if (collect.length === 0) return false;
+      const set = new Set(collect);
+      return vals.some((sel) => set.has(sel));
     };
 
     for (let i = 0; i < allRows.length; i++) {
@@ -208,18 +223,20 @@ Deno.serve(async (req) => {
       }
       for (const key of facetCols) {
         if (!passesAllExcept(m, key)) continue;
-        const v = row[key];
-        if (v == null) continue;
-        if (Array.isArray(v)) {
-          for (const item of v) {
-            const s = String(item);
-            if (!s) continue;
-            (counts[key] ??= {})[s] = ((counts[key] ?? {})[s] ?? 0) + 1;
-          }
-        } else {
-          const s = String(v);
-          if (!s) continue;
+        const seenForRow = new Set<string>();
+        const pushVal = (raw: unknown) => {
+          if (raw == null) return;
+          const s = String(raw);
+          if (!s || seenForRow.has(s)) return;
+          seenForRow.add(s);
           (counts[key] ??= {})[s] = ((counts[key] ?? {})[s] ?? 0) + 1;
+        };
+        const v = row[key];
+        if (Array.isArray(v)) v.forEach(pushVal);
+        else pushVal(v);
+        if (key === "size_norm") {
+          const vs = row["variation_sizes"];
+          if (Array.isArray(vs)) vs.forEach(pushVal);
         }
       }
     }
