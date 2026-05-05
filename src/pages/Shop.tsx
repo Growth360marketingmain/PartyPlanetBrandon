@@ -244,7 +244,8 @@ const Shop = () => {
                         <>
                           Showing{" "}
                           <strong className="font-semibold text-foreground tabular-nums">
-                            1–{Math.min(products.length, total).toLocaleString()}
+                            {((page - 1) * PER_PAGE + 1).toLocaleString()}–
+                            {Math.min(page * PER_PAGE, total).toLocaleString()}
                           </strong>{" "}
                           of{" "}
                           <strong className="font-semibold text-foreground tabular-nums">
@@ -305,20 +306,16 @@ const Shop = () => {
                   />
                 ) : (
                   <>
-                    <ProductGrid products={products} />
-                    {products.length < total && (
-                      <div className="mt-10 flex justify-center">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => setPage((p) => p + 1)}
-                          disabled={loading}
-                          className="h-11 px-8 text-[13px] font-semibold"
-                        >
-                          {loading ? "Loading…" : `Load more (${(total - products.length).toLocaleString()} left)`}
-                        </Button>
-                      </div>
-                    )}
+                    <ProductGrid products={products} columns={3} />
+                    <NumberedPagination
+                      page={page}
+                      pageSize={PER_PAGE}
+                      total={total}
+                      onChange={(p) => {
+                        setPage(p);
+                        if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                    />
                   </>
                 )}
               </div>
