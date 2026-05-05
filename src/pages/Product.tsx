@@ -522,12 +522,20 @@ const Product = () => {
                       </p>
                     </div>
                   </div>
-                  <VisualBouquetBuilder
-                    baseImageUrl={product.images[0]}
-                    baseName={product.name}
-                    selection={slotSelection}
-                    onChange={setSlotSelection}
-                  />
+                  {useStepped && bouquetRule ? (
+                    <SteppedBouquetBuilder
+                      rule={bouquetRule}
+                      selection={steppedSelection}
+                      onChange={setSteppedSelection}
+                    />
+                  ) : (
+                    <VisualBouquetBuilder
+                      baseImageUrl={product.images[0]}
+                      baseName={product.name}
+                      selection={slotSelection}
+                      onChange={setSlotSelection}
+                    />
+                  )}
                   {customError && (
                     <p className="text-[12.5px] font-medium text-destructive">{customError}</p>
                   )}
