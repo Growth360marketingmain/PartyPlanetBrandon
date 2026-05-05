@@ -440,6 +440,37 @@ function BouquetEditor({
         </Field>
       </Section>
 
+      {/* Builder products (curated, hidden from storefront) */}
+      <Section title="Builder products (toppers, latex, weights)">
+        <p className="text-[12px] text-foreground/60">
+          Pick the exact builder-only products allowed in each slot. These products should be marked
+          <strong> Catalog visibility: Hidden</strong> in WooCommerce so they don't appear in the shop.
+          Anything hidden or tagged <code>builder-only</code> shows up below.
+        </p>
+        <CuratedPicker
+          label="Toppers (foil)"
+          candidates={builderCandidates.filter(
+            (c) => c.balloon_type === "foil" || /topper|foil/i.test(c.name),
+          )}
+          selected={form.topper_woo_ids}
+          onChange={(ids) => set("topper_woo_ids", ids)}
+        />
+        <CuratedPicker
+          label="Latex balloons"
+          candidates={builderCandidates.filter(
+            (c) => c.balloon_type === "latex" || /latex/i.test(c.name),
+          )}
+          selected={form.latex_woo_ids}
+          onChange={(ids) => set("latex_woo_ids", ids)}
+        />
+        <CuratedPicker
+          label="Weights / anchors"
+          candidates={builderCandidates.filter((c) => /weight|anchor/i.test(c.name))}
+          selected={form.weight_woo_ids}
+          onChange={(ids) => set("weight_woo_ids", ids)}
+        />
+      </Section>
+
       {/* Bag */}
       <Section title="Mandatory transport bag">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_120px]">
