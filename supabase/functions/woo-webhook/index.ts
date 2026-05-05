@@ -42,13 +42,66 @@ function authHeader() {
   return "Basic " + btoa(`${ck}:${cs}`);
 }
 
-function mapProduct(p: any) {
+const num = (v: unknown) => {
+  const n = typeof v === "string" ? Number(v) : (typeof v === "number" ? v : NaN);
+  return Number.isFinite(n) ? n : null;
+};
+
+async function fetchVariations(origin: string, productId: number): Promise<any[]> {
+  const all: any[] = [];
+  for (let page = 1; page <= 10; page++) {
+    const url = `${origin}/wp-json/wc/v3/products/${productId}/variations?per_page=100&page=${page}`;
+    const res = await fetch(url, { headers: { Authorization: authHeader(), Accept: "application/json" } });
+    if (!res.ok) break;
+    const batch = (await res.json()) as any[];
+    if (!Array.isArray(batch) || batch.length === 0) break;
+    all.push(...batch);
+    if (batch.length < 100) break;
+  }
+  return all;
+}
+
+function deriveFromVariations(variations: any[]) {
+  const prices: number[] = [];
+  const regulars: number[] = [];
+  const sales: number[] = [];
+  let anyInStock = false;
+  let anyOnSale = false;
+  for (const v of variations) {
+    const p = Number(v.price);
+    const r = Number(v.regular_price);
+    const s = Number(v.sale_price);
+    if (Number.isFinite(p) && p > 0) prices.push(p);
+    if (Number.isFinite(r) && r > 0) regulars.push(r);
+    if (Number.isFinite(s) && s > 0) sales.push(s);
+    if (v.stock_status === "instock") anyInStock = true;
+    if (v.on_sale) anyOnSale = true;
+  }
+  return {
+    minPrice: prices.length ? Math.min(...prices) : null,
+    minRegular: regulars.length ? Math.min(...regulars) : null,
+    minSale: sales.length ? Math.min(...sales) : null,
+    inStock: anyInStock,
+    onSale: anyOnSale,
+  };
+}
+
+function mapProduct(p: any, variations?: any[]) {
   const cats = Array.isArray(p.categories) ? p.categories : [];
   const img = Array.isArray(p.images) ? p.images[0] : null;
-  const num = (v: unknown) => {
-    const n = typeof v === "string" ? Number(v) : (typeof v === "number" ? v : NaN);
-    return Number.isFinite(n) ? n : null;
-  };
+  let price = num(p.price);
+  let regular_price = num(p.regular_price);
+  let sale_price = num(p.sale_price);
+  let on_sale = !!p.on_sale;
+  let stock_status = p.stock_status ?? "instock";
+  if (p.type === "variable" && variations && variations.length > 0) {
+    const d = deriveFromVariations(variations);
+    if (!price || price <= 0) price = d.minPrice;
+    if (!regular_price || regular_price <= 0) regular_price = d.minRegular ?? d.minPrice;
+    if ((!sale_price || sale_price <= 0) && d.minSale) sale_price = d.minSale;
+    if (!p.on_sale) on_sale = d.onSale;
+    if (p.stock_status !== "instock" && d.inStock) stock_status = "instock";
+  }
   return {
     woo_id: p.id,
     name: p.name,
@@ -56,11 +109,11 @@ function mapProduct(p: any) {
     product_type: p.type ?? "simple",
     status: p.status ?? "publish",
     catalog_visibility: p.catalog_visibility ?? "visible",
-    stock_status: p.stock_status ?? "instock",
-    price: num(p.price),
-    regular_price: num(p.regular_price),
-    sale_price: num(p.sale_price),
-    on_sale: !!p.on_sale,
+    stock_status,
+    price,
+    regular_price,
+    sale_price,
+    on_sale,
     featured: !!p.featured,
     short_description: p.short_description ?? null,
     main_image_url: img?.src ?? null,
@@ -76,6 +129,48 @@ function mapProduct(p: any) {
     date_modified: p.date_modified_gmt ? `${p.date_modified_gmt}Z` : null,
     full_payload: p,
   };
+}
+
+async function syncProductVariations(supabase: any, origin: string, wooProductId: number, productRowId: string | null) {
+  const variations = await fetchVariations(origin, wooProductId);
+  if (variations.length === 0) {
+    // Wipe any stale rows for non-variable products
+    await supabase.from("product_variations").delete().eq("woo_product_id", wooProductId);
+    return { variations: [], synced: 0 };
+  }
+  const rows = variations.map((v: any, idx: number) => {
+    const img = Array.isArray(v.image) ? v.image[0] : v.image;
+    return {
+      woo_variation_id: v.id,
+      woo_product_id: wooProductId,
+      product_id: productRowId,
+      sku: v.sku ?? null,
+      regular_price: num(v.regular_price),
+      sale_price: num(v.sale_price),
+      price: num(v.price),
+      on_sale: !!v.on_sale,
+      stock_status: v.stock_status ?? null,
+      stock_quantity: typeof v.stock_quantity === "number" ? v.stock_quantity : null,
+      manage_stock: !!v.manage_stock,
+      attributes: Array.isArray(v.attributes) ? v.attributes : [],
+      image_url: img?.src ?? null,
+      image_alt: img?.alt ?? null,
+      position: typeof v.menu_order === "number" ? v.menu_order : idx,
+      status: v.status ?? "publish",
+      date_modified: v.date_modified_gmt
+        ? new Date(`${v.date_modified_gmt}Z`).toISOString()
+        : (v.date_modified ? new Date(v.date_modified).toISOString() : null),
+      full_payload: v,
+    };
+  });
+  const currentIds = rows.map((r) => r.woo_variation_id);
+  await supabase
+    .from("product_variations")
+    .delete()
+    .eq("woo_product_id", wooProductId)
+    .not("woo_variation_id", "in", `(${currentIds.join(",")})`);
+  await supabase.from("product_variations").upsert(rows, { onConflict: "woo_variation_id" });
+  return { variations, synced: rows.length };
 }
 
 Deno.serve(async (req) => {
@@ -114,6 +209,7 @@ Deno.serve(async (req) => {
   try {
     if (topic.startsWith("product.")) {
       if (topic === "product.deleted" || payload?.deleted) {
+        await supabase.from("product_variations").delete().eq("woo_product_id", payload.id);
         await supabase.from("products").delete().eq("woo_id", payload.id);
       } else if (payload?.id) {
         // Re-fetch full product to get fresh server-side data
@@ -122,15 +218,43 @@ Deno.serve(async (req) => {
           const res = await fetch(`${origin}/wp-json/wc/v3/products/${payload.id}`, {
             headers: { Authorization: authHeader(), Accept: "application/json" },
           });
-          if (res.ok) {
-            const fresh = await res.json();
-            await supabase.from("products").upsert(mapProduct(fresh), { onConflict: "woo_id" });
-          } else {
-            await supabase.from("products").upsert(mapProduct(payload), { onConflict: "woo_id" });
+          const fresh = res.ok ? await res.json() : payload;
+          let variations: any[] = [];
+          let productRowId: string | null = null;
+          if (fresh?.type === "variable") {
+            const synced = await syncProductVariations(supabase, origin, fresh.id, null);
+            variations = synced.variations;
+          }
+          await supabase
+            .from("products")
+            .upsert(mapProduct(fresh, variations), { onConflict: "woo_id" });
+          // Backfill product_id FK on variation rows now that products row exists
+          if (variations.length > 0) {
+            const { data: prodRow } = await supabase
+              .from("products").select("id").eq("woo_id", fresh.id).maybeSingle();
+            if (prodRow?.id) {
+              await supabase.from("product_variations")
+                .update({ product_id: prodRow.id })
+                .eq("woo_product_id", fresh.id);
+            }
           }
         }
       }
       await supabase.rpc("recompute_category_counts");
+    } else if (topic.startsWith("product_variation.")) {
+      // Variation-level event — refresh just that parent product's variations.
+      const origin = getStoreOrigin(Deno.env.get("WOO_STORE_URL") ?? "");
+      const parentId = payload?.parent_id ?? payload?.product_id;
+      if (origin && parentId) {
+        const res = await fetch(`${origin}/wp-json/wc/v3/products/${parentId}`, {
+          headers: { Authorization: authHeader(), Accept: "application/json" },
+        });
+        if (res.ok) {
+          const fresh = await res.json();
+          const synced = await syncProductVariations(supabase, origin, parentId, null);
+          await supabase.from("products").upsert(mapProduct(fresh, synced.variations), { onConflict: "woo_id" });
+        }
+      }
     } else if (topic.startsWith("product_category.")) {
       // Trigger a category-only refresh by calling sync; simpler: refetch all categories
       const origin = getStoreOrigin(Deno.env.get("WOO_STORE_URL") ?? "");
