@@ -23,71 +23,81 @@ const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 // ---------- size detection ----------
-const COSTUME_SIZE_TOKENS = [
-  "xxs","xs","s","m","l","xl","xxl","2xl","3xl","4xl","5xl",
-  "small","medium","large","x-large","xlarge","one size","onesize","os",
-  "infant","toddler","child","kids","kid","youth","adult","plus",
-  "newborn","0-3m","3-6m","6-9m","9-12m","12-18m","18-24m",
-  "2t","3t","4t","2t-3t","3t-4t","4-6","4-6x","4-7","6-7","7-8","8-10","10-12","12-14","14-16","16-18",
-];
-
-const BALLOON_SIZE_TOKENS = [
-  "5 inch","9 inch","11 inch","12 inch","16 inch","17 inch","18 inch","24 inch","36 inch",
-  "5\"","9\"","11\"","12\"","16\"","17\"","18\"","24\"","36\"",
-  "5in","9in","11in","12in","16in","17in","18in","24in","36in",
-];
-
 function normalizeForMatch(s: string) {
   return s.toLowerCase().replace(/[\s\-_/]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
-// Find a trailing size suffix and return { base, sizeLabel, sizeNorm }.
-function stripCostumeSize(name: string): { base: string; sizeLabel: string | null; sizeNorm: string | null } {
-  const original = name.trim();
-  // Try matching common costume size patterns at the end.
-  // Patterns: "Size M", "M 7-8", "Adult XL", "Child Medium", "12-14", "XL", "Plus Size", "One Size", "3T-4T"
-  const patterns: RegExp[] = [
-    /\s*[\-–—,]?\s*(adult|child|kids?|youth|toddler|infant)\s+(xx?s|xx?l|s|m|l|xl|2xl|3xl|small|medium|large|x-?large|one\s*size)\b\s*$/i,
-    /\s*[\-–—,]?\s*(xx?s|xx?l|s|m|l|xl|2xl|3xl|4xl)\s+\d{1,2}\s*[-–]\s*\d{1,2}\s*$/i, // "M 7-8"
-    /\s*[\-–—,]?\s*\d{1,2}\s*[-–]\s*\d{1,2}\s*$/i,                                       // "7-8"
-    /\s*[\-–—,]?\s*\d{1,2}\s*[-–]\s*\d{1,2}\s*x?\s*$/i,                                  // "4-6X"
-    /\s*[\-–—,]?\s*\d{1,2}\s*t\s*[-–]\s*\d{1,2}\s*t\s*$/i,                               // "3T-4T"
-    /\s*[\-–—,]?\s*\d{1,2}\s*t\s*$/i,                                                    // "4T"
-    /\s*[\-–—,]?\s*(plus\s*size|one\s*size|os)\s*$/i,
-    /\s*[\-–—,]?\s*(x-?large|xx-?large|small|medium|large)\s*$/i,
-    /\s*[\-–—,]?\s*(xx?s|xx?l|s|m|l|xl|2xl|3xl|4xl|5xl)\s*$/i,
-  ];
-  for (const p of patterns) {
-    const m = original.match(p);
-    if (m) {
-      const sizeLabel = m[0].replace(/^[\s,\-–—]+/, "").trim();
-      const base = original.slice(0, original.length - m[0].length).replace(/[\s,\-–—]+$/, "").trim();
-      if (base.length >= 4) {
-        return { base, sizeLabel, sizeNorm: normalizeForMatch(sizeLabel) };
-      }
-    }
+// Costume size detection. Loosely scans the whole title (not just the end), captures
+// every size/audience token it finds, then strips them to leave a base name.
+const COSTUME_LETTER_SIZE = /\b(xxs|xs|s|m|l|xl|xxl|2xl|3xl|4xl|5xl|small|medium|large|x-?large|xx-?large)\b/gi;
+const COSTUME_NUMERIC_RANGE = /\b\d{1,2}\s*(?:t|to|–|—|-)\s*\d{1,2}\s*x?\b/gi; // 7-8, 10 to 12, 4-6X, 3T-4T (handled below)
+const COSTUME_TODDLER_T = /\b\d{1,2}t(?:\s*[-–—]\s*\d{1,2}t)?\b/gi;            // 3T or 3T-4T
+const COSTUME_AUDIENCE  = /\b(adult|adults|child|children|kid|kids|youth|toddler|infant|newborn|teen|baby|men'?s|mens|women'?s|womens|boy'?s|boys|girl'?s|girls)\b/gi;
+const COSTUME_QUALIFIER = /\b(deluxe|classic|standard|std|one\s*size|onesize|os|plus\s*size|plus)\b/gi;
+const COSTUME_TRAILING_NUMS = /\s*\d{2,3}\s*[-–to]+\s*\d{2,3}\s*$/i; // "42 to 46"
+
+function detectCostumeSizes(name: string): string[] {
+  const sizes = new Set<string>();
+  for (const m of name.matchAll(COSTUME_LETTER_SIZE)) sizes.add(m[0].toUpperCase().replace(/\s+/g, "").replace("X-LARGE","XL").replace("XX-LARGE","XXL"));
+  for (const m of name.matchAll(COSTUME_TODDLER_T)) sizes.add(m[0].toUpperCase().replace(/\s+/g, ""));
+  for (const m of name.matchAll(COSTUME_NUMERIC_RANGE)) {
+    const cleaned = m[0].toUpperCase().replace(/\s*TO\s*/i, "-").replace(/\s+/g, "");
+    if (/T/.test(cleaned)) continue; // already captured via COSTUME_TODDLER_T
+    sizes.add(cleaned);
   }
-  return { base: original, sizeLabel: null, sizeNorm: null };
+  if (/\bone\s*size\b|\bos\b/i.test(name)) sizes.add("OS");
+  if (/\bplus\s*size\b/i.test(name)) sizes.add("PLUS");
+  return [...sizes];
+}
+
+function stripCostumeSize(name: string): { base: string; sizeLabel: string | null; sizeNorm: string | null } {
+  const sizes = detectCostumeSizes(name);
+  if (!sizes.length) return { base: name.trim(), sizeLabel: null, sizeNorm: null };
+
+  // Build a human size label: prefer letter+range (e.g. "M 7-8"); else any.
+  const letter = sizes.find((s) => /^(XXS|XS|S|M|L|XL|XXL|2XL|3XL|4XL|5XL|SMALL|MEDIUM|LARGE)$/.test(s));
+  const range  = sizes.find((s) => /^\d/.test(s));
+  const sizeLabel = [letter, range].filter(Boolean).join(" ") || sizes[0];
+
+  // Strip every detected size + audience + qualifier + "Costume" + trailing numeric ranges
+  let base = name;
+  base = base.replace(COSTUME_LETTER_SIZE, " ");
+  base = base.replace(COSTUME_TODDLER_T, " ");
+  base = base.replace(COSTUME_NUMERIC_RANGE, " ");
+  base = base.replace(COSTUME_AUDIENCE, " ");
+  base = base.replace(COSTUME_QUALIFIER, " ");
+  base = base.replace(COSTUME_TRAILING_NUMS, " ");
+  base = base.replace(/\bcostume\b/gi, " ");
+  base = base.replace(/[\s\-–—,()]+/g, " ").replace(/\s+/g, " ").trim();
+  if (base.length < 3) return { base: name.trim(), sizeLabel: null, sizeNorm: null };
+  return { base, sizeLabel, sizeNorm: normalizeForMatch(sizeLabel) };
+}
+
+// Balloon size detection: scans the whole title for inch sizes and Q-form sizes.
+const BALLOON_INCH = /\b(\d{1,2})\s*(?:inch|in|"|”|''|'')\b/gi;
+const BALLOON_Q    = /\b(160|260|350)\s*(?:q|b)\b/gi;
+const BALLOON_SHAPE_TOKEN = /\b(jumbo|super\s*shape|supershape|microfoil|standard|round|heart|star)\b/gi;
+
+function detectBalloonSizes(name: string): string[] {
+  const sizes = new Set<string>();
+  for (const m of name.matchAll(BALLOON_INCH)) sizes.add(`${parseInt(m[1], 10)} inch`);
+  for (const m of name.matchAll(BALLOON_Q)) sizes.add(`${m[1]}Q`);
+  if (/\bjumbo\b/i.test(name)) sizes.add("Jumbo");
+  return [...sizes];
 }
 
 function stripBalloonSize(name: string): { base: string; sizeLabel: string | null; sizeNorm: string | null } {
-  const original = name.trim();
-  const patterns: RegExp[] = [
-    /\s*[\-–—,]?\s*(\d{1,2})\s*(?:inch|in|"|”)\s*$/i,
-    /\s*[\-–—,]?\s*(\d{1,2})\s*(?:inch|in|"|”)\s*(?:latex)?\s*balloons?\s*$/i,
-  ];
-  for (const p of patterns) {
-    const m = original.match(p);
-    if (m) {
-      const inches = m[1];
-      const sizeLabel = `${inches} inch`;
-      const base = original.slice(0, m.index!).replace(/[\s,\-–—]+$/, "").trim();
-      if (base.length >= 3) {
-        return { base, sizeLabel, sizeNorm: sizeLabel };
-      }
-    }
-  }
-  return { base: original, sizeLabel: null, sizeNorm: null };
+  const sizes = detectBalloonSizes(name);
+  if (!sizes.length) return { base: name.trim(), sizeLabel: null, sizeNorm: null };
+  const sizeLabel = sizes[0];
+  let base = name;
+  base = base.replace(BALLOON_INCH, " ");
+  base = base.replace(BALLOON_Q, " ");
+  // Don't kill words like "Latex Balloon" — those are part of base. Just normalize.
+  base = base.replace(/\b(\d{1,3})\s*(?:ct|pk|pack|count)\.?/gi, " ");
+  base = base.replace(/[\s\-–—,()&]+/g, " ").replace(/\s+/g, " ").trim();
+  if (base.length < 3) return { base: name.trim(), sizeLabel, sizeNorm: sizeLabel };
+  return { base, sizeLabel, sizeNorm: sizeLabel };
 }
 
 function sizeSortKey(label: string): number {
