@@ -26,10 +26,23 @@ export type DbProductRow = {
 
 export type DbQueryOpts = {
   category?: string;
+  /** Multi-category roll-up (editorial top-level) — server matches any */
+  categories?: string[];
   includeChildren?: boolean;
   onSale?: boolean;
   search?: string;
-  sort?: "popular" | "newest" | "price_asc" | "price_desc";
+  sort?:
+    | "popular"
+    | "newest"
+    | "price_asc"
+    | "price_desc"
+    | "name_asc"
+    | "name_desc"
+    | "in_stock"
+    | "on_sale"
+    | "updated"
+    | "best_sellers"
+    | "featured";
   page?: number;
   perPage?: number;
   minPrice?: number;
@@ -83,6 +96,7 @@ export function useDbProducts(opts: DbQueryOpts): State {
       try {
         const p = new URLSearchParams();
         if (opts.category) p.set("category", opts.category);
+        if (opts.categories?.length) p.set("categories", opts.categories.join(","));
         if (opts.includeChildren) p.set("include_children", "1");
         if (opts.onSale) p.set("on_sale", "1");
         if (opts.search) p.set("search", opts.search);
