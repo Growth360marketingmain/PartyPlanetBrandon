@@ -9,7 +9,13 @@ const corsHeaders = {
 const json = (status: number, body: unknown, extra?: Record<string, string>) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json", ...(extra ?? {}) },
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json",
+      // Browser + CDN caching for fast repeat category clicks
+      "Cache-Control": "public, max-age=30, s-maxage=120, stale-while-revalidate=600",
+      ...(extra ?? {}),
+    },
   });
 
 // Memory cache (per edge instance) for hot category queries
@@ -115,9 +121,18 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Decide whether we need an exact count. For pure category/global browses
+    // we can use the precomputed count from woo_categories (or skip). For
+    // filtered queries an estimated count is plenty for pagination.
+    const hasExtraFilters =
+      featured || onSale || !!search ||
+      minPrice != null || maxPrice != null ||
+      Object.keys(facetParams).length > 0;
+    const countMode: "exact" | "planned" | undefined = hasExtraFilters ? "planned" : undefined;
+
     let q = supabase
       .from("products")
-      .select(SELECT_FIELDS, { count: "exact" })
+      .select(SELECT_FIELDS, countMode ? { count: countMode } : undefined)
       .eq("status", "publish")
       .in("catalog_visibility", ["visible", "catalog"]);
 
@@ -160,15 +175,45 @@ Deno.serve(async (req) => {
     const { data, error, count } = await q;
     if (error) throw error;
 
+    // Prefer precomputed category counts when available; fall back to a
+    // head-only exact count if precomputed values are missing/stale.
+    let total = count ?? 0;
+    if (!hasExtraFilters && resolvedCategory) {
+      const pre = includeChildren
+        ? (resolvedCategory.descendant_product_count || resolvedCategory.product_count)
+        : resolvedCategory.product_count;
+      if (pre && pre > 0) {
+        total = pre;
+      } else {
+        let hq = supabase
+          .from("products")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "publish")
+          .in("catalog_visibility", ["visible", "catalog"])
+          .overlaps("category_slugs", slugFilter!);
+        const { count: headCount } = await hq;
+        total = headCount ?? 0;
+      }
+    } else if (!hasExtraFilters && !resolvedCategory) {
+      // Global shop — single head-only exact count (no row payload, fast).
+      const { count: headCount } = await supabase
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "publish")
+        .in("catalog_visibility", ["visible", "catalog"]);
+      total = headCount ?? 0;
+    }
+
     const payload = {
       products: data ?? [],
-      total: count ?? 0,
+      total,
       page,
       per_page: perPage,
-      total_pages: count ? Math.ceil(count / perPage) : 0,
+      total_pages: total ? Math.ceil(total / perPage) : 0,
       category: resolvedCategory,
       elapsed_ms: Date.now() - t0,
       source: "db",
+      count_mode: countMode ?? (resolvedCategory ? "precomputed" : "none"),
     };
     console.log(`[products-list] ${cacheKey} → ${payload.products.length}/${payload.total} in ${payload.elapsed_ms}ms`);
     CACHE.set(cacheKey, { at: Date.now(), payload });
