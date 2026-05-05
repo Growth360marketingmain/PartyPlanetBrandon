@@ -86,9 +86,9 @@ export const ProductCard = ({
       </Link>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
-        {showCategory && product.categoryLabel && (
-          <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/45">
-            {product.categoryLabel}
+        {showCategory && (
+          <p className="min-h-[14px] text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/45">
+            {product.categoryLabel || "\u00A0"}
           </p>
         )}
         <Link to={`/product/${product.slug}`} className="block">
@@ -96,11 +96,13 @@ export const ProductCard = ({
             {product.name}
           </h3>
         </Link>
-        {sizeBadge && (
-          <span className="inline-flex w-fit items-center rounded-full bg-sage-soft/70 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-foreground/70">
-            {sizeBadge}
-          </span>
-        )}
+        <div className="min-h-[22px]">
+          {sizeBadge && (
+            <span className="inline-flex w-fit items-center rounded-full bg-sage-soft/70 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-foreground/70">
+              {sizeBadge}
+            </span>
+          )}
+        </div>
         <div className="min-h-[16px]">
           <Stars rating={product.rating} size={13} />
         </div>
@@ -110,7 +112,7 @@ export const ProductCard = ({
         <button
           type="button"
           onClick={handleAdd}
-          className="mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-sage text-[12px] font-bold uppercase tracking-[0.1em] text-sage-foreground shadow-[0_6px_16px_-8px_hsl(var(--sage)/0.55)] transition-all hover:bg-sage/90 hover:shadow-[0_10px_22px_-10px_hsl(var(--sage)/0.7)]"
+          className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-sage text-[12px] font-bold uppercase tracking-[0.1em] text-sage-foreground shadow-[0_6px_16px_-8px_hsl(var(--sage)/0.55)] transition-all hover:bg-sage/90 hover:shadow-[0_10px_22px_-10px_hsl(var(--sage)/0.7)]"
         >
           <ShoppingBag className="h-3.5 w-3.5" />
           Add to cart
