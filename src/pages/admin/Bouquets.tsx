@@ -474,7 +474,11 @@ function BouquetEditor({
         <CuratedPicker
           label="Toppers (foil)"
           candidates={builderCandidates.filter(
-            (c) => c.balloon_type === "foil" || /topper|foil/i.test(c.name),
+            (c) =>
+              c.category_slugs.includes("standard-bouquet-toppers") ||
+              c.category_slugs.includes("super-shape-bouquet-toppers") ||
+              c.balloon_type === "foil" ||
+              /topper|foil/i.test(c.name),
           )}
           selected={form.topper_woo_ids}
           onChange={(ids) => set("topper_woo_ids", ids)}
@@ -482,14 +486,22 @@ function BouquetEditor({
         <CuratedPicker
           label="Latex balloons"
           candidates={builderCandidates.filter(
-            (c) => c.balloon_type === "latex" || /latex/i.test(c.name),
+            (c) =>
+              c.category_slugs.includes("latex-balloons-builder") ||
+              c.balloon_type === "latex" ||
+              /latex/i.test(c.name),
           )}
           selected={form.latex_woo_ids}
           onChange={(ids) => set("latex_woo_ids", ids)}
         />
         <CuratedPicker
           label="Weights / anchors"
-          candidates={builderCandidates.filter((c) => /weight|anchor/i.test(c.name))}
+          candidates={builderCandidates.filter(
+            (c) =>
+              c.category_slugs.includes("balloon-weights") ||
+              c.category_slugs.includes("balloon-weights-bouquet") ||
+              /weight|anchor/i.test(c.name),
+          )}
           selected={form.weight_woo_ids}
           onChange={(ids) => set("weight_woo_ids", ids)}
         />
