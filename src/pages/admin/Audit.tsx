@@ -27,6 +27,71 @@ export default function AdminAudit() {
   const [loading, setLoading] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
+  const [categories, setCategories] = useState<{ id: number; name: string; product_count: number }[]>([]);
+  const [selectedCat, setSelectedCat] = useState<string>("");
+  const [productSyncing, setProductSyncing] = useState(false);
+  const [productMsg, setProductMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("woo_categories")
+        .select("id,name,product_count")
+        .order("name", { ascending: true });
+      setCategories((data ?? []) as any);
+    })();
+  }, []);
+
+  const callSync = async (params: Record<string, string>) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) throw new Error("You must be logged in as an admin.");
+    const qs = new URLSearchParams(params).toString();
+    const url = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/woo-sync?${qs}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access_token}`,
+        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      },
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json?.error ?? `HTTP ${res.status}`);
+    return json;
+  };
+
+  const syncProductsForCategory = async () => {
+    if (!selectedCat) {
+      setProductMsg("❌ Pick a category first.");
+      return;
+    }
+    setProductSyncing(true);
+    setProductMsg(`Starting sync for category ${selectedCat}…`);
+    try {
+      let page = 1;
+      let totalSynced = 0;
+      const t0 = Date.now();
+      while (true) {
+        setProductMsg(`Syncing category ${selectedCat} — page ${page}… (${totalSynced} so far)`);
+        const json = await callSync({
+          kind: "products",
+          category: selectedCat,
+          page: String(page),
+          per_page: "50",
+        });
+        totalSynced += json.products_synced ?? 0;
+        if (json.done || !json.next_page) break;
+        page = json.next_page;
+      }
+      // Recompute counts so the catalog reflects the new data
+      await callSync({ kind: "recompute" });
+      setProductMsg(`✅ Synced ${totalSynced} products for category ${selectedCat} in ${Date.now() - t0}ms`);
+    } catch (e: any) {
+      setProductMsg(`❌ ${e?.message ?? String(e)}`);
+    } finally {
+      setProductSyncing(false);
+    }
+  };
 
   const syncCategories = async () => {
     setSyncing(true);
@@ -146,6 +211,37 @@ export default function AdminAudit() {
         {syncMsg && (
           <div className="mb-4 rounded-md border border-border bg-card p-3 text-sm">{syncMsg}</div>
         )}
+
+        <section className="mb-6 rounded-lg border border-border bg-card p-4">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            Sync products by category
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={selectedCat}
+              onChange={(e) => setSelectedCat(e.target.value)}
+              className="min-w-[260px] rounded-md border border-border bg-background px-3 py-2 text-sm"
+              disabled={productSyncing}
+            >
+              <option value="">Select a category…</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.product_count})
+                </option>
+              ))}
+            </select>
+            <button
+              onClick={syncProductsForCategory}
+              disabled={productSyncing || !selectedCat}
+              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+            >
+              {productSyncing ? "Syncing…" : "Sync Products"}
+            </button>
+          </div>
+          {productMsg && (
+            <div className="mt-3 rounded-md border border-border bg-background p-3 text-sm">{productMsg}</div>
+          )}
+        </section>
 
         {error && (
           <div className="mb-6 rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
