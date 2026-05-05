@@ -56,6 +56,110 @@ export type Database = {
         }
         Relationships: []
       }
+      classification_audit: {
+        Row: {
+          ai_used: boolean
+          bucket: string
+          confidence: number
+          created_at: string
+          current_attributes: Json
+          current_categories: Json
+          current_tags: Json
+          current_variations: Json
+          id: string
+          multi_category: boolean
+          needs_review: Json
+          product_name: string
+          recommended_attributes: Json
+          recommended_categories: Json
+          recommended_filters: Json
+          recommended_variation_selectors: Json
+          run_id: string | null
+          status: string
+          woo_id: number
+        }
+        Insert: {
+          ai_used?: boolean
+          bucket: string
+          confidence?: number
+          created_at?: string
+          current_attributes?: Json
+          current_categories?: Json
+          current_tags?: Json
+          current_variations?: Json
+          id?: string
+          multi_category?: boolean
+          needs_review?: Json
+          product_name: string
+          recommended_attributes?: Json
+          recommended_categories?: Json
+          recommended_filters?: Json
+          recommended_variation_selectors?: Json
+          run_id?: string | null
+          status?: string
+          woo_id: number
+        }
+        Update: {
+          ai_used?: boolean
+          bucket?: string
+          confidence?: number
+          created_at?: string
+          current_attributes?: Json
+          current_categories?: Json
+          current_tags?: Json
+          current_variations?: Json
+          id?: string
+          multi_category?: boolean
+          needs_review?: Json
+          product_name?: string
+          recommended_attributes?: Json
+          recommended_categories?: Json
+          recommended_filters?: Json
+          recommended_variation_selectors?: Json
+          run_id?: string | null
+          status?: string
+          woo_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "classification_audit_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "classification_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      classification_runs: {
+        Row: {
+          created_at: string
+          finished_at: string | null
+          id: string
+          notes: string | null
+          sample_size: number
+          started_at: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          finished_at?: string | null
+          id?: string
+          notes?: string | null
+          sample_size?: number
+          started_at?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          finished_at?: string | null
+          id?: string
+          notes?: string | null
+          sample_size?: number
+          started_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
       normalization_dictionary: {
         Row: {
           confidence: number
@@ -154,6 +258,7 @@ export type Database = {
           date_modified: string | null
           decade: string | null
           delivery_available: boolean
+          derived_category_slugs: string[]
           dietary: string[]
           featured: boolean
           finish: string | null
@@ -216,6 +321,7 @@ export type Database = {
           date_modified?: string | null
           decade?: string | null
           delivery_available?: boolean
+          derived_category_slugs?: string[]
           dietary?: string[]
           featured?: boolean
           finish?: string | null
@@ -278,6 +384,7 @@ export type Database = {
           date_modified?: string | null
           decade?: string | null
           delivery_available?: boolean
+          derived_category_slugs?: string[]
           dietary?: string[]
           featured?: boolean
           finish?: string | null
