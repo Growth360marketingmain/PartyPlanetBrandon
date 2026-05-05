@@ -25,6 +25,39 @@ const normalizeSecret = (v: string | null) => v?.trim() ?? "";
 const MAX_BATCHES_PER_RUN = 16; // ~16 * ~7s = ~110s, under 150s timeout
 const SOFT_DEADLINE_MS = 120_000; // stop starting new batches after this
 
+// Per-page auto-tuning bounds and thresholds
+const PER_PAGE_MIN = 5;
+const PER_PAGE_MAX = 100;
+const FAST_MS = 4_000;   // batch under this → grow
+const SLOW_MS = 9_000;   // batch over this → shrink
+const GROW_STEP = 10;
+const SHRINK_STEP = 10;
+const FAILURE_DIVISOR = 2; // halve on failure
+
+const isTimeoutOrOverloadError = (status: number, body: any): boolean => {
+  if (status === 504 || status === 408 || status === 502 || status === 503 || status >= 500) return true;
+  const msg = JSON.stringify(body ?? "").toLowerCase();
+  return msg.includes("timeout") || msg.includes("idle_timeout") || msg.includes("statement timeout");
+};
+
+const tunePerPage = (current: number, ms: number | undefined, ok: boolean, status: number, body: any): { next: number; reason: string } => {
+  if (!ok) {
+    if (isTimeoutOrOverloadError(status, body)) {
+      const next = Math.max(PER_PAGE_MIN, Math.floor(current / FAILURE_DIVISOR));
+      return { next, reason: `failure(${status}) → halve` };
+    }
+    return { next: current, reason: `failure(${status}) → keep` };
+  }
+  if (typeof ms !== "number") return { next: current, reason: "no timing" };
+  if (ms < FAST_MS && current < PER_PAGE_MAX) {
+    return { next: Math.min(PER_PAGE_MAX, current + GROW_STEP), reason: `fast(${ms}ms) → grow` };
+  }
+  if (ms > SLOW_MS && current > PER_PAGE_MIN) {
+    return { next: Math.max(PER_PAGE_MIN, current - SHRINK_STEP), reason: `slow(${ms}ms) → shrink` };
+  }
+  return { next: current, reason: `ok(${ms}ms) → keep` };
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -105,7 +138,7 @@ Deno.serve(async (req) => {
 
   let phase = stateRow.phase as string;
   let nextPage = stateRow.next_page as number;
-  const perPage = stateRow.per_page as number;
+  let perPage = Math.max(PER_PAGE_MIN, Math.min(PER_PAGE_MAX, (stateRow.per_page as number) || 20));
   let totalPages = stateRow.total_pages as number | null;
   let failedPages = (stateRow.failed_pages ?? []) as number[];
 
@@ -143,11 +176,14 @@ Deno.serve(async (req) => {
   if (phase === "products") {
     let batches = 0;
     while (batches < MAX_BATCHES_PER_RUN && (Date.now() - startedAt) < SOFT_DEADLINE_MS) {
+      const batchStartedPerPage = perPage;
       const r = await callWooSync({
         kind: "products",
         page: String(nextPage),
         per_page: String(perPage),
       });
+      const batchMs: number | undefined = r.body?.duration_ms;
+      const tuned = tunePerPage(batchStartedPerPage, batchMs, r.ok, r.status, r.body);
       log.push({
         step: "products",
         page: nextPage,
@@ -155,19 +191,28 @@ Deno.serve(async (req) => {
         ok: r.ok,
         synced: r.body?.products_synced,
         total_pages: r.body?.total_pages,
-        ms: r.body?.duration_ms,
+        ms: batchMs,
+        per_page: batchStartedPerPage,
+        per_page_next: tuned.next,
+        tune_reason: tuned.reason,
       });
+      perPage = tuned.next;
 
       if (!r.ok) {
-        // Log failed page, advance to next so we don't get stuck
-        if (!failedPages.includes(nextPage)) failedPages.push(nextPage);
+        // On timeout/overload we shrank per_page above — retry same page next batch.
+        // On other failures, advance so we don't get stuck.
+        const shrank = isTimeoutOrOverloadError(r.status, r.body);
+        if (!shrank) {
+          if (!failedPages.includes(nextPage)) failedPages.push(nextPage);
+          nextPage += 1;
+        }
         await supabase.from("sync_state").update({
-          last_error: `products page ${nextPage}: ${JSON.stringify(r.body).slice(0, 500)}`,
+          last_error: `products page ${nextPage}@${batchStartedPerPage}: ${JSON.stringify(r.body).slice(0, 500)}`,
           last_error_page: nextPage,
           failed_pages: failedPages,
+          next_page: nextPage,
+          per_page: perPage,
         }).eq("id", 1);
-        nextPage += 1;
-        await supabase.from("sync_state").update({ next_page: nextPage }).eq("id", 1);
         batches += 1;
         continue;
       }
@@ -180,6 +225,7 @@ Deno.serve(async (req) => {
       await supabase.from("sync_state").update({
         next_page: nextPage,
         total_pages: totalPages,
+        per_page: perPage,
         last_success_at: new Date().toISOString(),
       }).eq("id", 1);
 
