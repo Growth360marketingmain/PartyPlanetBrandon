@@ -56,6 +56,48 @@ export type Database = {
         }
         Relationships: []
       }
+      category_filter_config_archive_20260505: {
+        Row: {
+          applies_to_root: string | null
+          category_slug: string | null
+          created_at: string | null
+          display: string | null
+          enabled: boolean | null
+          facet_key: string | null
+          facet_label: string | null
+          id: string | null
+          options: Json | null
+          position: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          applies_to_root?: string | null
+          category_slug?: string | null
+          created_at?: string | null
+          display?: string | null
+          enabled?: boolean | null
+          facet_key?: string | null
+          facet_label?: string | null
+          id?: string | null
+          options?: Json | null
+          position?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          applies_to_root?: string | null
+          category_slug?: string | null
+          created_at?: string | null
+          display?: string | null
+          enabled?: boolean | null
+          facet_key?: string | null
+          facet_label?: string | null
+          id?: string | null
+          options?: Json | null
+          position?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       classification_audit: {
         Row: {
           ai_used: boolean
@@ -130,6 +172,72 @@ export type Database = {
           },
         ]
       }
+      classification_audit_archive_20260505: {
+        Row: {
+          ai_used: boolean | null
+          bucket: string | null
+          confidence: number | null
+          created_at: string | null
+          current_attributes: Json | null
+          current_categories: Json | null
+          current_tags: Json | null
+          current_variations: Json | null
+          id: string | null
+          multi_category: boolean | null
+          needs_review: Json | null
+          product_name: string | null
+          recommended_attributes: Json | null
+          recommended_categories: Json | null
+          recommended_filters: Json | null
+          recommended_variation_selectors: Json | null
+          run_id: string | null
+          status: string | null
+          woo_id: number | null
+        }
+        Insert: {
+          ai_used?: boolean | null
+          bucket?: string | null
+          confidence?: number | null
+          created_at?: string | null
+          current_attributes?: Json | null
+          current_categories?: Json | null
+          current_tags?: Json | null
+          current_variations?: Json | null
+          id?: string | null
+          multi_category?: boolean | null
+          needs_review?: Json | null
+          product_name?: string | null
+          recommended_attributes?: Json | null
+          recommended_categories?: Json | null
+          recommended_filters?: Json | null
+          recommended_variation_selectors?: Json | null
+          run_id?: string | null
+          status?: string | null
+          woo_id?: number | null
+        }
+        Update: {
+          ai_used?: boolean | null
+          bucket?: string | null
+          confidence?: number | null
+          created_at?: string | null
+          current_attributes?: Json | null
+          current_categories?: Json | null
+          current_tags?: Json | null
+          current_variations?: Json | null
+          id?: string | null
+          multi_category?: boolean | null
+          needs_review?: Json | null
+          product_name?: string | null
+          recommended_attributes?: Json | null
+          recommended_categories?: Json | null
+          recommended_filters?: Json | null
+          recommended_variation_selectors?: Json | null
+          run_id?: string | null
+          status?: string | null
+          woo_id?: number | null
+        }
+        Relationships: []
+      }
       classification_review_queue: {
         Row: {
           ai_used: boolean
@@ -184,6 +292,60 @@ export type Database = {
         }
         Relationships: []
       }
+      classification_review_queue_archive_20260505: {
+        Row: {
+          ai_used: boolean | null
+          confidence: number | null
+          created_at: string | null
+          current_attributes: Json | null
+          current_categories: Json | null
+          current_tags: Json | null
+          id: string | null
+          product_name: string | null
+          proposed_attributes: Json | null
+          proposed_derived_slugs: Json | null
+          reasons: Json | null
+          source: string | null
+          status: string | null
+          updated_at: string | null
+          woo_id: number | null
+        }
+        Insert: {
+          ai_used?: boolean | null
+          confidence?: number | null
+          created_at?: string | null
+          current_attributes?: Json | null
+          current_categories?: Json | null
+          current_tags?: Json | null
+          id?: string | null
+          product_name?: string | null
+          proposed_attributes?: Json | null
+          proposed_derived_slugs?: Json | null
+          reasons?: Json | null
+          source?: string | null
+          status?: string | null
+          updated_at?: string | null
+          woo_id?: number | null
+        }
+        Update: {
+          ai_used?: boolean | null
+          confidence?: number | null
+          created_at?: string | null
+          current_attributes?: Json | null
+          current_categories?: Json | null
+          current_tags?: Json | null
+          id?: string | null
+          product_name?: string | null
+          proposed_attributes?: Json | null
+          proposed_derived_slugs?: Json | null
+          reasons?: Json | null
+          source?: string | null
+          status?: string | null
+          updated_at?: string | null
+          woo_id?: number | null
+        }
+        Relationships: []
+      }
       classification_runs: {
         Row: {
           created_at: string
@@ -211,6 +373,36 @@ export type Database = {
           sample_size?: number
           started_at?: string
           status?: string
+        }
+        Relationships: []
+      }
+      classification_runs_archive_20260505: {
+        Row: {
+          created_at: string | null
+          finished_at: string | null
+          id: string | null
+          notes: string | null
+          sample_size: number | null
+          started_at: string | null
+          status: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          finished_at?: string | null
+          id?: string | null
+          notes?: string | null
+          sample_size?: number | null
+          started_at?: string | null
+          status?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          finished_at?: string | null
+          id?: string | null
+          notes?: string | null
+          sample_size?: number | null
+          started_at?: string | null
+          status?: string | null
         }
         Relationships: []
       }
@@ -256,6 +448,48 @@ export type Database = {
         }
         Relationships: []
       }
+      normalization_dictionary_archive_20260505: {
+        Row: {
+          confidence: number | null
+          created_at: string | null
+          id: string | null
+          kind: string | null
+          normalized_group: string | null
+          normalized_value: string | null
+          notes: string | null
+          raw_value: string | null
+          reviewed: boolean | null
+          source: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          confidence?: number | null
+          created_at?: string | null
+          id?: string | null
+          kind?: string | null
+          normalized_group?: string | null
+          normalized_value?: string | null
+          notes?: string | null
+          raw_value?: string | null
+          reviewed?: boolean | null
+          source?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          confidence?: number | null
+          created_at?: string | null
+          id?: string | null
+          kind?: string | null
+          normalized_group?: string | null
+          normalized_value?: string | null
+          notes?: string | null
+          raw_value?: string | null
+          reviewed?: boolean | null
+          source?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       normalization_unmapped: {
         Row: {
           example_product_id: string | null
@@ -289,6 +523,42 @@ export type Database = {
           occurrences?: number
           raw_value?: string
           resolved?: boolean
+        }
+        Relationships: []
+      }
+      normalization_unmapped_archive_20260505: {
+        Row: {
+          example_product_id: string | null
+          example_product_name: string | null
+          first_seen_at: string | null
+          id: string | null
+          kind: string | null
+          last_seen_at: string | null
+          occurrences: number | null
+          raw_value: string | null
+          resolved: boolean | null
+        }
+        Insert: {
+          example_product_id?: string | null
+          example_product_name?: string | null
+          first_seen_at?: string | null
+          id?: string | null
+          kind?: string | null
+          last_seen_at?: string | null
+          occurrences?: number | null
+          raw_value?: string | null
+          resolved?: boolean | null
+        }
+        Update: {
+          example_product_id?: string | null
+          example_product_name?: string | null
+          first_seen_at?: string | null
+          id?: string | null
+          kind?: string | null
+          last_seen_at?: string | null
+          occurrences?: number | null
+          raw_value?: string | null
+          resolved?: boolean | null
         }
         Relationships: []
       }
@@ -493,6 +763,207 @@ export type Database = {
         }
         Relationships: []
       }
+      products_archive_20260505: {
+        Row: {
+          age_group: string | null
+          attribute_sources: Json | null
+          audience_gender: string | null
+          balloon_type: string | null
+          best_seller: boolean | null
+          brand: string | null
+          catalog_visibility: string | null
+          category_ids: number[] | null
+          category_names: string[] | null
+          category_paths: string[] | null
+          category_slugs: string[] | null
+          character_name: string[] | null
+          color_exact: string[] | null
+          color_family: string[] | null
+          created_at: string | null
+          date_created: string | null
+          date_modified: string | null
+          decade: string | null
+          delivery_available: boolean | null
+          derived_category_slugs: string[] | null
+          dietary: string[] | null
+          featured: boolean | null
+          finish: string | null
+          flavor: string[] | null
+          full_payload: Json | null
+          holiday: string[] | null
+          id: string | null
+          indoor_outdoor: string | null
+          inflation_type: string | null
+          license: string[] | null
+          local_pickup_available: boolean | null
+          main_image_alt: string | null
+          main_image_url: string | null
+          material: string[] | null
+          name: string | null
+          needs_category_review: boolean | null
+          occasion: string[] | null
+          on_sale: boolean | null
+          pack_count: number | null
+          placement: string | null
+          price: number | null
+          primary_category_id: number | null
+          primary_category_slug: string | null
+          product_type: string | null
+          product_type_norm: string | null
+          regular_price: number | null
+          reusable_disposable: string | null
+          sale_price: number | null
+          search_text: unknown
+          season: string | null
+          shape: string | null
+          short_description: string | null
+          size_group: string | null
+          size_norm: string[] | null
+          sku: string | null
+          slug: string | null
+          status: string | null
+          stock_status: string | null
+          tags_norm: string[] | null
+          theme: string[] | null
+          total_sales: number | null
+          updated_at: string | null
+          variation_sizes: string[] | null
+          woo_id: number | null
+        }
+        Insert: {
+          age_group?: string | null
+          attribute_sources?: Json | null
+          audience_gender?: string | null
+          balloon_type?: string | null
+          best_seller?: boolean | null
+          brand?: string | null
+          catalog_visibility?: string | null
+          category_ids?: number[] | null
+          category_names?: string[] | null
+          category_paths?: string[] | null
+          category_slugs?: string[] | null
+          character_name?: string[] | null
+          color_exact?: string[] | null
+          color_family?: string[] | null
+          created_at?: string | null
+          date_created?: string | null
+          date_modified?: string | null
+          decade?: string | null
+          delivery_available?: boolean | null
+          derived_category_slugs?: string[] | null
+          dietary?: string[] | null
+          featured?: boolean | null
+          finish?: string | null
+          flavor?: string[] | null
+          full_payload?: Json | null
+          holiday?: string[] | null
+          id?: string | null
+          indoor_outdoor?: string | null
+          inflation_type?: string | null
+          license?: string[] | null
+          local_pickup_available?: boolean | null
+          main_image_alt?: string | null
+          main_image_url?: string | null
+          material?: string[] | null
+          name?: string | null
+          needs_category_review?: boolean | null
+          occasion?: string[] | null
+          on_sale?: boolean | null
+          pack_count?: number | null
+          placement?: string | null
+          price?: number | null
+          primary_category_id?: number | null
+          primary_category_slug?: string | null
+          product_type?: string | null
+          product_type_norm?: string | null
+          regular_price?: number | null
+          reusable_disposable?: string | null
+          sale_price?: number | null
+          search_text?: unknown
+          season?: string | null
+          shape?: string | null
+          short_description?: string | null
+          size_group?: string | null
+          size_norm?: string[] | null
+          sku?: string | null
+          slug?: string | null
+          status?: string | null
+          stock_status?: string | null
+          tags_norm?: string[] | null
+          theme?: string[] | null
+          total_sales?: number | null
+          updated_at?: string | null
+          variation_sizes?: string[] | null
+          woo_id?: number | null
+        }
+        Update: {
+          age_group?: string | null
+          attribute_sources?: Json | null
+          audience_gender?: string | null
+          balloon_type?: string | null
+          best_seller?: boolean | null
+          brand?: string | null
+          catalog_visibility?: string | null
+          category_ids?: number[] | null
+          category_names?: string[] | null
+          category_paths?: string[] | null
+          category_slugs?: string[] | null
+          character_name?: string[] | null
+          color_exact?: string[] | null
+          color_family?: string[] | null
+          created_at?: string | null
+          date_created?: string | null
+          date_modified?: string | null
+          decade?: string | null
+          delivery_available?: boolean | null
+          derived_category_slugs?: string[] | null
+          dietary?: string[] | null
+          featured?: boolean | null
+          finish?: string | null
+          flavor?: string[] | null
+          full_payload?: Json | null
+          holiday?: string[] | null
+          id?: string | null
+          indoor_outdoor?: string | null
+          inflation_type?: string | null
+          license?: string[] | null
+          local_pickup_available?: boolean | null
+          main_image_alt?: string | null
+          main_image_url?: string | null
+          material?: string[] | null
+          name?: string | null
+          needs_category_review?: boolean | null
+          occasion?: string[] | null
+          on_sale?: boolean | null
+          pack_count?: number | null
+          placement?: string | null
+          price?: number | null
+          primary_category_id?: number | null
+          primary_category_slug?: string | null
+          product_type?: string | null
+          product_type_norm?: string | null
+          regular_price?: number | null
+          reusable_disposable?: string | null
+          sale_price?: number | null
+          search_text?: unknown
+          season?: string | null
+          shape?: string | null
+          short_description?: string | null
+          size_group?: string | null
+          size_norm?: string[] | null
+          sku?: string | null
+          slug?: string | null
+          status?: string | null
+          stock_status?: string | null
+          tags_norm?: string[] | null
+          theme?: string[] | null
+          total_sales?: number | null
+          updated_at?: string | null
+          variation_sizes?: string[] | null
+          woo_id?: number | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -562,6 +1033,48 @@ export type Database = {
         }
         Relationships: []
       }
+      sync_jobs_archive_20260505: {
+        Row: {
+          categories_synced: number | null
+          error: string | null
+          id: string | null
+          kind: string | null
+          last_synced_page: number | null
+          per_page: number | null
+          products_synced: number | null
+          started_at: string | null
+          status: string | null
+          total_pages: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          categories_synced?: number | null
+          error?: string | null
+          id?: string | null
+          kind?: string | null
+          last_synced_page?: number | null
+          per_page?: number | null
+          products_synced?: number | null
+          started_at?: string | null
+          status?: string | null
+          total_pages?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          categories_synced?: number | null
+          error?: string | null
+          id?: string | null
+          kind?: string | null
+          last_synced_page?: number | null
+          per_page?: number | null
+          products_synced?: number | null
+          started_at?: string | null
+          status?: string | null
+          total_pages?: number | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       sync_runs: {
         Row: {
           categories_synced: number
@@ -597,6 +1110,45 @@ export type Database = {
           products_synced?: number
           started_at?: string
           status?: string
+          triggered_by?: string | null
+        }
+        Relationships: []
+      }
+      sync_runs_archive_20260505: {
+        Row: {
+          categories_synced: number | null
+          duration_ms: number | null
+          error_message: string | null
+          finished_at: string | null
+          id: string | null
+          kind: string | null
+          products_synced: number | null
+          started_at: string | null
+          status: string | null
+          triggered_by: string | null
+        }
+        Insert: {
+          categories_synced?: number | null
+          duration_ms?: number | null
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string | null
+          kind?: string | null
+          products_synced?: number | null
+          started_at?: string | null
+          status?: string | null
+          triggered_by?: string | null
+        }
+        Update: {
+          categories_synced?: number | null
+          duration_ms?: number | null
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string | null
+          kind?: string | null
+          products_synced?: number | null
+          started_at?: string | null
+          status?: string | null
           triggered_by?: string | null
         }
         Relationships: []
@@ -640,6 +1192,48 @@ export type Database = {
           phase?: string
           total_pages?: number | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      sync_state_archive_20260505: {
+        Row: {
+          failed_pages: number[] | null
+          id: number | null
+          last_error: string | null
+          last_error_page: number | null
+          last_run_at: string | null
+          last_success_at: string | null
+          next_page: number | null
+          per_page: number | null
+          phase: string | null
+          total_pages: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          failed_pages?: number[] | null
+          id?: number | null
+          last_error?: string | null
+          last_error_page?: number | null
+          last_run_at?: string | null
+          last_success_at?: string | null
+          next_page?: number | null
+          per_page?: number | null
+          phase?: string | null
+          total_pages?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          failed_pages?: number[] | null
+          id?: number | null
+          last_error?: string | null
+          last_error_page?: number | null
+          last_run_at?: string | null
+          last_success_at?: string | null
+          next_page?: number | null
+          per_page?: number | null
+          phase?: string | null
+          total_pages?: number | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -712,6 +1306,54 @@ export type Database = {
         }
         Relationships: []
       }
+      value_approvals_archive_20260505: {
+        Row: {
+          approved: boolean | null
+          approved_at: string | null
+          approved_by: string | null
+          confidence: number | null
+          created_at: string | null
+          id: string | null
+          kind: string | null
+          normalized_value: string | null
+          raw_value: string | null
+          reason: string | null
+          reviewed: boolean | null
+          source: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          approved?: boolean | null
+          approved_at?: string | null
+          approved_by?: string | null
+          confidence?: number | null
+          created_at?: string | null
+          id?: string | null
+          kind?: string | null
+          normalized_value?: string | null
+          raw_value?: string | null
+          reason?: string | null
+          reviewed?: boolean | null
+          source?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          approved?: boolean | null
+          approved_at?: string | null
+          approved_by?: string | null
+          confidence?: number | null
+          created_at?: string | null
+          id?: string | null
+          kind?: string | null
+          normalized_value?: string | null
+          raw_value?: string | null
+          reason?: string | null
+          reviewed?: boolean | null
+          source?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       virtual_product_groups: {
         Row: {
           approved: boolean
@@ -772,6 +1414,69 @@ export type Database = {
           status?: string
           updated_at?: string
           warnings?: Json
+        }
+        Relationships: []
+      }
+      virtual_product_groups_archive_20260505: {
+        Row: {
+          approved: boolean | null
+          base_name: string | null
+          confidence: number | null
+          created_at: string | null
+          display_name: string | null
+          effective_category_slugs: string[] | null
+          grouping_type: string | null
+          id: string | null
+          image_url: string | null
+          primary_category_slugs: string[] | null
+          product_type: string | null
+          reasons: Json | null
+          reviewed: boolean | null
+          shared_attributes: Json | null
+          slug: string | null
+          status: string | null
+          updated_at: string | null
+          warnings: Json | null
+        }
+        Insert: {
+          approved?: boolean | null
+          base_name?: string | null
+          confidence?: number | null
+          created_at?: string | null
+          display_name?: string | null
+          effective_category_slugs?: string[] | null
+          grouping_type?: string | null
+          id?: string | null
+          image_url?: string | null
+          primary_category_slugs?: string[] | null
+          product_type?: string | null
+          reasons?: Json | null
+          reviewed?: boolean | null
+          shared_attributes?: Json | null
+          slug?: string | null
+          status?: string | null
+          updated_at?: string | null
+          warnings?: Json | null
+        }
+        Update: {
+          approved?: boolean | null
+          base_name?: string | null
+          confidence?: number | null
+          created_at?: string | null
+          display_name?: string | null
+          effective_category_slugs?: string[] | null
+          grouping_type?: string | null
+          id?: string | null
+          image_url?: string | null
+          primary_category_slugs?: string[] | null
+          product_type?: string | null
+          reasons?: Json | null
+          reviewed?: boolean | null
+          shared_attributes?: Json | null
+          slug?: string | null
+          status?: string | null
+          updated_at?: string | null
+          warnings?: Json | null
         }
         Relationships: []
       }
@@ -852,6 +1557,75 @@ export type Database = {
           },
         ]
       }
+      virtual_product_options_archive_20260505: {
+        Row: {
+          created_at: string | null
+          id: string | null
+          image_url: string | null
+          normalized_color_exact: string | null
+          normalized_color_family: string | null
+          normalized_size: string | null
+          option_label: string | null
+          option_type: string | null
+          position: number | null
+          price: number | null
+          sale_price: number | null
+          sku: string | null
+          source_product_title: string | null
+          source_type: string | null
+          stock_quantity: number | null
+          stock_status: string | null
+          updated_at: string | null
+          virtual_group_id: string | null
+          woo_product_id: number | null
+          woo_variation_id: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string | null
+          image_url?: string | null
+          normalized_color_exact?: string | null
+          normalized_color_family?: string | null
+          normalized_size?: string | null
+          option_label?: string | null
+          option_type?: string | null
+          position?: number | null
+          price?: number | null
+          sale_price?: number | null
+          sku?: string | null
+          source_product_title?: string | null
+          source_type?: string | null
+          stock_quantity?: number | null
+          stock_status?: string | null
+          updated_at?: string | null
+          virtual_group_id?: string | null
+          woo_product_id?: number | null
+          woo_variation_id?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string | null
+          image_url?: string | null
+          normalized_color_exact?: string | null
+          normalized_color_family?: string | null
+          normalized_size?: string | null
+          option_label?: string | null
+          option_type?: string | null
+          position?: number | null
+          price?: number | null
+          sale_price?: number | null
+          sku?: string | null
+          source_product_title?: string | null
+          source_type?: string | null
+          stock_quantity?: number | null
+          stock_status?: string | null
+          updated_at?: string | null
+          virtual_group_id?: string | null
+          woo_product_id?: number | null
+          woo_variation_id?: number | null
+        }
+        Relationships: []
+      }
       woo_categories: {
         Row: {
           ancestor_ids: number[]
@@ -903,6 +1677,60 @@ export type Database = {
           product_count?: number
           slug?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      woo_categories_archive_20260505: {
+        Row: {
+          ancestor_ids: number[] | null
+          ancestor_names: string[] | null
+          ancestor_slugs: string[] | null
+          created_at: string | null
+          depth: number | null
+          descendant_product_count: number | null
+          description: string | null
+          id: number | null
+          image_url: string | null
+          menu_order: number | null
+          name: string | null
+          parent_id: number | null
+          product_count: number | null
+          slug: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          ancestor_ids?: number[] | null
+          ancestor_names?: string[] | null
+          ancestor_slugs?: string[] | null
+          created_at?: string | null
+          depth?: number | null
+          descendant_product_count?: number | null
+          description?: string | null
+          id?: number | null
+          image_url?: string | null
+          menu_order?: number | null
+          name?: string | null
+          parent_id?: number | null
+          product_count?: number | null
+          slug?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ancestor_ids?: number[] | null
+          ancestor_names?: string[] | null
+          ancestor_slugs?: string[] | null
+          created_at?: string | null
+          depth?: number | null
+          descendant_product_count?: number | null
+          description?: string | null
+          id?: number | null
+          image_url?: string | null
+          menu_order?: number | null
+          name?: string | null
+          parent_id?: number | null
+          product_count?: number | null
+          slug?: string | null
+          updated_at?: string | null
         }
         Relationships: []
       }
