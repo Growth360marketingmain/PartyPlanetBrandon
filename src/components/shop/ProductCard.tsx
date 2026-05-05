@@ -24,6 +24,10 @@ export const ProductCard = ({
   const { addItem } = useCart();
   const [wished, setWished] = useState(false);
   const effectivePrice = product.salePrice ?? product.price;
+  const sizes = product.sizes ?? [];
+  const sizeBadge =
+    product.matchedSize ??
+    (sizes.length === 1 ? sizes[0] : sizes.length > 1 ? `${sizes.length} sizes` : undefined);
 
   const stop = (e: React.MouseEvent | React.PointerEvent) => {
     e.preventDefault();
@@ -92,6 +96,11 @@ export const ProductCard = ({
             {product.name}
           </h3>
         </Link>
+        {sizeBadge && (
+          <span className="inline-flex w-fit items-center rounded-full bg-sage-soft/70 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-foreground/70">
+            {sizeBadge}
+          </span>
+        )}
         <div className="min-h-[16px]">
           <Stars rating={product.rating} size={13} />
         </div>

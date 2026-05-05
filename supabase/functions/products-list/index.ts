@@ -24,7 +24,7 @@ const CACHE = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 60_000;
 
 const SELECT_FIELDS =
-  "id,woo_id,name,slug,product_type,stock_status,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created";
+  "id,woo_id,name,slug,product_type,stock_status,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,color_family,color_exact,balloon_type";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });

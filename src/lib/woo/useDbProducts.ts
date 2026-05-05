@@ -22,6 +22,10 @@ export type DbProductRow = {
   primary_category_id: number | null;
   primary_category_slug: string | null;
   date_created: string | null;
+  size_norm?: string[] | null;
+  color_family?: string[] | null;
+  color_exact?: string[] | null;
+  balloon_type?: string | null;
 };
 
 export type DbQueryOpts = {
@@ -51,7 +55,7 @@ export type DbQueryOpts = {
   facets?: Record<string, string[]>;
 };
 
-export function dbRowToProduct(r: DbProductRow): Product {
+export function dbRowToProduct(r: DbProductRow, opts?: { matchedSize?: string }): Product {
   // For variable products, regular_price is often 0 — fall back to current price.
   const regular = Number(r.regular_price ?? 0) || 0;
   const current = Number(r.price ?? 0) || 0;
@@ -80,6 +84,8 @@ export function dbRowToProduct(r: DbProductRow): Product {
     shortDescription: "",
     description: "",
     inStock: r.stock_status !== "outofstock",
+    sizes: Array.isArray(r.size_norm) ? r.size_norm : undefined,
+    matchedSize: opts?.matchedSize,
   };
 }
 
