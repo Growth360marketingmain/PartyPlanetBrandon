@@ -182,23 +182,13 @@ Deno.serve(async (req) => {
         ? (resolvedCategory.descendant_product_count || resolvedCategory.product_count || total)
         : (resolvedCategory.product_count || total);
     } else if (!hasExtraFilters && !resolvedCategory) {
-      // Global shop — sum of all top-level (depth=0) categories ≈ catalog size.
-      // Cheap because woo_categories has < 200 rows.
-      const { data: tops } = await supabase
-        .from("woo_categories")
-        .select("descendant_product_count")
-        .eq("depth", 0);
-      total = (tops ?? []).reduce((a, c: { descendant_product_count: number }) =>
-        Math.max(a, c.descendant_product_count || 0), 0);
-      // Fallback: if precomputed counts are 0, run a head-only exact count.
-      if (!total) {
-        const { count: headCount } = await supabase
-          .from("products")
-          .select("id", { count: "exact", head: true })
-          .eq("status", "publish")
-          .in("catalog_visibility", ["visible", "catalog"]);
-        total = headCount ?? 0;
-      }
+      // Global shop — single head-only exact count (no row payload, fast).
+      const { count: headCount } = await supabase
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "publish")
+        .in("catalog_visibility", ["visible", "catalog"]);
+      total = headCount ?? 0;
     }
 
     const payload = {
