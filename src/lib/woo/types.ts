@@ -53,6 +53,27 @@ export interface Product {
   sizes?: string[];
   /** Size selected by an active filter — what the card should display. */
   matchedSize?: string;
+  /** True when this product is a frontend-only grouping of multiple Woo products/variations. */
+  isVirtualGroup?: boolean;
+  /** When isVirtualGroup, the selectable options that map to real Woo product/variation ids. */
+  virtualOptions?: VirtualOption[];
+}
+
+export interface VirtualOption {
+  id: string;
+  optionType: string; // e.g. "size"
+  optionLabel: string; // e.g. "5 inch", "M 7-8"
+  position: number;
+  wooProductId: number;
+  wooVariationId?: number | null;
+  sku?: string | null;
+  price?: number | null;
+  salePrice?: number | null;
+  stockStatus?: string | null;
+  stockQuantity?: number | null;
+  imageUrl?: string | null;
+  sourceTitle?: string;
+  sourceType?: "simple" | "variation";
 }
 
 export interface Category {
