@@ -92,6 +92,8 @@ export interface CartItem {
   price: Money; // unit price actually charged (sale or regular)
   quantity: number;
   variantSummary?: string;
+  /** Bouquet customizer (or other) line-item meta to display in cart/checkout. */
+  customizations?: Array<{ key: string; label: string; value: string; priceDelta?: number }>;
 }
 
 export interface ProductsQuery {
