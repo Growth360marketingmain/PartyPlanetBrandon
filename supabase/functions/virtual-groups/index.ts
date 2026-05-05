@@ -229,37 +229,80 @@ function median(nums: number[]): number {
   return a.length % 2 ? a[mid] : (a[mid - 1] + a[mid]) / 2;
 }
 
+type Reject = { woo_id: number; name: string; reason: string };
+
 function buildSimpleSizeGroups(
   products: ProductRow[],
   productType: "costume" | "latex_balloon",
+  debug: { rejects: Reject[]; stats: Record<string, number> },
 ): Proposal[] {
   const stripper = productType === "costume" ? stripCostumeSize : stripBalloonSize;
-  const buckets = new Map<string, { base: string; items: Array<{ p: ProductRow; sizeLabel: string }> }>();
+  type Item = { p: ProductRow; sizeLabel: string; color?: { exact: string|null; family: string|null } };
+  const buckets = new Map<string, { base: string; items: Item[] }>();
 
   for (const p of products) {
-    if (p.product_type === "variable") continue; // handled in variable path
+    if (p.product_type === "variable") {
+      debug.stats[`${productType}_variable_skipped`] = (debug.stats[`${productType}_variable_skipped`] || 0) + 1;
+      continue;
+    }
+    debug.stats[`${productType}_simple_scanned`] = (debug.stats[`${productType}_simple_scanned`] || 0) + 1;
     const { base, sizeLabel } = stripper(p.name);
-    if (!sizeLabel) continue;
-    const key = groupKey(base);
+    if (!sizeLabel) {
+      debug.rejects.push({ woo_id: p.woo_id, name: p.name, reason: "no size token detected in title" });
+      continue;
+    }
+    debug.stats[`${productType}_size_detected`] = (debug.stats[`${productType}_size_detected`] || 0) + 1;
+
+    let key: string;
+    let color: { exact: string|null; family: string|null } | undefined;
+    if (productType === "latex_balloon") {
+      color = detectColor(p);
+      if (color.exact || color.family) {
+        debug.stats.latex_color_detected = (debug.stats.latex_color_detected || 0) + 1;
+      } else {
+        debug.rejects.push({ woo_id: p.woo_id, name: p.name, reason: "latex: no color detected from title/category/attribute" });
+        continue;
+      }
+      // form: 260Q vs round inch latex
+      const isQ = /\b(160|260|350)\s*[qb]\b/i.test(p.name);
+      const form = isQ ? "Q" : "ROUND";
+      const colorKey = (color.exact || color.family || "").toLowerCase();
+      key = `latex|${form}|${colorKey}`;
+    } else {
+      key = `costume|${groupKey(base)}`;
+    }
     if (!key) continue;
     if (!buckets.has(key)) buckets.set(key, { base, items: [] });
-    buckets.get(key)!.items.push({ p, sizeLabel });
+    buckets.get(key)!.items.push({ p, sizeLabel, color });
   }
 
   const proposals: Proposal[] = [];
   for (const { base, items } of buckets.values()) {
-    if (items.length < 2) continue;
+    if (items.length < 2) {
+      if (items.length === 1) {
+        debug.rejects.push({ woo_id: items[0].p.woo_id, name: items[0].p.name, reason: "only 1 size in candidate group (need 2+)" });
+      }
+      continue;
+    }
+    // De-dup identical sizes within a bucket
+    const bySize = new Map<string, Item>();
+    for (const it of items) if (!bySize.has(it.sizeLabel)) bySize.set(it.sizeLabel, it);
+    const uniqItems = [...bySize.values()];
+    if (uniqItems.length < 2) {
+      debug.rejects.push({ woo_id: items[0].p.woo_id, name: items[0].p.name, reason: "all candidates collapsed to one unique size" });
+      continue;
+    }
     const reasons: string[] = [];
     const warnings: string[] = [];
     let confidence = 0.5;
 
     // Confidence boosters: shared category slugs, shared image domain, similar prices.
-    const allSlugs = items.map((i) => new Set(i.p.category_slugs || []));
+    const allSlugs = uniqItems.map((i) => new Set(i.p.category_slugs || []));
     const sharedSlugs = [...allSlugs[0]].filter((s) => allSlugs.every((set) => set.has(s)));
     if (sharedSlugs.length) { confidence += 0.15; reasons.push(`shared categories: ${sharedSlugs.join(", ")}`); }
     else { warnings.push("source products do not share any WooCommerce category"); }
 
-    const prices = items.map((i) => Number(i.p.price ?? i.p.regular_price ?? 0)).filter((n) => n > 0);
+    const prices = uniqItems.map((i) => Number(i.p.price ?? i.p.regular_price ?? 0)).filter((n) => n > 0);
     if (prices.length >= 2) {
       const med = median(prices);
       const spread = (Math.max(...prices) - Math.min(...prices)) / Math.max(med, 1);
@@ -267,16 +310,25 @@ function buildSimpleSizeGroups(
       else { warnings.push(`price spread ${(spread*100).toFixed(0)}% across sizes — review`); confidence -= 0.05; }
     }
 
-    if (items.length >= 3) { confidence += 0.05; reasons.push(`${items.length} sizes detected`); }
+    if (uniqItems.length >= 3) { confidence += 0.05; reasons.push(`${uniqItems.length} sizes detected`); }
     confidence = Math.max(0, Math.min(1, confidence));
 
-    const effectiveCats = Array.from(new Set(items.flatMap((i) => i.p.category_slugs || [])));
-    const sortedItems = items.slice().sort((a, b) => sizeSortKey(a.sizeLabel) - sizeSortKey(b.sizeLabel));
+    const effectiveCats = Array.from(new Set(uniqItems.flatMap((i) => i.p.category_slugs || [])));
+    const sortedItems = uniqItems.slice().sort((a, b) => sizeSortKey(a.sizeLabel) - sizeSortKey(b.sizeLabel));
     const firstImg = sortedItems.find((i) => i.p.main_image_url)?.p.main_image_url || null;
+
+    // Build a friendlier display name for latex groups: "<Color> Latex Balloon"
+    let displayName = base;
+    if (productType === "latex_balloon") {
+      const c = sortedItems[0].color;
+      const colorLabel = c?.exact || c?.family || "";
+      const isQ = /\b(160|260|350)\s*[qb]\b/i.test(sortedItems[0].p.name);
+      displayName = `${colorLabel} ${isQ ? "Q-Twist Latex Balloon" : "Latex Balloon"}`.replace(/\s+/g, " ").trim();
+    }
 
     proposals.push({
       base_name: base,
-      display_name: base,
+      display_name: displayName,
       product_type: productType,
       grouping_type: "by_size",
       primary_category_slugs: sharedSlugs,
@@ -286,7 +338,7 @@ function buildSimpleSizeGroups(
       confidence,
       reasons,
       warnings,
-      slug: slugify(`${productType}-${base}`),
+      slug: slugify(`${productType}-${displayName}`),
       options: sortedItems.map((i, idx) => ({
         option_type: "size",
         option_label: i.sizeLabel,
