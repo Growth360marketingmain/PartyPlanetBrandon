@@ -116,7 +116,11 @@ Deno.serve(async (req) => {
         position: r.position, options: (r.options as Record<string, unknown>) ?? {},
       });
     }
-    const facets: Cfg[] = Array.from(byKey.values()).sort((a, b) => a.position - b.position);
+    // Hard-disabled facets (per product decision): no brand, no exact-color, no on-sale toggle.
+    const DISABLED = new Set(["brand", "color_exact", "on_sale"]);
+    const facets: Cfg[] = Array.from(byKey.values())
+      .filter((f) => !DISABLED.has(f.facet_key) && f.display !== "toggle")
+      .sort((a, b) => a.position - b.position);
 
     // 3) Compute value counts within the current product set
     let slugFilter: string[] | null = null;
