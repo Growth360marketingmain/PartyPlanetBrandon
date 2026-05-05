@@ -1,10 +1,14 @@
 import { Link } from "react-router-dom";
-import { ShoppingBag, Heart, Layers } from "lucide-react";
+import { ShoppingBag, Heart, Layers, Phone } from "lucide-react";
 import { useState } from "react";
 import type { Product } from "@/lib/woo";
 import { useCart } from "@/lib/woo";
 import { cn } from "@/lib/utils";
 import { Stars } from "./Stars";
+import {
+  isCallToOrder,
+  CALL_TO_ORDER_PHONE_TEL,
+} from "@/config/callToOrderProducts";
 
 interface ProductCardProps {
   product: Product;
@@ -35,6 +39,7 @@ export const ProductCard = ({
   };
 
   const isVirtualGroup = !!product.isVirtualGroup;
+  const callToOrder = isCallToOrder(product.slug);
 
   const handleAdd = (e: React.MouseEvent) => {
     stop(e);
@@ -112,7 +117,16 @@ export const ProductCard = ({
         <p className="text-[15px] font-bold text-foreground tabular-nums">
           ${effectivePrice.toFixed(2)}
         </p>
-        {isVirtualGroup ? (
+        {callToOrder ? (
+          <a
+            href={CALL_TO_ORDER_PHONE_TEL}
+            onClick={stop}
+            className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-foreground/90"
+          >
+            <Phone className="h-3.5 w-3.5" />
+            Call to order
+          </a>
+        ) : isVirtualGroup ? (
           <Link
             to={`/product/${product.slug}`}
             className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-foreground/90"
