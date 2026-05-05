@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronDown, Loader2, Plus, X, Sparkles, ShoppingBasket, Scale, Wand2, CircleDot } from "lucide-react";
+import { Check, ChevronDown, Loader2, Plus, Minus, X, Sparkles, ShoppingBasket, Scale, Wand2, CircleDot } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { BouquetRule } from "@/lib/bouquet-rules";
 import type { SlotItem } from "@/lib/bouquet-slots";
@@ -105,16 +105,17 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
 
   const set = (patch: Partial<SteppedSelection>) => onChange({ ...selection, ...patch });
 
-  // Distinct color families currently chosen for latex
-  const usedColors = useMemo(() => {
-    const set = new Set<string>();
+  // Group latex picks by balloon id (distinct balloon styles)
+  const latexGroups = useMemo(() => {
+    const map = new Map<string, { item: SlotItem; count: number }>();
     for (const it of selection.latex) {
-      const fams = ((it as any).color_family ?? []) as string[];
-      const fam = fams[0];
-      if (fam) set.add(fam);
+      const g = map.get(it.id);
+      if (g) g.count += 1;
+      else map.set(it.id, { item: it, count: 1 });
     }
-    return set;
+    return [...map.values()];
   }, [selection.latex]);
+  const distinctLatexCount = latexGroups.length;
 
   const stepDone = {
     topper: selection.topper.length >= rule.topper_count,
@@ -127,15 +128,27 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
     const max = kind === "topper" ? rule.topper_count : kind === "latex" ? rule.latex_count : rule.weight_count;
     const current = selection[kind];
     if (kind === "latex") {
-      const fam = (((item as any).color_family ?? []) as string[])[0];
-      if (fam && !usedColors.has(fam) && usedColors.size >= rule.max_latex_colors) {
-        return; // would exceed color limit
-      }
+      // Enforce max distinct balloon styles
+      const isNewStyle = !current.some((c) => c.id === item.id);
+      if (isNewStyle && distinctLatexCount >= rule.max_latex_colors) return;
+      if (current.length >= max) return;
+      set({ latex: [...current, item] } as any);
+      // Always close after a pick — user adjusts qty inline.
+      setPicker(null);
+      return;
     }
     const next = [...current, item].slice(0, max);
     set({ [kind]: next } as any);
-    // Auto-close once full
     if (next.length >= max) setPicker(null);
+  };
+
+  // Inline quantity adjustment for latex groups
+  const setLatexQty = (item: SlotItem, qty: number) => {
+    const others = selection.latex.filter((p) => p.id !== item.id);
+    const remainingCap = rule.latex_count - others.length;
+    const clamped = Math.max(0, Math.min(qty, remainingCap));
+    const repeated = Array.from({ length: clamped }, () => item);
+    set({ latex: [...others, ...repeated] } as any);
   };
 
   // Pool readiness — a step can't proceed if the curated pool is smaller than required.
@@ -191,36 +204,18 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
       <Step
         n={2}
         title="Pick your latex balloons"
-        subtitle={`${selection.latex.length}/${rule.latex_count} balloons · up to ${rule.max_latex_colors} colors`}
+        subtitle={`${selection.latex.length}/${rule.latex_count} balloons · up to ${rule.max_latex_colors} different styles`}
         icon={<CircleDot className="h-4 w-4" />}
         done={stepDone.latex}
         active={stepDone.topper}
       >
-        {usedColors.size > 0 && (
-          <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-border-subtle/70 bg-cream/40 px-3 py-2 text-[11px] text-foreground/65">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/50">Palette</span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {[...usedColors].map((c) => (
-                <span key={c} className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-background px-2 py-0.5 text-[10.5px] capitalize text-foreground/80">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full ring-1 ring-foreground/10"
-                    style={{ backgroundColor: colorSwatch(c) }}
-                  />
-                  {c}
-                </span>
-              ))}
-            </div>
-            <span className="ml-auto text-[10px] font-medium uppercase tracking-[0.14em] text-foreground/45">
-              {usedColors.size}/{rule.max_latex_colors} colors
-            </span>
-          </div>
-        )}
-        <PickGrid
-          picks={selection.latex}
-          max={rule.latex_count}
+        <LatexPicker
+          groups={latexGroups}
+          totalSelected={selection.latex.length}
+          totalMax={rule.latex_count}
+          maxStyles={rule.max_latex_colors}
           onAdd={() => setPicker("latex")}
-          onRemove={(i) => removePick("latex", i)}
-          placeholder="Add latex balloon"
+          onSetQty={setLatexQty}
         />
       </Step>
 
@@ -339,7 +334,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         }
         subtitle={
           picker === "latex"
-            ? `Up to ${rule.max_latex_colors} different colors. Tap to add.`
+            ? `${rule.latex_count - selection.latex.length} balloon${rule.latex_count - selection.latex.length === 1 ? "" : "s"} left · up to ${rule.max_latex_colors} different styles`
             : picker === "topper"
               ? "Pick the centerpiece of your bouquet."
               : picker === "weight"
