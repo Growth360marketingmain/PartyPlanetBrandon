@@ -55,6 +55,9 @@ export type DbQueryOpts = {
   facets?: Record<string, string[]>;
 };
 
+const isUncategorized = (s?: string | null) =>
+  !!s && s.trim().toLowerCase() === "uncategorized";
+
 export function dbRowToProduct(r: DbProductRow, opts?: { matchedSize?: string }): Product {
   // For variable products, regular_price is often 0 — fall back to current price.
   const regular = Number(r.regular_price ?? 0) || 0;
@@ -63,16 +66,24 @@ export function dbRowToProduct(r: DbProductRow, opts?: { matchedSize?: string })
   const sale = r.on_sale && r.sale_price != null && Number(r.sale_price) > 0
     ? Number(r.sale_price)
     : undefined;
+  // Strip "Uncategorized" from anything customer-facing.
+  const cleanSlugs = (r.category_slugs ?? []).filter((s) => !isUncategorized(s));
+  const cleanNames = (r.category_names ?? []).filter((n) => !isUncategorized(n));
+  const cleanPaths = (r.category_paths ?? []).filter((p) => !isUncategorized(p?.split(">").pop()?.trim()));
+  const primarySlug = isUncategorized(r.primary_category_slug)
+    ? cleanSlugs[0]
+    : r.primary_category_slug ?? cleanSlugs[0];
+  const primaryLabel = cleanNames[0];
   return {
     id: String(r.woo_id ?? r.id),
     slug: r.slug,
     name: r.name,
-    category: r.primary_category_slug ?? r.category_slugs[0] ?? "uncategorized",
-    categoryLabel: r.category_names[0] ?? "Uncategorized",
-    categorySlugs: r.category_slugs ?? [],
+    category: primarySlug ?? "",
+    categoryLabel: primaryLabel ?? "",
+    categorySlugs: cleanSlugs,
     categoryIds: r.category_ids ?? [],
-    categoryNames: r.category_names ?? [],
-    categoryPaths: r.category_paths ?? [],
+    categoryNames: cleanNames,
+    categoryPaths: cleanPaths,
     categoryLineages: [],
     primaryCategoryPath: undefined,
     primaryCategoryLineage: undefined,

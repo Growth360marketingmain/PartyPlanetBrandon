@@ -86,7 +86,7 @@ export const ProductCard = ({
       </Link>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
-        {showCategory && (
+        {showCategory && product.categoryLabel && (
           <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/45">
             {product.categoryLabel}
           </p>

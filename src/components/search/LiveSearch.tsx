@@ -329,9 +329,11 @@ export const LiveSearch = ({
                             </p>
                             <div className="mt-0.5 flex items-center gap-2">
                               <Stars rating={p.rating} size={11} />
-                              <span className="truncate text-[11px] text-foreground/50">
-                                · {p.categoryLabel}
-                              </span>
+                              {p.categoryLabel && (
+                                <span className="truncate text-[11px] text-foreground/50">
+                                  · {p.categoryLabel}
+                                </span>
+                              )}
                             </div>
                           </div>
                           {p.salePrice ? (
