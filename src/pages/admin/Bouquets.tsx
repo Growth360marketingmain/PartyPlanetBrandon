@@ -26,6 +26,7 @@ type BuilderCandidate = {
   price: number | null;
   image: string | null;
   balloon_type: string | null;
+  category_slugs: string[];
 };
 
 type Slot = { id: string; slot_key: string; label: string };
@@ -76,14 +77,24 @@ export default function AdminBouquets() {
             .limit(50),
         ]);
 
-      // Builder-only candidates: anything hidden from catalog OR explicitly tagged builder-only.
+      // Builder-only candidates: hidden from catalog, tagged builder-only,
+      // OR in any of the dedicated builder categories.
+      const BUILDER_CATEGORY_SLUGS = [
+        "standard-bouquet-toppers",
+        "super-shape-bouquet-toppers",
+        "latex-balloons-builder",
+        "balloon-weights",
+        "balloon-weights-bouquet",
+      ];
       const { data: candRows } = await supabase
         .from("products")
-        .select("woo_id,name,price,main_image_url,balloon_type,catalog_visibility,tags_norm")
+        .select("woo_id,name,price,main_image_url,balloon_type,catalog_visibility,tags_norm,category_slugs")
         .eq("status", "publish")
-        .or("catalog_visibility.eq.hidden,tags_norm.cs.{builder-only}")
+        .or(
+          `catalog_visibility.eq.hidden,tags_norm.cs.{builder-only},category_slugs.ov.{${BUILDER_CATEGORY_SLUGS.join(",")}}`,
+        )
         .order("name", { ascending: true })
-        .limit(500);
+        .limit(1000);
       setBuilderCandidates(
         (candRows ?? []).map((p: any) => ({
           woo_id: Number(p.woo_id),
@@ -91,6 +102,7 @@ export default function AdminBouquets() {
           price: p.price != null ? Number(p.price) : null,
           image: p.main_image_url ?? null,
           balloon_type: p.balloon_type ?? null,
+          category_slugs: Array.isArray(p.category_slugs) ? p.category_slugs : [],
         })),
       );
 
@@ -462,7 +474,11 @@ function BouquetEditor({
         <CuratedPicker
           label="Toppers (foil)"
           candidates={builderCandidates.filter(
-            (c) => c.balloon_type === "foil" || /topper|foil/i.test(c.name),
+            (c) =>
+              c.category_slugs.includes("standard-bouquet-toppers") ||
+              c.category_slugs.includes("super-shape-bouquet-toppers") ||
+              c.balloon_type === "foil" ||
+              /topper|foil/i.test(c.name),
           )}
           selected={form.topper_woo_ids}
           onChange={(ids) => set("topper_woo_ids", ids)}
@@ -470,14 +486,22 @@ function BouquetEditor({
         <CuratedPicker
           label="Latex balloons"
           candidates={builderCandidates.filter(
-            (c) => c.balloon_type === "latex" || /latex/i.test(c.name),
+            (c) =>
+              c.category_slugs.includes("latex-balloons-builder") ||
+              c.balloon_type === "latex" ||
+              /latex/i.test(c.name),
           )}
           selected={form.latex_woo_ids}
           onChange={(ids) => set("latex_woo_ids", ids)}
         />
         <CuratedPicker
           label="Weights / anchors"
-          candidates={builderCandidates.filter((c) => /weight|anchor/i.test(c.name))}
+          candidates={builderCandidates.filter(
+            (c) =>
+              c.category_slugs.includes("balloon-weights") ||
+              c.category_slugs.includes("balloon-weights-bouquet") ||
+              /weight|anchor/i.test(c.name),
+          )}
           selected={form.weight_woo_ids}
           onChange={(ids) => set("weight_woo_ids", ids)}
         />
