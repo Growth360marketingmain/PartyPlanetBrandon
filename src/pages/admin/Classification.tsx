@@ -44,6 +44,11 @@ export default function AdminClassification() {
   const [queue, setQueue] = useState<any[]>([]);
   const [queueLoading, setQueueLoading] = useState(false);
   const [totalQueued, setTotalQueued] = useState(0);
+  const [queueSearch, setQueueSearch] = useState("");
+  const [queueConfMax, setQueueConfMax] = useState(1);
+  const [queueLimit, setQueueLimit] = useState(50);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const fnUrl = (op: string, extra = "") =>
     `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/classification-audit?op=${op}${extra}`;
@@ -127,14 +132,20 @@ export default function AdminClassification() {
   const loadQueue = async () => {
     setQueueLoading(true);
     try {
-      const { data, count } = await supabase
+      let q = supabase
         .from("classification_review_queue")
         .select("*", { count: "exact" })
         .eq("status", "pending")
+        .lte("confidence", queueConfMax)
         .order("confidence", { ascending: true })
-        .limit(50);
+        .limit(queueLimit);
+      if (queueSearch.trim()) {
+        q = q.ilike("product_name", `%${queueSearch.trim()}%`);
+      }
+      const { data, count } = await q;
       setQueue(data ?? []);
       setTotalQueued(count ?? 0);
+      setSelected(new Set());
     } finally {
       setQueueLoading(false);
     }
@@ -144,6 +155,41 @@ export default function AdminClassification() {
     await supabase.from("classification_review_queue").update({ status }).eq("id", id);
     setQueue((prev) => prev.filter((q) => q.id !== id));
     setTotalQueued((n) => Math.max(0, n - 1));
+    setSelected((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  };
+
+  const toggleSelected = (id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const selectAllVisible = () => {
+    setSelected(new Set(queue.map((q) => q.id)));
+  };
+
+  const clearSelection = () => setSelected(new Set());
+
+  const bulkResolve = async (status: "approved" | "rejected") => {
+    if (selected.size === 0 || bulkBusy) return;
+    if (!confirm(`${status === "approved" ? "Approve" : "Reject"} ${selected.size} item(s)?`)) return;
+    setBulkBusy(true);
+    try {
+      const ids = Array.from(selected);
+      await supabase.from("classification_review_queue").update({ status }).in("id", ids);
+      setQueue((prev) => prev.filter((q) => !selected.has(q.id)));
+      setTotalQueued((n) => Math.max(0, n - ids.length));
+      setSelected(new Set());
+    } finally {
+      setBulkBusy(false);
+    }
   };
 
   useEffect(() => { loadLatest(); loadQueue(); }, []);
@@ -245,6 +291,59 @@ export default function AdminClassification() {
               {queueLoading ? "Loading…" : "Refresh queue"}
             </button>
           </div>
+          <div className="mb-4 flex flex-wrap items-end gap-3">
+            <label className="text-xs">
+              <div className="mb-1 text-muted-foreground">Search name</div>
+              <input
+                type="search" value={queueSearch}
+                onChange={(e) => setQueueSearch(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && loadQueue()}
+                placeholder="e.g. balloon, costume…"
+                className="w-56 rounded-md border border-border bg-background px-2 py-1 text-sm"
+              />
+            </label>
+            <label className="text-xs">
+              <div className="mb-1 text-muted-foreground">Max confidence</div>
+              <input
+                type="number" min={0} max={1} step={0.05} value={queueConfMax}
+                onChange={(e) => setQueueConfMax(Math.max(0, Math.min(1, parseFloat(e.target.value || "1"))))}
+                className="w-20 rounded-md border border-border bg-background px-2 py-1 text-sm"
+              />
+            </label>
+            <label className="text-xs">
+              <div className="mb-1 text-muted-foreground">Limit</div>
+              <select
+                value={queueLimit}
+                onChange={(e) => setQueueLimit(parseInt(e.target.value, 10))}
+                className="rounded-md border border-border bg-background px-2 py-1 text-sm"
+              >
+                {[25, 50, 100, 200].map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+            <button
+              onClick={loadQueue} disabled={queueLoading}
+              className="h-8 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+            >Apply</button>
+            <div className="ml-auto flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">{selected.size} selected</span>
+              <button onClick={selectAllVisible} disabled={queue.length === 0}
+                className="rounded-md border border-border bg-background px-2 py-1 text-xs hover:bg-muted disabled:opacity-50">
+                Select all visible
+              </button>
+              <button onClick={clearSelection} disabled={selected.size === 0}
+                className="rounded-md border border-border bg-background px-2 py-1 text-xs hover:bg-muted disabled:opacity-50">
+                Clear
+              </button>
+              <button onClick={() => bulkResolve("approved")} disabled={selected.size === 0 || bulkBusy}
+                className="rounded-md bg-emerald-500 px-3 py-1 text-xs font-medium text-white disabled:opacity-50">
+                Approve {selected.size || ""}
+              </button>
+              <button onClick={() => bulkResolve("rejected")} disabled={selected.size === 0 || bulkBusy}
+                className="rounded-md bg-rose-500 px-3 py-1 text-xs font-medium text-white disabled:opacity-50">
+                Reject {selected.size || ""}
+              </button>
+            </div>
+          </div>
           {queue.length === 0 && !queueLoading && (
             <p className="text-sm text-muted-foreground">No pending review items. Run "Apply site-wide" to populate.</p>
           )}
@@ -252,13 +351,21 @@ export default function AdminClassification() {
             {queue.map((q) => (
               <article key={q.id} className="rounded-md border border-border bg-background p-4">
                 <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-medium">{q.product_name}</h3>
-                    <div className="text-xs text-muted-foreground">
-                      ID {q.woo_id} · current: {fmt(q.current_categories)} · conf {Math.round((q.confidence ?? 0) * 100)}%
-                      {q.ai_used && " · AI consulted"}
+                  <label className="flex items-start gap-2">
+                    <input
+                      type="checkbox"
+                      checked={selected.has(q.id)}
+                      onChange={() => toggleSelected(q.id)}
+                      className="mt-1"
+                    />
+                    <div>
+                      <h3 className="text-sm font-medium">{q.product_name}</h3>
+                      <div className="text-xs text-muted-foreground">
+                        ID {q.woo_id} · current: {fmt(q.current_categories)} · conf {Math.round((q.confidence ?? 0) * 100)}%
+                        {q.ai_used && " · AI consulted"}
+                      </div>
                     </div>
-                  </div>
+                  </label>
                   <div className="flex gap-2">
                     <button
                       onClick={() => resolveQueueItem(q.id, "approved")}

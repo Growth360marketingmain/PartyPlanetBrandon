@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { ShoppingBag, ArrowRight, Sparkles, PartyPopper, Truck, Wrench, Palette, Package } from "lucide-react";
 import Header from "@/components/Header";
@@ -7,6 +7,7 @@ import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import Stars from "@/components/shop/Stars";
 import Gallery from "@/components/shop/pdp/Gallery";
 import VariantSelector, { type SelectedVariants } from "@/components/shop/pdp/VariantSelector";
+import VariationPicker, { type SelectedAttrs } from "@/components/shop/pdp/VariationPicker";
 import QuantityStepper from "@/components/shop/pdp/QuantityStepper";
 import MetaRow from "@/components/shop/pdp/MetaRow";
 import Highlights from "@/components/shop/pdp/Highlights";
@@ -20,6 +21,8 @@ import {
   useProducts,
   useCart,
   buildWooCheckoutUrl,
+  useProductVariations,
+  findMatchingVariation,
 } from "@/lib/woo";
 import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
@@ -37,9 +40,42 @@ const Product = () => {
   const { addItem } = useCart();
 
   const [variants, setVariants] = useState<SelectedVariants>({});
+  const [variantAttrs, setVariantAttrs] = useState<SelectedAttrs>({});
   const [qty, setQty] = useState(1);
 
+  const productNumericId = product?.id;
+  const { attributes: realAttributes, variations: realVariations, loading: variationsLoading } =
+    useProductVariations(productNumericId);
+  const matchedVariation = useMemo(
+    () => findMatchingVariation(realVariations, variantAttrs),
+    [realVariations, variantAttrs],
+  );
+  const hasRealVariations = realAttributes.length > 0 && realVariations.length > 0;
+
+  // Auto-select the first available value for any single-option attribute so
+  // the user only has to choose between actual decisions.
+  useEffect(() => {
+    if (!hasRealVariations) return;
+    setVariantAttrs((prev) => {
+      const next = { ...prev };
+      let changed = false;
+      for (const attr of realAttributes) {
+        if (!next[attr.name] && attr.options.length === 1) {
+          next[attr.name] = attr.options[0];
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [hasRealVariations, realAttributes]);
+
   const variantSummary = useMemo(() => {
+    if (hasRealVariations) {
+      const parts = Object.entries(variantAttrs)
+        .filter(([, v]) => v)
+        .map(([k, v]) => `${k}: ${v}`);
+      return parts.length ? parts.join(" / ") : undefined;
+    }
     if (!product?.variants) return undefined;
     const parts = product.variants
       .map((g) => {
@@ -49,7 +85,7 @@ const Product = () => {
       })
       .filter(Boolean);
     return parts.length > 0 ? parts.join(" / ") : undefined;
-  }, [product, variants]);
+  }, [product, variants, hasRealVariations, variantAttrs]);
 
   if (!product) {
     if (wooLoading) {
@@ -66,7 +102,14 @@ const Product = () => {
     return <NotFound />;
   }
 
-  const effectivePrice = product.salePrice ?? product.price;
+  const effectivePrice = matchedVariation
+    ? matchedVariation.salePrice ?? matchedVariation.price
+    : product.salePrice ?? product.price;
+  const variationId = matchedVariation ? String(matchedVariation.id) : undefined;
+  const allRequiredSelected = hasRealVariations
+    ? realAttributes.every((a) => !!variantAttrs[a.name])
+    : true;
+  const ctaDisabled = hasRealVariations && (!allRequiredSelected || !matchedVariation || !matchedVariation.inStock);
   const { available } = getStockNumbers(product);
   const profile = getProductProfile(product);
   const FulfillIcon =
@@ -119,6 +162,7 @@ const Product = () => {
   const handleAdd = () => {
     addItem({
       productId: product.id,
+      variationId,
       slug: product.slug,
       name: product.name,
       image: product.images[0],
@@ -133,6 +177,7 @@ const Product = () => {
     const url = buildWooCheckoutUrl([
       {
         productId: product.id,
+        variationId,
         slug: product.slug,
         name: product.name,
         image: product.images[0],
@@ -233,7 +278,28 @@ const Product = () => {
 
               <Highlights items={highlights} />
 
-              {profile.showVariants && product.variants && product.variants.length > 0 && (
+              {hasRealVariations ? (
+                <>
+                  <div className="h-px w-full bg-border-subtle" />
+                  <VariationPicker
+                    attributes={realAttributes}
+                    variations={realVariations}
+                    value={variantAttrs}
+                    onChange={setVariantAttrs}
+                  />
+                  {!allRequiredSelected && (
+                    <p className="text-[12px] text-foreground/60">Select an option to continue.</p>
+                  )}
+                  {allRequiredSelected && matchedVariation && !matchedVariation.inStock && (
+                    <p className="text-[12px] font-medium text-destructive">This combination is out of stock.</p>
+                  )}
+                </>
+              ) : variationsLoading ? (
+                <>
+                  <div className="h-px w-full bg-border-subtle" />
+                  <div className="h-10 w-48 animate-pulse rounded bg-foreground/5" />
+                </>
+              ) : profile.showVariants && product.variants && product.variants.length > 0 && (
                 <>
                   <div className="h-px w-full bg-border-subtle" />
                   <VariantSelector
@@ -251,16 +317,20 @@ const Product = () => {
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className="group/cta relative flex h-13 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)]"
+                  disabled={ctaDisabled}
+                  className="group/cta relative flex h-13 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
                 >
                   <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
-                  {profile.ctaPrimaryLabel} — ${(effectivePrice * qty).toFixed(2)}
+                  {hasRealVariations && !allRequiredSelected
+                    ? "Select options"
+                    : `${profile.ctaPrimaryLabel} — $${(effectivePrice * qty).toFixed(2)}`}
                 </button>
               </div>
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="group/buy flex h-13 w-full items-center justify-center gap-2 rounded-full bg-sage px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5 hover:bg-sage/95 hover:shadow-[0_10px_28px_-10px_hsl(var(--sage)/0.65)]"
+                disabled={ctaDisabled}
+                className="group/buy flex h-13 w-full items-center justify-center gap-2 rounded-full bg-sage px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5 hover:bg-sage/95 hover:shadow-[0_10px_28px_-10px_hsl(var(--sage)/0.65)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
               >
                 <Sparkles className="h-[15px] w-[15px] transition-transform group-hover/buy:rotate-12" strokeWidth={2} />
                 {profile.ctaSecondaryLabel}

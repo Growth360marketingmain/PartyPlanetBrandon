@@ -24,10 +24,19 @@ export const buildWooCheckoutUrl = (
   const base = WOO_CHECKOUT_URL;
   const url = new URL(base);
   if (items.length > 0) {
-    const ids = items.map((i) => i.productId).join(",");
+    // Prefer variation_id when present so Woo lands the customer on the correct
+    // variant SKU/price. Falls back to the parent product id otherwise.
+    const ids = items.map((i) => i.variationId || i.productId).join(",");
     const qtys = items.map((i) => i.quantity).join(",");
     url.searchParams.set("add-to-cart", ids);
     url.searchParams.set("quantity", qtys);
+    // Also pass parent IDs explicitly for any plugin that expects them
+    if (items.some((i) => i.variationId)) {
+      url.searchParams.set(
+        "variation_id",
+        items.map((i) => i.variationId || "").join(","),
+      );
+    }
   }
   if (opts.fulfillment) url.searchParams.set("pp_fulfillment", opts.fulfillment);
   if (opts.zip) url.searchParams.set("pp_zip", opts.zip);

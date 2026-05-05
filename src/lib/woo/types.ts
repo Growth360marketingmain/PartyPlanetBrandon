@@ -63,6 +63,8 @@ export interface Category {
 
 export interface CartItem {
   productId: string;
+  /** WooCommerce variation_id when product is a variable product. */
+  variationId?: string;
   slug: string;
   name: string;
   image: string;

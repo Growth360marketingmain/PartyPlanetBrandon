@@ -10,3 +10,5 @@ export {
   isDeliveryZip,
   type FulfillmentMethod,
 } from "./fulfillment-store";
+export { useProductVariations, findMatchingVariation } from "./useProductVariations";
+export type { VariationOption, VariationAttribute } from "./useProductVariations";
