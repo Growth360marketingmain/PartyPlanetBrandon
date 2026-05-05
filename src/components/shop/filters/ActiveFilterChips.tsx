@@ -44,19 +44,34 @@ export const ActiveFilterChips = ({
 
   if (chips.length === 0) return null;
 
+  const clearAll = () =>
+    onChange({ facets: {}, onSaleOnly: false, minPrice: undefined, maxPrice: undefined });
+
   return (
     <div className="flex flex-wrap items-center gap-2">
+      <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/45">
+        Active
+      </span>
       {chips.map((c) => (
         <button
           key={c.key}
           type="button"
           onClick={c.clear}
-          className="inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1 text-[12px] font-medium text-foreground hover:bg-sage hover:text-sage-foreground transition-colors"
+          className="group inline-flex items-center gap-1.5 rounded-full border border-sage/30 bg-sage-soft/70 px-3 py-1 text-[12px] font-medium text-foreground transition-all hover:border-sage hover:bg-sage hover:text-sage-foreground"
         >
           {c.label}
-          <X className="h-3 w-3" />
+          <X className="h-3 w-3 opacity-70 group-hover:opacity-100" />
         </button>
       ))}
+      {chips.length > 1 && (
+        <button
+          type="button"
+          onClick={clearAll}
+          className="ml-1 text-[12px] font-semibold text-foreground/55 underline-offset-4 transition-colors hover:text-sage hover:underline"
+        >
+          Clear all
+        </button>
+      )}
     </div>
   );
 };
