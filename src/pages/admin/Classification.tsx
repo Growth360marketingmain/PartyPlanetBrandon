@@ -37,9 +37,14 @@ export default function AdminClassification() {
   const [running, setRunning] = useState(false);
   const [perBucket, setPerBucket] = useState(25);
   const [useAi, setUseAi] = useState(true);
+  const [applying, setApplying] = useState(false);
+  const [applyProgress, setApplyProgress] = useState<{ page: number; total_pages: number; updated: number } | null>(null);
 
   const fnUrl = (op: string, extra = "") =>
     `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/classification-audit?op=${op}${extra}`;
+
+  const applyUrl = (page: number, perPage = 200) =>
+    `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/classification-apply?page=${page}&per_page=${perPage}`;
 
   const headers = () => ({
     "Content-Type": "application/json",
@@ -84,6 +89,33 @@ export default function AdminClassification() {
   const setStatus = async (id: string, status: "approved" | "rejected" | "pending") => {
     await supabase.from("classification_audit").update({ status }).eq("id", id);
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, status } : i)));
+  };
+
+  const applySiteWide = async () => {
+    if (applying) return;
+    if (!confirm("Apply classification rules to ALL products in the catalog? This updates derived_category_slugs and normalized attributes for every row.")) return;
+    setApplying(true);
+    setError(null);
+    setApplyProgress(null);
+    try {
+      let page = 1;
+      let totalUpdated = 0;
+      // Chain until done
+      // eslint-disable-next-line no-constant-condition
+      while (true) {
+        const res = await fetch(applyUrl(page), { method: "POST", headers: headers() });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error ?? `HTTP ${res.status}`);
+        totalUpdated += Number(data.updated ?? 0);
+        setApplyProgress({ page: data.page, total_pages: data.total_pages, updated: totalUpdated });
+        if (data.done || !data.next_page) break;
+        page = data.next_page;
+      }
+    } catch (e: any) {
+      setError(e?.message ?? String(e));
+    } finally {
+      setApplying(false);
+    }
   };
 
   useEffect(() => { loadLatest(); }, []);
@@ -143,8 +175,23 @@ export default function AdminClassification() {
             >
               {loading ? "Loading…" : "Reload"}
             </button>
+            <button
+              onClick={applySiteWide} disabled={applying}
+              className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+              title="Apply rules to every product in the catalog"
+            >
+              {applying
+                ? `Applying… ${applyProgress ? `page ${applyProgress.page}/${applyProgress.total_pages} · ${applyProgress.updated} updated` : ""}`
+                : "Apply site-wide"}
+            </button>
           </div>
         </header>
+
+        {applyProgress && !applying && (
+          <div className="mb-6 rounded-md border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-800">
+            Applied to {applyProgress.updated} products across {applyProgress.total_pages} pages.
+          </div>
+        )}
 
         {error && (
           <div className="mb-6 rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
