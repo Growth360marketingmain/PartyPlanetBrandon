@@ -531,7 +531,7 @@ const Product = () => {
                       {(isVirtualGroup && !selectedVgOption) ||
                       (hasRealVariations && !allRequiredSelected)
                         ? "Select options"
-                        : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${(((effectivePrice + addOnTotal) * qty)).toFixed(2)}`}
+                        : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${((effectivePrice * qty)).toFixed(2)}`}
                     </button>
                   </div>
                   <button
