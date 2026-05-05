@@ -223,7 +223,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         title="Hi-Float treatment"
         subtitle={
           rule.treatment_enabled
-            ? `Untreated: 6–8 hrs · Treated: up to 3 days${rule.treatment_per_balloon_price ? ` · +$${rule.treatment_per_balloon_price.toFixed(2)}/balloon` : ""}`
+            ? `Untreated: 6–8 hrs · Treated: up to 3 days${rule.treatment_per_balloon_price ? ` · +$${rule.treatment_per_balloon_price.toFixed(2)} per latex balloon` : ""} · Latex only`
             : "Not available for this bouquet"
         }
         icon={<Wand2 className="h-4 w-4" />}
@@ -402,9 +402,10 @@ export function steppedSelectionToCartMeta(rule: BouquetRule, sel: SteppedSelect
 /** Compute extras price from selection. */
 export function steppedExtras(rule: BouquetRule, sel: SteppedSelection) {
   const bagTotal = rule.bag_unit_price * rule.bag_count;
-  const balloons = sel.topper.length + sel.latex.length;
+  // Only latex balloons can be Hi-Float treated.
+  const treatableBalloons = sel.latex.length;
   const treatmentTotal = sel.treatment && rule.treatment_enabled
-    ? rule.treatment_flat_price + rule.treatment_per_balloon_price * balloons
+    ? rule.treatment_flat_price + rule.treatment_per_balloon_price * treatableBalloons
     : 0;
   return { bagTotal, treatmentTotal, total: bagTotal + treatmentTotal };
 }
