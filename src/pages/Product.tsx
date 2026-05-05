@@ -419,7 +419,8 @@ const Product = () => {
                   className="group/cta relative flex h-13 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
                 >
                   <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
-                  {hasRealVariations && !allRequiredSelected
+                  {(isVirtualGroup && !selectedVgOption) ||
+                  (hasRealVariations && !allRequiredSelected)
                     ? "Select options"
                     : `${profile.ctaPrimaryLabel} — $${(effectivePrice * qty).toFixed(2)}`}
                 </button>
