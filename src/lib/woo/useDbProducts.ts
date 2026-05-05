@@ -39,8 +39,13 @@ export type DbQueryOpts = {
 };
 
 export function dbRowToProduct(r: DbProductRow): Product {
-  const price = Number(r.regular_price ?? r.price ?? 0) || 0;
-  const sale = r.on_sale && r.sale_price != null ? Number(r.sale_price) : undefined;
+  // For variable products, regular_price is often 0 — fall back to current price.
+  const regular = Number(r.regular_price ?? 0) || 0;
+  const current = Number(r.price ?? 0) || 0;
+  const price = regular > 0 ? regular : current;
+  const sale = r.on_sale && r.sale_price != null && Number(r.sale_price) > 0
+    ? Number(r.sale_price)
+    : undefined;
   return {
     id: String(r.woo_id ?? r.id),
     slug: r.slug,
