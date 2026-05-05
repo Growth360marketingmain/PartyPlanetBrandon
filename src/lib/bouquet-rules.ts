@@ -1,0 +1,107 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+export type BouquetReview = {
+  author: string;
+  rating: number;
+  title: string;
+  body: string;
+  date: string;
+};
+
+export type BouquetRule = {
+  id: string;
+  woo_product_id: number;
+  product_slug: string | null;
+  allowed_slot_keys: string[];
+  max_balloons: number | null;
+  min_balloons: number | null;
+  allowed_color_families: string[];
+  allowed_balloon_types: string[];
+  notes: string | null;
+  bag_woo_product_id: number | null;
+  bag_count: number;
+  treatment_enabled: boolean;
+  treatment_flat_price: number;
+  treatment_per_balloon_price: number;
+  treatment_label: string;
+  treatment_helper: string;
+  description_md: string | null;
+  what_you_get: string[];
+  reviews: BouquetReview[];
+  content_status: "draft" | "approved";
+  content_generated_at: string | null;
+  enabled: boolean;
+};
+
+function rowToRule(row: any): BouquetRule {
+  return {
+    id: row.id,
+    woo_product_id: Number(row.woo_product_id),
+    product_slug: row.product_slug ?? null,
+    allowed_slot_keys: row.allowed_slot_keys ?? [],
+    max_balloons: row.max_balloons ?? null,
+    min_balloons: row.min_balloons ?? null,
+    allowed_color_families: row.allowed_color_families ?? [],
+    allowed_balloon_types: row.allowed_balloon_types ?? [],
+    notes: row.notes ?? null,
+    bag_woo_product_id: row.bag_woo_product_id ?? null,
+    bag_count: Number(row.bag_count ?? 1),
+    treatment_enabled: !!row.treatment_enabled,
+    treatment_flat_price: Number(row.treatment_flat_price ?? 0),
+    treatment_per_balloon_price: Number(row.treatment_per_balloon_price ?? 0),
+    treatment_label: row.treatment_label ?? "Hi-Float treatment",
+    treatment_helper: row.treatment_helper ?? "",
+    description_md: row.description_md ?? null,
+    what_you_get: Array.isArray(row.what_you_get) ? row.what_you_get : [],
+    reviews: Array.isArray(row.reviews) ? row.reviews : [],
+    content_status: row.content_status ?? "draft",
+    content_generated_at: row.content_generated_at ?? null,
+    enabled: !!row.enabled,
+  };
+}
+
+/** Fetch rules for a single product by woo_id. */
+export function useBouquetRule(wooProductId: number | undefined) {
+  const [rule, setRule] = useState<BouquetRule | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!wooProductId) {
+      setRule(null);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    (async () => {
+      const { data } = await supabase
+        .from("bouquet_rules")
+        .select("*")
+        .eq("woo_product_id", wooProductId)
+        .maybeSingle();
+      if (cancelled) return;
+      setRule(data ? rowToRule(data) : null);
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [wooProductId]);
+
+  return { rule, loading };
+}
+
+/** Compute add-on totals from a rule + a treatment toggle + balloon count. */
+export function calcBouquetExtras(
+  rule: BouquetRule | null,
+  opts: { treatmentOn: boolean; balloonCount: number; bagUnitPrice?: number },
+) {
+  if (!rule) return { bagTotal: 0, treatmentTotal: 0, total: 0 };
+  const bagUnit = opts.bagUnitPrice ?? 1;
+  const bagTotal = rule.bag_woo_product_id ? bagUnit * rule.bag_count : 0;
+  const treatmentTotal =
+    opts.treatmentOn && rule.treatment_enabled
+      ? rule.treatment_flat_price + rule.treatment_per_balloon_price * Math.max(0, opts.balloonCount)
+      : 0;
+  return { bagTotal, treatmentTotal, total: bagTotal + treatmentTotal };
+}
