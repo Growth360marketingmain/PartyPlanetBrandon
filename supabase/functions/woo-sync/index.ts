@@ -448,7 +448,12 @@ Deno.serve(async (req) => {
         "products",
         pageParam,
         perPageParam,
-        { status: "publish" },
+        (() => {
+          const f: Record<string, string> = { status: "publish" };
+          const cat = url.searchParams.get("category");
+          if (cat) f.category = cat;
+          return f;
+        })(),
       );
 
       const jobInsert = await supabase
