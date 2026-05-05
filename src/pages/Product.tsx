@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { ShoppingBag, ArrowRight, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone } from "lucide-react";
+import { ShoppingBag, ArrowRight, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone, Store, ShieldOff, ShoppingBasket, Wand2 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
@@ -73,6 +73,11 @@ const Product = () => {
   const isCustomBouquet = !!product && isCustomizableBouquet(product as any);
   const callToOrder = !!product && isCallToOrder(product.slug);
   const { slots: bouquetSlots } = useBouquetSlots();
+  const bouquetMissingSlots = useMemo(
+    () => (isCustomBouquet ? validateSlotSelection(bouquetSlots, slotSelection) : []),
+    [isCustomBouquet, bouquetSlots, slotSelection],
+  );
+  const bouquetReady = isCustomBouquet ? bouquetMissingSlots.length === 0 : true;
 
   const isVirtualGroup = !!product?.isVirtualGroup;
   const productNumericId = isVirtualGroup ? undefined : product?.id;
