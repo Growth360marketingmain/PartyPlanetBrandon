@@ -49,6 +49,10 @@ export interface Product {
   inStock: boolean;
   isNew?: boolean;
   reviews?: Review[];
+  /** Normalized variation sizes (e.g. ["5 inch","11 inch"]) for variable products. */
+  sizes?: string[];
+  /** Size selected by an active filter — what the card should display. */
+  matchedSize?: string;
 }
 
 export interface Category {
