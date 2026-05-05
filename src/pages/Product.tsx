@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { ShoppingBag, ArrowRight, Sparkles, PartyPopper, Truck, Wrench, Palette, Package } from "lucide-react";
+import { ShoppingBag, ArrowRight, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
@@ -29,6 +29,11 @@ import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
 import NotFound from "./NotFound";
 import BouquetCustomizer from "@/components/shop/pdp/BouquetCustomizer";
+import {
+  isCallToOrder,
+  CALL_TO_ORDER_PHONE_TEL,
+  CALL_TO_ORDER_PHONE_DISPLAY,
+} from "@/config/callToOrderProducts";
 import {
   isCustomizableBouquet,
   useCustomizerFields,
@@ -65,6 +70,7 @@ const Product = () => {
   const [customValues, setCustomValues] = useState<CustomizerValues>({});
   const [customError, setCustomError] = useState<string | null>(null);
   const isCustomBouquet = !!product && isCustomizableBouquet(product as any);
+  const callToOrder = !!product && isCallToOrder(product.slug);
   const { fields: customFields } = useCustomizerFields();
   const addOnTotal = useMemo(
     () => (isCustomBouquet ? calcAddOnTotal(customFields, customValues) : 0),
@@ -508,30 +514,47 @@ const Product = () => {
 
               <div className="h-px w-full bg-border-subtle" />
 
-              <div className="flex items-center gap-3">
-                <QuantityStepper value={qty} onChange={setQty} />
-                <button
-                  type="button"
-                  onClick={handleAdd}
-                  disabled={ctaDisabled}
-                  className="group/cta relative flex h-13 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
-                >
-                  <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
-                  {(isVirtualGroup && !selectedVgOption) ||
-                  (hasRealVariations && !allRequiredSelected)
-                    ? "Select options"
-                    : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${(((effectivePrice + addOnTotal) * qty)).toFixed(2)}`}
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={handleBuyNow}
-                disabled={ctaDisabled}
-                className="group/buy flex h-13 w-full items-center justify-center gap-2 rounded-full bg-sage px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5 hover:bg-sage/95 hover:shadow-[0_10px_28px_-10px_hsl(var(--sage)/0.65)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
-              >
-                <Sparkles className="h-[15px] w-[15px] transition-transform group-hover/buy:rotate-12" strokeWidth={2} />
-                {profile.ctaSecondaryLabel}
-              </button>
+              {callToOrder ? (
+                <div className="flex flex-col gap-2">
+                  <a
+                    href={CALL_TO_ORDER_PHONE_TEL}
+                    className="group/call flex h-13 w-full items-center justify-center gap-2 rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)]"
+                  >
+                    <Phone className="h-[15px] w-[15px] transition-transform group-hover/call:scale-110" strokeWidth={2} />
+                    Call to order — {CALL_TO_ORDER_PHONE_DISPLAY}
+                  </a>
+                  <p className="text-center text-[12px] text-foreground/60">
+                    This bouquet is built to order. Give us a call and we'll set it up for you.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center gap-3">
+                    <QuantityStepper value={qty} onChange={setQty} />
+                    <button
+                      type="button"
+                      onClick={handleAdd}
+                      disabled={ctaDisabled}
+                      className="group/cta relative flex h-13 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                    >
+                      <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
+                      {(isVirtualGroup && !selectedVgOption) ||
+                      (hasRealVariations && !allRequiredSelected)
+                        ? "Select options"
+                        : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${(((effectivePrice + addOnTotal) * qty)).toFixed(2)}`}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleBuyNow}
+                    disabled={ctaDisabled}
+                    className="group/buy flex h-13 w-full items-center justify-center gap-2 rounded-full bg-sage px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5 hover:bg-sage/95 hover:shadow-[0_10px_28px_-10px_hsl(var(--sage)/0.65)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                  >
+                    <Sparkles className="h-[15px] w-[15px] transition-transform group-hover/buy:rotate-12" strokeWidth={2} />
+                    {profile.ctaSecondaryLabel}
+                  </button>
+                </>
+              )}
 
               <MetaRow product={product} />
 
