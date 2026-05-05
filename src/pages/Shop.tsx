@@ -397,7 +397,7 @@ const Shop = () => {
                   />
                 ) : (
                   <>
-                    <ProductGrid products={products} columns={3} />
+                    <ProductGrid products={orderedProducts} columns={3} />
                     <NumberedPagination
                       page={page}
                       pageSize={PER_PAGE}
