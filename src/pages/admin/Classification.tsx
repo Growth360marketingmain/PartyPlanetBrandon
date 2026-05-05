@@ -44,6 +44,11 @@ export default function AdminClassification() {
   const [queue, setQueue] = useState<any[]>([]);
   const [queueLoading, setQueueLoading] = useState(false);
   const [totalQueued, setTotalQueued] = useState(0);
+  const [queueSearch, setQueueSearch] = useState("");
+  const [queueConfMax, setQueueConfMax] = useState(1);
+  const [queueLimit, setQueueLimit] = useState(50);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const fnUrl = (op: string, extra = "") =>
     `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/classification-audit?op=${op}${extra}`;
@@ -127,14 +132,20 @@ export default function AdminClassification() {
   const loadQueue = async () => {
     setQueueLoading(true);
     try {
-      const { data, count } = await supabase
+      let q = supabase
         .from("classification_review_queue")
         .select("*", { count: "exact" })
         .eq("status", "pending")
+        .lte("confidence", queueConfMax)
         .order("confidence", { ascending: true })
-        .limit(50);
+        .limit(queueLimit);
+      if (queueSearch.trim()) {
+        q = q.ilike("product_name", `%${queueSearch.trim()}%`);
+      }
+      const { data, count } = await q;
       setQueue(data ?? []);
       setTotalQueued(count ?? 0);
+      setSelected(new Set());
     } finally {
       setQueueLoading(false);
     }
@@ -144,6 +155,41 @@ export default function AdminClassification() {
     await supabase.from("classification_review_queue").update({ status }).eq("id", id);
     setQueue((prev) => prev.filter((q) => q.id !== id));
     setTotalQueued((n) => Math.max(0, n - 1));
+    setSelected((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  };
+
+  const toggleSelected = (id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const selectAllVisible = () => {
+    setSelected(new Set(queue.map((q) => q.id)));
+  };
+
+  const clearSelection = () => setSelected(new Set());
+
+  const bulkResolve = async (status: "approved" | "rejected") => {
+    if (selected.size === 0 || bulkBusy) return;
+    if (!confirm(`${status === "approved" ? "Approve" : "Reject"} ${selected.size} item(s)?`)) return;
+    setBulkBusy(true);
+    try {
+      const ids = Array.from(selected);
+      await supabase.from("classification_review_queue").update({ status }).in("id", ids);
+      setQueue((prev) => prev.filter((q) => !selected.has(q.id)));
+      setTotalQueued((n) => Math.max(0, n - ids.length));
+      setSelected(new Set());
+    } finally {
+      setBulkBusy(false);
+    }
   };
 
   useEffect(() => { loadLatest(); loadQueue(); }, []);
