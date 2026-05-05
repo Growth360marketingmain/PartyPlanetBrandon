@@ -249,7 +249,10 @@ function buildSimpleSizeGroups(
   productType: "costume" | "latex_balloon",
   debug: { rejects: Reject[]; stats: Record<string, number> },
 ): Proposal[] {
-  const stripper = productType === "costume" ? stripCostumeSize : stripBalloonSize;
+  const stripFn = (p: ProductRow) =>
+    productType === "costume"
+      ? stripCostumeSize(p.name)
+      : stripBalloonSize(p.name, [...(p.category_slugs || []), ...(p.derived_category_slugs || [])]);
   type Item = { p: ProductRow; sizeLabel: string; color?: { exact: string|null; family: string|null } };
   const buckets = new Map<string, { base: string; items: Item[] }>();
 
@@ -259,7 +262,7 @@ function buildSimpleSizeGroups(
       continue;
     }
     debug.stats[`${productType}_simple_scanned`] = (debug.stats[`${productType}_simple_scanned`] || 0) + 1;
-    const { base, sizeLabel } = stripper(p.name);
+    const { base, sizeLabel } = stripFn(p);
     if (!sizeLabel) {
       debug.rejects.push({ woo_id: p.woo_id, name: p.name, reason: "no size token detected in title" });
       continue;
