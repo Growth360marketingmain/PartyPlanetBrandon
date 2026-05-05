@@ -280,6 +280,18 @@ function BouquetEditor({
   };
 
   const save = async () => {
+    // Validate curated builder products meet required counts.
+    const shortfalls: string[] = [];
+    if (form.topper_woo_ids.length < form.topper_count)
+      shortfalls.push(`Toppers: ${form.topper_woo_ids.length}/${form.topper_count} selected`);
+    if (form.latex_woo_ids.length < form.latex_count)
+      shortfalls.push(`Latex: ${form.latex_woo_ids.length}/${form.latex_count} selected`);
+    if (form.weight_woo_ids.length < form.weight_count)
+      shortfalls.push(`Weights: ${form.weight_woo_ids.length}/${form.weight_count} selected`);
+    if (shortfalls.length) {
+      setMsg(`Cannot save — not enough builder products. ${shortfalls.join(" · ")}`);
+      return;
+    }
     setSaving(true);
     setMsg(null);
     const payload = {
