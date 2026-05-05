@@ -562,6 +562,86 @@ export type Database = {
         }
         Relationships: []
       }
+      product_variations: {
+        Row: {
+          attributes: Json
+          created_at: string
+          date_modified: string | null
+          full_payload: Json | null
+          id: string
+          image_alt: string | null
+          image_url: string | null
+          manage_stock: boolean
+          on_sale: boolean
+          position: number
+          price: number | null
+          product_id: string | null
+          regular_price: number | null
+          sale_price: number | null
+          sku: string | null
+          status: string
+          stock_quantity: number | null
+          stock_status: string | null
+          updated_at: string
+          woo_product_id: number
+          woo_variation_id: number
+        }
+        Insert: {
+          attributes?: Json
+          created_at?: string
+          date_modified?: string | null
+          full_payload?: Json | null
+          id?: string
+          image_alt?: string | null
+          image_url?: string | null
+          manage_stock?: boolean
+          on_sale?: boolean
+          position?: number
+          price?: number | null
+          product_id?: string | null
+          regular_price?: number | null
+          sale_price?: number | null
+          sku?: string | null
+          status?: string
+          stock_quantity?: number | null
+          stock_status?: string | null
+          updated_at?: string
+          woo_product_id: number
+          woo_variation_id: number
+        }
+        Update: {
+          attributes?: Json
+          created_at?: string
+          date_modified?: string | null
+          full_payload?: Json | null
+          id?: string
+          image_alt?: string | null
+          image_url?: string | null
+          manage_stock?: boolean
+          on_sale?: boolean
+          position?: number
+          price?: number | null
+          product_id?: string | null
+          regular_price?: number | null
+          sale_price?: number | null
+          sku?: string | null
+          status?: string
+          stock_quantity?: number | null
+          stock_status?: string | null
+          updated_at?: string
+          woo_product_id?: number
+          woo_variation_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_variations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           age_group: string | null
