@@ -36,6 +36,13 @@ type Props = {
 
 type ItemKind = "topper" | "latex" | "weight";
 
+// Default builder category slugs (used when a bouquet doesn't curate explicit woo_ids).
+const BUILDER_CATEGORY_SLUGS: Record<ItemKind, string[]> = {
+  topper: ["standard-bouquet-toppers", "super-shape-bouquet-toppers"],
+  latex: ["latex-balloons-builder"],
+  weight: ["balloon-weights", "balloon-weights-bouquet"],
+};
+
 async function fetchProducts(opts: { kind: ItemKind; curatedIds?: number[] }): Promise<SlotItem[]> {
   // Curated list takes precedence — fetches by woo_id regardless of catalog
   // visibility so admin-hidden builder products still show up here.
@@ -51,16 +58,17 @@ async function fetchProducts(opts: { kind: ItemKind; curatedIds?: number[] }): P
       .map(toSlotItem);
   }
 
-  // Fallback: auto-discover by balloon_type, but only visible ones.
+  // Fallback: pull from the dedicated builder categories. These categories hold
+  // products that may be hidden from storefront catalog, so we don't filter by
+  // catalog_visibility here.
+  const slugs = BUILDER_CATEGORY_SLUGS[opts.kind];
   let q = supabase
     .from("products")
     .select("id, woo_id, name, main_image_url, price, sku, balloon_type, color_family")
     .eq("status", "publish")
-    .in("catalog_visibility", ["visible", "catalog"])
-    .limit(120);
-  if (opts.kind === "topper") q = q.eq("balloon_type", "foil");
-  else if (opts.kind === "latex") q = q.eq("balloon_type", "latex");
-  else q = q.or("name.ilike.%weight%,name.ilike.%anchor%");
+    .overlaps("category_slugs", slugs)
+    .order("name", { ascending: true })
+    .limit(300);
   const { data } = await q;
   return (data ?? []).map(toSlotItem);
 }
