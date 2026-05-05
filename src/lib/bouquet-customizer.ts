@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { isCallToOrder } from "@/config/callToOrderProducts";
 
 export type CustomizerOption = {
   value: string;
@@ -22,14 +23,16 @@ export type CustomizerField = {
 };
 
 /**
- * A product is bouquet-customizable ONLY when explicitly marked:
- *   - tag = "customizable-bouquet", OR
- *   - attribute customizable_bouquet = true
+ * Universal bouquet customizer eligibility:
+ *   - Product is in the "Balloon Bouquets" category, AND
+ *   - Product is NOT on the Call-to-Order list (those have fixed designs).
  *
- * Category alone (e.g. "Balloon Bouquets") is NEVER sufficient — it is only
- * used as a sanity log/secondary check, never as the trigger.
+ * Explicit Woo signals (tag `customizable-bouquet` or attribute
+ * `customizable_bouquet=true`) still force the customizer on, even outside
+ * the bouquets category — useful for edge cases.
  */
 export function isCustomizableBouquet(p: {
+  slug?: string;
   category?: string;
   categoryLabel?: string;
   category_slugs?: string[];
@@ -39,6 +42,9 @@ export function isCustomizableBouquet(p: {
   attributes?: Record<string, unknown> | Array<{ name?: string; options?: string[]; slug?: string }>;
   full_payload?: any;
 }): boolean {
+  // Hard exclusion: Call-to-Order products never get the customizer.
+  if (isCallToOrder(p.slug)) return false;
+
   const tagList = [
     ...(p.tags ?? []),
     ...(p.tags_norm ?? []),
@@ -66,8 +72,25 @@ export function isCustomizableBouquet(p: {
     hasCustomAttr = String(v).toLowerCase() === "true" || v === true;
   }
 
-  // Strict: explicit signal required. Category is intentionally ignored.
-  return hasCustomTag || hasCustomAttr;
+  if (hasCustomTag || hasCustomAttr) return true;
+
+  // Default: any product in the bouquets category gets the universal template.
+  const slugs = [
+    ...(p.category_slugs ?? []),
+    ...(p.full_payload?.categories ?? []).map((c: any) => String(c?.slug ?? "")),
+  ].map((s) => String(s).toLowerCase());
+  const names = [
+    ...(p.category_names ?? []),
+    p.category ?? "",
+    p.categoryLabel ?? "",
+    ...(p.full_payload?.categories ?? []).map((c: any) => String(c?.name ?? "")),
+  ].map((n) => String(n).toLowerCase());
+
+  const inBouquets =
+    slugs.some((s) => s === "balloon-bouquets" || s === "bouquets" || s.includes("bouquet")) ||
+    names.some((n) => n.includes("bouquet"));
+
+  return inBouquets;
 }
 
 export function useCustomizerFields() {
