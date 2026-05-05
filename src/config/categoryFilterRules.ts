@@ -31,7 +31,9 @@ const LEAF_RULES: Record<string, FacetKey[]> = {
   foil: ["color_family", "size_norm", "shape", "theme", "occasion", "character_name", "license", "price"],
   "letter-balloons": ["color_family", "size_norm", "material", "price"],
   "number-balloons": ["color_family", "size_norm", "material", "price"],
-  "balloon-bouquets": ["color_family", "theme", "occasion", "price"],
+  "balloon-bouquets": ["price"],
+  bouquets: ["price"],
+  "balloon-shapes-bouquet": ["price"],
 };
 
 /** Allowlist by editorial root (e.g. /shop/balloons, /shop/costumes). */
