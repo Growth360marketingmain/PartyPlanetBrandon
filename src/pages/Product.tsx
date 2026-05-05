@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import Stars from "@/components/shop/Stars";
 import Gallery from "@/components/shop/pdp/Gallery";
+import BouquetPreview from "@/components/shop/pdp/BouquetPreview";
 import VariantSelector, { type SelectedVariants } from "@/components/shop/pdp/VariantSelector";
 import VariationPicker, { type SelectedAttrs } from "@/components/shop/pdp/VariationPicker";
 import QuantityStepper from "@/components/shop/pdp/QuantityStepper";
@@ -367,12 +368,20 @@ const Product = () => {
               className={
                 "lg:col-span-7 lg:self-start " +
                 (isCustomBouquet
-                  ? ""
+                  ? "lg:sticky lg:top-24"
                   : "lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:[transform:translateZ(0)] lg:will-change-transform")
               }
             >
               <div className={isCustomBouquet ? "" : "lg:max-h-[calc(100vh-7rem)] lg:overflow-hidden"}>
-                <Gallery images={galleryImages} alt={product.name} />
+                {isCustomBouquet ? (
+                  <BouquetPreview
+                    selection={steppedSelection}
+                    fallbackImage={galleryImages[0] ?? null}
+                    productName={product.name}
+                  />
+                ) : (
+                  <Gallery images={galleryImages} alt={product.name} />
+                )}
               </div>
             </div>
 
