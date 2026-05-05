@@ -26,6 +26,16 @@ const CACHE_TTL_MS = 60_000;
 const SELECT_FIELDS =
   "id,woo_id,name,slug,product_type,stock_status,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,variation_sizes,color_family,color_exact,balloon_type";
 
+// Categories whose products are *only* used inside the bouquet builder. They
+// must never surface in storefront menus, category pages, search, or grids.
+const HIDDEN_BUILDER_SLUGS = [
+  "standard-bouquet-toppers",
+  "super-shape-bouquet-toppers",
+  "latex-balloons-builder",
+  "balloon-weights",
+  "balloon-weights-bouquet",
+];
+
 // ---------- approved virtual-group helpers ----------
 
 // Fetch approved virtual groups (with options) that overlap the given category
@@ -285,6 +295,14 @@ Deno.serve(async (req) => {
       }
     }
 
+    // If the requested category itself is a hidden builder category, return
+    // empty — these only exist for the bouquet builder pool.
+    if (slugFilter && slugFilter.every((s) => HIDDEN_BUILDER_SLUGS.includes(s))) {
+      const empty = { products: [], total: 0, page, per_page: perPage, elapsed_ms: Date.now() - t0, source: "db", category: null };
+      CACHE.set(cacheKey2, { at: Date.now(), payload: empty });
+      return json(200, empty);
+    }
+
     // Decide whether we need an exact count. For pure category/global browses
     // we can use the precomputed count from woo_categories (or skip). For
     // filtered queries we now ask Postgres for an EXACT count so the
@@ -321,6 +339,8 @@ Deno.serve(async (req) => {
       .in("catalog_visibility", ["visible", "catalog"]);
 
     if (slugFilter) q = q.overlaps("category_slugs", slugFilter);
+    // Always hide builder-only products from storefront grids/search.
+    q = q.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
     if (hiddenWooIds.length) q = q.not("woo_id", "in", `(${hiddenWooIds.join(",")})`);
     if (featured) q = q.eq("featured", true);
     if (onSale) q = q.eq("on_sale", true);

@@ -94,7 +94,6 @@ export const CATALOG: Category[] = [
           ["hi-float", "Hi Float"],
           ["ribbon", "Ribbon"],
           ["pumps", "Pumps & Inflators"],
-          ["balloon-weights", "Balloon Weights"],
           ["tassels", "Tassels"],
           ["specialty-balloons", "Specialty Balloons"],
         ]),
