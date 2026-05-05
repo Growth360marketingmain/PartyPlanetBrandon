@@ -7,6 +7,7 @@ import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import Stars from "@/components/shop/Stars";
 import Gallery from "@/components/shop/pdp/Gallery";
 import VariantSelector, { type SelectedVariants } from "@/components/shop/pdp/VariantSelector";
+import VariationPicker, { type SelectedAttrs } from "@/components/shop/pdp/VariationPicker";
 import QuantityStepper from "@/components/shop/pdp/QuantityStepper";
 import MetaRow from "@/components/shop/pdp/MetaRow";
 import Highlights from "@/components/shop/pdp/Highlights";
@@ -20,6 +21,8 @@ import {
   useProducts,
   useCart,
   buildWooCheckoutUrl,
+  useProductVariations,
+  findMatchingVariation,
 } from "@/lib/woo";
 import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
@@ -37,9 +40,43 @@ const Product = () => {
   const { addItem } = useCart();
 
   const [variants, setVariants] = useState<SelectedVariants>({});
+  const [variantAttrs, setVariantAttrs] = useState<SelectedAttrs>({});
   const [qty, setQty] = useState(1);
 
+  const productNumericId = product?.id;
+  const isVariable = product ? product.id && (Number.isFinite(Number(product.id))) : false;
+  const { attributes: realAttributes, variations: realVariations, loading: variationsLoading } =
+    useProductVariations(isVariable ? productNumericId : undefined);
+  const matchedVariation = useMemo(
+    () => findMatchingVariation(realVariations, variantAttrs),
+    [realVariations, variantAttrs],
+  );
+  const hasRealVariations = realAttributes.length > 0 && realVariations.length > 0;
+
+  // Auto-select the first available value for any single-option attribute so
+  // the user only has to choose between actual decisions.
+  useEffect(() => {
+    if (!hasRealVariations) return;
+    setVariantAttrs((prev) => {
+      const next = { ...prev };
+      let changed = false;
+      for (const attr of realAttributes) {
+        if (!next[attr.name] && attr.options.length === 1) {
+          next[attr.name] = attr.options[0];
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [hasRealVariations, realAttributes]);
+
   const variantSummary = useMemo(() => {
+    if (hasRealVariations) {
+      const parts = Object.entries(variantAttrs)
+        .filter(([, v]) => v)
+        .map(([k, v]) => `${k}: ${v}`);
+      return parts.length ? parts.join(" / ") : undefined;
+    }
     if (!product?.variants) return undefined;
     const parts = product.variants
       .map((g) => {
@@ -49,7 +86,7 @@ const Product = () => {
       })
       .filter(Boolean);
     return parts.length > 0 ? parts.join(" / ") : undefined;
-  }, [product, variants]);
+  }, [product, variants, hasRealVariations, variantAttrs]);
 
   if (!product) {
     if (wooLoading) {
@@ -66,7 +103,14 @@ const Product = () => {
     return <NotFound />;
   }
 
-  const effectivePrice = product.salePrice ?? product.price;
+  const effectivePrice = matchedVariation
+    ? matchedVariation.salePrice ?? matchedVariation.price
+    : product.salePrice ?? product.price;
+  const variationId = matchedVariation ? String(matchedVariation.id) : undefined;
+  const allRequiredSelected = hasRealVariations
+    ? realAttributes.every((a) => !!variantAttrs[a.name])
+    : true;
+  const ctaDisabled = hasRealVariations && (!allRequiredSelected || !matchedVariation || !matchedVariation.inStock);
   const { available } = getStockNumbers(product);
   const profile = getProductProfile(product);
   const FulfillIcon =
@@ -119,6 +163,7 @@ const Product = () => {
   const handleAdd = () => {
     addItem({
       productId: product.id,
+      variationId,
       slug: product.slug,
       name: product.name,
       image: product.images[0],
@@ -133,6 +178,7 @@ const Product = () => {
     const url = buildWooCheckoutUrl([
       {
         productId: product.id,
+        variationId,
         slug: product.slug,
         name: product.name,
         image: product.images[0],
