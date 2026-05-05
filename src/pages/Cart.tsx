@@ -76,6 +76,16 @@ const Cart = () => {
                           {item.variantSummary && (
                             <p className="text-[12px] text-foreground/60">{item.variantSummary}</p>
                           )}
+                          {item.customizations && item.customizations.length > 0 && (
+                            <ul className="mt-1 space-y-0.5 text-[11.5px] text-foreground/60">
+                              {item.customizations.map((c, i) => (
+                                <li key={i}>
+                                  <span className="font-semibold text-foreground/75">{c.label}:</span>{" "}
+                                  {c.displayValue}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                           <button
                             type="button"
                             onClick={() => removeItem(item.productId, item.variantSummary)}
