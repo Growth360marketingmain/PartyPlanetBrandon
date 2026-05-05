@@ -362,9 +362,11 @@ const Product = () => {
 
           {/* Main 3-column product area */}
           <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-16">
-            {/* LEFT: Gallery — dominant */}
-            <div className="lg:col-span-7 lg:self-start lg:sticky lg:top-24">
-              <Gallery images={galleryImages} alt={product.name} />
+            {/* LEFT: Gallery — dominant, sticks while customizing */}
+            <div className="lg:col-span-7 lg:self-start lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:[transform:translateZ(0)] lg:will-change-transform">
+              <div className="lg:max-h-[calc(100vh-7rem)] lg:overflow-hidden">
+                <Gallery images={galleryImages} alt={product.name} />
+              </div>
             </div>
 
             {/* CENTER: Info */}
