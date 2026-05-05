@@ -25,6 +25,33 @@ export default function AdminAudit() {
   const [data, setData] = useState<AuditResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMsg, setSyncMsg] = useState<string | null>(null);
+
+  const syncCategories = async () => {
+    setSyncing(true);
+    setSyncMsg(null);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("You must be logged in as an admin.");
+      const url = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/woo-sync?kind=categories`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        },
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error ?? `HTTP ${res.status}`);
+      setSyncMsg(`✅ Synced ${json.categories_synced ?? 0} categories in ${json.duration_ms}ms`);
+    } catch (e: any) {
+      setSyncMsg(`❌ ${e?.message ?? String(e)}`);
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   const run = async () => {
     setLoading(true);
@@ -98,14 +125,27 @@ export default function AdminAudit() {
               Review unmapped values before applying to the full catalog.
             </p>
           </div>
-          <button
-            onClick={run}
-            disabled={loading}
-            className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50"
-          >
-            {loading ? "Running…" : "Re-run audit"}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={syncCategories}
+              disabled={syncing}
+              className="rounded-md border border-border bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+            >
+              {syncing ? "Syncing…" : "Sync Categories"}
+            </button>
+            <button
+              onClick={run}
+              disabled={loading}
+              className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50"
+            >
+              {loading ? "Running…" : "Re-run audit"}
+            </button>
+          </div>
         </header>
+
+        {syncMsg && (
+          <div className="mb-4 rounded-md border border-border bg-card p-3 text-sm">{syncMsg}</div>
+        )}
 
         {error && (
           <div className="mb-6 rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
