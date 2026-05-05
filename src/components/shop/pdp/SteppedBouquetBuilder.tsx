@@ -161,7 +161,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
       )}
 
       {poolWarning && (
-        <div className="rounded-2xl border border-amber-300/60 bg-amber-50 p-3 text-[12px] text-amber-900">
+        <div className="rounded-2xl border border-amber-300/60 bg-amber-50/80 p-3.5 text-[12px] text-amber-900 shadow-[0_1px_0_hsl(var(--foreground)/0.04)]">
           This bouquet isn't fully configured yet — not enough builder products are available.
           {!poolReady.topper && ` Toppers: ${items.topper.length}/${rule.topper_count}.`}
           {!poolReady.latex && ` Latex: ${items.latex.length}/${rule.latex_count}.`}
@@ -197,14 +197,20 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         active={stepDone.topper}
       >
         {usedColors.size > 0 && (
-          <div className="mb-2 flex flex-wrap items-center gap-1.5 text-[11px] text-foreground/60">
-            <span className="font-semibold uppercase tracking-[0.14em]">Colors used</span>
-            {[...usedColors].map((c) => (
-              <span key={c} className="rounded-full bg-foreground/5 px-2 py-0.5 text-[10.5px] capitalize">
-                {c}
-              </span>
-            ))}
-            <span className="ml-auto text-[10.5px] text-foreground/45">
+          <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-border-subtle/70 bg-cream/40 px-3 py-2 text-[11px] text-foreground/65">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/50">Palette</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[...usedColors].map((c) => (
+                <span key={c} className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-background px-2 py-0.5 text-[10.5px] capitalize text-foreground/80">
+                  <span
+                    className="h-2.5 w-2.5 rounded-full ring-1 ring-foreground/10"
+                    style={{ backgroundColor: colorSwatch(c) }}
+                  />
+                  {c}
+                </span>
+              ))}
+            </div>
+            <span className="ml-auto text-[10px] font-medium uppercase tracking-[0.14em] text-foreground/45">
               {usedColors.size}/{rule.max_latex_colors} colors
             </span>
           </div>
@@ -245,19 +251,24 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         done
         active={stepDone.weight}
       >
-        <div className="flex items-center justify-between rounded-xl border border-border-subtle bg-cream/40 px-3.5 py-3">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-sage/30 bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.4),transparent_70%)] px-4 py-3.5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[hsl(var(--logo-pink)/0.12)] text-[hsl(var(--logo-pink))]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-background text-sage shadow-[0_1px_2px_hsl(var(--foreground)/0.08)] ring-1 ring-sage/20">
               <ShoppingBasket className="h-4 w-4" />
             </div>
             <div className="leading-tight">
-              <p className="text-[12.5px] font-semibold">Balloon transport bag × {rule.bag_count}</p>
-              <p className="text-[11px] text-foreground/60">Keeps your bouquet photo-ready in transit.</p>
+              <p className="text-[13px] font-semibold tracking-[-0.005em]">Transport bag × {rule.bag_count}</p>
+              <p className="mt-0.5 text-[11px] text-foreground/60">Keeps your bouquet photo-ready in transit.</p>
             </div>
           </div>
-          <span className="rounded-full bg-foreground/5 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/65">
-            Mandatory
-          </span>
+          <div className="flex flex-col items-end gap-1">
+            <span className="text-[12.5px] font-semibold tabular-nums">
+              +${(rule.bag_unit_price * rule.bag_count).toFixed(2)}
+            </span>
+            <span className="rounded-full border border-sage/30 bg-background px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-sage">
+              Included
+            </span>
+          </div>
         </div>
       </Step>
 
@@ -275,28 +286,41 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         active={stepDone.weight}
       >
         {rule.treatment_enabled ? (
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             {[
-              { key: false, label: "No treatment", sub: "6–8 hours float" },
-              { key: true, label: "Add Hi-Float", sub: "Up to 3 days" },
+              { key: false, label: "Untreated", sub: "Floats 6–8 hours", badge: "Standard" },
+              { key: true, label: "Hi-Float", sub: "Floats up to 3 days", badge: "Recommended" },
             ].map((opt) => {
               const selected = selection.treatment === opt.key;
+              const surcharge = opt.key && rule.treatment_per_balloon_price
+                ? rule.treatment_per_balloon_price * selection.latex.length
+                : 0;
               return (
                 <button
                   key={String(opt.key)}
                   type="button"
                   onClick={() => set({ treatment: opt.key })}
                   className={
-                    "rounded-xl border p-3 text-left transition-all " +
+                    "group relative rounded-xl border p-3.5 text-left transition-all " +
                     (selected
-                      ? "border-foreground bg-foreground text-background shadow-sm"
-                      : "border-border-subtle bg-background hover:border-foreground/40")
+                      ? "border-foreground bg-foreground text-background shadow-[0_4px_14px_hsl(var(--foreground)/0.18)]"
+                      : "border-border-subtle bg-background hover:border-foreground/40 hover:shadow-sm")
                   }
                 >
-                  <p className="text-[12.5px] font-semibold">{opt.label}</p>
-                  <p className={"mt-0.5 text-[10.5px] " + (selected ? "text-background/75" : "text-foreground/55")}>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-[13px] font-semibold tracking-[-0.005em]">{opt.label}</p>
+                    {selected && (
+                      <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+                    )}
+                  </div>
+                  <p className={"mt-1 text-[11px] " + (selected ? "text-background/75" : "text-foreground/55")}>
                     {opt.sub}
                   </p>
+                  {surcharge > 0 && (
+                    <p className={"mt-1.5 text-[11px] font-semibold tabular-nums " + (selected ? "text-background" : "text-foreground/80")}>
+                      +${surcharge.toFixed(2)}
+                    </p>
+                  )}
                 </button>
               );
             })}
@@ -337,37 +361,45 @@ function Step({
       className={
         "overflow-hidden rounded-2xl border transition-all " +
         (done
-          ? "border-sage/40 bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.35),transparent)]"
+          ? "border-sage/40 bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.4),hsl(var(--background)))] shadow-[0_1px_0_hsl(var(--foreground)/0.04)]"
           : muted
-            ? "border-border-subtle bg-cream/30 opacity-60"
-            : "border-foreground/30 bg-background shadow-sm")
+            ? "border-border-subtle bg-cream/20 opacity-55"
+            : "border-foreground/25 bg-background shadow-[0_2px_10px_-4px_hsl(var(--foreground)/0.12)]")
       }
     >
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left"
+        className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-foreground/[0.015]"
       >
         <div
           className={
-            "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold " +
-            (done ? "bg-sage text-sage-foreground" : "bg-foreground text-background")
+            "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-bold tabular-nums transition-all " +
+            (done
+              ? "bg-sage text-sage-foreground shadow-[0_2px_8px_hsl(var(--sage)/0.35)]"
+              : muted
+                ? "bg-foreground/10 text-foreground/50"
+                : "bg-foreground text-background shadow-[0_2px_8px_hsl(var(--foreground)/0.25)] ring-2 ring-foreground/10 ring-offset-2 ring-offset-background")
           }
         >
-          {done ? <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> : n}
+          {done ? <Check className="h-4 w-4" strokeWidth={2.5} /> : n}
         </div>
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="flex items-center gap-1.5 text-[13px] font-semibold tracking-[-0.005em]">
-            <span className="text-foreground/55">{icon}</span>
+          <p className="flex items-center gap-2 text-[13.5px] font-semibold tracking-[-0.01em]">
+            <span className={done ? "text-sage" : "text-foreground/55"}>{icon}</span>
             {title}
           </p>
-          <p className="mt-0.5 text-[11px] text-foreground/60">{subtitle}</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-foreground/55">{subtitle}</p>
         </div>
         <ChevronDown
-          className={"h-4 w-4 text-foreground/45 transition-transform " + (open ? "rotate-180" : "")}
+          className={"h-4 w-4 shrink-0 text-foreground/40 transition-transform duration-200 " + (open ? "rotate-180" : "")}
         />
       </button>
-      {open && <div className="border-t border-border-subtle/60 bg-background/50 p-3 sm:p-4">{children}</div>}
+      {open && (
+        <div className="border-t border-border-subtle/60 bg-[linear-gradient(180deg,hsl(var(--background)),hsl(var(--cream)/0.25))] p-4 sm:p-5">
+          {children}
+        </div>
+      )}
     </div>
   );
 }
@@ -379,7 +411,7 @@ function PickGrid({
 }) {
   const slots = Array.from({ length: max });
   return (
-    <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+    <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
       {slots.map((_, i) => {
         const item = picks[i];
         if (!item) {
@@ -388,28 +420,35 @@ function PickGrid({
               key={i}
               type="button"
               onClick={onAdd}
-              className="group flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border-subtle bg-cream/30 p-2 text-center text-foreground/55 transition-all hover:border-foreground/40 hover:bg-background"
+              className="group flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-subtle/80 bg-cream/30 p-2 text-center text-foreground/50 transition-all hover:-translate-y-0.5 hover:border-foreground/50 hover:bg-background hover:text-foreground hover:shadow-[0_4px_14px_-6px_hsl(var(--foreground)/0.18)]"
             >
-              <Plus className="h-4 w-4" />
-              <span className="text-[9.5px] font-semibold uppercase tracking-[0.1em]">{placeholder}</span>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-background ring-1 ring-border-subtle transition-colors group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground">
+                <Plus className="h-3.5 w-3.5" strokeWidth={2.25} />
+              </span>
+              <span className="text-[9.5px] font-semibold uppercase tracking-[0.12em]">{placeholder}</span>
             </button>
           );
         }
         return (
           <div
             key={i}
-            className="group relative aspect-square overflow-hidden rounded-xl border border-foreground/30 bg-background"
+            className="group relative aspect-square overflow-hidden rounded-xl border border-foreground/25 bg-[linear-gradient(180deg,hsl(var(--background)),hsl(var(--cream)/0.4))] shadow-[0_2px_10px_-4px_hsl(var(--foreground)/0.18)] transition-all hover:-translate-y-0.5 hover:shadow-[0_6px_18px_-6px_hsl(var(--foreground)/0.22)]"
           >
             {item.image ? (
-              <img src={item.image} alt={item.name} className="h-full w-full object-contain p-2" />
+              <img src={item.image} alt={item.name} className="h-full w-full object-contain p-2.5" />
             ) : (
               <div className="flex h-full items-center justify-center text-[10px] text-foreground/40">No image</div>
             )}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-[linear-gradient(180deg,transparent,hsl(var(--foreground)/0.06))] px-1.5 pb-1 pt-4">
+              <p className="truncate text-center text-[9px] font-medium uppercase tracking-[0.08em] text-foreground/65">
+                {item.name}
+              </p>
+            </div>
             <button
               type="button"
               aria-label="Remove"
               onClick={() => onRemove(i)}
-              className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-foreground/85 text-background opacity-0 transition-opacity group-hover:opacity-100"
+              className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-background opacity-0 shadow-md transition-opacity group-hover:opacity-100"
             >
               <X className="h-3 w-3" />
             </button>
@@ -418,6 +457,20 @@ function PickGrid({
       })}
     </div>
   );
+}
+
+/* tiny color->css helper for the palette chips (kept loose; falls back gracefully) */
+function colorSwatch(family: string): string {
+  const k = family.toLowerCase();
+  const map: Record<string, string> = {
+    red: "#dc2626", pink: "#ec4899", orange: "#f97316", yellow: "#facc15",
+    green: "#16a34a", teal: "#14b8a6", blue: "#2563eb", navy: "#1e3a8a",
+    purple: "#7c3aed", lavender: "#a78bfa", white: "#f8fafc", ivory: "#fef9c3",
+    cream: "#fef3c7", black: "#0f172a", gray: "#9ca3af", silver: "#cbd5e1",
+    gold: "#d4af37", rose: "#f472b6", coral: "#fb7185", mint: "#86efac",
+    brown: "#92400e", chrome: "#94a3b8",
+  };
+  return map[k] ?? "hsl(var(--muted))";
 }
 
 /** Validate that all required steps are complete. */
