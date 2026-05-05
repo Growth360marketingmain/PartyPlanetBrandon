@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronDown, Loader2, Plus, X, Sparkles, ShoppingBasket, Scale, Wand2, CircleDot } from "lucide-react";
+import { Check, ChevronDown, Loader2, Plus, Minus, X, Sparkles, ShoppingBasket, Scale, Wand2, CircleDot } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { BouquetRule } from "@/lib/bouquet-rules";
 import type { SlotItem } from "@/lib/bouquet-slots";
@@ -105,16 +105,17 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
 
   const set = (patch: Partial<SteppedSelection>) => onChange({ ...selection, ...patch });
 
-  // Distinct color families currently chosen for latex
-  const usedColors = useMemo(() => {
-    const set = new Set<string>();
+  // Group latex picks by balloon id (distinct balloon styles)
+  const latexGroups = useMemo(() => {
+    const map = new Map<string, { item: SlotItem; count: number }>();
     for (const it of selection.latex) {
-      const fams = ((it as any).color_family ?? []) as string[];
-      const fam = fams[0];
-      if (fam) set.add(fam);
+      const g = map.get(it.id);
+      if (g) g.count += 1;
+      else map.set(it.id, { item: it, count: 1 });
     }
-    return set;
+    return [...map.values()];
   }, [selection.latex]);
+  const distinctLatexCount = latexGroups.length;
 
   const stepDone = {
     topper: selection.topper.length >= rule.topper_count,
@@ -127,15 +128,27 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
     const max = kind === "topper" ? rule.topper_count : kind === "latex" ? rule.latex_count : rule.weight_count;
     const current = selection[kind];
     if (kind === "latex") {
-      const fam = (((item as any).color_family ?? []) as string[])[0];
-      if (fam && !usedColors.has(fam) && usedColors.size >= rule.max_latex_colors) {
-        return; // would exceed color limit
-      }
+      // Enforce max distinct balloon styles
+      const isNewStyle = !current.some((c) => c.id === item.id);
+      if (isNewStyle && distinctLatexCount >= rule.max_latex_colors) return;
+      if (current.length >= max) return;
+      set({ latex: [...current, item] } as any);
+      // Always close after a pick — user adjusts qty inline.
+      setPicker(null);
+      return;
     }
     const next = [...current, item].slice(0, max);
     set({ [kind]: next } as any);
-    // Auto-close once full
     if (next.length >= max) setPicker(null);
+  };
+
+  // Inline quantity adjustment for latex groups
+  const setLatexQty = (item: SlotItem, qty: number) => {
+    const others = selection.latex.filter((p) => p.id !== item.id);
+    const remainingCap = rule.latex_count - others.length;
+    const clamped = Math.max(0, Math.min(qty, remainingCap));
+    const repeated = Array.from({ length: clamped }, () => item);
+    set({ latex: [...others, ...repeated] } as any);
   };
 
   // Pool readiness — a step can't proceed if the curated pool is smaller than required.
@@ -191,36 +204,18 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
       <Step
         n={2}
         title="Pick your latex balloons"
-        subtitle={`${selection.latex.length}/${rule.latex_count} balloons · up to ${rule.max_latex_colors} colors`}
+        subtitle={`${selection.latex.length}/${rule.latex_count} balloons · up to ${rule.max_latex_colors} different styles`}
         icon={<CircleDot className="h-4 w-4" />}
         done={stepDone.latex}
         active={stepDone.topper}
       >
-        {usedColors.size > 0 && (
-          <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-border-subtle/70 bg-cream/40 px-3 py-2 text-[11px] text-foreground/65">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground/50">Palette</span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {[...usedColors].map((c) => (
-                <span key={c} className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-background px-2 py-0.5 text-[10.5px] capitalize text-foreground/80">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full ring-1 ring-foreground/10"
-                    style={{ backgroundColor: colorSwatch(c) }}
-                  />
-                  {c}
-                </span>
-              ))}
-            </div>
-            <span className="ml-auto text-[10px] font-medium uppercase tracking-[0.14em] text-foreground/45">
-              {usedColors.size}/{rule.max_latex_colors} colors
-            </span>
-          </div>
-        )}
-        <PickGrid
-          picks={selection.latex}
-          max={rule.latex_count}
+        <LatexPicker
+          groups={latexGroups}
+          totalSelected={selection.latex.length}
+          totalMax={rule.latex_count}
+          maxStyles={rule.max_latex_colors}
           onAdd={() => setPicker("latex")}
-          onRemove={(i) => removePick("latex", i)}
-          placeholder="Add latex balloon"
+          onSetQty={setLatexQty}
         />
       </Step>
 
@@ -339,7 +334,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         }
         subtitle={
           picker === "latex"
-            ? `Up to ${rule.max_latex_colors} different colors. Tap to add.`
+            ? `${rule.latex_count - selection.latex.length} balloon${rule.latex_count - selection.latex.length === 1 ? "" : "s"} left · up to ${rule.max_latex_colors} different styles`
             : picker === "topper"
               ? "Pick the centerpiece of your bouquet."
               : picker === "weight"
@@ -465,6 +460,99 @@ function PickGrid({
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/* ─── Latex picker: chosen styles with inline qty steppers ─── */
+function LatexPicker({
+  groups, totalSelected, totalMax, maxStyles, onAdd, onSetQty,
+}: {
+  groups: { item: SlotItem; count: number }[];
+  totalSelected: number;
+  totalMax: number;
+  maxStyles: number;
+  onAdd: () => void;
+  onSetQty: (item: SlotItem, qty: number) => void;
+}) {
+  const remaining = totalMax - totalSelected;
+  const canAddStyle = groups.length < maxStyles && remaining > 0;
+
+  return (
+    <div className="space-y-3">
+      {groups.length === 0 ? (
+        <button
+          type="button"
+          onClick={onAdd}
+          className="group flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border-subtle bg-cream/30 px-4 py-8 text-foreground/55 transition-all hover:-translate-y-0.5 hover:border-foreground/50 hover:bg-background hover:text-foreground hover:shadow-[0_8px_22px_-10px_hsl(var(--foreground)/0.25)]"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-background ring-1 ring-border-subtle group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground">
+            <Plus className="h-4 w-4" strokeWidth={2.25} />
+          </span>
+          <span className="text-[12px] font-semibold uppercase tracking-[0.14em]">Pick a balloon style</span>
+        </button>
+      ) : (
+        <ul className="space-y-2.5">
+          {groups.map(({ item, count }) => (
+            <li
+              key={item.id}
+              className="group flex items-center gap-3 rounded-2xl border border-foreground/15 bg-background p-2.5 shadow-[0_2px_10px_-6px_hsl(var(--foreground)/0.18)] transition-all hover:border-foreground/30 hover:shadow-[0_6px_18px_-8px_hsl(var(--foreground)/0.25)]"
+            >
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[linear-gradient(135deg,hsl(var(--cream)/0.6),hsl(var(--background)))] ring-1 ring-border-subtle/60">
+                {item.image ? (
+                  <img src={item.image} alt={item.name} className="h-full w-full object-contain p-1.5" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-[9px] text-foreground/40">No image</div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1 leading-tight">
+                <p className="truncate text-[13px] font-semibold tracking-[-0.005em]">{item.name}</p>
+                <p className="mt-0.5 text-[11px] text-foreground/55">
+                  Quantity in bouquet
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5 rounded-full border border-border-subtle bg-cream/30 p-1">
+                <button
+                  type="button"
+                  aria-label="Decrease"
+                  onClick={() => onSetQty(item, count - 1)}
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-background text-foreground/70 ring-1 ring-border-subtle transition-colors hover:bg-foreground hover:text-background hover:ring-foreground"
+                >
+                  <Minus className="h-3 w-3" strokeWidth={2.5} />
+                </button>
+                <span className="min-w-[1.5rem] text-center text-[14px] font-bold tabular-nums">{count}</span>
+                <button
+                  type="button"
+                  aria-label="Increase"
+                  onClick={() => onSetQty(item, count + 1)}
+                  disabled={remaining <= 0}
+                  className="flex h-7 w-7 items-center justify-center rounded-full bg-foreground text-background ring-1 ring-foreground transition-all hover:scale-105 disabled:cursor-not-allowed disabled:bg-foreground/20 disabled:text-foreground/40 disabled:ring-foreground/20"
+                >
+                  <Plus className="h-3 w-3" strokeWidth={2.5} />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {groups.length > 0 && (
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <p className="text-[11px] text-foreground/55">
+            <span className="font-semibold text-foreground">{totalSelected}</span>/{totalMax} balloons ·{" "}
+            <span className="font-semibold text-foreground">{groups.length}</span>/{maxStyles} styles
+          </p>
+          <button
+            type="button"
+            onClick={onAdd}
+            disabled={!canAddStyle}
+            className="inline-flex items-center gap-1.5 rounded-full border border-foreground/25 bg-background px-3 py-1.5 text-[11.5px] font-semibold transition-all hover:border-foreground hover:bg-foreground hover:text-background disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-foreground/25 disabled:hover:bg-background disabled:hover:text-foreground"
+          >
+            <Plus className="h-3 w-3" strokeWidth={2.5} />
+            {groups.length >= maxStyles ? "Style limit reached" : remaining <= 0 ? "Bouquet full" : "Add another style"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
