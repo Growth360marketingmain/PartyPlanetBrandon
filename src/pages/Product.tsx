@@ -206,6 +206,27 @@ const Product = () => {
   const cartImage = isVirtualGroup
     ? selectedVgOption?.imageUrl ?? product.images[0]
     : matchedVariation?.image ?? product.images[0];
+  // Gallery: when a variation has its own image, show it first.
+  const galleryImages = (() => {
+    const variantImg = isVirtualGroup
+      ? selectedVgOption?.imageUrl
+      : matchedVariation?.image;
+    if (!variantImg) return product.images;
+    const rest = product.images.filter((src) => src !== variantImg);
+    return [variantImg, ...rest];
+  })();
+  // SKU / stock badge under price
+  const activeSku = isVirtualGroup
+    ? selectedVgOption?.sku ?? null
+    : matchedVariation?.sku ?? (product as { sku?: string | null }).sku ?? null;
+  const activeStockQty = isVirtualGroup
+    ? selectedVgOption?.stockQuantity ?? null
+    : matchedVariation?.stockQuantity ?? null;
+  const activeInStock = isVirtualGroup
+    ? selectedVgOption?.stockStatus !== "outofstock"
+    : matchedVariation
+      ? matchedVariation.inStock
+      : product.inStock;
   const cartName = isVirtualGroup && selectedVgOption
     ? selectedVgOption.sourceTitle || `${product.name} — ${selectedVgOption.optionLabel}`
     : product.name;
