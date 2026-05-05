@@ -28,6 +28,15 @@ import {
 import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
 import NotFound from "./NotFound";
+import BouquetCustomizer from "@/components/shop/pdp/BouquetCustomizer";
+import {
+  isCustomizableBouquet,
+  useCustomizerFields,
+  calcAddOnTotal,
+  valuesToCartMeta,
+  validateRequired,
+  type CustomizerValues,
+} from "@/lib/bouquet-customizer";
 
 const Product = () => {
   const { slug } = useParams();
@@ -52,6 +61,15 @@ const Product = () => {
   const [qty, setQty] = useState(1);
   // Selected option for virtual-group products
   const [vgOptionId, setVgOptionId] = useState<string | null>(null);
+  // Customizer state (only used when product is a customizable bouquet)
+  const [customValues, setCustomValues] = useState<CustomizerValues>({});
+  const [customError, setCustomError] = useState<string | null>(null);
+  const isCustomBouquet = !!product && isCustomizableBouquet(product as any);
+  const { fields: customFields } = useCustomizerFields();
+  const addOnTotal = useMemo(
+    () => (isCustomBouquet ? calcAddOnTotal(customFields, customValues) : 0),
+    [isCustomBouquet, customFields, customValues],
+  );
 
   const isVirtualGroup = !!product?.isVirtualGroup;
   const productNumericId = isVirtualGroup ? undefined : product?.id;
@@ -237,6 +255,27 @@ const Product = () => {
     : variantSummary;
 
   const handleAdd = () => {
+    if (isCustomBouquet) {
+      const missing = validateRequired(customFields, customValues);
+      if (missing.length) {
+        setCustomError(`Please choose: ${missing.join(", ")}`);
+        return;
+      }
+      setCustomError(null);
+      const meta = valuesToCartMeta(customFields, customValues);
+      addItem({
+        productId: cartProductId,
+        variationId,
+        slug: product.slug,
+        name: cartName,
+        image: cartImage,
+        price: effectivePrice + addOnTotal,
+        variantSummary: cartVariantSummary,
+        customizations: meta,
+        quantity: qty,
+      });
+      return;
+    }
     addItem({
       productId: cartProductId,
       variationId,
@@ -415,6 +454,26 @@ const Product = () => {
                     )}
                   </div>
                 </>
+              ) : isCustomBouquet ? (
+                <>
+                  <div className="h-px w-full bg-border-subtle" />
+                  <BouquetCustomizer
+                    fields={customFields}
+                    values={customValues}
+                    onChange={setCustomValues}
+                  />
+                  {addOnTotal > 0 && (
+                    <p className="text-[12.5px] text-foreground/65">
+                      Add-ons:{" "}
+                      <span className="font-semibold text-foreground">
+                        +${addOnTotal.toFixed(2)}
+                      </span>
+                    </p>
+                  )}
+                  {customError && (
+                    <p className="text-[12.5px] font-medium text-destructive">{customError}</p>
+                  )}
+                </>
               ) : hasRealVariations ? (
                 <>
                   <div className="h-px w-full bg-border-subtle" />
@@ -461,7 +520,7 @@ const Product = () => {
                   {(isVirtualGroup && !selectedVgOption) ||
                   (hasRealVariations && !allRequiredSelected)
                     ? "Select options"
-                    : `${profile.ctaPrimaryLabel} — $${(effectivePrice * qty).toFixed(2)}`}
+                    : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${(((effectivePrice + addOnTotal) * qty)).toFixed(2)}`}
                 </button>
               </div>
               <button
