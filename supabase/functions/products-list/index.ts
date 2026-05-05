@@ -139,7 +139,11 @@ Deno.serve(async (req) => {
     if (slugFilter) q = q.overlaps("category_slugs", slugFilter);
     if (featured) q = q.eq("featured", true);
     if (onSale) q = q.eq("on_sale", true);
-    if (search) q = q.ilike("name", `%${search}%`);
+    if (search) {
+      // Match on product name OR sku (case-insensitive)
+      const escaped = search.replace(/[,()]/g, " ").trim();
+      q = q.or(`name.ilike.%${escaped}%,sku.ilike.%${escaped}%`);
+    }
     if (minPrice != null && !Number.isNaN(minPrice)) q = q.gte("price", minPrice);
     if (maxPrice != null && !Number.isNaN(maxPrice)) q = q.lte("price", maxPrice);
     for (const [key, vals] of Object.entries(facetParams)) {
