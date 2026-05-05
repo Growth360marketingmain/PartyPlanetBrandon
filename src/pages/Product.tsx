@@ -345,7 +345,7 @@ const Product = () => {
   };
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-background">
+    <div className="min-h-screen w-full bg-background">
       <Header />
       <main className="pb-28 md:pb-16">
         <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-8">
