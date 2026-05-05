@@ -1,0 +1,117 @@
+import { useEffect, useState } from "react";
+import type { Product } from "./types";
+
+export type DbProductRow = {
+  id: string;
+  woo_id: number;
+  name: string;
+  slug: string;
+  product_type: string | null;
+  stock_status: string | null;
+  price: number | null;
+  regular_price: number | null;
+  sale_price: number | null;
+  on_sale: boolean;
+  featured: boolean;
+  main_image_url: string | null;
+  main_image_alt: string | null;
+  category_ids: number[];
+  category_slugs: string[];
+  category_names: string[];
+  category_paths: string[];
+  primary_category_id: number | null;
+  primary_category_slug: string | null;
+  date_created: string | null;
+};
+
+export type DbQueryOpts = {
+  category?: string;
+  includeChildren?: boolean;
+  onSale?: boolean;
+  search?: string;
+  sort?: "popular" | "newest" | "price_asc" | "price_desc";
+  page?: number;
+  perPage?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  /** facet_key -> selected values */
+  facets?: Record<string, string[]>;
+};
+
+export function dbRowToProduct(r: DbProductRow): Product {
+  const price = Number(r.regular_price ?? r.price ?? 0) || 0;
+  const sale = r.on_sale && r.sale_price != null ? Number(r.sale_price) : undefined;
+  return {
+    id: String(r.woo_id ?? r.id),
+    slug: r.slug,
+    name: r.name,
+    category: r.primary_category_slug ?? r.category_slugs[0] ?? "uncategorized",
+    categoryLabel: r.category_names[0] ?? "Uncategorized",
+    categorySlugs: r.category_slugs ?? [],
+    categoryIds: r.category_ids ?? [],
+    categoryNames: r.category_names ?? [],
+    categoryPaths: r.category_paths ?? [],
+    categoryLineages: [],
+    primaryCategoryPath: undefined,
+    primaryCategoryLineage: undefined,
+    price,
+    salePrice: sale,
+    rating: 0,
+    reviewCount: 0,
+    images: r.main_image_url ? [r.main_image_url] : [],
+    shortDescription: "",
+    description: "",
+    inStock: r.stock_status !== "outofstock",
+  };
+}
+
+type State = { rows: DbProductRow[]; total: number; loading: boolean; error: string | null };
+
+export function useDbProducts(opts: DbQueryOpts): State {
+  const key = JSON.stringify(opts);
+  const [state, setState] = useState<State>({ rows: [], total: 0, loading: true, error: null });
+
+  useEffect(() => {
+    let cancelled = false;
+    setState((s) => ({ ...s, loading: true, error: null }));
+    (async () => {
+      try {
+        const p = new URLSearchParams();
+        if (opts.category) p.set("category", opts.category);
+        if (opts.includeChildren) p.set("include_children", "1");
+        if (opts.onSale) p.set("on_sale", "1");
+        if (opts.search) p.set("search", opts.search);
+        if (opts.sort) p.set("sort", opts.sort);
+        if (opts.page) p.set("page", String(opts.page));
+        if (opts.perPage) p.set("per_page", String(opts.perPage));
+        if (opts.minPrice != null) p.set("min_price", String(opts.minPrice));
+        if (opts.maxPrice != null) p.set("max_price", String(opts.maxPrice));
+        for (const [k, vals] of Object.entries(opts.facets ?? {})) {
+          if (vals?.length) p.set(`f_${k}`, vals.join(","));
+        }
+        const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
+        const res = await fetch(`${base}?${p.toString()}`, {
+          headers: {
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        setState({
+          rows: Array.isArray(data?.products) ? data.products : [],
+          total: Number(data?.total ?? 0),
+          loading: false,
+          error: data?.error ?? null,
+        });
+      } catch (err) {
+        if (cancelled) return;
+        setState({ rows: [], total: 0, loading: false, error: err instanceof Error ? err.message : "Failed" });
+      }
+    })();
+    return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  return state;
+}

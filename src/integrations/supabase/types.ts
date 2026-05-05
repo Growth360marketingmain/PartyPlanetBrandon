@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      category_filter_config: {
+        Row: {
+          applies_to_root: string | null
+          category_slug: string | null
+          created_at: string
+          display: string
+          enabled: boolean
+          facet_key: string
+          facet_label: string
+          id: string
+          options: Json
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          applies_to_root?: string | null
+          category_slug?: string | null
+          created_at?: string
+          display?: string
+          enabled?: boolean
+          facet_key: string
+          facet_label: string
+          id?: string
+          options?: Json
+          position?: number
+          updated_at?: string
+        }
+        Update: {
+          applies_to_root?: string | null
+          category_slug?: string | null
+          created_at?: string
+          display?: string
+          enabled?: boolean
+          facet_key?: string
+          facet_label?: string
+          id?: string
+          options?: Json
+          position?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       normalization_dictionary: {
         Row: {
           confidence: number

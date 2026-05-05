@@ -7,12 +7,12 @@ import ProductGrid from "@/components/shop/ProductGrid";
 import EmptyState from "@/components/shop/EmptyState";
 import CategoryCardsRail from "@/components/shop/CategoryCardsRail";
 import CategorySidebar from "@/components/shop/CategorySidebar";
-import FilterSidebar, { type FiltersState } from "@/components/shop/filters/FilterSidebar";
+import DynamicFilterSidebar, { type DynamicFiltersState } from "@/components/shop/filters/DynamicFilterSidebar";
 import FilterDrawer from "@/components/shop/filters/FilterDrawer";
 import SortDropdown, { type SortValue } from "@/components/shop/filters/SortDropdown";
 import ActiveFilterChips from "@/components/shop/filters/ActiveFilterChips";
-import { useWooProducts } from "@/lib/woo/useWooProducts";
-import { wooToProduct } from "@/lib/woo/adapters";
+import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
+import { useCategoryFacets } from "@/lib/woo/useCategoryFacets";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
 import {
   categoryHref,
@@ -33,13 +33,18 @@ const Shop = () => {
   const chain = useMemo(() => findCategoryBySlugPath(activePath), [activePath]);
   const activeLeaf: Category | undefined = chain[chain.length - 1];
 
-  const [filters, setFilters] = useState<FiltersState>(() => ({
-    onSaleOnly: params.get("sale") === "1",
-    minPrice: params.get("min") ? Number(params.get("min")) : undefined,
-    maxPrice: params.get("max") ? Number(params.get("max")) : undefined,
-    colors: params.get("colors")?.split(",").filter(Boolean),
-    audience: params.get("audience")?.split(",").filter(Boolean),
-  }));
+  const [filters, setFilters] = useState<DynamicFiltersState>(() => {
+    const facets: Record<string, string[]> = {};
+    for (const [k, v] of params.entries()) {
+      if (k.startsWith("f_") && v) facets[k.slice(2)] = v.split(",").filter(Boolean);
+    }
+    return {
+      onSaleOnly: params.get("sale") === "1",
+      minPrice: params.get("min") ? Number(params.get("min")) : undefined,
+      maxPrice: params.get("max") ? Number(params.get("max")) : undefined,
+      facets,
+    };
+  });
   const [sort, setSort] = useState<SortValue>((params.get("sort") as SortValue) || "featured");
 
   // When the category path changes (e.g. the user clicks a tile in the rail),
@@ -51,7 +56,7 @@ const Shop = () => {
       isFirstPathRender.current = false;
       return;
     }
-    setFilters({});
+    setFilters({ facets: {} });
     setSort("featured");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
@@ -62,8 +67,9 @@ const Shop = () => {
     if (filters.onSaleOnly) next.set("sale", "1");
     if (filters.minPrice != null) next.set("min", String(filters.minPrice));
     if (filters.maxPrice != null) next.set("max", String(filters.maxPrice));
-    if (filters.colors?.length) next.set("colors", filters.colors.join(","));
-    if (filters.audience?.length) next.set("audience", filters.audience.join(","));
+    for (const [k, vals] of Object.entries(filters.facets)) {
+      if (vals.length) next.set(`f_${k}`, vals.join(","));
+    }
     if (sort !== "featured") next.set("sort", sort);
     setParams(next, { replace: true });
   }, [filters, sort, setParams]);
@@ -80,23 +86,35 @@ const Shop = () => {
       ? (topSlug as EditorialSlug)
       : undefined;
 
-  const { products: wooProducts } = useWooProducts({
-    editorial: editorialSlug,
-    category: isLeafQuery ? leafSlug : undefined,
+  const sortMap: Record<SortValue, "popular" | "newest" | "price_asc" | "price_desc"> = {
+    featured: "popular",
+    newest: "newest",
+    "price-asc": "price_asc",
+    "price-desc": "price_desc",
+    rating: "popular",
+  };
+
+  const queryCategory = isLeafQuery ? leafSlug : undefined;
+  const { rows, total, loading } = useDbProducts({
+    category: queryCategory,
     includeChildren: isLeafQuery,
+    onSale: filters.onSaleOnly,
+    sort: sortMap[sort] ?? "popular",
     perPage: 48,
+    minPrice: filters.minPrice,
+    maxPrice: filters.maxPrice,
+    facets: filters.facets,
+  });
+  const products = useMemo(() => rows.map(dbRowToProduct), [rows]);
+
+  const { facets: facetConfig, loading: facetsLoading } = useCategoryFacets({
+    category: queryCategory,
+    editorial: editorialSlug,
+    includeChildren: isLeafQuery,
   });
 
-  const liveProducts = useMemo(
-    () => wooProducts.map(wooToProduct),
-    [wooProducts],
-  );
-
-  const products = liveProducts;
-  const total = liveProducts.length;
-
   const reset = () => {
-    setFilters({});
+    setFilters({ facets: {} });
     setSort("featured");
   };
 
@@ -153,7 +171,13 @@ const Shop = () => {
                     <CategorySidebar activePath={activePath} />
                   </div>
                   <div className="rounded-[14px] bg-card p-5 ring-1 ring-header-border/80 shadow-soft">
-                    <FilterSidebar value={filters} onChange={setFilters} onReset={reset} activePath={activePath} />
+                    <DynamicFilterSidebar
+                      facets={facetConfig}
+                      value={filters}
+                      onChange={setFilters}
+                      onReset={reset}
+                      loading={facetsLoading}
+                    />
                   </div>
                 </div>
               </aside>
@@ -168,6 +192,8 @@ const Shop = () => {
                       onReset={reset}
                       resultCount={total}
                       activePath={activePath}
+                      facets={facetConfig}
+                      loading={facetsLoading}
                     />
                     <p className="text-[13px] text-foreground/65">
                       Showing{" "}
@@ -179,10 +205,10 @@ const Shop = () => {
                 </div>
 
                 <div className="mb-4">
-                  <ActiveFilterChips value={filters} onChange={setFilters} />
+                  <ActiveFilterChips value={filters} onChange={setFilters} facets={facetConfig} />
                 </div>
 
-                {products.length === 0 ? (
+                {!loading && products.length === 0 ? (
                   <EmptyState
                     title="No products match your filters"
                     description="Try clearing a filter or browse all products."
