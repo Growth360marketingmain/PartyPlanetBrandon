@@ -28,8 +28,13 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-const sameLine = (a: CartItem, b: { productId: string; variantSummary?: string }) =>
-  a.productId === b.productId && (a.variantSummary ?? "") === (b.variantSummary ?? "");
+const sameLine = (
+  a: CartItem,
+  b: { productId: string; variationId?: string; variantSummary?: string },
+) =>
+  a.productId === b.productId &&
+  (a.variationId ?? "") === (b.variationId ?? "") &&
+  (a.variantSummary ?? "") === (b.variantSummary ?? "");
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<CartItem[]>(() => {
