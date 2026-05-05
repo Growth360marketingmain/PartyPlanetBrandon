@@ -11,8 +11,6 @@ export const MetaRow = ({ product }: { product: Product }) => {
 
   const items: Array<{ key: string; icon: LucideIcon; label: string; value: React.ReactNode }> = [];
   for (const m of profile.meta) {
-    if (m === "sku")
-      items.push({ key: "sku", icon: Hash, label: "SKU", value: sku });
     if (m === "brand")
       items.push({
         key: "brand",
