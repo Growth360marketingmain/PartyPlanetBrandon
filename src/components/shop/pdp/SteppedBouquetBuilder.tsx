@@ -130,6 +130,14 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
     if (next.length >= max) setPicker(null);
   };
 
+  // Pool readiness — a step can't proceed if the curated pool is smaller than required.
+  const poolReady = {
+    topper: items.topper.length >= rule.topper_count,
+    latex: items.latex.length >= rule.latex_count,
+    weight: items.weight.length >= rule.weight_count,
+  };
+  const poolWarning = !loading && (!poolReady.topper || !poolReady.latex || !poolReady.weight);
+
   const removePick = (kind: ItemKind, index: number) => {
     const next = [...selection[kind]];
     next.splice(index, 1);
@@ -141,6 +149,15 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
       {loading && (
         <div className="flex items-center gap-2 rounded-2xl border border-border-subtle bg-cream/40 p-4 text-[12.5px] text-foreground/60">
           <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading balloons…
+        </div>
+      )}
+
+      {poolWarning && (
+        <div className="rounded-2xl border border-amber-300/60 bg-amber-50 p-3 text-[12px] text-amber-900">
+          This bouquet isn't fully configured yet — not enough builder products are available.
+          {!poolReady.topper && ` Toppers: ${items.topper.length}/${rule.topper_count}.`}
+          {!poolReady.latex && ` Latex: ${items.latex.length}/${rule.latex_count}.`}
+          {!poolReady.weight && ` Weights: ${items.weight.length}/${rule.weight_count}.`}
         </div>
       )}
 
