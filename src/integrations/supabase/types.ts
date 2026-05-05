@@ -59,6 +59,89 @@ export type Database = {
         }
         Relationships: []
       }
+      bouquet_slot_items: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          position: number
+          slot_id: string
+          woo_product_id: number
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          position?: number
+          slot_id: string
+          woo_product_id: number
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          position?: number
+          slot_id?: string
+          woo_product_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bouquet_slot_items_slot_id_fkey"
+            columns: ["slot_id"]
+            isOneToOne: false
+            referencedRelation: "bouquet_slots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bouquet_slots: {
+        Row: {
+          col_index: number
+          created_at: string
+          enabled: boolean
+          helper_text: string | null
+          id: string
+          label: string
+          optional_label: string | null
+          position: number
+          required: boolean
+          row_index: number
+          slot_key: string
+          slot_type: string
+          updated_at: string
+        }
+        Insert: {
+          col_index?: number
+          created_at?: string
+          enabled?: boolean
+          helper_text?: string | null
+          id?: string
+          label: string
+          optional_label?: string | null
+          position?: number
+          required?: boolean
+          row_index?: number
+          slot_key: string
+          slot_type: string
+          updated_at?: string
+        }
+        Update: {
+          col_index?: number
+          created_at?: string
+          enabled?: boolean
+          helper_text?: string | null
+          id?: string
+          label?: string
+          optional_label?: string | null
+          position?: number
+          required?: boolean
+          row_index?: number
+          slot_key?: string
+          slot_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       category_filter_config: {
         Row: {
           applies_to_root: string | null
