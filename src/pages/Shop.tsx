@@ -11,6 +11,9 @@ import DynamicFilterSidebar, { type DynamicFiltersState } from "@/components/sho
 import FilterDrawer from "@/components/shop/filters/FilterDrawer";
 import SortDropdown, { type SortValue } from "@/components/shop/filters/SortDropdown";
 import ActiveFilterChips from "@/components/shop/filters/ActiveFilterChips";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Search, X } from "lucide-react";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
 import { useCategoryFacets } from "@/lib/woo/useCategoryFacets";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
@@ -47,6 +50,14 @@ const Shop = () => {
   });
   const [sort, setSort] = useState<SortValue>((params.get("sort") as SortValue) || "featured");
 
+  // In-page search box (debounced) — scoped to the current category.
+  const [searchInput, setSearchInput] = useState<string>(params.get("q") ?? "");
+  const [searchQuery, setSearchQuery] = useState<string>(params.get("q") ?? "");
+  useEffect(() => {
+    const t = setTimeout(() => setSearchQuery(searchInput.trim()), 250);
+    return () => clearTimeout(t);
+  }, [searchInput]);
+
   // When the category path changes (e.g. the user clicks a tile in the rail),
   // reset transient filters so stale chips like "audience=kids" don't leak
   // across categories. Skip the very first render so initial URL params load.
@@ -58,6 +69,8 @@ const Shop = () => {
     }
     setFilters({ facets: {} });
     setSort("featured");
+    setSearchInput("");
+    setSearchQuery("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
@@ -71,8 +84,9 @@ const Shop = () => {
       if (vals.length) next.set(`f_${k}`, vals.join(","));
     }
     if (sort !== "featured") next.set("sort", sort);
+    if (searchQuery) next.set("q", searchQuery);
     setParams(next, { replace: true });
-  }, [filters, sort, setParams]);
+  }, [filters, sort, searchQuery, setParams]);
 
   // Routing strategy:
   //  - /shop                       -> latest products
@@ -99,6 +113,7 @@ const Shop = () => {
     category: queryCategory,
     includeChildren: isLeafQuery,
     onSale: filters.onSaleOnly,
+    search: searchQuery || undefined,
     sort: sortMap[sort] ?? "popular",
     perPage: 48,
     minPrice: filters.minPrice,
@@ -116,6 +131,8 @@ const Shop = () => {
   const reset = () => {
     setFilters({ facets: {} });
     setSort("featured");
+    setSearchInput("");
+    setSearchQuery("");
   };
 
   const isRoot = activePath.length === 0;
@@ -199,9 +216,41 @@ const Shop = () => {
                       Showing{" "}
                       <strong className="font-semibold text-foreground tabular-nums">{total}</strong>{" "}
                       {total === 1 ? "product" : "products"}
+                      {searchQuery && (
+                        <> for &ldquo;<span className="font-medium text-foreground">{searchQuery}</span>&rdquo;</>
+                      )}
                     </p>
                   </div>
-                  <SortDropdown value={sort} onChange={setSort} />
+                  <div className="flex items-center gap-2">
+                    <div className="relative">
+                      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/45" />
+                      <Input
+                        type="search"
+                        value={searchInput}
+                        onChange={(e) => setSearchInput(e.target.value)}
+                        placeholder={
+                          activeLeaf
+                            ? `Search in ${activeLeaf.name}…`
+                            : "Search products or SKU…"
+                        }
+                        className="h-9 w-[220px] pl-8 pr-8 text-[13px]"
+                        aria-label="Search products in this category"
+                      />
+                      {searchInput && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setSearchInput("")}
+                          className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-foreground/55 hover:text-foreground"
+                          aria-label="Clear search"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                    <SortDropdown value={sort} onChange={setSort} />
+                  </div>
                 </div>
 
                 <div className="mb-4">
