@@ -157,7 +157,16 @@ const Shop = () => {
     maxPrice: debouncedFilters.maxPrice,
     facets: debouncedFilters.facets,
   });
-  const activeSizeFilter = debouncedFilters.facets?.size_norm?.[0];
+  // Size emphasis can come from either an explicit facet filter OR from the
+  // current category slug being a size leaf (e.g. /shop/balloons/latex/5-inch).
+  const slugToSize = (slug?: string): string | undefined => {
+    if (!slug) return undefined;
+    const m = slug.match(/^(\d+)-inch$/i);
+    return m ? `${m[1]} inch` : undefined;
+  };
+  const facetSize = debouncedFilters.facets?.size_norm?.[0];
+  const routeSize = slugToSize(leafSlug);
+  const activeSizeFilter = facetSize ?? routeSize;
   const products = useMemo(
     () =>
       rows.map((r) => {
