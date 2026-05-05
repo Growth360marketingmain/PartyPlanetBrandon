@@ -16,6 +16,7 @@ import Auth from "./pages/Auth.tsx";
 import AdminAudit from "./pages/admin/Audit.tsx";
 import AdminClassification from "./pages/admin/Classification.tsx";
 import AdminVirtualGroups from "./pages/admin/VirtualGroups.tsx";
+import AdminDebug from "./pages/admin/Debug.tsx";
 
 // Single QueryClient — also powers the WooGraphQL data layer in src/lib/woo.
 const queryClient = new QueryClient({
@@ -47,6 +48,7 @@ const App = () => (
             <Route path="/admin/audit" element={<AdminAudit />} />
             <Route path="/admin/classification" element={<AdminClassification />} />
             <Route path="/admin/virtual-groups" element={<AdminVirtualGroups />} />
+            <Route path="/admin/debug" element={<AdminDebug />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
