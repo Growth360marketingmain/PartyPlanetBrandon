@@ -442,13 +442,26 @@ async function suggest(supabase: any, productType: "costume" | "latex_balloon", 
   }
 
   const filtered = all.filter((p) => productType === "costume" ? isCostume(p) : isLatexBalloon(p));
+  const debug = { rejects: [] as Reject[], stats: {} as Record<string, number> };
+  debug.stats[`${productType}_total_scanned`] = filtered.length;
+  debug.stats.all_products_scanned = all.length;
 
-  const simple = buildSimpleSizeGroups(filtered, productType);
+  const simple = buildSimpleSizeGroups(filtered, productType, debug);
   const variable = buildVariableGroups(filtered, productType);
+  debug.stats[`${productType}_simple_groups`] = simple.length;
+  debug.stats[`${productType}_variable_groups`] = variable.length;
+
   const proposals = [...simple, ...variable].sort((a, b) => b.confidence - a.confidence);
 
+  // Cap rejects to first 200 to keep response small
+  const rejectedSample = debug.rejects.slice(0, 200);
+
   if (dryRun) {
-    return { proposals, counts: { candidates: filtered.length, simple_groups: simple.length, variable_groups: variable.length } };
+    return {
+      proposals,
+      counts: { candidates: filtered.length, simple_groups: simple.length, variable_groups: variable.length },
+      debug: { stats: debug.stats, rejected: rejectedSample, rejected_total: debug.rejects.length },
+    };
   }
 
   // Persist as suggestions (only if a group with the same slug doesn't already exist).
@@ -485,7 +498,12 @@ async function suggest(supabase: any, productType: "costume" | "latex_balloon", 
     await supabase.from("virtual_product_options").insert(rows);
     inserted++;
   }
-  return { inserted, total_proposals: proposals.length, counts: { candidates: filtered.length } };
+  return {
+    inserted,
+    total_proposals: proposals.length,
+    counts: { candidates: filtered.length },
+    debug: { stats: debug.stats, rejected: rejectedSample, rejected_total: debug.rejects.length },
+  };
 }
 
 Deno.serve(async (req) => {
