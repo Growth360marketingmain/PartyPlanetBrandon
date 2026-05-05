@@ -20,7 +20,6 @@ import {
   useRelatedProducts,
   useProducts,
   useCart,
-  buildWooCheckoutUrl,
   useProductVariations,
   findMatchingVariation,
   useDbProductBySlug,
@@ -29,6 +28,14 @@ import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
 import NotFound from "./NotFound";
 import VisualBouquetBuilder from "@/components/shop/pdp/VisualBouquetBuilder";
+import SteppedBouquetBuilder, {
+  emptySteppedSelection,
+  isSteppedSelectionComplete,
+  steppedSelectionToCartMeta,
+  steppedExtras,
+  type SteppedSelection,
+} from "@/components/shop/pdp/SteppedBouquetBuilder";
+import { useBouquetRule } from "@/lib/bouquet-rules";
 import {
   isCallToOrder,
   CALL_TO_ORDER_PHONE_TEL,
@@ -69,15 +76,23 @@ const Product = () => {
   const [vgOptionId, setVgOptionId] = useState<string | null>(null);
   // Visual bouquet builder state (only used when product is a customizable bouquet)
   const [slotSelection, setSlotSelection] = useState<SlotSelection>({});
+  const [steppedSelection, setSteppedSelection] = useState<SteppedSelection>(emptySteppedSelection);
   const [customError, setCustomError] = useState<string | null>(null);
   const isCustomBouquet = !!product && isCustomizableBouquet(product as any);
   const callToOrder = !!product && isCallToOrder(product.slug);
   const { slots: bouquetSlots } = useBouquetSlots();
+  const wooIdNum = product ? Number((product as any).id) : undefined;
+  const { rule: bouquetRule } = useBouquetRule(isCustomBouquet ? wooIdNum : undefined);
+  const useStepped = isCustomBouquet && !!bouquetRule;
   const bouquetMissingSlots = useMemo(
     () => (isCustomBouquet ? validateSlotSelection(bouquetSlots, slotSelection) : []),
     [isCustomBouquet, bouquetSlots, slotSelection],
   );
-  const bouquetReady = isCustomBouquet ? bouquetMissingSlots.length === 0 : true;
+  const bouquetReady = !isCustomBouquet
+    ? true
+    : useStepped
+      ? isSteppedSelectionComplete(bouquetRule!, steppedSelection)
+      : bouquetMissingSlots.length === 0;
 
   const isVirtualGroup = !!product?.isVirtualGroup;
   const productNumericId = isVirtualGroup ? undefined : product?.id;
