@@ -28,7 +28,7 @@ import {
 import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
 import NotFound from "./NotFound";
-import BouquetCustomizer from "@/components/shop/pdp/BouquetCustomizer";
+import VisualBouquetBuilder from "@/components/shop/pdp/VisualBouquetBuilder";
 import {
   isCallToOrder,
   CALL_TO_ORDER_PHONE_TEL,
@@ -36,12 +36,13 @@ import {
 } from "@/config/callToOrderProducts";
 import {
   isCustomizableBouquet,
-  useCustomizerFields,
-  calcAddOnTotal,
-  valuesToCartMeta,
-  validateRequired,
-  type CustomizerValues,
 } from "@/lib/bouquet-customizer";
+import {
+  useBouquetSlots,
+  validateSlotSelection,
+  selectionToCartMeta,
+  type SlotSelection,
+} from "@/lib/bouquet-slots";
 
 const Product = () => {
   const { slug } = useParams();
@@ -66,16 +67,12 @@ const Product = () => {
   const [qty, setQty] = useState(1);
   // Selected option for virtual-group products
   const [vgOptionId, setVgOptionId] = useState<string | null>(null);
-  // Customizer state (only used when product is a customizable bouquet)
-  const [customValues, setCustomValues] = useState<CustomizerValues>({});
+  // Visual bouquet builder state (only used when product is a customizable bouquet)
+  const [slotSelection, setSlotSelection] = useState<SlotSelection>({});
   const [customError, setCustomError] = useState<string | null>(null);
   const isCustomBouquet = !!product && isCustomizableBouquet(product as any);
   const callToOrder = !!product && isCallToOrder(product.slug);
-  const { fields: customFields } = useCustomizerFields();
-  const addOnTotal = useMemo(
-    () => (isCustomBouquet ? calcAddOnTotal(customFields, customValues) : 0),
-    [isCustomBouquet, customFields, customValues],
-  );
+  const { slots: bouquetSlots } = useBouquetSlots();
 
   const isVirtualGroup = !!product?.isVirtualGroup;
   const productNumericId = isVirtualGroup ? undefined : product?.id;
