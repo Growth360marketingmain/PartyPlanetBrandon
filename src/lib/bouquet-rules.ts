@@ -27,6 +27,9 @@ export type BouquetRule = {
   latex_count: number;
   weight_count: number;
   max_latex_colors: number;
+  topper_woo_ids: number[];
+  latex_woo_ids: number[];
+  weight_woo_ids: number[];
   treatment_enabled: boolean;
   treatment_flat_price: number;
   treatment_per_balloon_price: number;
@@ -59,6 +62,9 @@ function rowToRule(row: any): BouquetRule {
     latex_count: Number(row.latex_count ?? 5),
     weight_count: Number(row.weight_count ?? 1),
     max_latex_colors: Number(row.max_latex_colors ?? 3),
+    topper_woo_ids: Array.isArray(row.topper_woo_ids) ? row.topper_woo_ids.map(Number) : [],
+    latex_woo_ids: Array.isArray(row.latex_woo_ids) ? row.latex_woo_ids.map(Number) : [],
+    weight_woo_ids: Array.isArray(row.weight_woo_ids) ? row.weight_woo_ids.map(Number) : [],
     treatment_enabled: !!row.treatment_enabled,
     treatment_flat_price: Number(row.treatment_flat_price ?? 0),
     treatment_per_balloon_price: Number(row.treatment_per_balloon_price ?? 0),
