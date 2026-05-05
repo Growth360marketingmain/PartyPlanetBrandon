@@ -344,13 +344,15 @@ const Product = () => {
                 </h1>
               </div>
 
-              <div className="flex items-center gap-2.5 text-[12.5px] text-foreground/65">
-                <Stars rating={product.rating} size={13} />
-                <span aria-hidden className="text-foreground/30">·</span>
-                <a href="#reviews" className="underline-offset-2 hover:underline">
-                  {product.reviewCount} happy partygoer{product.reviewCount === 1 ? "" : "s"}
-                </a>
-              </div>
+              {!isCustomBouquet && (
+                <div className="flex items-center gap-2.5 text-[12.5px] text-foreground/65">
+                  <Stars rating={product.rating} size={13} />
+                  <span aria-hidden className="text-foreground/30">·</span>
+                  <a href="#reviews" className="underline-offset-2 hover:underline">
+                    {product.reviewCount} happy partygoer{product.reviewCount === 1 ? "" : "s"}
+                  </a>
+                </div>
+              )}
 
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
                 <span className="font-display text-[36px] sm:text-[40px] font-medium leading-none tracking-[-0.02em] text-foreground">
@@ -386,35 +388,39 @@ const Product = () => {
                 </div>
               )}
 
-              <p className="text-[13.5px] leading-relaxed text-foreground/70">
-                {product.shortDescription}
-              </p>
+              {!isCustomBouquet && (
+                <>
+                  <p className="text-[13.5px] leading-relaxed text-foreground/70">
+                    {product.shortDescription}
+                  </p>
 
-              <div
-                className={`flex items-start gap-3 rounded-2xl p-3 sm:p-3.5 ring-1 backdrop-blur-sm ${fulfillTone.surface}`}
-              >
-                <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${fulfillTone.chip}`}
-                >
-                  <FulfillIcon className="h-4 w-4" strokeWidth={2.25} />
-                </span>
-                <span className="flex min-w-0 flex-col leading-tight">
-                  <span className={`text-[13px] font-semibold tracking-[-0.005em] ${fulfillTone.heading}`}>
-                    {profile.fulfillment.primary}
-                  </span>
-                  <span className={`mt-0.5 text-[11.5px] font-medium ${fulfillTone.sub}`}>
-                    {profile.fulfillment.tone === "stock"
-                      ? `In stock — ${available} ready${
-                          profile.fulfillment.secondary ? ` · ${profile.fulfillment.secondary}` : ""
-                        }`
-                      : profile.fulfillment.secondary}
-                  </span>
-                </span>
-              </div>
+                  <div
+                    className={`flex items-start gap-3 rounded-2xl p-3 sm:p-3.5 ring-1 backdrop-blur-sm ${fulfillTone.surface}`}
+                  >
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${fulfillTone.chip}`}
+                    >
+                      <FulfillIcon className="h-4 w-4" strokeWidth={2.25} />
+                    </span>
+                    <span className="flex min-w-0 flex-col leading-tight">
+                      <span className={`text-[13px] font-semibold tracking-[-0.005em] ${fulfillTone.heading}`}>
+                        {profile.fulfillment.primary}
+                      </span>
+                      <span className={`mt-0.5 text-[11.5px] font-medium ${fulfillTone.sub}`}>
+                        {profile.fulfillment.tone === "stock"
+                          ? `In stock — ${available} ready${
+                              profile.fulfillment.secondary ? ` · ${profile.fulfillment.secondary}` : ""
+                            }`
+                          : profile.fulfillment.secondary}
+                      </span>
+                    </span>
+                  </div>
 
-              <div className="h-px w-full bg-border-subtle" />
+                  <div className="h-px w-full bg-border-subtle" />
 
-              <Highlights items={highlights} />
+                  <Highlights items={highlights} />
+                </>
+              )}
 
               {isVirtualGroup && product.virtualOptions && product.virtualOptions.length > 0 ? (
                 <>
@@ -553,9 +559,11 @@ const Product = () => {
           </div>
 
           {/* Tabs: Description / Reviews */}
-          <section id="reviews" className="mt-20 md:mt-24">
-            <ProductTabs product={product} />
-          </section>
+          {!isCustomBouquet && (
+            <section id="reviews" className="mt-20 md:mt-24">
+              <ProductTabs product={product} />
+            </section>
+          )}
 
           {/* Recently viewed / Related */}
           {recentlyViewed.length > 0 && (
