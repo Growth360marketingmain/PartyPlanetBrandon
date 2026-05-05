@@ -175,12 +175,25 @@ Deno.serve(async (req) => {
     const { data, error, count } = await q;
     if (error) throw error;
 
-    // Prefer precomputed category counts when available
+    // Prefer precomputed category counts when available; fall back to a
+    // head-only exact count if precomputed values are missing/stale.
     let total = count ?? 0;
     if (!hasExtraFilters && resolvedCategory) {
-      total = includeChildren
-        ? (resolvedCategory.descendant_product_count || resolvedCategory.product_count || total)
-        : (resolvedCategory.product_count || total);
+      const pre = includeChildren
+        ? (resolvedCategory.descendant_product_count || resolvedCategory.product_count)
+        : resolvedCategory.product_count;
+      if (pre && pre > 0) {
+        total = pre;
+      } else {
+        let hq = supabase
+          .from("products")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "publish")
+          .in("catalog_visibility", ["visible", "catalog"])
+          .overlaps("category_slugs", slugFilter!);
+        const { count: headCount } = await hq;
+        total = headCount ?? 0;
+      }
     } else if (!hasExtraFilters && !resolvedCategory) {
       // Global shop — single head-only exact count (no row payload, fast).
       const { count: headCount } = await supabase
