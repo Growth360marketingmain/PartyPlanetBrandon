@@ -287,7 +287,7 @@ const Product = () => {
           <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-16">
             {/* LEFT: Gallery — dominant */}
             <div className="lg:col-span-7">
-              <Gallery images={product.images} alt={product.name} />
+              <Gallery images={galleryImages} alt={product.name} />
             </div>
 
             {/* CENTER: Info */}
@@ -325,6 +325,24 @@ const Product = () => {
                   </>
                 )}
               </div>
+
+              {(activeSku || activeStockQty != null) && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-foreground/60">
+                  {activeSku && (
+                    <span>
+                      <span className="font-semibold uppercase tracking-[0.14em] text-foreground/45">SKU</span>{" "}
+                      <span className="font-medium text-foreground/80">{activeSku}</span>
+                    </span>
+                  )}
+                  {activeSku && activeStockQty != null && <span aria-hidden className="text-foreground/30">·</span>}
+                  {activeStockQty != null && activeStockQty > 0 && activeInStock && (
+                    <span className="font-medium text-sage">{activeStockQty} in stock</span>
+                  )}
+                  {!activeInStock && (
+                    <span className="font-semibold text-destructive">Out of stock</span>
+                  )}
+                </div>
+              )}
 
               <p className="text-[13.5px] leading-relaxed text-foreground/70">
                 {product.shortDescription}
