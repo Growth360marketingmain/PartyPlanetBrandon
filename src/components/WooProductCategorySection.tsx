@@ -2,7 +2,8 @@ import { useMemo } from "react";
 import ProductCategorySection, {
   type CategoryProduct,
 } from "@/components/ProductCategorySection";
-import { useWooProducts, formatWooPrice } from "@/lib/woo/useWooProducts";
+import { useDbProducts } from "@/lib/woo/useDbProducts";
+import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
 
 type Props = {
   title: string;
@@ -29,18 +30,28 @@ const WooProductCategorySection = ({
   seeAllHref,
   perPage = 10,
 }: Props) => {
-  const { products, loading, error } = useWooProducts({ category, editorial, perPage });
+  const editorialList = editorial ? EDITORIAL_TO_WOO[editorial as EditorialSlug] : undefined;
+  const { rows: products, loading, error } = useDbProducts({
+    category: !editorialList ? category : undefined,
+    categories: editorialList,
+    includeChildren: true,
+    sort: "featured",
+    perPage,
+  });
 
   const items: CategoryProduct[] = useMemo(
     () =>
-      products.map((p) => ({
-        name: p.name,
-        image: p.images[0]?.src ?? "",
-        priceRange: formatWooPrice(p.prices),
-        href: `/product/${p.slug}`,
-        rating: p.average_rating ? Number(p.average_rating) : undefined,
-        reviewCount: p.review_count,
-      })),
+      products.map((p) => {
+        const sale = p.sale_price && Number(p.sale_price) > 0 ? Number(p.sale_price) : null;
+        const reg = Number(p.regular_price ?? 0) || Number(p.price ?? 0) || 0;
+        const display = sale ?? reg;
+        return {
+          name: p.name,
+          image: p.main_image_url ?? "",
+          priceRange: display ? `$${display.toFixed(2)}` : "",
+          href: `/product/${p.slug}`,
+        };
+      }),
     [products],
   );
 
