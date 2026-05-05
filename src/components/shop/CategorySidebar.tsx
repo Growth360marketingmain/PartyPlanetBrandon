@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Search, X } from "lucide-react";
 import {
@@ -35,6 +35,7 @@ export const CategorySidebar = ({
 
   const [mode, setMode] = useState<CatalogMode>(activeMode);
   const [query, setQuery] = useState("");
+  const [openTopState, setOpenTopState] = useState<string | undefined>(undefined);
 
   const trimmed = query.trim().toLowerCase();
   const isSearching = trimmed.length > 0;
@@ -62,11 +63,17 @@ export const CategorySidebar = ({
     return tops.filter((t) => matchedChainSlugs?.has(t.slug));
   }, [mode, isSearching, matchedChainSlugs]);
 
-  const openTop = isSearching
+  // Seed open branch from active path / search result, but let the user override.
+  const derivedOpen = isSearching
     ? visibleTops[0]?.slug
     : activeMode === mode
       ? activeChain[0]?.slug
       : undefined;
+  useEffect(() => {
+    setOpenTopState(derivedOpen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [derivedOpen, mode, isSearching]);
+  const openTop = openTopState;
 
   return (
     <nav aria-label="Shop categories" className="flex flex-col">
@@ -140,8 +147,7 @@ export const CategorySidebar = ({
           type="single"
           collapsible
           value={openTop}
-          // controlled value forces re-render when search/mode changes
-          onValueChange={() => {}}
+          onValueChange={(v) => setOpenTopState(v || undefined)}
           className="w-full -mx-1"
         >
           {visibleTops.map((top) => (
@@ -235,10 +241,13 @@ const SubcategoryList = ({
             activePath &&
             activePath.length > parentChain.length &&
             activePath[parentChain.length] === child.slug;
-          const openValue = isSearching || childIsActive ? child.slug : undefined;
           return (
             <li key={child.slug}>
-              <Accordion type="single" collapsible value={openValue} onValueChange={() => {}}>
+              <Accordion
+                type="single"
+                collapsible
+                defaultValue={isSearching || childIsActive ? child.slug : undefined}
+              >
                 <AccordionItem value={child.slug} className="border-0">
                   <AccordionTrigger className="rounded-md px-2 py-1.5 text-[13.5px] font-normal text-foreground/80 hover:bg-sage-soft/60 hover:no-underline">
                     <span className="text-left">
