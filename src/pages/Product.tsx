@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { ShoppingBag, ArrowRight, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone } from "lucide-react";
+import { ShoppingBag, ArrowRight, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone, Store, ShieldOff, ShoppingBasket, Wand2 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
@@ -73,6 +73,11 @@ const Product = () => {
   const isCustomBouquet = !!product && isCustomizableBouquet(product as any);
   const callToOrder = !!product && isCallToOrder(product.slug);
   const { slots: bouquetSlots } = useBouquetSlots();
+  const bouquetMissingSlots = useMemo(
+    () => (isCustomBouquet ? validateSlotSelection(bouquetSlots, slotSelection) : []),
+    [isCustomBouquet, bouquetSlots, slotSelection],
+  );
+  const bouquetReady = isCustomBouquet ? bouquetMissingSlots.length === 0 : true;
 
   const isVirtualGroup = !!product?.isVirtualGroup;
   const productNumericId = isVirtualGroup ? undefined : product?.id;
@@ -174,7 +179,9 @@ const Product = () => {
       : true;
   const ctaDisabled = isVirtualGroup
     ? !selectedVgOption || selectedVgOption.stockStatus === "outofstock"
-    : hasRealVariations && (!allRequiredSelected || !matchedVariation || !matchedVariation.inStock);
+    : isCustomBouquet
+      ? !bouquetReady
+      : hasRealVariations && (!allRequiredSelected || !matchedVariation || !matchedVariation.inStock);
   const { available } = getStockNumbers(product);
   const profile = getProductProfile(product);
   const FulfillIcon =
@@ -184,7 +191,9 @@ const Product = () => {
         ? Palette
         : profile.fulfillment.tone === "delivery"
           ? Truck
-          : Package;
+          : profile.fulfillment.tone === "pickup"
+            ? Store
+            : Package;
   // Premium per-tone treatment: soft gradient surface, tinted ring, matching
   // icon chip. Uses semantic logo tokens so light/dark stay in sync.
   const fulfillTone = {
@@ -215,6 +224,13 @@ const Product = () => {
       heading: "text-[hsl(var(--logo-blue))]",
       sub: "text-[hsl(var(--logo-blue)/0.75)]",
       chip: "bg-[hsl(var(--logo-blue))] text-white shadow-[0_4px_12px_-4px_hsl(var(--logo-blue)/0.55)]",
+    },
+    pickup: {
+      surface:
+        "bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.55),hsl(var(--sage-soft)/0.10))] ring-sage/25",
+      heading: "text-foreground",
+      sub: "text-foreground/60",
+      chip: "bg-sage text-sage-foreground shadow-[0_4px_12px_-4px_hsl(var(--sage)/0.55)]",
     },
   }[profile.fulfillment.tone];
   const recentlyViewed = (
@@ -466,6 +482,27 @@ const Product = () => {
               ) : isCustomBouquet ? (
                 <>
                   <div className="h-px w-full bg-border-subtle" />
+                  {/* Bouquet fulfillment + rules strip */}
+                  <div className="grid gap-2 rounded-2xl bg-[linear-gradient(135deg,hsl(var(--logo-blue)/0.10),hsl(var(--logo-pink)/0.06))] p-3.5 ring-1 ring-[hsl(var(--logo-blue)/0.22)]">
+                    <div className="flex items-start gap-2.5">
+                      <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--logo-blue))]" strokeWidth={2.25} />
+                      <p className="text-[12.5px] leading-snug text-foreground/80">
+                        <span className="font-semibold text-foreground">Local delivery from our shop</span> or free in-store pickup. Bouquets are the only items we deliver.
+                      </p>
+                    </div>
+                    <div className="flex items-start gap-2.5">
+                      <ShoppingBasket className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--logo-pink))]" strokeWidth={2.25} />
+                      <p className="text-[12.5px] leading-snug text-foreground/80">
+                        <span className="font-semibold text-foreground">Transport bag included</span> — required to keep balloons photo-ready.
+                      </p>
+                    </div>
+                    <div className="flex items-start gap-2.5">
+                      <ShieldOff className="mt-0.5 h-4 w-4 shrink-0 text-foreground/55" strokeWidth={2.25} />
+                      <p className="text-[12.5px] leading-snug text-foreground/80">
+                        <span className="font-semibold text-foreground">Final sale</span> — custom bouquets are non-returnable.
+                      </p>
+                    </div>
+                  </div>
                   <VisualBouquetBuilder
                     baseImageUrl={product.images[0]}
                     baseName={product.name}
@@ -474,6 +511,12 @@ const Product = () => {
                   />
                   {customError && (
                     <p className="text-[12.5px] font-medium text-destructive">{customError}</p>
+                  )}
+                  {!bouquetReady && (
+                    <p className="inline-flex items-center gap-1.5 text-[12px] font-medium text-foreground/60">
+                      <Wand2 className="h-3.5 w-3.5" strokeWidth={2.25} />
+                      Customize your bouquet above to add it to cart.
+                    </p>
                   )}
                 </>
               ) : hasRealVariations ? (
@@ -537,7 +580,9 @@ const Product = () => {
                       {(isVirtualGroup && !selectedVgOption) ||
                       (hasRealVariations && !allRequiredSelected)
                         ? "Select options"
-                        : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${((effectivePrice * qty)).toFixed(2)}`}
+                        : isCustomBouquet && !bouquetReady
+                          ? "Customize to continue"
+                          : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${((effectivePrice * qty)).toFixed(2)}`}
                     </button>
                   </div>
                   <button
@@ -622,7 +667,11 @@ const Product = () => {
             className="ml-auto flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-sage text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] hover:bg-sage/95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Sparkles className="h-4 w-4" />
-            {hasRealVariations && !allRequiredSelected ? "Select options" : "Add to cart"}
+            {hasRealVariations && !allRequiredSelected
+              ? "Select options"
+              : isCustomBouquet && !bouquetReady
+                ? "Customize to continue"
+                : "Add to cart"}
           </button>
         </div>
       </div>

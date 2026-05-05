@@ -40,6 +40,7 @@ export const getWeightLb = (p: Product) => (((hash(p.id + "wt") % 200) + 5) / 10
 
 export type ProductKind =
   | "balloon"
+  | "bouquet"
   | "rental"
   | "custom"
   | "delivery"
@@ -49,10 +50,11 @@ export type ProductKind =
   | "general";
 
 const KIND_RULES: Array<{ kind: ProductKind; re: RegExp }> = [
+  { kind: "bouquet", re: /\bbouquet\b/i },
   { kind: "rental", re: /\b(rental|rent|hire|tent|chair|table rental|bounce house|inflatable rental)\b/i },
   { kind: "custom", re: /\b(custom|personali[sz]ed|monogram|name banner|custom print|made to order)\b/i },
   { kind: "delivery", re: /\b(delivery|same[- ]day|tampa|local delivery)\b/i },
-  { kind: "balloon", re: /\b(balloon|mylar|latex|foil|helium|bouquet|airwalker)\b/i },
+  { kind: "balloon", re: /\b(balloon|mylar|latex|foil|helium|airwalker)\b/i },
   { kind: "costume", re: /\b(costume|wig|mask|cape|wings|tiara)\b/i },
   { kind: "tableware", re: /\b(plate|napkin|cup|cutlery|tableware|utensil)\b/i },
   { kind: "decor", re: /\b(banner|garland|streamer|backdrop|centerpiece|confetti|decor)\b/i },
@@ -70,7 +72,7 @@ export interface ProductProfile {
   fulfillment: {
     primary: string; // headline line, e.g. "Ships within 24 hrs"
     secondary?: string; // smaller helper line
-    tone: "stock" | "rental" | "custom" | "delivery";
+    tone: "stock" | "rental" | "custom" | "delivery" | "pickup";
   };
   highlights: string[];
   showVariants: boolean;
@@ -78,31 +80,55 @@ export interface ProductProfile {
   ctaPrimaryLabel: string; // override for "Add to cart" if needed
   ctaSecondaryLabel: string; // override for "Buy it now"
   meta: Array<"sku" | "brand" | "return" | "lead-time" | "rental-window">;
+  returnable: boolean;
 }
 
 export const getProductProfile = (p: Product): ProductProfile => {
   const kind = getProductKind(p);
   switch (kind) {
+    case "bouquet":
+      return {
+        kind,
+        badge: "Custom Bouquet",
+        fulfillment: {
+          primary: "Hand-built in store · Local delivery or pickup",
+          secondary: "Bouquets are the only items we deliver from our shop",
+          tone: "delivery",
+        },
+        highlights: [
+          "Hand-crafted by our balloon stylists in Tampa",
+          "Local delivery from our shop · or free in-store pickup",
+          "Transport bag included to keep balloons photo-ready",
+          "Non-returnable — final sale once built",
+        ],
+        showVariants: false,
+        showWeight: false,
+        ctaPrimaryLabel: "Add bouquet to cart",
+        ctaSecondaryLabel: "Buy it now — let's party",
+        meta: ["sku"],
+        returnable: false,
+      };
     case "balloon":
       return {
         kind,
         badge: p.categoryLabel,
         fulfillment: {
-          primary: "Inflated on request · Pickup or local delivery",
-          secondary: "Order by 12pm for same-day Tampa pickup",
-          tone: "stock",
+          primary: "Free in-store pickup · Ships nationwide",
+          secondary: "Helium inflation available in store at pickup",
+          tone: "pickup",
         },
         highlights: [
           "Premium latex / foil — long float time with helium",
-          "Hand-tied bouquets available at checkout",
+          "Free in-store pickup, ready in 2 hrs",
           "Vivid, photo-ready color match",
-          "Pickup ready in 2 hrs or same-day Tampa delivery",
+          "Ships nationwide · arrives flat, ready to inflate",
         ],
         showVariants: true,
         showWeight: false,
         ctaPrimaryLabel: "Add to cart",
         ctaSecondaryLabel: "Buy it now — let's party",
         meta: ["sku", "brand", "return"],
+        returnable: true,
       };
     case "rental":
       return {
@@ -124,6 +150,7 @@ export const getProductProfile = (p: Product): ProductProfile => {
         ctaPrimaryLabel: "Reserve this rental",
         ctaSecondaryLabel: "Check availability",
         meta: ["sku", "rental-window", "return"],
+        returnable: true,
       };
     case "custom":
       return {
@@ -145,6 +172,7 @@ export const getProductProfile = (p: Product): ProductProfile => {
         ctaPrimaryLabel: "Start your custom order",
         ctaSecondaryLabel: "Add to cart",
         meta: ["sku", "lead-time"],
+        returnable: false,
       };
     case "delivery":
       return {
@@ -166,15 +194,16 @@ export const getProductProfile = (p: Product): ProductProfile => {
         ctaPrimaryLabel: "Add to cart",
         ctaSecondaryLabel: "Buy it now",
         meta: ["sku", "brand", "return"],
+        returnable: true,
       };
     case "costume":
       return {
         kind,
         badge: p.categoryLabel,
         fulfillment: {
-          primary: `Ships within 24 hrs`,
+          primary: "Free in-store pickup · Ships nationwide",
           secondary: "Free returns within 30 days · unworn with tags",
-          tone: "stock",
+          tone: "pickup",
         },
         highlights: [
           "True-to-size fit with full size guide",
@@ -187,15 +216,16 @@ export const getProductProfile = (p: Product): ProductProfile => {
         ctaPrimaryLabel: "Add to cart",
         ctaSecondaryLabel: "Buy it now",
         meta: ["sku", "brand", "return"],
+        returnable: true,
       };
     case "tableware":
       return {
         kind,
         badge: p.categoryLabel,
         fulfillment: {
-          primary: "Ships within 24 hrs",
+          primary: "Free in-store pickup · Ships nationwide",
           secondary: "Bundle with napkins and cups to save",
-          tone: "stock",
+          tone: "pickup",
         },
         highlights: [
           "Coordinated across plates, napkins and cups",
@@ -208,15 +238,16 @@ export const getProductProfile = (p: Product): ProductProfile => {
         ctaPrimaryLabel: "Add to cart",
         ctaSecondaryLabel: "Buy it now",
         meta: ["sku", "brand", "return"],
+        returnable: true,
       };
     case "decor":
       return {
         kind,
         badge: p.categoryLabel,
         fulfillment: {
-          primary: "Ships within 24 hrs",
+          primary: "Free in-store pickup · Ships nationwide",
           secondary: "Reusable — store flat for next year",
-          tone: "stock",
+          tone: "pickup",
         },
         highlights: [
           "Photo-ready styling out of the box",
@@ -229,15 +260,16 @@ export const getProductProfile = (p: Product): ProductProfile => {
         ctaPrimaryLabel: "Add to cart",
         ctaSecondaryLabel: "Buy it now",
         meta: ["sku", "brand", "return"],
+        returnable: true,
       };
     default:
       return {
         kind,
         badge: p.categoryLabel,
         fulfillment: {
-          primary: "Ships within 24 hrs",
-          secondary: "Free pickup at our Tampa shop",
-          tone: "stock",
+          primary: "Free in-store pickup · Ships nationwide",
+          secondary: "Ready in 2 hrs at our Tampa shop",
+          tone: "pickup",
         },
         highlights: getHighlights(p),
         showVariants: true,
@@ -245,6 +277,7 @@ export const getProductProfile = (p: Product): ProductProfile => {
         ctaPrimaryLabel: "Add to cart",
         ctaSecondaryLabel: "Buy it now — let's party",
         meta: ["sku", "brand", "return"],
+        returnable: true,
       };
   }
 };
