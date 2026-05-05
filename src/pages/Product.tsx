@@ -165,7 +165,7 @@ const Product = () => {
       variationId,
       slug: product.slug,
       name: product.name,
-      image: product.images[0],
+      image: matchedVariation?.image ?? product.images[0],
       price: effectivePrice,
       variantSummary,
       quantity: qty,
@@ -173,6 +173,7 @@ const Product = () => {
   };
 
   const handleBuyNow = () => {
+    if (ctaDisabled) return;
     handleAdd();
     const url = buildWooCheckoutUrl([
       {
@@ -180,7 +181,7 @@ const Product = () => {
         variationId,
         slug: product.slug,
         name: product.name,
-        image: product.images[0],
+        image: matchedVariation?.image ?? product.images[0],
         price: effectivePrice,
         quantity: qty,
         variantSummary,
@@ -399,11 +400,12 @@ const Product = () => {
           </div>
           <button
             type="button"
-            onClick={handleAdd}
-            className="ml-auto flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-sage text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] hover:bg-sage/95"
+            onClick={ctaDisabled ? undefined : handleAdd}
+            disabled={ctaDisabled}
+            className="ml-auto flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-sage text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] hover:bg-sage/95 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Sparkles className="h-4 w-4" />
-            Add to cart
+            {hasRealVariations && !allRequiredSelected ? "Select options" : "Add to cart"}
           </button>
         </div>
       </div>
