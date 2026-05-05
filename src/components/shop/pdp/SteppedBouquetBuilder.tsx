@@ -625,15 +625,11 @@ function LatexPicker({
             <span className="font-bold text-foreground tabular-nums">{groups.length}</span>
             <span className="text-foreground/45">/{maxStyles}</span> styles
           </p>
-          <button
-            type="button"
-            onClick={onAdd}
-            disabled={!canAddStyle}
-            className="focus-ring inline-flex items-center gap-1.5 rounded-full border border-foreground bg-foreground px-3.5 py-1.5 text-[11.5px] font-semibold text-background transition-[transform,background-color,color,border-color] duration-200 motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97] disabled:cursor-not-allowed disabled:border-foreground/15 disabled:bg-foreground/10 disabled:text-foreground/40 motion-safe:disabled:hover:scale-100"
-          >
-            <Plus className="h-3 w-3" strokeWidth={2.5} />
-            {groups.length >= maxStyles ? "Style limit reached" : remaining <= 0 ? "Bouquet full" : "Add another style"}
-          </button>
+          {!canAddStyle && (
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/55">
+              {groups.length >= maxStyles ? "Style limit reached" : "Bouquet full"}
+            </span>
+          )}
         </div>
       )}
     </div>
