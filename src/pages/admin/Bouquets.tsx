@@ -802,6 +802,25 @@ function CuratedPicker({
           {selected.length} selected · {candidates.length} available
         </p>
       </div>
+      <div className="mb-2 flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => onChange(candidates.map((c) => c.woo_id))}
+          className="rounded border border-foreground bg-foreground px-2 py-0.5 text-[11px] font-semibold text-background hover:opacity-90"
+        >
+          Select entire category
+        </button>
+        <button
+          type="button"
+          onClick={() => onChange([])}
+          className="rounded border border-border-subtle px-2 py-0.5 text-[11px] font-medium text-foreground/70 hover:border-foreground/50"
+        >
+          Clear all
+        </button>
+        <span className="text-[10.5px] text-foreground/45">
+          Tip: leave empty to auto-use the entire builder category (new products included automatically).
+        </span>
+      </div>
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
