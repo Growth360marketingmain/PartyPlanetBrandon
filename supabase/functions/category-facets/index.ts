@@ -158,6 +158,18 @@ Deno.serve(async (req) => {
       .in("catalog_visibility", ["visible", "catalog"])
       .limit(5000);
     if (slugFilter) q = q.overlaps("category_slugs", slugFilter);
+    // Exclude builder-only categories — these products live exclusively
+    // inside the bouquet builder and must never affect storefront facets.
+    const HIDDEN_BUILDER_SLUGS = [
+      "balloon-numbers-toppers",
+      "balloon-shapes-bouquet",
+      "standard-bouquet-toppers",
+      "super-shape-bouquet-toppers",
+      "latex-balloons-builder",
+      "balloon-weights",
+      "balloon-weights-bouquet",
+    ];
+    q = q.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
     const { data: rows, error } = await q;
     if (error) throw error;
 
