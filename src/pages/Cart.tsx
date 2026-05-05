@@ -81,7 +81,7 @@ const Cart = () => {
                               {item.customizations.map((c, i) => (
                                 <li key={i}>
                                   <span className="font-semibold text-foreground/75">{c.label}:</span>{" "}
-                                  {c.displayValue}
+                                  {c.value}
                                 </li>
                               ))}
                             </ul>
