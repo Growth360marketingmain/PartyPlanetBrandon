@@ -328,6 +328,7 @@ export type Database = {
           main_image_url: string | null
           material: string[]
           name: string
+          needs_category_review: boolean
           occasion: string[]
           on_sale: boolean
           pack_count: number | null
@@ -391,6 +392,7 @@ export type Database = {
           main_image_url?: string | null
           material?: string[]
           name: string
+          needs_category_review?: boolean
           occasion?: string[]
           on_sale?: boolean
           pack_count?: number | null
@@ -454,6 +456,7 @@ export type Database = {
           main_image_url?: string | null
           material?: string[]
           name?: string
+          needs_category_review?: boolean
           occasion?: string[]
           on_sale?: boolean
           pack_count?: number | null
