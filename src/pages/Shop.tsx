@@ -18,6 +18,7 @@ import { Search, X } from "lucide-react";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
 import { useCategoryFacets } from "@/lib/woo/useCategoryFacets";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
+import { allowedFacetKeys } from "@/config/categoryFilterRules";
 import {
   categoryHref,
   findCategoryBySlugPath,
@@ -179,6 +180,15 @@ const Shop = () => {
     maxPrice: debouncedFilters.maxPrice,
     search: searchQuery || undefined,
   });
+
+  // Strict per-category allowlist — hides any facets that drift in from the DB
+  // config (e.g. theme/character on /shop/balloons/latex). Price/on_sale always
+  // pass through if allowed.
+  const allowed = useMemo(() => allowedFacetKeys(activePath), [activePath]);
+  const filteredFacetConfig = useMemo(
+    () => facetConfig.filter((f) => allowed.has(f.facet_key)),
+    [facetConfig, allowed],
+  );
 
   const reset = () => {
     setFilters({ facets: {} });
