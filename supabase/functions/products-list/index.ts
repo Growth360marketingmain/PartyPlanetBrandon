@@ -33,6 +33,12 @@ Deno.serve(async (req) => {
   const params = url.searchParams;
   const slug = (params.get("slug") || "").toLowerCase().trim();
   const category = (params.get("category") || "").toLowerCase().trim();
+  // categories=foo,bar,baz → match any (used for editorial roll-ups like
+  // /shop/balloons which spans many Woo subcategories).
+  const categoriesRaw = (params.get("categories") || "").toLowerCase().trim();
+  const categoriesList = categoriesRaw
+    ? categoriesRaw.split(",").map((s) => s.trim()).filter(Boolean)
+    : [];
   const includeChildren = params.get("include_children") === "1";
   const featured = params.get("featured") === "1";
   const onSale = params.get("on_sale") === "1";
@@ -64,8 +70,9 @@ Deno.serve(async (req) => {
   const maxPrice = params.get("max_price") ? Number(params.get("max_price")) : undefined;
 
   const cacheKey = JSON.stringify({ slug, category, includeChildren, featured, onSale, search, sort, page, perPage, facetParams, minPrice, maxPrice });
+  const cacheKey2 = JSON.stringify({ slug, category, categoriesList, includeChildren, featured, onSale, search, sort, page, perPage, facetParams, minPrice, maxPrice });
   if (!refresh) {
-    const hit = CACHE.get(cacheKey);
+    const hit = CACHE.get(cacheKey2);
     if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
       return json(200, { ...(hit.payload as object), cached: true });
     }
@@ -94,7 +101,26 @@ Deno.serve(async (req) => {
     // Category resolution → slug list
     let slugFilter: string[] | null = null;
     let resolvedCategory: { id: number; slug: string; name: string; product_count: number; descendant_product_count: number } | null = null;
-    if (category) {
+    if (categoriesList.length) {
+      // Multi-category roll-up. Expand each to include descendants when requested.
+      const set = new Set<string>(categoriesList);
+      if (includeChildren) {
+        const { data: cats } = await supabase
+          .from("woo_categories")
+          .select("id,slug")
+          .in("slug", categoriesList);
+        const ids = (cats ?? []).map((c) => c.id);
+        if (ids.length) {
+          const { data: descs } = await supabase
+            .from("woo_categories")
+            .select("slug,ancestor_ids");
+          for (const d of descs ?? []) {
+            if ((d.ancestor_ids ?? []).some((aid: number) => ids.includes(aid))) set.add(d.slug);
+          }
+        }
+      }
+      slugFilter = Array.from(set);
+    } else if (category) {
       const { data: cat, error: cErr } = await supabase
         .from("woo_categories")
         .select("id,slug,name,product_count,descendant_product_count")
@@ -116,7 +142,7 @@ Deno.serve(async (req) => {
       } else {
         // unknown category — return empty fast
         const empty = { products: [], total: 0, page, per_page: perPage, elapsed_ms: Date.now() - t0, source: "db", category: null };
-        CACHE.set(cacheKey, { at: Date.now(), payload: empty });
+        CACHE.set(cacheKey2, { at: Date.now(), payload: empty });
         return json(200, empty);
       }
     }
@@ -166,6 +192,32 @@ Deno.serve(async (req) => {
       case "price_desc":
         q = q.order("price", { ascending: false, nullsFirst: false });
         break;
+      case "name_asc":
+        q = q.order("name", { ascending: true });
+        break;
+      case "name_desc":
+        q = q.order("name", { ascending: false });
+        break;
+      case "in_stock":
+        // 'instock' sorts before 'outofstock' alphabetically — ascending puts in-stock first
+        q = q.order("stock_status", { ascending: true, nullsFirst: false })
+             .order("total_sales", { ascending: false, nullsFirst: false });
+        break;
+      case "on_sale":
+        q = q.order("on_sale", { ascending: false })
+             .order("total_sales", { ascending: false, nullsFirst: false });
+        break;
+      case "updated":
+        q = q.order("date_modified", { ascending: false, nullsFirst: false });
+        break;
+      case "best_sellers":
+        q = q.order("total_sales", { ascending: false, nullsFirst: false });
+        break;
+      case "featured":
+        q = q.order("featured", { ascending: false })
+             .order("stock_status", { ascending: true, nullsFirst: false })
+             .order("date_created", { ascending: false, nullsFirst: false });
+        break;
       case "popular":
       default:
         q = q.order("total_sales", { ascending: false, nullsFirst: false })
@@ -198,13 +250,22 @@ Deno.serve(async (req) => {
         const { count: headCount } = await hq;
         total = headCount ?? 0;
       }
-    } else if (!hasExtraFilters && !resolvedCategory) {
+    } else if (!hasExtraFilters && !resolvedCategory && !slugFilter) {
       // Global shop — single head-only exact count (no row payload, fast).
       const { count: headCount } = await supabase
         .from("products")
         .select("id", { count: "exact", head: true })
         .eq("status", "publish")
         .in("catalog_visibility", ["visible", "catalog"]);
+      total = headCount ?? 0;
+    } else if (!hasExtraFilters && slugFilter && !resolvedCategory) {
+      // Multi-slug roll-up (editorial top-level) — head-only exact count.
+      const { count: headCount } = await supabase
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "publish")
+        .in("catalog_visibility", ["visible", "catalog"])
+        .overlaps("category_slugs", slugFilter);
       total = headCount ?? 0;
     }
 
@@ -220,7 +281,7 @@ Deno.serve(async (req) => {
       count_mode: countMode ?? (resolvedCategory ? "precomputed" : "none"),
     };
     console.log(`[products-list] ${cacheKey} → ${payload.products.length}/${payload.total} in ${payload.elapsed_ms}ms`);
-    CACHE.set(cacheKey, { at: Date.now(), payload });
+    CACHE.set(cacheKey2, { at: Date.now(), payload });
     return json(200, payload);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
