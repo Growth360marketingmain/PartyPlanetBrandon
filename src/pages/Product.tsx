@@ -364,7 +364,9 @@ const Product = () => {
           <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-16">
             {/* LEFT: Gallery — dominant */}
             <div className="lg:col-span-7">
-              <Gallery images={galleryImages} alt={product.name} />
+              <div className="lg:sticky lg:top-24">
+                <Gallery images={galleryImages} alt={product.name} />
+              </div>
             </div>
 
             {/* CENTER: Info */}

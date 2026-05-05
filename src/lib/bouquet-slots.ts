@@ -21,6 +21,8 @@ export type SlotItem = {
   image: string | null;
   price: number | null;
   sku: string | null;
+  color_family?: string[];
+  color_exact?: string[];
 };
 
 export type SlotSelection = Record<string, SlotItem | null>;
@@ -76,7 +78,7 @@ export function useBouquetSlots() {
           if (ids && ids.length) {
             const { data: prods } = await supabase
               .from("products")
-              .select("id, woo_id, name, main_image_url, price, sku")
+              .select("id, woo_id, name, main_image_url, price, sku, color_family, color_exact")
               .in("woo_id", ids);
             const map = new Map((prods ?? []).map((p: any) => [Number(p.woo_id), p]));
             out[slot.id] = ids
@@ -89,7 +91,7 @@ export function useBouquetSlots() {
           // Fallback by slot_type
           let q = supabase
             .from("products")
-            .select("id, woo_id, name, main_image_url, price, sku, balloon_type")
+            .select("id, woo_id, name, main_image_url, price, sku, balloon_type, color_family, color_exact")
             .eq("status", "publish")
             .in("catalog_visibility", ["visible", "catalog"])
             .limit(60);
@@ -126,6 +128,8 @@ function toSlotItem(p: any): SlotItem {
     image: p.main_image_url ?? null,
     price: p.price != null ? Number(p.price) : null,
     sku: p.sku ?? null,
+    color_family: Array.isArray(p.color_family) ? p.color_family : [],
+    color_exact: Array.isArray(p.color_exact) ? p.color_exact : [],
   };
 }
 
