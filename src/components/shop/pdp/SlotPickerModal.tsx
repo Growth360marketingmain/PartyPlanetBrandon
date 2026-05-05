@@ -165,7 +165,6 @@ export default function SlotPickerModal({
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
               {filtered.map((item) => {
                 const selected = item.id === selectedId;
-                const fam = item.color_family?.[0];
                 return (
                   <button
                     key={item.id}
