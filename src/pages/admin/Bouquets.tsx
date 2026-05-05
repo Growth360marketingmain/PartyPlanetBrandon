@@ -76,14 +76,24 @@ export default function AdminBouquets() {
             .limit(50),
         ]);
 
-      // Builder-only candidates: anything hidden from catalog OR explicitly tagged builder-only.
+      // Builder-only candidates: hidden from catalog, tagged builder-only,
+      // OR in any of the dedicated builder categories.
+      const BUILDER_CATEGORY_SLUGS = [
+        "standard-bouquet-toppers",
+        "super-shape-bouquet-toppers",
+        "latex-balloons-builder",
+        "balloon-weights",
+        "balloon-weights-bouquet",
+      ];
       const { data: candRows } = await supabase
         .from("products")
-        .select("woo_id,name,price,main_image_url,balloon_type,catalog_visibility,tags_norm")
+        .select("woo_id,name,price,main_image_url,balloon_type,catalog_visibility,tags_norm,category_slugs")
         .eq("status", "publish")
-        .or("catalog_visibility.eq.hidden,tags_norm.cs.{builder-only}")
+        .or(
+          `catalog_visibility.eq.hidden,tags_norm.cs.{builder-only},category_slugs.ov.{${BUILDER_CATEGORY_SLUGS.join(",")}}`,
+        )
         .order("name", { ascending: true })
-        .limit(500);
+        .limit(1000);
       setBuilderCandidates(
         (candRows ?? []).map((p: any) => ({
           woo_id: Number(p.woo_id),
