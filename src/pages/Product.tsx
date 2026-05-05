@@ -279,7 +279,28 @@ const Product = () => {
 
               <Highlights items={highlights} />
 
-              {profile.showVariants && product.variants && product.variants.length > 0 && (
+              {hasRealVariations ? (
+                <>
+                  <div className="h-px w-full bg-border-subtle" />
+                  <VariationPicker
+                    attributes={realAttributes}
+                    variations={realVariations}
+                    value={variantAttrs}
+                    onChange={setVariantAttrs}
+                  />
+                  {!allRequiredSelected && (
+                    <p className="text-[12px] text-foreground/60">Select an option to continue.</p>
+                  )}
+                  {allRequiredSelected && matchedVariation && !matchedVariation.inStock && (
+                    <p className="text-[12px] font-medium text-destructive">This combination is out of stock.</p>
+                  )}
+                </>
+              ) : variationsLoading ? (
+                <>
+                  <div className="h-px w-full bg-border-subtle" />
+                  <div className="h-10 w-48 animate-pulse rounded bg-foreground/5" />
+                </>
+              ) : profile.showVariants && product.variants && product.variants.length > 0 && (
                 <>
                   <div className="h-px w-full bg-border-subtle" />
                   <VariantSelector
@@ -297,16 +318,20 @@ const Product = () => {
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className="group/cta relative flex h-13 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)]"
+                  disabled={ctaDisabled}
+                  className="group/cta relative flex h-13 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
                 >
                   <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
-                  {profile.ctaPrimaryLabel} — ${(effectivePrice * qty).toFixed(2)}
+                  {hasRealVariations && !allRequiredSelected
+                    ? "Select options"
+                    : `${profile.ctaPrimaryLabel} — $${(effectivePrice * qty).toFixed(2)}`}
                 </button>
               </div>
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="group/buy flex h-13 w-full items-center justify-center gap-2 rounded-full bg-sage px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5 hover:bg-sage/95 hover:shadow-[0_10px_28px_-10px_hsl(var(--sage)/0.65)]"
+                disabled={ctaDisabled}
+                className="group/buy flex h-13 w-full items-center justify-center gap-2 rounded-full bg-sage px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5 hover:bg-sage/95 hover:shadow-[0_10px_28px_-10px_hsl(var(--sage)/0.65)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
               >
                 <Sparkles className="h-[15px] w-[15px] transition-transform group-hover/buy:rotate-12" strokeWidth={2} />
                 {profile.ctaSecondaryLabel}
