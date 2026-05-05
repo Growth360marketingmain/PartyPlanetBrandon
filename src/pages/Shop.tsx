@@ -228,73 +228,93 @@ const Shop = () => {
 
               {/* Main column */}
               <div className="min-w-0">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-card px-4 py-3 ring-1 ring-header-border/80 shadow-soft">
-                  <div className="flex items-center gap-3">
-                    <FilterDrawer
-                      value={filters}
-                      onChange={setFilters}
-                      onReset={reset}
-                      resultCount={total}
-                      activePath={activePath}
-                      facets={facetConfig}
-                      loading={facetsLoading}
-                    />
-                    <p className="text-[13px] text-foreground/65">
-                      {total === 0 ? (
-                        <>No products</>
-                      ) : (
-                        <>
-                          Showing{" "}
-                          <strong className="font-semibold text-foreground tabular-nums">
-                            {((page - 1) * PER_PAGE + 1).toLocaleString()}–
-                            {Math.min(page * PER_PAGE, total).toLocaleString()}
-                          </strong>{" "}
-                          of{" "}
-                          <strong className="font-semibold text-foreground tabular-nums">
-                            {total.toLocaleString()}
-                          </strong>{" "}
-                          {activeLeaf ? activeLeaf.name : total === 1 ? "product" : "products"}
-                        </>
-                      )}
-                      {searchQuery && (
-                        <> for &ldquo;<span className="font-medium text-foreground">{searchQuery}</span>&rdquo;</>
-                      )}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="relative">
-                      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/45" />
-                      <Input
-                        type="search"
-                        value={searchInput}
-                        onChange={(e) => setSearchInput(e.target.value)}
-                        placeholder={
-                          activeLeaf
-                            ? `Search in ${activeLeaf.name}…`
-                            : "Search products or SKU…"
-                        }
-                        className="h-9 w-[220px] pl-8 pr-8 text-[13px]"
-                        aria-label="Search products in this category"
-                      />
-                      {searchInput && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setSearchInput("")}
-                          className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-foreground/55 hover:text-foreground"
-                          aria-label="Clear search"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </Button>
-                      )}
+                {/* Premium listing header */}
+                <div className="mb-5 overflow-hidden rounded-2xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(20,20,30,0.04),0_8px_24px_-12px_rgba(20,20,30,0.08)]">
+                  {/* Top row: breadcrumbs + title/intro */}
+                  <div className="border-b border-header-border/60 bg-gradient-to-b from-[hsl(45,42%,98%)] to-card px-5 py-4 sm:px-6 sm:py-5">
+                    <Breadcrumbs items={breadcrumbItems} />
+                    <div className="mt-2 flex flex-col gap-1">
+                      <h2 className="font-display text-[22px] font-medium leading-tight tracking-tight text-foreground sm:text-[26px]">
+                        {title}
+                      </h2>
+                      <p className="line-clamp-2 max-w-2xl text-[13.5px] leading-relaxed text-foreground/60">
+                        {intro}
+                      </p>
                     </div>
-                    <SortDropdown value={sort} onChange={setSort} />
                   </div>
-                </div>
 
-                <div className="mb-4">
-                  <ActiveFilterChips value={filters} onChange={setFilters} facets={facetConfig} />
+                  {/* Toolbar: count · search · sort · mobile filter */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-6">
+                    <div className="flex items-center gap-3">
+                      <FilterDrawer
+                        value={filters}
+                        onChange={setFilters}
+                        onReset={reset}
+                        resultCount={total}
+                        activePath={activePath}
+                        facets={facetConfig}
+                        loading={facetsLoading}
+                      />
+                      <p className="text-[13px] text-foreground/65">
+                        {loading ? (
+                          <span className="inline-block h-4 w-40 animate-pulse rounded bg-sage-soft/60 align-middle" />
+                        ) : total === 0 ? (
+                          <>No products</>
+                        ) : (
+                          <>
+                            Showing{" "}
+                            <strong className="font-semibold text-foreground tabular-nums">
+                              {((page - 1) * PER_PAGE + 1).toLocaleString()}–
+                              {Math.min(page * PER_PAGE, total).toLocaleString()}
+                            </strong>{" "}
+                            of{" "}
+                            <strong className="font-semibold text-foreground tabular-nums">
+                              {total.toLocaleString()}
+                            </strong>{" "}
+                            {activeLeaf ? activeLeaf.name : total === 1 ? "product" : "products"}
+                          </>
+                        )}
+                        {searchQuery && (
+                          <> for &ldquo;<span className="font-medium text-foreground">{searchQuery}</span>&rdquo;</>
+                        )}
+                      </p>
+                    </div>
+                    <div className="flex flex-1 items-center justify-end gap-2 sm:flex-none">
+                      <div className="relative hidden sm:block">
+                        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/45" />
+                        <Input
+                          type="search"
+                          value={searchInput}
+                          onChange={(e) => setSearchInput(e.target.value)}
+                          placeholder={
+                            activeLeaf
+                              ? `Search in ${activeLeaf.name}…`
+                              : "Search products or SKU…"
+                          }
+                          className="h-10 w-[220px] rounded-full border-header-border/80 pl-8 pr-8 text-[13px]"
+                          aria-label="Search products in this category"
+                        />
+                        {searchInput && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setSearchInput("")}
+                            className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-foreground/55 hover:text-foreground"
+                            aria-label="Clear search"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
+                      </div>
+                      <SortDropdown value={sort} onChange={setSort} />
+                    </div>
+                  </div>
+
+                  {/* Active filter chips row (only when present) */}
+                  <div className="empty:hidden border-t border-header-border/60 bg-sage-soft/20 px-5 py-3 sm:px-6">
+                    <ActiveFilterChips value={filters} onChange={setFilters} facets={facetConfig} />
+                  </div>
                 </div>
 
                 {loading ? (
