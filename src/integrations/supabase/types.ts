@@ -65,6 +65,8 @@ export type Database = {
           allowed_color_families: string[]
           allowed_slot_keys: string[]
           bag_count: number
+          bag_required: boolean
+          bag_unit_price: number
           bag_woo_product_id: number | null
           content_generated_at: string | null
           content_status: string
@@ -72,17 +74,21 @@ export type Database = {
           description_md: string | null
           enabled: boolean
           id: string
+          latex_count: number
           max_balloons: number | null
+          max_latex_colors: number
           min_balloons: number | null
           notes: string | null
           product_slug: string | null
           reviews: Json
+          topper_count: number
           treatment_enabled: boolean
           treatment_flat_price: number
           treatment_helper: string
           treatment_label: string
           treatment_per_balloon_price: number
           updated_at: string
+          weight_count: number
           what_you_get: Json
           woo_product_id: number
         }
@@ -91,6 +97,8 @@ export type Database = {
           allowed_color_families?: string[]
           allowed_slot_keys?: string[]
           bag_count?: number
+          bag_required?: boolean
+          bag_unit_price?: number
           bag_woo_product_id?: number | null
           content_generated_at?: string | null
           content_status?: string
@@ -98,17 +106,21 @@ export type Database = {
           description_md?: string | null
           enabled?: boolean
           id?: string
+          latex_count?: number
           max_balloons?: number | null
+          max_latex_colors?: number
           min_balloons?: number | null
           notes?: string | null
           product_slug?: string | null
           reviews?: Json
+          topper_count?: number
           treatment_enabled?: boolean
           treatment_flat_price?: number
           treatment_helper?: string
           treatment_label?: string
           treatment_per_balloon_price?: number
           updated_at?: string
+          weight_count?: number
           what_you_get?: Json
           woo_product_id: number
         }
@@ -117,6 +129,8 @@ export type Database = {
           allowed_color_families?: string[]
           allowed_slot_keys?: string[]
           bag_count?: number
+          bag_required?: boolean
+          bag_unit_price?: number
           bag_woo_product_id?: number | null
           content_generated_at?: string | null
           content_status?: string
@@ -124,17 +138,21 @@ export type Database = {
           description_md?: string | null
           enabled?: boolean
           id?: string
+          latex_count?: number
           max_balloons?: number | null
+          max_latex_colors?: number
           min_balloons?: number | null
           notes?: string | null
           product_slug?: string | null
           reviews?: Json
+          topper_count?: number
           treatment_enabled?: boolean
           treatment_flat_price?: number
           treatment_helper?: string
           treatment_label?: string
           treatment_per_balloon_price?: number
           updated_at?: string
+          weight_count?: number
           what_you_get?: Json
           woo_product_id?: number
         }

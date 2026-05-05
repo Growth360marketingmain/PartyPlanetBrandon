@@ -20,7 +20,6 @@ import {
   useRelatedProducts,
   useProducts,
   useCart,
-  buildWooCheckoutUrl,
   useProductVariations,
   findMatchingVariation,
   useDbProductBySlug,
@@ -29,6 +28,14 @@ import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
 import NotFound from "./NotFound";
 import VisualBouquetBuilder from "@/components/shop/pdp/VisualBouquetBuilder";
+import SteppedBouquetBuilder, {
+  emptySteppedSelection,
+  isSteppedSelectionComplete,
+  steppedSelectionToCartMeta,
+  steppedExtras,
+  type SteppedSelection,
+} from "@/components/shop/pdp/SteppedBouquetBuilder";
+import { useBouquetRule } from "@/lib/bouquet-rules";
 import {
   isCallToOrder,
   CALL_TO_ORDER_PHONE_TEL,
@@ -69,15 +76,23 @@ const Product = () => {
   const [vgOptionId, setVgOptionId] = useState<string | null>(null);
   // Visual bouquet builder state (only used when product is a customizable bouquet)
   const [slotSelection, setSlotSelection] = useState<SlotSelection>({});
+  const [steppedSelection, setSteppedSelection] = useState<SteppedSelection>(emptySteppedSelection);
   const [customError, setCustomError] = useState<string | null>(null);
   const isCustomBouquet = !!product && isCustomizableBouquet(product as any);
   const callToOrder = !!product && isCallToOrder(product.slug);
   const { slots: bouquetSlots } = useBouquetSlots();
+  const wooIdNum = product ? Number((product as any).id) : undefined;
+  const { rule: bouquetRule } = useBouquetRule(isCustomBouquet ? wooIdNum : undefined);
+  const useStepped = isCustomBouquet && !!bouquetRule;
   const bouquetMissingSlots = useMemo(
     () => (isCustomBouquet ? validateSlotSelection(bouquetSlots, slotSelection) : []),
     [isCustomBouquet, bouquetSlots, slotSelection],
   );
-  const bouquetReady = isCustomBouquet ? bouquetMissingSlots.length === 0 : true;
+  const bouquetReady = !isCustomBouquet
+    ? true
+    : useStepped
+      ? isSteppedSelectionComplete(bouquetRule!, steppedSelection)
+      : bouquetMissingSlots.length === 0;
 
   const isVirtualGroup = !!product?.isVirtualGroup;
   const productNumericId = isVirtualGroup ? undefined : product?.id;
@@ -153,11 +168,13 @@ const Product = () => {
     return <NotFound />;
   }
 
-  const effectivePrice = isVirtualGroup
+  const baseEffectivePrice = isVirtualGroup
     ? Number(selectedVgOption?.salePrice ?? selectedVgOption?.price ?? product.price)
     : matchedVariation
       ? matchedVariation.salePrice ?? matchedVariation.price
       : product.salePrice ?? product.price;
+  const bouquetExtras = useStepped && bouquetRule ? steppedExtras(bouquetRule, steppedSelection) : null;
+  const effectivePrice = bouquetExtras ? baseEffectivePrice + bouquetExtras.total : baseEffectivePrice;
   const variationId = isVirtualGroup
     ? selectedVgOption?.wooVariationId
       ? String(selectedVgOption.wooVariationId)
@@ -275,6 +292,26 @@ const Product = () => {
 
   const handleAdd = () => {
     if (isCustomBouquet) {
+      if (useStepped && bouquetRule) {
+        if (!isSteppedSelectionComplete(bouquetRule, steppedSelection)) {
+          setCustomError("Please complete each step before adding to cart.");
+          return;
+        }
+        setCustomError(null);
+        const meta = steppedSelectionToCartMeta(bouquetRule, steppedSelection);
+        addItem({
+          productId: cartProductId,
+          variationId,
+          slug: product.slug,
+          name: cartName,
+          image: cartImage,
+          price: effectivePrice,
+          variantSummary: cartVariantSummary,
+          customizations: meta,
+          quantity: qty,
+        });
+        return;
+      }
       const missing = validateSlotSelection(bouquetSlots, slotSelection);
       if (missing.length) {
         setCustomError(`Please choose: ${missing.join(", ")}`);
@@ -305,24 +342,6 @@ const Product = () => {
       variantSummary: cartVariantSummary,
       quantity: qty,
     });
-  };
-
-  const handleBuyNow = () => {
-    if (ctaDisabled) return;
-    handleAdd();
-    const url = buildWooCheckoutUrl([
-      {
-        productId: cartProductId,
-        variationId,
-        slug: product.slug,
-        name: cartName,
-        image: cartImage,
-        price: effectivePrice,
-        quantity: qty,
-        variantSummary: cartVariantSummary,
-      },
-    ]);
-    window.location.href = url;
   };
 
   return (
@@ -503,12 +522,20 @@ const Product = () => {
                       </p>
                     </div>
                   </div>
-                  <VisualBouquetBuilder
-                    baseImageUrl={product.images[0]}
-                    baseName={product.name}
-                    selection={slotSelection}
-                    onChange={setSlotSelection}
-                  />
+                  {useStepped && bouquetRule ? (
+                    <SteppedBouquetBuilder
+                      rule={bouquetRule}
+                      selection={steppedSelection}
+                      onChange={setSteppedSelection}
+                    />
+                  ) : (
+                    <VisualBouquetBuilder
+                      baseImageUrl={product.images[0]}
+                      baseName={product.name}
+                      selection={slotSelection}
+                      onChange={setSlotSelection}
+                    />
+                  )}
                   {customError && (
                     <p className="text-[12.5px] font-medium text-destructive">{customError}</p>
                   )}
@@ -585,15 +612,6 @@ const Product = () => {
                           : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${((effectivePrice * qty)).toFixed(2)}`}
                     </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleBuyNow}
-                    disabled={ctaDisabled}
-                    className="group/buy flex h-13 w-full items-center justify-center gap-2 rounded-full bg-sage px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5 hover:bg-sage/95 hover:shadow-[0_10px_28px_-10px_hsl(var(--sage)/0.65)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
-                  >
-                    <Sparkles className="h-[15px] w-[15px] transition-transform group-hover/buy:rotate-12" strokeWidth={2} />
-                    {profile.ctaSecondaryLabel}
-                  </button>
                 </>
               )}
 
