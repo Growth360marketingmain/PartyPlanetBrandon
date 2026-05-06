@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Wand2 } from "lucide-react";
 import { useDbProducts, dbRowToProduct, type Product } from "@/lib/woo";
 import RecentlyViewedCard from "./RecentlyViewedCard";
 
@@ -27,7 +28,7 @@ interface Props {
   count?: number;
 }
 
-export const SimilarProducts = ({ product, count = 8 }: Props) => {
+export const SimilarProducts = ({ product, count = 3 }: Props) => {
   const tokens = useMemo(() => keywordsFromName(product.name), [product.name]);
   // Prefer a multi-word phrase like "t rex" / "jurassic world" — fall back to
   // the single most distinctive token, then to the primary category.
@@ -81,37 +82,49 @@ export const SimilarProducts = ({ product, count = 8 }: Props) => {
     ? tokens[0].charAt(0).toUpperCase() + tokens[0].slice(1)
     : product.categoryLabel || "this";
 
+  // "View more" links to a search for the matched theme so the user lands on
+  // a full grid of similar items.
+  const viewMoreHref = searchTerm
+    ? `/search?q=${encodeURIComponent(searchTerm)}`
+    : product.category
+      ? `/shop/${product.category}`
+      : "/shop";
+
   return (
     <section
       aria-labelledby="similar-products"
       className="mt-20 md:mt-24"
     >
-      <div className="mb-8 flex items-end justify-between gap-4 border-b border-border-subtle pb-5">
-        <div>
-          <p className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-sage">
-            <Sparkles className="h-3 w-3" strokeWidth={2.25} />
-            More like this
-          </p>
-          <h2
-            id="similar-products"
-            className="mt-2 font-display text-[26px] sm:text-[30px] md:text-[34px] font-medium tracking-[-0.02em] text-foreground"
+      <div className="overflow-hidden rounded-[28px] border border-border-subtle bg-[linear-gradient(180deg,hsl(var(--sage-soft)/0.35),transparent_55%)] px-5 pb-8 pt-7 sm:px-8 sm:pb-10 sm:pt-9">
+        <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-[60ch]">
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-sage/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-sage ring-1 ring-sage/20">
+              <Wand2 className="h-3 w-3" strokeWidth={2.25} />
+              You might also like
+            </p>
+            <h2
+              id="similar-products"
+              className="mt-3 font-display text-[24px] sm:text-[28px] md:text-[32px] font-medium leading-[1.1] tracking-[-0.02em] text-foreground"
+            >
+              More <em className="not-italic font-display italic text-sage">{headerKeyword}</em> picks
+            </h2>
+            <p className="mt-2 text-[13.5px] leading-snug text-foreground/60">
+              Hand-picked matches based on theme and category — perfect to round out your party.
+            </p>
+          </div>
+          <Link
+            to={viewMoreHref}
+            className="group inline-flex h-10 shrink-0 items-center gap-1.5 self-start rounded-full border border-sage/30 bg-background px-4 text-[12.5px] font-semibold uppercase tracking-[0.1em] text-sage transition-colors hover:bg-sage hover:text-sage-foreground sm:self-auto"
           >
-            More <em className="not-italic font-display italic text-sage">{headerKeyword}</em> picks
-          </h2>
+            View more
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
-        {product.category && (
-          <a
-            href={`/shop/${product.category}`}
-            className="inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium text-foreground/70 transition-colors hover:text-sage"
-          >
-            Shop {product.categoryLabel || "category"} <ArrowRight className="h-3.5 w-3.5" />
-          </a>
-        )}
-      </div>
-      <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-        {items.map((p) => (
-          <RecentlyViewedCard key={p.id} product={p} />
-        ))}
+        <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-3">
+          {items.map((p) => (
+            <RecentlyViewedCard key={p.id} product={p} />
+          ))}
+        </div>
       </div>
     </section>
   );
