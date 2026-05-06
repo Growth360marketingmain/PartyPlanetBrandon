@@ -78,7 +78,7 @@ export default function BouquetPreview({
               key={slot.key}
               aria-label={slot.item?.name ?? `${slot.label} — not selected`}
               className={
-                "group/thumb relative h-[76px] w-[76px] shrink-0 snap-start overflow-hidden rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-all duration-300 hover:-translate-y-0.5 " +
+                "group/thumb relative h-[76px] w-[76px] shrink-0 snap-start rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-all duration-300 hover:-translate-y-0.5 " +
                 (filled
                   ? "ring-2 ring-sage ring-offset-2 ring-offset-background"
                   : "ring-1 ring-border-subtle")
