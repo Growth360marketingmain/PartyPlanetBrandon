@@ -58,14 +58,25 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
   const addItem: CartContextValue["addItem"] = useCallback((incoming) => {
     const qty = incoming.quantity ?? 1;
+    const cap = typeof incoming.maxStock === "number" && incoming.maxStock >= 0
+      ? incoming.maxStock
+      : undefined;
     setItems((prev) => {
       const idx = prev.findIndex((i) => sameLine(i, incoming));
       if (idx >= 0) {
         const next = [...prev];
-        next[idx] = { ...next[idx], quantity: next[idx].quantity + qty };
+        const merged = next[idx].quantity + qty;
+        const limit = cap ?? next[idx].maxStock;
+        next[idx] = {
+          ...next[idx],
+          maxStock: cap ?? next[idx].maxStock,
+          quantity: limit != null ? Math.min(limit, merged) : merged,
+        };
         return next;
       }
-      return [...prev, { ...incoming, quantity: qty }];
+      const startQty = cap != null ? Math.min(cap, qty) : qty;
+      if (startQty <= 0) return prev;
+      return [...prev, { ...incoming, quantity: startQty }];
     });
     setIsOpen(true);
   }, []);
@@ -74,9 +85,12 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     (productId, variantSummary, quantity) => {
       setItems((prev) =>
         prev
-          .map((i) =>
-            sameLine(i, { productId, variantSummary }) ? { ...i, quantity: Math.max(0, quantity) } : i,
-          )
+          .map((i) => {
+            if (!sameLine(i, { productId, variantSummary })) return i;
+            const clamped = Math.max(0, quantity);
+            const capped = i.maxStock != null ? Math.min(i.maxStock, clamped) : clamped;
+            return { ...i, quantity: capped };
+          })
           .filter((i) => i.quantity > 0),
       );
     },

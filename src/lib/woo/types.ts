@@ -92,6 +92,9 @@ export interface CartItem {
   price: Money; // unit price actually charged (sale or regular)
   quantity: number;
   variantSummary?: string;
+  /** Hard cap on quantity for this SKU, sourced from Woo stock_quantity.
+   *  When set, the cart store will clamp adds/updates to this number. */
+  maxStock?: number;
   /** Bouquet customizer (or other) line-item meta to display in cart/checkout. */
   customizations?: Array<{ key: string; label: string; value: string; priceDelta?: number }>;
 }
