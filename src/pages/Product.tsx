@@ -741,14 +741,26 @@ const Product = () => {
                     tier={inflationTier}
                     fee={inflationFee}
                   />
-                  <div className="rounded-xl bg-muted/40 px-3 py-2.5 text-[11.5px] leading-snug text-foreground/65">
-                    <p>
-                      <span className="font-semibold text-foreground">Fulfillment:</span> inflated mylar = local pickup only · non-inflated ships flat or pickup · local delivery is bouquets only.
-                    </p>
-                    <p className="mt-1">
-                      <span className="font-semibold text-foreground">Final sale</span> — no returns, refunds, or exchanges on balloons.
-                    </p>
-                  </div>
+                  <ul className="divide-y divide-border-subtle overflow-hidden rounded-xl bg-muted/30 ring-1 ring-border-subtle">
+                    <li className="flex items-start gap-2.5 px-3 py-2.5">
+                      <Truck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage" strokeWidth={2.25} />
+                      <p className="text-[11.5px] leading-snug text-foreground/70">
+                        <span className="font-semibold text-foreground">Non-inflated</span> — ships nationwide or pickup in-store.
+                      </p>
+                    </li>
+                    <li className="flex items-start gap-2.5 px-3 py-2.5">
+                      <Store className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[hsl(var(--logo-pink))]" strokeWidth={2.25} />
+                      <p className="text-[11.5px] leading-snug text-foreground/70">
+                        <span className="font-semibold text-foreground">Inflated</span> — local pickup only. Local delivery is bouquets only.
+                      </p>
+                    </li>
+                    <li className="flex items-start gap-2.5 px-3 py-2.5">
+                      <ShieldOff className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground/55" strokeWidth={2.25} />
+                      <p className="text-[11.5px] leading-snug text-foreground/70">
+                        <span className="font-semibold text-foreground">Final sale</span> — no returns, refunds, or exchanges.
+                      </p>
+                    </li>
+                  </ul>
                 </section>
               )}
 
