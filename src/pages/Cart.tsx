@@ -5,7 +5,8 @@ import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import EmptyState from "@/components/shop/EmptyState";
 import FreeShippingBar from "@/components/cart/FreeShippingBar";
-import { useCart, useFulfillment, buildWooCheckoutUrl } from "@/lib/woo";
+import { useCart, useFulfillment, useLiveStock, buildWooCheckoutUrl } from "@/lib/woo";
+import StockBadge from "@/components/shop/StockBadge";
 import FulfillmentPicker from "@/components/cart/FulfillmentPicker";
 
 const DELIVERY_FEE = 12;
@@ -13,6 +14,7 @@ const DELIVERY_FEE = 12;
 const Cart = () => {
   const { items, subtotal, freeShippingThreshold, updateQuantity, removeItem, count } = useCart();
   const { method, zip, deliveryEligible } = useFulfillment();
+  const live = useLiveStock(items.map((i) => Number(i.productId)).filter(Number.isFinite));
   const fee = method === "delivery" && deliveryEligible ? DELIVERY_FEE : 0;
   const total = subtotal + fee;
   const canCheckout =
@@ -59,6 +61,7 @@ const Cart = () => {
                       key={`${item.productId}-${item.variantSummary ?? ""}`}
                       className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-4 border-b border-header-border px-5 py-4 last:border-b-0"
                     >
+                      {(() => null)()}
                       <div className="flex items-center gap-3 min-w-0">
                         <Link
                           to={`/product/${item.slug}`}
@@ -76,6 +79,18 @@ const Cart = () => {
                           {item.variantSummary && (
                             <p className="text-[12px] text-foreground/60">{item.variantSummary}</p>
                           )}
+                          {(() => {
+                            const stock =
+                              live[Number(item.productId)]?.stockQuantity ?? item.maxStock ?? null;
+                            return (
+                              <StockBadge
+                                quantity={stock ?? undefined}
+                                manageStock={stock != null}
+                                size="sm"
+                                className="mt-1"
+                              />
+                            );
+                          })()}
                           {item.customizations && item.customizations.length > 0 && (
                             <ul className="mt-1 space-y-0.5 text-[11.5px] text-foreground/60">
                               {item.customizations.map((c, i) => (
@@ -114,7 +129,11 @@ const Cart = () => {
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.productId, item.variantSummary, item.quantity + 1)}
-                            className="flex h-9 w-8 items-center justify-center rounded-r-md hover:bg-sage-soft"
+                            disabled={(() => {
+                              const s = live[Number(item.productId)]?.stockQuantity ?? item.maxStock ?? null;
+                              return typeof s === "number" && item.quantity >= s;
+                            })()}
+                            className="flex h-9 w-8 items-center justify-center rounded-r-md hover:bg-sage-soft disabled:cursor-not-allowed disabled:opacity-40"
                             aria-label="Increase"
                           >
                             <Plus className="h-3.5 w-3.5" />
