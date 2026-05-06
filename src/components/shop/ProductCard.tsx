@@ -5,6 +5,7 @@ import type { Product } from "@/lib/woo";
 import { useCart } from "@/lib/woo";
 import { cn } from "@/lib/utils";
 import { Stars } from "./Stars";
+import { StockBadge } from "./StockBadge";
 import {
   isCallToOrder,
   CALL_TO_ORDER_PHONE_TEL,
@@ -17,6 +18,9 @@ interface ProductCardProps {
   priority?: boolean;
   className?: string;
   index?: number;
+  /** Live stock override pushed in by parent listening to realtime updates. */
+  liveStockQuantity?: number | null;
+  liveStockStatus?: string | null;
 }
 
 export const ProductCard = ({
@@ -25,6 +29,8 @@ export const ProductCard = ({
   priority = false,
   className,
   index = 0,
+  liveStockQuantity,
+  liveStockStatus,
 }: ProductCardProps) => {
   const { addItem } = useCart();
   const [wished, setWished] = useState(false);
@@ -44,6 +50,13 @@ export const ProductCard = ({
   const needsCustomization = isCustomizableBouquet(product as any);
   const hasMultipleSizes = (product.sizes?.length ?? 0) > 1;
   const requiresChoice = isVirtualGroup || needsCustomization || hasMultipleSizes;
+
+  const effectiveStockQty =
+    liveStockQuantity !== undefined ? liveStockQuantity : product.stockQuantity ?? null;
+  const effectiveStockStatus = liveStockStatus ?? (product.inStock ? "instock" : "outofstock");
+  const isSoldOut =
+    effectiveStockStatus === "outofstock" ||
+    (effectiveStockQty != null && effectiveStockQty <= 0);
 
   // When a card is shown under a size-filtered listing (e.g. /shop/.../5-inch
   // or ?f_size_norm=5%20inch), pre-select that size on the PDP so the user
@@ -128,6 +141,12 @@ export const ProductCard = ({
         <p className="text-[15px] font-bold text-foreground tabular-nums">
           ${effectivePrice.toFixed(2)}
         </p>
+        <div className="min-h-[20px]">
+          <StockBadge
+            quantity={effectiveStockQty}
+            manageStock={product.manageStock ?? effectiveStockQty != null}
+          />
+        </div>
         {callToOrder ? (
           <a
             href={CALL_TO_ORDER_PHONE_TEL}
@@ -145,6 +164,14 @@ export const ProductCard = ({
             <Layers className="h-3.5 w-3.5" />
             Choose options
           </Link>
+        ) : isSoldOut ? (
+          <button
+            type="button"
+            disabled
+            className="mt-auto inline-flex h-11 w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full bg-foreground/15 text-[12px] font-bold uppercase tracking-[0.1em] text-foreground/50"
+          >
+            Sold out
+          </button>
         ) : (
           <button
             type="button"

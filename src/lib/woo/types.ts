@@ -57,6 +57,12 @@ export interface Product {
   isVirtualGroup?: boolean;
   /** When isVirtualGroup, the selectable options that map to real Woo product/variation ids. */
   virtualOptions?: VirtualOption[];
+  /** Exact units left from Woo. null = stock not tracked for this product. */
+  stockQuantity?: number | null;
+  /** Whether Woo manages stock for this product (or any of its variations). */
+  manageStock?: boolean;
+  /** Woo `backorders` field: "no" | "notify" | "yes". */
+  backorders?: string | null;
 }
 
 export interface VirtualOption {

@@ -996,6 +996,7 @@ export type Database = {
           age_group: string | null
           attribute_sources: Json
           audience_gender: string | null
+          backorders: string | null
           balloon_type: string | null
           best_seller: boolean
           brand: string | null
@@ -1026,6 +1027,7 @@ export type Database = {
           local_pickup_available: boolean
           main_image_alt: string | null
           main_image_url: string | null
+          manage_stock: boolean
           material: string[]
           name: string
           needs_category_review: boolean
@@ -1050,6 +1052,7 @@ export type Database = {
           sku: string | null
           slug: string
           status: string | null
+          stock_quantity: number | null
           stock_status: string | null
           tags_norm: string[]
           theme: string[]
@@ -1062,6 +1065,7 @@ export type Database = {
           age_group?: string | null
           attribute_sources?: Json
           audience_gender?: string | null
+          backorders?: string | null
           balloon_type?: string | null
           best_seller?: boolean
           brand?: string | null
@@ -1092,6 +1096,7 @@ export type Database = {
           local_pickup_available?: boolean
           main_image_alt?: string | null
           main_image_url?: string | null
+          manage_stock?: boolean
           material?: string[]
           name: string
           needs_category_review?: boolean
@@ -1116,6 +1121,7 @@ export type Database = {
           sku?: string | null
           slug: string
           status?: string | null
+          stock_quantity?: number | null
           stock_status?: string | null
           tags_norm?: string[]
           theme?: string[]
@@ -1128,6 +1134,7 @@ export type Database = {
           age_group?: string | null
           attribute_sources?: Json
           audience_gender?: string | null
+          backorders?: string | null
           balloon_type?: string | null
           best_seller?: boolean
           brand?: string | null
@@ -1158,6 +1165,7 @@ export type Database = {
           local_pickup_available?: boolean
           main_image_alt?: string | null
           main_image_url?: string | null
+          manage_stock?: boolean
           material?: string[]
           name?: string
           needs_category_review?: boolean
@@ -1182,6 +1190,7 @@ export type Database = {
           sku?: string | null
           slug?: string
           status?: string | null
+          stock_quantity?: number | null
           stock_status?: string | null
           tags_norm?: string[]
           theme?: string[]

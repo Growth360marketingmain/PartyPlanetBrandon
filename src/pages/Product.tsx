@@ -26,6 +26,8 @@ import {
   findMatchingVariation,
   useDbProductBySlug,
 } from "@/lib/woo";
+import { useLiveStock } from "@/lib/woo";
+import StockBadge from "@/components/shop/StockBadge";
 import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
 import NotFound from "./NotFound";
@@ -303,7 +305,21 @@ const Product = () => {
     : matchedVariation?.sku ?? (product as { sku?: string | null }).sku ?? null;
   const activeStockQty = isVirtualGroup
     ? selectedVgOption?.stockQuantity ?? null
-    : matchedVariation?.stockQuantity ?? null;
+    : matchedVariation?.stockQuantity ?? product.stockQuantity ?? null;
+  // Live (realtime) stock for the parent product. When a Woo webhook updates
+  // stock_quantity / stock_status, this map updates within ~1 second so the
+  // count below the price stays exact without a refresh.
+  const parentWooId = Number(product.id);
+  const liveStock = useLiveStock(
+    Number.isFinite(parentWooId) && parentWooId > 0 && !isVirtualGroup
+      ? [parentWooId]
+      : [],
+  );
+  const liveParent = liveStock[parentWooId];
+  const displayedStockQty =
+    isVirtualGroup || matchedVariation
+      ? activeStockQty
+      : liveParent?.stockQuantity ?? activeStockQty;
   const activeInStock = isVirtualGroup
     ? selectedVgOption?.stockStatus !== "outofstock"
     : matchedVariation
@@ -456,7 +472,7 @@ const Product = () => {
                 )}
               </div>
 
-              {(activeSku || activeStockQty != null) && (
+              {(activeSku || displayedStockQty != null) && (
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-foreground/60">
                   {activeSku && (
                     <span>
@@ -464,11 +480,15 @@ const Product = () => {
                       <span className="font-medium text-foreground/80">{activeSku}</span>
                     </span>
                   )}
-                  {activeSku && activeStockQty != null && <span aria-hidden className="text-foreground/30">·</span>}
-                  {activeStockQty != null && activeStockQty > 0 && activeInStock && (
-                    <span className="font-medium text-sage">{activeStockQty} in stock</span>
+                  {activeSku && displayedStockQty != null && <span aria-hidden className="text-foreground/30">·</span>}
+                  {displayedStockQty != null && (
+                    <StockBadge
+                      quantity={displayedStockQty}
+                      manageStock={true}
+                      size="md"
+                    />
                   )}
-                  {!activeInStock && (
+                  {displayedStockQty == null && !activeInStock && (
                     <span className="font-semibold text-destructive">Out of stock</span>
                   )}
                 </div>

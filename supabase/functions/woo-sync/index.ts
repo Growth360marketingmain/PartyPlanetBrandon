@@ -215,6 +215,18 @@ function mapProduct(p: any, catById: Map<number, any>, dict: Dictionaries, varia
     if (!p.on_sale) on_sale = d.onSale;
     if (p.stock_status !== "instock" && d.inStock) stock_status = "instock";
   }
+  let stock_quantity: number | null =
+    typeof p.stock_quantity === "number" ? p.stock_quantity : null;
+  let manage_stock = !!p.manage_stock;
+  if (p.type === "variable" && variations && variations.length > 0) {
+    const sum = variations.reduce((acc, v) => {
+      const q = typeof v.stock_quantity === "number" ? v.stock_quantity : null;
+      return q != null && v.stock_status !== "outofstock" ? acc + Math.max(0, q) : acc;
+    }, 0);
+    const anyManaged = variations.some((v) => !!v.manage_stock);
+    if (stock_quantity == null && anyManaged) stock_quantity = sum;
+    if (anyManaged) manage_stock = true;
+  }
   return {
     woo_id: p.id,
     name: p.name,
@@ -223,6 +235,9 @@ function mapProduct(p: any, catById: Map<number, any>, dict: Dictionaries, varia
     status: p.status ?? "publish",
     catalog_visibility: p.catalog_visibility ?? "visible",
     stock_status,
+    stock_quantity,
+    manage_stock,
+    backorders: p.backorders ?? null,
     price,
     regular_price,
     sale_price,

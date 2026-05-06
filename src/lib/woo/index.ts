@@ -13,3 +13,4 @@ export {
 export { useProductVariations, findMatchingVariation } from "./useProductVariations";
 export type { VariationOption, VariationAttribute } from "./useProductVariations";
 export { useDbProducts, useDbProductBySlug, dbRowToProduct, detailRowToProduct } from "./useDbProducts";
+export { useLiveStock, type LiveStock } from "./useLiveStock";
