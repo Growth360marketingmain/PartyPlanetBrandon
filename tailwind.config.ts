@@ -95,6 +95,7 @@ export default {
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
         display: ["Fraunces", "Cormorant Garamond", "ui-serif", "Georgia", "serif"],
+        productTitle: ["Playfair Display", "Fraunces", "ui-serif", "Georgia", "serif"],
       },
       boxShadow: {
         soft: "0 1px 2px hsl(220 15% 20% / 0.03), 0 6px 16px -8px hsl(220 15% 20% / 0.08)",
