@@ -117,7 +117,7 @@ async function loadFromCache(productId: number): Promise<Payload | null> {
     name,
     options: Array.from(opts),
   }));
-  return { attributes, variations, source: "cache" };
+  return synthesizeFallback({ attributes, variations, source: "cache" });
 }
 
 Deno.serve(async (req) => {
@@ -270,8 +270,45 @@ Deno.serve(async (req) => {
 
     const payload = { attributes, variations: norm };
     CACHE.set(cacheKey, { at: Date.now(), payload });
-    return json(200, payload);
+    return json(200, synthesizeFallback({ ...payload, source: "live" } as Payload));
   } catch (err) {
     return json(500, { error: err instanceof Error ? err.message : String(err) });
   }
 });
+
+/**
+ * If a "variable" product has variations whose attributes are empty (a common
+ * Woo data issue where the parent product wasn't configured with attribute
+ * axes), we synthesize a single "Option" attribute so the storefront can still
+ * render a picker. Each variation gets a human-readable label derived from its
+ * SKU and price so the customer can tell the choices apart.
+ */
+function synthesizeFallback<T extends { attributes: any[]; variations: any[]; source: any }>(p: T): T {
+  if (!p || !Array.isArray(p.variations) || p.variations.length < 2) return p;
+  if (Array.isArray(p.attributes) && p.attributes.length > 0) return p;
+  const allEmpty = p.variations.every(
+    (v: any) => !v.attributes || Object.keys(v.attributes).length === 0,
+  );
+  if (!allEmpty) return p;
+  const labels = new Set<string>();
+  const labelFor = (v: any, i: number) => {
+    const parts: string[] = [];
+    if (v.sku) parts.push(`SKU ${v.sku}`);
+    if (typeof v.price === "number" && v.price > 0) parts.push(`$${v.price.toFixed(2)}`);
+    let base = parts.length ? parts.join(" — ") : `Option ${i + 1}`;
+    let label = base;
+    let n = 2;
+    while (labels.has(label)) label = `${base} (${n++})`;
+    labels.add(label);
+    return label;
+  };
+  const newVars = p.variations.map((v: any, i: number) => {
+    const label = labelFor(v, i);
+    return { ...v, attributes: { Option: label } };
+  });
+  return {
+    ...p,
+    attributes: [{ name: "Option", options: newVars.map((v: any) => v.attributes.Option) }],
+    variations: newVars,
+  } as T;
+}
