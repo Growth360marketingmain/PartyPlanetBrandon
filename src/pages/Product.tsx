@@ -25,7 +25,9 @@ import {
   findMatchingVariation,
   useDbProductBySlug,
 } from "@/lib/woo";
-import { useLiveStock } from "@/lib/woo";
+import { useLiveStock, isMylarBalloon, inflationTierForSize, inflationFeeForSize, INFLATION_TIER_LABEL } from "@/lib/woo";
+import { useFulfillment } from "@/lib/woo";
+import InflationSelector, { type InflationChoice } from "@/components/shop/pdp/InflationSelector";
 import StockBadge from "@/components/shop/StockBadge";
 import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
@@ -73,10 +75,13 @@ const Product = () => {
   const related = useRelatedProducts(product, 5);
   const { products: allProducts } = useProducts({ perPage: 24 });
   const { addItem } = useCart();
+  const { setMethod: setFulfillmentMethod } = useFulfillment();
 
   const [variants, setVariants] = useState<SelectedVariants>({});
   const [variantAttrs, setVariantAttrs] = useState<SelectedAttrs>({});
   const [qty, setQty] = useState(1);
+  // Mylar/foil inflation choice — every mylar PDP shows this; default Non-inflated.
+  const [inflation, setInflation] = useState<InflationChoice>("non_inflated");
   // Selected option for virtual-group products
   const [vgOptionId, setVgOptionId] = useState<string | null>(null);
   // Visual bouquet builder state (only used when product is a customizable bouquet)
