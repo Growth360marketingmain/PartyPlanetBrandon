@@ -258,7 +258,7 @@ function CategoryTrigger({
           : "text-background/95 hover:bg-party-green-deep/60 hover:text-background"
       }`}
     >
-      <Icon className="h-4 w-4 opacity-90" aria-hidden strokeWidth={2.25} />
+      <Icon className={`h-4 w-4 ${Theme.navIconClass} drop-shadow-[0_1px_0_rgba(0,0,0,0.25)]`} aria-hidden strokeWidth={2.25} />
       <span className="whitespace-nowrap">{cat.name}</span>
       {(cat.children?.length ?? 0) > 0 && (
         <ChevronDown className={`h-3.5 w-3.5 opacity-80 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden />
