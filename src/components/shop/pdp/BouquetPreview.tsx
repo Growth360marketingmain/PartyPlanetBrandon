@@ -1,7 +1,9 @@
-import { Sparkles, CircleDot, Scale } from "lucide-react";
+import { useState } from "react";
+import { Sparkles, CircleDot, Scale, Eye } from "lucide-react";
 import type { SteppedSelection } from "./SteppedBouquetBuilder";
 import type { BouquetTemplate } from "@/lib/bouquet-template";
 import BouquetTemplatePreview from "./BouquetTemplatePreview";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 /**
  * Hero preview + "Your picks" thumbnail rail.
@@ -19,6 +21,7 @@ export default function BouquetPreview({
   productName: string;
   template?: BouquetTemplate | null;
 }) {
+  const [previewOpen, setPreviewOpen] = useState(false);
   const topper = selection.topper[0] ?? null;
   const latexGroups: { id: string; image: string | null; name: string; count: number }[] = [];
   const seen = new Map<string, number>();
@@ -113,18 +116,21 @@ export default function BouquetPreview({
 
       {/* Hero: live compositor if template, otherwise static photo */}
       <div className="flex-1">
-        {template ? (
-          <BouquetTemplatePreview
-            template={template}
-            selection={selection}
-            productName={productName}
-          />
-        ) : (
           <div className="group relative overflow-hidden rounded-[18px] bg-bg-warm corner-sparkles shadow-[0_1px_2px_hsl(220_15%_20%/0.04),0_24px_50px_-26px_hsl(220_15%_20%/0.22)]">
             <span className="pointer-events-none absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/80 shadow-[0_2px_8px_-2px_hsl(220_15%_20%/0.18)] backdrop-blur">
               <Sparkles className="h-3 w-3 text-sage" strokeWidth={2.25} />
               {hasAnyPick ? "Your bouquet" : "Party-ready"}
             </span>
+            {template && hasAnyPick && (
+              <button
+                type="button"
+                onClick={() => setPreviewOpen(true)}
+                className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-foreground/90 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-background shadow-[0_2px_8px_-2px_hsl(220_15%_20%/0.25)] backdrop-blur transition hover:bg-foreground"
+              >
+                <Eye className="h-3.5 w-3.5" strokeWidth={2.25} />
+                Preview your picks
+              </button>
+            )}
             <div className="aspect-square w-full overflow-hidden">
               {fallbackImage ? (
                 <img
@@ -137,8 +143,25 @@ export default function BouquetPreview({
               )}
             </div>
           </div>
-        )}
       </div>
+
+      {template && (
+        <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+          <DialogContent className="max-w-3xl p-0 overflow-hidden bg-bg-warm">
+            <DialogTitle className="sr-only">Your bouquet preview</DialogTitle>
+            <div className="p-4 sm:p-6">
+              <BouquetTemplatePreview
+                template={template}
+                selection={selection}
+                productName={productName}
+              />
+              <p className="mt-3 text-center text-[12px] text-foreground/55">
+                A close approximation — your real bouquet is hand-tied and may vary slightly.
+              </p>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
