@@ -45,6 +45,13 @@ export const ProductCard = ({
   const hasMultipleSizes = (product.sizes?.length ?? 0) > 1;
   const requiresChoice = isVirtualGroup || needsCustomization || hasMultipleSizes;
 
+  // When a card is shown under a size-filtered listing (e.g. /shop/.../5-inch
+  // or ?f_size_norm=5%20inch), pre-select that size on the PDP so the user
+  // lands on the matching variation/SKU/price/stock with no extra clicks.
+  const pdpHref = product.matchedSize
+    ? `/product/${product.slug}?size=${encodeURIComponent(product.matchedSize)}`
+    : `/product/${product.slug}`;
+
   const handleAdd = (e: React.MouseEvent) => {
     stop(e);
     if (isVirtualGroup) return; // navigation handled via the surrounding Link
@@ -66,7 +73,7 @@ export const ProductCard = ({
       )}
     >
       <Link
-        to={`/product/${product.slug}`}
+        to={pdpHref}
         aria-label={`View ${product.name}`}
         className="relative block overflow-hidden bg-white"
       >
@@ -103,7 +110,7 @@ export const ProductCard = ({
             {product.categoryLabel || "\u00A0"}
           </p>
         )}
-        <Link to={`/product/${product.slug}`} className="block">
+        <Link to={pdpHref} className="block">
           <h3 className="line-clamp-2 min-h-[2.6em] text-[14px] font-semibold leading-snug text-foreground transition-colors group-hover:text-[hsl(var(--logo-purple))]">
             {product.name}
           </h3>
@@ -132,7 +139,7 @@ export const ProductCard = ({
           </a>
         ) : requiresChoice ? (
           <Link
-            to={`/product/${product.slug}`}
+            to={pdpHref}
             className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-foreground/90"
           >
             <Layers className="h-3.5 w-3.5" />
