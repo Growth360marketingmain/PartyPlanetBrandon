@@ -1,4 +1,5 @@
 import type { Product } from "@/lib/woo";
+import { useLiveStock } from "@/lib/woo";
 import { cn } from "@/lib/utils";
 import ProductCard from "./ProductCard";
 import EmptyState from "./EmptyState";
@@ -45,6 +46,11 @@ export const ProductGrid = ({
 }: ProductGridProps) => {
   const gridClass = gridClassByColumns[columns];
 
+  const wooIds = products
+    .map((p) => Number(p.id))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  const live = useLiveStock(wooIds);
+
   if (isLoading) {
     const count = columns === 2 ? 4 : columns === 3 ? 6 : 8;
     return (
@@ -76,6 +82,8 @@ export const ProductGrid = ({
           showCategory={showCategory}
           priority={i < 4}
           index={i}
+          liveStockQuantity={live[Number(p.id)]?.stockQuantity}
+          liveStockStatus={live[Number(p.id)]?.stockStatus}
         />
       ))}
     </div>
