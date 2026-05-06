@@ -24,7 +24,7 @@ const CACHE = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 60_000;
 
 const SELECT_FIELDS =
-  "id,woo_id,name,slug,product_type,stock_status,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,variation_sizes,color_family,color_exact,balloon_type";
+  "id,woo_id,name,slug,product_type,stock_status,stock_quantity,manage_stock,backorders,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,variation_sizes,color_family,color_exact,balloon_type";
 
 // Categories whose products are *only* used inside the bouquet builder. They
 // must never surface in storefront menus, category pages, search, or grids.
