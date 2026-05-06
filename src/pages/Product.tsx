@@ -25,7 +25,9 @@ import {
   findMatchingVariation,
   useDbProductBySlug,
 } from "@/lib/woo";
-import { useLiveStock } from "@/lib/woo";
+import { useLiveStock, isMylarBalloon, inflationTierForSize, inflationFeeForSize, INFLATION_TIER_LABEL } from "@/lib/woo";
+import { useFulfillment } from "@/lib/woo";
+import InflationSelector, { type InflationChoice } from "@/components/shop/pdp/InflationSelector";
 import StockBadge from "@/components/shop/StockBadge";
 import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
@@ -73,10 +75,13 @@ const Product = () => {
   const related = useRelatedProducts(product, 5);
   const { products: allProducts } = useProducts({ perPage: 24 });
   const { addItem } = useCart();
+  const { setMethod: setFulfillmentMethod } = useFulfillment();
 
   const [variants, setVariants] = useState<SelectedVariants>({});
   const [variantAttrs, setVariantAttrs] = useState<SelectedAttrs>({});
   const [qty, setQty] = useState(1);
+  // Mylar/foil inflation choice — every mylar PDP shows this; default Non-inflated.
+  const [inflation, setInflation] = useState<InflationChoice>("non_inflated");
   // Selected option for virtual-group products
   const [vgOptionId, setVgOptionId] = useState<string | null>(null);
   // Visual bouquet builder state (only used when product is a customizable bouquet)
@@ -213,7 +218,29 @@ const Product = () => {
       ? matchedVariation.salePrice ?? matchedVariation.price
       : product.salePrice ?? product.price;
   const bouquetExtras = useStepped && bouquetRule ? steppedExtras(bouquetRule, steppedSelection) : null;
-  const effectivePrice = bouquetExtras ? baseEffectivePrice + bouquetExtras.total : baseEffectivePrice;
+  // Mylar inflation handling — surfaces selector on every mylar PDP and adds
+  // a size-tier fee when the user picks "Inflated".
+  const isMylar = isMylarBalloon(product);
+  const activeSizeForInflation = (() => {
+    if (isVirtualGroup) return selectedVgOption?.optionLabel ?? null;
+    if (matchedVariation) {
+      const sizeAttr = Object.entries(variantAttrs).find(([k]) => /size/i.test(k));
+      if (sizeAttr?.[1]) return sizeAttr[1];
+    }
+    return product.sizes?.[0] ?? null;
+  })();
+  const inflationTier = inflationTierForSize(activeSizeForInflation);
+  const inflationFee = inflationFeeForSize(activeSizeForInflation);
+  const inflationExtra = isMylar && inflation === "inflated" ? inflationFee : 0;
+  const effectivePrice =
+    (bouquetExtras ? baseEffectivePrice + bouquetExtras.total : baseEffectivePrice) +
+    inflationExtra;
+  // When user picks "Inflated", force pickup since shipping is not allowed.
+  useEffect(() => {
+    if (isMylar && inflation === "inflated") {
+      setFulfillmentMethod("pickup");
+    }
+  }, [isMylar, inflation, setFulfillmentMethod]);
   const variationId = isVirtualGroup
     ? selectedVgOption?.wooVariationId
       ? String(selectedVgOption.wooVariationId)
@@ -390,6 +417,21 @@ const Product = () => {
       variantSummary: cartVariantSummary,
       maxStock: activeStockQty ?? undefined,
       quantity: safeQty,
+      ...(isMylar
+        ? {
+            customizations: [
+              {
+                key: "inflation",
+                label: "Inflation",
+                value:
+                  inflation === "inflated"
+                    ? `Inflated (${INFLATION_TIER_LABEL[inflationTier]}) — local pickup only`
+                    : "Non-inflated",
+                priceDelta: inflationExtra > 0 ? inflationExtra : undefined,
+              },
+            ],
+          }
+        : {}),
     });
   };
 
@@ -650,6 +692,21 @@ const Product = () => {
                     value={variants}
                     onChange={setVariants}
                   />
+                </>
+              )}
+
+              {isMylar && !isCustomBouquet && (
+                <>
+                  <div className="h-px w-full bg-border-subtle" />
+                  <InflationSelector
+                    value={inflation}
+                    onChange={setInflation}
+                    tier={inflationTier}
+                    fee={inflationFee}
+                  />
+                  <p className="text-[11.5px] leading-snug text-foreground/55">
+                    All balloon sales are final — no returns, refunds, or exchanges.
+                  </p>
                 </>
               )}
 

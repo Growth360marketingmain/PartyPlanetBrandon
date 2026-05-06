@@ -14,3 +14,11 @@ export { useProductVariations, findMatchingVariation } from "./useProductVariati
 export type { VariationOption, VariationAttribute } from "./useProductVariations";
 export { useDbProducts, useDbProductBySlug, dbRowToProduct, detailRowToProduct } from "./useDbProducts";
 export { useLiveStock, type LiveStock } from "./useLiveStock";
+export {
+  isMylarBalloon,
+  inflationTierForSize,
+  inflationFeeForSize,
+  INFLATION_FEES,
+  INFLATION_TIER_LABEL,
+  type InflationTier,
+} from "./mylar";
