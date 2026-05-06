@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type ComponentType, type SVGProps } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type SVGProps,
+} from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -15,78 +23,51 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import BalloonIcon from "@/components/nav/icons/BalloonIcon";
+import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import { type Category, categoryHref, pinnedChildren } from "@/config/catalog";
 import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
-import balloonsImg from "@/assets/mega-menu/balloons.png";
-import costumesImg from "@/assets/mega-menu/costumes.png";
-import birthdayImg from "@/assets/mega-menu/birthdays.png";
-import seasonalImg from "@/assets/mega-menu/seasonal.png";
-import partyImg from "@/assets/mega-menu/party-supplies.png";
-import themesImg from "@/assets/mega-menu/themes-occasions.png";
-import customImg from "@/assets/mega-menu/custom-printing.png";
+import balloonsImg from "@/assets/mega-menu/v2/balloons.jpg";
+import costumesImg from "@/assets/mega-menu/v2/costumes.jpg";
+import birthdayImg from "@/assets/mega-menu/v2/birthdays.jpg";
+import seasonalImg from "@/assets/mega-menu/v2/seasonal.jpg";
+import partyImg from "@/assets/mega-menu/v2/party-supplies.jpg";
+import themesImg from "@/assets/mega-menu/v2/themes-occasions.jpg";
+import customImg from "@/assets/mega-menu/v2/custom-printing.jpg";
 
 /**
- * Horizontal mega-nav across the green strip.
- * Each top-level category opens a per-category panel with:
- *   • featured image hero (left)
- *   • playful emoji tile grid of subcategories (right)
- *   • "Shop all" CTA + delivery footer
+ * Premium horizontal mega-nav.
+ * - Panel anchors to the hovered category trigger (smart-clamped to viewport).
+ * - Persistent panel container; inner content cross-fades between categories.
+ * - Subcategory tiles use branded Lucide icon chips (no emoji).
  */
 
-const OPEN_DELAY = 50;
-const CLOSE_DELAY = 140;
+const OPEN_DELAY = 60;
+const CLOSE_DELAY = 160;
 const TILE_LIMIT = 12;
+const PANEL_MAX_WIDTH = 1180;
+const VIEWPORT_PAD = 16;
 
-/** Quick fun emoji-fallbacks per top-level so leaves without an emoji still feel playful. */
-const SUBCATEGORY_EMOJI: Record<string, Record<string, string>> = {
-  balloons: {
-    latex: "🎈", mylar: "✨", shapes: "⭐", bouquets: "💐",
-    "birthday-balloons": "🎂", "balloon-accessories": "🎀",
-  },
-  birthdays: {
-    milestone: "🎯", barbie: "💖", bluey: "🐶", encanto: "🦋",
-    frozen: "❄️", "harry-potter": "⚡", mario: "🍄", "mickey-mouse": "🐭",
-    "paw-patrol": "🐾", spiderman: "🕷️",
-  },
-  costumes: {
-    theme: "🎭", accessories: "👑", superheroes: "🦸",
-    "horror-scary": "👻", "beach-tropical": "🌴", funny: "🤡",
-    "movie-tv": "🎬",
-  },
-  seasonal: {
-    christmas: "🎄", easter: "🐰", fall: "🍂", halloween: "🎃",
-    "fathers-day": "👔", "mothers-day": "💐", "new-years": "🎆",
-    "st-patricks-day": "☘️", thanksgiving: "🦃", "valentines-day": "💝",
-  },
-  "party-supplies": {
-    candles: "🕯️", candy: "🍬", "favor-bags": "🎁", "gift-bags": "🛍️",
-    "party-favors": "🎉", pinatas: "🪅", streamers: "🎊",
-    "tiaras-crowns": "👑", "tissue-paper": "🌸", "wrapping-paper": "🎁",
-  },
-  "themes-occasions": {
-    "baby-shower": "👶", bachelorette: "💍", casino: "🎰",
-    decades: "📻", fiesta: "🌶️", graduation: "🎓",
-    military: "🎖️", patriotic: "🇺🇸", pride: "🌈", retirement: "🏖️",
-  },
-};
+type AnyIcon =
+  | LucideIcon
+  | ComponentType<SVGProps<SVGSVGElement> & { strokeWidth?: number }>;
 
 type CatTheme = {
-  icon: LucideIcon | ComponentType<SVGProps<SVGSVGElement> & { strokeWidth?: number }>;
+  icon: AnyIcon;
   image: string;
   eyebrow: string;
   title: string;
   cta: string;
   href: string;
-  /** Tile background (Tailwind classes): soft pastel surface */
   tileBg: string;
-  /** Tile hover ring color */
   tileHover: string;
-  /** Hero overlay tint */
   heroTint: string;
-  /** Header chip color */
   chipText: string;
   chipBg: string;
-  /** Tailwind text-color class used to tint the icon in the green nav strip */
+  /** Solid accent color (text + ring) for icon chips inside tiles. */
+  iconAccent: string;
+  /** CSS hsl-ish color for the footer accent bar. */
+  accentBar: string;
+  /** Nav-strip icon color (over green bar). */
   navIconClass: string;
 };
 
@@ -97,6 +78,7 @@ const THEME: Record<string, CatTheme> = {
     tileBg: "bg-rose-50", tileHover: "hover:ring-rose-300",
     heroTint: "from-rose-500/30 to-amber-400/20",
     chipText: "text-rose-700", chipBg: "bg-rose-100",
+    iconAccent: "text-rose-600", accentBar: "bg-rose-400",
     navIconClass: "text-rose-200",
   },
   birthdays: {
@@ -105,6 +87,7 @@ const THEME: Record<string, CatTheme> = {
     tileBg: "bg-pink-50", tileHover: "hover:ring-pink-300",
     heroTint: "from-pink-500/30 to-purple-500/20",
     chipText: "text-pink-700", chipBg: "bg-pink-100",
+    iconAccent: "text-pink-600", accentBar: "bg-pink-400",
     navIconClass: "text-pink-200",
   },
   costumes: {
@@ -113,6 +96,7 @@ const THEME: Record<string, CatTheme> = {
     tileBg: "bg-orange-50", tileHover: "hover:ring-orange-300",
     heroTint: "from-orange-600/35 to-red-500/20",
     chipText: "text-orange-700", chipBg: "bg-orange-100",
+    iconAccent: "text-orange-600", accentBar: "bg-orange-400",
     navIconClass: "text-orange-200",
   },
   seasonal: {
@@ -121,6 +105,7 @@ const THEME: Record<string, CatTheme> = {
     tileBg: "bg-amber-50", tileHover: "hover:ring-amber-300",
     heroTint: "from-amber-500/30 to-emerald-500/20",
     chipText: "text-amber-700", chipBg: "bg-amber-100",
+    iconAccent: "text-amber-600", accentBar: "bg-amber-400",
     navIconClass: "text-sky-100",
   },
   "party-supplies": {
@@ -129,6 +114,7 @@ const THEME: Record<string, CatTheme> = {
     tileBg: "bg-sky-50", tileHover: "hover:ring-sky-300",
     heroTint: "from-sky-500/30 to-violet-500/20",
     chipText: "text-sky-700", chipBg: "bg-sky-100",
+    iconAccent: "text-sky-600", accentBar: "bg-sky-400",
     navIconClass: "text-yellow-200",
   },
   "themes-occasions": {
@@ -137,6 +123,7 @@ const THEME: Record<string, CatTheme> = {
     tileBg: "bg-emerald-50", tileHover: "hover:ring-emerald-300",
     heroTint: "from-emerald-500/30 to-teal-500/20",
     chipText: "text-emerald-700", chipBg: "bg-emerald-100",
+    iconAccent: "text-emerald-600", accentBar: "bg-emerald-400",
     navIconClass: "text-red-300",
   },
   "custom-printing": {
@@ -145,6 +132,7 @@ const THEME: Record<string, CatTheme> = {
     tileBg: "bg-indigo-50", tileHover: "hover:ring-indigo-300",
     heroTint: "from-indigo-500/30 to-fuchsia-500/20",
     chipText: "text-indigo-700", chipBg: "bg-indigo-100",
+    iconAccent: "text-indigo-600", accentBar: "bg-indigo-400",
     navIconClass: "text-violet-200",
   },
 };
@@ -155,13 +143,16 @@ const FALLBACK_THEME: CatTheme = {
   tileBg: "bg-muted/40", tileHover: "hover:ring-party-green/40",
   heroTint: "from-party-green/30 to-party-green-deep/20",
   chipText: "text-party-green", chipBg: "bg-party-green/10",
+  iconAccent: "text-party-green", accentBar: "bg-party-green",
   navIconClass: "text-background",
 };
 
 export const ShopNavBar = () => {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
+  const [anchorLeft, setAnchorLeft] = useState<number>(0);
   const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
+  const triggersRef = useRef<Map<string, HTMLButtonElement>>(new Map());
   const { catalog } = useHydratedCatalog();
 
   const clearTimers = () => {
@@ -170,14 +161,39 @@ export const ShopNavBar = () => {
     openTimer.current = null;
     closeTimer.current = null;
   };
+
+  const positionForSlug = (slug: string) => {
+    const el = triggersRef.current.get(slug);
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const panelW = Math.min(PANEL_MAX_WIDTH, vw - VIEWPORT_PAD * 2);
+    let left = rect.left;
+    if (left + panelW > vw - VIEWPORT_PAD) left = vw - VIEWPORT_PAD - panelW;
+    if (left < VIEWPORT_PAD) left = VIEWPORT_PAD;
+    setAnchorLeft(left);
+  };
+
   const scheduleOpen = (slug: string) => {
     clearTimers();
-    openTimer.current = window.setTimeout(() => setOpenSlug(slug), OPEN_DELAY);
+    openTimer.current = window.setTimeout(() => {
+      positionForSlug(slug);
+      setOpenSlug(slug);
+    }, OPEN_DELAY);
   };
   const scheduleClose = () => {
     clearTimers();
     closeTimer.current = window.setTimeout(() => setOpenSlug(null), CLOSE_DELAY);
   };
+
+  // Reposition on resize while open.
+  useEffect(() => {
+    if (!openSlug) return;
+    const onResize = () => positionForSlug(openSlug);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openSlug]);
 
   useEffect(() => clearTimers, []);
   useEffect(() => {
@@ -186,7 +202,7 @@ export const ShopNavBar = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Preload all mega-menu hero images immediately so switching categories is instant.
+  // Preload all hero images so switching categories cross-fades instantly.
   const preloadedRef = useRef(false);
   const preloadAll = () => {
     if (preloadedRef.current) return;
@@ -203,6 +219,11 @@ export const ShopNavBar = () => {
     else window.setTimeout(preloadAll, 200);
   }, []);
 
+  const registerTrigger = (slug: string) => (el: HTMLButtonElement | null) => {
+    if (el) triggersRef.current.set(slug, el);
+    else triggersRef.current.delete(slug);
+  };
+
   return (
     <nav
       aria-label="Shop categories"
@@ -215,38 +236,51 @@ export const ShopNavBar = () => {
             <CategoryTrigger
               cat={cat}
               isOpen={openSlug === cat.slug}
+              triggerRef={registerTrigger(cat.slug)}
               onEnter={() => { preloadAll(); scheduleOpen(cat.slug); }}
               onFocus={() => { preloadAll(); scheduleOpen(cat.slug); }}
-              onClick={() => setOpenSlug((s) => (s === cat.slug ? null : cat.slug))}
+              onClick={() => {
+                if (openSlug === cat.slug) {
+                  setOpenSlug(null);
+                } else {
+                  positionForSlug(cat.slug);
+                  setOpenSlug(cat.slug);
+                }
+              }}
             />
           </li>
         ))}
       </ul>
 
-      {openSlug && (
-        <CategoryPanel
-          slug={openSlug}
-          catalog={catalog}
-          onMouseEnter={clearTimers}
-          onMouseLeave={scheduleClose}
-          onClose={() => setOpenSlug(null)}
-        />
-      )}
+      <CategoryPanel
+        slug={openSlug}
+        anchorLeft={anchorLeft}
+        catalog={catalog}
+        onMouseEnter={clearTimers}
+        onMouseLeave={scheduleClose}
+        onClose={() => setOpenSlug(null)}
+      />
     </nav>
   );
 };
 
 function CategoryTrigger({
-  cat, isOpen, onEnter, onFocus, onClick,
+  cat, isOpen, onEnter, onFocus, onClick, triggerRef,
 }: {
-  cat: Category; isOpen: boolean;
-  onEnter: () => void; onFocus: () => void; onClick: () => void;
+  cat: Category;
+  isOpen: boolean;
+  onEnter: () => void;
+  onFocus: () => void;
+  onClick: () => void;
+  triggerRef: (el: HTMLButtonElement | null) => void;
 }) {
   const Theme = THEME[cat.slug] ?? FALLBACK_THEME;
   const Icon = Theme.icon;
   return (
     <button
+      ref={triggerRef}
       type="button"
+      data-cat-trigger={cat.slug}
       onMouseEnter={onEnter}
       onFocus={onFocus}
       onClick={onClick}
@@ -261,7 +295,7 @@ function CategoryTrigger({
       <Icon className={`h-4 w-4 ${Theme.navIconClass} drop-shadow-[0_1px_0_rgba(0,0,0,0.25)]`} aria-hidden strokeWidth={2.25} />
       <span className="whitespace-nowrap">{cat.name}</span>
       {(cat.children?.length ?? 0) > 0 && (
-        <ChevronDown className={`h-3.5 w-3.5 opacity-80 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden />
+        <ChevronDown className={`h-3.5 w-3.5 opacity-80 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} aria-hidden />
       )}
       {isOpen && (
         <span aria-hidden className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-background/90" />
@@ -271,16 +305,81 @@ function CategoryTrigger({
 }
 
 function CategoryPanel({
-  slug, catalog, onMouseEnter, onMouseLeave, onClose,
+  slug, anchorLeft, catalog, onMouseEnter, onMouseLeave, onClose,
 }: {
-  slug: string;
+  slug: string | null;
+  anchorLeft: number;
   catalog: Category[];
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onClose: () => void;
 }) {
-  const cat = catalog.find((c) => c.slug === slug);
-  const theme = THEME[slug] ?? FALLBACK_THEME;
+  const isOpen = !!slug;
+  // Keep last-known slug while closing so the cross-fade out has content.
+  const [renderedSlug, setRenderedSlug] = useState<string | null>(slug);
+  useEffect(() => {
+    if (slug) setRenderedSlug(slug);
+  }, [slug]);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [topPx, setTopPx] = useState<number>(0);
+  useLayoutEffect(() => {
+    const header = document.querySelector("header");
+    const rect = header?.getBoundingClientRect();
+    if (rect) setTopPx(rect.bottom + 6);
+  }, [isOpen, anchorLeft]);
+
+  const cat = catalog.find((c) => c.slug === renderedSlug) ?? null;
+  const theme = (renderedSlug && THEME[renderedSlug]) || FALLBACK_THEME;
+
+  return (
+    <div
+      ref={containerRef}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      role="region"
+      aria-hidden={!isOpen}
+      aria-label={cat ? `${cat.name} categories` : undefined}
+      style={{
+        top: topPx,
+        left: anchorLeft,
+        width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
+        transitionProperty: "opacity, transform",
+        transitionDuration: "320ms",
+        transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+        transformOrigin: "top left",
+        opacity: isOpen ? 1 : 0,
+        transform: isOpen
+          ? "translateY(0) scale(1)"
+          : "translateY(-8px) scale(0.985)",
+        pointerEvents: isOpen ? "auto" : "none",
+        willChange: "opacity, transform",
+      }}
+      className="fixed z-40 overflow-hidden rounded-2xl border border-header-border/70 bg-card text-foreground shadow-[0_30px_70px_-30px_rgba(15,25,45,0.45)] ring-1 ring-foreground/[0.04]"
+    >
+      {/* Top accent bar tied to the active category */}
+      <span aria-hidden className={`block h-[3px] w-full ${theme.accentBar} transition-colors duration-500`} />
+
+      {/* Inner content keyed by slug = cross-fade on switch */}
+      <PanelContent key={renderedSlug ?? "empty"} slug={renderedSlug} cat={cat} theme={theme} onClose={onClose} />
+    </div>
+  );
+}
+
+function PanelContent({
+  slug, cat, theme, onClose,
+}: {
+  slug: string | null;
+  cat: Category | null;
+  theme: CatTheme;
+  onClose: () => void;
+}) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => setMounted(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
+
   const Icon = theme.icon;
 
   const tiles = useMemo(() => {
@@ -292,23 +391,16 @@ function CategoryPanel({
 
   const totalChildren = cat?.children?.length ?? 0;
   const hiddenCount = Math.max(0, totalChildren - tiles.length);
-
-  if (!cat) return null;
   const hasChildren = totalChildren > 0;
-  const emojiMap = SUBCATEGORY_EMOJI[slug] ?? {};
+
+  if (!cat || !slug) return null;
 
   return (
     <div
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      role="region"
-      aria-label={`${cat.name} categories`}
-      className="fixed left-1/2 z-40 w-[min(1180px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-2xl border border-header-border/70 bg-card text-foreground shadow-[0_30px_70px_-30px_rgba(15,25,45,0.45)] ring-1 ring-foreground/[0.04] animate-in fade-in slide-in-from-top-2 duration-200"
-      ref={(el) => {
-        if (!el) return;
-        const header = document.querySelector("header");
-        const rect = header?.getBoundingClientRect();
-        if (rect) el.style.top = `${rect.bottom + 6}px`;
+      style={{
+        opacity: mounted ? 1 : 0,
+        transform: mounted ? "translateY(0)" : "translateY(4px)",
+        transition: "opacity 240ms ease-out, transform 240ms ease-out",
       }}
     >
       {hasChildren ? (
@@ -326,17 +418,19 @@ function CategoryPanel({
                   alt={theme.title}
                   loading="eager"
                   decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                  className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]"
                 />
+                {/* Glossy top inner highlight */}
+                <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/15 via-transparent to-foreground/10" />
                 <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-background/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-foreground shadow-sm">
-                  <span className="h-1.5 w-1.5 rounded-full bg-party-green" />
+                  <span className={`h-1.5 w-1.5 rounded-full ${theme.accentBar}`} />
                   {theme.eyebrow}
                 </span>
               </div>
               <div className="flex flex-1 flex-col p-5">
                 <p
-                  className="text-[22px] font-bold leading-[1.1] tracking-tight text-foreground"
-                  style={{ fontFamily: '"Playfair Display", Georgia, serif', fontStyle: "italic" }}
+                  className="text-[22px] font-semibold leading-[1.15] tracking-tight text-foreground"
+                  style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
                 >
                   {theme.title}
                 </p>
@@ -379,19 +473,19 @@ function CategoryPanel({
             <div className="grid grid-cols-3 gap-2.5">
               {tiles.map((child) => {
                 const childCount = child.children?.length ?? 0;
-                const emoji = child.emoji ?? emojiMap[child.slug] ?? "🎉";
+                const TileIcon = subcategoryIcon(slug, child.slug);
                 return (
                   <Link
                     key={child.slug}
                     to={categoryHref(cat.slug, child.slug)}
                     onClick={onClose}
-                    className={`group relative flex items-center gap-3 overflow-hidden rounded-xl ${theme.tileBg} px-3 py-2.5 ring-1 ring-foreground/5 transition-all hover:-translate-y-0.5 ${theme.tileHover} hover:ring-2 hover:shadow-[0_12px_24px_-14px_rgba(20,30,50,0.25)]`}
+                    className={`group relative flex items-center gap-3 overflow-hidden rounded-xl ${theme.tileBg} px-3 py-2.5 ring-1 ring-foreground/5 transition-all duration-300 hover:-translate-y-0.5 ${theme.tileHover} hover:ring-2 hover:shadow-[0_12px_24px_-14px_rgba(20,30,50,0.25)]`}
                   >
                     <span
                       aria-hidden
-                      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-card text-[22px] leading-none ring-1 ring-foreground/5 shadow-sm transition-transform group-hover:rotate-[-6deg] group-hover:scale-110"
+                      className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-card ${theme.iconAccent} ring-1 ring-foreground/5 shadow-sm transition-transform duration-300 group-hover:rotate-[-6deg] group-hover:scale-110`}
                     >
-                      {emoji}
+                      <TileIcon className="h-[22px] w-[22px]" strokeWidth={2.1} aria-hidden />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-[13px] font-bold tracking-tight text-foreground">
@@ -403,7 +497,7 @@ function CategoryPanel({
                         </span>
                       )}
                     </span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-foreground/30 transition-all group-hover:translate-x-0.5 group-hover:text-foreground" />
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-foreground/30 transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-foreground" />
                   </Link>
                 );
               })}
@@ -427,13 +521,19 @@ function CategoryPanel({
           <div className="p-5">
             <div className="relative h-full min-h-[320px] overflow-hidden rounded-2xl bg-muted/30 ring-1 ring-foreground/5 shadow-[0_20px_40px_-20px_rgba(20,30,50,0.4)]">
               <img src={theme.image} alt={theme.title} loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+              <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-foreground/10" />
             </div>
           </div>
           <div className="relative flex flex-col justify-center p-8">
             <p className={`inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.18em] ${theme.chipText}`}>
               <Icon className="h-3.5 w-3.5" strokeWidth={2.5} /> {cat.name}
             </p>
-            <h4 className="mt-3 text-[26px] font-extrabold leading-tight text-foreground">Make it personal.</h4>
+            <h4
+              className="mt-3 text-[26px] font-semibold leading-tight text-foreground"
+              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+            >
+              Make it personal.
+            </h4>
             <p className="mt-2 max-w-[42ch] text-[13.5px] leading-relaxed text-foreground/65">
               {cat.hint ?? `Browse all ${cat.name}.`} Upload artwork or work with our team to design something one-of-a-kind.
             </p>
@@ -459,7 +559,7 @@ function CategoryPanel({
 
       <div className="flex items-center justify-between border-t border-header-border/60 bg-muted/30 px-6 py-3">
         <p className="inline-flex items-center gap-2 text-[12px] text-foreground/60">
-          <Truck className="h-3.5 w-3.5 text-party-green" aria-hidden />
+          <Truck className={`h-3.5 w-3.5 ${theme.iconAccent}`} aria-hidden />
           Same-day balloon delivery across Tampa Bay
         </p>
         <Link to="/shop" onClick={onClose} className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-foreground hover:text-party-green">
