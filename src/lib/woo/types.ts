@@ -103,6 +103,8 @@ export interface CartItem {
   maxStock?: number;
   /** Bouquet customizer (or other) line-item meta to display in cart/checkout. */
   customizations?: Array<{ key: string; label: string; value: string; priceDelta?: number }>;
+  /** True only for balloon bouquets. Drives the local-delivery option in cart. */
+  eligibleForLocalDelivery?: boolean;
 }
 
 export interface ProductsQuery {

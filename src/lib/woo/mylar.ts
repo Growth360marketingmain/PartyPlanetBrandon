@@ -1,12 +1,22 @@
 import type { Product } from "./types";
 
-export type InflationTier = "standard" | "super" | "jumbo" | "jumbo_plus";
+export type InflationTier =
+  | "standard"
+  | "super"
+  | "jumbo"
+  | "jumbo_plus"
+  | "air_walker"
+  | "airloonz"
+  | "number";
 
 export const INFLATION_FEES: Record<InflationTier, number> = {
   standard: 1.5,
   super: 3.5,
   jumbo: 5.0,
   jumbo_plus: 7.0,
+  air_walker: 5.0,
+  airloonz: 5.0,
+  number: 3.5,
 };
 
 export const INFLATION_TIER_LABEL: Record<InflationTier, string> = {
@@ -14,6 +24,9 @@ export const INFLATION_TIER_LABEL: Record<InflationTier, string> = {
   super: "Super",
   jumbo: "Jumbo",
   jumbo_plus: "Jumbo Plus",
+  air_walker: "Air Walker",
+  airloonz: "AirLoonz",
+  number: "Number",
 };
 
 const MYLAR_KEYWORDS = ["mylar", "foil"];
@@ -30,8 +43,25 @@ export function isMylarBalloon(
   return MYLAR_KEYWORDS.some((k) => name.includes(`${k} balloon`));
 }
 
-/** Map a size string (e.g. "18 inch", "34\"", "Jumbo") to an inflation tier. */
-export function inflationTierForSize(sizeRaw?: string | null): InflationTier {
+/**
+ * Map a size string (e.g. "18 inch", "34\"", "Jumbo") and optional product
+ * name/category hints to an inflation tier. Air Walker / AirLoonz / Number
+ * balloons override size-based tiers because they have flat helium fees.
+ */
+export function inflationTierForSize(
+  sizeRaw?: string | null,
+  hints?: { name?: string | null; categoryNames?: string[] | null },
+): InflationTier {
+  const haystack = [
+    sizeRaw ?? "",
+    hints?.name ?? "",
+    ...(hints?.categoryNames ?? []),
+  ]
+    .join(" ")
+    .toLowerCase();
+  if (/air ?walker/.test(haystack)) return "air_walker";
+  if (/airloonz|air ?loonz/.test(haystack)) return "airloonz";
+  if (/\bnumber\b|#\s?\d/.test(haystack)) return "number";
   const s = (sizeRaw ?? "").toLowerCase().trim();
   if (!s) return "standard";
   if (s.includes("jumbo plus") || s.includes("jumbo+")) return "jumbo_plus";
@@ -46,6 +76,9 @@ export function inflationTierForSize(sizeRaw?: string | null): InflationTier {
   return "standard";
 }
 
-export function inflationFeeForSize(sizeRaw?: string | null): number {
-  return INFLATION_FEES[inflationTierForSize(sizeRaw)];
+export function inflationFeeForSize(
+  sizeRaw?: string | null,
+  hints?: { name?: string | null; categoryNames?: string[] | null },
+): number {
+  return INFLATION_FEES[inflationTierForSize(sizeRaw, hints)];
 }
