@@ -92,13 +92,10 @@ export default function BouquetTemplatePreview({
         ctx.translate(cx, cy);
         ctx.rotate((slot.mask_rotation * Math.PI) / 180);
 
-        // Build ellipse clip in slot-local coords.
-        const rx = (slot.mask_rx_pct / 100) * (w / 2) * 2; // mask_rx_pct is % of half-extent
-        // mask_rx_pct is documented as % of slot width radius (0-100 of half),
-        // matching the previous CSS where ellipse(50% 50%) == full slot.
-        // Recompute correctly: treat mask_rx_pct as % of half-width.
-        const rxx = (slot.mask_rx_pct / 100) * (w / 2);
-        const ryy = (slot.mask_ry_pct / 100) * (h / 2);
+        // CSS ellipse(50% 50%) means radius = 50% of FULL width/height,
+        // i.e. the ellipse fills the box at 50/50. Match that here.
+        const rxx = (slot.mask_rx_pct / 100) * w;
+        const ryy = (slot.mask_ry_pct / 100) * h;
         const cxOff = ((slot.mask_cx_pct - 50) / 100) * w;
         const cyOff = ((slot.mask_cy_pct - 50) / 100) * h;
 
@@ -113,8 +110,6 @@ export default function BouquetTemplatePreview({
         // object-cover the asset into the slot box.
         drawCover(ctx, img, -w / 2, -h / 2, w, h);
         ctx.restore();
-        // Suppress unused-var warning
-        void rx;
       });
 
       // Front overlay
