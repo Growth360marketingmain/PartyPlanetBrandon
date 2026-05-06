@@ -131,7 +131,7 @@ const Check = ({ active, onClick, label, count, swatch }: { active?: boolean; on
         <span
           aria-hidden
           className="inline-block h-4 w-4 flex-none rounded-full ring-1 ring-black/10"
-          style={{ backgroundColor: swatch }}
+          style={swatch.startsWith("conic") || swatch.startsWith("linear") ? { background: swatch } : { backgroundColor: swatch }}
         />
       )}
       <span className="truncate">{label}</span>
@@ -376,7 +376,7 @@ export const DynamicFilterSidebar = ({
                       onClick={() => toggleFacet(f.facet_key, v.value)}
                       label={titleCase(v.value)}
                       count={v.count}
-                      swatch={isColor ? (COLOR_HEX.get(v.value.toLowerCase().replace(/\s+/g, "-")) ?? undefined) : undefined}
+                      swatch={isColor ? resolveColorHex(v.value) : undefined}
                     />
                   ))}
                   {filtered.length === 0 && (
