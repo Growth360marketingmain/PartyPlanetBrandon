@@ -386,6 +386,7 @@ const Product = () => {
   })();
 
   const handleAdd = () => {
+    if (inflationChoiceMissing) return;
     if (isCustomBouquet) {
       if (useStepped && bouquetRule) {
         if (!isSteppedSelectionComplete(bouquetRule, steppedSelection)) {
