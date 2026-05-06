@@ -1,11 +1,23 @@
-import { Truck, Store, CheckCircle2, AlertCircle } from "lucide-react";
-import { useFulfillment } from "@/lib/woo";
+import { useEffect } from "react";
+import { Truck, Store, CheckCircle2, AlertCircle, Wind } from "lucide-react";
+import { useCart, useFulfillment } from "@/lib/woo";
 
 const PICKUP_ADDRESS = "Party Planet — Tampa, FL";
 
 /** Delivery vs pickup picker with ZIP-based eligibility check. */
 const FulfillmentPicker = ({ deliveryFee }: { deliveryFee: number }) => {
   const { method, setMethod, zip, setZip, deliveryEligible } = useFulfillment();
+  const { items } = useCart();
+  const hasInflatedMylar = items.some((i) =>
+    (i.customizations ?? []).some(
+      (c) => c.key === "inflation" && /inflated/i.test(c.value) && !/non-?inflated/i.test(c.value),
+    ),
+  );
+
+  // Force pickup whenever an inflated mylar balloon is in the cart.
+  useEffect(() => {
+    if (hasInflatedMylar && method !== "pickup") setMethod("pickup");
+  }, [hasInflatedMylar, method, setMethod]);
 
   return (
     <div className="rounded-[10px] border border-header-border bg-card p-4">
@@ -15,12 +27,15 @@ const FulfillmentPicker = ({ deliveryFee }: { deliveryFee: number }) => {
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button
           type="button"
-          onClick={() => setMethod("delivery")}
+          onClick={() => !hasInflatedMylar && setMethod("delivery")}
+          disabled={hasInflatedMylar}
+          aria-disabled={hasInflatedMylar}
+          title={hasInflatedMylar ? "Inflated mylar balloons are local pickup only" : undefined}
           className={`flex items-center gap-2 rounded-md border px-3 py-2.5 text-left text-[13px] font-semibold transition-colors ${
             method === "delivery"
               ? "border-sage bg-sage-soft/60 text-foreground"
               : "border-header-border bg-background text-foreground/70 hover:border-foreground/30"
-          }`}
+          } ${hasInflatedMylar ? "cursor-not-allowed opacity-50" : ""}`}
         >
           <Truck className="h-4 w-4 text-sage" />
           Same-day delivery
@@ -39,7 +54,12 @@ const FulfillmentPicker = ({ deliveryFee }: { deliveryFee: number }) => {
         </button>
       </div>
 
-      {method === "delivery" ? (
+      {hasInflatedMylar ? (
+        <p className="mt-3 flex items-start gap-1.5 rounded-md bg-[hsl(var(--logo-pink)/0.10)] px-3 py-2 text-[12px] leading-snug text-foreground/75 ring-1 ring-[hsl(var(--logo-pink)/0.25)]">
+          <Wind className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[hsl(var(--logo-pink))]" />
+          You have inflated mylar balloons in your cart — these are <span className="font-semibold text-foreground">local pickup only</span> and cannot be shipped or delivered.
+        </p>
+      ) : method === "delivery" ? (
         <div className="mt-3 space-y-2">
           <label className="text-[12px] font-medium text-foreground/70">
             Delivery ZIP

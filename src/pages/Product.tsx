@@ -355,11 +355,19 @@ const Product = () => {
   const cartName = isVirtualGroup && selectedVgOption
     ? selectedVgOption.sourceTitle || `${product.name} — ${selectedVgOption.optionLabel}`
     : product.name;
-  const cartVariantSummary = isVirtualGroup
-    ? selectedVgOption
-      ? `${selectedVgOption.optionType}: ${selectedVgOption.optionLabel}`
-      : undefined
-    : variantSummary;
+  const cartVariantSummary = (() => {
+    const base = isVirtualGroup
+      ? selectedVgOption
+        ? `${selectedVgOption.optionType}: ${selectedVgOption.optionLabel}`
+        : undefined
+      : variantSummary;
+    if (!isMylar) return base;
+    const tag =
+      inflation === "inflated"
+        ? `Inflated (${INFLATION_TIER_LABEL[inflationTier]})`
+        : "Non-inflated";
+    return base ? `${base} / ${tag}` : tag;
+  })();
 
   const handleAdd = () => {
     if (isCustomBouquet) {
