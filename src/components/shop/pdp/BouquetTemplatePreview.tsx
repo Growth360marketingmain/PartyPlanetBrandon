@@ -6,9 +6,10 @@ import type { SteppedSelection } from "./SteppedBouquetBuilder";
 function clipPathFor(shape: ClipShape): string | undefined {
   switch (shape) {
     case "circle":
-      return "circle(50% at 50% 50%)";
+      // Inset slightly to chop the white anti-aliased rim of source PNGs.
+      return "circle(48% at 50% 50%)";
     case "ellipse":
-      return "ellipse(50% 50% at 50% 50%)";
+      return "ellipse(48% 48% at 50% 50%)";
     default:
       return undefined;
   }
@@ -92,8 +93,19 @@ export default function BouquetTemplatePreview({
                 transform,
                 zIndex: slot.z_index,
                 clipPath,
+                WebkitClipPath: clipPath,
                 objectFit: clipPath ? "cover" : "contain",
                 mixBlendMode: clipPath ? "multiply" : undefined,
+                // Hard-edged mask: redundant with clip-path but kills sub-pixel
+                // halos in browsers that anti-alias clip-path edges differently.
+                ...(clipPath
+                  ? {
+                      WebkitMaskImage:
+                        "radial-gradient(circle at 50% 50%, #000 47.5%, transparent 48.5%)",
+                      maskImage:
+                        "radial-gradient(circle at 50% 50%, #000 47.5%, transparent 48.5%)",
+                    }
+                  : {}),
               }}
             />
           );
