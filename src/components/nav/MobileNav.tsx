@@ -25,13 +25,14 @@ import {
   flattenCategories,
   getCategoriesByMode,
 } from "@/config/catalog";
-import balloonsImg from "@/assets/mega-menu/balloons.png";
-import birthdaysImg from "@/assets/mega-menu/birthdays.png";
-import costumesImg from "@/assets/mega-menu/costumes.png";
-import seasonalImg from "@/assets/mega-menu/seasonal.png";
-import partyImg from "@/assets/mega-menu/party-supplies.png";
-import themesImg from "@/assets/mega-menu/themes-occasions.png";
-import customImg from "@/assets/mega-menu/custom-printing.png";
+import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
+import balloonsImg from "@/assets/mega-menu/v2/balloons.jpg";
+import birthdaysImg from "@/assets/mega-menu/v2/birthdays.jpg";
+import costumesImg from "@/assets/mega-menu/v2/costumes.jpg";
+import seasonalImg from "@/assets/mega-menu/v2/seasonal.jpg";
+import partyImg from "@/assets/mega-menu/v2/party-supplies.jpg";
+import themesImg from "@/assets/mega-menu/v2/themes-occasions.jpg";
+import customImg from "@/assets/mega-menu/v2/custom-printing.jpg";
 
 type CatMeta = {
   image: string;
@@ -94,6 +95,7 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
 
   const current = stack[stack.length - 1];
   const visibleTops = getCategoriesByMode(mode);
+  const rootSlug = stack[0]?.slug;
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -210,18 +212,31 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
 
         {/* Scrollable body */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain">
-          {isSearching ? (
-            <SearchResults results={searchResults} onPick={navigate} query={trimmed} />
-          ) : stack.length === 0 ? (
-            <RootLevel tops={visibleTops} onDrillIn={drillIn} onPick={navigate} />
-          ) : (
-            <CategoryLevel
-              chain={stack.map((s) => s.slug)}
-              category={current!}
-              onDrillIn={drillIn}
-              onPick={navigate}
-            />
-          )}
+          <div
+            key={isSearching ? "search" : stack.map((s) => s.slug).join("/") || "root"}
+            className="animate-fade-in"
+            style={{ animation: "mn-slide-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both" }}
+          >
+            {isSearching ? (
+              <SearchResults results={searchResults} onPick={navigate} query={trimmed} />
+            ) : stack.length === 0 ? (
+              <RootLevel tops={visibleTops} onDrillIn={drillIn} onPick={navigate} />
+            ) : (
+              <CategoryLevel
+                chain={stack.map((s) => s.slug)}
+                category={current!}
+                rootSlug={rootSlug ?? current!.slug}
+                onDrillIn={drillIn}
+                onPick={navigate}
+              />
+            )}
+          </div>
+          <style>{`
+            @keyframes mn-slide-in {
+              from { opacity: 0; transform: translateX(16px); }
+              to   { opacity: 1; transform: translateX(0); }
+            }
+          `}</style>
         </div>
 
         {/* Sticky footer for delivery callout */}
@@ -340,11 +355,13 @@ const UtilityLink = ({ href, icon, label }: { href: string; icon: React.ReactNod
 const CategoryLevel = ({
   chain,
   category,
+  rootSlug,
   onDrillIn,
   onPick,
 }: {
   chain: string[];
   category: Category;
+  rootSlug: string;
   onDrillIn: (c: Category) => void;
   onPick: () => void;
 }) => {
@@ -409,13 +426,14 @@ const CategoryLevel = ({
         {children.map((child) => {
           const childChain = [...chain, child.slug];
           const hasGrand = !!child.children?.length;
+          const Icon = subcategoryIcon(rootSlug, child.slug);
           const Row = (
-            <div className="flex min-h-14 items-center gap-3 px-4 py-3 active:bg-party-green/5">
+            <div className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-party-green/5 hover:bg-muted/40">
               <span
                 aria-hidden
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-party-green/10 text-[14px] font-extrabold text-party-green ring-1 ring-party-green/15"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-party-green/10 text-party-green ring-1 ring-party-green/15"
               >
-                {child.emoji ?? child.name.charAt(0)}
+                <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
               </span>
               <div className="flex-1 min-w-0">
                 <div className="text-[14.5px] font-semibold text-foreground">
