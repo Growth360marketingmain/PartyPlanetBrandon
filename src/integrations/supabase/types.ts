@@ -260,6 +260,11 @@ export type Database = {
           created_at: string
           h: number
           id: string
+          mask_cx_pct: number
+          mask_cy_pct: number
+          mask_rotation: number
+          mask_rx_pct: number
+          mask_ry_pct: number
           position: number
           rotation: number
           slot_key: string
@@ -276,6 +281,11 @@ export type Database = {
           created_at?: string
           h?: number
           id?: string
+          mask_cx_pct?: number
+          mask_cy_pct?: number
+          mask_rotation?: number
+          mask_rx_pct?: number
+          mask_ry_pct?: number
           position?: number
           rotation?: number
           slot_key: string
@@ -292,6 +302,11 @@ export type Database = {
           created_at?: string
           h?: number
           id?: string
+          mask_cx_pct?: number
+          mask_cy_pct?: number
+          mask_rotation?: number
+          mask_rx_pct?: number
+          mask_ry_pct?: number
           position?: number
           rotation?: number
           slot_key?: string
@@ -320,6 +335,7 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          overlay_image_url: string | null
           slug: string
           updated_at: string
         }
@@ -330,6 +346,7 @@ export type Database = {
           created_at?: string
           id?: string
           name: string
+          overlay_image_url?: string | null
           slug: string
           updated_at?: string
         }
@@ -340,6 +357,7 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          overlay_image_url?: string | null
           slug?: string
           updated_at?: string
         }
