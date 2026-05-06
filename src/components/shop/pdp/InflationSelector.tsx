@@ -78,17 +78,42 @@ export const InflationSelector = ({ value, onChange, tier, fee }: Props) => {
           );
         })}
       </div>
-      {value === "inflated" ? (
-        <p className="mt-2.5 inline-flex items-start gap-1.5 text-[11.5px] leading-snug text-foreground/65">
-          <Store className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[hsl(var(--logo-pink))]" strokeWidth={2.25} />
-          Inflated mylar balloons are <span className="font-semibold text-foreground">local pickup only</span> — shipping isn't available.
+      <div
+        className={cn(
+          "mt-3 flex items-start gap-2.5 rounded-lg px-3 py-2.5 ring-1",
+          value === "inflated"
+            ? "bg-[hsl(var(--logo-pink)/0.06)] ring-[hsl(var(--logo-pink)/0.18)]"
+            : "bg-sage/5 ring-sage/15",
+        )}
+      >
+        <span
+          className={cn(
+            "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
+            value === "inflated"
+              ? "bg-[hsl(var(--logo-pink)/0.15)] text-[hsl(var(--logo-pink))]"
+              : "bg-sage/15 text-sage",
+          )}
+        >
+          {value === "inflated" ? (
+            <Store className="h-3 w-3" strokeWidth={2.5} />
+          ) : (
+            <Truck className="h-3 w-3" strokeWidth={2.5} />
+          )}
+        </span>
+        <p className="text-[11.5px] leading-snug text-foreground/75">
+          {value === "inflated" ? (
+            <>
+              <span className="font-semibold text-foreground">Local pickup only.</span>{" "}
+              Inflated mylar balloons can't be shipped or delivered.
+            </>
+          ) : (
+            <>
+              <span className="font-semibold text-foreground">Ships or pickup.</span>{" "}
+              Switch to Inflated for in-store helium fill.
+            </>
+          )}
         </p>
-      ) : (
-        <p className="mt-2.5 inline-flex items-start gap-1.5 text-[11.5px] leading-snug text-foreground/65">
-          <Truck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage" strokeWidth={2.25} />
-          Non-inflated balloons can be <span className="font-semibold text-foreground">shipped or picked up</span>. Switch to Inflated to add helium fill.
-        </p>
-      )}
+      </div>
     </div>
   );
 };
