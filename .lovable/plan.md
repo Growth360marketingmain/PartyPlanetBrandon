@@ -1,42 +1,28 @@
-# Auto-categorize Woo products into the editorial catalog
+## Goal
 
-Right now the storefront only renders products that Woo has tagged with a matching category slug (e.g. `balloons`, `costumes`). Anything in `Uncategorized` — or assigned only to a child taxonomy that isn't in our editorial tree — won't show up under the right top-level section. This plan adds a smart classifier so every product lands somewhere sensible without manually re-tagging the Woo store.
+Make the "Your picks" thumbnail rail in `BouquetPreview.tsx` visually identical to the standard `Gallery.tsx` thumbnail rail at every breakpoint — same outer container gap, same thumb size, same gap between thumbs, same padding, same shadow/ring treatment.
 
-## What changes
+## Reference (Gallery.tsx)
 
-1. **Slug alias map (editorial → Woo).** A single config file that maps each editorial slug (`balloons`, `birthdays`, `costumes`, `seasonal`, `party-supplies`, `themes-occasions`, `custom-printing`) to one or more Woo category slugs that should roll up into it. Example: `seasonal` ← `halloween`, `christmas`, `easter`, `valentines`, `4th-of-july`, etc. This is the source of truth for "what counts as Seasonal."
+- Outer wrapper: `flex flex-col-reverse gap-4 sm:flex-row sm:gap-5`
+- Thumb rail: `flex shrink-0 gap-2.5 overflow-x-auto sm:flex-col sm:overflow-visible`
+- Each thumb: `h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-white p-1.5` + shadow + ring
+- Inner image holder: `block h-full w-full overflow-hidden rounded-[6px] bg-bg-warm` with `object-cover`
 
-2. **Keyword fallback rules.** For each editorial section, a short list of name/description keywords used only when a product has no matching Woo category. Example: a product named "Pumpkin Bucket" with no Woo category gets routed to `seasonal`. Conservative rules — we'd rather under-classify than mislabel.
+## Changes to BouquetPreview.tsx
 
-3. **Uncategorized bucket.** A visible "More Party Goods" (or similar) section on `/shop` for products that match nothing. Better than hiding them, and easy to scan when adding new rules.
+1. Confirm outer wrapper matches Gallery exactly: `flex flex-col-reverse gap-4 sm:flex-row sm:gap-5` (already correct).
+2. Confirm rail uses `gap-2.5` and `sm:flex-col` (already correct).
+3. Tighten each pick tile so it is byte-identical to a Gallery thumb:
+   - Keep `h-[76px] w-[76px] p-1.5 rounded-[10px]` and matching shadow.
+   - Replace the empty-state stacked icon+label (which currently inflates the inner content) with a single small icon centered in the `bg-bg-warm` inner square so empty thumbs read at the same visual weight as filled ones.
+   - Use `object-cover` (matches Gallery) instead of any contain/padding tweaks.
+4. Move the `×N` latex count and the extra-styles dot row out of the inner image area so they sit as small chips on the thumb edge without changing the thumb's footprint — same pattern as Gallery's image counter chip.
+5. Remove the rotate/tilt on empty slots so the rail height stays uniform; keep the subtle hover lift only (matches Gallery's calm thumbnail behavior).
+6. Drop the per-tile `title` text-only tooltip in favor of an `aria-label` so spacing is purely visual.
 
-4. **Edge function update (`woo-products`).** Add an optional `editorial=<slug>` query param. The function:
-   - Resolves the editorial slug to its Woo alias list, fetches products from each, dedupes by id.
-   - For Uncategorized requests, fetches the Uncategorized Woo category and applies keyword rules server-side.
-   - Keeps the existing `category=<slug>` behavior for direct Woo lookups.
+No changes to the hero image side, no changes to `SteppedBouquetBuilder.tsx`, no changes to `Product.tsx` layout.
 
-5. **Frontend wiring.**
-   - `WooProductCategorySection` gains an `editorial` prop and uses it on the homepage.
-   - `Shop.tsx` uses the same resolver so `/shop/seasonal` shows everything from all seasonal sub-cats plus keyword matches.
-   - Category rail and mega menu already show the full editorial catalog (fixed last turn) — no changes needed there.
+## Acceptance check
 
-6. **Dev visibility.** A small `/admin/uncategorized` page (no auth, just hidden) that lists products currently falling into the Uncategorized bucket so you can see at a glance what needs a Woo category or a new keyword rule. Optional but cheap.
-
-## Technical details
-
-- New file: `src/config/categoryRouting.ts` with `EDITORIAL_TO_WOO: Record<string, string[]>` and `KEYWORD_RULES: Array<{ editorial: string; patterns: RegExp[] }>`.
-- Edge function fetches from Woo Store API in parallel (one request per alias slug), merges, dedupes, sorts by `popularity`, then slices to `per_page`.
-- 5-minute in-memory cache key becomes `editorial|category|per_page|page`.
-- Keyword classification runs only when `editorial=uncategorized` to keep normal section requests fast and predictable.
-- Aliases are easy to extend — adding a new Woo subcategory to a section is a one-line change.
-
-## What I need from you
-
-A quick gut check on the seasonal/keyword rules before I commit them. Once approved I'll:
-
-1. Build the routing config with sensible defaults pulled from your current Woo taxonomy.
-2. Update the edge function and frontend.
-3. Wire homepage sections (`Seasonal`, `Party Supplies`, etc.) so they actually show products.
-4. Show you the Uncategorized list so we can iterate on the keyword rules together.
-
-Approve and I'll ship it.
+Side-by-side at 1336px and at 390px: a Your-picks rail and a Gallery rail (3 thumbs each) should overlay pixel-for-pixel on thumb size, gap, padding, ring offset, and column/row direction switch at the `sm` breakpoint.
