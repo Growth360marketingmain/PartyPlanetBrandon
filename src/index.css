@@ -244,6 +244,11 @@ All colors MUST be HSL.
     font-optical-sizing: auto;
     letter-spacing: -0.015em;
   }
+  .font-product-title {
+    font-family: var(--font-product-title);
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
+  }
   /* Subtle premium grain on hero / page bands */
   .premium-grain {
     position: relative;
