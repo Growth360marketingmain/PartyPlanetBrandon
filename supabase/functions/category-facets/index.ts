@@ -156,6 +156,7 @@ Deno.serve(async (req) => {
       .select(cols)
       .eq("status", "publish")
       .in("catalog_visibility", ["visible", "catalog"])
+      .neq("stock_status", "outofstock")
       .limit(5000);
     if (slugFilter) q = q.overlaps("category_slugs", slugFilter);
     // Exclude builder-only categories — these products live exclusively

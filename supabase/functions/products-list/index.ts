@@ -266,7 +266,8 @@ Deno.serve(async (req) => {
       // Treat uncategorized-only products as not-yet-published.
       const cats = (data?.category_slugs ?? []) as string[];
       const realCats = cats.filter((c) => c && c.toLowerCase() !== "uncategorized");
-      const visible = data && realCats.length > 0 ? data : null;
+      const isInStock = data?.stock_status !== "outofstock";
+      const visible = data && realCats.length > 0 && isInStock ? data : null;
       const payload = { product: visible, products: visible ? [visible] : [], elapsed_ms: Date.now() - t0, source: "db" };
       CACHE.set(cacheKey, { at: Date.now(), payload });
       return json(200, payload);
@@ -362,7 +363,8 @@ Deno.serve(async (req) => {
       .from("products")
       .select(SELECT_FIELDS, countMode ? { count: countMode } : undefined)
       .eq("status", "publish")
-      .in("catalog_visibility", ["visible", "catalog"]);
+      .in("catalog_visibility", ["visible", "catalog"])
+      .neq("stock_status", "outofstock");
 
     if (slugFilter) q = q.overlaps("category_slugs", slugFilter);
     // Always hide builder-only products from storefront grids/search.
@@ -477,6 +479,7 @@ Deno.serve(async (req) => {
         .select("id", { count: "exact", head: true })
         .eq("status", "publish")
         .in("catalog_visibility", ["visible", "catalog"])
+        .neq("stock_status", "outofstock")
         .not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`)
         .not("category_slugs", "eq", "{}")
         .not("category_slugs", "ov", "{uncategorized,Uncategorized}");
