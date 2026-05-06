@@ -61,7 +61,6 @@ const Cart = () => {
                       key={`${item.productId}-${item.variantSummary ?? ""}`}
                       className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-4 border-b border-header-border px-5 py-4 last:border-b-0"
                     >
-                      {(() => null)()}
                       <div className="flex items-center gap-3 min-w-0">
                         <Link
                           to={`/product/${item.slug}`}
