@@ -88,6 +88,9 @@ const RecommendedProducts = () => {
               category_slugs: product.category_slugs,
               category_names: product.category_names,
             });
+            const hasMultipleSizes = Array.isArray(product.size_norm) && product.size_norm.length > 1;
+            const isVariable = product.product_type === "variable" || !!product.is_virtual_group;
+            const requiresChoice = needsCustomization || hasMultipleSizes || isVariable;
             return (
               <div
                 key={product.woo_id}
@@ -142,7 +145,7 @@ const RecommendedProducts = () => {
                       <Phone className="h-3.5 w-3.5" />
                       Call to order
                     </a>
-                  ) : needsCustomization ? (
+                  ) : requiresChoice ? (
                     <Link
                       to={`/product/${product.slug}`}
                       className="mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-foreground/90"
