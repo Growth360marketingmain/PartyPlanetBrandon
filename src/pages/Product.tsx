@@ -126,6 +126,16 @@ const Product = () => {
     [product, vgOptionId],
   );
 
+  // Live (realtime) stock for the parent product. Must run unconditionally on
+  // every render — placed before any early-return below so hook order stays
+  // stable across loading/loaded states.
+  const parentWooId = Number(product?.id);
+  const liveStock = useLiveStock(
+    Number.isFinite(parentWooId) && parentWooId > 0 && !product?.isVirtualGroup
+      ? [parentWooId]
+      : [],
+  );
+
   // Auto-select the first available value for any single-option attribute so
   // the user only has to choose between actual decisions.
   useEffect(() => {
@@ -305,15 +315,6 @@ const Product = () => {
   const activeStockQty = isVirtualGroup
     ? selectedVgOption?.stockQuantity ?? null
     : matchedVariation?.stockQuantity ?? product.stockQuantity ?? null;
-  // Live (realtime) stock for the parent product. When a Woo webhook updates
-  // stock_quantity / stock_status, this map updates within ~1 second so the
-  // count below the price stays exact without a refresh.
-  const parentWooId = Number(product.id);
-  const liveStock = useLiveStock(
-    Number.isFinite(parentWooId) && parentWooId > 0 && !isVirtualGroup
-      ? [parentWooId]
-      : [],
-  );
   const liveParent = liveStock[parentWooId];
   const displayedStockQty =
     isVirtualGroup || matchedVariation
