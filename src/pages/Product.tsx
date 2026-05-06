@@ -26,6 +26,8 @@ import {
   findMatchingVariation,
   useDbProductBySlug,
 } from "@/lib/woo";
+import { useLiveStock } from "@/lib/woo";
+import StockBadge from "@/components/shop/StockBadge";
 import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
 import NotFound from "./NotFound";
