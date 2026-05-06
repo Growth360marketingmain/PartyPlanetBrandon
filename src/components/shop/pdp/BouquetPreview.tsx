@@ -89,7 +89,7 @@ export default function BouquetPreview({
                   <img
                     src={slot.item.image}
                     alt={slot.item.name}
-                    className="h-full w-full object-contain p-0.5 animate-in fade-in zoom-in-95 duration-200"
+                    className="h-full w-full object-cover animate-in fade-in zoom-in-95 duration-200"
                   />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center text-foreground/35">
