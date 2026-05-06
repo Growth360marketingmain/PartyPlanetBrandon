@@ -3,7 +3,6 @@ import { useCart } from "@/lib/woo";
 import LiveSearch from "@/components/search/LiveSearch";
 import BrandLogo from "@/components/brand/BrandLogo";
 import ShopNavBar from "@/components/nav/ShopNavBar";
-import MobileNav from "@/components/nav/MobileNav";
 
 const utilRightLinks = [
   { label: "Track Order", href: "#" },
@@ -58,11 +57,6 @@ const Header = () => {
       <div className="bg-header border-b border-header-border/40">
         <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-3.5 md:py-5">
           <div className="flex items-center justify-between gap-3 sm:gap-4 lg:gap-8">
-            {/* Mobile drawer trigger */}
-            <div className="lg:hidden">
-              <MobileNav trigger="hamburger" />
-            </div>
-
             <BrandLogo size="default" />
 
             {/* Live search (desktop/tablet) */}
@@ -93,12 +87,12 @@ const Header = () => {
               {/* Divider */}
               <span className="hidden xl:block h-9 w-px bg-header-border" aria-hidden />
 
-              {/* Cart */}
+              {/* Cart (desktop only — mobile/tablet uses bottom tab bar) */}
               <button
                 type="button"
                 onClick={openCart}
                 aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
-                className="group relative flex items-center gap-2.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green"
+                className="group relative hidden lg:flex items-center gap-2.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green"
               >
                 <span className="relative grid h-11 w-11 place-items-center rounded-full bg-party-green text-background shadow-sm transition-all group-hover:-translate-y-0.5 group-hover:shadow-[0_10px_22px_-10px_hsl(var(--party-green)/0.6)]">
                   <ShoppingCart className="h-5 w-5" aria-hidden />

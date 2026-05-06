@@ -53,7 +53,7 @@ const META: Record<string, CatMeta> = {
   "custom-printing": { image: customImg, eyebrow: "Made for you", title: "Personalized signs & banners", from: "from-indigo-400/30", to: "to-fuchsia-400/30" },
 };
 
-type Trigger = "hamburger" | "pill";
+type Trigger = "hamburger" | "pill" | "tab";
 
 export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
   const [open, setOpen] = useState(false);
@@ -100,7 +100,16 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        {trigger === "pill" ? (
+        {trigger === "tab" ? (
+          <button
+            type="button"
+            aria-label="Browse categories"
+            className="flex h-full w-full flex-col items-center justify-center gap-1 text-foreground/75 transition-colors active:text-party-green"
+          >
+            <LayoutGrid className="h-[22px] w-[22px]" strokeWidth={2.1} aria-hidden />
+            <span className="text-[10.5px] font-semibold tracking-tight">Browse</span>
+          </button>
+        ) : trigger === "pill" ? (
           <button
             type="button"
             aria-label="Browse categories"

@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider, FulfillmentProvider } from "@/lib/woo";
 import CartDrawer from "@/components/cart/CartDrawer";
+import MobileTabBar from "@/components/nav/MobileTabBar";
 import Index from "./pages/Index.tsx";
 import Shop from "./pages/Shop.tsx";
 import Product from "./pages/Product.tsx";
@@ -57,6 +58,7 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
           <CartDrawer />
+          <MobileTabBar />
         </BrowserRouter>
         </FulfillmentProvider>
       </CartProvider>
