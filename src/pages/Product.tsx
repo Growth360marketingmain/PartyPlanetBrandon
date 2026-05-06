@@ -396,6 +396,7 @@ const Product = () => {
           variantSummary: cartVariantSummary,
           customizations: meta,
           quantity: qty,
+          eligibleForLocalDelivery: true,
         });
         return;
       }
@@ -416,6 +417,7 @@ const Product = () => {
         variantSummary: cartVariantSummary,
         customizations: meta,
         quantity: qty,
+        eligibleForLocalDelivery: true,
       });
       return;
     }
@@ -433,6 +435,8 @@ const Product = () => {
       variantSummary: cartVariantSummary,
       maxStock: activeStockQty ?? undefined,
       quantity: safeQty,
+      eligibleForLocalDelivery:
+        isBouquetCategory && !(isMylar && inflation === "inflated"),
       ...(isMylar
         ? {
             customizations: [
