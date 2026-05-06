@@ -716,9 +716,20 @@ const Product = () => {
                     tier={inflationTier}
                     fee={inflationFee}
                   />
-                  <p className="text-[11.5px] leading-snug text-foreground/55">
-                    All balloon sales are final — no returns, refunds, or exchanges.
-                  </p>
+                  <ul className="space-y-1 text-[11.5px] leading-snug text-foreground/60">
+                    <li>
+                      Inflated balloons are <span className="font-semibold text-foreground">local pickup only</span> — they cannot be shipped or delivered.
+                    </li>
+                    <li>
+                      Shipping is only available for <span className="font-semibold text-foreground">non-inflated</span> balloons.
+                    </li>
+                    <li>
+                      Local delivery is only available for <span className="font-semibold text-foreground">balloon bouquets</span>.
+                    </li>
+                    <li>
+                      All balloon sales are final — no returns, refunds, or exchanges.
+                    </li>
+                  </ul>
                 </>
               )}
 
