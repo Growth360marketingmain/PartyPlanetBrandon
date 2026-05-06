@@ -2,54 +2,124 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Product } from "@/lib/woo";
 import SpecTable from "./SpecTable";
 import ReviewsSection from "./ReviewsSection";
-import { getKeyBenefits } from "./derived";
+import { getKeyBenefits, getProductProfile } from "./derived";
+import { Truck, Store, ShieldCheck, RotateCcw, Check } from "lucide-react";
+
+const triggerCx =
+  "relative rounded-none border-0 bg-transparent px-0 pb-4 pt-2 font-display text-[15px] sm:text-[16px] font-medium tracking-[-0.005em] text-foreground/45 shadow-none transition-colors hover:text-foreground/80 data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-sage after:opacity-0 data-[state=active]:after:opacity-100";
 
 export const ProductTabs = ({ product }: { product: Product }) => {
   const benefits = getKeyBenefits(product);
+  const profile = getProductProfile(product);
+  const isBalloon = profile.kind === "balloon" || profile.kind === "bouquet";
+
+  const policies = [
+    {
+      icon: Truck,
+      title: "Ships nationwide",
+      body: "Flat-rate shipping across the US. Most orders go out within 1 business day.",
+    },
+    {
+      icon: Store,
+      title: "Free in-store pickup",
+      body: "Ready in 2 hours at our Tampa, FL shop. We'll text you when it's set.",
+    },
+    {
+      icon: isBalloon ? ShieldCheck : RotateCcw,
+      title: isBalloon ? "Final sale" : "Easy 30-day returns",
+      body: isBalloon
+        ? "All balloon sales are final — no returns, refunds, or exchanges."
+        : "Not the right fit? Send it back within 30 days for a full refund.",
+    },
+  ];
+
   return (
     <Tabs defaultValue="description" className="w-full">
-      <TabsList className="h-auto w-full justify-start gap-10 rounded-none border-b border-border-subtle bg-transparent p-0">
-        <TabsTrigger
-          value="description"
-          className="relative rounded-none border-0 bg-transparent px-0 pb-4 pt-2 font-display text-[16px] font-medium tracking-[-0.005em] text-foreground/50 shadow-none data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-sage after:opacity-0 data-[state=active]:after:opacity-100"
-        >
-          Description
-        </TabsTrigger>
-        <TabsTrigger
-          value="reviews"
-          className="relative rounded-none border-0 bg-transparent px-0 pb-4 pt-2 font-display text-[16px] font-medium tracking-[-0.005em] text-foreground/50 shadow-none data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-sage after:opacity-0 data-[state=active]:after:opacity-100"
-        >
+      <TabsList className="h-auto w-full justify-start gap-8 sm:gap-10 rounded-none border-b border-border-subtle bg-transparent p-0">
+        <TabsTrigger value="description" className={triggerCx}>Description</TabsTrigger>
+        <TabsTrigger value="details" className={triggerCx}>Details</TabsTrigger>
+        <TabsTrigger value="shipping" className={triggerCx}>Shipping &amp; returns</TabsTrigger>
+        <TabsTrigger value="reviews" className={triggerCx}>
           Reviews ({product.reviewCount})
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent value="description" className="mt-8">
-        <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-          <div>
-            <p className="text-[15px] leading-[1.7] text-foreground/75">
-              {product.description}
+      {/* DESCRIPTION */}
+      <TabsContent value="description" className="mt-8 focus-visible:outline-none">
+        <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
+          <article className="max-w-[62ch]">
+            <p className="font-display text-[18px] sm:text-[19px] leading-[1.55] tracking-[-0.005em] text-foreground/85">
+              {product.shortDescription}
             </p>
-            <h4 className="mt-8 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
-              Key benefits
+            {product.description && product.description !== product.shortDescription && (
+              <p className="mt-5 text-[14.5px] leading-[1.75] text-foreground/70">
+                {product.description}
+              </p>
+            )}
+          </article>
+          <aside>
+            <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
+              What you'll love
             </h4>
-            <ul className="mt-3 space-y-2.5">
+            <ul className="mt-3 space-y-2">
               {benefits.map((b) => (
                 <li
                   key={b}
-                  className="relative pl-5 text-[14px] leading-relaxed text-foreground/75 before:absolute before:left-0 before:top-[11px] before:h-px before:w-3 before:bg-foreground/40"
+                  className="flex items-start gap-2.5 rounded-xl border border-border-subtle bg-card/60 px-3 py-2.5 text-[13px] leading-snug text-foreground/80"
                 >
-                  {b}
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-sage/12 text-sage ring-1 ring-sage/15">
+                    <Check className="h-3 w-3" strokeWidth={2.5} />
+                  </span>
+                  <span>{b}</span>
                 </li>
               ))}
             </ul>
-          </div>
-          <div>
-            <SpecTable product={product} />
+          </aside>
+        </div>
+      </TabsContent>
+
+      {/* DETAILS */}
+      <TabsContent value="details" className="mt-8 focus-visible:outline-none">
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
+          <SpecTable product={product} />
+          <div className="text-[13.5px] leading-[1.7] text-foreground/70">
+            <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
+              Good to know
+            </h4>
+            <p className="mt-3">
+              Every order is picked, packed, and quality-checked at our Tampa Bay shop. Need something custom or have a question? Text or call <a href="tel:+18133247325" className="font-semibold text-foreground underline-offset-2 hover:underline">(813) 324-7325</a>.
+            </p>
+            {isBalloon && (
+              <p className="mt-3">
+                Mylar/foil balloons ship flat (uninflated). Add inflation at checkout and we'll fill them in store for pickup.
+              </p>
+            )}
           </div>
         </div>
       </TabsContent>
 
-      <TabsContent value="reviews" className="mt-8">
+      {/* SHIPPING & RETURNS */}
+      <TabsContent value="shipping" className="mt-8 focus-visible:outline-none">
+        <div className="grid gap-3 sm:grid-cols-3">
+          {policies.map((p) => (
+            <div
+              key={p.title}
+              className="flex flex-col gap-2 rounded-2xl border border-border-subtle bg-card/60 p-4"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sage/10 text-sage ring-1 ring-sage/15">
+                <p.icon className="h-4 w-4" strokeWidth={2.25} />
+              </span>
+              <h5 className="font-display text-[15px] font-medium tracking-[-0.005em] text-foreground">
+                {p.title}
+              </h5>
+              <p className="text-[13px] leading-snug text-foreground/65">{p.body}</p>
+            </div>
+          ))}
+        </div>
+      </TabsContent>
+
+      {/* REVIEWS */}
+      <TabsContent value="reviews" className="mt-8 focus-visible:outline-none">
         <ReviewsSection product={product} />
       </TabsContent>
     </Tabs>
