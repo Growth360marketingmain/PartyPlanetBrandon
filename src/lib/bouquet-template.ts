@@ -17,6 +17,11 @@ export type BouquetSlot = {
   z_index: number;
   clip_shape: ClipShape;
   position: number;
+  mask_rx_pct: number;
+  mask_ry_pct: number;
+  mask_cx_pct: number;
+  mask_cy_pct: number;
+  mask_rotation: number;
 };
 
 export type BouquetTemplate = {
@@ -24,6 +29,7 @@ export type BouquetTemplate = {
   slug: string;
   name: string;
   base_image_url: string;
+  overlay_image_url: string | null;
   canvas_w: number;
   canvas_h: number;
   slots: BouquetSlot[];
@@ -65,6 +71,7 @@ export function useBouquetTemplate(slug: string | null | undefined) {
         slug: tpl.slug,
         name: tpl.name,
         base_image_url: tpl.base_image_url,
+        overlay_image_url: (tpl as any).overlay_image_url ?? null,
         canvas_w: tpl.canvas_w,
         canvas_h: tpl.canvas_h,
         slots: (slots ?? []).map((s: any) => ({
@@ -79,6 +86,11 @@ export function useBouquetTemplate(slug: string | null | undefined) {
           z_index: s.z_index ?? 0,
           clip_shape: (s.clip_shape ?? null) as ClipShape,
           position: s.position ?? 0,
+          mask_rx_pct: Number(s.mask_rx_pct ?? 50),
+          mask_ry_pct: Number(s.mask_ry_pct ?? 50),
+          mask_cx_pct: Number(s.mask_cx_pct ?? 50),
+          mask_cy_pct: Number(s.mask_cy_pct ?? 50),
+          mask_rotation: Number(s.mask_rotation ?? 0),
         })),
       });
       setLoading(false);
