@@ -86,6 +86,8 @@ type CatTheme = {
   /** Header chip color */
   chipText: string;
   chipBg: string;
+  /** Tailwind text-color class used to tint the icon in the green nav strip */
+  navIconClass: string;
 };
 
 const THEME: Record<string, CatTheme> = {
@@ -95,6 +97,7 @@ const THEME: Record<string, CatTheme> = {
     tileBg: "bg-rose-50", tileHover: "hover:ring-rose-300",
     heroTint: "from-rose-500/30 to-amber-400/20",
     chipText: "text-rose-700", chipBg: "bg-rose-100",
+    navIconClass: "text-rose-200",
   },
   birthdays: {
     icon: Cake, image: birthdayImg, eyebrow: "Bestseller", title: "Themed birthday kits",
@@ -102,6 +105,7 @@ const THEME: Record<string, CatTheme> = {
     tileBg: "bg-pink-50", tileHover: "hover:ring-pink-300",
     heroTint: "from-pink-500/30 to-purple-500/20",
     chipText: "text-pink-700", chipBg: "bg-pink-100",
+    navIconClass: "text-pink-200",
   },
   costumes: {
     icon: Ghost, image: costumesImg, eyebrow: "Trending", title: "Halloween & dress-up",
@@ -109,6 +113,7 @@ const THEME: Record<string, CatTheme> = {
     tileBg: "bg-orange-50", tileHover: "hover:ring-orange-300",
     heroTint: "from-orange-600/35 to-red-500/20",
     chipText: "text-orange-700", chipBg: "bg-orange-100",
+    navIconClass: "text-orange-200",
   },
   seasonal: {
     icon: Snowflake, image: seasonalImg, eyebrow: "In season", title: "Holiday décor & supplies",
@@ -116,6 +121,7 @@ const THEME: Record<string, CatTheme> = {
     tileBg: "bg-amber-50", tileHover: "hover:ring-amber-300",
     heroTint: "from-amber-500/30 to-emerald-500/20",
     chipText: "text-amber-700", chipBg: "bg-amber-100",
+    navIconClass: "text-sky-100",
   },
   "party-supplies": {
     icon: PartyPopper, image: partyImg, eyebrow: "Essentials", title: "Tableware, favors & décor",
@@ -123,6 +129,7 @@ const THEME: Record<string, CatTheme> = {
     tileBg: "bg-sky-50", tileHover: "hover:ring-sky-300",
     heroTint: "from-sky-500/30 to-violet-500/20",
     chipText: "text-sky-700", chipBg: "bg-sky-100",
+    navIconClass: "text-yellow-200",
   },
   "themes-occasions": {
     icon: Heart, image: themesImg, eyebrow: "Plan ahead", title: "Showers, sports & more",
@@ -130,6 +137,7 @@ const THEME: Record<string, CatTheme> = {
     tileBg: "bg-emerald-50", tileHover: "hover:ring-emerald-300",
     heroTint: "from-emerald-500/30 to-teal-500/20",
     chipText: "text-emerald-700", chipBg: "bg-emerald-100",
+    navIconClass: "text-red-300",
   },
   "custom-printing": {
     icon: Printer, image: customImg, eyebrow: "Made for you", title: "Personalized signs & banners",
@@ -137,6 +145,7 @@ const THEME: Record<string, CatTheme> = {
     tileBg: "bg-indigo-50", tileHover: "hover:ring-indigo-300",
     heroTint: "from-indigo-500/30 to-fuchsia-500/20",
     chipText: "text-indigo-700", chipBg: "bg-indigo-100",
+    navIconClass: "text-violet-200",
   },
 };
 
@@ -146,6 +155,7 @@ const FALLBACK_THEME: CatTheme = {
   tileBg: "bg-muted/40", tileHover: "hover:ring-party-green/40",
   heroTint: "from-party-green/30 to-party-green-deep/20",
   chipText: "text-party-green", chipBg: "bg-party-green/10",
+  navIconClass: "text-background",
 };
 
 export const ShopNavBar = () => {
@@ -248,7 +258,7 @@ function CategoryTrigger({
           : "text-background/95 hover:bg-party-green-deep/60 hover:text-background"
       }`}
     >
-      <Icon className="h-4 w-4 opacity-90" aria-hidden strokeWidth={2.25} />
+      <Icon className={`h-4 w-4 ${Theme.navIconClass} drop-shadow-[0_1px_0_rgba(0,0,0,0.25)]`} aria-hidden strokeWidth={2.25} />
       <span className="whitespace-nowrap">{cat.name}</span>
       {(cat.children?.length ?? 0) > 0 && (
         <ChevronDown className={`h-3.5 w-3.5 opacity-80 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden />
