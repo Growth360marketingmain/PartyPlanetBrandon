@@ -305,7 +305,7 @@ const Product = () => {
     : matchedVariation?.sku ?? (product as { sku?: string | null }).sku ?? null;
   const activeStockQty = isVirtualGroup
     ? selectedVgOption?.stockQuantity ?? null
-    : matchedVariation?.stockQuantity ?? null;
+    : matchedVariation?.stockQuantity ?? product.stockQuantity ?? null;
   const activeInStock = isVirtualGroup
     ? selectedVgOption?.stockStatus !== "outofstock"
     : matchedVariation
