@@ -147,7 +147,16 @@ export const ProductCard = ({
             manageStock={product.manageStock ?? effectiveStockQty != null}
           />
         </div>
-        {callToOrder ? (
+        {isSoldOut ? (
+          <button
+            type="button"
+            disabled
+            aria-disabled="true"
+            className="mt-auto inline-flex h-11 w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full bg-foreground/15 text-[12px] font-bold uppercase tracking-[0.1em] text-foreground/50"
+          >
+            Sold out
+          </button>
+        ) : callToOrder ? (
           <a
             href={CALL_TO_ORDER_PHONE_TEL}
             onClick={stop}
@@ -164,14 +173,6 @@ export const ProductCard = ({
             <Layers className="h-3.5 w-3.5" />
             Choose options
           </Link>
-        ) : isSoldOut ? (
-          <button
-            type="button"
-            disabled
-            className="mt-auto inline-flex h-11 w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full bg-foreground/15 text-[12px] font-bold uppercase tracking-[0.1em] text-foreground/50"
-          >
-            Sold out
-          </button>
         ) : (
           <button
             type="button"
