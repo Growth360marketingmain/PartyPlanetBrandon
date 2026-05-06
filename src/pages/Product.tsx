@@ -701,6 +701,7 @@ const Product = () => {
                     <p className="text-[12px] font-medium text-destructive">This combination is out of stock.</p>
                   )}
                   {allRequiredSelected && matchedVariation && matchedVariation.inStock && (() => {
+                    if (isMylar && inflation === null) return null;
                     const inflated = isMylar && inflation === "inflated";
                     if (inflated) {
                       return (
