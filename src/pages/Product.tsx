@@ -81,8 +81,9 @@ const Product = () => {
   const [variants, setVariants] = useState<SelectedVariants>({});
   const [variantAttrs, setVariantAttrs] = useState<SelectedAttrs>({});
   const [qty, setQty] = useState(1);
-  // Mylar/foil inflation choice — every mylar PDP shows this; default Non-inflated.
-  const [inflation, setInflation] = useState<InflationChoice>("non_inflated");
+  // Mylar/foil inflation choice — every mylar PDP shows this. No default;
+  // shopper MUST pick before add-to-cart unlocks.
+  const [inflation, setInflation] = useState<InflationChoice | null>(null);
   // Selected option for virtual-group products
   const [vgOptionId, setVgOptionId] = useState<string | null>(null);
   // Visual bouquet builder state (only used when product is a customizable bouquet)
@@ -273,11 +274,13 @@ const Product = () => {
     : hasRealVariations
       ? realAttributes.every((a) => !!variantAttrs[a.name])
       : true;
-  const ctaDisabled = isVirtualGroup
+  const inflationChoiceMissing = isMylar && inflation === null;
+  const baseCtaDisabled = isVirtualGroup
     ? !selectedVgOption || selectedVgOption.stockStatus === "outofstock"
     : isCustomBouquet
       ? !bouquetReady
       : hasRealVariations && (!allRequiredSelected || !matchedVariation || !matchedVariation.inStock);
+  const ctaDisabled = baseCtaDisabled || inflationChoiceMissing;
   const { available } = getStockNumbers(product);
   const profile = getProductProfile(product);
   const FulfillIcon =
@@ -383,6 +386,7 @@ const Product = () => {
   })();
 
   const handleAdd = () => {
+    if (inflationChoiceMissing) return;
     if (isCustomBouquet) {
       if (useStepped && bouquetRule) {
         if (!isSteppedSelectionComplete(bouquetRule, steppedSelection)) {
@@ -698,6 +702,7 @@ const Product = () => {
                     <p className="text-[12px] font-medium text-destructive">This combination is out of stock.</p>
                   )}
                   {allRequiredSelected && matchedVariation && matchedVariation.inStock && (() => {
+                    if (isMylar && inflation === null) return null;
                     const inflated = isMylar && inflation === "inflated";
                     if (inflated) {
                       return (
@@ -802,7 +807,9 @@ const Product = () => {
                         ? "Select options"
                         : isCustomBouquet && !bouquetReady
                           ? "Customize to continue"
-                          : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${((effectivePrice * qty)).toFixed(2)}`}
+                          : inflationChoiceMissing
+                            ? "Choose inflation option"
+                            : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${((effectivePrice * qty)).toFixed(2)}`}
                     </button>
                   </div>
                 </div>
@@ -882,7 +889,9 @@ const Product = () => {
               ? "Select options"
               : isCustomBouquet && !bouquetReady
                 ? "Customize to continue"
-                : "Add to cart"}
+                : inflationChoiceMissing
+                  ? "Choose inflation"
+                  : "Add to cart"}
           </button>
         </div>
       </div>
