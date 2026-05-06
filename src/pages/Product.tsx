@@ -417,6 +417,21 @@ const Product = () => {
       variantSummary: cartVariantSummary,
       maxStock: activeStockQty ?? undefined,
       quantity: safeQty,
+      ...(isMylar
+        ? {
+            customizations: [
+              {
+                key: "inflation",
+                label: "Inflation",
+                value:
+                  inflation === "inflated"
+                    ? `Inflated (${INFLATION_TIER_LABEL[inflationTier]}) — local pickup only`
+                    : "Non-inflated",
+                priceDelta: inflationExtra > 0 ? inflationExtra : undefined,
+              },
+            ],
+          }
+        : {}),
     });
   };
 
