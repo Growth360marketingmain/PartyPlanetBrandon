@@ -2,9 +2,21 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { CartItem } from "@/lib/woo";
 import { useCart } from "@/lib/woo";
+import StockBadge from "@/components/shop/StockBadge";
 
-export const CartLineItem = ({ item }: { item: CartItem }) => {
+interface Props {
+  item: CartItem;
+  /** Live stock count for this line, refreshed via Realtime by the parent. */
+  liveStock?: number | null;
+}
+
+export const CartLineItem = ({ item, liveStock }: Props) => {
   const { updateQuantity, removeItem } = useCart();
+  // Prefer realtime value; fall back to the cap captured when the item was added.
+  const effectiveStock = liveStock ?? item.maxStock ?? null;
+  const atCap =
+    typeof effectiveStock === "number" && item.quantity >= effectiveStock;
+  const soldOut = typeof effectiveStock === "number" && effectiveStock <= 0;
   return (
     <li className="flex gap-3 border-b border-header-border pb-4">
       <Link
@@ -33,6 +45,11 @@ export const CartLineItem = ({ item }: { item: CartItem }) => {
         {item.variantSummary && (
           <p className="text-[12px] text-foreground/60">{item.variantSummary}</p>
         )}
+        <StockBadge
+          quantity={effectiveStock ?? undefined}
+          manageStock={effectiveStock != null}
+          size="sm"
+        />
         <div className="mt-auto flex items-center justify-between">
           <div className="inline-flex h-8 items-center rounded-full border border-header-border bg-white">
             <button
@@ -49,7 +66,16 @@ export const CartLineItem = ({ item }: { item: CartItem }) => {
             <button
               type="button"
               onClick={() => updateQuantity(item.productId, item.variantSummary, item.quantity + 1)}
-              className="flex h-8 w-8 items-center justify-center rounded-r-full hover:bg-sage-soft"
+              disabled={atCap || soldOut}
+              aria-disabled={atCap || soldOut}
+              title={
+                soldOut
+                  ? "Sold out"
+                  : atCap
+                    ? `Only ${effectiveStock} available`
+                    : undefined
+              }
+              className="flex h-8 w-8 items-center justify-center rounded-r-full hover:bg-sage-soft disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Increase"
             >
               <Plus className="h-3.5 w-3.5" />
