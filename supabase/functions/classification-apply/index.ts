@@ -24,7 +24,7 @@
 //   Returns next_page so the admin UI can chain until done.
 // Auth: admin bearer OR x-sync-secret (cron).
 
-import { createClient } from "jsr:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { loadDictionaries, normalizeProductWithDict } from "../_shared/normalizer_v2.ts";
 
 const corsHeaders = {
