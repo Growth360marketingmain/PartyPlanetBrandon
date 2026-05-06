@@ -303,10 +303,13 @@ export const DynamicFilterSidebar = ({
             return sectionWrap(
               <div className="grid grid-cols-2 gap-1.5">
                 {f.values.map((v) => {
-                  const hex = COLOR_HEX.get(v.value) ?? "#cccccc";
-                  const name = COLOR_NAME.get(v.value) ?? titleCase(v.value);
+                  const resolved = resolveColorHex(v.value);
+                  const hex = resolved ?? "#cccccc";
+                  const isGradient = hex.startsWith("conic") || hex.startsWith("linear");
+                  const name = COLOR_NAME.get(v.value.toLowerCase().replace(/\s+/g, "-")) ?? titleCase(v.value);
                   const active = selected.includes(v.value);
-                  const isLight = ["white", "clear", "ivory", "cream", "pastel"].some((k) => v.value.includes(k));
+                  const lc = v.value.toLowerCase();
+                  const isLight = ["white", "clear", "ivory", "cream", "pastel"].some((k) => lc.includes(k));
                   return (
                     <button
                       key={v.value}
@@ -321,7 +324,7 @@ export const DynamicFilterSidebar = ({
                         className={`relative inline-block h-5 w-5 flex-none rounded-full ring-1 ${
                           active ? "ring-sage shadow-sm" : isLight ? "ring-header-border" : "ring-black/10"
                         }`}
-                        style={{ backgroundColor: hex }}
+                        style={isGradient ? { background: hex } : { backgroundColor: hex }}
                       />
                       <span className="flex-1 truncate">{name}</span>
                       <span className="text-[10.5px] tabular-nums text-foreground/45">{v.count}</span>
