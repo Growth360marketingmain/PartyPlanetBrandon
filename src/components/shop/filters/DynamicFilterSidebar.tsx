@@ -84,7 +84,7 @@ const Chip = ({ active, onClick, children }: { active?: boolean; onClick: () => 
   </button>
 );
 
-const Check = ({ active, onClick, label, count }: { active?: boolean; onClick: () => void; label: string; count: number }) => (
+const Check = ({ active, onClick, label, count, swatch }: { active?: boolean; onClick: () => void; label: string; count: number; swatch?: string }) => (
   <label
     className={`flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-2 text-[13.5px] transition-colors ${
       active ? "bg-sage-soft/70 text-foreground" : "text-foreground/80 hover:bg-sage-soft/50"
@@ -97,6 +97,13 @@ const Check = ({ active, onClick, label, count }: { active?: boolean; onClick: (
         onChange={onClick}
         className="h-[15px] w-[15px] flex-none rounded border-header-border accent-[hsl(var(--sage))]"
       />
+      {swatch && (
+        <span
+          aria-hidden
+          className="inline-block h-4 w-4 flex-none rounded-full ring-1 ring-black/10"
+          style={{ backgroundColor: swatch }}
+        />
+      )}
       <span className="truncate">{label}</span>
     </span>
     <span className="flex-none text-[11px] tabular-nums text-foreground/45">{count}</span>
