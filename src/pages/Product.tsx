@@ -887,7 +887,9 @@ const Product = () => {
               ? "Select options"
               : isCustomBouquet && !bouquetReady
                 ? "Customize to continue"
-                : "Add to cart"}
+                : inflationChoiceMissing
+                  ? "Choose inflation"
+                  : "Add to cart"}
           </button>
         </div>
       </div>
