@@ -7,6 +7,7 @@ import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import Stars from "@/components/shop/Stars";
 import Gallery from "@/components/shop/pdp/Gallery";
 import BouquetPreview from "@/components/shop/pdp/BouquetPreview";
+import { useBouquetTemplate } from "@/lib/bouquet-template";
 import VariantSelector, { type SelectedVariants } from "@/components/shop/pdp/VariantSelector";
 import VariationPicker, { type SelectedAttrs } from "@/components/shop/pdp/VariationPicker";
 import QuantityStepper from "@/components/shop/pdp/QuantityStepper";
@@ -84,6 +85,9 @@ const Product = () => {
   const { slots: bouquetSlots } = useBouquetSlots();
   const wooIdNum = product ? Number((product as any).id) : undefined;
   const { rule: bouquetRule } = useBouquetRule(isCustomBouquet ? wooIdNum : undefined);
+  const { template: bouquetTemplate } = useBouquetTemplate(
+    isCustomBouquet && bouquetRule?.template_slug ? bouquetRule.template_slug : null,
+  );
   const useStepped = isCustomBouquet && !!bouquetRule;
   const bouquetMissingSlots = useMemo(
     () => (isCustomBouquet ? validateSlotSelection(bouquetSlots, slotSelection) : []),
@@ -378,6 +382,7 @@ const Product = () => {
                     selection={steppedSelection}
                     fallbackImage={galleryImages[0] ?? null}
                     productName={product.name}
+                    template={bouquetTemplate}
                   />
                 ) : (
                   <Gallery images={galleryImages} alt={product.name} />
