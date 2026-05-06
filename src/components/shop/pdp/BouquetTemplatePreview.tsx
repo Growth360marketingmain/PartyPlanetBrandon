@@ -1,31 +1,19 @@
 import { Sparkles } from "lucide-react";
-import type { BouquetTemplate, ClipShape, FilledSlot } from "@/lib/bouquet-template";
+import type { BouquetTemplate, FilledSlot } from "@/lib/bouquet-template";
 import { assignSelectionToSlots } from "@/lib/bouquet-template";
 import type { SteppedSelection } from "./SteppedBouquetBuilder";
-
-function clipPathFor(shape: ClipShape): string | undefined {
-  switch (shape) {
-    case "circle":
-      // Inset slightly to chop the white anti-aliased rim of source PNGs.
-      return "circle(48% at 50% 50%)";
-    case "ellipse":
-      return "ellipse(48% 48% at 50% 50%)";
-    default:
-      return undefined;
-  }
-}
 
 /**
  * Reusable, DB-driven bouquet compositor.
  * - Renders the template's base image at canvas aspect ratio.
- * - Overlays each filled slot's asset at its (x, y, w, h, rotation, z-index).
- * - Coordinates are stored in canvas units and converted to %.
+ * - Overlays each filled slot's asset, clipped by its per-slot ellipse mask.
+ * - Empty slots render nothing — no skeleton, no outline.
+ * - Optionally renders a front overlay (highlights/shadows) over the picks.
  */
 export default function BouquetTemplatePreview({
   template,
   selection,
   productName,
-  showEmptySlotHints = true,
 }: {
   template: BouquetTemplate;
   selection: SteppedSelection;
@@ -42,7 +30,7 @@ export default function BouquetTemplatePreview({
         Live preview
       </span>
       <div className="relative w-full" style={{ aspectRatio: aspect }}>
-        {/* Base bouquet image (shape + strings) — fixed structure */}
+        {/* Back layer: strings, knot, weight, ground shadow */}
         <img
           src={template.base_image_url}
           alt={productName}
@@ -50,66 +38,61 @@ export default function BouquetTemplatePreview({
           draggable={false}
         />
 
-        {/* Slot overlays */}
+        {/* Slot overlays — only rendered when picked */}
         {filled.map(({ slot, assetUrl, assetName }) => {
+          if (!assetUrl) return null;
           const leftPct = (slot.x / template.canvas_w) * 100;
           const topPct = (slot.y / template.canvas_h) * 100;
           const widthPct = (slot.w / template.canvas_w) * 100;
           const heightPct = (slot.h / template.canvas_h) * 100;
-          const transform = `translate(-50%, -50%) rotate(${slot.rotation}deg)`;
-          const clipPath = clipPathFor(slot.clip_shape);
-
-          if (!assetUrl) {
-            if (!showEmptySlotHints) return null;
-            return (
-              <div
-                key={slot.id}
-                aria-hidden
-                className="pointer-events-none absolute rounded-full border border-dashed border-foreground/15"
-                style={{
-                  left: `${leftPct}%`,
-                  top: `${topPct}%`,
-                  width: `${widthPct}%`,
-                  height: `${heightPct}%`,
-                  transform,
-                  zIndex: slot.z_index,
-                }}
-              />
-            );
-          }
-
+          const wrapperTransform = `translate(-50%, -50%) rotate(${slot.mask_rotation}deg)`;
+          // Counter-rotate the inner asset so it stays upright while the
+          // mask itself follows the natural balloon tilt.
+          const innerTransform = `rotate(${slot.rotation - slot.mask_rotation}deg)`;
+          // Tight ellipse mask — no skeleton, no white halo.
+          const clipPath = `ellipse(${slot.mask_rx_pct}% ${slot.mask_ry_pct}% at ${slot.mask_cx_pct}% ${slot.mask_cy_pct}%)`;
           return (
-            <img
+            <div
               key={slot.id}
-              src={assetUrl}
-              alt={assetName}
-              draggable={false}
-              className="absolute select-none animate-in fade-in zoom-in-95 duration-200"
+              className="absolute pointer-events-none animate-in fade-in zoom-in-95 duration-200"
               style={{
                 left: `${leftPct}%`,
                 top: `${topPct}%`,
                 width: `${widthPct}%`,
                 height: `${heightPct}%`,
-                transform,
+                transform: wrapperTransform,
                 zIndex: slot.z_index,
                 clipPath,
                 WebkitClipPath: clipPath,
-                objectFit: clipPath ? "cover" : "contain",
-                mixBlendMode: clipPath ? "multiply" : undefined,
-                // Hard-edged mask: redundant with clip-path but kills sub-pixel
-                // halos in browsers that anti-alias clip-path edges differently.
-                ...(clipPath
-                  ? {
-                      WebkitMaskImage:
-                        "radial-gradient(circle at 50% 50%, #000 47.5%, transparent 48.5%)",
-                      maskImage:
-                        "radial-gradient(circle at 50% 50%, #000 47.5%, transparent 48.5%)",
-                    }
-                  : {}),
+                overflow: "hidden",
               }}
-            />
+            >
+              <img
+                src={assetUrl}
+                alt={assetName}
+                draggable={false}
+                className="absolute inset-0 h-full w-full select-none"
+                style={{
+                  objectFit: "cover",
+                  transform: innerTransform,
+                  transformOrigin: "center",
+                }}
+              />
+            </div>
           );
         })}
+
+        {/* Front overlay: highlights/shadows that paint on top of picks */}
+        {template.overlay_image_url && (
+          <img
+            src={template.overlay_image_url}
+            alt=""
+            aria-hidden
+            draggable={false}
+            className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+            style={{ zIndex: 25 }}
+          />
+        )}
       </div>
     </div>
   );
