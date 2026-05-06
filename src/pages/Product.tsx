@@ -197,6 +197,16 @@ const Product = () => {
     return parts.length > 0 ? parts.join(" / ") : undefined;
   }, [product, variants, hasRealVariations, variantAttrs]);
 
+  // Force pickup whenever Inflated is selected on a mylar PDP. Defined here
+  // BEFORE any conditional/early return so hook order stays stable across
+  // loading/not-found renders.
+  const _isMylarForFulfillment = product ? isMylarBalloon(product) : false;
+  useEffect(() => {
+    if (_isMylarForFulfillment && inflation === "inflated") {
+      setFulfillmentMethod("pickup");
+    }
+  }, [_isMylarForFulfillment, inflation, setFulfillmentMethod]);
+
   if (!product) {
     if (wooLoading || dbLoading) {
       return (
@@ -243,12 +253,6 @@ const Product = () => {
   const effectivePrice =
     (bouquetExtras ? baseEffectivePrice + bouquetExtras.total : baseEffectivePrice) +
     inflationExtra;
-  // When user picks "Inflated", force pickup since shipping is not allowed.
-  useEffect(() => {
-    if (isMylar && inflation === "inflated") {
-      setFulfillmentMethod("pickup");
-    }
-  }, [isMylar, inflation, setFulfillmentMethod]);
   const variationId = isVirtualGroup
     ? selectedVgOption?.wooVariationId
       ? String(selectedVgOption.wooVariationId)
