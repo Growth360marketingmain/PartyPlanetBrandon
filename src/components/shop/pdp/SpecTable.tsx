@@ -1,44 +1,95 @@
 import type { Product } from "@/lib/woo";
-import { getItemNumber, getProductBrand, getProductSku, getWeightLb, getProductProfile } from "./derived";
+import { getProductProfile } from "./derived";
+
+const titleCase = (s: string) =>
+  s
+    .split(/[\s_-]+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .join(" ");
+
+const fmtList = (arr?: string[] | null) => {
+  if (!arr || arr.length === 0) return null;
+  return arr.map(titleCase).join(", ");
+};
+
+const fmt = (v?: string | null) => (v && v.trim() ? titleCase(v) : null);
 
 export const SpecTable = ({ product }: { product: Product }) => {
   const profile = getProductProfile(product);
-  const rows: [string, React.ReactNode][] = [
-    ["Item Number", getItemNumber(product)],
-    ["SKU", getProductSku(product)],
-    ["Brand", getProductBrand(product)],
-  ];
-  if (product.categoryLabel) rows.push(["Category", product.categoryLabel]);
-  if (profile.showWeight) rows.push(["Weight", `${getWeightLb(product)} lb`]);
-  if (profile.kind === "rental") {
-    rows.push(["Rental window", "4 hr · full day · weekend"]);
-    rows.push(["Setup", "Included in Tampa Bay"]);
-  }
-  if (profile.kind === "custom") {
-    rows.push(["Lead time", "3–5 business days"]);
-    rows.push(["Proof", "Free digital proof before print"]);
-  }
-  if (profile.kind === "balloon") {
-    rows.push(["Inflation", "Helium fill available in store"]);
-  }
-  rows.push(["Stock", product.inStock ? "In stock" : "Out of stock"]);
-  rows.push(["Returns", profile.kind === "custom" ? "Custom items final sale" : "30 days, free"]);
+  const isBalloon = profile.kind === "balloon" || profile.kind === "bouquet";
+
+  const rows: [string, React.ReactNode][] = [];
+  const push = (label: string, value: React.ReactNode | null | undefined) => {
+    if (value == null || value === "" || value === false) return;
+    rows.push([label, value]);
+  };
+
+  push("SKU", product.sku);
+  push("Brand", fmt(product.brand));
+  push("Category", product.categoryLabel || null);
+  push("Type", fmt(product.productTypeNorm));
+
+  // Balloon-specific
+  push("Balloon type", fmt(product.balloonType));
+  push("Inflation", fmt(product.inflationType));
+  push("Shape", fmt(product.shape));
+  push("Finish", fmt(product.finish));
+
+  // Sizing & packaging
+  if (product.sizes && product.sizes.length) push("Size", product.sizes.join(", "));
+  else push("Size", fmt(product.sizeGroup));
+  if (product.packCount) push("Pack of", product.packCount);
+
+  // Materials & color
+  push("Material", fmtList(product.material));
+  push("Color", fmtList(product.colorExact?.length ? product.colorExact : product.colorFamily));
+
+  // Theme / occasion
+  push("Theme", fmtList(product.theme));
+  push("Character", fmtList(product.characterName));
+  push("License", fmtList(product.license));
+  push("Occasion", fmtList(product.occasion));
+  push("Holiday", fmtList(product.holiday));
+  push("Age group", fmt(product.ageGroup));
+
+  // Use & care
+  push("Use", fmt(product.indoorOutdoor));
+  push("Reusable", fmt(product.reusableDisposable));
+
+  // Stock & returns (always last, derived)
+  push(
+    "Stock",
+    product.inStock
+      ? typeof product.stockQuantity === "number" && product.manageStock
+        ? `${product.stockQuantity} in stock`
+        : "In stock"
+      : "Out of stock",
+  );
+  push("Returns", isBalloon || profile.kind === "custom" ? "Final sale" : "30 days, free");
+
   return (
     <div>
       <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
         Specifications
       </h4>
-      <dl className="mt-3 overflow-hidden rounded-2xl border border-border-subtle bg-card/60 divide-y divide-border-subtle">
-        {rows.map(([label, value]) => (
-          <div
-            key={label}
-            className="grid grid-cols-[140px_1fr] items-center gap-3 px-4 py-3 text-[13.5px]"
-          >
-            <dt className="text-foreground/55">{label}</dt>
-            <dd className="font-medium text-foreground/90">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      {rows.length === 0 ? (
+        <p className="mt-3 text-[13.5px] text-foreground/55">
+          No additional specifications listed for this product.
+        </p>
+      ) : (
+        <dl className="mt-3 overflow-hidden rounded-2xl border border-border-subtle bg-card/60 divide-y divide-border-subtle">
+          {rows.map(([label, value]) => (
+            <div
+              key={label}
+              className="grid grid-cols-[140px_1fr] items-start gap-3 px-4 py-3 text-[13.5px]"
+            >
+              <dt className="text-foreground/55">{label}</dt>
+              <dd className="font-medium text-foreground/90">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   );
 };
