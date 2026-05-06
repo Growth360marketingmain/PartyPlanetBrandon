@@ -4,17 +4,17 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
-  Sparkles,
   PartyPopper,
   Cake,
-  Drama,
-  Leaf,
+  Ghost,
+  Snowflake,
   Gift,
-  CalendarHeart,
+  Heart,
   Printer,
   Truck,
   type LucideIcon,
 } from "lucide-react";
+import BalloonIcon from "@/components/nav/icons/BalloonIcon";
 import { type Category, categoryHref, pinnedChildren } from "@/config/catalog";
 import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
 import balloonsImg from "@/assets/mega-menu/balloons.png";
@@ -71,7 +71,7 @@ const SUBCATEGORY_EMOJI: Record<string, Record<string, string>> = {
 };
 
 type CatTheme = {
-  icon: LucideIcon;
+  icon: LucideIcon | React.ComponentType<React.SVGProps<SVGSVGElement> & { strokeWidth?: number }>;
   image: string;
   eyebrow: string;
   title: string;
@@ -90,7 +90,7 @@ type CatTheme = {
 
 const THEME: Record<string, CatTheme> = {
   balloons: {
-    icon: Sparkles, image: balloonsImg, eyebrow: "Featured", title: "Custom balloon bouquets",
+    icon: BalloonIcon, image: balloonsImg, eyebrow: "Featured", title: "Custom balloon bouquets",
     cta: "Build a bouquet", href: "/shop/balloons/bouquets",
     tileBg: "bg-rose-50", tileHover: "hover:ring-rose-300",
     heroTint: "from-rose-500/30 to-amber-400/20",
@@ -104,14 +104,14 @@ const THEME: Record<string, CatTheme> = {
     chipText: "text-pink-700", chipBg: "bg-pink-100",
   },
   costumes: {
-    icon: Drama, image: costumesImg, eyebrow: "Trending", title: "Halloween & dress-up",
+    icon: Ghost, image: costumesImg, eyebrow: "Trending", title: "Halloween & dress-up",
     cta: "Find your look", href: "/shop/costumes",
     tileBg: "bg-orange-50", tileHover: "hover:ring-orange-300",
     heroTint: "from-orange-600/35 to-red-500/20",
     chipText: "text-orange-700", chipBg: "bg-orange-100",
   },
   seasonal: {
-    icon: Leaf, image: seasonalImg, eyebrow: "In season", title: "Holiday décor & supplies",
+    icon: Snowflake, image: seasonalImg, eyebrow: "In season", title: "Holiday décor & supplies",
     cta: "Shop seasonal", href: "/shop/seasonal",
     tileBg: "bg-amber-50", tileHover: "hover:ring-amber-300",
     heroTint: "from-amber-500/30 to-emerald-500/20",
@@ -125,7 +125,7 @@ const THEME: Record<string, CatTheme> = {
     chipText: "text-sky-700", chipBg: "bg-sky-100",
   },
   "themes-occasions": {
-    icon: CalendarHeart, image: themesImg, eyebrow: "Plan ahead", title: "Showers, sports & more",
+    icon: Heart, image: themesImg, eyebrow: "Plan ahead", title: "Showers, sports & more",
     cta: "Browse occasions", href: "/shop/themes-occasions",
     tileBg: "bg-emerald-50", tileHover: "hover:ring-emerald-300",
     heroTint: "from-emerald-500/30 to-teal-500/20",
