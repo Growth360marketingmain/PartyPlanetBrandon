@@ -501,11 +501,11 @@ const Product = () => {
             </div>
 
             {/* CENTER: Info */}
-            <div className="flex flex-col gap-7 lg:col-span-5">
-              {/* Header: badge → title → rating */}
+            <div className="flex flex-col gap-6 lg:col-span-5">
+              {/* Header: badge row → title → rating · sku */}
               <header className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-sage/10 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-sage ring-1 ring-sage/20">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-sage/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-sage ring-1 ring-sage/20">
                     <PartyPopper className="h-3 w-3" strokeWidth={2.25} />
                     {profile.badge}
                   </span>
@@ -513,55 +513,49 @@ const Product = () => {
                     <StockBadge quantity={displayedStockQty} manageStock={true} size="md" />
                   )}
                   {displayedStockQty == null && !activeInStock && (
-                    <span className="inline-flex items-center rounded-full bg-destructive/10 px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-destructive ring-1 ring-destructive/20">
+                    <span className="inline-flex items-center rounded-full bg-destructive/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-destructive ring-1 ring-destructive/20">
                       Out of stock
                     </span>
                   )}
                 </div>
-                <h1 className="font-display text-[30px] sm:text-[34px] md:text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-foreground">
+                <h1 className="font-display text-[28px] sm:text-[32px] md:text-[34px] font-medium leading-[1.1] tracking-[-0.02em] text-foreground">
                   {product.name}
                 </h1>
                 {!isCustomBouquet && (
-                  <div className="flex items-center gap-2.5 text-[12.5px] text-foreground/65">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-foreground/60">
                     <Stars rating={product.rating} size={13} />
-                    <span aria-hidden className="text-foreground/30">·</span>
                     <a href="#reviews" className="underline-offset-2 hover:underline">
-                      {product.reviewCount} happy partygoer{product.reviewCount === 1 ? "" : "s"}
+                      {product.reviewCount} review{product.reviewCount === 1 ? "" : "s"}
                     </a>
                     {activeSku && (
                       <>
-                        <span aria-hidden className="text-foreground/30">·</span>
-                        <span className="text-foreground/55">SKU {activeSku}</span>
+                        <span aria-hidden className="text-foreground/25">•</span>
+                        <span>SKU {activeSku}</span>
                       </>
                     )}
                   </div>
                 )}
               </header>
 
-              {/* Price card */}
-              <div className="rounded-2xl bg-gradient-to-br from-muted/50 to-muted/20 p-5 ring-1 ring-border-subtle">
-                <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/50">
-                  {product.salePrice ? "Sale price" : "Price"}
-                </p>
-                <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
-                  <span className="font-display text-[42px] sm:text-[46px] font-medium leading-none tracking-[-0.02em] text-foreground">
-                    ${effectivePrice.toFixed(2)}
-                  </span>
-                  {product.salePrice && (
-                    <>
-                      <span className="text-[16px] text-foreground/40 line-through">
-                        ${product.price.toFixed(2)}
-                      </span>
-                      <span className="inline-flex items-center rounded-full bg-sage px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-sage-foreground shadow-[0_2px_6px_-2px_hsl(var(--sage)/0.55)]">
-                        Save {Math.round(((product.price - product.salePrice) / product.price) * 100)}%
-                      </span>
-                    </>
-                  )}
-                </div>
+              {/* Price row */}
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="font-display text-[40px] sm:text-[44px] font-medium leading-none tracking-[-0.02em] text-foreground">
+                  ${effectivePrice.toFixed(2)}
+                </span>
+                {product.salePrice && (
+                  <>
+                    <span className="text-[16px] text-foreground/40 line-through">
+                      ${product.price.toFixed(2)}
+                    </span>
+                    <span className="inline-flex items-center rounded-full bg-sage px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-sage-foreground">
+                      Save {Math.round(((product.price - product.salePrice) / product.price) * 100)}%
+                    </span>
+                  </>
+                )}
                 {isMylar && inflation === "inflated" && inflationExtra > 0 && (
-                  <p className="mt-2 text-[11.5px] text-foreground/60">
-                    Includes <span className="font-semibold text-foreground">${inflationExtra.toFixed(2)}</span> {INFLATION_TIER_LABEL[inflationTier].toLowerCase()} inflation fee.
-                  </p>
+                  <span className="text-[11.5px] text-foreground/55">
+                    incl. ${inflationExtra.toFixed(2)} inflation
+                  </span>
                 )}
               </div>
 
