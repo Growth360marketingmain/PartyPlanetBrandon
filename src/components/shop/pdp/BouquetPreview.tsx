@@ -64,20 +64,18 @@ export default function BouquetPreview({
     <div className="flex flex-col-reverse gap-4 sm:flex-row sm:gap-5">
       {/* Polaroid pick strip — mirrors Gallery thumbnail rail */}
       <div className="flex shrink-0 gap-2.5 overflow-x-auto sm:flex-col sm:overflow-visible">
-        {slots.map((slot, i) => {
-          const tilt = (i % 3) - 1;
+        {slots.map((slot) => {
           const filled = !!slot.item;
           return (
             <div
               key={slot.key}
-              style={{ transform: `rotate(${filled ? 0 : tilt * 1.8}deg)` }}
+              aria-label={slot.item?.name ?? `${slot.label} — not selected`}
               className={
-                "group/thumb relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-all duration-300 hover:rotate-0 hover:-translate-y-0.5 " +
+                "group/thumb relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-all duration-300 hover:-translate-y-0.5 " +
                 (filled
                   ? "ring-2 ring-sage ring-offset-2 ring-offset-background"
-                  : "ring-1 ring-dashed ring-border-subtle")
+                  : "ring-1 ring-border-subtle")
               }
-              title={slot.item?.name ?? slot.label}
             >
               <span className="relative block h-full w-full overflow-hidden rounded-[6px] bg-bg-warm">
                 {slot.item?.image ? (
@@ -87,33 +85,30 @@ export default function BouquetPreview({
                     className="h-full w-full object-cover animate-in fade-in zoom-in-95 duration-200"
                   />
                 ) : (
-                  <span className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-foreground/40">
+                  <span className="flex h-full w-full items-center justify-center text-foreground/35">
                     {slot.icon}
-                    <span className="text-[8.5px] font-bold uppercase tracking-[0.14em]">
-                      {slot.label}
-                    </span>
-                  </span>
-                )}
-                {slot.badge && (
-                  <span className="absolute right-0.5 top-0.5 rounded-full bg-foreground px-1.5 py-0.5 text-[9px] font-bold tabular-nums text-background shadow-sm">
-                    {slot.badge}
-                  </span>
-                )}
-                {slot.extras && slot.extras.length > 0 && (
-                  <span className="absolute bottom-0.5 left-0.5 flex -space-x-1">
-                    {slot.extras.slice(0, 3).map((e, j) => (
-                      <span
-                        key={j}
-                        className="h-3.5 w-3.5 overflow-hidden rounded-full border border-white bg-bg-warm ring-1 ring-foreground/10"
-                      >
-                        {e.image && (
-                          <img src={e.image} alt={e.name} className="h-full w-full object-cover" />
-                        )}
-                      </span>
-                    ))}
                   </span>
                 )}
               </span>
+              {slot.badge && (
+                <span className="pointer-events-none absolute -right-1 -top-1 rounded-full bg-foreground px-1.5 py-0.5 text-[9px] font-bold tabular-nums text-background shadow-sm ring-2 ring-background">
+                  {slot.badge}
+                </span>
+              )}
+              {slot.extras && slot.extras.length > 0 && (
+                <span className="pointer-events-none absolute -bottom-1 -left-1 flex -space-x-1">
+                  {slot.extras.slice(0, 3).map((e, j) => (
+                    <span
+                      key={j}
+                      className="h-3.5 w-3.5 overflow-hidden rounded-full border border-background bg-bg-warm ring-1 ring-foreground/10"
+                    >
+                      {e.image && (
+                        <img src={e.image} alt={e.name} className="h-full w-full object-cover" />
+                      )}
+                    </span>
+                  ))}
+                </span>
+              )}
             </div>
           );
         })}
