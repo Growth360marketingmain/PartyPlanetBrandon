@@ -42,6 +42,8 @@ export const ProductCard = ({
   const isVirtualGroup = !!product.isVirtualGroup;
   const callToOrder = isCallToOrder(product.slug);
   const needsCustomization = isCustomizableBouquet(product as any);
+  const hasMultipleSizes = (product.sizes?.length ?? 0) > 1;
+  const requiresChoice = isVirtualGroup || needsCustomization || hasMultipleSizes;
 
   const handleAdd = (e: React.MouseEvent) => {
     stop(e);
@@ -128,7 +130,7 @@ export const ProductCard = ({
             <Phone className="h-3.5 w-3.5" />
             Call to order
           </a>
-        ) : isVirtualGroup || needsCustomization ? (
+        ) : requiresChoice ? (
           <Link
             to={`/product/${product.slug}`}
             className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-foreground/90"
