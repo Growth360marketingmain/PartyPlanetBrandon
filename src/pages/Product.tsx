@@ -805,7 +805,9 @@ const Product = () => {
                         ? "Select options"
                         : isCustomBouquet && !bouquetReady
                           ? "Customize to continue"
-                          : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${((effectivePrice * qty)).toFixed(2)}`}
+                          : inflationChoiceMissing
+                            ? "Choose inflation option"
+                            : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${((effectivePrice * qty)).toFixed(2)}`}
                     </button>
                   </div>
                 </div>
