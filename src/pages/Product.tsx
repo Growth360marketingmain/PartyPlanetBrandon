@@ -15,6 +15,7 @@ import Highlights from "@/components/shop/pdp/Highlights";
 import PaymentBadges from "@/components/shop/pdp/PaymentBadges";
 import ProductTabs from "@/components/shop/pdp/ProductTabs";
 import RecentlyViewedCard from "@/components/shop/pdp/RecentlyViewedCard";
+import SimilarProducts from "@/components/shop/pdp/SimilarProducts";
 import { getStockNumbers, getProductProfile } from "@/components/shop/pdp/derived";
 import {
   useProduct,
@@ -819,6 +820,8 @@ const Product = () => {
           )}
 
           {/* Recently viewed / Related */}
+          <SimilarProducts product={product} />
+
           {recentlyViewed.length > 0 && (
             <section
               aria-labelledby="recently-viewed"
