@@ -472,7 +472,7 @@ const Product = () => {
                 )}
               </div>
 
-              {(activeSku || activeStockQty != null) && (
+              {(activeSku || displayedStockQty != null) && (
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-foreground/60">
                   {activeSku && (
                     <span>
@@ -480,11 +480,15 @@ const Product = () => {
                       <span className="font-medium text-foreground/80">{activeSku}</span>
                     </span>
                   )}
-                  {activeSku && activeStockQty != null && <span aria-hidden className="text-foreground/30">·</span>}
-                  {activeStockQty != null && activeStockQty > 0 && activeInStock && (
-                    <span className="font-medium text-sage">{activeStockQty} in stock</span>
+                  {activeSku && displayedStockQty != null && <span aria-hidden className="text-foreground/30">·</span>}
+                  {displayedStockQty != null && (
+                    <StockBadge
+                      quantity={displayedStockQty}
+                      manageStock={true}
+                      size="md"
+                    />
                   )}
-                  {!activeInStock && (
+                  {displayedStockQty == null && !activeInStock && (
                     <span className="font-semibold text-destructive">Out of stock</span>
                   )}
                 </div>
