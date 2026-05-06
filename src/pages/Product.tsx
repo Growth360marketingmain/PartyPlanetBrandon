@@ -243,12 +243,6 @@ const Product = () => {
   const effectivePrice =
     (bouquetExtras ? baseEffectivePrice + bouquetExtras.total : baseEffectivePrice) +
     inflationExtra;
-  // When user picks "Inflated", force pickup since shipping is not allowed.
-  useEffect(() => {
-    if (isMylar && inflation === "inflated") {
-      setFulfillmentMethod("pickup");
-    }
-  }, [isMylar, inflation, setFulfillmentMethod]);
   const variationId = isVirtualGroup
     ? selectedVgOption?.wooVariationId
       ? String(selectedVgOption.wooVariationId)
