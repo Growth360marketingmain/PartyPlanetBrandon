@@ -274,11 +274,13 @@ const Product = () => {
     : hasRealVariations
       ? realAttributes.every((a) => !!variantAttrs[a.name])
       : true;
-  const ctaDisabled = isVirtualGroup
+  const inflationChoiceMissing = isMylar && inflation === null;
+  const baseCtaDisabled = isVirtualGroup
     ? !selectedVgOption || selectedVgOption.stockStatus === "outofstock"
     : isCustomBouquet
       ? !bouquetReady
       : hasRealVariations && (!allRequiredSelected || !matchedVariation || !matchedVariation.inStock);
+  const ctaDisabled = baseCtaDisabled || inflationChoiceMissing;
   const { available } = getStockNumbers(product);
   const profile = getProductProfile(product);
   const FulfillIcon =
