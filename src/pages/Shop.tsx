@@ -18,7 +18,7 @@ import { Search, X } from "lucide-react";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
 import { useCategoryFacets } from "@/lib/woo/useCategoryFacets";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
-import { allowedFacetKeys } from "@/config/categoryFilterRules";
+import { allowedFacetKeys, allowedFacetValues } from "@/config/categoryFilterRules";
 import {
   categoryHref,
   findCategoryBySlugPath,
@@ -221,8 +221,15 @@ const Shop = () => {
   // pass through if allowed.
   const allowed = useMemo(() => allowedFacetKeys(activePath), [activePath]);
   const filteredFacetConfig = useMemo(
-    () => facetConfig.filter((f) => allowed.has(f.facet_key)),
-    [facetConfig, allowed],
+    () =>
+      facetConfig
+        .filter((f) => allowed.has(f.facet_key))
+        .map((f) => {
+          const valueAllow = allowedFacetValues(activePath, f.facet_key);
+          if (!valueAllow || !("values" in f) || !Array.isArray(f.values)) return f;
+          return { ...f, values: f.values.filter((v) => valueAllow.has(v.value)) };
+        }),
+    [facetConfig, allowed, activePath],
   );
 
   const reset = () => {
