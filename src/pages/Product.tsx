@@ -695,6 +695,21 @@ const Product = () => {
                 </>
               )}
 
+              {isMylar && !isCustomBouquet && (
+                <>
+                  <div className="h-px w-full bg-border-subtle" />
+                  <InflationSelector
+                    value={inflation}
+                    onChange={setInflation}
+                    tier={inflationTier}
+                    fee={inflationFee}
+                  />
+                  <p className="text-[11.5px] leading-snug text-foreground/55">
+                    All balloon sales are final — no returns, refunds, or exchanges.
+                  </p>
+                </>
+              )}
+
               <div className="h-px w-full bg-border-subtle" />
 
               {callToOrder ? (
