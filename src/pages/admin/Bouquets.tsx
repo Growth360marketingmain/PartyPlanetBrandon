@@ -273,6 +273,7 @@ function BouquetEditor({
     content_status: "draft",
     content_generated_at: null,
     enabled: true,
+    template_slug: null,
   };
   const [form, setForm] = useState<BouquetRule>(rule ?? empty);
   const [saving, setSaving] = useState(false);
