@@ -263,7 +263,11 @@ Deno.serve(async (req) => {
         .in("catalog_visibility", ["visible", "catalog"])
         .maybeSingle();
       if (error) throw error;
-      const payload = { product: data ?? null, products: data ? [data] : [], elapsed_ms: Date.now() - t0, source: "db" };
+      // Treat uncategorized-only products as not-yet-published.
+      const cats = (data?.category_slugs ?? []) as string[];
+      const realCats = cats.filter((c) => c && c.toLowerCase() !== "uncategorized");
+      const visible = data && realCats.length > 0 ? data : null;
+      const payload = { product: visible, products: visible ? [visible] : [], elapsed_ms: Date.now() - t0, source: "db" };
       CACHE.set(cacheKey, { at: Date.now(), payload });
       return json(200, payload);
     }
