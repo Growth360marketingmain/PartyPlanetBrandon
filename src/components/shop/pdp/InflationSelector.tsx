@@ -20,20 +20,17 @@ export const InflationSelector = ({ value, onChange, tier, fee }: Props) => {
   const options: Array<{
     key: InflationChoice;
     label: string;
-    sub: string;
-    extra?: string;
+    extra: string;
   }> = [
     {
       key: "non_inflated",
-      label: "Non-inflated",
-      sub: "Ships flat or local pickup",
-      extra: "No extra charge",
+      label: "Flat (uninflated)",
+      extra: "No inflation fee",
     },
     {
       key: "inflated",
       label: "Inflated",
-      sub: `${INFLATION_TIER_LABEL[tier]} size`,
-      extra: `+$${fee.toFixed(2)} · Local pickup only`,
+      extra: `+$${fee.toFixed(2)} · ${INFLATION_TIER_LABEL[tier]}`,
     },
   ];
 
@@ -43,11 +40,9 @@ export const InflationSelector = ({ value, onChange, tier, fee }: Props) => {
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/55">
           Inflation
         </p>
-        <p className="text-[11px] text-foreground/55">
-          Choose how you'd like it
-        </p>
+        <p className="text-[11px] text-foreground/55">Choose how you'd like it</p>
       </div>
-      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="mt-2 grid grid-cols-2 gap-2">
         {options.map((o) => {
           const selected = value === o.key;
           return (
@@ -57,44 +52,23 @@ export const InflationSelector = ({ value, onChange, tier, fee }: Props) => {
               onClick={() => onChange(o.key)}
               aria-pressed={selected}
               className={cn(
-                "group flex w-full items-start gap-3 rounded-2xl border px-3.5 py-3 text-left transition-all",
+                "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left transition-all",
                 selected
-                  ? "border-foreground bg-foreground text-background shadow-[0_6px_16px_-8px_hsl(220_15%_20%/0.45)]"
-                  : "border-border-subtle bg-card text-foreground hover:border-foreground/50",
+                  ? "border-foreground bg-foreground text-background"
+                  : "border-border-subtle bg-card text-foreground hover:border-foreground/40",
               )}
             >
-              <span
-                className={cn(
-                  "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-1",
-                  selected
-                    ? "bg-background/15 text-background ring-background/30"
-                    : "bg-sage-soft/60 text-foreground/70 ring-foreground/10",
-                )}
-              >
-                {o.key === "inflated" ? (
-                  <Wind className="h-4 w-4" strokeWidth={2.25} />
-                ) : (
-                  <Truck className="h-4 w-4" strokeWidth={2.25} />
-                )}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                <span className="text-[13.5px] font-semibold">{o.label}</span>
+              {o.key === "inflated" ? (
+                <Wind className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} />
+              ) : (
+                <Truck className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} />
+              )}
+              <span className="flex min-w-0 flex-1 items-baseline justify-between gap-2 leading-tight">
+                <span className="text-[12.5px] font-semibold">{o.label}</span>
                 <span
                   className={cn(
-                    "mt-0.5 text-[11.5px]",
-                    selected ? "text-background/75" : "text-foreground/60",
-                  )}
-                >
-                  {o.sub}
-                </span>
-                <span
-                  className={cn(
-                    "mt-1 text-[11.5px] font-semibold",
-                    selected
-                      ? "text-background"
-                      : o.key === "inflated"
-                        ? "text-[hsl(var(--logo-pink))]"
-                        : "text-sage",
+                    "text-[11px] font-medium tabular-nums",
+                    selected ? "text-background/80" : "text-foreground/55",
                   )}
                 >
                   {o.extra}
