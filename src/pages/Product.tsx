@@ -698,6 +698,28 @@ const Product = () => {
                   {allRequiredSelected && matchedVariation && !matchedVariation.inStock && (
                     <p className="text-[12px] font-medium text-destructive">This combination is out of stock.</p>
                   )}
+                  {allRequiredSelected && matchedVariation && matchedVariation.inStock && (() => {
+                    const inflated = isMylar && inflation === "inflated";
+                    if (inflated) {
+                      return (
+                        <p className="text-[11.5px] leading-snug text-foreground/65">
+                          Inflated balloons are <span className="font-semibold text-foreground">local pickup only</span> — shipping isn't available for this option.
+                        </p>
+                      );
+                    }
+                    if (isMylar) {
+                      return (
+                        <p className="text-[11.5px] leading-snug text-foreground/65">
+                          In stock — eligible for <span className="font-semibold text-foreground">shipping or local pickup</span>. Switch to Inflated for in-store pickup with helium fill.
+                        </p>
+                      );
+                    }
+                    return (
+                      <p className="text-[11.5px] leading-snug text-foreground/65">
+                        In stock — eligible for <span className="font-semibold text-foreground">shipping or local pickup</span>.
+                      </p>
+                    );
+                  })()}
                 </>
               ) : variationsLoading ? (
                 <>
