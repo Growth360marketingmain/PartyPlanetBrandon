@@ -52,7 +52,10 @@ export const VariationPicker = ({
           anyUnmanaged: false,
         };
         prev.exists = true;
-        if (v.inStock) prev.reachable = true;
+        // A variation is "reachable" only when it's marked in-stock AND
+        // either has unmanaged stock or has a positive stockQuantity.
+        const positive = v.stockQuantity == null ? true : v.stockQuantity > 0;
+        if (v.inStock && positive) prev.reachable = true;
         if (v.stockQuantity == null) {
           prev.anyUnmanaged = true;
         } else if (prev.stock != null) {
@@ -87,8 +90,10 @@ export const VariationPicker = ({
                 const exists = !!m?.exists;
                 const reachable = !!m?.reachable;
                 const stock = m?.stock ?? null;
-                const isLow = reachable && stock != null && stock > 0 && stock <= 3;
-                const oos = exists && !reachable;
+                const isLow = reachable && stock != null && stock > 0 && stock <= 5;
+                // Treat zero-stock or non-reachable existing variations as sold out.
+                const oos =
+                  exists && (!reachable || (stock != null && stock <= 0));
                 const tooltip = !exists
                   ? `${option} — unavailable with current selection`
                   : oos
@@ -100,7 +105,7 @@ export const VariationPicker = ({
                   <button
                     key={option}
                     type="button"
-                    disabled={!reachable && !active}
+                    disabled={(!reachable || oos) && !active}
                     onClick={() => onChange({ ...value, [attr.name]: option })}
                     title={tooltip}
                     aria-label={tooltip}
@@ -108,13 +113,13 @@ export const VariationPicker = ({
                       "relative inline-flex min-w-[48px] items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-[13px] font-medium transition-all",
                       active
                         ? "border-foreground bg-foreground text-background"
-                        : reachable
+                        : reachable && !oos
                           ? "border-header-border bg-white text-foreground hover:border-foreground/40"
                           : "cursor-not-allowed border-header-border/50 bg-muted/30 text-foreground/35 line-through",
                     ].join(" ")}
                   >
                     <span>{option}</span>
-                    {reachable && stock != null && stock > 0 && (
+                    {reachable && !oos && stock != null && stock > 0 && (
                       <span
                         className={[
                           "rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums",
@@ -125,7 +130,7 @@ export const VariationPicker = ({
                               : "bg-foreground/8 text-foreground/65",
                         ].join(" ")}
                       >
-                        {stock}
+                        {isLow ? `Only ${stock} left` : `${stock} left`}
                       </span>
                     )}
                     {oos && (
@@ -140,15 +145,15 @@ export const VariationPicker = ({
             {selected && (() => {
               const m = meta.get(selected.toLowerCase());
               if (!m) return null;
-              if (!m.reachable) {
+              if (!m.reachable || (m.stock != null && m.stock <= 0)) {
                 return (
                   <p className="mt-2 text-[11.5px] font-medium text-destructive">Out of stock</p>
                 );
               }
-              if (m.stock != null && m.stock > 0 && m.stock <= 3) {
+              if (m.stock != null && m.stock > 0 && m.stock <= 5) {
                 return (
-                  <p className="mt-2 text-[11.5px] font-medium text-destructive">
-                    Only {m.stock} left
+                  <p className="mt-2 text-[11.5px] font-semibold text-destructive">
+                    Only {m.stock} left!
                   </p>
                 );
               }
