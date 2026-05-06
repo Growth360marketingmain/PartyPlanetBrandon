@@ -26,13 +26,13 @@ import BalloonIcon from "@/components/nav/icons/BalloonIcon";
 import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import { type Category, categoryHref, pinnedChildren } from "@/config/catalog";
 import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
-import balloonsImg from "@/assets/mega-menu/v2/balloons.jpg";
-import costumesImg from "@/assets/mega-menu/v2/costumes.jpg";
-import birthdayImg from "@/assets/mega-menu/v2/birthdays.jpg";
-import seasonalImg from "@/assets/mega-menu/v2/seasonal.jpg";
-import partyImg from "@/assets/mega-menu/v2/party-supplies.jpg";
-import themesImg from "@/assets/mega-menu/v2/themes-occasions.jpg";
-import customImg from "@/assets/mega-menu/v2/custom-printing.jpg";
+import balloonsImg from "@/assets/mega-menu/v2/balloons.webp";
+import costumesImg from "@/assets/mega-menu/v2/costumes.webp";
+import birthdayImg from "@/assets/mega-menu/v2/birthdays.webp";
+import seasonalImg from "@/assets/mega-menu/v2/seasonal.webp";
+import partyImg from "@/assets/mega-menu/v2/party-supplies.webp";
+import themesImg from "@/assets/mega-menu/v2/themes-occasions.webp";
+import customImg from "@/assets/mega-menu/v2/custom-printing.webp";
 
 /**
  * Premium horizontal mega-nav.

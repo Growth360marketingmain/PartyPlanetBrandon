@@ -26,13 +26,13 @@ import {
   getCategoriesByMode,
 } from "@/config/catalog";
 import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
-import balloonsImg from "@/assets/mega-menu/v2/balloons.jpg";
-import birthdaysImg from "@/assets/mega-menu/v2/birthdays.jpg";
-import costumesImg from "@/assets/mega-menu/v2/costumes.jpg";
-import seasonalImg from "@/assets/mega-menu/v2/seasonal.jpg";
-import partyImg from "@/assets/mega-menu/v2/party-supplies.jpg";
-import themesImg from "@/assets/mega-menu/v2/themes-occasions.jpg";
-import customImg from "@/assets/mega-menu/v2/custom-printing.jpg";
+import balloonsImg from "@/assets/mega-menu/v2/balloons.webp";
+import birthdaysImg from "@/assets/mega-menu/v2/birthdays.webp";
+import costumesImg from "@/assets/mega-menu/v2/costumes.webp";
+import seasonalImg from "@/assets/mega-menu/v2/seasonal.webp";
+import partyImg from "@/assets/mega-menu/v2/party-supplies.webp";
+import themesImg from "@/assets/mega-menu/v2/themes-occasions.webp";
+import customImg from "@/assets/mega-menu/v2/custom-printing.webp";
 
 type CatMeta = {
   image: string;
@@ -285,7 +285,7 @@ const RootLevel = ({
           >
             {meta && (
               <>
-                <img src={meta.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                <img src={meta.image} alt="" loading="eager" decoding="async" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
                 <div
                   aria-hidden
                   className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/40 to-transparent"
@@ -390,6 +390,9 @@ const CategoryLevel = ({
             <img
               src={meta.image}
               alt=""
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
             />
             <div
