@@ -155,6 +155,7 @@ const FALLBACK_THEME: CatTheme = {
   tileBg: "bg-muted/40", tileHover: "hover:ring-party-green/40",
   heroTint: "from-party-green/30 to-party-green-deep/20",
   chipText: "text-party-green", chipBg: "bg-party-green/10",
+  navIconClass: "text-background",
 };
 
 export const ShopNavBar = () => {
