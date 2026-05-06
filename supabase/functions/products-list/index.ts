@@ -259,6 +259,8 @@ Deno.serve(async (req) => {
         .from("products")
         .select("*")
         .eq("slug", slug)
+        .eq("status", "publish")
+        .in("catalog_visibility", ["visible", "catalog"])
         .maybeSingle();
       if (error) throw error;
       const payload = { product: data ?? null, products: data ? [data] : [], elapsed_ms: Date.now() - t0, source: "db" };
