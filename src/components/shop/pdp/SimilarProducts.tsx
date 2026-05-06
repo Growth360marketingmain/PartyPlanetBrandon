@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Wand2 } from "lucide-react";
 import { useDbProducts, dbRowToProduct, type Product } from "@/lib/woo";
-import RecentlyViewedCard from "./RecentlyViewedCard";
 
 const STOP = new Set([
   "the","a","an","and","or","with","for","of","in","on","to","by",
@@ -93,37 +92,65 @@ export const SimilarProducts = ({ product, count = 3 }: Props) => {
   return (
     <section
       aria-labelledby="similar-products"
-      className="mt-20 md:mt-24"
+      className="mt-16 md:mt-20"
     >
-      <div className="overflow-hidden rounded-[28px] border border-border-subtle bg-[linear-gradient(180deg,hsl(var(--sage-soft)/0.35),transparent_55%)] px-5 pb-8 pt-7 sm:px-8 sm:pb-10 sm:pt-9">
-        <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-[60ch]">
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-sage/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-sage ring-1 ring-sage/20">
+      <div className="rounded-2xl border border-border-subtle bg-card/40 px-4 py-5 sm:px-6 sm:py-6">
+        <div className="mb-5 flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-sage">
               <Wand2 className="h-3 w-3" strokeWidth={2.25} />
               You might also like
             </p>
             <h2
               id="similar-products"
-              className="mt-3 font-display text-[24px] sm:text-[28px] md:text-[32px] font-medium leading-[1.1] tracking-[-0.02em] text-foreground"
+              className="mt-1.5 font-display text-[18px] sm:text-[20px] font-medium leading-tight tracking-[-0.01em] text-foreground"
             >
               More <em className="not-italic font-display italic text-sage">{headerKeyword}</em> picks
             </h2>
-            <p className="mt-2 text-[13.5px] leading-snug text-foreground/60">
-              Hand-picked matches based on theme and category — perfect to round out your party.
-            </p>
           </div>
           <Link
             to={viewMoreHref}
-            className="group inline-flex h-10 shrink-0 items-center gap-1.5 self-start rounded-full border border-sage/30 bg-background px-4 text-[12.5px] font-semibold uppercase tracking-[0.1em] text-sage transition-colors hover:bg-sage hover:text-sage-foreground sm:self-auto"
+            className="group inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-sage transition-colors hover:text-sage/80"
           >
             View more
             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-3">
-          {items.map((p) => (
-            <RecentlyViewedCard key={p.id} product={p} />
-          ))}
+        <div className="grid grid-cols-3 gap-3 sm:gap-4">
+          {items.map((p) => {
+            const sale = p.salePrice;
+            return (
+              <Link
+                key={p.id}
+                to={`/product/${p.slug}`}
+                className="group flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-background transition-all hover:-translate-y-0.5 hover:border-sage/40 hover:shadow-[0_8px_24px_-12px_hsl(var(--sage)/0.35)]"
+              >
+                <div className="relative aspect-square w-full overflow-hidden bg-bg-warm">
+                  <img
+                    src={p.images[0]}
+                    alt={p.name}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col gap-1 p-2.5">
+                  <h3 className="line-clamp-2 font-display text-[12.5px] font-medium leading-snug tracking-[-0.005em] text-foreground group-hover:text-sage">
+                    {p.name}
+                  </h3>
+                  <div className="mt-auto flex items-baseline gap-1.5 text-[12px]">
+                    {sale ? (
+                      <>
+                        <span className="font-semibold text-foreground">${sale.toFixed(2)}</span>
+                        <span className="text-foreground/40 line-through">${p.price.toFixed(2)}</span>
+                      </>
+                    ) : (
+                      <span className="font-semibold text-foreground">${p.price.toFixed(2)}</span>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>
