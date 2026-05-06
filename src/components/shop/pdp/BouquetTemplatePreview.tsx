@@ -1,14 +1,30 @@
 import { Sparkles } from "lucide-react";
+import { useEffect, useRef } from "react";
 import type { BouquetTemplate, FilledSlot } from "@/lib/bouquet-template";
 import { assignSelectionToSlots } from "@/lib/bouquet-template";
 import type { SteppedSelection } from "./SteppedBouquetBuilder";
 
+// Cache loaded HTMLImageElements across renders.
+const imageCache = new Map<string, Promise<HTMLImageElement>>();
+function loadImage(src: string): Promise<HTMLImageElement> {
+  let p = imageCache.get(src);
+  if (p) return p;
+  p = new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+  imageCache.set(src, p);
+  return p;
+}
+
 /**
- * Reusable, DB-driven bouquet compositor.
- * - Renders the template's base image at canvas aspect ratio.
- * - Overlays each filled slot's asset, clipped by its per-slot ellipse mask.
- * - Empty slots render nothing — no skeleton, no outline.
- * - Optionally renders a front overlay (highlights/shadows) over the picks.
+ * Canvas-based bouquet compositor.
+ * - Draws the back layer (strings/weight/shadow), then each picked balloon
+ *   clipped by its per-slot ellipse mask, then optional front overlay.
+ * - Empty slots draw nothing.
  */
 export default function BouquetTemplatePreview({
   template,
@@ -22,6 +38,104 @@ export default function BouquetTemplatePreview({
 }) {
   const filled: FilledSlot[] = assignSelectionToSlots(template, selection);
   const aspect = `${template.canvas_w} / ${template.canvas_h}`;
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const W = template.canvas_w;
+    const H = template.canvas_h;
+    // Hi-DPI internal buffer.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    let cancelled = false;
+
+    const draw = async () => {
+      // Sort picks by z_index ascending so later items paint on top.
+      const picks = filled
+        .filter((f) => !!f.assetUrl)
+        .sort((a, b) => a.slot.z_index - b.slot.z_index);
+
+      const [base, overlay, ...assets] = await Promise.all([
+        loadImage(template.base_image_url).catch(() => null),
+        template.overlay_image_url
+          ? loadImage(template.overlay_image_url).catch(() => null)
+          : Promise.resolve(null),
+        ...picks.map((p) => loadImage(p.assetUrl as string).catch(() => null)),
+      ]);
+      if (cancelled) return;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Back layer (object-contain into WxH).
+      if (base) drawContain(ctx, base, 0, 0, W, H);
+
+      // Picks
+      picks.forEach((p, i) => {
+        const img = assets[i];
+        if (!img) return;
+        const { slot } = p;
+        const cx = slot.x;
+        const cy = slot.y;
+        const w = slot.w;
+        const h = slot.h;
+
+        ctx.save();
+        // Move to slot center, rotate by mask rotation (mask follows balloon tilt).
+        ctx.translate(cx, cy);
+        ctx.rotate((slot.mask_rotation * Math.PI) / 180);
+
+        // Build ellipse clip in slot-local coords.
+        const rx = (slot.mask_rx_pct / 100) * (w / 2) * 2; // mask_rx_pct is % of half-extent
+        // mask_rx_pct is documented as % of slot width radius (0-100 of half),
+        // matching the previous CSS where ellipse(50% 50%) == full slot.
+        // Recompute correctly: treat mask_rx_pct as % of half-width.
+        const rxx = (slot.mask_rx_pct / 100) * (w / 2);
+        const ryy = (slot.mask_ry_pct / 100) * (h / 2);
+        const cxOff = ((slot.mask_cx_pct - 50) / 100) * w;
+        const cyOff = ((slot.mask_cy_pct - 50) / 100) * h;
+
+        ctx.beginPath();
+        ctx.ellipse(cxOff, cyOff, rxx, ryy, 0, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Counter-rotate so the asset stays upright while mask is tilted,
+        // then apply the asset's own rotation.
+        ctx.rotate(((slot.rotation - slot.mask_rotation) * Math.PI) / 180);
+
+        // object-cover the asset into the slot box.
+        drawCover(ctx, img, -w / 2, -h / 2, w, h);
+        ctx.restore();
+        // Suppress unused-var warning
+        void rx;
+      });
+
+      // Front overlay
+      if (overlay) drawContain(ctx, overlay, 0, 0, W, H);
+    };
+
+    draw();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    template.id,
+    template.base_image_url,
+    template.overlay_image_url,
+    template.canvas_w,
+    template.canvas_h,
+    JSON.stringify(
+      filled.map((f) => [f.slot.id, f.assetUrl, f.slot.z_index]),
+    ),
+  ]);
 
   return (
     <div className="group relative overflow-hidden rounded-[18px] bg-bg-warm corner-sparkles shadow-[0_1px_2px_hsl(220_15%_20%/0.04),0_24px_50px_-26px_hsl(220_15%_20%/0.22)]">
@@ -30,70 +144,58 @@ export default function BouquetTemplatePreview({
         Live preview
       </span>
       <div className="relative w-full" style={{ aspectRatio: aspect }}>
-        {/* Back layer: strings, knot, weight, ground shadow */}
-        <img
-          src={template.base_image_url}
-          alt={productName}
-          className="absolute inset-0 h-full w-full object-contain"
-          draggable={false}
+        <canvas
+          ref={canvasRef}
+          aria-label={productName}
+          className="absolute inset-0 h-full w-full"
+          style={{ display: "block" }}
         />
-
-        {/* Slot overlays — only rendered when picked */}
-        {filled.map(({ slot, assetUrl, assetName }) => {
-          if (!assetUrl) return null;
-          const leftPct = (slot.x / template.canvas_w) * 100;
-          const topPct = (slot.y / template.canvas_h) * 100;
-          const widthPct = (slot.w / template.canvas_w) * 100;
-          const heightPct = (slot.h / template.canvas_h) * 100;
-          const wrapperTransform = `translate(-50%, -50%) rotate(${slot.mask_rotation}deg)`;
-          // Counter-rotate the inner asset so it stays upright while the
-          // mask itself follows the natural balloon tilt.
-          const innerTransform = `rotate(${slot.rotation - slot.mask_rotation}deg)`;
-          // Tight ellipse mask — no skeleton, no white halo.
-          const clipPath = `ellipse(${slot.mask_rx_pct}% ${slot.mask_ry_pct}% at ${slot.mask_cx_pct}% ${slot.mask_cy_pct}%)`;
-          return (
-            <div
-              key={slot.id}
-              className="absolute pointer-events-none animate-in fade-in zoom-in-95 duration-200"
-              style={{
-                left: `${leftPct}%`,
-                top: `${topPct}%`,
-                width: `${widthPct}%`,
-                height: `${heightPct}%`,
-                transform: wrapperTransform,
-                zIndex: slot.z_index,
-                clipPath,
-                WebkitClipPath: clipPath,
-                overflow: "hidden",
-              }}
-            >
-              <img
-                src={assetUrl}
-                alt={assetName}
-                draggable={false}
-                className="absolute inset-0 h-full w-full select-none"
-                style={{
-                  objectFit: "cover",
-                  transform: innerTransform,
-                  transformOrigin: "center",
-                }}
-              />
-            </div>
-          );
-        })}
-
-        {/* Front overlay: highlights/shadows that paint on top of picks */}
-        {template.overlay_image_url && (
-          <img
-            src={template.overlay_image_url}
-            alt=""
-            aria-hidden
-            draggable={false}
-            className="pointer-events-none absolute inset-0 h-full w-full object-contain"
-            style={{ zIndex: 25 }}
-          />
-        )}
       </div>
     </div>
   );
+}
+
+/* ----------------------------- helpers ----------------------------- */
+
+function drawContain(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number,
+) {
+  const ir = img.width / img.height;
+  const dr = dw / dh;
+  let w = dw;
+  let h = dh;
+  if (ir > dr) {
+    h = dw / ir;
+  } else {
+    w = dh * ir;
+  }
+  ctx.drawImage(img, dx + (dw - w) / 2, dy + (dh - h) / 2, w, h);
+}
+
+function drawCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number,
+) {
+  const ir = img.width / img.height;
+  const dr = dw / dh;
+  let sw = img.width;
+  let sh = img.height;
+  if (ir > dr) {
+    // image wider than dest → crop sides
+    sw = img.height * dr;
+  } else {
+    sh = img.width / dr;
+  }
+  const sx = (img.width - sw) / 2;
+  const sy = (img.height - sh) / 2;
+  ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
 }
