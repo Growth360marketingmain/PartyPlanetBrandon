@@ -8,7 +8,7 @@ import {
 export type InflationChoice = "non_inflated" | "inflated";
 
 interface Props {
-  value: InflationChoice;
+  value: InflationChoice | null;
   onChange: (next: InflationChoice) => void;
   /** Inflation tier (Standard/Super/Jumbo/Jumbo Plus) used to compute the fee. */
   tier: InflationTier;
@@ -37,12 +37,22 @@ export const InflationSelector = ({ value, onChange, tier, fee }: Props) => {
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/55">
+        <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/55">
           Inflation
+          {value === null && (
+            <span className="rounded-full bg-sage/15 px-1.5 py-0.5 text-[9.5px] font-semibold tracking-[0.12em] text-sage ring-1 ring-sage/25">
+              Required
+            </span>
+          )}
         </p>
         <p className="text-[11px] text-foreground/55">Choose how you'd like it</p>
       </div>
-      <div className="mt-2 grid grid-cols-2 gap-2">
+      <div
+        className={cn(
+          "mt-2 grid grid-cols-2 gap-2 rounded-xl transition-shadow",
+          value === null && "p-1 ring-2 ring-sage/40 ring-offset-2 ring-offset-background",
+        )}
+      >
         {options.map((o) => {
           const selected = value === o.key;
           return (
@@ -81,17 +91,21 @@ export const InflationSelector = ({ value, onChange, tier, fee }: Props) => {
       <div
         className={cn(
           "mt-3 flex items-start gap-2.5 rounded-lg px-3 py-2.5 ring-1",
-          value === "inflated"
-            ? "bg-[hsl(var(--logo-pink)/0.06)] ring-[hsl(var(--logo-pink)/0.18)]"
-            : "bg-sage/5 ring-sage/15",
+          value === null
+            ? "bg-muted/40 ring-border-subtle"
+            : value === "inflated"
+              ? "bg-[hsl(var(--logo-pink)/0.06)] ring-[hsl(var(--logo-pink)/0.18)]"
+              : "bg-sage/5 ring-sage/15",
         )}
       >
         <span
           className={cn(
             "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
-            value === "inflated"
-              ? "bg-[hsl(var(--logo-pink)/0.15)] text-[hsl(var(--logo-pink))]"
-              : "bg-sage/15 text-sage",
+            value === null
+              ? "bg-foreground/10 text-foreground/60"
+              : value === "inflated"
+                ? "bg-[hsl(var(--logo-pink)/0.15)] text-[hsl(var(--logo-pink))]"
+                : "bg-sage/15 text-sage",
           )}
         >
           {value === "inflated" ? (
@@ -101,7 +115,12 @@ export const InflationSelector = ({ value, onChange, tier, fee }: Props) => {
           )}
         </span>
         <p className="text-[11.5px] leading-snug text-foreground/75">
-          {value === "inflated" ? (
+          {value === null ? (
+            <>
+              <span className="font-semibold text-foreground">Pick how you'd like it.</span>{" "}
+              You'll need to choose Flat or Inflated before adding to cart.
+            </>
+          ) : value === "inflated" ? (
             <>
               <span className="font-semibold text-foreground">Local pickup only.</span>{" "}
               Inflated mylar balloons can't be shipped or delivered.
