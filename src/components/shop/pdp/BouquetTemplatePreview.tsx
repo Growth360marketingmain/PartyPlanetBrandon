@@ -83,7 +83,7 @@ export default function BouquetTemplatePreview({
               src={assetUrl}
               alt={assetName}
               draggable={false}
-              className="absolute select-none object-contain animate-in fade-in zoom-in-95 duration-200"
+              className="absolute select-none animate-in fade-in zoom-in-95 duration-200"
               style={{
                 left: `${leftPct}%`,
                 top: `${topPct}%`,
@@ -92,6 +92,8 @@ export default function BouquetTemplatePreview({
                 transform,
                 zIndex: slot.z_index,
                 clipPath,
+                objectFit: clipPath ? "cover" : "contain",
+                mixBlendMode: clipPath ? "multiply" : undefined,
               }}
             />
           );
