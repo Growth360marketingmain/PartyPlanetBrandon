@@ -1,13 +1,15 @@
 import { ShoppingBag, X, Truck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { useCart, useUpsellProduct, buildWooCheckoutUrl } from "@/lib/woo";
+import { useCart, useUpsellProduct, useLiveStock, buildWooCheckoutUrl } from "@/lib/woo";
 import CartLineItem from "./CartLineItem";
 import CartUpsell from "./CartUpsell";
 import FreeShippingBar from "./FreeShippingBar";
 
 export const CartDrawer = () => {
   const { isOpen, close, items, subtotal, freeShippingThreshold, count } = useCart();
+  // Subscribe to realtime stock for every product currently in the cart.
+  const live = useLiveStock(items.map((i) => Number(i.productId)).filter(Number.isFinite));
   const upsell = useUpsellProduct(items.map((i) => i.productId));
 
   const handleCheckout = () => {
@@ -61,6 +63,7 @@ export const CartDrawer = () => {
                   <CartLineItem
                     key={`${item.productId}-${item.variantSummary ?? ""}`}
                     item={item}
+                    liveStock={live[Number(item.productId)]?.stockQuantity ?? null}
                   />
                 ))}
               </ul>
