@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ShoppingBag, Heart, Layers, Phone } from "lucide-react";
 import { useState } from "react";
 import type { Product } from "@/lib/woo";
-import { useCart } from "@/lib/woo";
+import { useCart, isMylarBalloon } from "@/lib/woo";
 import { cn } from "@/lib/utils";
 import { Stars } from "./Stars";
 import { StockBadge } from "./StockBadge";
@@ -49,7 +49,8 @@ export const ProductCard = ({
   const callToOrder = isCallToOrder(product.slug);
   const needsCustomization = isCustomizableBouquet(product as any);
   const hasMultipleSizes = (product.sizes?.length ?? 0) > 1;
-  const requiresChoice = isVirtualGroup || needsCustomization || hasMultipleSizes;
+  const isMylar = isMylarBalloon(product as any);
+  const requiresChoice = isVirtualGroup || needsCustomization || hasMultipleSizes || isMylar;
 
   const effectiveStockQty =
     liveStockQuantity !== undefined ? liveStockQuantity : product.stockQuantity ?? null;
