@@ -25,6 +25,17 @@ function timeAgo(iso: string | null): string {
   return `${Math.floor(h / 24)}d ago`;
 }
 
+function Stat({ label, value, ok }: { label: string; value: string; ok?: boolean }) {
+  return (
+    <div className="rounded-md border p-3">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="text-lg font-semibold mt-0.5">
+        {ok === true ? "✅ " : ok === false ? "⚠️ " : ""}{value}
+      </div>
+    </div>
+  );
+}
+
 type ResyncResult = {
   ok: boolean;
   woo_id?: number;
