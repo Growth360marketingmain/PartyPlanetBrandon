@@ -70,7 +70,7 @@ export default function BouquetPreview({
   return (
     <div className="flex flex-col-reverse gap-4 sm:flex-row sm:gap-5">
       {/* Polaroid pick strip — mirrors Gallery thumbnail rail */}
-      <div className="flex shrink-0 gap-2.5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-1 [scrollbar-width:thin] sm:flex-col sm:overflow-x-visible sm:overflow-y-auto sm:snap-y sm:max-h-[calc(100vh-7rem)] sm:pr-1">
+      <div className="-mx-1 flex shrink-0 gap-2.5 overflow-x-auto scroll-smooth snap-x snap-mandatory px-1 py-1 [scrollbar-width:thin] sm:mx-0 sm:flex-col sm:overflow-x-visible sm:overflow-y-auto sm:snap-y sm:max-h-[calc(100vh-7rem)] sm:px-1 sm:pr-2">
         {slots.map((slot) => {
           const filled = !!slot.item;
           return (
