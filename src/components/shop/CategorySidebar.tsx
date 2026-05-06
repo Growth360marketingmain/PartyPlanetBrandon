@@ -77,23 +77,23 @@ export const CategorySidebar = ({
 
   return (
     <nav aria-label="Shop categories" className="flex flex-col">
-      <div className="flex items-center justify-between pb-3">
-        <span className="font-display text-[18px] font-medium text-foreground">
+      <div className="flex items-center justify-between pb-4">
+        <span className="font-display text-[18px] font-medium tracking-tight text-foreground">
           Categories
         </span>
         <Link
           to="/shop"
-          className="text-[12px] font-semibold text-sage hover:underline"
+          className="rounded-full px-2.5 py-1 text-[11.5px] font-semibold text-sage transition-colors hover:bg-sage-soft/60"
         >
-          All
+          View all
         </Link>
       </div>
 
-      {/* Mode tabs */}
+      {/* Mode tabs — segmented control */}
       <div
         role="tablist"
         aria-label="Browse mode"
-        className="mb-3 grid grid-cols-2 gap-1 rounded-full bg-sage-soft/60 p-1"
+        className="relative mb-4 grid grid-cols-2 rounded-full border border-header-border/70 bg-sage-soft/40 p-1"
       >
         {(["type", "occasion"] as const).map((m) => {
           const active = m === mode;
@@ -104,10 +104,10 @@ export const CategorySidebar = ({
               aria-selected={active}
               type="button"
               onClick={() => setMode(m)}
-              className={`rounded-full px-3 py-1.5 text-[12px] font-semibold transition-all ${
+              className={`relative z-10 rounded-full px-3 py-2 text-[12.5px] font-semibold transition-all duration-200 ${
                 active
-                  ? "bg-card text-foreground shadow-sm"
-                  : "text-foreground/60 hover:text-foreground"
+                  ? "bg-card text-foreground shadow-[0_1px_2px_rgba(20,20,30,0.06),0_4px_12px_-6px_rgba(20,20,30,0.12)]"
+                  : "text-foreground/55 hover:text-foreground"
               }`}
             >
               {m === "type" ? "By Type" : "By Occasion"}
@@ -117,23 +117,23 @@ export const CategorySidebar = ({
       </div>
 
       {/* Category search */}
-      <label className="relative mb-3 block">
+      <label className="relative mb-4 block">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-foreground/40" />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search categories…"
-          className="h-9 w-full rounded-full border border-header-border bg-background pl-8 pr-8 text-[12.5px] placeholder:text-foreground/40 focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/15"
+          className="h-10 w-full rounded-full border border-header-border bg-background pl-9 pr-9 text-[13px] placeholder:text-foreground/40 transition-all focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/15"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
             aria-label="Clear search"
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-foreground/40 hover:bg-sage-soft hover:text-foreground"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-foreground/40 transition-colors hover:bg-sage-soft hover:text-foreground"
           >
-            <X className="h-3 w-3" />
+            <X className="h-3.5 w-3.5" />
           </button>
         )}
       </label>
@@ -154,16 +154,16 @@ export const CategorySidebar = ({
             <AccordionItem
               key={top.slug}
               value={top.slug}
-              className="border-b border-header-border/50 last:border-b-0"
+              className="border-b border-header-border/40 last:border-b-0"
             >
-              <AccordionTrigger className="group rounded-md px-2 py-2.5 text-[14px] font-medium text-foreground/85 hover:bg-sage-soft/60 hover:no-underline data-[state=open]:text-foreground">
-                <span className="flex items-center gap-2">
+              <AccordionTrigger className="group min-h-[44px] rounded-lg px-2.5 py-2.5 text-[14px] font-medium text-foreground/85 transition-colors hover:bg-sage-soft/60 hover:no-underline data-[state=open]:text-foreground data-[state=open]:bg-sage-soft/40">
+                <span className="flex items-center gap-2.5">
                   {top.emoji && (
-                    <span aria-hidden className="text-base">
+                    <span aria-hidden className="text-[17px] transition-transform duration-200 group-hover:scale-110">
                       {top.emoji}
                     </span>
                   )}
-                  <span>{top.name}</span>
+                  <span className="tracking-tight">{top.name}</span>
                 </span>
               </AccordionTrigger>
               <AccordionContent className="pb-2 pt-0">
@@ -204,7 +204,7 @@ const SubcategoryList = ({
       <div className="pl-4">
         <Link
           to={categoryHref(...parentChain)}
-          className="block rounded-md px-2 py-1.5 text-[13px] text-foreground/70 hover:bg-sage-soft/60 hover:text-foreground"
+          className="block rounded-md px-2.5 py-2 text-[13px] text-foreground/70 transition-colors hover:bg-sage-soft/60 hover:text-foreground"
         >
           Browse {parent.name}
         </Link>
@@ -219,12 +219,12 @@ const SubcategoryList = ({
     : parent.children;
 
   return (
-    <ul className="ml-3 space-y-0.5 border-l border-header-border/50 pl-2">
+    <ul className="ml-3 space-y-0.5 border-l border-header-border/40 pl-2.5">
       {!isSearching && (
         <li>
           <Link
             to={categoryHref(...parentChain)}
-            className="block rounded-md px-2 py-1.5 text-[12.5px] font-semibold uppercase tracking-[0.12em] text-foreground/55 hover:text-foreground"
+            className="block rounded-md px-2.5 py-2 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-foreground/50 transition-colors hover:bg-sage-soft/40 hover:text-foreground"
           >
             All {parent.name}
           </Link>
@@ -249,18 +249,18 @@ const SubcategoryList = ({
                 defaultValue={isSearching || childIsActive ? child.slug : undefined}
               >
                 <AccordionItem value={child.slug} className="border-0">
-                  <AccordionTrigger className="rounded-md px-2 py-1.5 text-[13.5px] font-normal text-foreground/80 hover:bg-sage-soft/60 hover:no-underline">
+                  <AccordionTrigger className="min-h-[36px] rounded-md px-2.5 py-2 text-[13.5px] font-normal text-foreground/80 transition-colors hover:bg-sage-soft/60 hover:no-underline">
                     <span className="text-left">
                       <Highlight text={child.name} query={searchQuery} />
                     </span>
                   </AccordionTrigger>
                   <AccordionContent className="pb-1 pt-0">
-                    <ul className="ml-3 space-y-0.5 border-l border-header-border/40 pl-2">
+                    <ul className="ml-3 space-y-0.5 border-l border-header-border/30 pl-2.5">
                       {!isSearching && (
                         <li>
                           <Link
                             to={href}
-                            className="block rounded-md px-2 py-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-foreground/55 hover:text-foreground"
+                            className="block rounded-md px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/45 transition-colors hover:bg-sage-soft/40 hover:text-foreground"
                           >
                             All {child.name}
                           </Link>
@@ -280,10 +280,10 @@ const SubcategoryList = ({
                             <li key={leaf.slug}>
                               <Link
                                 to={leafHref}
-                                className={`block rounded-md px-2 py-1 text-[13px] transition-colors ${
+                                className={`relative block rounded-md px-2.5 py-1.5 text-[13px] transition-all ${
                                   leafActive
-                                    ? "bg-sage-soft font-semibold text-foreground"
-                                    : "text-foreground/70 hover:bg-sage-soft/50 hover:text-foreground"
+                                    ? "bg-sage-soft font-semibold text-foreground shadow-sm"
+                                    : "text-foreground/70 hover:bg-sage-soft/50 hover:text-foreground hover:translate-x-0.5"
                                 }`}
                               >
                                 <Highlight text={leaf.name} query={searchQuery} />
@@ -303,10 +303,10 @@ const SubcategoryList = ({
           <li key={child.slug}>
             <Link
               to={href}
-              className={`block rounded-md px-2 py-1.5 text-[13.5px] transition-colors ${
+              className={`relative block rounded-md px-2.5 py-2 text-[13.5px] transition-all ${
                 active
-                  ? "bg-sage-soft font-semibold text-foreground"
-                  : "text-foreground/75 hover:bg-sage-soft/60 hover:text-foreground"
+                  ? "bg-sage-soft font-semibold text-foreground shadow-sm"
+                  : "text-foreground/75 hover:bg-sage-soft/60 hover:text-foreground hover:translate-x-0.5"
               }`}
             >
               <Highlight text={child.name} query={searchQuery} />
