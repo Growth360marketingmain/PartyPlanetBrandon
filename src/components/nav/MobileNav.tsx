@@ -285,7 +285,7 @@ const RootLevel = ({
           >
             {meta && (
               <>
-                <img src={meta.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                <img src={meta.image} alt="" loading="eager" decoding="async" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
                 <div
                   aria-hidden
                   className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/40 to-transparent"
@@ -390,6 +390,9 @@ const CategoryLevel = ({
             <img
               src={meta.image}
               alt=""
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
             />
             <div
