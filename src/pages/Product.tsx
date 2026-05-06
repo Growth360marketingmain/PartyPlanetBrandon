@@ -501,73 +501,73 @@ const Product = () => {
             </div>
 
             {/* CENTER: Info */}
-            <div className="flex flex-col gap-5 lg:col-span-5">
-              <div>
+            <div className="flex flex-col gap-6 lg:col-span-5">
+              {/* Header: badge → title → rating */}
+              <header className="flex flex-col gap-3">
                 <p className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-sage">
                   <PartyPopper className="h-3 w-3" strokeWidth={2} />
                   {profile.badge}
                 </p>
-                <h1 className="mt-2.5 font-display text-[32px] sm:text-[36px] md:text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-foreground">
+                <h1 className="font-display text-[30px] sm:text-[34px] md:text-[38px] font-medium leading-[1.08] tracking-[-0.02em] text-foreground">
                   {product.name}
                 </h1>
-              </div>
+                {!isCustomBouquet && (
+                  <div className="flex items-center gap-2.5 text-[12.5px] text-foreground/65">
+                    <Stars rating={product.rating} size={13} />
+                    <span aria-hidden className="text-foreground/30">·</span>
+                    <a href="#reviews" className="underline-offset-2 hover:underline">
+                      {product.reviewCount} happy partygoer{product.reviewCount === 1 ? "" : "s"}
+                    </a>
+                  </div>
+                )}
+              </header>
 
-              {!isCustomBouquet && (
-                <div className="flex items-center gap-2.5 text-[12.5px] text-foreground/65">
-                  <Stars rating={product.rating} size={13} />
-                  <span aria-hidden className="text-foreground/30">·</span>
-                  <a href="#reviews" className="underline-offset-2 hover:underline">
-                    {product.reviewCount} happy partygoer{product.reviewCount === 1 ? "" : "s"}
-                  </a>
+              {/* Price + meta row (sku · stock) */}
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
+                  <span className="font-display text-[36px] sm:text-[40px] font-medium leading-none tracking-[-0.02em] text-foreground">
+                    ${effectivePrice.toFixed(2)}
+                  </span>
+                  {product.salePrice && (
+                    <>
+                      <span className="text-[16px] text-foreground/40 line-through">
+                        ${product.price.toFixed(2)}
+                      </span>
+                      <span className="inline-flex items-center rounded-full bg-sage px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-sage-foreground shadow-[0_2px_6px_-2px_hsl(var(--sage)/0.55)]">
+                        Save {Math.round(((product.price - product.salePrice) / product.price) * 100)}%
+                      </span>
+                    </>
+                  )}
                 </div>
-              )}
-
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
-                <span className="font-display text-[36px] sm:text-[40px] font-medium leading-none tracking-[-0.02em] text-foreground">
-                  ${effectivePrice.toFixed(2)}
-                </span>
-                {product.salePrice && (
-                  <>
-                    <span className="text-[16px] text-foreground/40 line-through">
-                      ${product.price.toFixed(2)}
-                    </span>
-                    <span className="inline-flex items-center rounded-full bg-sage px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-sage-foreground shadow-[0_2px_6px_-2px_hsl(var(--sage)/0.55)]">
-                      Save {Math.round(((product.price - product.salePrice) / product.price) * 100)}%
-                    </span>
-                  </>
+                {(activeSku || displayedStockQty != null || !activeInStock) && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-foreground/60">
+                    {activeSku && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="font-semibold uppercase tracking-[0.14em] text-foreground/45">SKU</span>
+                        <span className="font-medium text-foreground/80">{activeSku}</span>
+                      </span>
+                    )}
+                    {activeSku && (displayedStockQty != null || !activeInStock) && (
+                      <span aria-hidden className="text-foreground/30">·</span>
+                    )}
+                    {displayedStockQty != null ? (
+                      <StockBadge quantity={displayedStockQty} manageStock={true} size="md" />
+                    ) : !activeInStock ? (
+                      <span className="font-semibold text-destructive">Out of stock</span>
+                    ) : null}
+                  </div>
                 )}
               </div>
 
-              {(activeSku || displayedStockQty != null) && (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] text-foreground/60">
-                  {activeSku && (
-                    <span>
-                      <span className="font-semibold uppercase tracking-[0.14em] text-foreground/45">SKU</span>{" "}
-                      <span className="font-medium text-foreground/80">{activeSku}</span>
-                    </span>
-                  )}
-                  {activeSku && displayedStockQty != null && <span aria-hidden className="text-foreground/30">·</span>}
-                  {displayedStockQty != null && (
-                    <StockBadge
-                      quantity={displayedStockQty}
-                      manageStock={true}
-                      size="md"
-                    />
-                  )}
-                  {displayedStockQty == null && !activeInStock && (
-                    <span className="font-semibold text-destructive">Out of stock</span>
-                  )}
-                </div>
-              )}
-
               {!isCustomBouquet && (
-                <>
-                  <p className="text-[13.5px] leading-relaxed text-foreground/70">
-                    {product.shortDescription}
-                  </p>
-
+                <div className="flex flex-col gap-5">
+                  {product.shortDescription && (
+                    <p className="text-[13.5px] leading-relaxed text-foreground/70">
+                      {product.shortDescription}
+                    </p>
+                  )}
                   <div
-                    className={`flex items-start gap-3 rounded-2xl p-3 sm:p-3.5 ring-1 backdrop-blur-sm ${fulfillTone.surface}`}
+                    className={`flex items-start gap-3 rounded-2xl p-3.5 ring-1 backdrop-blur-sm ${fulfillTone.surface}`}
                   >
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${fulfillTone.chip}`}
@@ -587,16 +587,12 @@ const Product = () => {
                       </span>
                     </span>
                   </div>
-
-                  <div className="h-px w-full bg-border-subtle" />
-
                   <Highlights items={highlights} />
-                </>
+                </div>
               )}
 
               {isVirtualGroup && product.virtualOptions && product.virtualOptions.length > 0 ? (
-                <>
-                  <div className="h-px w-full bg-border-subtle" />
+                <section className="flex flex-col gap-3 border-t border-border-subtle pt-5">
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/55">
                       {product.virtualOptions[0].optionType === "size" ? "Size" : "Option"}
@@ -634,10 +630,9 @@ const Product = () => {
                       </p>
                     )}
                   </div>
-                </>
+                </section>
               ) : isCustomBouquet ? (
-                <section className="contents lg:block lg:self-start">
-                  <div className="h-px w-full bg-border-subtle" />
+                <section className="contents lg:block lg:self-start lg:border-t lg:border-border-subtle lg:pt-5">
                   <div>
                     {/* Bouquet fulfillment + rules strip */}
                     <div className="grid gap-2 rounded-2xl bg-[linear-gradient(135deg,hsl(var(--logo-blue)/0.10),hsl(var(--logo-pink)/0.06))] p-3.5 ring-1 ring-[hsl(var(--logo-blue)/0.22)]">
@@ -688,8 +683,7 @@ const Product = () => {
                   </div>
                 </section>
               ) : hasRealVariations ? (
-                <>
-                  <div className="h-px w-full bg-border-subtle" />
+                <section className="flex flex-col gap-3 border-t border-border-subtle pt-5">
                   <VariationPicker
                     attributes={realAttributes}
                     variations={realVariations}
@@ -724,53 +718,42 @@ const Product = () => {
                       </p>
                     );
                   })()}
-                </>
+                </section>
               ) : variationsLoading ? (
-                <>
-                  <div className="h-px w-full bg-border-subtle" />
+                <section className="border-t border-border-subtle pt-5">
                   <div className="h-10 w-48 animate-pulse rounded bg-foreground/5" />
-                </>
+                </section>
               ) : profile.showVariants && product.variants && product.variants.length > 0 && (
-                <>
-                  <div className="h-px w-full bg-border-subtle" />
+                <section className="border-t border-border-subtle pt-5">
                   <VariantSelector
                     groups={product.variants}
                     value={variants}
                     onChange={setVariants}
                   />
-                </>
+                </section>
               )}
 
               {isMylar && !isCustomBouquet && (
-                <>
-                  <div className="h-px w-full bg-border-subtle" />
+                <section className="flex flex-col gap-3 border-t border-border-subtle pt-5">
                   <InflationSelector
                     value={inflation}
                     onChange={setInflation}
                     tier={inflationTier}
                     fee={inflationFee}
                   />
-                  <ul className="space-y-1 text-[11.5px] leading-snug text-foreground/60">
-                    <li>
-                      Inflated balloons are <span className="font-semibold text-foreground">local pickup only</span> — they cannot be shipped or delivered.
-                    </li>
-                    <li>
-                      Shipping is only available for <span className="font-semibold text-foreground">non-inflated</span> balloons.
-                    </li>
-                    <li>
-                      Local delivery is only available for <span className="font-semibold text-foreground">balloon bouquets</span>.
-                    </li>
-                    <li>
-                      All balloon sales are final — no returns, refunds, or exchanges.
-                    </li>
-                  </ul>
-                </>
+                  <div className="rounded-xl bg-muted/40 px-3 py-2.5 text-[11.5px] leading-snug text-foreground/65">
+                    <p>
+                      <span className="font-semibold text-foreground">Fulfillment:</span> inflated mylar = local pickup only · non-inflated ships flat or pickup · local delivery is bouquets only.
+                    </p>
+                    <p className="mt-1">
+                      <span className="font-semibold text-foreground">Final sale</span> — no returns, refunds, or exchanges on balloons.
+                    </p>
+                  </div>
+                </section>
               )}
 
-              <div className="h-px w-full bg-border-subtle" />
-
               {callToOrder ? (
-                <div className="flex flex-col gap-2">
+                <div className="border-t border-border-subtle pt-5 flex flex-col gap-2">
                   <a
                     href={CALL_TO_ORDER_PHONE_TEL}
                     className="group/call flex h-13 w-full items-center justify-center gap-2 rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)]"
@@ -783,7 +766,7 @@ const Product = () => {
                   </p>
                 </div>
               ) : (
-                <>
+                <div className="flex flex-col gap-3 border-t border-border-subtle pt-5">
                   <div className="flex items-center gap-3">
                     <QuantityStepper
                       value={qty}
@@ -809,7 +792,7 @@ const Product = () => {
                           : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${((effectivePrice * qty)).toFixed(2)}`}
                     </button>
                   </div>
-                </>
+                </div>
               )}
 
               <PaymentBadges />
