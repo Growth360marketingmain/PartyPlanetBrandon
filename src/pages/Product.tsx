@@ -345,6 +345,7 @@ const Product = () => {
       image: cartImage,
       price: effectivePrice,
       variantSummary: cartVariantSummary,
+      maxStock: activeStockQty ?? undefined,
       quantity: qty,
     });
   };
@@ -623,7 +624,15 @@ const Product = () => {
               ) : (
                 <>
                   <div className="flex items-center gap-3">
-                    <QuantityStepper value={qty} onChange={setQty} />
+                    <QuantityStepper
+                      value={qty}
+                      onChange={setQty}
+                      max={
+                        activeStockQty != null && activeStockQty > 0
+                          ? activeStockQty
+                          : 99
+                      }
+                    />
                     <button
                       type="button"
                       onClick={handleAdd}
