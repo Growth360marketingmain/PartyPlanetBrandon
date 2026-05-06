@@ -1,28 +1,35 @@
-## Goal
+## Problem
 
-Make the "Your picks" thumbnail rail in `BouquetPreview.tsx` visually identical to the standard `Gallery.tsx` thumbnail rail at every breakpoint — same outer container gap, same thumb size, same gap between thumbs, same padding, same shadow/ring treatment.
+In `BouquetPreview.tsx` the latex slot collapses every picked latex style into a single 76×76 thumbnail with a `×N` badge and tiny dots for additional styles. When a customer picks multiple latex styles, only the first one is visible — the rest are hidden behind the dots cluster. The rail also does not scroll predictably with shift/trackpad gestures because tiles aren't snapping.
 
-## Reference (Gallery.tsx)
+## Fix
 
-- Outer wrapper: `flex flex-col-reverse gap-4 sm:flex-row sm:gap-5`
-- Thumb rail: `flex shrink-0 gap-2.5 overflow-x-auto sm:flex-col sm:overflow-visible`
-- Each thumb: `h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-white p-1.5` + shadow + ring
-- Inner image holder: `block h-full w-full overflow-hidden rounded-[6px] bg-bg-warm` with `object-cover`
+Edit only `src/components/shop/pdp/BouquetPreview.tsx`.
 
-## Changes to BouquetPreview.tsx
+### 1. One tile per latex style
 
-1. Confirm outer wrapper matches Gallery exactly: `flex flex-col-reverse gap-4 sm:flex-row sm:gap-5` (already correct).
-2. Confirm rail uses `gap-2.5` and `sm:flex-col` (already correct).
-3. Tighten each pick tile so it is byte-identical to a Gallery thumb:
-   - Keep `h-[76px] w-[76px] p-1.5 rounded-[10px]` and matching shadow.
-   - Replace the empty-state stacked icon+label (which currently inflates the inner content) with a single small icon centered in the `bg-bg-warm` inner square so empty thumbs read at the same visual weight as filled ones.
-   - Use `object-cover` (matches Gallery) instead of any contain/padding tweaks.
-4. Move the `×N` latex count and the extra-styles dot row out of the inner image area so they sit as small chips on the thumb edge without changing the thumb's footprint — same pattern as Gallery's image counter chip.
-5. Remove the rotate/tilt on empty slots so the rail height stays uniform; keep the subtle hover lift only (matches Gallery's calm thumbnail behavior).
-6. Drop the per-tile `title` text-only tooltip in favor of an `aria-label` so spacing is purely visual.
+Replace the single latex slot with one tile per `latexGroups` entry. Each tile shows that style's image and a `×N` count chip (omit chip when count is 1). When no latex is picked yet, render a single empty latex placeholder so the rail still reads as Topper / Latex / Weight.
 
-No changes to the hero image side, no changes to `SteppedBouquetBuilder.tsx`, no changes to `Product.tsx` layout.
+Result: pick 3 latex styles → rail shows Topper, Latex#1 ×2, Latex#2 ×1, Latex#3 ×2, Weight (5 tiles total). All picks are visible.
 
-## Acceptance check
+### 2. Snap + smooth scroll
 
-Side-by-side at 1336px and at 390px: a Your-picks rail and a Gallery rail (3 thumbs each) should overlay pixel-for-pixel on thumb size, gap, padding, ring offset, and column/row direction switch at the `sm` breakpoint.
+On the rail container:
+- Mobile (horizontal): add `scroll-smooth snap-x snap-mandatory pb-1`, and a thin scrollbar via `[scrollbar-width:thin]`.
+- Desktop (`sm:` and up, vertical column): switch from `sm:overflow-visible` to `sm:overflow-y-auto sm:overflow-x-visible sm:snap-y sm:max-h-[calc(100vh-7rem)] sm:pr-1` so when many latex tiles are picked the column scrolls smoothly inside the sticky preview area instead of overflowing past the hero.
+
+On each tile: add `snap-start` so shift-scroll / trackpad gestures land the next tile cleanly into view.
+
+### 3. Cleanup
+
+Remove the now-unused `extras` field from the slot type and the dot-cluster overlay rendered in the bottom-left of the latex tile (no longer needed since each style has its own tile).
+
+## Files
+
+- `src/components/shop/pdp/BouquetPreview.tsx` — only file touched.
+
+## Acceptance
+
+- Pick topper + 2 latex styles (×2 each) + weight → rail shows 5 tiles, every one with its real image; no dots, no hidden picks.
+- Trackpad shift-scroll on the horizontal rail snaps tile-by-tile.
+- On desktop, picking many latex styles scrolls the column without pushing the hero image off-screen.
