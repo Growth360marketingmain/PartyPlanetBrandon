@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { ShoppingBag, ArrowRight, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone, Store, ShieldOff, ShoppingBasket, Wand2 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -55,6 +55,8 @@ import {
 
 const Product = () => {
   const { slug } = useParams();
+  const [searchParams] = useSearchParams();
+  const preselectSize = searchParams.get("size");
   const placeholderProduct = useProduct(slug);
   // 1) DB-backed lookup first — resolves both real products and approved
   //    virtual groups (no Woo round-trip needed).
@@ -139,6 +141,27 @@ const Product = () => {
       return changed ? next : prev;
     });
   }, [hasRealVariations, realAttributes]);
+
+  // If the user arrived from a size-filtered listing (e.g. /shop/.../5-inch),
+  // preselect that size on whichever attribute holds it (Size / pa_size / etc.)
+  // so the matched SKU, price and stock surface immediately.
+  useEffect(() => {
+    if (!hasRealVariations || !preselectSize) return;
+    const target = preselectSize.trim().toLowerCase();
+    setVariantAttrs((prev) => {
+      for (const attr of realAttributes) {
+        const isSizeAttr = /size/i.test(attr.name);
+        if (!isSizeAttr) continue;
+        const match = attr.options.find(
+          (o) => o.trim().toLowerCase() === target,
+        );
+        if (match && prev[attr.name] !== match) {
+          return { ...prev, [attr.name]: match };
+        }
+      }
+      return prev;
+    });
+  }, [hasRealVariations, realAttributes, preselectSize]);
 
   const variantSummary = useMemo(() => {
     if (hasRealVariations) {
