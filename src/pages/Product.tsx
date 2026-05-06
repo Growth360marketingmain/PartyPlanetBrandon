@@ -306,6 +306,20 @@ const Product = () => {
   const activeStockQty = isVirtualGroup
     ? selectedVgOption?.stockQuantity ?? null
     : matchedVariation?.stockQuantity ?? product.stockQuantity ?? null;
+  // Live (realtime) stock for the parent product. When a Woo webhook updates
+  // stock_quantity / stock_status, this map updates within ~1 second so the
+  // count below the price stays exact without a refresh.
+  const parentWooId = Number(product.id);
+  const liveStock = useLiveStock(
+    Number.isFinite(parentWooId) && parentWooId > 0 && !isVirtualGroup
+      ? [parentWooId]
+      : [],
+  );
+  const liveParent = liveStock[parentWooId];
+  const displayedStockQty =
+    isVirtualGroup || matchedVariation
+      ? activeStockQty
+      : liveParent?.stockQuantity ?? activeStockQty;
   const activeInStock = isVirtualGroup
     ? selectedVgOption?.stockStatus !== "outofstock"
     : matchedVariation
