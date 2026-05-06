@@ -24,19 +24,22 @@ export const SpecTable = ({ product }: { product: Product }) => {
   rows.push(["Stock", product.inStock ? "In stock" : "Out of stock"]);
   rows.push(["Returns", profile.kind === "custom" ? "Custom items final sale" : "30 days, free"]);
   return (
-    <dl className="overflow-hidden rounded-[10px] border border-header-border">
-      {rows.map(([label, value], i) => (
-        <div
-          key={label}
-          className={`grid grid-cols-[150px_1fr] items-center gap-3 px-4 py-3 text-[14px] ${
-            i % 2 === 0 ? "bg-sage-soft/25" : "bg-white"
-          }`}
-        >
-          <dt className="font-semibold text-foreground/75">{label}</dt>
-          <dd className="text-foreground/85">{value}</dd>
-        </div>
-      ))}
-    </dl>
+    <div>
+      <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
+        Specifications
+      </h4>
+      <dl className="mt-3 overflow-hidden rounded-2xl border border-border-subtle bg-card/60 divide-y divide-border-subtle">
+        {rows.map(([label, value]) => (
+          <div
+            key={label}
+            className="grid grid-cols-[140px_1fr] items-center gap-3 px-4 py-3 text-[13.5px]"
+          >
+            <dt className="text-foreground/55">{label}</dt>
+            <dd className="font-medium text-foreground/90">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 };
 
