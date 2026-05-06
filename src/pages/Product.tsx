@@ -811,64 +811,6 @@ const Product = () => {
             <section
               aria-labelledby="recently-viewed"
               className="mt-20 md:mt-24"
-                <div className="flex flex-col gap-2">
-                  <a
-                    href={CALL_TO_ORDER_PHONE_TEL}
-                    className="group/call flex h-13 w-full items-center justify-center gap-2 rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)]"
-                  >
-                    <Phone className="h-[15px] w-[15px] transition-transform group-hover/call:scale-110" strokeWidth={2} />
-                    Call to order — {CALL_TO_ORDER_PHONE_DISPLAY}
-                  </a>
-                  <p className="text-center text-[12px] text-foreground/60">
-                    This bouquet is built to order. Give us a call and we'll set it up for you.
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <div className="flex items-center gap-3">
-                    <QuantityStepper
-                      value={qty}
-                      onChange={setQty}
-                      max={
-                        activeStockQty != null && activeStockQty > 0
-                          ? activeStockQty
-                          : 99
-                      }
-                    />
-                    <button
-                      type="button"
-                      onClick={handleAdd}
-                      disabled={ctaDisabled}
-                      className="group/cta relative flex h-13 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
-                    >
-                      <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
-                      {(isVirtualGroup && !selectedVgOption) ||
-                      (hasRealVariations && !allRequiredSelected)
-                        ? "Select options"
-                        : isCustomBouquet && !bouquetReady
-                          ? "Customize to continue"
-                          : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${((effectivePrice * qty)).toFixed(2)}`}
-                    </button>
-                  </div>
-                </>
-              )}
-
-              <PaymentBadges />
-            </div>
-          </div>
-
-          {/* Tabs: Description / Reviews */}
-          {!isCustomBouquet && (
-            <section id="reviews" className="mt-20 md:mt-24">
-              <ProductTabs product={product} />
-            </section>
-          )}
-
-          {/* Recently viewed / Related */}
-          {recentlyViewed.length > 0 && (
-            <section
-              aria-labelledby="recently-viewed"
-              className="mt-20 md:mt-24"
             >
               <div className="mb-8 flex items-end justify-between gap-4 border-b border-border-subtle pb-5">
                 <div>
