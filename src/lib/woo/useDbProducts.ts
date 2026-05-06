@@ -8,6 +8,9 @@ export type DbProductRow = {
   slug: string;
   product_type: string | null;
   stock_status: string | null;
+  stock_quantity?: number | null;
+  manage_stock?: boolean | null;
+  backorders?: string | null;
   price: number | null;
   regular_price: number | null;
   sale_price: number | null;
@@ -97,6 +100,9 @@ export function dbRowToProduct(r: DbProductRow, opts?: { matchedSize?: string })
     shortDescription: "",
     description: "",
     inStock: r.stock_status !== "outofstock",
+    stockQuantity: r.stock_quantity ?? null,
+    manageStock: !!r.manage_stock,
+    backorders: r.backorders ?? null,
     sizes: Array.isArray(r.size_norm) ? r.size_norm : undefined,
     matchedSize: opts?.matchedSize,
     isVirtualGroup: !!r.is_virtual_group,
