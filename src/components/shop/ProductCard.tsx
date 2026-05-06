@@ -125,7 +125,7 @@ export const ProductCard = ({
           </p>
         )}
         <Link to={pdpHref} className="block">
-          <h3 className="line-clamp-2 min-h-[2.6em] text-[14px] font-semibold leading-snug text-foreground transition-colors group-hover:text-[hsl(var(--logo-purple))]">
+          <h3 className="font-product-title line-clamp-2 min-h-[2.6em] text-[15px] font-semibold leading-snug tracking-[-0.01em] text-foreground transition-colors group-hover:text-[hsl(var(--logo-purple))]">
             {product.name}
           </h3>
         </Link>

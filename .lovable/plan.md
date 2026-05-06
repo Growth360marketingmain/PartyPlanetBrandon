@@ -1,29 +1,22 @@
 ## Goal
-On every mylar/foil PDP, require the shopper to explicitly choose **Non-inflated** or **Inflated** before they can add the item to cart. No silent default that auto-ships uninflated balloons.
+Replace the current PDP product-title typography (Fraunces-based `font-display`) with **Playfair Display** — a refined, high-contrast modern serif — so every product page reads as more polished and editorial. Limit the change to product titles; do not touch other display text on the site (hero headings, marketing pages, section headers).
 
-## Behavior
+## Approach
 
-- New PDP loads (mylar): neither option pre-selected.
-- Add-to-cart (desktop CTA + mobile sticky CTA) is **disabled** until a choice is made. Button label reads **"Choose inflation option"**.
-- The Inflation selector card gets a subtle attention treatment while no choice is made (sage ring + small "Required" tag) so users see what's blocking checkout.
-- The "Ships or pickup / Local pickup only" helper line under the variant selector is hidden until a choice exists (no premature claim about shipping).
-- Once chosen, everything behaves exactly as today (price recalcs, fulfillment forces pickup when Inflated, cart line shows the chosen tag).
-- Non-mylar products are unaffected — no new gating.
+1. **Load Playfair Display** in `index.html` alongside the existing Inter/Fraunces link (weights 500/600/700, italic optional). Keep Fraunces for the rest of the site so other "font-display" usage isn't disrupted.
+2. **Add a dedicated CSS variable + utility class** in `src/index.css`:
+   - `--font-product-title: "Playfair Display", "Fraunces", ui-serif, Georgia, serif;`
+   - `.font-product-title { font-family: var(--font-product-title); font-optical-sizing: auto; letter-spacing: -0.015em; }`
+3. **Register the utility in `tailwind.config.ts`** under `fontFamily.productTitle` so it is reusable as `font-productTitle`.
+4. **Swap the PDP H1** in `src/pages/Product.tsx` (line 526) from `font-display` to the new product-title class. Slight tracking + weight tune (font-medium → font-semibold, tracking-[-0.015em]) for serif legibility at large size.
+5. **Apply the same class to product titles elsewhere** so it's consistent across all product touchpoints:
+   - `src/components/shop/ProductCard.tsx` — the `<h3>` product name on listing cards.
+   - Any other component rendering `product.name` as a heading on a product context (cart drawer line, cart page line, similar-products tile). Will scan via `rg "product.name|item.name" src/components` and apply where it's a visible product heading (not buttons / alt text).
 
-## Memory update
-Update the Mylar/Foil core memory rule from "Non-inflated default" to "Inflation choice required (no default) — Add-to-cart disabled until chosen".
+## Out of scope
+- Hero/marketing headlines, section headers, breadcrumbs, category page titles, footer — all keep Fraunces.
+- Body / UI text — Inter unchanged.
+- No dark-mode or color changes.
 
-## Technical notes
-
-- `src/pages/Product.tsx`
-  - `inflation` state becomes `InflationChoice | null` (default `null`).
-  - Add `inflationChoiceMissing = isMylar && inflation === null` to the existing `ctaDisabled` chain (used by both the desktop and mobile sticky buttons).
-  - CTA label priority: variations missing → bouquet incomplete → **inflation missing** → normal price label.
-  - Skip the `useEffect` that forces pickup until a choice is made (only runs when `inflation === "inflated"` already, so just keep guard).
-  - Hide the in-stock helper paragraph (lines 700–721 branch) when `inflation === null` for mylar.
-- `src/components/shop/pdp/InflationSelector.tsx`
-  - Accept `value: InflationChoice | null`. When `null`: show neither option as selected, render a small "Required" pill in the header, and apply a sage ring around the option grid.
-  - Helper card below: when `null`, show neutral copy ("Pick how you'd like it — choice required to add to cart").
-- Memory: rewrite `mem://categories/mylar-balloons.md` and the index Core line to reflect the required-choice rule.
-
-No changes to fee tiers, fulfillment logic, cart store, or non-mylar PDPs.
+## Verification
+After changes, visit a PDP, the shop grid, and the cart to confirm titles render in Playfair Display with consistent weight and spacing across breakpoints.

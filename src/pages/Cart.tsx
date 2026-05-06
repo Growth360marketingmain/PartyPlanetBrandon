@@ -71,7 +71,7 @@ const Cart = () => {
                         <div className="min-w-0">
                           <Link
                             to={`/product/${item.slug}`}
-                            className="line-clamp-2 text-[14px] font-semibold text-foreground hover:underline"
+                            className="font-product-title line-clamp-2 text-[15px] font-semibold tracking-[-0.01em] text-foreground hover:underline"
                           >
                             {item.name}
                           </Link>

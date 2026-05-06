@@ -523,7 +523,7 @@ const Product = () => {
                     </span>
                   )}
                 </div>
-                <h1 className="font-display text-[28px] sm:text-[32px] md:text-[34px] font-medium leading-[1.1] tracking-[-0.02em] text-foreground">
+                <h1 className="font-product-title text-[28px] sm:text-[32px] md:text-[36px] font-semibold leading-[1.08] tracking-[-0.015em] text-foreground">
                   {product.name}
                 </h1>
                 {!isCustomBouquet && (

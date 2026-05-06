@@ -111,6 +111,8 @@ All colors MUST be HSL.
 
     /* Editorial display font for premium titles */
     --font-display: "Fraunces", "Cormorant Garamond", ui-serif, Georgia, serif;
+    /* Refined high-contrast serif used specifically for product titles */
+    --font-product-title: "Playfair Display", "Fraunces", ui-serif, Georgia, serif;
   }
 
   .dark {
@@ -239,6 +241,11 @@ All colors MUST be HSL.
   }
   .font-display {
     font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
+  }
+  .font-product-title {
+    font-family: var(--font-product-title);
     font-optical-sizing: auto;
     letter-spacing: -0.015em;
   }
