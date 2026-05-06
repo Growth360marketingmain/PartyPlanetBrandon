@@ -31,6 +31,25 @@ export type DbProductRow = {
   balloon_type?: string | null;
   is_virtual_group?: boolean;
   virtual_group_id?: string;
+  sku?: string | null;
+  brand?: string | null;
+  product_type_norm?: string | null;
+  inflation_type?: string | null;
+  shape?: string | null;
+  finish?: string | null;
+  pack_count?: number | null;
+  size_group?: string | null;
+  material?: string[] | null;
+  theme?: string[] | null;
+  occasion?: string[] | null;
+  holiday?: string[] | null;
+  character_name?: string[] | null;
+  license?: string[] | null;
+  age_group?: string | null;
+  audience_gender?: string | null;
+  season?: string | null;
+  indoor_outdoor?: string | null;
+  reusable_disposable?: string | null;
 };
 
 export type DbQueryOpts = {
@@ -106,6 +125,28 @@ export function dbRowToProduct(r: DbProductRow, opts?: { matchedSize?: string })
     sizes: Array.isArray(r.size_norm) ? r.size_norm : undefined,
     matchedSize: opts?.matchedSize,
     isVirtualGroup: !!r.is_virtual_group,
+    sku: r.sku ?? null,
+    brand: r.brand ?? null,
+    productTypeNorm: r.product_type_norm ?? null,
+    balloonType: r.balloon_type ?? null,
+    inflationType: r.inflation_type ?? null,
+    shape: r.shape ?? null,
+    finish: r.finish ?? null,
+    packCount: r.pack_count ?? null,
+    sizeGroup: r.size_group ?? null,
+    material: Array.isArray(r.material) ? r.material : [],
+    colorFamily: Array.isArray(r.color_family) ? r.color_family : [],
+    colorExact: Array.isArray(r.color_exact) ? r.color_exact : [],
+    theme: Array.isArray(r.theme) ? r.theme : [],
+    occasion: Array.isArray(r.occasion) ? r.occasion : [],
+    holiday: Array.isArray(r.holiday) ? r.holiday : [],
+    characterName: Array.isArray(r.character_name) ? r.character_name : [],
+    license: Array.isArray(r.license) ? r.license : [],
+    ageGroup: r.age_group ?? null,
+    audienceGender: r.audience_gender ?? null,
+    season: r.season ?? null,
+    indoorOutdoor: r.indoor_outdoor ?? null,
+    reusableDisposable: r.reusable_disposable ?? null,
   };
 }
 

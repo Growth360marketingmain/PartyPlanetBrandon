@@ -63,6 +63,29 @@ export interface Product {
   manageStock?: boolean;
   /** Woo `backorders` field: "no" | "notify" | "yes". */
   backorders?: string | null;
+  // ---- normalized attributes from the products table (PDP details) ----
+  sku?: string | null;
+  brand?: string | null;
+  productTypeNorm?: string | null;
+  balloonType?: string | null;
+  inflationType?: string | null;
+  shape?: string | null;
+  finish?: string | null;
+  packCount?: number | null;
+  sizeGroup?: string | null;
+  material?: string[];
+  colorFamily?: string[];
+  colorExact?: string[];
+  theme?: string[];
+  occasion?: string[];
+  holiday?: string[];
+  characterName?: string[];
+  license?: string[];
+  ageGroup?: string | null;
+  audienceGender?: string | null;
+  season?: string | null;
+  indoorOutdoor?: string | null;
+  reusableDisposable?: string | null;
 }
 
 export interface VirtualOption {
