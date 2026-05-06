@@ -6,7 +6,7 @@
 //
 // Unmapped raw values are logged via the log_unmapped() RPC for admin review.
 
-import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
+import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2";
 
 export type DictRow = {
   kind: string;
