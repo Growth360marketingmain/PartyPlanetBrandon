@@ -61,7 +61,10 @@ export function inflationTierForSize(
     .toLowerCase();
   if (/air ?walker/.test(haystack)) return "air_walker";
   if (/airloonz|air ?loonz/.test(haystack)) return "airloonz";
-  if (/\bnumber\b|#\s?\d/.test(haystack)) return "number";
+  // Only flag as "Number" balloon when the word "number" appears in the
+  // name/category. Avoid matching "#48" style suffixes which appear on
+  // unrelated mylar SKUs (e.g. "T-Rex Super Shape #48").
+  if (/\bnumber\b/.test(haystack)) return "number";
   const s = (sizeRaw ?? "").toLowerCase().trim();
   if (!s) return "standard";
   if (s.includes("jumbo plus") || s.includes("jumbo+")) return "jumbo_plus";
