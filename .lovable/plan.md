@@ -1,35 +1,99 @@
-## Problem
+## Goal
 
-In `BouquetPreview.tsx` the latex slot collapses every picked latex style into a single 76×76 thumbnail with a `×N` badge and tiny dots for additional styles. When a customer picks multiple latex styles, only the first one is visible — the rest are hidden behind the dots cluster. The rail also does not scroll predictably with shift/trackpad gestures because tiles aren't snapping.
+Replace the fixed product photo in `BouquetPreview` with a **template + slot compositor**: a base bouquet image stays fixed, and the customer's selected balloon images are layered into pre-defined slots (position, size, rotation, z-index, optional clip shape). Reusable across multiple bouquet templates.
 
-## Fix
+## Architecture
 
-Edit only `src/components/shop/pdp/BouquetPreview.tsx`.
+```text
+bouquet_template (DB)
+  ├─ base_image_url        (transparent bouquet skeleton/strings)
+  ├─ canvas_w, canvas_h    (reference resolution, e.g. 1000×1000)
+  └─ slots: BouquetSlot[]
+        ├─ key             (e.g. "topper", "latex_1" … "latex_5", "weight")
+        ├─ accepts         ("topper" | "latex" | "weight" | "foil_side")
+        ├─ x, y            (center, in canvas coords)
+        ├─ w, h            (slot box)
+        ├─ rotation        (deg)
+        ├─ z_index
+        └─ clip_shape      ("circle" | "ellipse" | "rounded" | null)
+```
 
-### 1. One tile per latex style
+Renderer = absolutely-positioned `<img>` layers on a fixed-aspect square. Coordinates are stored in canvas units and converted to `%` so the preview is fully responsive without canvas/Konva.
 
-Replace the single latex slot with one tile per `latexGroups` entry. Each tile shows that style's image and a `×N` count chip (omit chip when count is 1). When no latex is picked yet, render a single empty latex placeholder so the rail still reads as Topper / Latex / Weight.
+## Database
 
-Result: pick 3 latex styles → rail shows Topper, Latex#1 ×2, Latex#2 ×1, Latex#3 ×2, Weight (5 tiles total). All picks are visible.
+New migration:
 
-### 2. Snap + smooth scroll
+1. `bouquet_templates`
+   - `id uuid pk`, `slug text unique`, `name text`
+   - `base_image_url text not null`
+   - `canvas_w int default 1000`, `canvas_h int default 1000`
+   - `created_at`, `updated_at`
+2. `bouquet_template_slots`
+   - `id uuid pk`, `template_id uuid fk`, `slot_key text`
+   - `accepts text not null` (`'topper'|'latex'|'weight'|'foil_side'`)
+   - `x int`, `y int`, `w int`, `h int`, `rotation float default 0`
+   - `z_index int default 0`, `clip_shape text` nullable
+   - `position int` (slot order for assigning latex picks)
+3. Add `template_slug text` (nullable) to `bouquet_rules` so each bouquet can opt into a template. When null, fall back to today's hero photo behavior.
 
-On the rail container:
-- Mobile (horizontal): add `scroll-smooth snap-x snap-mandatory pb-1`, and a thin scrollbar via `[scrollbar-width:thin]`.
-- Desktop (`sm:` and up, vertical column): switch from `sm:overflow-visible` to `sm:overflow-y-auto sm:overflow-x-visible sm:snap-y sm:max-h-[calc(100vh-7rem)] sm:pr-1` so when many latex tiles are picked the column scrolls smoothly inside the sticky preview area instead of overflowing past the hero.
+RLS: public `select`, admin `all` (mirrors existing `bouquet_rules` policy).
 
-On each tile: add `snap-start` so shift-scroll / trackpad gestures land the next tile cleanly into view.
+Seed: insert one template `standard-bouquet-1` matching Bouquet #1's stock photo (1 topper top-center, 5 latex in a fan, 1 weight bottom). Real coordinates can be tuned in the admin editor.
 
-### 3. Cleanup
+## Code
 
-Remove the now-unused `extras` field from the slot type and the dot-cluster overlay rendered in the bottom-left of the latex tile (no longer needed since each style has its own tile).
+### New files
 
-## Files
+- `src/lib/bouquet-template.ts`
+  - `BouquetTemplate`, `BouquetSlot` types
+  - `useBouquetTemplate(slug)` hook (cached fetch)
+  - `assignSelectionToSlots(template, selection)` → returns `Array<{slot, assetUrl, assetName}>` by mapping the customer's `SteppedSelection` to slots: topper → first `topper` slot, latex picks fill `latex` slots in order (expanding by quantity, capped by available slots), weight → first `weight` slot.
 
-- `src/components/shop/pdp/BouquetPreview.tsx` — only file touched.
+- `src/components/shop/pdp/BouquetTemplatePreview.tsx`
+  - Reusable compositor.
+  - Renders a square stage with the `base_image_url`.
+  - For each filled slot, renders an `<img>` with:
+    - `position: absolute`
+    - `left/top/width/height` in `%` derived from `slot.x|y|w|h ÷ canvas_w|h`
+    - `transform: translate(-50%, -50%) rotate(Xdeg)`
+    - `z-index: slot.z_index`
+    - `clip-path` for circle/ellipse/rounded variants
+    - `object-fit: contain`
+  - Empty slots render a faint dashed circle as a hint.
+
+### Edits
+
+- `src/components/shop/pdp/BouquetPreview.tsx`
+  - If `template` is provided, render `<BouquetTemplatePreview … />` as the hero in place of the static image. Keep the "Your picks" thumbnail rail unchanged.
+
+- `src/pages/Product.tsx`
+  - When `bouquetRule.product_slug` exists, call `useBouquetTemplate(rule.template_slug)`. Pass `template` and selection into `BouquetPreview`.
+
+### Admin (minimal v1)
+
+- `src/pages/admin/Bouquets.tsx`
+  - Add a "Template" panel per bouquet:
+    - Pick template slug (or "None — use product photo").
+    - Inline JSON editor for the template's slots (slot_key, accepts, x, y, w, h, rotation, z_index, clip_shape).
+    - Live preview using `BouquetTemplatePreview` with sample assets so the admin can position slots visually before saving.
+  - Save/reset buttons, write through `bouquet_templates` + `bouquet_template_slots`.
+
+A drag-to-position editor is out of scope for v1; numeric inputs + live preview is enough.
+
+## Asset expectations
+
+Balloon products already have transparent product images in WooCommerce. The renderer uses those URLs directly — no new asset library required for v1. If a balloon image has a background, it will look square inside its slot; we document that asset cleanup is an admin responsibility.
+
+## Out of scope (v1)
+
+- Drag-and-drop slot positioning UI
+- Freeform balloon resizing by the customer
+- AI image generation
+- Per-slot color tinting
 
 ## Acceptance
 
-- Pick topper + 2 latex styles (×2 each) + weight → rail shows 5 tiles, every one with its real image; no dots, no hidden picks.
-- Trackpad shift-scroll on the horizontal rail snaps tile-by-tile.
-- On desktop, picking many latex styles scrolls the column without pushing the hero image off-screen.
+- A bouquet with a template renders the base image plus exactly the picked balloon images in their slots, updating live as the customer changes selections in `SteppedBouquetBuilder`.
+- A bouquet without a template renders the existing product photo (no regression).
+- Adding a second template (e.g. Bouquet #2) requires only inserting one DB row + slot rows — no code changes.

@@ -1,19 +1,23 @@
 import { Sparkles, CircleDot, Scale } from "lucide-react";
 import type { SteppedSelection } from "./SteppedBouquetBuilder";
+import type { BouquetTemplate } from "@/lib/bouquet-template";
+import BouquetTemplatePreview from "./BouquetTemplatePreview";
 
 /**
- * Shows the real bouquet product photo as the hero image, with a
- * compact "Your picks" strip overlaid so customers can see exactly
- * which topper, latex balloons, and weight they've chosen.
+ * Hero preview + "Your picks" thumbnail rail.
+ * - When `template` is provided, the hero is the live compositor.
+ * - Otherwise, falls back to the static product photo.
  */
 export default function BouquetPreview({
   selection,
   fallbackImage,
   productName,
+  template,
 }: {
   selection: SteppedSelection;
   fallbackImage: string | null;
   productName: string;
+  template?: BouquetTemplate | null;
 }) {
   const topper = selection.topper[0] ?? null;
   const latexGroups: { id: string; image: string | null; name: string; count: number }[] = [];
@@ -107,23 +111,33 @@ export default function BouquetPreview({
         })}
       </div>
 
-      {/* Hero — real bouquet photo, identical framing to Gallery */}
-      <div className="group relative flex-1 overflow-hidden rounded-[18px] bg-bg-warm corner-sparkles shadow-[0_1px_2px_hsl(220_15%_20%/0.04),0_24px_50px_-26px_hsl(220_15%_20%/0.22)]">
-        <span className="pointer-events-none absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/80 shadow-[0_2px_8px_-2px_hsl(220_15%_20%/0.18)] backdrop-blur">
-          <Sparkles className="h-3 w-3 text-sage" strokeWidth={2.25} />
-          {hasAnyPick ? "Your bouquet" : "Party-ready"}
-        </span>
-        <div className="aspect-square w-full overflow-hidden">
-          {fallbackImage ? (
-            <img
-              src={fallbackImage}
-              alt={productName}
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-foreground/30">No image</div>
-          )}
-        </div>
+      {/* Hero: live compositor if template, otherwise static photo */}
+      <div className="flex-1">
+        {template ? (
+          <BouquetTemplatePreview
+            template={template}
+            selection={selection}
+            productName={productName}
+          />
+        ) : (
+          <div className="group relative overflow-hidden rounded-[18px] bg-bg-warm corner-sparkles shadow-[0_1px_2px_hsl(220_15%_20%/0.04),0_24px_50px_-26px_hsl(220_15%_20%/0.22)]">
+            <span className="pointer-events-none absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/80 shadow-[0_2px_8px_-2px_hsl(220_15%_20%/0.18)] backdrop-blur">
+              <Sparkles className="h-3 w-3 text-sage" strokeWidth={2.25} />
+              {hasAnyPick ? "Your bouquet" : "Party-ready"}
+            </span>
+            <div className="aspect-square w-full overflow-hidden">
+              {fallbackImage ? (
+                <img
+                  src={fallbackImage}
+                  alt={productName}
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-foreground/30">No image</div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

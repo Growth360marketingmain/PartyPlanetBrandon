@@ -41,6 +41,7 @@ export type BouquetRule = {
   content_status: "draft" | "approved";
   content_generated_at: string | null;
   enabled: boolean;
+  template_slug: string | null;
 };
 
 function rowToRule(row: any): BouquetRule {
@@ -76,6 +77,7 @@ function rowToRule(row: any): BouquetRule {
     content_status: row.content_status ?? "draft",
     content_generated_at: row.content_generated_at ?? null,
     enabled: !!row.enabled,
+    template_slug: row.template_slug ?? null,
   };
 }
 

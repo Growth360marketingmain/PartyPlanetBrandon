@@ -82,6 +82,7 @@ export type Database = {
           notes: string | null
           product_slug: string | null
           reviews: Json
+          template_slug: string | null
           topper_count: number
           topper_woo_ids: number[]
           treatment_enabled: boolean
@@ -117,6 +118,7 @@ export type Database = {
           notes?: string | null
           product_slug?: string | null
           reviews?: Json
+          template_slug?: string | null
           topper_count?: number
           topper_woo_ids?: number[]
           treatment_enabled?: boolean
@@ -152,6 +154,7 @@ export type Database = {
           notes?: string | null
           product_slug?: string | null
           reviews?: Json
+          template_slug?: string | null
           topper_count?: number
           topper_woo_ids?: number[]
           treatment_enabled?: boolean
@@ -246,6 +249,98 @@ export type Database = {
           row_index?: number
           slot_key?: string
           slot_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bouquet_template_slots: {
+        Row: {
+          accepts: string
+          clip_shape: string | null
+          created_at: string
+          h: number
+          id: string
+          position: number
+          rotation: number
+          slot_key: string
+          template_id: string
+          updated_at: string
+          w: number
+          x: number
+          y: number
+          z_index: number
+        }
+        Insert: {
+          accepts: string
+          clip_shape?: string | null
+          created_at?: string
+          h?: number
+          id?: string
+          position?: number
+          rotation?: number
+          slot_key: string
+          template_id: string
+          updated_at?: string
+          w?: number
+          x?: number
+          y?: number
+          z_index?: number
+        }
+        Update: {
+          accepts?: string
+          clip_shape?: string | null
+          created_at?: string
+          h?: number
+          id?: string
+          position?: number
+          rotation?: number
+          slot_key?: string
+          template_id?: string
+          updated_at?: string
+          w?: number
+          x?: number
+          y?: number
+          z_index?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bouquet_template_slots_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "bouquet_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bouquet_templates: {
+        Row: {
+          base_image_url: string
+          canvas_h: number
+          canvas_w: number
+          created_at: string
+          id: string
+          name: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          base_image_url: string
+          canvas_h?: number
+          canvas_w?: number
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          base_image_url?: string
+          canvas_h?: number
+          canvas_w?: number
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
           updated_at?: string
         }
         Relationships: []
