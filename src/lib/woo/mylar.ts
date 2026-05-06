@@ -52,30 +52,40 @@ export function inflationTierForSize(
   sizeRaw?: string | null,
   hints?: { name?: string | null; categoryNames?: string[] | null },
 ): InflationTier {
-  const haystack = [
-    sizeRaw ?? "",
-    hints?.name ?? "",
-    ...(hints?.categoryNames ?? []),
-  ]
-    .join(" ")
-    .toLowerCase();
+  // CATEGORY-FIRST: a product's mylar subcategory is the source of truth for
+  // its inflation fee. Any new product added to one of these categories will
+  // automatically get the correct price, regardless of name or size.
+  const categories = (hints?.categoryNames ?? [])
+    .map((c) => (c ?? "").toLowerCase().trim())
+    .filter(Boolean);
+  // Match against categories first (most specific → least specific).
+  for (const c of categories) {
+    if (/air ?loonz/.test(c)) return "airloonz";
+    if (/air ?walker/.test(c)) return "air_walker";
+    if (/\bnumber\b/.test(c)) return "number";
+    if (/jumbo\s*\+|jumbo\s*plus/.test(c)) return "jumbo_plus";
+    if (/\bjumbo\b/.test(c)) return "jumbo";
+    if (/super\s*shape|\bsuper\b/.test(c)) return "super";
+    if (/\bstandard\b/.test(c)) return "standard";
+  }
+
+  // Fallback: name + size keywords (for products missing a tier category).
+  const haystack = [sizeRaw ?? "", hints?.name ?? ""].join(" ").toLowerCase();
+  if (/air ?loonz/.test(haystack)) return "airloonz";
   if (/air ?walker/.test(haystack)) return "air_walker";
-  if (/airloonz|air ?loonz/.test(haystack)) return "airloonz";
-  // Only flag as "Number" balloon when the word "number" appears in the
-  // name/category. Avoid matching "#48" style suffixes which appear on
-  // unrelated mylar SKUs (e.g. "T-Rex Super Shape #48").
-  if (/\bnumber\b/.test(haystack)) return "number";
+  if (/\bnumber\s+balloon|^number\b/.test(haystack)) return "number";
+
   const s = (sizeRaw ?? "").toLowerCase().trim();
-  if (!s) return "standard";
   if (s.includes("jumbo plus") || s.includes("jumbo+")) return "jumbo_plus";
-  if (s.includes("super")) return "super";
   if (s.includes("jumbo")) return "jumbo";
+  if (s.includes("super")) return "super";
   const m = s.match(/(\d{1,3})/);
   const inches = m ? Number(m[1]) : NaN;
-  if (!Number.isFinite(inches)) return "standard";
-  if (inches >= 40) return "jumbo_plus";
-  if (inches >= 27) return "jumbo";
-  if (inches >= 19) return "super";
+  if (Number.isFinite(inches)) {
+    if (inches >= 40) return "jumbo_plus";
+    if (inches >= 27) return "jumbo";
+    if (inches >= 19) return "super";
+  }
   return "standard";
 }
 
