@@ -218,7 +218,29 @@ const Product = () => {
       ? matchedVariation.salePrice ?? matchedVariation.price
       : product.salePrice ?? product.price;
   const bouquetExtras = useStepped && bouquetRule ? steppedExtras(bouquetRule, steppedSelection) : null;
-  const effectivePrice = bouquetExtras ? baseEffectivePrice + bouquetExtras.total : baseEffectivePrice;
+  // Mylar inflation handling — surfaces selector on every mylar PDP and adds
+  // a size-tier fee when the user picks "Inflated".
+  const isMylar = isMylarBalloon(product);
+  const activeSizeForInflation = (() => {
+    if (isVirtualGroup) return selectedVgOption?.optionLabel ?? null;
+    if (matchedVariation) {
+      const sizeAttr = Object.entries(variantAttrs).find(([k]) => /size/i.test(k));
+      if (sizeAttr?.[1]) return sizeAttr[1];
+    }
+    return product.sizes?.[0] ?? null;
+  })();
+  const inflationTier = inflationTierForSize(activeSizeForInflation);
+  const inflationFee = inflationFeeForSize(activeSizeForInflation);
+  const inflationExtra = isMylar && inflation === "inflated" ? inflationFee : 0;
+  const effectivePrice =
+    (bouquetExtras ? baseEffectivePrice + bouquetExtras.total : baseEffectivePrice) +
+    inflationExtra;
+  // When user picks "Inflated", force pickup since shipping is not allowed.
+  useEffect(() => {
+    if (isMylar && inflation === "inflated") {
+      setFulfillmentMethod("pickup");
+    }
+  }, [isMylar, inflation, setFulfillmentMethod]);
   const variationId = isVirtualGroup
     ? selectedVgOption?.wooVariationId
       ? String(selectedVgOption.wooVariationId)
