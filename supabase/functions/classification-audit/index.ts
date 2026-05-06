@@ -22,7 +22,7 @@
 //     attribute.
 //  7. Persist into classification_runs + classification_audit.
 
-import { createClient } from "jsr:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { loadDictionaries, normalizeProductWithDict } from "../_shared/normalizer_v2.ts";
 
 const corsHeaders = {
