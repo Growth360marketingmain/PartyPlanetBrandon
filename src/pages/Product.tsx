@@ -337,6 +337,10 @@ const Product = () => {
       });
       return;
     }
+    const safeQty =
+      activeStockQty != null && activeStockQty > 0
+        ? Math.min(qty, activeStockQty)
+        : qty;
     addItem({
       productId: cartProductId,
       variationId,
@@ -346,7 +350,7 @@ const Product = () => {
       price: effectivePrice,
       variantSummary: cartVariantSummary,
       maxStock: activeStockQty ?? undefined,
-      quantity: qty,
+      quantity: safeQty,
     });
   };
 
