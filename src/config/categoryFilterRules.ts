@@ -27,8 +27,8 @@ export type FacetKey =
 /** Allowlist by deepest-leaf slug (Woo subcategory). */
 const LEAF_RULES: Record<string, FacetKey[]> = {
   latex: ["color_family", "size_norm", "price"],
-  mylar: ["color_family", "size_norm", "shape", "theme", "occasion", "character_name", "license", "price"],
-  foil: ["color_family", "size_norm", "shape", "theme", "occasion", "character_name", "license", "price"],
+  mylar: ["size_group", "theme", "price"],
+  foil: ["size_group", "theme", "price"],
   "letter-balloons": ["color_family", "size_norm", "material", "price"],
   "number-balloons": ["color_family", "size_norm", "material", "price"],
   "balloon-bouquets": ["price"],
@@ -73,6 +73,12 @@ const LEAF_FACET_VALUE_ALLOWLIST: Record<string, Partial<Record<FacetKey, string
       "36 inch",
       "260Q",
     ],
+  },
+  mylar: {
+    size_group: ["Standard", "SuperShape", "Jumbo", "Jumbo Plus"],
+  },
+  foil: {
+    size_group: ["Standard", "SuperShape", "Jumbo", "Jumbo Plus"],
   },
 };
 

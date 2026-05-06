@@ -1,0 +1,1 @@
+UPDATE products SET size_group = 'SuperShape' WHERE size_group = 'Super Shape';
