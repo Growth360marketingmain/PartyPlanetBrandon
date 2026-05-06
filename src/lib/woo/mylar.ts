@@ -60,7 +60,8 @@ export function inflationTierForSize(
     .filter(Boolean);
   // Match against categories first (most specific → least specific).
   for (const c of categories) {
-    if (/air ?walker|air ?loonz/.test(c)) return "air_walker"; // both flat $5
+    if (/air ?loonz/.test(c)) return "airloonz";
+    if (/air ?walker/.test(c)) return "air_walker";
     if (/\bnumber\b/.test(c)) return "number";
     if (/jumbo\s*\+|jumbo\s*plus/.test(c)) return "jumbo_plus";
     if (/\bjumbo\b/.test(c)) return "jumbo";
@@ -70,7 +71,8 @@ export function inflationTierForSize(
 
   // Fallback: name + size keywords (for products missing a tier category).
   const haystack = [sizeRaw ?? "", hints?.name ?? ""].join(" ").toLowerCase();
-  if (/air ?walker|air ?loonz/.test(haystack)) return "air_walker";
+  if (/air ?loonz/.test(haystack)) return "airloonz";
+  if (/air ?walker/.test(haystack)) return "air_walker";
   if (/\bnumber\s+balloon|^number\b/.test(haystack)) return "number";
 
   const s = (sizeRaw ?? "").toLowerCase().trim();
