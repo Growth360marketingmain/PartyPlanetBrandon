@@ -295,6 +295,14 @@ const Product = () => {
       : undefined
     : variantSummary;
 
+  // Whenever the active SKU/variation changes, clamp the quantity stepper so
+  // a user can never request more than what Woo has on hand.
+  useEffect(() => {
+    if (activeStockQty != null && activeStockQty > 0 && qty > activeStockQty) {
+      setQty(activeStockQty);
+    }
+  }, [activeStockQty, qty]);
+
   const handleAdd = () => {
     if (isCustomBouquet) {
       if (useStepped && bouquetRule) {
