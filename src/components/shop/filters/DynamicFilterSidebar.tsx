@@ -12,8 +12,38 @@ export type DynamicFiltersState = {
   facets: Record<string, string[]>;
 };
 
-const COLOR_HEX = new Map(COLOR_FILTERS.map((c) => [c.slug, c.hex] as const));
+const COLOR_HEX = new Map<string, string>();
+for (const c of COLOR_FILTERS) {
+  COLOR_HEX.set(c.slug, c.hex);
+  COLOR_HEX.set(c.name.toLowerCase(), c.hex);
+  COLOR_HEX.set(c.slug.replace(/-/g, " "), c.hex);
+}
+// Common fallbacks for facet values that don't map to a defined filter color
+const FALLBACK_HEX: Record<string, string> = {
+  assorted: "conic-gradient(from 0deg, #ef4444, #f59e0b, #eab308, #22c55e, #3b82f6, #a855f7, #ef4444)",
+  multi: "conic-gradient(from 0deg, #ef4444, #f59e0b, #eab308, #22c55e, #3b82f6, #a855f7, #ef4444)",
+  multicolor: "conic-gradient(from 0deg, #ef4444, #f59e0b, #eab308, #22c55e, #3b82f6, #a855f7, #ef4444)",
+  rainbow: "conic-gradient(from 0deg, #ef4444, #f59e0b, #eab308, #22c55e, #3b82f6, #a855f7, #ef4444)",
+  neutral: "#a8a29e",
+  blue: "#3b82f6",
+  green: "#22c55e",
+  pink: "#f5a3c7",
+  purple: "#7c3aed",
+  red: "#d62828",
+  orange: "#ff8c1a",
+  yellow: "#ffd700",
+  white: "#ffffff",
+  black: "#1a1a1a",
+  gold: "#d4af37",
+  silver: "#c0c0c0",
+  clear: "#f4f4f4",
+};
 const COLOR_NAME = new Map(COLOR_FILTERS.map((c) => [c.slug, c.name] as const));
+
+const resolveColorHex = (raw: string): string | undefined => {
+  const v = raw.toLowerCase().trim();
+  return COLOR_HEX.get(v) ?? COLOR_HEX.get(v.replace(/\s+/g, "-")) ?? FALLBACK_HEX[v];
+};
 
 const titleCase = (s: string) =>
   s.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
