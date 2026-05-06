@@ -31,12 +31,11 @@ export default function BouquetPreview({
   const hasAnyPick = !!topper || latexGroups.length > 0 || !!weight;
 
   const slots: {
-    key: "topper" | "latex" | "weight";
+    key: string;
     label: string;
     icon: JSX.Element;
     item: { image: string | null; name: string } | null;
     badge?: string;
-    extras?: { image: string | null; name: string }[];
   }[] = [
     {
       key: "topper",
@@ -44,14 +43,22 @@ export default function BouquetPreview({
       icon: <Sparkles className="h-3.5 w-3.5" />,
       item: topper ? { image: topper.image, name: topper.name } : null,
     },
-    {
-      key: "latex",
-      label: "Latex",
-      icon: <CircleDot className="h-3.5 w-3.5" />,
-      item: latexGroups[0] ? { image: latexGroups[0].image, name: latexGroups[0].name } : null,
-      badge: selection.latex.length > 0 ? `×${selection.latex.length}` : undefined,
-      extras: latexGroups.slice(1).map((g) => ({ image: g.image, name: g.name })),
-    },
+    ...(latexGroups.length > 0
+      ? latexGroups.map((g, i) => ({
+          key: `latex-${g.id}-${i}`,
+          label: "Latex",
+          icon: <CircleDot className="h-3.5 w-3.5" />,
+          item: { image: g.image, name: g.name },
+          badge: g.count > 1 ? `×${g.count}` : undefined,
+        }))
+      : [
+          {
+            key: "latex-empty",
+            label: "Latex",
+            icon: <CircleDot className="h-3.5 w-3.5" />,
+            item: null,
+          },
+        ]),
     {
       key: "weight",
       label: "Weight",
@@ -63,7 +70,7 @@ export default function BouquetPreview({
   return (
     <div className="flex flex-col-reverse gap-4 sm:flex-row sm:gap-5">
       {/* Polaroid pick strip — mirrors Gallery thumbnail rail */}
-      <div className="flex shrink-0 gap-2.5 overflow-x-auto sm:flex-col sm:overflow-visible">
+      <div className="flex shrink-0 gap-2.5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-1 [scrollbar-width:thin] sm:flex-col sm:overflow-x-visible sm:overflow-y-auto sm:snap-y sm:max-h-[calc(100vh-7rem)] sm:pr-1">
         {slots.map((slot) => {
           const filled = !!slot.item;
           return (
@@ -71,7 +78,7 @@ export default function BouquetPreview({
               key={slot.key}
               aria-label={slot.item?.name ?? `${slot.label} — not selected`}
               className={
-                "group/thumb relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-all duration-300 hover:-translate-y-0.5 " +
+                "group/thumb relative h-[76px] w-[76px] shrink-0 snap-start overflow-hidden rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-all duration-300 hover:-translate-y-0.5 " +
                 (filled
                   ? "ring-2 ring-sage ring-offset-2 ring-offset-background"
                   : "ring-1 ring-border-subtle")
@@ -93,20 +100,6 @@ export default function BouquetPreview({
               {slot.badge && (
                 <span className="pointer-events-none absolute -right-1 -top-1 rounded-full bg-foreground px-1.5 py-0.5 text-[9px] font-bold tabular-nums text-background shadow-sm ring-2 ring-background">
                   {slot.badge}
-                </span>
-              )}
-              {slot.extras && slot.extras.length > 0 && (
-                <span className="pointer-events-none absolute -bottom-1 -left-1 flex -space-x-1">
-                  {slot.extras.slice(0, 3).map((e, j) => (
-                    <span
-                      key={j}
-                      className="h-3.5 w-3.5 overflow-hidden rounded-full border border-background bg-bg-warm ring-1 ring-foreground/10"
-                    >
-                      {e.image && (
-                        <img src={e.image} alt={e.name} className="h-full w-full object-cover" />
-                      )}
-                    </span>
-                  ))}
                 </span>
               )}
             </div>
