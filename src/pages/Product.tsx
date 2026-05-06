@@ -81,8 +81,9 @@ const Product = () => {
   const [variants, setVariants] = useState<SelectedVariants>({});
   const [variantAttrs, setVariantAttrs] = useState<SelectedAttrs>({});
   const [qty, setQty] = useState(1);
-  // Mylar/foil inflation choice — every mylar PDP shows this; default Non-inflated.
-  const [inflation, setInflation] = useState<InflationChoice>("non_inflated");
+  // Mylar/foil inflation choice — every mylar PDP shows this. No default;
+  // shopper MUST pick before add-to-cart unlocks.
+  const [inflation, setInflation] = useState<InflationChoice | null>(null);
   // Selected option for virtual-group products
   const [vgOptionId, setVgOptionId] = useState<string | null>(null);
   // Visual bouquet builder state (only used when product is a customizable bouquet)
