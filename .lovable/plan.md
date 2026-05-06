@@ -1,84 +1,80 @@
 ## Goal
+Show the exact number of units left for each product everywhere it appears (card grids, PDP, variation/size pickers, virtual-group options, cart). Numbers stay accurate because every Woo `product.updated` webhook already writes the latest stock to our DB — we just need to surface it and subscribe for live updates.
 
-Confirm the current build matches the recommended Woo + Supabase + Lovable architecture, prove the live sync path works end-to-end, and give you a single page to monitor it going forward.
+## How stock data flows today
+- Woo → `woo-webhook` edge function → updates `products` and `product_variations` rows.
+- `product_variations.stock_quantity` already exists as a top-level column.
+- `products` table only stores `stock_status` ("instock"/"outofstock"). The actual quantity sits inside `full_payload->>'stock_quantity'` (1257 of 1419 products manage stock; 162 don't).
+- Frontend `Product` type carries only `inStock` boolean — quantity is dropped during mapping.
 
-## What we'll do
+## Plan
 
-### 1. Architecture audit (no code changes, written report)
+### 1. Promote stock_quantity to a real column
+Add to `public.products`:
+- `stock_quantity int`  (nullable — null means "not managed")
+- `manage_stock boolean default false`
+- `backorders text` (so we can later show "available on backorder")
 
-Compare current code against the recommended stack and produce a short pass/fail list covering:
+Backfill from `full_payload`. Update the `woo-webhook` and `woo-sync` edge functions to write these columns on every upsert. Update `products-list` and `products-detail` edge functions to return them in `SELECT_FIELDS`.
 
-- Frontend reads from Supabase cache (not live Woo) — check `useDbProducts`, `products-list` edge function.
-- Woo secrets only used server-side — confirm `WOO_CONSUMER_KEY/SECRET` are never imported in `src/`.
-- Two-API split: REST for sync, Store API for cart/checkout — confirm checkout uses `buildWooCheckoutUrl` redirect (Option A) and not custom Store API calls.
-- Webhook receiver exists and verifies signature — `woo-webhook/index.ts`.
-- Variations synced to `product_variations` table — verified.
-- Nightly reconciliation job — check if `pg_cron` is scheduled; if not, flag as gap.
-- Stock validation on Add to Cart — confirm `maxStock` clamp in `cart-store`.
+### 2. Carry stock through to the frontend
+- Extend `Product` interface with `stockQuantity?: number | null` and `manageStock?: boolean`.
+- Update `dbRowToProduct` / `detailRowToProduct` / `wooToProduct` adapters to populate them.
+- Roll up variation/virtual-option totals (sum of in-stock children) when the parent product itself isn't tracked.
 
-Deliverable: a checklist in chat with ✅ / ⚠️ / ❌ per item.
+### 3. UI — show the count
 
-### 2. End-to-end smoke test (live, automated)
+**Product cards (`ProductCard.tsx`)**
+- If `stockQuantity == null` → no badge (untracked).
+- If `stockQuantity === 0` → red "Sold out" pill, disable Add to cart.
+- If `1–5` → urgent orange pill: "Only N left!"
+- If `6+` → subtle muted pill: "N in stock".
 
-Pick one real Woo product from staging via SQL, then:
+**PDP (`Product.tsx` / `VariationPicker` / virtual-group selector)**
+- Below the price: live stock line that updates as the customer switches size/variant ("12 in stock — ships today").
+- Quantity stepper clamps to `stockQuantity` (already partly wired via `maxStock`); enforce on the selected variant.
+- Variation/size buttons show the per-variant count and grey out when 0.
 
-1. Hit `products-list` edge function for its category → confirm it appears.
-2. Hit `product-variations` for the parent → confirm sizes/SKUs/stock match the DB row.
-3. Open the PDP URL in the preview browser, screenshot it, confirm price/stock/variation selector render.
-4. Build a `buildWooCheckoutUrl` for that product and confirm the URL has correct `add-to-cart`, `variation_id`, `quantity` params (do not actually place an order).
-5. Verify cart store rejects qty > stock.
+**Cart drawer / cart page**
+- If a line item exceeds available stock (e.g. stock dropped after add), show a warning and clamp.
 
-Deliverable: pass/fail per step with screenshots and the URLs we tested.
+### 4. Real-time updates
+Enable Supabase Realtime on `products` and `product_variations`:
 
-### 3. Sync health verification
-
-- Query `sync_runs` for the last 20 runs → show success rate, last webhook timestamp, last full-sync timestamp.
-- Query `products` for rows where `date_modified` (Woo) is newer than `updated_at` (Supabase) by > 1 hour → these are stale rows that webhooks missed.
-- Count products by `stock_status` and compare to a fresh `wc/v3/products` count for a sample of 20 IDs to detect drift.
-- Check if a nightly reconciliation cron exists; if not, recommend adding one (separate follow-up task).
-
-Deliverable: numbers in chat, plus a list of any stale product IDs found.
-
-### 4. Build `/admin/debug` health dashboard
-
-A single protected page (admin role only) showing live counts and recent activity:
-
-```text
-┌─────────────────────────────────────────┐
-│ Sync Health                             │
-├─────────────────────────────────────────┤
-│ Products in cache: 1,279                │
-│ Variations: 4,231                       │
-│ Categories: 87                          │
-│ Last full sync: 3h ago ✅                │
-│ Last webhook: 12m ago ✅                 │
-│ Stale products (>1h drift): 0 ✅         │
-├─────────────────────────────────────────┤
-│ Recent sync_runs (last 10)              │
-│  • webhook  success  234ms  2m ago      │
-│  • webhook  success  198ms  12m ago     │
-│  • full     success  41s    3h ago      │
-│  • webhook  error    timeout 5h ago ❌  │
-├─────────────────────────────────────────┤
-│ Last 5 webhook errors                   │
-│  • product 12345 — fetch timeout        │
-└─────────────────────────────────────────┘
+```sql
+ALTER PUBLICATION supabase_realtime ADD TABLE public.products;
+ALTER PUBLICATION supabase_realtime ADD TABLE public.product_variations;
+ALTER TABLE public.products REPLICA IDENTITY FULL;
+ALTER TABLE public.product_variations REPLICA IDENTITY FULL;
 ```
 
-Reuses existing `sync_runs`, `products`, `product_variations`, `woo_categories` tables. No new tables. RLS already restricts `sync_runs` to admins.
+Add a tiny `useLiveStock(wooIds: number[])` hook that:
+- Subscribes once per page to `postgres_changes` on those two tables, filtered to the visible woo_ids.
+- On UPDATE, patches the local React Query / state cache so the badge re-renders without a refetch.
 
-Adds a "Trigger full sync now" button that calls the existing `woo-sync` function, and a "Resync this product" input (woo_id → calls `woo-resync-product`).
+This means: when you edit a product in Woo (or a customer order decrements stock and Woo fires the webhook), shoppers see the new "Only 3 left" within ~1 second without refreshing.
 
-Lives at `src/pages/admin/Debug.tsx` (file already exists — we'll flesh it out).
+### 5. Edge cases
+- Products with `manage_stock=false`: no count shown, just normal Add to cart.
+- Variable products with no parent quantity: sum of variation `stock_quantity` (we already have this).
+- Backorders allowed: show "N in stock + backorder available" instead of sold out.
+- Virtual groups: aggregate from `virtual_product_options.stock_quantity`.
 
-### Out of scope this pass
+### 6. QA
+- Pick a tracked product (e.g. woo_id 44081, "#25 Big Day Mylar Bundle", stock 64) — verify "64 in stock" on card + PDP.
+- Edit it in Woo to qty 3 → confirm card flips to "Only 3 left!" within seconds without reload.
+- Edit to qty 0 → confirm "Sold out" + Add to cart disabled.
+- Pick an untracked product → confirm no badge shown.
+- Variation product → switch sizes, confirm count updates per size.
 
-- Nightly cron job (separate small task once we confirm it's missing).
-- Building Option B headless checkout.
-- Touching the existing Bouquet/preview work.
+## Technical summary
+- 1 migration: add columns + enable realtime publication.
+- Edits to 3 edge functions (`woo-webhook`, `woo-sync`, `products-list`, `products-detail` if separate).
+- Adapter + type updates in `src/lib/woo`.
+- New `useLiveStock` hook.
+- `ProductCard`, `Product` page, `VariationPicker`, `CartLineItem` UI tweaks.
 
-## Verification you'll run yourself after
-
-1. Open `/admin/debug` → all green.
-2. Edit a product price in Lightspeed → push to Woo → wait ~30s → refresh dashboard → "Last webhook" should be seconds-old, and PDP shows new price.
-3. Open any PDP, try to add qty 999 → should clamp to stock.
+## Decisions to confirm
+- Threshold for the urgent "Only N left!" badge — proposing **≤ 5**. OK, or prefer 3 / 10?
+- For products that don't track stock in Woo (162 of them) — **hide the badge** (recommended) or show a generic "In stock"?
+- Show exact number always (e.g. "64 in stock") or cap the display ("10+ in stock") for high quantities?
