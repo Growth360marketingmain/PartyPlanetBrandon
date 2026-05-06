@@ -57,6 +57,36 @@ const ROOT_RULES: Record<string, FacetKey[]> = {
 const DEFAULT_RULES: FacetKey[] = ["color_family", "price"];
 
 /**
+ * Per-leaf allowed *values* for specific facets. Any value the server returns
+ * that isn't in this list is hidden. Use this when a category should only
+ * surface a curated set of options (e.g. Latex sizes).
+ */
+const LEAF_FACET_VALUE_ALLOWLIST: Record<string, Partial<Record<FacetKey, string[]>>> = {
+  latex: {
+    size_norm: [
+      "5 inch",
+      "11 inch",
+      "12 inch",
+      "17 inch",
+      "18 inch",
+      "24 inch",
+      "36 inch",
+      "260Q",
+    ],
+  },
+};
+
+export function allowedFacetValues(
+  activePath: string[],
+  facetKey: string,
+): Set<string> | null {
+  const leaf = activePath[activePath.length - 1];
+  const rules = leaf ? LEAF_FACET_VALUE_ALLOWLIST[leaf] : undefined;
+  const list = rules?.[facetKey as FacetKey];
+  return list ? new Set(list) : null;
+}
+
+/**
  * Resolve the allowed facet keys for the current path.
  * `activePath` is the segments under /shop, e.g. ["balloons","latex"].
  */
