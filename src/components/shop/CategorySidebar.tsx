@@ -78,14 +78,18 @@ export const CategorySidebar = ({
   return (
     <nav aria-label="Shop categories" className="flex flex-col">
       <div className="flex items-center justify-between pb-4">
-        <span className="font-display text-[18px] font-medium tracking-tight text-foreground">
-          Categories
-        </span>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sage">Browse</span>
+          <span className="font-display text-[20px] font-medium leading-none tracking-tight text-foreground">
+            Categories
+          </span>
+        </div>
         <Link
           to="/shop"
-          className="rounded-full px-2.5 py-1 text-[11.5px] font-semibold text-sage transition-colors hover:bg-sage-soft/60"
+          className="group inline-flex items-center gap-1 rounded-full border border-header-border/70 bg-card px-3 py-1.5 text-[11px] font-semibold text-foreground/70 transition-all hover:border-sage hover:bg-sage-soft/40 hover:text-sage"
         >
           View all
+          <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
         </Link>
       </div>
 
@@ -93,7 +97,7 @@ export const CategorySidebar = ({
       <div
         role="tablist"
         aria-label="Browse mode"
-        className="relative mb-4 grid grid-cols-2 rounded-full border border-header-border/70 bg-sage-soft/40 p-1"
+        className="relative mb-4 grid grid-cols-2 rounded-full border border-header-border/60 bg-gradient-to-b from-sage-soft/30 to-sage-soft/60 p-1 shadow-inner"
       >
         {(["type", "occasion"] as const).map((m) => {
           const active = m === mode;
@@ -106,7 +110,7 @@ export const CategorySidebar = ({
               onClick={() => setMode(m)}
               className={`relative z-10 rounded-full px-3 py-2 text-[12.5px] font-semibold transition-all duration-200 ${
                 active
-                  ? "bg-card text-foreground shadow-[0_1px_2px_rgba(20,20,30,0.06),0_4px_12px_-6px_rgba(20,20,30,0.12)]"
+                  ? "bg-card text-foreground shadow-[0_2px_4px_rgba(20,20,30,0.08),0_8px_20px_-8px_rgba(20,20,30,0.18)] ring-1 ring-header-border/50"
                   : "text-foreground/55 hover:text-foreground"
               }`}
             >
@@ -150,20 +154,29 @@ export const CategorySidebar = ({
           onValueChange={(v) => setOpenTopState(v || undefined)}
           className="w-full -mx-1"
         >
-          {visibleTops.map((top) => (
+          {visibleTops.map((top) => {
+            const isOpen = openTop === top.slug;
+            return (
             <AccordionItem
               key={top.slug}
               value={top.slug}
-              className="border-b border-header-border/40 last:border-b-0"
+              className="border-b border-header-border/30 last:border-b-0"
             >
-              <AccordionTrigger className="group min-h-[44px] rounded-lg px-2.5 py-2.5 text-[14px] font-medium text-foreground/85 transition-colors hover:bg-sage-soft/60 hover:no-underline data-[state=open]:text-foreground data-[state=open]:bg-sage-soft/40">
+              <AccordionTrigger className="group min-h-[48px] rounded-xl px-2 py-2.5 text-[14px] font-medium text-foreground/85 transition-all hover:bg-sage-soft/50 hover:no-underline hover:px-2.5 data-[state=open]:text-foreground data-[state=open]:bg-gradient-to-r data-[state=open]:from-sage-soft/60 data-[state=open]:to-sage-soft/20">
                 <span className="flex items-center gap-2.5">
                   {top.emoji && (
-                    <span aria-hidden className="text-[17px] transition-transform duration-200 group-hover:scale-110">
+                    <span
+                      aria-hidden
+                      className={`grid h-8 w-8 flex-none place-items-center rounded-lg text-[16px] transition-all duration-200 ${
+                        isOpen
+                          ? "bg-card shadow-sm ring-1 ring-header-border/60"
+                          : "bg-sage-soft/50 group-hover:bg-card group-hover:shadow-sm"
+                      }`}
+                    >
                       {top.emoji}
                     </span>
                   )}
-                  <span className="tracking-tight">{top.name}</span>
+                  <span className="font-display text-[14.5px] tracking-tight">{top.name}</span>
                 </span>
               </AccordionTrigger>
               <AccordionContent className="pb-2 pt-0">
@@ -176,7 +189,8 @@ export const CategorySidebar = ({
                 />
               </AccordionContent>
             </AccordionItem>
-          ))}
+          );
+          })}
         </Accordion>
       )}
     </nav>
