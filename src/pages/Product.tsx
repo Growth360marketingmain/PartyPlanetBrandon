@@ -229,8 +229,12 @@ const Product = () => {
     }
     return product.sizes?.[0] ?? null;
   })();
-  const inflationTier = inflationTierForSize(activeSizeForInflation);
-  const inflationFee = inflationFeeForSize(activeSizeForInflation);
+  const inflationHints = {
+    name: product.name,
+    categoryNames: product.categoryNames ?? [],
+  };
+  const inflationTier = inflationTierForSize(activeSizeForInflation, inflationHints);
+  const inflationFee = inflationFeeForSize(activeSizeForInflation, inflationHints);
   const inflationExtra = isMylar && inflation === "inflated" ? inflationFee : 0;
   const effectivePrice =
     (bouquetExtras ? baseEffectivePrice + bouquetExtras.total : baseEffectivePrice) +
