@@ -33,7 +33,11 @@ const sameLine = (
   b: { productId: string; variationId?: string; variantSummary?: string },
 ) =>
   a.productId === b.productId &&
-  (a.variationId ?? "") === (b.variationId ?? "") &&
+  // Only compare variationId when the caller actually supplies one.
+  // Removal callers identify a line by productId + variantSummary, so don't
+  // require variationId to match in that case.
+  (b.variationId === undefined ||
+    (a.variationId ?? "") === (b.variationId ?? "")) &&
   (a.variantSummary ?? "") === (b.variantSummary ?? "");
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
