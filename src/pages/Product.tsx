@@ -11,7 +11,6 @@ import { useBouquetTemplate } from "@/lib/bouquet-template";
 import VariantSelector, { type SelectedVariants } from "@/components/shop/pdp/VariantSelector";
 import VariationPicker, { type SelectedAttrs } from "@/components/shop/pdp/VariationPicker";
 import QuantityStepper from "@/components/shop/pdp/QuantityStepper";
-import MetaRow from "@/components/shop/pdp/MetaRow";
 import Highlights from "@/components/shop/pdp/Highlights";
 import PaymentBadges from "@/components/shop/pdp/PaymentBadges";
 import ProductTabs from "@/components/shop/pdp/ProductTabs";
@@ -697,8 +696,6 @@ const Product = () => {
                   </div>
                 </>
               )}
-
-              <MetaRow product={product} />
 
               <PaymentBadges />
             </div>
