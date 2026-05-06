@@ -134,7 +134,7 @@ export const SimilarProducts = ({ product, count = 3 }: Props) => {
                   />
                 </div>
                 <div className="flex flex-1 flex-col gap-1 p-2.5">
-                  <h3 className="line-clamp-2 font-display text-[12.5px] font-medium leading-snug tracking-[-0.005em] text-foreground group-hover:text-sage">
+                  <h3 className="font-product-title line-clamp-2 text-[13px] font-semibold leading-snug tracking-[-0.01em] text-foreground group-hover:text-sage">
                     {p.name}
                   </h3>
                   <div className="mt-auto flex items-baseline gap-1.5 text-[12px]">
