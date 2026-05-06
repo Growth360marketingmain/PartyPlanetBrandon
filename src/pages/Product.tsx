@@ -221,6 +221,10 @@ const Product = () => {
   // Mylar inflation handling — surfaces selector on every mylar PDP and adds
   // a size-tier fee when the user picks "Inflated".
   const isMylar = isMylarBalloon(product);
+  // Local delivery is restricted to balloon-bouquet products only.
+  const isBouquetCategory = (product.categorySlugs ?? [])
+    .concat(product.categoryNames ?? [])
+    .some((c) => /bouquet/i.test(c ?? ""));
   const activeSizeForInflation = (() => {
     if (isVirtualGroup) return selectedVgOption?.optionLabel ?? null;
     if (matchedVariation) {
