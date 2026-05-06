@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType, type SVGProps } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -71,7 +71,7 @@ const SUBCATEGORY_EMOJI: Record<string, Record<string, string>> = {
 };
 
 type CatTheme = {
-  icon: LucideIcon | React.ComponentType<React.SVGProps<SVGSVGElement> & { strokeWidth?: number }>;
+  icon: LucideIcon | ComponentType<SVGProps<SVGSVGElement> & { strokeWidth?: number }>;
   image: string;
   eyebrow: string;
   title: string;
