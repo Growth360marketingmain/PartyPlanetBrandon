@@ -346,7 +346,7 @@ export const DynamicFilterSidebar = ({
                       onClick={() => toggleFacet(f.facet_key, v.value)}
                       label={titleCase(v.value)}
                       count={v.count}
-                      swatch={isColor ? (COLOR_HEX.get(v.value) ?? undefined) : undefined}
+                      swatch={isColor ? (COLOR_HEX.get(v.value.toLowerCase().replace(/\s+/g, "-")) ?? undefined) : undefined}
                     />
                   ))}
                   {filtered.length === 0 && (
