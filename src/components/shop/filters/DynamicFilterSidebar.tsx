@@ -332,6 +332,7 @@ export const DynamicFilterSidebar = ({
             const showSearch = f.values.length > 8;
             const q = (queries[f.facet_key] ?? "").toLowerCase();
             const filtered = q ? f.values.filter((v) => v.value.toLowerCase().includes(q)) : f.values;
+            const isColor = f.facet_key === "color_family" || f.facet_key === "color_exact";
             return sectionWrap(
               <>
                 {showSearch && (
@@ -345,6 +346,7 @@ export const DynamicFilterSidebar = ({
                       onClick={() => toggleFacet(f.facet_key, v.value)}
                       label={titleCase(v.value)}
                       count={v.count}
+                      swatch={isColor ? (COLOR_HEX.get(v.value) ?? undefined) : undefined}
                     />
                   ))}
                   {filtered.length === 0 && (
