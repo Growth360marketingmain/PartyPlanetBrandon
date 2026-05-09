@@ -123,13 +123,17 @@ export default function AdminAudit() {
     setError(null);
     try {
       const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        setError("You must be logged in as an admin to view the audit.");
+        return;
+      }
       // Read-only sample audit. Never trigger the orchestrator from page load.
       const url = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/woo-sync?kind=sample-audit`;
       const res = await fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${session?.access_token ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          Authorization: `Bearer ${session.access_token}`,
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
       });
@@ -143,7 +147,13 @@ export default function AdminAudit() {
     }
   };
 
-  useEffect(() => { run(); }, []);
+  useEffect(() => {
+    run();
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      if (session?.access_token) run();
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
 
   const byBucket = useMemo(() => {
     const m = new Map<string, SampleItem[]>();
