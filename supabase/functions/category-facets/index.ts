@@ -158,7 +158,10 @@ Deno.serve(async (req) => {
       .in("catalog_visibility", ["visible", "catalog"])
       .neq("stock_status", "outofstock")
       .limit(5000);
-    if (slugFilter) q = q.overlaps("category_slugs", slugFilter);
+    if (slugFilter) {
+      const list = slugFilter.map((s) => `"${s.replace(/"/g, '\\"')}"`).join(",");
+      q = q.or(`category_slugs.ov.{${list}},derived_category_slugs.ov.{${list}}`);
+    }
     // Exclude builder-only categories — these products live exclusively
     // inside the bouquet builder and must never affect storefront facets.
     const HIDDEN_BUILDER_SLUGS = [
