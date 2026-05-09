@@ -1,48 +1,52 @@
-## Mega-Menu Refresh Plan
+## Goal
 
-### 1. Anchor panel under hovered category
-- Replace the centered fixed positioning in `ShopNavBar.tsx` with per-trigger positioning.
-- Each `CategoryTrigger` reports its DOM ref up to `ShopNavBar`.
-- On open, measure the trigger's left edge + width; set the panel's `left` to align to that edge, then clamp inside the viewport with a 16px margin so edge categories (Custom Printing) don't overflow.
-- Panel `top` continues to sit just below the header bottom.
-- Result: panel visually drops out of whichever tab the user hovered.
+If a product's **name** contains a birthday subcategory keyword (e.g. "Bluey", "Sonic", "Barbie", "Batman", "Bluey Mylar Balloon"), automatically include it in that birthday subcategory on the storefront — without touching the data in WooCommerce.
 
-### 2. Smoother, slower motion + cross-fade between categories
-- Single persistent panel container instead of mounting/unmounting per slug.
-- Open/close: 320ms ease-out — fade-in + slide-down 8px + scale from 0.985 → 1.
-- When switching categories while the panel is open, the container stays put and the inner content cross-fades (180ms out / 220ms in) using a keyed inner wrapper. The hero image swaps with a soft fade so it never feels jarring.
-- Keep the existing OPEN_DELAY/CLOSE_DELAY hover intent so the menu feels intentional, not twitchy.
+So a product named *"Bluey 32" Mylar Balloon"* will appear under **Birthdays → Bluey** even if Woo only has it tagged as "Mylar".
 
-### 3. New premium hero images (1 per top-level category)
-Generate 7 new hero photos at 1024x768 (4:3) saved into `src/assets/mega-menu/v2/`:
-- Balloons — cinematic close-up of a luxe pastel balloon bouquet on a soft gradient backdrop.
-- Birthdays — overhead birthday tablescape, candles + confetti, soft pink/purple light.
-- Costumes — moody Halloween still life (mask, fabric, pumpkin) with warm orange rim light.
-- Seasonal — wintry tabletop with ornaments + greenery, soft snow bokeh.
-- Party Supplies — flat-lay of plates / cups / streamers in a confetti palette.
-- Themes & Occasions — elegant baby-shower / shower styling vignette in cream + sage.
-- Custom Printing — close-up of a personalized banner / printed sign on craft paper.
-All shot magazine-style, shallow depth of field, no text, no logos.
+## How it will work
 
-### 4. Replace emoji subcategory tiles with branded icon chips
-- Drop the `SUBCATEGORY_EMOJI` map and the emoji span.
-- Build a `subcategoryIcon(slug)` helper that returns a Lucide icon based on the leaf slug (with sensible fallbacks per parent: Balloon for balloons, Cake for birthdays, Ghost for costumes, Snowflake for seasonal, PartyPopper for supplies, Heart for occasions, Printer for custom).
-- Each tile gets a 44x44 chip with a soft gradient (uses the per-category palette already defined in `THEME.tileBg` / `chipText`) and the icon in the category's accent color, replacing the white emoji square.
-- Hover: chip scales 1.06 + subtle rotate; tile keeps its lift/ring.
-- Net effect: cohesive, premium feel; no more mixed emoji rendering.
+We already have a column `products.derived_category_slugs` that the storefront treats as additional category memberships. Today it's populated by the `classification-apply` flow. We'll extend that derivation to include **name-based birthday matches**.
 
-### 5. Polish pass on the panel itself
-- Slightly larger panel max width (1220px) and tighter inner padding rhythm.
-- Hero card: replace the playful Playfair italic with a refined non-italic Playfair 24px and add a 1-line meta row (e.g., "120+ products · Same-day pickup").
-- Add a subtle inner highlight (top inner-shadow) on the hero card image for that glossy editorial feel.
-- Footer row: keep delivery line but add the category accent color as a 2px top accent bar so the footer ties back to the active category.
+### 1. Source of truth for character/birthday subcats
+The list already lives in `supabase/functions/_shared/editorialCategories.json` under `"birthdays"` (sonic, avengers, baby-shark, barbie, batman, bluey, cars, coco-melon, encanto, dr-seuss, etc.).
 
-### Out of scope
-- Mobile drawer (`MobileNav`) is unchanged in this pass.
-- No data/business-logic changes; visuals + positioning + motion only.
+We'll build a derived keyword map from that list:
+- slug → display keywords (e.g. `bluey` → `["bluey"]`, `coco-melon` → `["cocomelon", "coco melon", "coco-melon"]`, `baby-shark` → `["baby shark"]`, `disney-princess` → `["disney princess", "princess"]`).
+- Stored in a small new file `supabase/functions/_shared/birthdayCharacterKeywords.ts` so we can hand-tune aliases (Woo product names rarely match a slug 1:1).
 
-### Technical notes
-- New files: `src/assets/mega-menu/v2/{balloons,birthdays,costumes,seasonal,party-supplies,themes-occasions,custom-printing}.jpg` (1024x768, premium quality).
-- Edited: `src/components/nav/ShopNavBar.tsx` (positioning, motion, panel structure, tile rendering, image imports).
-- Add `src/components/nav/icons/subcategoryIcon.ts` for the slug→icon mapping (uses Lucide + the existing custom `BalloonIcon`).
-- No changes to `BalloonIcon.tsx`, `Header.tsx`, or catalog data.
+### 2. New helper: `deriveBirthdayCategories(name)`
+Returns the list of birthday subcategory slugs whose keywords appear as **whole-word matches** in the product name (case-insensitive, accent-folded). Conservative: only matches on `name` (not description) to avoid false positives like "perfect for batman fans" in marketing copy.
+
+### 3. Where it gets applied
+Two write paths populate `derived_category_slugs` today; we'll hook into both so new and existing products get covered:
+
+- **`supabase/functions/woo-sync/index.ts`** (and `woo-resync-product`, `woo-webhook`) — on every product upsert, merge `deriveBirthdayCategories(name)` into `derived_category_slugs`.
+- **`supabase/functions/classification-apply/index.ts`** — include the same merge so a re-run backfills the whole catalog.
+
+A one-shot SQL migration will also backfill existing rows so the change is visible immediately without waiting for a sync:
+
+```sql
+update products set derived_category_slugs =
+  array(select distinct unnest(derived_category_slugs || <derived from name>));
+```
+(actual backfill will run via the edge function for safety — the migration just adds an index if missing.)
+
+### 4. Storefront — no changes needed
+`category-facets` and `products-list` already read `derived_category_slugs` when filtering by category, so once the column is populated the Bluey balloon shows up under `/birthdays/bluey` automatically. Same for `/balloons/mylar` (it keeps its existing membership).
+
+### 5. Stays in sync automatically
+Because the derivation runs on every Woo sync/webhook, future products named "Bluey ..." land in the Bluey subcategory the moment they're synced — no manual tagging.
+
+## Edge cases handled
+
+- **Multiple matches**: a name like "Bluey & Bingo" can land in both `bluey` and (if added) `bingo`.
+- **Word boundaries**: "Cars" only matches as a whole word so "Cars" the movie doesn't catch "carseat" / "cards".
+- **Ambiguous tokens**: short/common words ("DC", "20s") are kept in a deny-list unless surrounded by clarifying tokens.
+- **Non-balloon products**: rule applies catalog-wide — a Bluey plate also rolls up. (Confirm if you want to restrict to balloons only.)
+
+## Question before I implement
+
+1. Apply to **all products** or **balloons only**?
+2. Should I also match on **tags** and **short_description**, or **name only** (safer)?
+3. Want me to add an admin page/CSV to tune the keyword aliases, or is editing the TS file fine for now?
