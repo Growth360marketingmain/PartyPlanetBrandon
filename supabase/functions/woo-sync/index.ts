@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { loadDictionaries, normalizeProductWithDict, type Dictionaries } from "../_shared/normalizer_v2.ts";
+import { deriveBirthdayCategories } from "../_shared/birthdayCharacterKeywords.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
