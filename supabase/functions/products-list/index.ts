@@ -366,7 +366,10 @@ Deno.serve(async (req) => {
       .in("catalog_visibility", ["visible", "catalog"])
       .neq("stock_status", "outofstock");
 
-    if (slugFilter) q = q.overlaps("category_slugs", slugFilter);
+    if (slugFilter) {
+      const list = slugFilter.map((s) => `"${s.replace(/"/g, '\\"')}"`).join(",");
+      q = q.or(`category_slugs.ov.{${list}},derived_category_slugs.ov.{${list}}`);
+    }
     // Always hide builder-only products from storefront grids/search.
     q = q.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
     // Hide products that have no real category (only "uncategorized" or empty).
@@ -483,7 +486,10 @@ Deno.serve(async (req) => {
         .not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`)
         .not("category_slugs", "eq", "{}")
         .not("category_slugs", "ov", "{uncategorized,Uncategorized}");
-      if (slugFilter) hq = hq.overlaps("category_slugs", slugFilter);
+      if (slugFilter) {
+        const list = slugFilter.map((s) => `"${s.replace(/"/g, '\\"')}"`).join(",");
+        hq = hq.or(`category_slugs.ov.{${list}},derived_category_slugs.ov.{${list}}`);
+      }
       if (hiddenWooIds.length) hq = hq.not("woo_id", "in", `(${hiddenWooIds.join(",")})`);
       const { count: headCount } = await hq;
       total = headCount ?? 0;
