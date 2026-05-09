@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { deriveBirthdayCategories } from "../_shared/birthdayCharacterKeywords.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -101,6 +102,7 @@ function mapProduct(p: any, variations: any[]) {
     date_created: p.date_created_gmt ? `${p.date_created_gmt}Z` : null,
     date_modified: p.date_modified_gmt ? `${p.date_modified_gmt}Z` : null,
     full_payload: p,
+    derived_category_slugs: deriveBirthdayCategories(p.name),
   };
 }
 
