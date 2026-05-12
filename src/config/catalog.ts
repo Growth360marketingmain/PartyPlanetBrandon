@@ -319,7 +319,7 @@ export const CATALOG: Category[] = [
       ],
       c("graduation", "Graduation", { pinned: true, 
         children: [
-          c("balloons", "Balloons"),
+          c("graduation-balloons", "Balloons"),
           c("college", "College", {
             children: leaves([
               ["fsu", "FSU"],
@@ -330,7 +330,7 @@ export const CATALOG: Category[] = [
               ["ut", "UT"],
             ]),
           }),
-          c("generic", "Generic"),
+          c("generic-graduation", "Generic"),
           c("highschool", "High School", {
             children: leaves([
               ["armwood", "Armwood"],
