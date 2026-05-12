@@ -345,13 +345,13 @@ function CategoryPanel({
         left: anchorLeft,
         width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
         transitionProperty: "opacity, transform",
-        transitionDuration: "320ms",
-        transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+        transitionDuration: "420ms",
+        transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
         transformOrigin: "top left",
         opacity: isOpen ? 1 : 0,
         transform: isOpen
           ? "translateY(0) scale(1)"
-          : "translateY(-8px) scale(0.985)",
+          : "translateY(-10px) scale(0.98)",
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
