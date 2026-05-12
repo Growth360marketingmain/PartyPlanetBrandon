@@ -173,7 +173,7 @@ const Hero = () => {
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
         <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]">
           {/* Left: Memorial Day · America 250 video card */}
-          <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
+          <div className="aspect-[2/1] sm:aspect-[2.1/1] md:aspect-[2.2/1] lg:aspect-auto lg:h-full">
             <HeroCard
               href="#"
               label="Shop Memorial Day · America 250 collection"
@@ -190,9 +190,9 @@ const Hero = () => {
                 playsInline
                 preload="auto"
                 aria-label="Memorial Day — Honoring America's 250th anniversary"
-                className={`absolute inset-0 h-full w-full object-cover object-center ${heroVideoMotion}`}
+                className={`absolute inset-0 h-full w-full object-contain object-center ${heroVideoMotion}`}
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1430]/70 via-transparent to-transparent" />
             </HeroCard>
           </div>
 
