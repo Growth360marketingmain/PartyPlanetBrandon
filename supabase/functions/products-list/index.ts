@@ -39,6 +39,9 @@ const HIDDEN_BUILDER_SLUGS = [
 ];
 
 const TIER_SLUGS = new Set(["standard", "super-shape", "jumbo", "jumbo-plus", "airloonz-airwalker"]);
+// Shape-leaf slugs are derived from product names (Anagram brand shapes).
+// They may not exist as Woo categories but are valid storefront filters.
+const DERIVED_LEAF_SLUGS = new Set(["orbz", "cubez", "diamondz"]);
 
 // ---------- approved virtual-group helpers ----------
 
