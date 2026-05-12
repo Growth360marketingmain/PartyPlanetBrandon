@@ -77,10 +77,11 @@ Deno.serve(async (req) => {
   let unparseable = 0;
   const skippedExamples: string[] = [];
 
+  // First pass: classify, accumulate writes.
+  const writes: Array<{ id: string; next: string[] }> = [];
   for (const r of scanRows) {
     const tier = deriveMylarTierSlug({ name: r.name, categorySlugs: r.category_slugs ?? [] });
     if (!tier) {
-      // Either latex (excluded) or no parseable size + not airwalker.
       const slugs = (r.category_slugs ?? []).map((s: string) => s.toLowerCase());
       if (!slugs.includes("latex")) {
         unparseable++;
@@ -92,11 +93,20 @@ Deno.serve(async (req) => {
     const existing: string[] = r.derived_category_slugs ?? [];
     if (existing.includes(tier)) { unchanged++; continue; }
     if (dry) { updated++; continue; }
-    const next = Array.from(new Set([...existing, tier]));
-    const { error: uErr } = await supabase
-      .from("products").update({ derived_category_slugs: next }).eq("id", r.id);
-    if (uErr) return json(500, { error: uErr.message, at: r.id });
-    updated++;
+    writes.push({ id: r.id, next: Array.from(new Set([...existing, tier])) });
+  }
+
+  // Parallel batched writes to stay under wall-clock limits.
+  const concurrency = 25;
+  for (let i = 0; i < writes.length; i += concurrency) {
+    const chunk = writes.slice(i, i + concurrency);
+    const results = await Promise.all(chunk.map((w) =>
+      supabase.from("products").update({ derived_category_slugs: w.next }).eq("id", w.id)
+    ));
+    for (const res of results) {
+      if (res.error) return json(500, { error: res.error.message, doneSoFar: updated });
+      updated++;
+    }
   }
 
   return json(200, {
