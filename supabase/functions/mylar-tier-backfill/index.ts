@@ -8,7 +8,7 @@
 //           ?limit=N → cap rows scanned (default: all)
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { deriveMylarTierSlug } from "../_shared/mylarTierRules.ts";
+import { deriveMylarTierSlug, deriveShapeLeafSlugs, SHAPE_LEAF_SLUGS } from "../_shared/mylarTierRules.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -71,6 +71,7 @@ Deno.serve(async (req) => {
 
   const counts: Record<string, number> = {
     standard: 0, "super-shape": 0, jumbo: 0, "jumbo-plus": 0, "airloonz-airwalker": 0,
+    orbz: 0, cubez: 0, diamondz: 0,
   };
   let updated = 0;
   let unchanged = 0;
@@ -78,15 +79,17 @@ Deno.serve(async (req) => {
   const skippedExamples: string[] = [];
 
   const ALL_TIERS = ["standard", "super-shape", "jumbo", "jumbo-plus", "airloonz-airwalker"];
+  const ALL_DERIVED = [...ALL_TIERS, ...SHAPE_LEAF_SLUGS];
 
   // First pass: classify, accumulate writes.
   const writes: Array<{ id: string; next: string[] }> = [];
   for (const r of scanRows) {
     const tier = deriveMylarTierSlug({ name: r.name, categorySlugs: r.category_slugs ?? [] });
+    const leaves = deriveShapeLeafSlugs({ name: r.name, categorySlugs: r.category_slugs ?? [] });
     const existing: string[] = r.derived_category_slugs ?? [];
-    // Strip any stale tier slugs so a misclassified product gets corrected.
-    const cleaned = existing.filter((s) => !ALL_TIERS.includes(s));
-    if (!tier) {
+    // Strip any stale tier/shape-leaf slugs so misclassified products get corrected.
+    const cleaned = existing.filter((s) => !ALL_DERIVED.includes(s));
+    if (!tier && leaves.length === 0) {
       const slugs = (r.category_slugs ?? []).map((s: string) => s.toLowerCase());
       if (!slugs.includes("latex")) {
         unparseable++;
@@ -99,8 +102,12 @@ Deno.serve(async (req) => {
       }
       continue;
     }
-    counts[tier]++;
-    const next = Array.from(new Set([...cleaned, tier]));
+    if (tier) counts[tier]++;
+    for (const leaf of leaves) counts[leaf]++;
+    const merged = new Set<string>(cleaned);
+    if (tier) merged.add(tier);
+    for (const leaf of leaves) merged.add(leaf);
+    const next = Array.from(merged);
     // Equal sets (same length, same members) → unchanged.
     const same = next.length === existing.length && next.every((s) => existing.includes(s));
     if (same) { unchanged++; continue; }
