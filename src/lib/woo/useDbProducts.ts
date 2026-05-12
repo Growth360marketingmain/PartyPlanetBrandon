@@ -83,9 +83,6 @@ export type DbQueryOpts = {
   facets?: Record<string, string[]>;
 };
 
-const isUncategorized = (s?: string | null) =>
-  !!s && s.trim().toLowerCase() === "uncategorized";
-
 export function dbRowToProduct(r: DbProductRow, opts?: { matchedSize?: string }): Product {
   // For variable products, regular_price is often 0 — fall back to current price.
   const regular = Number(r.regular_price ?? 0) || 0;
