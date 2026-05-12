@@ -23,6 +23,10 @@ const TIER_KEYWORDS: Array<[RegExp, MylarTierSlug]> = [
   [/jumbo\s*\+|jumbo\s*plus/i, "jumbo-plus"],
   [/\bjumbo\b/i, "jumbo"],
   [/super\s*shape/i, "super-shape"],
+  // Bubble balloons are 20–24" → super-shape.
+  [/\bbubble\b/i, "super-shape"],
+  // Orbz (16") and Cubez (15") round mylars → standard tier.
+  [/\borbz\b|\bcubez\b/i, "standard"],
   // "standard" alone is too generic to infer from name — skip.
 ];
 
@@ -38,6 +42,24 @@ export function parseInchesFromName(name: string | null | undefined): number | n
   while ((m = re.exec(s)) !== null) {
     const n = Math.floor(Number(m[1]));
     if (Number.isFinite(n) && n > max) max = n;
+  }
+  // Centimeter dimensions, e.g. "(75X84CM)" → take largest, convert to inches.
+  const cmRe = /(\d{2,3}(?:\.\d+)?)\s*cm\b/gi;
+  while ((m = cmRe.exec(s)) !== null) {
+    const cm = Number(m[1]);
+    if (Number.isFinite(cm)) {
+      const n = Math.floor(cm / 2.54);
+      if (n > max) max = n;
+    }
+  }
+  // Also scan multi-dim "AxBcm" / "AxBCM" patterns and pick largest.
+  const cmPairRe = /(\d{2,3})\s*[xX×]\s*(\d{2,3})\s*cm\b/gi;
+  while ((m = cmPairRe.exec(s)) !== null) {
+    const cm = Math.max(Number(m[1]), Number(m[2]));
+    if (Number.isFinite(cm)) {
+      const n = Math.floor(cm / 2.54);
+      if (n > max) max = n;
+    }
   }
   return max === -Infinity ? null : max;
 }
