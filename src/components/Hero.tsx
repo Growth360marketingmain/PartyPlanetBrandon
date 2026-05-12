@@ -107,8 +107,6 @@ const Hero = () => {
                 decoding="async"
                 className={`absolute inset-y-0 right-0 h-full w-[58%] sm:w-[54%] md:w-[52%] lg:w-[55%] object-cover object-right ${mediaMotion}`}
               />
-              {/* Narrow left-side fade only behind the type so the bouquet stays vivid */}
-              <div className="pointer-events-none absolute inset-y-0 left-0 w-[48%] bg-gradient-to-r from-[#f1e7d6] via-[#f1e7d6]/90 to-transparent" />
 
               {/* Editorial copy block, left-aligned */}
               <div className="absolute inset-y-0 left-0 z-10 flex w-[55%] flex-col justify-center px-4 sm:px-5 md:px-8 lg:px-10">
