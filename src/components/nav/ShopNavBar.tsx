@@ -443,14 +443,14 @@ function PanelContent({
                 </span>
               </div>
 
-              {/* Middle: image cut-out as a "sticker" — contain so nothing is cropped */}
-              <div className={`relative mx-6 flex-1 overflow-hidden rounded-[20px] ${theme.heroSticker} ring-4 ring-white/70 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.35)]`}>
+              {/* Middle: full-bleed image sticker — flush edges, no padding */}
+              <div className="relative mx-6 flex-1 overflow-hidden rounded-[20px] ring-4 ring-white/70 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.35)]">
                 <img
                   src={theme.image}
                   alt={theme.title}
                   loading="eager"
                   decoding="async"
-                  className="absolute inset-0 h-full w-full object-contain object-center p-1 transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                 />
               </div>
 
