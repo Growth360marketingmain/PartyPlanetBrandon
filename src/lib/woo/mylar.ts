@@ -79,12 +79,20 @@ export function inflationTierForSize(
   if (s.includes("jumbo plus") || s.includes("jumbo+")) return "jumbo_plus";
   if (s.includes("jumbo")) return "jumbo";
   if (s.includes("super")) return "super";
-  const m = s.match(/(\d{1,3})/);
-  const inches = m ? Number(m[1]) : NaN;
+  // Use the LARGEST inch value found (handles e.g. "32x29 inch").
+  const matches = [...(sizeRaw ?? "").matchAll(/(\d{1,3})/g)].map((m) => Number(m[1]));
+  const haystackInches = [...(hints?.name ?? "").matchAll(/(\d{1,3})\s*(?:''|"|in\b|inch\b|inches\b)/gi)]
+    .map((m) => Number(m[1]));
+  const inches = Math.max(
+    ...matches.filter(Number.isFinite),
+    ...haystackInches.filter(Number.isFinite),
+    -Infinity,
+  );
   if (Number.isFinite(inches)) {
-    if (inches >= 40) return "jumbo_plus";
-    if (inches >= 27) return "jumbo";
-    if (inches >= 19) return "super";
+    if (inches >= 43) return "jumbo_plus";
+    if (inches >= 36) return "jumbo";
+    if (inches >= 20) return "super";
+    if (inches >= 17) return "standard";
   }
   return "standard";
 }
