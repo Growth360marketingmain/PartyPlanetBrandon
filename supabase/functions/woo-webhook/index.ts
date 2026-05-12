@@ -1,11 +1,12 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { deriveBirthdayCategories } from "../_shared/birthdayCharacterKeywords.ts";
-import { deriveMylarTierSlug } from "../_shared/mylarTierRules.ts";
+import { deriveMylarTierSlug, deriveShapeLeafSlugs } from "../_shared/mylarTierRules.ts";
 
 function mergeDerived(name: string | null | undefined, categorySlugs: string[]): string[] {
   const set = new Set<string>(deriveBirthdayCategories(name));
   const tier = deriveMylarTierSlug({ name, categorySlugs });
   if (tier) set.add(tier);
+  for (const leaf of deriveShapeLeafSlugs({ name, categorySlugs })) set.add(leaf);
   return Array.from(set);
 }
 
