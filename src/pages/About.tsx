@@ -423,16 +423,16 @@ export default function About() {
                 </div>
               </div>
 
-              {/* Map-ish visual */}
+              {/* Shop interior visual */}
               <div className="relative">
-                <div className="relative overflow-hidden rounded-[28px] ring-1 ring-foreground/[0.06] shadow-pop">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] ring-1 ring-foreground/[0.06] shadow-pop">
                   <img
-                    src={heroBalloons}
-                    alt="Balloon bouquet in Tampa Bay"
-                    className="w-full object-cover"
+                    src={shopInteriorImg}
+                    alt="Inside the Party Planet shop in Brandon, FL"
+                    className="absolute inset-0 h-full w-full object-cover"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-tr from-foreground/20 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-tr from-foreground/25 via-transparent to-transparent" />
                 </div>
                 {/* Floating badge */}
                 <div className="absolute -bottom-4 left-6 sm:bottom-6 sm:left-8 inline-flex items-center gap-3 rounded-2xl border border-foreground/[0.07] bg-card px-5 py-4 shadow-[0_2px_8px_-4px_rgba(15,23,42,0.08),0_24px_48px_-28px_rgba(15,23,42,0.25)]">
