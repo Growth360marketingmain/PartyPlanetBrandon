@@ -1,11 +1,8 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
-import heroGraduation from "@/assets/hero-graduation.jpg";
-import heroGraduationVideo from "@/assets/hero-graduation.mp4.asset.json";
-import heroAmerica250 from "@/assets/hero-america-250.jpg";
-import heroAmerica250Video from "@/assets/hero-america-250-bg.mp4.asset.json";
 import heroBalloons from "@/assets/hero-balloons.jpg";
+import America250Card from "./hero/America250Card";
 
 type HeroCardProps = {
   href: string;
@@ -23,95 +20,6 @@ const mediaMotion =
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
-
-function useAutoplayVideo() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    // Required for cross-browser autoplay (Safari/iOS especially).
-    // Set both the property AND the attribute — Safari needs the attribute
-    // present at the time `play()` is called.
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-    video.setAttribute("muted", "");
-    video.setAttribute("playsinline", "");
-    video.setAttribute("webkit-playsinline", "");
-    video.setAttribute("disableRemotePlayback", "");
-
-    let cancelled = false;
-
-    const tryPlay = () => {
-      if (cancelled || video.paused === false) return;
-      // Re-assert muted right before play() — some extensions/devtools flip it.
-      video.muted = true;
-      const p = video.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(() => {
-          // Autoplay blocked — poster keeps the hero looking good.
-          // We'll retry on the next user interaction or visibility change.
-        });
-      }
-    };
-
-    // Initial attempt + retries as the media becomes ready
-    tryPlay();
-    video.addEventListener("loadedmetadata", tryPlay);
-    video.addEventListener("canplay", tryPlay);
-    video.addEventListener("canplaythrough", tryPlay);
-
-    // Retry on first user gesture (covers strict mobile autoplay policies)
-    const onInteraction = () => tryPlay();
-    const interactionOpts: AddEventListenerOptions = { once: true, passive: true };
-    window.addEventListener("pointerdown", onInteraction, interactionOpts);
-    window.addEventListener("touchstart", onInteraction, interactionOpts);
-    window.addEventListener("keydown", onInteraction, interactionOpts);
-    window.addEventListener("scroll", onInteraction, interactionOpts);
-
-    // Pause when tab is hidden, resume when visible
-    const onVisibility = () => {
-      if (document.hidden) {
-        if (!video.paused) video.pause();
-      } else {
-        tryPlay();
-      }
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-
-    // Pause when scrolled out of view; resume when back
-    const io =
-      typeof IntersectionObserver !== "undefined"
-        ? new IntersectionObserver(
-            (entries) => {
-              for (const entry of entries) {
-                if (entry.isIntersecting) tryPlay();
-                else if (!video.paused) video.pause();
-              }
-            },
-            { threshold: 0.15 },
-          )
-        : null;
-    io?.observe(video);
-
-    return () => {
-      cancelled = true;
-      video.removeEventListener("loadedmetadata", tryPlay);
-      video.removeEventListener("canplay", tryPlay);
-      video.removeEventListener("canplaythrough", tryPlay);
-      window.removeEventListener("pointerdown", onInteraction);
-      window.removeEventListener("touchstart", onInteraction);
-      window.removeEventListener("keydown", onInteraction);
-      window.removeEventListener("scroll", onInteraction);
-      document.removeEventListener("visibilitychange", onVisibility);
-      io?.disconnect();
-    };
-  }, []);
-
-  return videoRef;
-}
 
 function HeroCta({
   children,
@@ -159,7 +67,6 @@ function HeroCard({
 }
 
 const Hero = () => {
-  const videoRef = useAutoplayVideo();
   const headingId = useId();
 
   return (
@@ -176,49 +83,9 @@ const Hero = () => {
               href="#"
               label="Shop Memorial Day · America 250 collection"
               cta="Shop Memorial Day"
-              backgroundClass="bg-[#0b1430]"
+              backgroundClass="bg-[#05091c]"
             >
-              <video
-                ref={videoRef}
-                src={heroAmerica250Video.url}
-                poster={heroAmerica250}
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                aria-label="Memorial Day — Honoring America's 250th anniversary"
-                className="absolute inset-0 h-full w-full object-cover object-center"
-              />
-              {/* Subtle radial vignette so overlaid type stays legible */}
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_30%,_rgba(11,20,48,0.55)_85%)]" />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1430]/70 via-transparent to-[#0b1430]/30" />
-
-              {/* Overlaid America 250 / Memorial Day typography */}
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center">
-                <p className="font-sans text-[clamp(9px,1.2vw,12px)] font-semibold uppercase tracking-[0.42em] text-amber-200/90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
-                  ★ ★ ★ ★ ★
-                </p>
-                <p className="mt-2 font-sans text-[clamp(14px,2.4vw,22px)] font-bold uppercase tracking-[0.32em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
-                  America
-                </p>
-                <p
-                  className="mt-1 font-serif font-black leading-none tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-300 to-amber-500 drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]"
-                  style={{ fontSize: "clamp(56px, 11vw, 132px)" }}
-                >
-                  250
-                </p>
-                <div className="mt-3 h-px w-[min(72%,420px)] bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />
-                <p className="mt-3 font-sans text-[clamp(9px,1.1vw,12px)] font-semibold uppercase tracking-[0.32em] text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]">
-                  Celebrating 250 Years of <span className="text-amber-200">Freedom, Courage &amp; Unity</span>
-                </p>
-                <p className="mt-3 font-serif text-[clamp(16px,2.6vw,28px)] font-bold uppercase tracking-[0.28em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
-                  Memorial Day
-                </p>
-                <p className="mt-1 font-sans text-[clamp(8px,0.95vw,11px)] uppercase tracking-[0.26em] text-white/75 drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]">
-                  Honoring their sacrifice · Forever grateful
-                </p>
-              </div>
+              <America250Card />
             </HeroCard>
           </div>
 
