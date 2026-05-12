@@ -42,7 +42,7 @@ import customImg from "@/assets/mega-menu/v2/custom-printing.webp";
  */
 
 const OPEN_DELAY = 60;
-const CLOSE_DELAY = 160;
+const CLOSE_DELAY = 180;
 const TILE_LIMIT = 12;
 const PANEL_MAX_WIDTH = 1180;
 const VIEWPORT_PAD = 16;
