@@ -424,12 +424,12 @@ function PickGrid({
           type="button"
           onClick={onAdd}
           aria-label={`${placeholder}. Tap to choose.`}
-          className="focus-ring group relative flex aspect-square w-full max-w-[180px] flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border-subtle bg-[linear-gradient(135deg,hsl(var(--cream)/0.5),hsl(var(--background)))] p-4 text-foreground/55 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-out motion-safe:hover:-translate-y-0.5 hover:border-foreground/55 hover:bg-background hover:text-foreground hover:shadow-[0_14px_32px_-14px_hsl(var(--foreground)/0.3)]"
+          className="focus-ring group relative flex aspect-square w-full max-w-[180px] flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-sage/35 bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.35),hsl(var(--background)))] p-4 transition-[transform,box-shadow,border-color,background-color] duration-300 ease-out motion-safe:hover:-translate-y-0.5 hover:border-sage hover:bg-sage-soft/30 hover:shadow-[0_14px_32px_-14px_hsl(var(--sage)/0.35)]"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-background text-foreground/55 ring-1 ring-border-subtle transition-[transform,background-color,color,box-shadow] duration-300 group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground motion-safe:group-hover:scale-110">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-cream-banner text-sage ring-1 ring-sage/20 shadow-[0_2px_8px_-2px_hsl(var(--sage)/0.25)] transition-transform duration-300 motion-safe:group-hover:scale-110">
             <Plus className="h-5 w-5" strokeWidth={2.25} />
           </span>
-          <span className="mt-3 text-center text-[11.5px] font-semibold uppercase tracking-[0.16em] text-foreground/55 transition-colors group-hover:text-foreground/85">
+          <span className="mt-3 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-sage transition-colors">
             {placeholder}
           </span>
         </button>
@@ -483,12 +483,12 @@ function PickGrid({
               key={i}
               type="button"
               onClick={onAdd}
-              className="group flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-subtle/80 bg-cream/30 p-2 text-center text-foreground/50 transition-all hover:-translate-y-0.5 hover:border-foreground/50 hover:bg-background hover:text-foreground hover:shadow-[0_4px_14px_-6px_hsl(var(--foreground)/0.18)]"
+              className="group flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-sage/30 bg-sage-soft/20 p-2 text-center transition-all hover:-translate-y-0.5 hover:border-sage hover:bg-sage-soft/40 hover:shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.28)]"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-background ring-1 ring-border-subtle group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-cream-banner text-sage ring-1 ring-sage/20">
                 <Plus className="h-3.5 w-3.5" strokeWidth={2.25} />
               </span>
-              <span className="text-[9.5px] font-semibold uppercase tracking-[0.12em]">{placeholder}</span>
+              <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-sage">{placeholder}</span>
             </button>
           );
         }
