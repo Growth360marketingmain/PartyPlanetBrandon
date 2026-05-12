@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import heroGraduation from "@/assets/hero-graduation.jpg";
 import heroGraduationVideo from "@/assets/hero-graduation.mp4.asset.json";
 import heroAmerica250 from "@/assets/hero-america-250.jpg";
-import heroAmerica250Video from "@/assets/hero-america-250.mp4.asset.json";
+import heroAmerica250Video from "@/assets/hero-america-250-bg.mp4.asset.json";
 import heroBalloons from "@/assets/hero-balloons.jpg";
 
 type HeroCardProps = {
@@ -21,12 +21,10 @@ type HeroCardProps = {
 const mediaMotion =
   "transition-transform duration-[1600ms] ease-out will-change-transform group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100";
 
-const heroVideoMotion = "";
-
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-function useAutoplayVideo() {
+function useAutoplayVideo(extraSetup?: (video: HTMLVideoElement) => (() => void) | void) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -98,6 +96,8 @@ function useAutoplayVideo() {
         : null;
     io?.observe(video);
 
+    const cleanupExtra = extraSetup?.(video);
+
     return () => {
       cancelled = true;
       video.removeEventListener("loadedmetadata", tryPlay);
@@ -109,8 +109,9 @@ function useAutoplayVideo() {
       window.removeEventListener("scroll", onInteraction);
       document.removeEventListener("visibilitychange", onVisibility);
       io?.disconnect();
+      if (typeof cleanupExtra === "function") cleanupExtra();
     };
-  }, []);
+  }, [extraSetup]);
 
   return videoRef;
 }
