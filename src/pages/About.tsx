@@ -5,12 +5,17 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BrandLogo from "@/components/brand/BrandLogo";
 
+import heroArchImg from "@/assets/about-hero-arch.jpg";
+import shopInteriorImg from "@/assets/about-shop-interior.jpg";
+import craftHandsImg from "@/assets/about-craft-hands.jpg";
 import archImg from "@/assets/work/balloon-arch-pastel.jpg";
 import bouquetImg from "@/assets/work/balloon-bouquet-gold.jpg";
 import wallImg from "@/assets/work/balloon-wall-sage.jpg";
 import blackGoldImg from "@/assets/work/balloon-black-gold.jpg";
-import heroBalloons from "@/assets/hero-balloons.jpg";
-import categoryBalloons from "@/assets/category-balloons.jpg";
+import babyShowerImg from "@/assets/work/balloon-baby-shower.jpg";
+import rainbowKidsImg from "@/assets/work/balloon-rainbow-kids.jpg";
+import tropicalImg from "@/assets/work/balloon-tropical.jpg";
+import columnImg from "@/assets/work/balloon-column.jpg";
 
 const VALUE_PILLARS = [
   {
@@ -53,101 +58,99 @@ export default function About() {
 
       <main>
         {/* ═══════════════════════════════════════════════════════════════
-           HERO — Brand story opener
+           HERO — Editorial magazine cover
            ═══════════════════════════════════════════════════════════════ */}
         <section className="relative w-full overflow-hidden bg-background">
-          {/* Top gradient bleed */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-party-green/[0.06] to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-sage/[0.07] via-party-green/[0.03] to-transparent" />
 
-          <div className="relative mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 pt-16 md:pt-24 pb-12 md:pb-20">
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14 items-center">
-              {/* Text block */}
-              <div className="lg:col-span-6 xl:col-span-5">
-                <div className="inline-flex items-center gap-2 rounded-full border border-foreground/10 bg-card/60 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/60">
-                  <Sparkles className="h-3.5 w-3.5 text-sage" />
-                  Our story
+          <div className="relative mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 pt-12 md:pt-16 pb-16 md:pb-24">
+            {/* Eyebrow centered */}
+            <div className="flex justify-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-foreground/10 bg-card/70 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.2em] text-foreground/60 backdrop-blur-sm">
+                <Sparkles className="h-3.5 w-3.5 text-sage" />
+                Our story
+              </div>
+            </div>
+
+            {/* Display headline centered */}
+            <h1
+              className="mt-6 mx-auto max-w-5xl text-center font-display font-light leading-[0.95] tracking-tight text-foreground"
+              style={{ fontSize: "clamp(48px, 8vw, 112px)" }}
+            >
+              We don't just sell parties.
+              <br />
+              <span className="italic text-sage">We deliver them.</span>
+            </h1>
+
+            <p className="mt-7 mx-auto max-w-xl text-center text-[15.5px] leading-relaxed text-foreground/65">
+              Party Planet started with a simple belief: every milestone deserves to look as
+              special as it feels. From a small balloon shop in Brandon to Tampa Bay's most
+              trusted name in celebrations.
+            </p>
+
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+              <Link
+                to="/shop"
+                className="group inline-flex items-center gap-2 rounded-full bg-foreground px-7 py-3.5 text-[13px] font-semibold tracking-tight text-background transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-18px_rgba(15,23,42,0.5)]"
+              >
+                Shop the store
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <a
+                href="tel:8133247325"
+                className="inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-card/60 px-6 py-3.5 text-[13px] font-semibold text-foreground/80 backdrop-blur-sm transition-all hover:border-foreground/30 hover:text-foreground"
+              >
+                <Phone className="h-4 w-4" />
+                (813) 324-7325
+              </a>
+            </div>
+
+            {/* Magazine-cover image: full bleed wide */}
+            <div className="mt-14 md:mt-20 relative">
+              <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[28px] ring-1 ring-foreground/10 shadow-pop">
+                <img
+                  src={heroArchImg}
+                  alt="Elegant sage and blush balloon arch over a beautifully styled celebration table"
+                  className="absolute inset-0 h-full w-full object-cover"
+                  loading="eager"
+                  width={1600}
+                  height={900}
+                />
+                <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
+
+                {/* Bottom-left location badge */}
+                <div className="absolute bottom-5 left-5 sm:bottom-7 sm:left-8">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground shadow-md backdrop-blur-sm">
+                    <MapPin className="h-3 w-3 text-sage" />
+                    Brandon, FL · Tampa Bay
+                  </span>
                 </div>
 
-                <h1
-                  className="mt-5 font-display font-light leading-[0.95] tracking-tight text-foreground"
-                  style={{ fontSize: "clamp(44px, 6.5vw, 80px)" }}
-                >
-                  We don't just sell
-                  <br />
-                  <span className="italic text-sage">parties.</span>
-                  <br />
-                  We deliver them.
-                </h1>
-
-                <p className="mt-6 max-w-md text-[15px] leading-relaxed text-foreground/65">
-                  Party Planet started with a simple belief: every milestone deserves to look as
-                  special as it feels. What began as a small balloon shop in Brandon has grown
-                  into Tampa Bay's most trusted name for celebrations of every size.
-                </p>
-
-                <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <Link
-                    to="/shop"
-                    className="group inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-[13px] font-semibold tracking-tight text-background transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-18px_rgba(15,23,42,0.5)]"
-                  >
-                    Shop now
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                  </Link>
-                  <a
-                    href="tel:8133247325"
-                    className="inline-flex items-center gap-2 text-[13px] font-semibold text-foreground/70 transition-colors hover:text-foreground"
-                  >
-                    <Phone className="h-4 w-4" />
-                    (813) 324-7325
-                  </a>
+                {/* Bottom-right caption */}
+                <div className="hidden sm:block absolute bottom-7 right-8 text-right">
+                  <p className="font-display italic text-white/90 text-[15px] tracking-wide">
+                    "Hand-built celebrations, since day one."
+                  </p>
                 </div>
               </div>
 
-              {/* Hero image collage */}
-              <div className="lg:col-span-6 xl:col-span-7">
-                <div className="relative grid grid-cols-12 gap-3 sm:gap-4">
-                  {/* Large left image */}
-                  <div className="col-span-7 row-span-2">
-                    <div className="relative h-full min-h-[280px] sm:min-h-[360px] overflow-hidden rounded-[24px] ring-1 ring-foreground/[0.06] shadow-pop">
-                      <img
-                        src={archImg}
-                        alt="Pastel balloon arch installation at a party"
-                        className="h-full w-full object-cover"
-                        loading="eager"
-                      />
-                      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/40 to-transparent" />
-                      <div className="absolute bottom-4 left-4 sm:bottom-5 sm:left-5">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground shadow-sm backdrop-blur-sm">
-                          <MapPin className="h-3 w-3 text-sage" />
-                          Brandon, FL
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Top right */}
-                  <div className="col-span-5">
-                    <div className="relative h-[130px] sm:h-[172px] overflow-hidden rounded-[20px] ring-1 ring-foreground/[0.06] shadow-soft">
-                      <img
-                        src={bouquetImg}
-                        alt="Gold and black balloon bouquet"
-                        className="h-full w-full object-cover"
-                        loading="eager"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Bottom right */}
-                  <div className="col-span-5">
-                    <div className="relative h-[130px] sm:h-[172px] overflow-hidden rounded-[20px] ring-1 ring-foreground/[0.06] shadow-soft">
-                      <img
-                        src={blackGoldImg}
-                        alt="Black and gold balloon installation"
-                        className="h-full w-full object-cover"
-                        loading="eager"
-                      />
-                    </div>
-                  </div>
+              {/* Two supporting images underneath */}
+              <div className="mt-4 grid grid-cols-2 gap-4">
+                <div className="relative aspect-[4/3] sm:aspect-[16/10] overflow-hidden rounded-[20px] ring-1 ring-foreground/10 shadow-card">
+                  <img
+                    src={bouquetImg}
+                    alt="Gold balloon bouquet"
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <div className="relative aspect-[4/3] sm:aspect-[16/10] overflow-hidden rounded-[20px] ring-1 ring-foreground/10 shadow-card">
+                  <img
+                    src={blackGoldImg}
+                    alt="Black and gold balloon installation"
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
                 </div>
               </div>
             </div>
@@ -182,11 +185,20 @@ export default function About() {
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-20 items-center">
               {/* Image side */}
               <div className="relative order-2 lg:order-1">
-                <div className="relative overflow-hidden rounded-[28px] ring-1 ring-foreground/[0.06] shadow-pop">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] ring-1 ring-foreground/[0.06] shadow-pop">
+                  <img
+                    src={craftHandsImg}
+                    alt="Hands tying ribbons on a colorful balloon bouquet"
+                    className="absolute inset-0 h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                {/* Secondary inset image (hidden on small) */}
+                <div className="hidden md:block absolute -top-6 -left-6 w-[42%] aspect-[4/5] overflow-hidden rounded-[20px] ring-4 ring-background shadow-card">
                   <img
                     src={wallImg}
-                    alt="Sage green organic balloon wall installation"
-                    className="w-full object-cover"
+                    alt="Sage green organic balloon wall"
+                    className="h-full w-full object-cover"
                     loading="lazy"
                   />
                 </div>
@@ -266,16 +278,16 @@ export default function About() {
             <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {/* Card 1 */}
               <ServiceCard
-                image={heroBalloons}
-                alt="Balloon bouquet display"
+                image={rainbowKidsImg}
+                alt="Rainbow balloon bouquet"
                 title="Balloons"
                 description="Latex bags, mylar shapes, numbers, letters, and custom bouquets. Inflated and ready, or DIY — your call."
                 href="/shop/balloons"
               />
               {/* Card 2 */}
               <ServiceCard
-                image={categoryBalloons}
-                alt="Birthday party setup"
+                image={babyShowerImg}
+                alt="Baby shower balloon decor"
                 title="Birthdays & Themes"
                 description="From first birthdays to milestone decades. Themed tableware, banners, backdrops, and matching decor."
                 href="/shop/birthdays"
@@ -420,16 +432,16 @@ export default function About() {
                 </div>
               </div>
 
-              {/* Map-ish visual */}
+              {/* Shop interior visual */}
               <div className="relative">
-                <div className="relative overflow-hidden rounded-[28px] ring-1 ring-foreground/[0.06] shadow-pop">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] ring-1 ring-foreground/[0.06] shadow-pop">
                   <img
-                    src={heroBalloons}
-                    alt="Balloon bouquet in Tampa Bay"
-                    className="w-full object-cover"
+                    src={shopInteriorImg}
+                    alt="Inside the Party Planet shop in Brandon, FL"
+                    className="absolute inset-0 h-full w-full object-cover"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-tr from-foreground/20 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-tr from-foreground/25 via-transparent to-transparent" />
                 </div>
                 {/* Floating badge */}
                 <div className="absolute -bottom-4 left-6 sm:bottom-6 sm:left-8 inline-flex items-center gap-3 rounded-2xl border border-foreground/[0.07] bg-card px-5 py-4 shadow-[0_2px_8px_-4px_rgba(15,23,42,0.08),0_24px_48px_-28px_rgba(15,23,42,0.25)]">
