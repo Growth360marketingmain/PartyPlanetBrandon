@@ -58,94 +58,106 @@ type CatTheme = {
   title: string;
   cta: string;
   href: string;
-  tileBg: string;
-  tileHover: string;
-  heroTint: string;
-  chipText: string;
-  chipBg: string;
-  /** Solid accent color (text + ring) for icon chips inside tiles. */
-  iconAccent: string;
-  /** CSS hsl-ish color for the footer accent bar. */
+  /** Tailwind gradient classes for the playful hero card background. */
+  heroGradient: string;
+  /** Soft sticker color behind the hero image cut-out. */
+  heroSticker: string;
+  /** Eyebrow pill — bright sticker style (bg + text). */
+  pillBg: string;
+  pillText: string;
+  /** Top accent bar color (matches hero). */
   accentBar: string;
   /** Nav-strip icon color (over green bar). */
   navIconClass: string;
+  /** Hover accent color used by tile chips & CTAs. */
+  hoverAccent: string;
 };
 
 const THEME: Record<string, CatTheme> = {
   balloons: {
-    icon: BalloonIcon, image: balloonsImg, eyebrow: "Featured", title: "Custom balloon bouquets",
+    icon: BalloonIcon, image: balloonsImg, eyebrow: "Pop, pop, hooray", title: "Custom balloon bouquets",
     cta: "Build a bouquet", href: "/shop/balloons/bouquets",
-    tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-    heroTint: "from-emerald-900/30 to-emerald-700/10",
-    chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-    iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-    navIconClass: "text-background/85",
+    heroGradient: "from-rose-400 via-pink-500 to-fuchsia-500",
+    heroSticker: "bg-rose-100",
+    pillBg: "bg-yellow-300", pillText: "text-rose-900",
+    accentBar: "bg-rose-500", navIconClass: "text-background/95",
+    hoverAccent: "text-rose-600",
   },
   birthdays: {
-    icon: Cake, image: birthdayImg, eyebrow: "Bestseller", title: "Themed birthday kits",
+    icon: Cake, image: birthdayImg, eyebrow: "Make a wish",  title: "Themed birthday kits",
     cta: "Shop themes", href: "/shop/birthdays",
-    tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-    heroTint: "from-emerald-900/30 to-emerald-700/10",
-    chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-    iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-    navIconClass: "text-background/85",
+    heroGradient: "from-amber-300 via-orange-400 to-rose-400",
+    heroSticker: "bg-amber-50",
+    pillBg: "bg-fuchsia-400", pillText: "text-white",
+    accentBar: "bg-amber-400", navIconClass: "text-background/95",
+    hoverAccent: "text-orange-600",
   },
   costumes: {
-    icon: Ghost, image: costumesImg, eyebrow: "Trending", title: "Halloween & dress-up",
+    icon: Ghost, image: costumesImg, eyebrow: "Dress to impress", title: "Halloween & dress-up",
     cta: "Find your look", href: "/shop/costumes",
-    tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-    heroTint: "from-emerald-900/30 to-emerald-700/10",
-    chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-    iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-    navIconClass: "text-background/85",
+    heroGradient: "from-violet-500 via-purple-500 to-fuchsia-500",
+    heroSticker: "bg-violet-100",
+    pillBg: "bg-lime-300", pillText: "text-violet-900",
+    accentBar: "bg-violet-500", navIconClass: "text-background/95",
+    hoverAccent: "text-violet-600",
   },
   seasonal: {
-    icon: Snowflake, image: seasonalImg, eyebrow: "In season", title: "Holiday décor & supplies",
+    icon: Snowflake, image: seasonalImg, eyebrow: "In season now", title: "Holiday décor & supplies",
     cta: "Shop seasonal", href: "/shop/seasonal",
-    tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-    heroTint: "from-emerald-900/30 to-emerald-700/10",
-    chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-    iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-    navIconClass: "text-background/85",
+    heroGradient: "from-sky-400 via-cyan-400 to-teal-400",
+    heroSticker: "bg-sky-50",
+    pillBg: "bg-rose-400", pillText: "text-white",
+    accentBar: "bg-sky-500", navIconClass: "text-background/95",
+    hoverAccent: "text-sky-600",
   },
   "party-supplies": {
-    icon: PartyPopper, image: partyImg, eyebrow: "Essentials", title: "Tableware, favors & décor",
+    icon: PartyPopper, image: partyImg, eyebrow: "Party essentials", title: "Tableware, favors & décor",
     cta: "Shop supplies", href: "/shop/party-supplies",
-    tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-    heroTint: "from-emerald-900/30 to-emerald-700/10",
-    chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-    iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-    navIconClass: "text-background/85",
+    heroGradient: "from-orange-400 via-rose-400 to-pink-500",
+    heroSticker: "bg-orange-50",
+    pillBg: "bg-cyan-300", pillText: "text-orange-900",
+    accentBar: "bg-orange-500", navIconClass: "text-background/95",
+    hoverAccent: "text-orange-600",
   },
   "themes-occasions": {
-    icon: Heart, image: themesImg, eyebrow: "Plan ahead", title: "Showers, sports & more",
+    icon: Heart, image: themesImg, eyebrow: "Big day energy", title: "Showers, sports & more",
     cta: "Browse occasions", href: "/shop/themes-occasions",
-    tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-    heroTint: "from-emerald-900/30 to-emerald-700/10",
-    chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-    iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-    navIconClass: "text-background/85",
+    heroGradient: "from-pink-400 via-rose-400 to-red-400",
+    heroSticker: "bg-pink-50",
+    pillBg: "bg-amber-300", pillText: "text-pink-900",
+    accentBar: "bg-pink-500", navIconClass: "text-background/95",
+    hoverAccent: "text-pink-600",
   },
   "custom-printing": {
-    icon: Printer, image: customImg, eyebrow: "Made for you", title: "Personalized signs & banners",
+    icon: Printer, image: customImg, eyebrow: "Made just for you", title: "Personalized signs & banners",
     cta: "Start a custom order", href: "/shop/custom-printing",
-    tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-    heroTint: "from-emerald-900/30 to-emerald-700/10",
-    chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-    iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-    navIconClass: "text-background/85",
+    heroGradient: "from-indigo-500 via-blue-500 to-cyan-400",
+    heroSticker: "bg-indigo-50",
+    pillBg: "bg-yellow-300", pillText: "text-indigo-900",
+    accentBar: "bg-indigo-500", navIconClass: "text-background/95",
+    hoverAccent: "text-indigo-600",
   },
 };
 
 const FALLBACK_THEME: CatTheme = {
-  icon: Gift, image: partyImg, eyebrow: "Featured", title: "Shop the collection",
+  icon: Gift, image: partyImg, eyebrow: "Shop the fun", title: "Shop the collection",
   cta: "Explore", href: "/shop",
-  tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-  heroTint: "from-emerald-900/30 to-emerald-700/10",
-  chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-  iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-  navIconClass: "text-background/85",
+  heroGradient: "from-rose-400 via-pink-500 to-fuchsia-500",
+  heroSticker: "bg-rose-100",
+  pillBg: "bg-yellow-300", pillText: "text-rose-900",
+  accentBar: "bg-rose-500", navIconClass: "text-background/95",
+  hoverAccent: "text-rose-600",
 };
+
+/** Candy chip palette — rotated across tiles for fun rainbow accents. */
+const TILE_CHIPS = [
+  { bg: "bg-rose-100",   text: "text-rose-700",   hoverBg: "group-hover:bg-rose-500",   hoverRing: "group-hover:ring-rose-300/70",   shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(244,63,94,0.55)]" },
+  { bg: "bg-amber-100",  text: "text-amber-700",  hoverBg: "group-hover:bg-amber-500",  hoverRing: "group-hover:ring-amber-300/70",  shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(245,158,11,0.55)]" },
+  { bg: "bg-sky-100",    text: "text-sky-700",    hoverBg: "group-hover:bg-sky-500",    hoverRing: "group-hover:ring-sky-300/70",    shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(14,165,233,0.55)]" },
+  { bg: "bg-violet-100", text: "text-violet-700", hoverBg: "group-hover:bg-violet-500", hoverRing: "group-hover:ring-violet-300/70", shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(139,92,246,0.55)]" },
+  { bg: "bg-emerald-100",text: "text-emerald-700",hoverBg: "group-hover:bg-emerald-500",hoverRing: "group-hover:ring-emerald-300/70",shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(16,185,129,0.55)]" },
+  { bg: "bg-pink-100",   text: "text-pink-700",   hoverBg: "group-hover:bg-pink-500",   hoverRing: "group-hover:ring-pink-300/70",   shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(236,72,153,0.55)]" },
+];
 
 export const ShopNavBar = () => {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
