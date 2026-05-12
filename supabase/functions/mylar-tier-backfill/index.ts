@@ -48,16 +48,26 @@ Deno.serve(async (req) => {
   const dry = url.searchParams.get("dry") === "1";
   const limit = Number(url.searchParams.get("limit") ?? 0);
 
-  // Pull only mylar/shape candidates.
-  let q = supabase
-    .from("products")
-    .select("id, name, category_slugs, derived_category_slugs")
-    .or("category_slugs.cs.{mylar},category_slugs.cs.{shapes}")
-    .order("id");
-  if (limit > 0) q = q.limit(limit);
-
-  const { data: rows, error } = await q;
-  if (error) return json(500, { error: error.message });
+  // Pull only mylar/shape candidates. Paginate past PostgREST's 1000-row cap.
+  const rows: Array<{ id: string; name: string | null; category_slugs: string[] | null; derived_category_slugs: string[] | null }> = [];
+  const pageSize = 1000;
+  let from = 0;
+  while (true) {
+    let q = supabase
+      .from("products")
+      .select("id, name, category_slugs, derived_category_slugs")
+      .or("category_slugs.cs.{mylar},category_slugs.cs.{shapes}")
+      .order("id")
+      .range(from, from + pageSize - 1);
+    const { data, error } = await q;
+    if (error) return json(500, { error: error.message });
+    if (!data?.length) break;
+    rows.push(...data);
+    if (data.length < pageSize) break;
+    if (limit > 0 && rows.length >= limit) break;
+    from += pageSize;
+  }
+  const scanRows = limit > 0 ? rows.slice(0, limit) : rows;
 
   const counts: Record<string, number> = {
     standard: 0, "super-shape": 0, jumbo: 0, "jumbo-plus": 0, "airloonz-airwalker": 0,
@@ -67,7 +77,7 @@ Deno.serve(async (req) => {
   let unparseable = 0;
   const skippedExamples: string[] = [];
 
-  for (const r of rows ?? []) {
+  for (const r of scanRows) {
     const tier = deriveMylarTierSlug({ name: r.name, categorySlugs: r.category_slugs ?? [] });
     if (!tier) {
       // Either latex (excluded) or no parseable size + not airwalker.
@@ -91,7 +101,7 @@ Deno.serve(async (req) => {
 
   return json(200, {
     dry,
-    scanned: rows?.length ?? 0,
+    scanned: scanRows.length,
     updated,
     unchanged,
     unparseable,
