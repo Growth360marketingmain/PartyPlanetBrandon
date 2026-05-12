@@ -530,12 +530,12 @@ function LatexPicker({
           type="button"
           onClick={onAdd}
           aria-label="Pick a balloon style"
-          className="focus-ring group relative flex aspect-square w-full max-w-[180px] flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border-subtle bg-[linear-gradient(135deg,hsl(var(--cream)/0.5),hsl(var(--background)))] p-4 text-foreground/55 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-out motion-safe:hover:-translate-y-0.5 hover:border-foreground/55 hover:bg-background hover:text-foreground hover:shadow-[0_14px_32px_-14px_hsl(var(--foreground)/0.3)]"
+          className="focus-ring group relative flex aspect-square w-full max-w-[180px] flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-sage/35 bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.35),hsl(var(--background)))] p-4 transition-[transform,box-shadow,border-color,background-color] duration-300 ease-out motion-safe:hover:-translate-y-0.5 hover:border-sage hover:bg-sage-soft/30 hover:shadow-[0_14px_32px_-14px_hsl(var(--sage)/0.35)]"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-background text-foreground/55 ring-1 ring-border-subtle transition-[transform,background-color,color,box-shadow] duration-300 group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground motion-safe:group-hover:scale-110">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-cream-banner text-sage ring-1 ring-sage/20 shadow-[0_2px_8px_-2px_hsl(var(--sage)/0.25)] transition-transform duration-300 motion-safe:group-hover:scale-110">
             <Plus className="h-5 w-5" strokeWidth={2.25} />
           </span>
-          <span className="mt-3 text-center text-[11.5px] font-semibold uppercase tracking-[0.16em] text-foreground/55 transition-colors group-hover:text-foreground/85">
+          <span className="mt-3 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-sage transition-colors">
             Pick a balloon
           </span>
         </button>
@@ -617,13 +617,13 @@ function LatexPicker({
                 type="button"
                 onClick={onAdd}
                 aria-label="Add another balloon style"
-                className="focus-ring group flex w-full items-center gap-3.5 rounded-2xl border-2 border-dashed border-border-subtle bg-[linear-gradient(135deg,hsl(var(--cream)/0.5),hsl(var(--background)))] p-2.5 text-left text-foreground/55 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-out hover:border-foreground/55 hover:bg-background hover:text-foreground hover:shadow-[0_8px_22px_-12px_hsl(var(--foreground)/0.24)]"
+                className="focus-ring group flex w-full items-center gap-3.5 rounded-2xl border-2 border-dashed border-sage/35 bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.3),hsl(var(--background)))] p-2.5 text-left transition-[transform,box-shadow,border-color,background-color] duration-300 ease-out hover:border-sage hover:bg-sage-soft/30 hover:shadow-[0_8px_22px_-12px_hsl(var(--sage)/0.3)]"
               >
-                <span className="flex h-20 w-20 items-center justify-center rounded-xl bg-background text-foreground/55 ring-1 ring-border-subtle transition-[transform,background-color,color] duration-300 group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground">
+                <span className="flex h-20 w-20 items-center justify-center rounded-xl bg-cream-banner text-sage ring-1 ring-sage/20 shadow-[0_2px_8px_-2px_hsl(var(--sage)/0.2)]">
                   <Plus className="h-5 w-5" strokeWidth={2.25} />
                 </span>
                 <div className="leading-tight">
-                  <p className="text-[13px] font-semibold tracking-[-0.005em]">Add another style</p>
+                  <p className="font-display text-[14px] font-medium tracking-[-0.005em] text-foreground">Add another style</p>
                   <p className="mt-0.5 text-[11px] text-foreground/55">
                     {maxStyles - groups.length} {maxStyles - groups.length === 1 ? "slot" : "slots"} remaining
                   </p>
