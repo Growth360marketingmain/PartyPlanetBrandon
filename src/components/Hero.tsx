@@ -95,22 +95,21 @@ const Hero = () => {
               href="/product/balloon-bouquet"
               label="Shop balloon bouquets"
               cta="Build a bouquet"
-              backgroundClass="bg-[#f4ece0]"
+              backgroundClass="bg-[#f1e7d6]"
               delayClass="[animation-delay:120ms]"
             >
-              {/* Soft luxe backdrop */}
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_40%,#fbf5ea_0%,#f1e7d6_60%,#e6d8be_100%)]" />
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_110%,rgba(180,140,70,0.18)_0%,transparent_55%)]" />
-
-              {/* Bouquet image — anchored right, fully visible */}
+              {/* Bouquet image fills the right side; cream bg matches the card so it blends seamlessly */}
               <img
                 src={heroBalloons}
                 alt="Elegant black, gold and cream balloon bouquet"
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
-                className={`absolute inset-y-0 right-0 h-full w-[55%] sm:w-[50%] lg:w-[55%] object-contain object-right ${mediaMotion}`}
+                className={`absolute inset-y-0 right-0 h-full w-[62%] sm:w-[58%] md:w-[55%] lg:w-[58%] object-cover object-right ${mediaMotion}`}
+                style={{ objectPosition: "right center" }}
               />
+              {/* Soft left-side fade so the cream stays uniform behind the type */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#f1e7d6] via-[#f1e7d6]/85 to-transparent" />
 
               {/* Editorial copy block, left-aligned */}
               <div className="absolute inset-y-0 left-0 z-10 flex w-[55%] flex-col justify-center px-4 sm:px-5 md:px-8 lg:px-10">
