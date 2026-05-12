@@ -105,8 +105,8 @@ const Hero = () => {
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
-                className={`absolute inset-y-0 right-0 h-full w-[62%] sm:w-[58%] md:w-[55%] lg:w-[58%] object-cover object-right ${mediaMotion}`}
-                style={{ objectPosition: "right center" }}
+                className={`absolute inset-y-0 right-[-6%] sm:right-[-4%] lg:right-[-3%] h-full w-[60%] sm:w-[55%] md:w-[52%] lg:w-[54%] object-cover ${mediaMotion}`}
+                style={{ objectPosition: "85% center" }}
               />
               {/* Soft left-side fade so the cream stays uniform behind the type */}
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#f1e7d6] via-[#f1e7d6]/85 to-transparent" />
