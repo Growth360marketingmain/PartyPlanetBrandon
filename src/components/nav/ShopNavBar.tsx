@@ -58,94 +58,106 @@ type CatTheme = {
   title: string;
   cta: string;
   href: string;
-  tileBg: string;
-  tileHover: string;
-  heroTint: string;
-  chipText: string;
-  chipBg: string;
-  /** Solid accent color (text + ring) for icon chips inside tiles. */
-  iconAccent: string;
-  /** CSS hsl-ish color for the footer accent bar. */
+  /** Tailwind gradient classes for the playful hero card background. */
+  heroGradient: string;
+  /** Soft sticker color behind the hero image cut-out. */
+  heroSticker: string;
+  /** Eyebrow pill — bright sticker style (bg + text). */
+  pillBg: string;
+  pillText: string;
+  /** Top accent bar color (matches hero). */
   accentBar: string;
   /** Nav-strip icon color (over green bar). */
   navIconClass: string;
+  /** Hover accent color used by tile chips & CTAs. */
+  hoverAccent: string;
 };
 
 const THEME: Record<string, CatTheme> = {
   balloons: {
-    icon: BalloonIcon, image: balloonsImg, eyebrow: "Featured", title: "Custom balloon bouquets",
+    icon: BalloonIcon, image: balloonsImg, eyebrow: "Pop, pop, hooray", title: "Custom balloon bouquets",
     cta: "Build a bouquet", href: "/shop/balloons/bouquets",
-    tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-    heroTint: "from-emerald-900/30 to-emerald-700/10",
-    chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-    iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-    navIconClass: "text-background/85",
+    heroGradient: "from-rose-400 via-pink-500 to-fuchsia-500",
+    heroSticker: "bg-rose-100",
+    pillBg: "bg-yellow-300", pillText: "text-rose-900",
+    accentBar: "bg-rose-500", navIconClass: "text-background/95",
+    hoverAccent: "text-rose-600",
   },
   birthdays: {
-    icon: Cake, image: birthdayImg, eyebrow: "Bestseller", title: "Themed birthday kits",
+    icon: Cake, image: birthdayImg, eyebrow: "Make a wish",  title: "Themed birthday kits",
     cta: "Shop themes", href: "/shop/birthdays",
-    tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-    heroTint: "from-emerald-900/30 to-emerald-700/10",
-    chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-    iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-    navIconClass: "text-background/85",
+    heroGradient: "from-amber-300 via-orange-400 to-rose-400",
+    heroSticker: "bg-amber-50",
+    pillBg: "bg-fuchsia-400", pillText: "text-white",
+    accentBar: "bg-amber-400", navIconClass: "text-background/95",
+    hoverAccent: "text-orange-600",
   },
   costumes: {
-    icon: Ghost, image: costumesImg, eyebrow: "Trending", title: "Halloween & dress-up",
+    icon: Ghost, image: costumesImg, eyebrow: "Dress to impress", title: "Halloween & dress-up",
     cta: "Find your look", href: "/shop/costumes",
-    tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-    heroTint: "from-emerald-900/30 to-emerald-700/10",
-    chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-    iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-    navIconClass: "text-background/85",
+    heroGradient: "from-violet-500 via-purple-500 to-fuchsia-500",
+    heroSticker: "bg-violet-100",
+    pillBg: "bg-lime-300", pillText: "text-violet-900",
+    accentBar: "bg-violet-500", navIconClass: "text-background/95",
+    hoverAccent: "text-violet-600",
   },
   seasonal: {
-    icon: Snowflake, image: seasonalImg, eyebrow: "In season", title: "Holiday décor & supplies",
+    icon: Snowflake, image: seasonalImg, eyebrow: "In season now", title: "Holiday décor & supplies",
     cta: "Shop seasonal", href: "/shop/seasonal",
-    tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-    heroTint: "from-emerald-900/30 to-emerald-700/10",
-    chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-    iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-    navIconClass: "text-background/85",
+    heroGradient: "from-sky-400 via-cyan-400 to-teal-400",
+    heroSticker: "bg-sky-50",
+    pillBg: "bg-rose-400", pillText: "text-white",
+    accentBar: "bg-sky-500", navIconClass: "text-background/95",
+    hoverAccent: "text-sky-600",
   },
   "party-supplies": {
-    icon: PartyPopper, image: partyImg, eyebrow: "Essentials", title: "Tableware, favors & décor",
+    icon: PartyPopper, image: partyImg, eyebrow: "Party essentials", title: "Tableware, favors & décor",
     cta: "Shop supplies", href: "/shop/party-supplies",
-    tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-    heroTint: "from-emerald-900/30 to-emerald-700/10",
-    chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-    iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-    navIconClass: "text-background/85",
+    heroGradient: "from-orange-400 via-rose-400 to-pink-500",
+    heroSticker: "bg-orange-50",
+    pillBg: "bg-cyan-300", pillText: "text-orange-900",
+    accentBar: "bg-orange-500", navIconClass: "text-background/95",
+    hoverAccent: "text-orange-600",
   },
   "themes-occasions": {
-    icon: Heart, image: themesImg, eyebrow: "Plan ahead", title: "Showers, sports & more",
+    icon: Heart, image: themesImg, eyebrow: "Big day energy", title: "Showers, sports & more",
     cta: "Browse occasions", href: "/shop/themes-occasions",
-    tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-    heroTint: "from-emerald-900/30 to-emerald-700/10",
-    chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-    iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-    navIconClass: "text-background/85",
+    heroGradient: "from-pink-400 via-rose-400 to-red-400",
+    heroSticker: "bg-pink-50",
+    pillBg: "bg-amber-300", pillText: "text-pink-900",
+    accentBar: "bg-pink-500", navIconClass: "text-background/95",
+    hoverAccent: "text-pink-600",
   },
   "custom-printing": {
-    icon: Printer, image: customImg, eyebrow: "Made for you", title: "Personalized signs & banners",
+    icon: Printer, image: customImg, eyebrow: "Made just for you", title: "Personalized signs & banners",
     cta: "Start a custom order", href: "/shop/custom-printing",
-    tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-    heroTint: "from-emerald-900/30 to-emerald-700/10",
-    chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-    iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-    navIconClass: "text-background/85",
+    heroGradient: "from-indigo-500 via-blue-500 to-cyan-400",
+    heroSticker: "bg-indigo-50",
+    pillBg: "bg-yellow-300", pillText: "text-indigo-900",
+    accentBar: "bg-indigo-500", navIconClass: "text-background/95",
+    hoverAccent: "text-indigo-600",
   },
 };
 
 const FALLBACK_THEME: CatTheme = {
-  icon: Gift, image: partyImg, eyebrow: "Featured", title: "Shop the collection",
+  icon: Gift, image: partyImg, eyebrow: "Shop the fun", title: "Shop the collection",
   cta: "Explore", href: "/shop",
-  tileBg: "bg-stone-50", tileHover: "hover:ring-emerald-900/30",
-  heroTint: "from-emerald-900/30 to-emerald-700/10",
-  chipText: "text-emerald-900", chipBg: "bg-emerald-50",
-  iconAccent: "text-emerald-900", accentBar: "bg-emerald-900",
-  navIconClass: "text-background/85",
+  heroGradient: "from-rose-400 via-pink-500 to-fuchsia-500",
+  heroSticker: "bg-rose-100",
+  pillBg: "bg-yellow-300", pillText: "text-rose-900",
+  accentBar: "bg-rose-500", navIconClass: "text-background/95",
+  hoverAccent: "text-rose-600",
 };
+
+/** Candy chip palette — rotated across tiles for fun rainbow accents. */
+const TILE_CHIPS = [
+  { bg: "bg-rose-100",   text: "text-rose-700",   hoverBg: "group-hover:bg-rose-500",   hoverRing: "group-hover:ring-rose-300/70",   shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(244,63,94,0.55)]" },
+  { bg: "bg-amber-100",  text: "text-amber-700",  hoverBg: "group-hover:bg-amber-500",  hoverRing: "group-hover:ring-amber-300/70",  shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(245,158,11,0.55)]" },
+  { bg: "bg-sky-100",    text: "text-sky-700",    hoverBg: "group-hover:bg-sky-500",    hoverRing: "group-hover:ring-sky-300/70",    shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(14,165,233,0.55)]" },
+  { bg: "bg-violet-100", text: "text-violet-700", hoverBg: "group-hover:bg-violet-500", hoverRing: "group-hover:ring-violet-300/70", shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(139,92,246,0.55)]" },
+  { bg: "bg-emerald-100",text: "text-emerald-700",hoverBg: "group-hover:bg-emerald-500",hoverRing: "group-hover:ring-emerald-300/70",shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(16,185,129,0.55)]" },
+  { bg: "bg-pink-100",   text: "text-pink-700",   hoverBg: "group-hover:bg-pink-500",   hoverRing: "group-hover:ring-pink-300/70",   shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(236,72,153,0.55)]" },
+];
 
 export const ShopNavBar = () => {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
@@ -405,41 +417,49 @@ function PanelContent({
     >
       {hasChildren ? (
         <div className="grid grid-cols-[360px_1fr]">
-          {/* LEFT — featured hero card */}
+          {/* LEFT — playful sticker hero */}
           <div className="p-5">
             <Link
               to={theme.href}
               onClick={onClose}
-              className="group relative flex h-full min-h-[420px] flex-col justify-end overflow-hidden rounded-2xl bg-emerald-950 text-background ring-1 ring-foreground/5 shadow-[0_24px_50px_-20px_rgba(15,40,30,0.55)] transition-transform duration-300 active:scale-[0.985]"
+              className={`group relative flex h-full min-h-[420px] flex-col justify-between overflow-hidden rounded-[28px] bg-gradient-to-br ${theme.heroGradient} text-background ring-1 ring-white/40 shadow-[0_24px_50px_-20px_rgba(20,15,40,0.4)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_32px_60px_-20px_rgba(20,15,40,0.5)] active:scale-[0.985]`}
             >
-              {/* Full-bleed image */}
-              <img
-                src={theme.image}
-                alt={theme.title}
-                loading="eager"
-                decoding="async"
-                className="absolute inset-0 h-full w-full object-cover scale-[1.02] transition-transform duration-[1200ms] ease-out group-hover:scale-[1.08]"
-              />
-              {/* Layered gradients for premium legibility */}
-              <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-emerald-950 via-emerald-950/55 to-emerald-950/10" />
-              <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-900/30 via-transparent to-emerald-700/10" />
-              <span aria-hidden className="pointer-events-none absolute -bottom-16 -right-16 h-56 w-56 rounded-full bg-emerald-300/10 blur-3xl" />
+              {/* Confetti dots — playful background sparkles */}
+              <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+                <span className="absolute left-6 top-8 h-2 w-2 rounded-full bg-white/70" />
+                <span className="absolute right-10 top-14 h-1.5 w-1.5 rounded-full bg-white/50" />
+                <span className="absolute left-16 top-20 h-1 w-1 rounded-full bg-white/80" />
+                <span className="absolute right-6 top-28 h-2.5 w-2.5 rounded-full bg-white/40" />
+                <span className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
+                <span className="absolute -left-12 bottom-24 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
+              </span>
 
-              {/* Content */}
-              <div className="relative p-7">
-                <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-emerald-200/90">
-                  {theme.eyebrow}
-                </p>
-                <h4
-                  className="mt-3 text-[28px] italic font-medium leading-[1.12] text-background drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]"
-                  style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+              {/* Top: sticker pill */}
+              <div className="relative flex items-start justify-between p-6">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full ${theme.pillBg} ${theme.pillText} px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.14em] shadow-[0_4px_0_rgba(0,0,0,0.08)] -rotate-2`}
                 >
+                  {theme.eyebrow}
+                </span>
+              </div>
+
+              {/* Middle: image cut-out as a "sticker" */}
+              <div className="relative mx-6 flex-1 overflow-hidden rounded-[20px] ring-4 ring-white/60 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.35)]">
+                <img
+                  src={theme.image}
+                  alt={theme.title}
+                  loading="eager"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                />
+              </div>
+
+              {/* Bottom: title + CTA */}
+              <div className="relative p-6">
+                <h4 className="font-display text-[26px] font-extrabold leading-[1.1] text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]">
                   {theme.title}
                 </h4>
-                <p className="mt-3 max-w-[34ch] text-[12.5px] leading-relaxed text-background/80 font-light">
-                  {cat.hint ?? `Hand-picked ${cat.name.toLowerCase()} for Tampa's most elegant celebrations.`}
-                </p>
-                <span className="mt-6 inline-flex w-fit items-center gap-2 border-b border-emerald-300/50 pb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-background transition-all duration-300 group-hover:gap-3 group-hover:border-emerald-200">
+                <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[11.5px] font-extrabold uppercase tracking-[0.14em] text-foreground shadow-[0_6px_0_rgba(0,0,0,0.12)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:gap-3">
                   {theme.cta}
                   <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
                 </span>
@@ -447,55 +467,52 @@ function PanelContent({
             </Link>
           </div>
 
-          {/* RIGHT — header + tile grid */}
+          {/* RIGHT — header + candy-tile grid */}
           <div className="min-w-0 px-7 py-6 pl-2">
-            <div className="mb-7 flex items-end justify-between gap-4 border-b border-stone-200 pb-4">
+            <div className="mb-6 flex items-end justify-between gap-4">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.32em] text-stone-400">
-                  Our Collections
+                <p className="text-[10.5px] font-extrabold uppercase tracking-[0.22em] text-foreground/45">
+                  Shop {cat.name}
                 </p>
-                <h3
-                  className="mt-1 text-[22px] italic font-medium leading-tight text-foreground"
-                  style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-                >
-                  {cat.name}
+                <h3 className="mt-1 font-display text-[26px] font-extrabold leading-tight tracking-tight text-foreground">
+                  Pick your <span className={theme.hoverAccent}>vibe</span>
                 </h3>
               </div>
               <Link
                 to={categoryHref(cat.slug)}
                 onClick={onClose}
-                className="group inline-flex shrink-0 items-center gap-1.5 border-b border-stone-300 pb-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-foreground transition-all hover:border-emerald-900 hover:text-emerald-900"
+                className={`group inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-foreground/10 bg-background px-3.5 py-2 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-foreground transition-all hover:border-foreground/30 hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(0,0,0,0.08)]`}
               >
-                Shop all
+                See all
                 <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 gap-x-10 gap-y-6">
-              {tiles.map((child) => {
+            <div className="grid grid-cols-2 gap-x-6 gap-y-3">
+              {tiles.map((child, idx) => {
                 const childCount = child.children?.length ?? 0;
                 const TileIcon = subcategoryIcon(slug, child.slug);
+                const chip = TILE_CHIPS[idx % TILE_CHIPS.length];
                 return (
                   <Link
                     key={child.slug}
                     to={categoryHref(cat.slug, child.slug)}
                     onClick={onClose}
-                    className="group flex items-center gap-4 py-1 transition-transform duration-200 active:scale-[0.97]"
+                    className="group flex items-center gap-3 rounded-2xl px-2.5 py-2 transition-all duration-200 hover:bg-muted/50 active:scale-[0.97]"
                   >
                     <span
                       aria-hidden
-                      className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-stone-50 to-stone-100 text-emerald-900 ring-1 ring-stone-200/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_1px_2px_rgba(15,40,30,0.04)] transition-all duration-300 ease-out group-hover:from-emerald-900 group-hover:to-emerald-800 group-hover:text-background group-hover:ring-emerald-900/40 group-hover:scale-[1.06] group-hover:shadow-[0_8px_20px_-8px_rgba(6,78,59,0.45)]"
+                      className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${chip.bg} ${chip.text} ring-1 ring-foreground/5 transition-all duration-300 ease-out group-hover:scale-[1.08] group-hover:rotate-[-4deg] ${chip.hoverBg} group-hover:text-white ring-2 ${chip.hoverRing} ${chip.shadow}`}
                     >
-                      <TileIcon className="h-[18px] w-[18px] transition-transform duration-300 ease-out group-hover:rotate-[-3deg] group-hover:scale-110" strokeWidth={1.4} aria-hidden />
-                      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-emerald-300/0 transition-all duration-300 group-hover:ring-emerald-300/50 group-hover:ring-offset-1 group-hover:ring-offset-card" />
+                      <TileIcon className="h-[20px] w-[20px] transition-transform duration-300 ease-out" strokeWidth={1.8} aria-hidden />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-[13.5px] font-semibold tracking-tight text-foreground transition-all duration-200 group-hover:text-emerald-900 group-hover:translate-x-0.5">
+                      <span className={`truncate text-[14px] font-bold tracking-tight text-foreground transition-all duration-200 group-hover:translate-x-0.5 group-hover:${theme.hoverAccent}`}>
                         {child.name}
                       </span>
                       {childCount > 0 && (
-                        <span className="text-[11px] font-light text-stone-400">
-                          {childCount} {childCount === 1 ? "option" : "options"}
+                        <span className="text-[11px] font-medium text-foreground/40">
+                          {childCount} {childCount === 1 ? "pick" : "picks"}
                         </span>
                       )}
                     </span>
@@ -508,9 +525,9 @@ function PanelContent({
               <Link
                 to={categoryHref(cat.slug)}
                 onClick={onClose}
-                className="mt-6 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-stone-500 hover:text-emerald-900"
+                className={`mt-5 inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-foreground/55 hover:${theme.hoverAccent}`}
               >
-                +{hiddenCount} more {cat.name.toLowerCase()} categories
+                +{hiddenCount} more {cat.name.toLowerCase()}
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             )}
@@ -526,13 +543,10 @@ function PanelContent({
             </div>
           </div>
           <div className="relative flex flex-col justify-center p-8">
-            <p className={`inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.18em] ${theme.chipText}`}>
+            <p className={`inline-flex w-fit items-center gap-1.5 rounded-full ${theme.pillBg} ${theme.pillText} px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.14em] shadow-[0_4px_0_rgba(0,0,0,0.08)] -rotate-2`}>
               <Icon className="h-3.5 w-3.5" strokeWidth={2.5} /> {cat.name}
             </p>
-            <h4
-              className="mt-3 text-[26px] font-semibold leading-tight text-foreground"
-              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-            >
+            <h4 className="mt-4 font-display text-[28px] font-extrabold leading-tight text-foreground">
               Make it personal.
             </h4>
             <p className="mt-2 max-w-[42ch] text-[13.5px] leading-relaxed text-foreground/65">
@@ -560,7 +574,7 @@ function PanelContent({
 
       <div className="flex items-center justify-between border-t border-header-border/60 bg-muted/30 px-6 py-3">
         <p className="inline-flex items-center gap-2 text-[12px] text-foreground/60">
-          <Truck className={`h-3.5 w-3.5 ${theme.iconAccent}`} aria-hidden />
+          <Truck className={`h-3.5 w-3.5 ${theme.hoverAccent}`} aria-hidden />
           Same-day balloon delivery across Tampa Bay
         </p>
         <Link to="/shop" onClick={onClose} className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-foreground hover:text-party-green">
