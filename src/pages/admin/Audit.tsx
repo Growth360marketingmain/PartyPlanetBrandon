@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
 type SampleItem = {
@@ -25,6 +26,10 @@ export default function AdminAudit() {
   const [data, setData] = useState<AuditResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
+  const [checkingAccess, setCheckingAccess] = useState(true);
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
   const [categories, setCategories] = useState<{ id: number; name: string; product_count: number }[]>([]);
@@ -32,15 +37,20 @@ export default function AdminAudit() {
   const [productSyncing, setProductSyncing] = useState(false);
   const [productMsg, setProductMsg] = useState<string | null>(null);
 
-  useEffect(() => {
-    (async () => {
-      const { data } = await supabase
-        .from("woo_categories")
-        .select("id,name,product_count")
-        .order("name", { ascending: true });
-      setCategories((data ?? []) as any);
-    })();
-  }, []);
+  const loadCategories = async () => {
+    const { data, error } = await supabase
+      .from("woo_categories")
+      .select("id,name,product_count")
+      .order("name", { ascending: true });
+
+    if (error) {
+      setError(error.message);
+      setCategories([]);
+      return;
+    }
+
+    setCategories((data ?? []) as any);
+  };
 
   const callSync = async (params: Record<string, string>) => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -118,22 +128,17 @@ export default function AdminAudit() {
     }
   };
 
-  const run = async () => {
+  const run = async (accessToken: string) => {
     setLoading(true);
     setError(null);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) {
-        setError("You must be logged in as an admin to view the audit.");
-        return;
-      }
       // Read-only sample audit. Never trigger the orchestrator from page load.
       const url = `https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/woo-sync?kind=sample-audit`;
       const res = await fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${session.access_token}`,
+          Authorization: `Bearer ${accessToken}`,
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         },
       });
@@ -148,12 +153,85 @@ export default function AdminAudit() {
   };
 
   useEffect(() => {
-    run();
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session?.access_token) run();
+    let active = true;
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, nextSession) => {
+      if (!active) return;
+      setSession(nextSession);
     });
-    return () => sub.subscription.unsubscribe();
+
+    supabase.auth.getSession().then(({ data: { session: initialSession } }) => {
+      if (!active) return;
+      setSession(initialSession);
+      setAuthReady(true);
+    });
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
+
+  useEffect(() => {
+    if (!authReady) return;
+
+    let cancelled = false;
+
+    const initAudit = async () => {
+      if (!session?.access_token) {
+        if (cancelled) return;
+        setCheckingAccess(false);
+        setIsAdmin(false);
+        setData(null);
+        setCategories([]);
+        setError("You're not signed in on this preview. Please sign in here to use the audit.");
+        return;
+      }
+
+      setCheckingAccess(true);
+      setError(null);
+
+      const { data: roles, error: roleError } = await supabase
+        .from("user_roles")
+        .select("id")
+        .eq("user_id", session.user.id)
+        .eq("role", "admin")
+        .limit(1);
+
+      if (cancelled) return;
+
+      if (roleError) {
+        setCheckingAccess(false);
+        setIsAdmin(null);
+        setError(roleError.message);
+        return;
+      }
+
+      const hasAdminRole = (roles?.length ?? 0) > 0;
+      setIsAdmin(hasAdminRole);
+
+      if (!hasAdminRole) {
+        setCheckingAccess(false);
+        setData(null);
+        setCategories([]);
+        setError("This account is signed in, but it does not have admin access.");
+        return;
+      }
+
+      await Promise.all([
+        loadCategories(),
+        run(session.access_token),
+      ]);
+
+      if (!cancelled) setCheckingAccess(false);
+    };
+
+    initAudit();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, session]);
 
   const byBucket = useMemo(() => {
     const m = new Map<string, SampleItem[]>();
@@ -194,14 +272,14 @@ export default function AdminAudit() {
           <div className="flex items-center gap-2">
             <button
               onClick={syncCategories}
-              disabled={syncing}
+              disabled={syncing || checkingAccess || !isAdmin}
               className="rounded-md border border-border bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
             >
               {syncing ? "Syncing…" : "Sync Categories"}
             </button>
             <button
-              onClick={run}
-              disabled={loading}
+              onClick={() => session?.access_token && run(session.access_token)}
+              disabled={loading || checkingAccess || !session?.access_token || !isAdmin}
               className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50"
             >
               {loading ? "Running…" : "Re-run audit"}
@@ -222,7 +300,7 @@ export default function AdminAudit() {
               value={selectedCat}
               onChange={(e) => setSelectedCat(e.target.value)}
               className="min-w-[260px] rounded-md border border-border bg-background px-3 py-2 text-sm"
-              disabled={productSyncing}
+              disabled={productSyncing || checkingAccess || !isAdmin}
             >
               <option value="">Select a category…</option>
               {categories.map((c) => (
@@ -233,7 +311,7 @@ export default function AdminAudit() {
             </select>
             <button
               onClick={syncProductsForCategory}
-              disabled={productSyncing || !selectedCat}
+              disabled={productSyncing || !selectedCat || checkingAccess || !isAdmin}
               className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
             >
               {productSyncing ? "Syncing…" : "Sync Products"}
@@ -243,6 +321,12 @@ export default function AdminAudit() {
             <div className="mt-3 rounded-md border border-border bg-background p-3 text-sm">{productMsg}</div>
           )}
         </section>
+
+        {checkingAccess && (
+          <div className="mb-6 rounded-md border border-border bg-card p-4 text-sm text-muted-foreground">
+            Checking your admin access…
+          </div>
+        )}
 
         {error && (
           <div className="mb-6 rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
