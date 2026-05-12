@@ -18,12 +18,21 @@ export type MylarTierSlug =
 
 const AIRWALKER_RE = /\b(air ?walker|air ?loonz)\b/i;
 
+// Tier keywords appearing in product names (fallback when size isn't parseable).
+const TIER_KEYWORDS: Array<[RegExp, MylarTierSlug]> = [
+  [/jumbo\s*\+|jumbo\s*plus/i, "jumbo-plus"],
+  [/\bjumbo\b/i, "jumbo"],
+  [/super\s*shape/i, "super-shape"],
+  // "standard" alone is too generic to infer from name — skip.
+];
+
 /** Pull the largest whole-inch number from a product name. */
 export function parseInchesFromName(name: string | null | undefined): number | null {
   if (!name) return null;
   const s = String(name);
-  // Match numbers followed by ", '', in, inch — incl. decimals like 12.5"
-  const re = /(\d{1,3}(?:\.\d+)?)\s*(?:''|"|in\b|inch\b|inches\b)/gi;
+  // Inch markers: " '' ″ ” in inch inches  AND single ' / ′ when used as inch
+  // (Woo balloon names use 18' Happy Birthday → 18 inches, never feet).
+  const re = /(\d{1,3}(?:\.\d+)?)\s*(?:''|["\u201d\u2033]|['\u2032]|in\b|inch\b|inches\b)/gi;
   let m: RegExpExecArray | null;
   let max = -Infinity;
   while ((m = re.exec(s)) !== null) {
@@ -43,7 +52,8 @@ export function tierSlugForInches(inches: number): MylarTierSlug | null {
   if (inches >= 43) return "jumbo-plus";
   if (inches >= 36) return "jumbo";
   if (inches >= 20) return "super-shape";
-  if (inches >= 17) return "standard";
+  // Treat 15"+ Orbz/Cubez/round mylars as Standard (≤14" is uncommon for mylar).
+  if (inches >= 15) return "standard";
   return null;
 }
 
@@ -67,8 +77,16 @@ export function deriveMylarTierSlug(input: {
   }
 
   const inches = parseInchesFromName(input.name);
-  if (inches == null) return null;
-  return tierSlugForInches(inches);
+  if (inches != null) {
+    const t = tierSlugForInches(inches);
+    if (t) return t;
+  }
+
+  // Fallback: name keywords ("SUPER SHAPE BALLOON", "JUMBO …").
+  const nm = String(input.name ?? "");
+  for (const [re, slug] of TIER_KEYWORDS) if (re.test(nm)) return slug;
+
+  return null;
 }
 
 /** Merge derived mylar tier slug into an existing derived_category_slugs array. */
