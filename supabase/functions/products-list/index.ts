@@ -516,8 +516,23 @@ Deno.serve(async (req) => {
         hq = hq.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
       }
       if (slugFilter) {
-        const list = slugFilter.map((s) => `"${s.replace(/"/g, '\\"')}"`).join(",");
-        hq = hq.or(`category_slugs.ov.{${list}},derived_category_slugs.ov.{${list}}`);
+        const TIER_SLUGS = new Set(["standard", "super-shape", "jumbo", "jumbo-plus", "airloonz-airwalker"]);
+        const tierFilters = slugFilter.filter((s) => TIER_SLUGS.has(s));
+        const otherFilters = slugFilter.filter((s) => !TIER_SLUGS.has(s));
+        const quote = (s: string) => `"${s.replace(/"/g, '\\"')}"`;
+        if (tierFilters.length && otherFilters.length) {
+          const tList = tierFilters.map(quote).join(",");
+          const oList = otherFilters.map(quote).join(",");
+          hq = hq.or(
+            `derived_category_slugs.ov.{${tList}},category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`,
+          );
+        } else if (tierFilters.length) {
+          const tList = tierFilters.map(quote).join(",");
+          hq = hq.filter("derived_category_slugs", "ov", `{${tList}}`);
+        } else {
+          const oList = otherFilters.map(quote).join(",");
+          hq = hq.or(`category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`);
+        }
       }
       if (hiddenWooIds.length) hq = hq.not("woo_id", "in", `(${hiddenWooIds.join(",")})`);
       const { count: headCount } = await hq;
