@@ -95,27 +95,44 @@ const Hero = () => {
               href="/product/balloon-bouquet"
               label="Shop balloon bouquets"
               cta="Build a bouquet"
-              backgroundClass="bg-[#fae0d0]"
+              backgroundClass="bg-[#f4ece0]"
               delayClass="[animation-delay:120ms]"
             >
+              {/* Soft luxe backdrop */}
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_40%,#fbf5ea_0%,#f1e7d6_60%,#e6d8be_100%)]" />
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_110%,rgba(180,140,70,0.18)_0%,transparent_55%)]" />
+
+              {/* Bouquet image — anchored right, fully visible */}
               <img
                 src={heroBalloons}
-                alt="Custom balloon bouquets — delivered for every occasion"
+                alt="Elegant black, gold and cream balloon bouquet"
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
-                className={`absolute inset-0 h-full w-full object-cover object-right ${mediaMotion}`}
+                className={`absolute inset-y-0 right-0 h-full w-[55%] sm:w-[50%] lg:w-[55%] object-contain object-right ${mediaMotion}`}
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/35 via-black/5 to-transparent" />
 
-              <div className="absolute left-0 right-0 top-[12%] z-10 px-4 sm:px-5 md:px-8 lg:px-10">
-                <p className="font-serif italic text-white leading-[0.92] tracking-[-0.01em] text-[clamp(28px,7vw,60px)] lg:text-[60px] max-w-[10ch] drop-shadow-[0_2px_14px_rgba(0,0,0,0.55)]">
+              {/* Editorial copy block, left-aligned */}
+              <div className="absolute inset-y-0 left-0 z-10 flex w-[55%] flex-col justify-center px-4 sm:px-5 md:px-8 lg:px-10">
+                <p className="font-sans text-[10px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.42em] text-[#8a6a2a]">
+                  Signature
+                </p>
+                <p className="mt-2 font-serif italic text-[#1a1208] leading-[0.92] tracking-[-0.01em] text-[clamp(30px,6.5vw,62px)] lg:text-[62px]">
                   Balloon
                   <br />
-                  Bouquets
+                  <span
+                    className="bg-clip-text text-transparent"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(180deg,#caa15a 0%,#8a6a2a 100%)",
+                    }}
+                  >
+                    Bouquets
+                  </span>
                 </p>
-                <p className="mt-2 md:mt-3 text-[clamp(9px,1.4vw,12px)] lg:text-[12px] font-semibold uppercase tracking-[0.24em] text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]">
-                  For every celebration
+                <div className="mt-3 h-px w-16 bg-gradient-to-r from-[#8a6a2a]/70 to-transparent" />
+                <p className="mt-3 max-w-[22ch] font-sans text-[clamp(10px,1.2vw,12px)] uppercase tracking-[0.28em] text-[#3b2c12]/80">
+                  Hand-crafted for every celebration
                 </p>
               </div>
             </HeroCard>
