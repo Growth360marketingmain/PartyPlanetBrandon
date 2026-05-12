@@ -21,6 +21,8 @@ type HeroCardProps = {
 const mediaMotion =
   "transition-transform duration-[1600ms] ease-out will-change-transform group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100";
 
+const heroVideoMotion = "";
+
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
@@ -188,7 +190,7 @@ const Hero = () => {
                 playsInline
                 preload="auto"
                 aria-label="Memorial Day — Honoring America's 250th anniversary"
-                className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
+                className={`absolute inset-0 h-full w-full object-cover object-center ${heroVideoMotion}`}
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20" />
             </HeroCard>
