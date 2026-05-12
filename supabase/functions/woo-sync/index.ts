@@ -1,6 +1,14 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { loadDictionaries, normalizeProductWithDict, type Dictionaries } from "../_shared/normalizer_v2.ts";
 import { deriveBirthdayCategories } from "../_shared/birthdayCharacterKeywords.ts";
+import { deriveMylarTierSlug } from "../_shared/mylarTierRules.ts";
+
+function mergeDerived(name: string | null | undefined, categorySlugs: string[]): string[] {
+  const set = new Set<string>(deriveBirthdayCategories(name));
+  const tier = deriveMylarTierSlug({ name, categorySlugs });
+  if (tier) set.add(tier);
+  return Array.from(set);
+}
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
