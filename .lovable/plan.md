@@ -1,52 +1,73 @@
 ## Goal
 
-If a product's **name** contains a birthday subcategory keyword (e.g. "Bluey", "Sonic", "Barbie", "Batman", "Bluey Mylar Balloon"), automatically include it in that birthday subcategory on the storefront — without touching the data in WooCommerce.
+Make size-tier classification + inflation pricing automatic for **every mylar/shape balloon**, now and for any future product. Latex is excluded entirely.
 
-So a product named *"Bluey 32" Mylar Balloon"* will appear under **Birthdays → Bluey** even if Woo only has it tagged as "Mylar".
+## Tier rules (single source of truth)
 
-## How it will work
+| Size in name | Tier slug | Inflation fee |
+|---|---|---|
+| 17"–19" | `standard` | $1.50 |
+| 20"–35" | `super-shape` | $3.50 |
+| 36"–42" | `jumbo` | $5.00 |
+| 43"+ | `jumbo-plus` | $7.00 |
+| Air Walker / AirLoonz (any size) | `airloonz-airwalker` | $5.00 |
 
-We already have a column `products.derived_category_slugs` that the storefront treats as additional category memberships. Today it's populated by the `classification-apply` flow. We'll extend that derivation to include **name-based birthday matches**.
+Trigger: product is in `mylar` OR `shapes` (and **not** in `latex`). Number balloons keep their existing $3.50 flat rule.
 
-### 1. Source of truth for character/birthday subcats
-The list already lives in `supabase/functions/_shared/editorialCategories.json` under `"birthdays"` (sonic, avengers, baby-shark, barbie, batman, bluey, cars, coco-melon, encanto, dr-seuss, etc.).
+## What changes
 
-We'll build a derived keyword map from that list:
-- slug → display keywords (e.g. `bluey` → `["bluey"]`, `coco-melon` → `["cocomelon", "coco melon", "coco-melon"]`, `baby-shark` → `["baby shark"]`, `disney-princess` → `["disney princess", "princess"]`).
-- Stored in a small new file `supabase/functions/_shared/birthdayCharacterKeywords.ts` so we can hand-tune aliases (Woo product names rarely match a slug 1:1).
+### 1. New shared rule module — `supabase/functions/_shared/mylarTierRules.ts`
+- `parseInchesFromName(name)` — first whole‑inch token (handles `18"`, `18''`, `18 inch`, `34x29"` → uses largest dimension).
+- `isAirwalkerName(name)` — matches `airwalker`, `air walker`, `airloonz`, `air loonz`, `air-filled walker`.
+- `deriveMylarTierSlug({ name, categorySlugs })` → returns one of `standard | super-shape | jumbo | jumbo-plus | airloonz-airwalker | null`. Returns `null` when product is in `latex` or has no parseable size and no airwalker keyword.
 
-### 2. New helper: `deriveBirthdayCategories(name)`
-Returns the list of birthday subcategory slugs whose keywords appear as **whole-word matches** in the product name (case-insensitive, accent-folded). Conservative: only matches on `name` (not description) to avoid false positives like "perfect for batman fans" in marketing copy.
+This is the **same function** used by both edge functions and (mirrored) by the frontend fee calc, so the rule never drifts.
 
-### 3. Where it gets applied
-Two write paths populate `derived_category_slugs` today; we'll hook into both so new and existing products get covered:
+### 2. Auto-categorize on every sync
+Hook the derivation into the two write paths that already populate `derived_category_slugs`:
+- `supabase/functions/woo-sync/index.ts`
+- `supabase/functions/woo-resync-product/index.ts`
+- `supabase/functions/woo-webhook/index.ts`
+- `supabase/functions/classification-apply/index.ts`
 
-- **`supabase/functions/woo-sync/index.ts`** (and `woo-resync-product`, `woo-webhook`) — on every product upsert, merge `deriveBirthdayCategories(name)` into `derived_category_slugs`.
-- **`supabase/functions/classification-apply/index.ts`** — include the same merge so a re-run backfills the whole catalog.
+For each upserted product: if `mylar` or `shapes` is in `category_slugs` and `latex` is not, merge the derived tier slug into `derived_category_slugs`. (We use derived slugs — not Woo categories — so storefront filtering/PDP logic picks it up immediately without touching WooCommerce data.)
 
-A one-shot SQL migration will also backfill existing rows so the change is visible immediately without waiting for a sync:
+Storefront already reads `derived_category_slugs` in `category-facets` and `products-list`, so the 18" round shapes balloons will appear under Standard, the 32" Martini shape under Super Shape, etc., automatically.
 
-```sql
-update products set derived_category_slugs =
-  array(select distinct unnest(derived_category_slugs || <derived from name>));
-```
-(actual backfill will run via the edge function for safety — the migration just adds an index if missing.)
+### 3. One‑shot backfill
+Edge function pass over all existing mylar/shape products to populate `derived_category_slugs` with the tier slug. Run once after deploy; reports counts per tier and any unparseable names.
 
-### 4. Storefront — no changes needed
-`category-facets` and `products-list` already read `derived_category_slugs` when filtering by category, so once the column is populated the Bluey balloon shows up under `/birthdays/bluey` automatically. Same for `/balloons/mylar` (it keeps its existing membership).
+### 4. Update inflation fee thresholds — `src/lib/woo/mylar.ts`
+Current code uses `>=19 super`, `>=27 jumbo`, `>=40 jumbo_plus`. Update to match the new ranges:
+- `>=43` → `jumbo_plus`
+- `>=36` → `jumbo`
+- `>=20` → `super`
+- `>=17` → `standard`
+- airwalker/airloonz keyword or category → `air_walker` ($5)
 
-### 5. Stays in sync automatically
-Because the derivation runs on every Woo sync/webhook, future products named "Bluey ..." land in the Bluey subcategory the moment they're synced — no manual tagging.
+Category-first lookup (already in place) keeps working — once tier slugs are derived, every PDP gets the correct fee from category alone, with name parsing as fallback for edge cases.
+
+### 5. Latex stays untouched
+`deriveMylarTierSlug` returns `null` when `latex` is in `category_slugs`. `isMylarBalloon` already excludes latex. No inflation selector, no tier slug added.
 
 ## Edge cases handled
+- Multi-dimension names (`32x29"`) → use the largest inch number.
+- Number balloons stay on their dedicated `number` tier ($3.50 flat).
+- A product wrongly in both `latex` and `mylar` → latex wins, no tier added (and surfaced in the backfill report so you can clean it up).
+- Decimal sizes (`12.5"`) → rounded down to nearest inch before bucketing.
 
-- **Multiple matches**: a name like "Bluey & Bingo" can land in both `bluey` and (if added) `bingo`.
-- **Word boundaries**: "Cars" only matches as a whole word so "Cars" the movie doesn't catch "carseat" / "cards".
-- **Ambiguous tokens**: short/common words ("DC", "20s") are kept in a deny-list unless surrounded by clarifying tokens.
-- **Non-balloon products**: rule applies catalog-wide — a Bluey plate also rolls up. (Confirm if you want to restrict to balloons only.)
+## Files touched
+
+- `supabase/functions/_shared/mylarTierRules.ts` (new)
+- `supabase/functions/woo-sync/index.ts`
+- `supabase/functions/woo-resync-product/index.ts`
+- `supabase/functions/woo-webhook/index.ts`
+- `supabase/functions/classification-apply/index.ts`
+- `src/lib/woo/mylar.ts` (threshold update only)
+- New backfill edge function `supabase/functions/mylar-tier-backfill/index.ts` (admin-only, run once)
+
+No DB schema migration needed — `derived_category_slugs` already exists.
 
 ## Question before I implement
 
-1. Apply to **all products** or **balloons only**?
-2. Should I also match on **tags** and **short_description**, or **name only** (safer)?
-3. Want me to add an admin page/CSV to tune the keyword aliases, or is editing the TS file fine for now?
+Right now ~120 mylar/shape products have **no tier** at all (e.g. the 18" round/star/heart shapes balloons). My plan assigns them the right tier via `derived_category_slugs` so they show up under the correct subcategory **on the storefront**, but it does not write back to WooCommerce. Is that what you want, or do you also want me to push the category change back into Woo so it shows up in the WP admin too?
