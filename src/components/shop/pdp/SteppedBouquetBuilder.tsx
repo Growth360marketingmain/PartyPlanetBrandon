@@ -246,24 +246,22 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         done
         active={stepDone.weight}
       >
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-sage/30 bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.4),transparent_70%)] px-4 py-3.5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-background text-sage shadow-[0_1px_2px_hsl(var(--foreground)/0.08)] ring-1 ring-sage/20">
-              <ShoppingBasket className="h-4 w-4" />
+        <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-sage/25 bg-sage-soft/40 px-4 py-4">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-background text-sage ring-1 ring-sage/25 shadow-[0_2px_8px_-2px_hsl(var(--sage)/0.3)]">
+              <ShoppingBasket className="h-[18px] w-[18px]" strokeWidth={1.75} />
             </div>
             <div className="leading-tight">
-              <p className="text-[13px] font-semibold tracking-[-0.005em]">Transport bag × {rule.bag_count}</p>
-              <p className="mt-0.5 text-[11px] text-foreground/60">Keeps your bouquet photo-ready in transit.</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-sage">Special feature</p>
+              <p className="mt-1 font-display text-[15px] font-medium tracking-[-0.01em] text-foreground">
+                Transport bag × {rule.bag_count}
+              </p>
+              <p className="mt-0.5 text-[11px] text-foreground/55">Keeps your bouquet photo-ready in transit.</p>
             </div>
           </div>
-          <div className="flex flex-col items-end gap-1">
-            <span className="text-[12.5px] font-semibold tabular-nums">
-              +${(rule.bag_unit_price * rule.bag_count).toFixed(2)}
-            </span>
-            <span className="rounded-full border border-sage/30 bg-background px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-sage">
-              Included
-            </span>
-          </div>
+          <span className="shrink-0 rounded-full border border-sage/30 bg-background px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-sage shadow-sm">
+            Complimentary
+          </span>
         </div>
       </Step>
 
