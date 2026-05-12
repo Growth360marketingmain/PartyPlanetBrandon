@@ -185,11 +185,20 @@ export default function About() {
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-20 items-center">
               {/* Image side */}
               <div className="relative order-2 lg:order-1">
-                <div className="relative overflow-hidden rounded-[28px] ring-1 ring-foreground/[0.06] shadow-pop">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] ring-1 ring-foreground/[0.06] shadow-pop">
+                  <img
+                    src={craftHandsImg}
+                    alt="Hands tying ribbons on a colorful balloon bouquet"
+                    className="absolute inset-0 h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                {/* Secondary inset image (hidden on small) */}
+                <div className="hidden md:block absolute -top-6 -left-6 w-[42%] aspect-[4/5] overflow-hidden rounded-[20px] ring-4 ring-background shadow-card">
                   <img
                     src={wallImg}
-                    alt="Sage green organic balloon wall installation"
-                    className="w-full object-cover"
+                    alt="Sage green organic balloon wall"
+                    className="h-full w-full object-cover"
                     loading="lazy"
                   />
                 </div>
