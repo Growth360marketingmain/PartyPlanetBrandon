@@ -5,12 +5,17 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BrandLogo from "@/components/brand/BrandLogo";
 
+import heroArchImg from "@/assets/about-hero-arch.jpg";
+import shopInteriorImg from "@/assets/about-shop-interior.jpg";
+import craftHandsImg from "@/assets/about-craft-hands.jpg";
 import archImg from "@/assets/work/balloon-arch-pastel.jpg";
 import bouquetImg from "@/assets/work/balloon-bouquet-gold.jpg";
 import wallImg from "@/assets/work/balloon-wall-sage.jpg";
 import blackGoldImg from "@/assets/work/balloon-black-gold.jpg";
-import heroBalloons from "@/assets/hero-balloons.jpg";
-import categoryBalloons from "@/assets/category-balloons.jpg";
+import babyShowerImg from "@/assets/work/balloon-baby-shower.jpg";
+import rainbowKidsImg from "@/assets/work/balloon-rainbow-kids.jpg";
+import tropicalImg from "@/assets/work/balloon-tropical.jpg";
+import columnImg from "@/assets/work/balloon-column.jpg";
 
 const VALUE_PILLARS = [
   {
