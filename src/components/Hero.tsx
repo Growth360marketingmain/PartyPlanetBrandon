@@ -24,7 +24,7 @@ const mediaMotion =
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-function useAutoplayVideo(extraSetup?: (video: HTMLVideoElement) => (() => void) | void) {
+function useAutoplayVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -96,8 +96,6 @@ function useAutoplayVideo(extraSetup?: (video: HTMLVideoElement) => (() => void)
         : null;
     io?.observe(video);
 
-    const cleanupExtra = extraSetup?.(video);
-
     return () => {
       cancelled = true;
       video.removeEventListener("loadedmetadata", tryPlay);
@@ -109,9 +107,8 @@ function useAutoplayVideo(extraSetup?: (video: HTMLVideoElement) => (() => void)
       window.removeEventListener("scroll", onInteraction);
       document.removeEventListener("visibilitychange", onVisibility);
       io?.disconnect();
-      if (typeof cleanupExtra === "function") cleanupExtra();
     };
-  }, [extraSetup]);
+  }, []);
 
   return videoRef;
 }
