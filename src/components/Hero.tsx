@@ -1,8 +1,9 @@
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
 import heroAmerica250 from "@/assets/hero-america-250.jpg";
+import heroAmerica250Video from "@/assets/hero-america-250.mp4.asset.json";
 
 type HeroCardProps = {
   href: string;
@@ -20,6 +21,33 @@ const mediaMotion =
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+function useAutoplayVideo() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    v.playsInline = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+    v.setAttribute("webkit-playsinline", "");
+    const tryPlay = () => {
+      v.muted = true;
+      v.play().catch(() => {});
+    };
+    tryPlay();
+    v.addEventListener("canplay", tryPlay);
+    const onInter = () => tryPlay();
+    window.addEventListener("pointerdown", onInter, { once: true, passive: true });
+    return () => {
+      v.removeEventListener("canplay", tryPlay);
+      window.removeEventListener("pointerdown", onInter);
+    };
+  }, []);
+  return videoRef;
+}
 
 function HeroCta({
   children,
@@ -68,6 +96,7 @@ function HeroCard({
 
 const Hero = () => {
   const headingId = useId();
+  const videoRef = useAutoplayVideo();
 
   return (
     <section aria-labelledby={headingId} className="w-full bg-background">
@@ -85,13 +114,17 @@ const Hero = () => {
               cta="Shop Memorial Day"
               backgroundClass="bg-[#0a1330]"
             >
-              <img
-                src={heroAmerica250}
-                alt="America 250 — Memorial Day · Honor · Remember · Never Forget"
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                className={`absolute inset-0 h-full w-full object-contain object-center ${mediaMotion}`}
+              <video
+                ref={videoRef}
+                src={heroAmerica250Video.url}
+                poster={heroAmerica250}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                aria-label="America 250 — Memorial Day · Honor · Remember · Never Forget"
+                className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
             </HeroCard>
           </div>
