@@ -33,7 +33,14 @@ const MYLAR_KEYWORDS = ["mylar", "foil"];
 // Shape balloons (heart / round / star) live under the "shapes" balloon
 // subcategory and are foil balloons in our catalog — they follow the same
 // inflation/fulfillment rules as mylar balloons.
-const SHAPE_LEAF_SLUGS = new Set(["heart", "round", "star"]);
+const SHAPE_LEAF_SLUGS = new Set([
+  "heart",
+  "round",
+  "star",
+  "orbz",
+  "cubez",
+  "diamondz",
+]);
 const BALLOON_PARENT_SLUGS = new Set(["balloons", "shapes"]);
 
 /** True when the product belongs to the mylar/foil balloon category. */
