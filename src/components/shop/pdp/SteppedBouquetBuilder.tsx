@@ -246,24 +246,22 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         done
         active={stepDone.weight}
       >
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-sage/30 bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.4),transparent_70%)] px-4 py-3.5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-background text-sage shadow-[0_1px_2px_hsl(var(--foreground)/0.08)] ring-1 ring-sage/20">
-              <ShoppingBasket className="h-4 w-4" />
+        <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-sage/25 bg-sage-soft/40 px-4 py-4">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-background text-sage ring-1 ring-sage/25 shadow-[0_2px_8px_-2px_hsl(var(--sage)/0.3)]">
+              <ShoppingBasket className="h-[18px] w-[18px]" strokeWidth={1.75} />
             </div>
             <div className="leading-tight">
-              <p className="text-[13px] font-semibold tracking-[-0.005em]">Transport bag × {rule.bag_count}</p>
-              <p className="mt-0.5 text-[11px] text-foreground/60">Keeps your bouquet photo-ready in transit.</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-sage">Special feature</p>
+              <p className="mt-1 font-display text-[15px] font-medium tracking-[-0.01em] text-foreground">
+                Transport bag × {rule.bag_count}
+              </p>
+              <p className="mt-0.5 text-[11px] text-foreground/55">Keeps your bouquet photo-ready in transit.</p>
             </div>
           </div>
-          <div className="flex flex-col items-end gap-1">
-            <span className="text-[12.5px] font-semibold tabular-nums">
-              +${(rule.bag_unit_price * rule.bag_count).toFixed(2)}
-            </span>
-            <span className="rounded-full border border-sage/30 bg-background px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-sage">
-              Included
-            </span>
-          </div>
+          <span className="shrink-0 rounded-full border border-sage/30 bg-background px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-sage shadow-sm">
+            Complimentary
+          </span>
         </div>
       </Step>
 
@@ -364,44 +362,47 @@ function Step({
   return (
     <div
       className={
-        "overflow-hidden rounded-2xl border transition-all " +
+        "overflow-hidden rounded-2xl border bg-background transition-all " +
         (done
-          ? "border-sage/40 bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.4),hsl(var(--background)))] shadow-[0_1px_0_hsl(var(--foreground)/0.04)]"
+          ? "border-sage/35 shadow-[0_2px_12px_-6px_hsl(var(--sage)/0.25)]"
           : muted
-            ? "border-border-subtle bg-cream/20 opacity-55"
-            : "border-foreground/25 bg-background shadow-[0_2px_10px_-4px_hsl(var(--foreground)/0.12)]")
+            ? "border-border-subtle/70 opacity-60"
+            : "border-sage/30 shadow-[0_4px_18px_-8px_hsl(var(--sage)/0.28)] ring-1 ring-sage/10")
       }
     >
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-foreground/[0.015]"
+        className={
+          "flex w-full items-center gap-3.5 px-4 py-4 text-left transition-colors hover:bg-cream/30 " +
+          (open && !muted ? "border-b border-border-subtle/50" : "")
+        }
       >
         <div
           className={
-            "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-bold tabular-nums transition-all " +
+            "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12.5px] font-semibold tabular-nums transition-all " +
             (done
-              ? "bg-sage text-sage-foreground shadow-[0_2px_8px_hsl(var(--sage)/0.35)]"
+              ? "bg-sage text-sage-foreground shadow-[0_3px_10px_-2px_hsl(var(--sage)/0.5)]"
               : muted
-                ? "bg-foreground/10 text-foreground/50"
-                : "bg-foreground text-background shadow-[0_2px_8px_hsl(var(--foreground)/0.25)] ring-2 ring-foreground/10 ring-offset-2 ring-offset-background")
+                ? "border-2 border-border-subtle bg-background text-foreground/40"
+                : "bg-sage text-sage-foreground shadow-[0_3px_10px_-2px_hsl(var(--sage)/0.5)] ring-2 ring-sage/15 ring-offset-2 ring-offset-background")
           }
         >
           {done ? <Check className="h-4 w-4" strokeWidth={2.5} /> : n}
         </div>
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="flex items-center gap-2 text-[13.5px] font-semibold tracking-[-0.01em]">
-            <span className={done ? "text-sage" : "text-foreground/55"}>{icon}</span>
+          <p className="flex items-center gap-2 font-display text-[16px] font-medium leading-tight tracking-[-0.015em] text-foreground">
+            <span className={done || !muted ? "text-sage" : "text-foreground/40"}>{icon}</span>
             {title}
           </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-foreground/55">{subtitle}</p>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-foreground/55">{subtitle}</p>
         </div>
         <ChevronDown
-          className={"h-4 w-4 shrink-0 text-foreground/40 transition-transform duration-200 " + (open ? "rotate-180" : "")}
+          className={"h-4 w-4 shrink-0 transition-transform duration-200 " + (open ? "rotate-180 text-sage" : "text-foreground/35")}
         />
       </button>
       {open && (
-        <div className="border-t border-border-subtle/60 bg-[linear-gradient(180deg,hsl(var(--background)),hsl(var(--cream)/0.25))] p-4 sm:p-5">
+        <div className="bg-[linear-gradient(180deg,hsl(var(--background)),hsl(var(--cream)/0.2))] p-4 sm:p-5">
           {children}
         </div>
       )}
@@ -423,12 +424,12 @@ function PickGrid({
           type="button"
           onClick={onAdd}
           aria-label={`${placeholder}. Tap to choose.`}
-          className="focus-ring group relative flex aspect-square w-full max-w-[180px] flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border-subtle bg-[linear-gradient(135deg,hsl(var(--cream)/0.5),hsl(var(--background)))] p-4 text-foreground/55 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-out motion-safe:hover:-translate-y-0.5 hover:border-foreground/55 hover:bg-background hover:text-foreground hover:shadow-[0_14px_32px_-14px_hsl(var(--foreground)/0.3)]"
+          className="focus-ring group relative flex aspect-square w-full max-w-[180px] flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-sage/35 bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.35),hsl(var(--background)))] p-4 transition-[transform,box-shadow,border-color,background-color] duration-300 ease-out motion-safe:hover:-translate-y-0.5 hover:border-sage hover:bg-sage-soft/30 hover:shadow-[0_14px_32px_-14px_hsl(var(--sage)/0.35)]"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-background text-foreground/55 ring-1 ring-border-subtle transition-[transform,background-color,color,box-shadow] duration-300 group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground motion-safe:group-hover:scale-110">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-cream-banner text-sage ring-1 ring-sage/20 shadow-[0_2px_8px_-2px_hsl(var(--sage)/0.25)] transition-transform duration-300 motion-safe:group-hover:scale-110">
             <Plus className="h-5 w-5" strokeWidth={2.25} />
           </span>
-          <span className="mt-3 text-center text-[11.5px] font-semibold uppercase tracking-[0.16em] text-foreground/55 transition-colors group-hover:text-foreground/85">
+          <span className="mt-3 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-sage transition-colors">
             {placeholder}
           </span>
         </button>
@@ -482,12 +483,12 @@ function PickGrid({
               key={i}
               type="button"
               onClick={onAdd}
-              className="group flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-subtle/80 bg-cream/30 p-2 text-center text-foreground/50 transition-all hover:-translate-y-0.5 hover:border-foreground/50 hover:bg-background hover:text-foreground hover:shadow-[0_4px_14px_-6px_hsl(var(--foreground)/0.18)]"
+              className="group flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-sage/30 bg-sage-soft/20 p-2 text-center transition-all hover:-translate-y-0.5 hover:border-sage hover:bg-sage-soft/40 hover:shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.28)]"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-background ring-1 ring-border-subtle group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-cream-banner text-sage ring-1 ring-sage/20">
                 <Plus className="h-3.5 w-3.5" strokeWidth={2.25} />
               </span>
-              <span className="text-[9.5px] font-semibold uppercase tracking-[0.12em]">{placeholder}</span>
+              <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-sage">{placeholder}</span>
             </button>
           );
         }
@@ -529,12 +530,12 @@ function LatexPicker({
           type="button"
           onClick={onAdd}
           aria-label="Pick a balloon style"
-          className="focus-ring group relative flex aspect-square w-full max-w-[180px] flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border-subtle bg-[linear-gradient(135deg,hsl(var(--cream)/0.5),hsl(var(--background)))] p-4 text-foreground/55 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-out motion-safe:hover:-translate-y-0.5 hover:border-foreground/55 hover:bg-background hover:text-foreground hover:shadow-[0_14px_32px_-14px_hsl(var(--foreground)/0.3)]"
+          className="focus-ring group relative flex aspect-square w-full max-w-[180px] flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-sage/35 bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.35),hsl(var(--background)))] p-4 transition-[transform,box-shadow,border-color,background-color] duration-300 ease-out motion-safe:hover:-translate-y-0.5 hover:border-sage hover:bg-sage-soft/30 hover:shadow-[0_14px_32px_-14px_hsl(var(--sage)/0.35)]"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-background text-foreground/55 ring-1 ring-border-subtle transition-[transform,background-color,color,box-shadow] duration-300 group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground motion-safe:group-hover:scale-110">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-cream-banner text-sage ring-1 ring-sage/20 shadow-[0_2px_8px_-2px_hsl(var(--sage)/0.25)] transition-transform duration-300 motion-safe:group-hover:scale-110">
             <Plus className="h-5 w-5" strokeWidth={2.25} />
           </span>
-          <span className="mt-3 text-center text-[11.5px] font-semibold uppercase tracking-[0.16em] text-foreground/55 transition-colors group-hover:text-foreground/85">
+          <span className="mt-3 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-sage transition-colors">
             Pick a balloon
           </span>
         </button>
@@ -616,13 +617,13 @@ function LatexPicker({
                 type="button"
                 onClick={onAdd}
                 aria-label="Add another balloon style"
-                className="focus-ring group flex w-full items-center gap-3.5 rounded-2xl border-2 border-dashed border-border-subtle bg-[linear-gradient(135deg,hsl(var(--cream)/0.5),hsl(var(--background)))] p-2.5 text-left text-foreground/55 transition-[transform,box-shadow,border-color,background-color,color] duration-300 ease-out hover:border-foreground/55 hover:bg-background hover:text-foreground hover:shadow-[0_8px_22px_-12px_hsl(var(--foreground)/0.24)]"
+                className="focus-ring group flex w-full items-center gap-3.5 rounded-2xl border-2 border-dashed border-sage/35 bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.3),hsl(var(--background)))] p-2.5 text-left transition-[transform,box-shadow,border-color,background-color] duration-300 ease-out hover:border-sage hover:bg-sage-soft/30 hover:shadow-[0_8px_22px_-12px_hsl(var(--sage)/0.3)]"
               >
-                <span className="flex h-20 w-20 items-center justify-center rounded-xl bg-background text-foreground/55 ring-1 ring-border-subtle transition-[transform,background-color,color] duration-300 group-hover:bg-foreground group-hover:text-background group-hover:ring-foreground">
+                <span className="flex h-20 w-20 items-center justify-center rounded-xl bg-cream-banner text-sage ring-1 ring-sage/20 shadow-[0_2px_8px_-2px_hsl(var(--sage)/0.2)]">
                   <Plus className="h-5 w-5" strokeWidth={2.25} />
                 </span>
                 <div className="leading-tight">
-                  <p className="text-[13px] font-semibold tracking-[-0.005em]">Add another style</p>
+                  <p className="font-display text-[14px] font-medium tracking-[-0.005em] text-foreground">Add another style</p>
                   <p className="mt-0.5 text-[11px] text-foreground/55">
                     {maxStyles - groups.length} {maxStyles - groups.length === 1 ? "slot" : "slots"} remaining
                   </p>
