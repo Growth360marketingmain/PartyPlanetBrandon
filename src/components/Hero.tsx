@@ -98,14 +98,14 @@ const Hero = () => {
               backgroundClass="bg-[#f1e7d6]"
               delayClass="[animation-delay:120ms]"
             >
-              {/* Bouquet image fills the right side; cream bg matches the card so it blends seamlessly */}
+              {/* Single full-bleed image — bouquet on the right, cream negative space on the left baked into the photo */}
               <img
                 src={heroBalloons}
                 alt="Elegant black, gold and cream balloon bouquet"
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
-                className={`absolute inset-y-0 right-0 h-full w-[58%] sm:w-[54%] md:w-[52%] lg:w-[55%] object-cover object-right ${mediaMotion}`}
+                className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
 
               {/* Editorial copy block, left-aligned */}
