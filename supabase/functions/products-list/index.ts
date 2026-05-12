@@ -320,10 +320,15 @@ Deno.serve(async (req) => {
           }
         }
       } else {
-        // unknown category — return empty fast
-        const empty = { products: [], total: 0, page, per_page: perPage, elapsed_ms: Date.now() - t0, source: "db", category: null };
-        CACHE.set(cacheKey2, { at: Date.now(), payload: empty });
-        return json(200, empty);
+        // Unknown to woo_categories. If it's a known derived slug (shape leaf
+        // or tier), let it through and filter against derived_category_slugs.
+        if (TIER_SLUGS.has(category) || DERIVED_LEAF_SLUGS.has(category)) {
+          slugFilter = [category];
+        } else {
+          const empty = { products: [], total: 0, page, per_page: perPage, elapsed_ms: Date.now() - t0, source: "db", category: null };
+          CACHE.set(cacheKey2, { at: Date.now(), payload: empty });
+          return json(200, empty);
+        }
       }
     }
 
