@@ -26,13 +26,13 @@ import BalloonIcon from "@/components/nav/icons/BalloonIcon";
 import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import { type Category, categoryHref, pinnedChildren } from "@/config/catalog";
 import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
-import balloonsImg from "@/assets/mega-menu/v2/balloons.webp";
-import costumesImg from "@/assets/mega-menu/v2/costumes.webp";
-import birthdayImg from "@/assets/mega-menu/v2/birthdays.webp";
-import seasonalImg from "@/assets/mega-menu/v2/seasonal.webp";
-import partyImg from "@/assets/mega-menu/v2/party-supplies.webp";
-import themesImg from "@/assets/mega-menu/v2/themes-occasions.webp";
-import customImg from "@/assets/mega-menu/v2/custom-printing.webp";
+import balloonsImg from "@/assets/mega-menu/v3/balloons.jpg";
+import costumesImg from "@/assets/mega-menu/v3/costumes.jpg";
+import birthdayImg from "@/assets/mega-menu/v3/birthdays.jpg";
+import seasonalImg from "@/assets/mega-menu/v3/seasonal.jpg";
+import partyImg from "@/assets/mega-menu/v3/party-supplies.jpg";
+import themesImg from "@/assets/mega-menu/v3/themes-occasions.jpg";
+import customImg from "@/assets/mega-menu/v3/custom-printing.jpg";
 
 /**
  * Premium horizontal mega-nav.
@@ -484,9 +484,10 @@ function PanelContent({
                   >
                     <span
                       aria-hidden
-                      className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-stone-50 text-emerald-900 ring-1 ring-stone-200 transition-all duration-300 ease-out group-hover:bg-emerald-900 group-hover:text-background group-hover:ring-emerald-900 group-hover:scale-105 group-hover:shadow-[0_6px_16px_-6px_rgba(6,78,59,0.4)]"
+                      className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-stone-50 to-stone-100 text-emerald-900 ring-1 ring-stone-200/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_1px_2px_rgba(15,40,30,0.04)] transition-all duration-300 ease-out group-hover:from-emerald-900 group-hover:to-emerald-800 group-hover:text-background group-hover:ring-emerald-900/40 group-hover:scale-[1.06] group-hover:shadow-[0_8px_20px_-8px_rgba(6,78,59,0.45)]"
                     >
-                      <TileIcon className="h-5 w-5 transition-transform duration-300 group-hover:rotate-[-4deg]" strokeWidth={1.75} aria-hidden />
+                      <TileIcon className="h-[18px] w-[18px] transition-transform duration-300 ease-out group-hover:rotate-[-3deg] group-hover:scale-110" strokeWidth={1.4} aria-hidden />
+                      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-emerald-300/0 transition-all duration-300 group-hover:ring-emerald-300/50 group-hover:ring-offset-1 group-hover:ring-offset-card" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="truncate text-[13.5px] font-semibold tracking-tight text-foreground transition-all duration-200 group-hover:text-emerald-900 group-hover:translate-x-0.5">
