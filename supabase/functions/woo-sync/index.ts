@@ -1,6 +1,14 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { loadDictionaries, normalizeProductWithDict, type Dictionaries } from "../_shared/normalizer_v2.ts";
 import { deriveBirthdayCategories } from "../_shared/birthdayCharacterKeywords.ts";
+import { deriveMylarTierSlug } from "../_shared/mylarTierRules.ts";
+
+function mergeDerived(name: string | null | undefined, categorySlugs: string[]): string[] {
+  const set = new Set<string>(deriveBirthdayCategories(name));
+  const tier = deriveMylarTierSlug({ name, categorySlugs });
+  if (tier) set.add(tier);
+  return Array.from(set);
+}
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -278,7 +286,7 @@ function mapProduct(p: any, catById: Map<number, any>, dict: Dictionaries, varia
     inflation_type: norm.inflation_type,
     tags_norm: norm.tags_norm,
     // search_text tsvector handled via SQL after upsert
-    derived_category_slugs: deriveBirthdayCategories(p.name),
+    derived_category_slugs: mergeDerived(p.name, category_slugs),
   };
 }
 

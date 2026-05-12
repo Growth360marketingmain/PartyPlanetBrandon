@@ -1,0 +1,101 @@
+// One-shot backfill: derive a mylar tier slug for every product in the
+// `mylar` or `shapes` Woo category and merge it into derived_category_slugs.
+// Latex products are skipped. Idempotent — safe to re-run.
+//
+// Auth: admin bearer OR x-sync-secret.
+//
+// GET/POST  ?dry=1  → report only, no writes
+//           ?limit=N → cap rows scanned (default: all)
+
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { deriveMylarTierSlug } from "../_shared/mylarTierRules.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-sync-secret",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+};
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
+async function authorize(req: Request, supabase: any): Promise<boolean> {
+  const sync = req.headers.get("x-sync-secret");
+  if (sync && sync === Deno.env.get("WOO_SYNC_SECRET")) return true;
+  const auth = req.headers.get("Authorization");
+  if (!auth?.startsWith("Bearer ")) return false;
+  const { data: { user } } = await supabase.auth.getUser(auth.slice(7));
+  if (!user) return false;
+  const { data: roles } = await supabase
+    .from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin");
+  return !!roles?.length;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+
+  if (!(await authorize(req, supabase))) return json(401, { error: "Unauthorized" });
+
+  const url = new URL(req.url);
+  const dry = url.searchParams.get("dry") === "1";
+  const limit = Number(url.searchParams.get("limit") ?? 0);
+
+  // Pull only mylar/shape candidates.
+  let q = supabase
+    .from("products")
+    .select("id, name, category_slugs, derived_category_slugs")
+    .or("category_slugs.cs.{mylar},category_slugs.cs.{shapes}")
+    .order("id");
+  if (limit > 0) q = q.limit(limit);
+
+  const { data: rows, error } = await q;
+  if (error) return json(500, { error: error.message });
+
+  const counts: Record<string, number> = {
+    standard: 0, "super-shape": 0, jumbo: 0, "jumbo-plus": 0, "airloonz-airwalker": 0,
+  };
+  let updated = 0;
+  let unchanged = 0;
+  let unparseable = 0;
+  const skippedExamples: string[] = [];
+
+  for (const r of rows ?? []) {
+    const tier = deriveMylarTierSlug({ name: r.name, categorySlugs: r.category_slugs ?? [] });
+    if (!tier) {
+      // Either latex (excluded) or no parseable size + not airwalker.
+      const slugs = (r.category_slugs ?? []).map((s: string) => s.toLowerCase());
+      if (!slugs.includes("latex")) {
+        unparseable++;
+        if (skippedExamples.length < 25) skippedExamples.push(r.name);
+      }
+      continue;
+    }
+    counts[tier]++;
+    const existing: string[] = r.derived_category_slugs ?? [];
+    if (existing.includes(tier)) { unchanged++; continue; }
+    if (dry) { updated++; continue; }
+    const next = Array.from(new Set([...existing, tier]));
+    const { error: uErr } = await supabase
+      .from("products").update({ derived_category_slugs: next }).eq("id", r.id);
+    if (uErr) return json(500, { error: uErr.message, at: r.id });
+    updated++;
+  }
+
+  return json(200, {
+    dry,
+    scanned: rows?.length ?? 0,
+    updated,
+    unchanged,
+    unparseable,
+    counts,
+    skippedExamples,
+  });
+});
