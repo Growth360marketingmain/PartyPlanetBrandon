@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import heroGraduation from "@/assets/hero-graduation.jpg";
 import heroGraduationVideo from "@/assets/hero-graduation.mp4.asset.json";
 import heroAmerica250 from "@/assets/hero-america-250.jpg";
-import heroAmerica250Video from "@/assets/hero-america-250.mp4.asset.json";
+import heroAmerica250Video from "@/assets/hero-america-250-bg.mp4.asset.json";
 import heroBalloons from "@/assets/hero-balloons.jpg";
 
 type HeroCardProps = {
@@ -20,8 +20,6 @@ type HeroCardProps = {
 
 const mediaMotion =
   "transition-transform duration-[1600ms] ease-out will-change-transform group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100";
-
-const heroVideoMotion = "";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -173,7 +171,7 @@ const Hero = () => {
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
         <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]">
           {/* Left: Memorial Day · America 250 video card */}
-          <div className="aspect-[2/1] sm:aspect-[2.1/1] md:aspect-[2.2/1] lg:aspect-auto lg:h-full">
+          <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
               href="#"
               label="Shop Memorial Day · America 250 collection"
@@ -190,9 +188,37 @@ const Hero = () => {
                 playsInline
                 preload="auto"
                 aria-label="Memorial Day — Honoring America's 250th anniversary"
-                className={`absolute inset-0 h-full w-full object-contain object-center ${heroVideoMotion}`}
+                className="absolute inset-0 h-full w-full object-cover object-center"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1430]/70 via-transparent to-transparent" />
+              {/* Subtle radial vignette so overlaid type stays legible */}
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_30%,_rgba(11,20,48,0.55)_85%)]" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1430]/70 via-transparent to-[#0b1430]/30" />
+
+              {/* Overlaid America 250 / Memorial Day typography */}
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center">
+                <p className="font-sans text-[clamp(9px,1.2vw,12px)] font-semibold uppercase tracking-[0.42em] text-amber-200/90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+                  ★ ★ ★ ★ ★
+                </p>
+                <p className="mt-2 font-sans text-[clamp(14px,2.4vw,22px)] font-bold uppercase tracking-[0.32em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
+                  America
+                </p>
+                <p
+                  className="mt-1 font-serif font-black leading-none tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-amber-300 to-amber-500 drop-shadow-[0_4px_24px_rgba(0,0,0,0.55)]"
+                  style={{ fontSize: "clamp(56px, 11vw, 132px)" }}
+                >
+                  250
+                </p>
+                <div className="mt-3 h-px w-[min(72%,420px)] bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />
+                <p className="mt-3 font-sans text-[clamp(9px,1.1vw,12px)] font-semibold uppercase tracking-[0.32em] text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]">
+                  Celebrating 250 Years of <span className="text-amber-200">Freedom, Courage &amp; Unity</span>
+                </p>
+                <p className="mt-3 font-serif text-[clamp(16px,2.6vw,28px)] font-bold uppercase tracking-[0.28em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
+                  Memorial Day
+                </p>
+                <p className="mt-1 font-sans text-[clamp(8px,0.95vw,11px)] uppercase tracking-[0.26em] text-white/75 drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]">
+                  Honoring their sacrifice · Forever grateful
+                </p>
+              </div>
             </HeroCard>
           </div>
 
