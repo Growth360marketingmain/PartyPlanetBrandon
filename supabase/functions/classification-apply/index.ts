@@ -26,7 +26,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { loadDictionaries, normalizeProductWithDict } from "../_shared/normalizer_v2.ts";
-import { deriveMylarTierSlug } from "../_shared/mylarTierRules.ts";
+import { deriveMylarTierSlug, deriveShapeLeafSlugs } from "../_shared/mylarTierRules.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -316,6 +316,9 @@ Deno.serve(async (req) => {
       const derivedSet = new Set<string>(confident.map((p) => p.slug));
       const tier = deriveMylarTierSlug({ name: r.name, categorySlugs: r.category_slugs ?? [] });
       if (tier) derivedSet.add(tier);
+      for (const leaf of deriveShapeLeafSlugs({ name: r.name, categorySlugs: r.category_slugs ?? [] })) {
+        derivedSet.add(leaf);
+      }
       const derived = Array.from(derivedSet);
       const overallConf = confident.length
         ? confident.reduce((a, b) => a + b.confidence, 0) / confident.length
