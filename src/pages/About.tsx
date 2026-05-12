@@ -269,16 +269,16 @@ export default function About() {
             <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {/* Card 1 */}
               <ServiceCard
-                image={heroBalloons}
-                alt="Balloon bouquet display"
+                image={rainbowKidsImg}
+                alt="Rainbow balloon bouquet"
                 title="Balloons"
                 description="Latex bags, mylar shapes, numbers, letters, and custom bouquets. Inflated and ready, or DIY — your call."
                 href="/shop/balloons"
               />
               {/* Card 2 */}
               <ServiceCard
-                image={categoryBalloons}
-                alt="Birthday party setup"
+                image={babyShowerImg}
+                alt="Baby shower balloon decor"
                 title="Birthdays & Themes"
                 description="From first birthdays to milestone decades. Themed tableware, banners, backdrops, and matching decor."
                 href="/shop/birthdays"
