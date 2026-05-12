@@ -39,6 +39,9 @@ const HIDDEN_BUILDER_SLUGS = [
 ];
 
 const TIER_SLUGS = new Set(["standard", "super-shape", "jumbo", "jumbo-plus", "airloonz-airwalker"]);
+// Shape-leaf slugs are derived from product names (Anagram brand shapes).
+// They may not exist as Woo categories but are valid storefront filters.
+const DERIVED_LEAF_SLUGS = new Set(["orbz", "cubez", "diamondz"]);
 
 // ---------- approved virtual-group helpers ----------
 
@@ -317,10 +320,15 @@ Deno.serve(async (req) => {
           }
         }
       } else {
-        // unknown category — return empty fast
-        const empty = { products: [], total: 0, page, per_page: perPage, elapsed_ms: Date.now() - t0, source: "db", category: null };
-        CACHE.set(cacheKey2, { at: Date.now(), payload: empty });
-        return json(200, empty);
+        // Unknown to woo_categories. If it's a known derived slug (shape leaf
+        // or tier), let it through and filter against derived_category_slugs.
+        if (TIER_SLUGS.has(category) || DERIVED_LEAF_SLUGS.has(category)) {
+          slugFilter = [category];
+        } else {
+          const empty = { products: [], total: 0, page, per_page: perPage, elapsed_ms: Date.now() - t0, source: "db", category: null };
+          CACHE.set(cacheKey2, { at: Date.now(), payload: empty });
+          return json(200, empty);
+        }
       }
     }
 
