@@ -75,7 +75,7 @@ export const CATALOG: Category[] = [
           ["jumbo-plus", "Jumbo Plus"],
           ["number-balloons", "Number Balloons"],
           ["letter-balloons", "Letter Balloons"],
-          ["airloonz", "Airloonz / Airwalker"],
+          ["airloonz-airwalker", "Airloonz / Airwalker"],
         ]),
       }),
       c("shapes", "Shapes", { pinned: true, 
