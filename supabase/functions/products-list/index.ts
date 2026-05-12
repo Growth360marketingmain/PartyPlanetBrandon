@@ -370,8 +370,16 @@ Deno.serve(async (req) => {
       const list = slugFilter.map((s) => `"${s.replace(/"/g, '\\"')}"`).join(",");
       q = q.or(`category_slugs.ov.{${list}},derived_category_slugs.ov.{${list}}`);
     }
-    // Always hide builder-only products from storefront grids/search.
-    q = q.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
+    // Hide builder-only products from storefront grids/search — but only
+    // when the shopper isn't explicitly browsing a real storefront category.
+    // Many products live in BOTH a builder pool (e.g. balloon-numbers-toppers)
+    // AND a real storefront category (e.g. number-balloons); those should
+    // appear when the shopper opens the storefront category.
+    const browsingRealCategory =
+      slugFilter && slugFilter.some((s) => !HIDDEN_BUILDER_SLUGS.includes(s));
+    if (!browsingRealCategory) {
+      q = q.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
+    }
     // Hide products that have no real category (only "uncategorized" or empty).
     q = q.not("category_slugs", "eq", "{}");
     q = q.not("category_slugs", "ov", "{uncategorized,Uncategorized}");
@@ -483,9 +491,11 @@ Deno.serve(async (req) => {
         .eq("status", "publish")
         .in("catalog_visibility", ["visible", "catalog"])
         .neq("stock_status", "outofstock")
-        .not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`)
         .not("category_slugs", "eq", "{}")
         .not("category_slugs", "ov", "{uncategorized,Uncategorized}");
+      if (!browsingRealCategory) {
+        hq = hq.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
+      }
       if (slugFilter) {
         const list = slugFilter.map((s) => `"${s.replace(/"/g, '\\"')}"`).join(",");
         hq = hq.or(`category_slugs.ov.{${list}},derived_category_slugs.ov.{${list}}`);
