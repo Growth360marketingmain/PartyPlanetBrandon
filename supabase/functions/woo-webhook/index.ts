@@ -2,6 +2,13 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { deriveBirthdayCategories } from "../_shared/birthdayCharacterKeywords.ts";
 import { deriveMylarTierSlug } from "../_shared/mylarTierRules.ts";
 
+function mergeDerived(name: string | null | undefined, categorySlugs: string[]): string[] {
+  const set = new Set<string>(deriveBirthdayCategories(name));
+  const tier = deriveMylarTierSlug({ name, categorySlugs });
+  if (tier) set.add(tier);
+  return Array.from(set);
+}
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-wc-webhook-signature, x-wc-webhook-topic, x-wc-webhook-event, x-wc-webhook-resource, x-wc-webhook-id",
