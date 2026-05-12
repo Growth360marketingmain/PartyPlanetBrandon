@@ -362,44 +362,47 @@ function Step({
   return (
     <div
       className={
-        "overflow-hidden rounded-2xl border transition-all " +
+        "overflow-hidden rounded-2xl border bg-background transition-all " +
         (done
-          ? "border-sage/40 bg-[linear-gradient(135deg,hsl(var(--sage-soft)/0.4),hsl(var(--background)))] shadow-[0_1px_0_hsl(var(--foreground)/0.04)]"
+          ? "border-sage/35 shadow-[0_2px_12px_-6px_hsl(var(--sage)/0.25)]"
           : muted
-            ? "border-border-subtle bg-cream/20 opacity-55"
-            : "border-foreground/25 bg-background shadow-[0_2px_10px_-4px_hsl(var(--foreground)/0.12)]")
+            ? "border-border-subtle/70 opacity-60"
+            : "border-sage/30 shadow-[0_4px_18px_-8px_hsl(var(--sage)/0.28)] ring-1 ring-sage/10")
       }
     >
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-foreground/[0.015]"
+        className={
+          "flex w-full items-center gap-3.5 px-4 py-4 text-left transition-colors hover:bg-cream/30 " +
+          (open && !muted ? "border-b border-border-subtle/50" : "")
+        }
       >
         <div
           className={
-            "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12px] font-bold tabular-nums transition-all " +
+            "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12.5px] font-semibold tabular-nums transition-all " +
             (done
-              ? "bg-sage text-sage-foreground shadow-[0_2px_8px_hsl(var(--sage)/0.35)]"
+              ? "bg-sage text-sage-foreground shadow-[0_3px_10px_-2px_hsl(var(--sage)/0.5)]"
               : muted
-                ? "bg-foreground/10 text-foreground/50"
-                : "bg-foreground text-background shadow-[0_2px_8px_hsl(var(--foreground)/0.25)] ring-2 ring-foreground/10 ring-offset-2 ring-offset-background")
+                ? "border-2 border-border-subtle bg-background text-foreground/40"
+                : "bg-sage text-sage-foreground shadow-[0_3px_10px_-2px_hsl(var(--sage)/0.5)] ring-2 ring-sage/15 ring-offset-2 ring-offset-background")
           }
         >
           {done ? <Check className="h-4 w-4" strokeWidth={2.5} /> : n}
         </div>
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="flex items-center gap-2 text-[13.5px] font-semibold tracking-[-0.01em]">
-            <span className={done ? "text-sage" : "text-foreground/55"}>{icon}</span>
+          <p className="flex items-center gap-2 font-display text-[16px] font-medium leading-tight tracking-[-0.015em] text-foreground">
+            <span className={done || !muted ? "text-sage" : "text-foreground/40"}>{icon}</span>
             {title}
           </p>
-          <p className="mt-1 text-[11px] leading-relaxed text-foreground/55">{subtitle}</p>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-foreground/55">{subtitle}</p>
         </div>
         <ChevronDown
-          className={"h-4 w-4 shrink-0 text-foreground/40 transition-transform duration-200 " + (open ? "rotate-180" : "")}
+          className={"h-4 w-4 shrink-0 transition-transform duration-200 " + (open ? "rotate-180 text-sage" : "text-foreground/35")}
         />
       </button>
       {open && (
-        <div className="border-t border-border-subtle/60 bg-[linear-gradient(180deg,hsl(var(--background)),hsl(var(--cream)/0.25))] p-4 sm:p-5">
+        <div className="bg-[linear-gradient(180deg,hsl(var(--background)),hsl(var(--cream)/0.2))] p-4 sm:p-5">
           {children}
         </div>
       )}
