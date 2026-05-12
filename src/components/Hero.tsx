@@ -2,7 +2,7 @@ import { useId, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
-import America250Card from "./hero/America250Card";
+import heroAmerica250 from "@/assets/hero-america-250.jpg";
 
 type HeroCardProps = {
   href: string;
@@ -83,9 +83,16 @@ const Hero = () => {
               href="#"
               label="Shop Memorial Day · America 250 collection"
               cta="Shop Memorial Day"
-              backgroundClass="bg-[#05091c]"
+              backgroundClass="bg-[#0a1330]"
             >
-              <America250Card />
+              <img
+                src={heroAmerica250}
+                alt="America 250 — Memorial Day · Honor · Remember · Never Forget"
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                className={`absolute inset-0 h-full w-full object-contain object-center ${mediaMotion}`}
+              />
             </HeroCard>
           </div>
 
