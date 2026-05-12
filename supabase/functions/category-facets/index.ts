@@ -159,8 +159,23 @@ Deno.serve(async (req) => {
       .neq("stock_status", "outofstock")
       .limit(5000);
     if (slugFilter) {
-      const list = slugFilter.map((s) => `"${s.replace(/"/g, '\\"')}"`).join(",");
-      q = q.or(`category_slugs.ov.{${list}},derived_category_slugs.ov.{${list}}`);
+      const TIER_SLUGS = new Set(["standard", "super-shape", "jumbo", "jumbo-plus", "airloonz-airwalker"]);
+      const tierFilters = slugFilter.filter((s) => TIER_SLUGS.has(s));
+      const otherFilters = slugFilter.filter((s) => !TIER_SLUGS.has(s));
+      const quote = (s: string) => `"${s.replace(/"/g, '\\"')}"`;
+      if (tierFilters.length && otherFilters.length) {
+        const tList = tierFilters.map(quote).join(",");
+        const oList = otherFilters.map(quote).join(",");
+        q = q.or(
+          `derived_category_slugs.ov.{${tList}},category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`,
+        );
+      } else if (tierFilters.length) {
+        const tList = tierFilters.map(quote).join(",");
+        q = q.filter("derived_category_slugs", "ov", `{${tList}}`);
+      } else {
+        const oList = otherFilters.map(quote).join(",");
+        q = q.or(`category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`);
+      }
     }
     // Exclude builder-only categories — these products live exclusively
     // inside the bouquet builder and must never affect storefront facets.

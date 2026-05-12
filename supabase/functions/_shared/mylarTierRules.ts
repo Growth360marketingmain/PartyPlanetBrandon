@@ -34,22 +34,26 @@ const TIER_KEYWORDS: Array<[RegExp, MylarTierSlug]> = [
 export function parseInchesFromName(name: string | null | undefined): number | null {
   if (!name) return null;
   const s = String(name);
+  // Use the FIRST inch token in the name — product names lead with size, e.g.
+  // `19" FOIL BALLOON PILL HAPPY "50"` → 19, not 50 (the "50" is a label).
   // Inch markers: " '' ″ ” in inch inches  AND single ' / ′ when used as inch
   // (Woo balloon names use 18' Happy Birthday → 18 inches, never feet).
-  const re = /(\d{1,3}(?:\.\d+)?)\s*(?:''|["\u201d\u2033]|['\u2032]|in\b|inch\b|inches\b)/gi;
-  let m: RegExpExecArray | null;
+  const re = /(\d{1,3}(?:\.\d+)?)\s*(?:''|["\u201d\u2033]|['\u2032]|in\b|inch\b|inches\b)/i;
+  const firstInch = re.exec(s);
   let max = -Infinity;
-  while ((m = re.exec(s)) !== null) {
-    const n = Math.floor(Number(m[1]));
-    if (Number.isFinite(n) && n > max) max = n;
+  if (firstInch) {
+    const n = Math.floor(Number(firstInch[1]));
+    if (Number.isFinite(n)) max = n;
   }
+  let m: RegExpExecArray | null;
   // Centimeter dimensions, e.g. "(75X84CM)" → take largest, convert to inches.
   const cmRe = /(\d{2,3}(?:\.\d+)?)\s*cm\b/gi;
   while ((m = cmRe.exec(s)) !== null) {
     const cm = Number(m[1]);
     if (Number.isFinite(cm)) {
       const n = Math.floor(cm / 2.54);
-      if (n > max) max = n;
+      // Only use cm if no inch token was found (inches are authoritative).
+      if (max === -Infinity && n > max) max = n;
     }
   }
   // Also scan multi-dim "AxBcm" / "AxBCM" patterns and pick largest.
@@ -58,7 +62,7 @@ export function parseInchesFromName(name: string | null | undefined): number | n
     const cm = Math.max(Number(m[1]), Number(m[2]));
     if (Number.isFinite(cm)) {
       const n = Math.floor(cm / 2.54);
-      if (n > max) max = n;
+      if (firstInch == null && n > max) max = n;
     }
   }
   return max === -Infinity ? null : max;
