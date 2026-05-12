@@ -378,9 +378,9 @@ Deno.serve(async (req) => {
       if (tierFilters.length && otherFilters.length) {
         const tList = tierFilters.map(quote).join(",");
         const oList = otherFilters.map(quote).join(",");
-        q = q.or(
-          `derived_category_slugs.ov.{${tList}},category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`,
-        );
+        q = q
+          .filter("derived_category_slugs", "ov", `{${tList}}`)
+          .or(`category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`);
       } else if (tierFilters.length) {
         const tList = tierFilters.map(quote).join(",");
         q = q.filter("derived_category_slugs", "ov", `{${tList}}`);
@@ -523,9 +523,9 @@ Deno.serve(async (req) => {
         if (tierFilters.length && otherFilters.length) {
           const tList = tierFilters.map(quote).join(",");
           const oList = otherFilters.map(quote).join(",");
-          hq = hq.or(
-            `derived_category_slugs.ov.{${tList}},category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`,
-          );
+          hq = hq
+            .filter("derived_category_slugs", "ov", `{${tList}}`)
+            .or(`category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`);
         } else if (tierFilters.length) {
           const tList = tierFilters.map(quote).join(",");
           hq = hq.filter("derived_category_slugs", "ov", `{${tList}}`);
