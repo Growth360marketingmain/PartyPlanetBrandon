@@ -1,5 +1,9 @@
 import type { Product } from "./types";
 import type { WooProduct } from "./useWooProducts";
+import {
+  filterVisibleStorefrontCategories,
+  resolvePrimaryStorefrontCategory,
+} from "./storefrontCategories";
 
 /** Convert a WooCommerce Store API product into the storefront's Product shape. */
 export function wooToProduct(p: WooProduct): Product {
@@ -12,17 +16,36 @@ export function wooToProduct(p: WooProduct): Product {
   const regular = toMajor(p.prices?.regular_price);
   const price = toMajor(p.prices?.price);
   const onSale = p.on_sale && regular > 0 && price < regular;
-  const primary = p.primary_category ?? p.categories?.[0];
+  const visibleCategories = filterVisibleStorefrontCategories([
+    ...(p.primary_category
+      ? [{
+          slug: p.primary_category.slug,
+          name: p.primary_category.name,
+          path: p.primary_category.path,
+        }]
+      : []),
+    ...((p.categories ?? []).map((category) => ({
+      slug: category.slug,
+      name: category.name,
+      path: category.path,
+    }))),
+    ...((p.category_slugs ?? []).map((slug, index) => ({
+      slug,
+      name: p.category_names?.[index],
+      path: p.category_paths?.[index],
+    }))),
+  ]);
+  const primary = resolvePrimaryStorefrontCategory(p.primary_category?.slug, visibleCategories);
   return {
     id: String(p.id),
     slug: p.slug,
     name: p.name,
-    category: primary?.slug && primary.slug !== "uncategorized" ? primary.slug : "",
-    categoryLabel: primary?.name && primary.name.toLowerCase() !== "uncategorized" ? primary.name : "",
-    categorySlugs: p.category_slugs ?? p.categories?.map((c) => c.slug) ?? [],
+    category: primary?.slug ?? "",
+    categoryLabel: primary?.name ?? "",
+    categorySlugs: visibleCategories.map((category) => category.slug),
     categoryIds: p.category_ids ?? p.categories?.map((c) => c.id) ?? [],
-    categoryNames: p.category_names ?? p.categories?.map((c) => c.name) ?? [],
-    categoryPaths: p.category_paths ?? [],
+    categoryNames: visibleCategories.map((category) => category.name),
+    categoryPaths: visibleCategories.map((category) => category.path).filter(Boolean) as string[],
     categoryLineages:
       p.category_lineages ??
       p.categories?.map((c) => c.lineage ?? [{ id: c.id, name: c.name, slug: c.slug }]) ??

@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import type { Product, VirtualOption } from "./types";
+import {
+  filterVisibleStorefrontCategories,
+  resolvePrimaryStorefrontCategory,
+} from "./storefrontCategories";
 
 export type DbProductRow = {
   id: string;
@@ -79,9 +83,6 @@ export type DbQueryOpts = {
   facets?: Record<string, string[]>;
 };
 
-const isUncategorized = (s?: string | null) =>
-  !!s && s.trim().toLowerCase() === "uncategorized";
-
 export function dbRowToProduct(r: DbProductRow, opts?: { matchedSize?: string }): Product {
   // For variable products, regular_price is often 0 — fall back to current price.
   const regular = Number(r.regular_price ?? 0) || 0;
@@ -90,24 +91,24 @@ export function dbRowToProduct(r: DbProductRow, opts?: { matchedSize?: string })
   const sale = r.on_sale && r.sale_price != null && Number(r.sale_price) > 0
     ? Number(r.sale_price)
     : undefined;
-  // Strip "Uncategorized" from anything customer-facing.
-  const cleanSlugs = (r.category_slugs ?? []).filter((s) => !isUncategorized(s));
-  const cleanNames = (r.category_names ?? []).filter((n) => !isUncategorized(n));
-  const cleanPaths = (r.category_paths ?? []).filter((p) => !isUncategorized(p?.split(">").pop()?.trim()));
-  const primarySlug = isUncategorized(r.primary_category_slug)
-    ? cleanSlugs[0]
-    : r.primary_category_slug ?? cleanSlugs[0];
-  const primaryLabel = cleanNames[0];
+  const visibleCategories = filterVisibleStorefrontCategories(
+    (r.category_slugs ?? []).map((slug, index) => ({
+      slug,
+      name: r.category_names?.[index],
+      path: r.category_paths?.[index],
+    })),
+  );
+  const primary = resolvePrimaryStorefrontCategory(r.primary_category_slug, visibleCategories);
   return {
     id: String(r.woo_id ?? r.id),
     slug: r.slug,
     name: r.name,
-    category: primarySlug ?? "",
-    categoryLabel: primaryLabel ?? "",
-    categorySlugs: cleanSlugs,
+    category: primary?.slug ?? "",
+    categoryLabel: primary?.name ?? "",
+    categorySlugs: visibleCategories.map((category) => category.slug),
     categoryIds: r.category_ids ?? [],
-    categoryNames: cleanNames,
-    categoryPaths: cleanPaths,
+    categoryNames: visibleCategories.map((category) => category.name),
+    categoryPaths: visibleCategories.map((category) => category.path).filter(Boolean) as string[],
     categoryLineages: [],
     primaryCategoryPath: undefined,
     primaryCategoryLineage: undefined,
