@@ -38,6 +38,8 @@ const HIDDEN_BUILDER_SLUGS = [
   "balloon-weights-bouquet",
 ];
 
+const TIER_SLUGS = new Set(["standard", "super-shape", "jumbo", "jumbo-plus", "airloonz-airwalker"]);
+
 // ---------- approved virtual-group helpers ----------
 
 // Fetch approved virtual groups (with options) that overlap the given category
@@ -338,7 +340,8 @@ Deno.serve(async (req) => {
       featured || onSale || !!search ||
       minPrice != null || maxPrice != null ||
       Object.keys(facetParams).length > 0;
-    const countMode: "exact" | "planned" | undefined = hasExtraFilters ? "exact" : undefined;
+    const hasTierScope = !!slugFilter?.some((s) => TIER_SLUGS.has(s));
+    const countMode: "exact" | "planned" | undefined = (hasExtraFilters || hasTierScope) ? "exact" : undefined;
 
     // ---- approved virtual groups for this scope ----
     // We hide every Woo product that's a "source" of an approved group from
@@ -371,16 +374,15 @@ Deno.serve(async (req) => {
       // are authoritative in `derived_category_slugs` — Woo's `category_slugs`
       // for tiers is often wrong (e.g. a 36" balloon stuck in `jumbo-plus` in WP).
       // Match tier slugs against derived only; match non-tier slugs against either.
-      const TIER_SLUGS = new Set(["standard", "super-shape", "jumbo", "jumbo-plus", "airloonz-airwalker"]);
       const tierFilters = slugFilter.filter((s) => TIER_SLUGS.has(s));
       const otherFilters = slugFilter.filter((s) => !TIER_SLUGS.has(s));
       const quote = (s: string) => `"${s.replace(/"/g, '\\"')}"`;
       if (tierFilters.length && otherFilters.length) {
         const tList = tierFilters.map(quote).join(",");
         const oList = otherFilters.map(quote).join(",");
-        q = q.or(
-          `derived_category_slugs.ov.{${tList}},category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`,
-        );
+        q = q
+          .filter("derived_category_slugs", "ov", `{${tList}}`)
+          .or(`category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`);
       } else if (tierFilters.length) {
         const tList = tierFilters.map(quote).join(",");
         q = q.filter("derived_category_slugs", "ov", `{${tList}}`);
@@ -516,16 +518,15 @@ Deno.serve(async (req) => {
         hq = hq.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
       }
       if (slugFilter) {
-        const TIER_SLUGS = new Set(["standard", "super-shape", "jumbo", "jumbo-plus", "airloonz-airwalker"]);
         const tierFilters = slugFilter.filter((s) => TIER_SLUGS.has(s));
         const otherFilters = slugFilter.filter((s) => !TIER_SLUGS.has(s));
         const quote = (s: string) => `"${s.replace(/"/g, '\\"')}"`;
         if (tierFilters.length && otherFilters.length) {
           const tList = tierFilters.map(quote).join(",");
           const oList = otherFilters.map(quote).join(",");
-          hq = hq.or(
-            `derived_category_slugs.ov.{${tList}},category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`,
-          );
+          hq = hq
+            .filter("derived_category_slugs", "ov", `{${tList}}`)
+            .or(`category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`);
         } else if (tierFilters.length) {
           const tList = tierFilters.map(quote).join(",");
           hq = hq.filter("derived_category_slugs", "ov", `{${tList}}`);
