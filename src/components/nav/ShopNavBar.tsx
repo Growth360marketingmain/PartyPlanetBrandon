@@ -42,7 +42,7 @@ import customImg from "@/assets/mega-menu/v2/custom-printing.webp";
  */
 
 const OPEN_DELAY = 60;
-const CLOSE_DELAY = 160;
+const CLOSE_DELAY = 180;
 const TILE_LIMIT = 12;
 const PANEL_MAX_WIDTH = 1180;
 const VIEWPORT_PAD = 16;
@@ -345,13 +345,13 @@ function CategoryPanel({
         left: anchorLeft,
         width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
         transitionProperty: "opacity, transform",
-        transitionDuration: "320ms",
-        transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+        transitionDuration: "420ms",
+        transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
         transformOrigin: "top left",
         opacity: isOpen ? 1 : 0,
         transform: isOpen
           ? "translateY(0) scale(1)"
-          : "translateY(-8px) scale(0.985)",
+          : "translateY(-10px) scale(0.98)",
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
@@ -399,8 +399,8 @@ function PanelContent({
     <div
       style={{
         opacity: mounted ? 1 : 0,
-        transform: mounted ? "translateY(0)" : "translateY(4px)",
-        transition: "opacity 240ms ease-out, transform 240ms ease-out",
+        transform: mounted ? "translateY(0)" : "translateY(6px)",
+        transition: "opacity 360ms cubic-bezier(0.16,1,0.3,1), transform 360ms cubic-bezier(0.16,1,0.3,1)",
       }}
     >
       {hasChildren ? (
@@ -410,38 +410,40 @@ function PanelContent({
             <Link
               to={theme.href}
               onClick={onClose}
-              className="group relative flex h-full min-h-[400px] flex-col justify-between overflow-hidden rounded-2xl bg-emerald-950 p-7 text-background ring-1 ring-foreground/5 shadow-[0_20px_40px_-20px_rgba(20,30,50,0.4)]"
+              className="group relative flex h-full min-h-[420px] flex-col justify-end overflow-hidden rounded-2xl bg-emerald-950 text-background ring-1 ring-foreground/5 shadow-[0_24px_50px_-20px_rgba(15,40,30,0.55)] transition-transform duration-300 active:scale-[0.985]"
             >
-              {/* faint decorative orb */}
-              <span aria-hidden className="pointer-events-none absolute -bottom-12 -right-12 h-48 w-48 rounded-full bg-emerald-400/10 blur-2xl" />
-              <div className="relative">
-                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-300">
+              {/* Full-bleed image */}
+              <img
+                src={theme.image}
+                alt={theme.title}
+                loading="eager"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover scale-[1.02] transition-transform duration-[1200ms] ease-out group-hover:scale-[1.08]"
+              />
+              {/* Layered gradients for premium legibility */}
+              <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-emerald-950 via-emerald-950/55 to-emerald-950/10" />
+              <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-900/30 via-transparent to-emerald-700/10" />
+              <span aria-hidden className="pointer-events-none absolute -bottom-16 -right-16 h-56 w-56 rounded-full bg-emerald-300/10 blur-3xl" />
+
+              {/* Content */}
+              <div className="relative p-7">
+                <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-emerald-200/90">
                   {theme.eyebrow}
                 </p>
                 <h4
-                  className="mt-3 text-[26px] italic font-medium leading-[1.15] text-background"
+                  className="mt-3 text-[28px] italic font-medium leading-[1.12] text-background drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)]"
                   style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
                 >
                   {theme.title}
                 </h4>
-                <p className="mt-3 max-w-[34ch] text-[12.5px] leading-relaxed text-background/65 italic font-light">
+                <p className="mt-3 max-w-[34ch] text-[12.5px] leading-relaxed text-background/80 font-light">
                   {cat.hint ?? `Hand-picked ${cat.name.toLowerCase()} for Tampa's most elegant celebrations.`}
                 </p>
+                <span className="mt-6 inline-flex w-fit items-center gap-2 border-b border-emerald-300/50 pb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-background transition-all duration-300 group-hover:gap-3 group-hover:border-emerald-200">
+                  {theme.cta}
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </span>
               </div>
-              <div className="relative mt-6 aspect-[5/3] w-full overflow-hidden rounded-xl ring-1 ring-background/10">
-                <img
-                  src={theme.image}
-                  alt={theme.title}
-                  loading="eager"
-                  decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.05]"
-                />
-                <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-emerald-950/60 via-transparent to-transparent" />
-              </div>
-              <span className="relative mt-5 inline-flex w-fit items-center gap-2 border-b border-emerald-400/40 pb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-background transition-all group-hover:border-emerald-300 group-hover:translate-x-0.5">
-                {theme.cta}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </span>
             </Link>
           </div>
 
@@ -478,16 +480,16 @@ function PanelContent({
                     key={child.slug}
                     to={categoryHref(cat.slug, child.slug)}
                     onClick={onClose}
-                    className="group flex items-center gap-4 py-1"
+                    className="group flex items-center gap-4 py-1 transition-transform duration-200 active:scale-[0.97]"
                   >
                     <span
                       aria-hidden
-                      className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-stone-50 text-emerald-900 ring-1 ring-stone-200 transition-all duration-300 group-hover:bg-emerald-900 group-hover:text-background group-hover:ring-emerald-900"
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-stone-50 text-emerald-900 ring-1 ring-stone-200 transition-all duration-300 ease-out group-hover:bg-emerald-900 group-hover:text-background group-hover:ring-emerald-900 group-hover:scale-105 group-hover:shadow-[0_6px_16px_-6px_rgba(6,78,59,0.4)]"
                     >
-                      <TileIcon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+                      <TileIcon className="h-5 w-5 transition-transform duration-300 group-hover:rotate-[-4deg]" strokeWidth={1.75} aria-hidden />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-[13.5px] font-semibold tracking-tight text-foreground transition-colors group-hover:text-emerald-900">
+                      <span className="truncate text-[13.5px] font-semibold tracking-tight text-foreground transition-all duration-200 group-hover:text-emerald-900 group-hover:translate-x-0.5">
                         {child.name}
                       </span>
                       {childCount > 0 && (
