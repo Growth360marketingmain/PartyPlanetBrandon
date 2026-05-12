@@ -77,23 +77,35 @@ Deno.serve(async (req) => {
   let unparseable = 0;
   const skippedExamples: string[] = [];
 
+  const ALL_TIERS = ["standard", "super-shape", "jumbo", "jumbo-plus", "airloonz-airwalker"];
+
   // First pass: classify, accumulate writes.
   const writes: Array<{ id: string; next: string[] }> = [];
   for (const r of scanRows) {
     const tier = deriveMylarTierSlug({ name: r.name, categorySlugs: r.category_slugs ?? [] });
+    const existing: string[] = r.derived_category_slugs ?? [];
+    // Strip any stale tier slugs so a misclassified product gets corrected.
+    const cleaned = existing.filter((s) => !ALL_TIERS.includes(s));
     if (!tier) {
       const slugs = (r.category_slugs ?? []).map((s: string) => s.toLowerCase());
       if (!slugs.includes("latex")) {
         unparseable++;
         if (skippedExamples.length < 25) skippedExamples.push(r.name);
       }
+      // Even unparseable: if it had a stale tier, clear it.
+      if (cleaned.length !== existing.length) {
+        if (!dry) writes.push({ id: r.id, next: cleaned });
+        else updated++;
+      }
       continue;
     }
     counts[tier]++;
-    const existing: string[] = r.derived_category_slugs ?? [];
-    if (existing.includes(tier)) { unchanged++; continue; }
+    const next = Array.from(new Set([...cleaned, tier]));
+    // Equal sets (same length, same members) → unchanged.
+    const same = next.length === existing.length && next.every((s) => existing.includes(s));
+    if (same) { unchanged++; continue; }
     if (dry) { updated++; continue; }
-    writes.push({ id: r.id, next: Array.from(new Set([...existing, tier])) });
+    writes.push({ id: r.id, next });
   }
 
   // Parallel batched writes to stay under wall-clock limits.
