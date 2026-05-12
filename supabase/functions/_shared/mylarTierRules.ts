@@ -125,3 +125,39 @@ export function withMylarTierDerivation(
   if (tier) set.add(tier);
   return Array.from(set);
 }
+
+// ---------------------------------------------------------------------------
+// Shape-leaf derivation (Orbz / Cubez / Diamondz).
+//
+// These are distinctive Anagram-brand foil shape names that appear verbatim
+// in product titles. We auto-tag matching products with the corresponding
+// shape-leaf slug so they show up under /shop/balloons/shapes/<leaf> without
+// requiring a manual WooCommerce category edit.
+//
+// Only applied to mylar/shape products (latex products are excluded).
+// ---------------------------------------------------------------------------
+
+export const SHAPE_LEAF_SLUGS = ["orbz", "cubez", "diamondz"] as const;
+export type ShapeLeafSlug = typeof SHAPE_LEAF_SLUGS[number];
+
+const SHAPE_LEAF_PATTERNS: Array<[RegExp, ShapeLeafSlug]> = [
+  [/\borbz\b/i, "orbz"],
+  [/\bcubez\b/i, "cubez"],
+  [/\bdiamondz\b/i, "diamondz"],
+];
+
+export function deriveShapeLeafSlugs(input: {
+  name: string | null | undefined;
+  categorySlugs: string[] | null | undefined;
+}): ShapeLeafSlug[] {
+  const slugs = (input.categorySlugs ?? []).map((s) => String(s).toLowerCase());
+  if (slugs.includes("latex")) return [];
+  const isMylarOrShape = slugs.includes("mylar") || slugs.includes("shapes");
+  if (!isMylarOrShape) return [];
+  const nm = String(input.name ?? "");
+  const out: ShapeLeafSlug[] = [];
+  for (const [re, slug] of SHAPE_LEAF_PATTERNS) {
+    if (re.test(nm)) out.push(slug);
+  }
+  return out;
+}
