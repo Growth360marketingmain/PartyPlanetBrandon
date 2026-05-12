@@ -30,6 +30,9 @@ export const INFLATION_TIER_LABEL: Record<InflationTier, string> = {
 };
 
 const MYLAR_KEYWORDS = ["mylar", "foil"];
+// Shape balloons (heart / round / star) are foil/mylar balloons in our catalog
+// and must follow the same inflation/fulfillment rules as mylar balloons.
+const SHAPE_SLUGS = new Set(["shapes", "heart", "round", "star"]);
 
 /** True when the product belongs to the mylar/foil balloon category. */
 export function isMylarBalloon(
@@ -37,8 +40,10 @@ export function isMylarBalloon(
 ): boolean {
   const slugs = (product.categorySlugs ?? []).map((s) => s.toLowerCase());
   if (slugs.some((s) => MYLAR_KEYWORDS.some((k) => s.includes(k)))) return true;
+  if (slugs.some((s) => SHAPE_SLUGS.has(s))) return true;
   const names = (product.categoryNames ?? []).map((n) => n.toLowerCase());
   if (names.some((n) => MYLAR_KEYWORDS.some((k) => n.includes(k)))) return true;
+  if (names.some((n) => /\b(shapes?|heart|round|star)\b/.test(n))) return true;
   const name = (product.name ?? "").toLowerCase();
   return MYLAR_KEYWORDS.some((k) => name.includes(`${k} balloon`));
 }
