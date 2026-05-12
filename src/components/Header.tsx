@@ -8,7 +8,7 @@ const utilRightLinks = [
   { label: "Track Order", href: "#" },
   { label: "Contact", href: "#" },
   { label: "FAQs", href: "#" },
-  { label: "About", href: "#" },
+  { label: "About", href: "/about" },
 ];
 
 const Header = () => {
