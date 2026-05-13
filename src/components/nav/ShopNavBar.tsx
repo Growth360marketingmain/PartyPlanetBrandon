@@ -18,7 +18,6 @@ import {
   Snowflake,
   Gift,
   Heart,
-  Printer,
   Truck,
   type LucideIcon,
 } from "lucide-react";
