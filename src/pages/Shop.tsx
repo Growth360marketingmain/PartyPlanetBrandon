@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
@@ -19,6 +19,7 @@ import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
 import { useCategoryFacets } from "@/lib/woo/useCategoryFacets";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
 import { allowedFacetKeys, allowedFacetValues } from "@/config/categoryFilterRules";
+import { rewriteCategoryPath } from "@/config/categoryRedirects";
 import {
   categoryHref,
   findCategoryBySlugPath,
@@ -34,6 +35,13 @@ const Shop = () => {
     const segs = pathname.replace(/^\/shop\/?/, "").split("/").filter(Boolean);
     return segs;
   }, [pathname]);
+
+  // Legacy slug redirects — rewrite any old slug segments and bounce.
+  const rewritten = useMemo(() => rewriteCategoryPath(activePath), [activePath]);
+  if (rewritten) {
+    const search = window.location.search || "";
+    return <Navigate to={`/shop/${rewritten.join("/")}${search}`} replace />;
+  }
 
   const chain = useMemo(() => findCategoryBySlugPath(activePath), [activePath]);
   const activeLeaf: Category | undefined = chain[chain.length - 1];

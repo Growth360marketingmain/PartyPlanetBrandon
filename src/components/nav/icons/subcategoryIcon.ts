@@ -119,7 +119,11 @@ const ICON_BY_SLUG: Record<string, LucideIcon | typeof BalloonIcon> = {
 
 const PARENT_FALLBACK: Record<string, LucideIcon | typeof BalloonIcon> = {
   balloons: BalloonIcon,
+  "balloon-bouquets": Flower2,
   birthdays: Cake,
+  "birthday-balloons": Cake,
+  "graduation-balloons": GraduationCap,
+  "seasonal-holiday": Snowflake,
   costumes: Ghost,
   seasonal: Snowflake,
   "party-supplies": PartyPopper,

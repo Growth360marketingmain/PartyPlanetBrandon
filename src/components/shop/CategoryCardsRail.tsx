@@ -16,20 +16,24 @@ import themesImg from "@/assets/category-themes.png";
 
 const TILE_BG: Record<string, string> = {
   balloons: "hsl(var(--logo-pink) / 0.14)",
-  birthdays: "hsl(var(--logo-yellow) / 0.16)",
+  "balloon-bouquets": "hsl(var(--logo-pink) / 0.10)",
+  "birthday-balloons": "hsl(var(--logo-yellow) / 0.16)",
+  "graduation-balloons": "hsl(var(--logo-blue) / 0.14)",
+  "seasonal-holiday": "hsl(var(--logo-red) / 0.12)",
   costumes: "hsl(var(--logo-purple) / 0.14)",
-  seasonal: "hsl(var(--logo-red) / 0.12)",
   "party-supplies": "hsl(var(--logo-blue) / 0.14)",
-  "themes-occasions": "hsl(var(--logo-green) / 0.14)",
+  "custom-printing": "hsl(var(--logo-green) / 0.14)",
 };
 
 const TILE_IMG: Record<string, string> = {
   balloons: balloonsImg,
-  birthdays: birthdaysImg,
+  "balloon-bouquets": balloonsImg,
+  "birthday-balloons": birthdaysImg,
+  "graduation-balloons": birthdaysImg,
+  "seasonal-holiday": seasonalImg,
   costumes: costumesImg,
-  seasonal: seasonalImg,
   "party-supplies": partySuppliesImg,
-  "themes-occasions": themesImg,
+  "custom-printing": themesImg,
 };
 
 export const CategoryCardsRail = ({

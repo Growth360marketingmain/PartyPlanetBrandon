@@ -8,11 +8,12 @@ import EDITORIAL_JSON from "../../supabase/functions/_shared/editorialCategories
 
 export type EditorialSlug =
   | "balloons"
-  | "birthdays"
+  | "balloon-bouquets"
+  | "birthday-balloons"
+  | "graduation-balloons"
   | "costumes"
-  | "seasonal"
+  | "seasonal-holiday"
   | "party-supplies"
-  | "themes-occasions"
   | "custom-printing";
 
 export const EDITORIAL_TO_WOO: Record<EditorialSlug, string[]> =
@@ -31,7 +32,7 @@ export const KEYWORD_RULES: Array<{ editorial: EditorialSlug; patterns: RegExp[]
     patterns: [/\bcostume/i, /\bwig\b/i, /\bmask\b/i, /\bcape\b/i],
   },
   {
-    editorial: "seasonal",
+    editorial: "seasonal-holiday",
     patterns: [
       /\bhalloween/i,
       /\bchristmas\b/i,
@@ -45,7 +46,7 @@ export const KEYWORD_RULES: Array<{ editorial: EditorialSlug; patterns: RegExp[]
     ],
   },
   {
-    editorial: "birthdays",
+    editorial: "birthday-balloons",
     patterns: [/\bbirthday/i, /\bcake topper\b/i, /\bnumber candle/i],
   },
   {
@@ -64,15 +65,11 @@ export const KEYWORD_RULES: Array<{ editorial: EditorialSlug; patterns: RegExp[]
     ],
   },
   {
-    editorial: "themes-occasions",
+    editorial: "graduation-balloons",
     patterns: [
-      /\bbaby shower/i,
-      /\bbachelorette/i,
       /\bgraduation/i,
-      /\bgender reveal/i,
-      /\bretirement/i,
-      /\banniversary/i,
-      /\bcasino\b/i,
+      /\bcommencement/i,
+      /\bgrad\b/i,
     ],
   },
 ];
