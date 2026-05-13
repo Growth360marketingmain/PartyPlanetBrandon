@@ -7,11 +7,21 @@
  * entry breaks old SEO links — only prune after Yoast/WP redirects have been
  * verified for at least 30 days.
  */
-export const CATEGORY_SLUG_REDIRECTS: Record<string, string> = {
-  // Top-level renames
-  birthdays: "birthday-balloons",
+/**
+ * Renames that ONLY apply to the first URL segment (the top-level hub).
+ * Used so child slugs that share a name with an old hub (e.g.
+ * `/shop/birthday/birthday-balloons`) don't get incorrectly rewritten.
+ */
+export const TOP_LEVEL_SLUG_REDIRECTS: Record<string, string> = {
+  birthdays: "birthday",
+  "birthday-balloons": "birthday",
+  "graduation-balloons": "graduation",
+  "themes-occasions": "graduation",
   seasonal: "seasonal-holiday",
-  "themes-occasions": "graduation-balloons", // best-fit landing for old URL
+};
+
+export const CATEGORY_SLUG_REDIRECTS: Record<string, string> = {
+  // (Top-level hub renames live in TOP_LEVEL_SLUG_REDIRECTS above.)
 
   // Balloons subcategories
   latex: "latex-balloons",
@@ -39,7 +49,7 @@ export const CATEGORY_SLUG_REDIRECTS: Record<string, string> = {
   cubez: "balloon-shapes",
   diamondz: "balloon-shapes",
 
-  // Birthdays
+  // Birthdays (deep slugs)
   "milestone-birthday": "milestone-birthday-balloons",
   generic: "birthday-balloons",
   tmnt: "character-birthday-balloons",
@@ -51,8 +61,7 @@ export const CATEGORY_SLUG_REDIRECTS: Record<string, string> = {
   pirate: "character-birthday-balloons",
   shark: "character-birthday-balloons",
 
-  // Graduation
-  graduation: "graduation-balloons",
+  // Graduation (deep slugs)
   "generic-graduation": "general-graduation-balloons",
   college: "college-graduation-balloons",
   highschool: "high-school-graduation-balloons",
@@ -112,7 +121,16 @@ export const CATEGORY_SLUG_REDIRECTS: Record<string, string> = {
  */
 export function rewriteCategoryPath(segments: string[]): string[] | null {
   let changed = false;
-  const out = segments.map((seg) => {
+  const out = segments.map((seg, i) => {
+    // First segment = top-level hub. Apply hub-only renames here first so they
+    // never accidentally rewrite a child slug that shares the same name.
+    if (i === 0) {
+      const top = TOP_LEVEL_SLUG_REDIRECTS[seg];
+      if (top && top !== seg) {
+        changed = true;
+        return top;
+      }
+    }
     const next = CATEGORY_SLUG_REDIRECTS[seg];
     if (next && next !== seg) {
       changed = true;
