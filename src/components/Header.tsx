@@ -5,7 +5,7 @@ import BrandLogo from "@/components/brand/BrandLogo";
 import ShopNavBar from "@/components/nav/ShopNavBar";
 
 const utilRightLinks = [
-  { label: "Track Order", href: "#" },
+  { label: "Color Chart", href: "/color-chart" },
   { label: "Contact", href: "#" },
   { label: "FAQs", href: "#" },
   { label: "About", href: "/about" },
