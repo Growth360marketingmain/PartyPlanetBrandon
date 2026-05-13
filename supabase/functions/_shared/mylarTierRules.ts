@@ -18,6 +18,25 @@ export type MylarTierSlug =
 
 const AIRWALKER_RE = /\b(air ?walker|air ?loonz)\b/i;
 
+/**
+ * Shopper-facing pa_balloon_size_group label for each tier slug. These are the
+ * canonical strings stored in `products.size_group` and matched by the
+ * storefront filter allowlist (categoryFilterRules.ts).
+ *
+ *   Spec: 17"–19" → Standard
+ *         20"–35" → Super Shape
+ *         36"–42" → Jumbo
+ *         43"–68" → Jumbo Plus
+ *         AirWalker/AirLoonz title or category → "AirWalker / AirLoonz"
+ */
+export const TIER_SIZE_GROUP_LABEL: Record<MylarTierSlug, string> = {
+  standard: "Standard",
+  "super-shape": "Super Shape",
+  jumbo: "Jumbo",
+  "jumbo-plus": "Jumbo Plus",
+  "airloonz-airwalker": "AirWalker / AirLoonz",
+};
+
 // Tier keywords appearing in product names (fallback when size isn't parseable).
 const TIER_KEYWORDS: Array<[RegExp, MylarTierSlug]> = [
   [/jumbo\s*\+|jumbo\s*plus/i, "jumbo-plus"],
@@ -78,8 +97,9 @@ export function tierSlugForInches(inches: number): MylarTierSlug | null {
   if (inches >= 43) return "jumbo-plus";
   if (inches >= 36) return "jumbo";
   if (inches >= 20) return "super-shape";
-  // Treat 15"+ Orbz/Cubez/round mylars as Standard (≤14" is uncommon for mylar).
-  if (inches >= 15) return "standard";
+  // Per spec: 17"–19" → Standard. (15–16" Orbz/Cubez are tagged via their
+  // own shape-leaf slugs and don't need a numeric size group.)
+  if (inches >= 17) return "standard";
   return null;
 }
 

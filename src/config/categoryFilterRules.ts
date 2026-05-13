@@ -122,13 +122,13 @@ const LEAF_FACET_VALUE_ALLOWLIST: Record<string, Partial<Record<FacetKey, string
     ],
   },
   mylar: {
-    size_group: ["Standard", "SuperShape", "Jumbo", "Jumbo Plus"],
+    size_group: ["Standard", "Super Shape", "Jumbo", "Jumbo Plus", "AirWalker / AirLoonz"],
   },
   "foil-mylar-balloons": {
-    size_group: ["Standard", "SuperShape", "Jumbo", "Jumbo Plus"],
+    size_group: ["Standard", "Super Shape", "Jumbo", "Jumbo Plus", "AirWalker / AirLoonz"],
   },
   foil: {
-    size_group: ["Standard", "SuperShape", "Jumbo", "Jumbo Plus"],
+    size_group: ["Standard", "Super Shape", "Jumbo", "Jumbo Plus", "AirWalker / AirLoonz"],
   },
 };
 
