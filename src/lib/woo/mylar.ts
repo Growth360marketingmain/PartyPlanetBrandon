@@ -7,7 +7,8 @@ export type InflationTier =
   | "jumbo_plus"
   | "air_walker"
   | "airloonz"
-  | "number";
+  | "number"
+  | "cube_diamond_orb";
 
 export const INFLATION_FEES: Record<InflationTier, number> = {
   standard: 1.5,
@@ -17,6 +18,9 @@ export const INFLATION_FEES: Record<InflationTier, number> = {
   air_walker: 5.0,
   airloonz: 5.0,
   number: 3.5,
+  // Cube / Diamond / Orb (Cubez / Diamondz / Orbz) ship at a flat $3.00
+  // inflation fee regardless of theme, design, or printed size.
+  cube_diamond_orb: 3.0,
 };
 
 export const INFLATION_TIER_LABEL: Record<InflationTier, string> = {
@@ -27,6 +31,7 @@ export const INFLATION_TIER_LABEL: Record<InflationTier, string> = {
   air_walker: "Air Walker",
   airloonz: "AirLoonz",
   number: "Number",
+  cube_diamond_orb: "Cube / Diamond / Orb",
 };
 
 const MYLAR_KEYWORDS = ["mylar", "foil"];
@@ -81,6 +86,8 @@ export function inflationTierForSize(
     .filter(Boolean);
   // Match against categories first (most specific → least specific).
   for (const c of categories) {
+    // Cube / Diamond / Orb (Cubez / Diamondz / Orbz) — flat $3.00 fee.
+    if (/\b(cube[sz]?|diamond[sz]?|orb[sz]?)\b/.test(c)) return "cube_diamond_orb";
     if (/air ?loonz/.test(c)) return "airloonz";
     if (/air ?walker/.test(c)) return "air_walker";
     if (/\bnumber\b/.test(c)) return "number";
@@ -92,6 +99,7 @@ export function inflationTierForSize(
 
   // Fallback: name + size keywords (for products missing a tier category).
   const haystack = [sizeRaw ?? "", hints?.name ?? ""].join(" ").toLowerCase();
+  if (/\b(cubez|diamondz|orbz)\b/.test(haystack)) return "cube_diamond_orb";
   if (/air ?loonz/.test(haystack)) return "airloonz";
   if (/air ?walker/.test(haystack)) return "air_walker";
   if (/\bnumber\s+balloon|^number\b/.test(haystack)) return "number";
