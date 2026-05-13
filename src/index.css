@@ -474,3 +474,8 @@ All colors MUST be HSL.
            focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
 }
+
+@keyframes megaIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -5,9 +5,8 @@ import { CATALOG, categoryHref, pinnedChildren, type Category } from "@/config/c
 
 /**
  * Desktop hover-intent mega menu driven by /config/catalog.ts.
- * Shows curated (pinned) children only — un-pinned items live behind
- * the "View all" link inside each panel. Stops at level 2: 3rd-level
- * leaves live in the sidebar, never the mega menu.
+ * NOTE: ShopNavBar is the active mega-menu. This component is kept
+ * for legacy imports.
  */
 
 const OPEN_DELAY = 90;
@@ -76,7 +75,6 @@ export const MegaMenu = () => {
         })}
       </nav>
 
-      {/* Panel */}
       {active?.children?.length ? (
         <div
           onMouseEnter={clearTimers}
@@ -95,11 +93,9 @@ export const MegaMenu = () => {
 const MegaPanel = ({ category }: { category: Category }) => {
   const allChildren = category.children ?? [];
   const pinned = pinnedChildren(category);
-  // If no children are explicitly pinned, fall back to the first MAX_PINNED.
   const surface = (pinned.length ? pinned : allChildren).slice(0, MAX_PINNED);
   const hiddenCount = Math.max(0, allChildren.length - surface.length);
 
-  // Distribute surfaced children across 3 columns; reserve the 4th for the promo tile.
   const cols = 3;
   const buckets: Category[][] = Array.from({ length: cols }, () => []);
   surface.forEach((child, i) => buckets[i % cols].push(child));
@@ -118,7 +114,6 @@ const MegaPanel = ({ category }: { category: Category }) => {
               </Link>
             </li>
           ))}
-          {/* "View all" link in the last populated column */}
           {i === cols - 1 && hiddenCount > 0 && (
             <li className="pt-2">
               <Link

@@ -151,12 +151,12 @@ const FALLBACK_THEME: CatTheme = {
 
 /** Candy chip palette — rotated across tiles for fun rainbow accents. */
 const TILE_CHIPS = [
-  { bg: "bg-rose-100",   text: "text-rose-700",   hoverBg: "group-hover:bg-rose-500",   hoverRing: "group-hover:ring-rose-300/70",   shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(244,63,94,0.55)]" },
-  { bg: "bg-amber-100",  text: "text-amber-700",  hoverBg: "group-hover:bg-amber-500",  hoverRing: "group-hover:ring-amber-300/70",  shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(245,158,11,0.55)]" },
-  { bg: "bg-sky-100",    text: "text-sky-700",    hoverBg: "group-hover:bg-sky-500",    hoverRing: "group-hover:ring-sky-300/70",    shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(14,165,233,0.55)]" },
-  { bg: "bg-violet-100", text: "text-violet-700", hoverBg: "group-hover:bg-violet-500", hoverRing: "group-hover:ring-violet-300/70", shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(139,92,246,0.55)]" },
-  { bg: "bg-emerald-100",text: "text-emerald-700",hoverBg: "group-hover:bg-emerald-500",hoverRing: "group-hover:ring-emerald-300/70",shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(16,185,129,0.55)]" },
-  { bg: "bg-pink-100",   text: "text-pink-700",   hoverBg: "group-hover:bg-pink-500",   hoverRing: "group-hover:ring-pink-300/70",   shadow: "group-hover:shadow-[0_8px_20px_-8px_rgba(236,72,153,0.55)]" },
+  { bg: "bg-rose-50",    text: "text-rose-600",   hoverBg: "group-hover:bg-rose-500",   hoverRing: "group-hover:ring-rose-300/70",   restShadow: "shadow-[0_8px_20px_-8px_rgba(244,63,94,0.20)]",  shadow: "group-hover:shadow-[0_14px_28px_-8px_rgba(244,63,94,0.45)]" },
+  { bg: "bg-amber-50",   text: "text-amber-600",  hoverBg: "group-hover:bg-amber-500",  hoverRing: "group-hover:ring-amber-300/70",  restShadow: "shadow-[0_8px_20px_-8px_rgba(245,158,11,0.20)]", shadow: "group-hover:shadow-[0_14px_28px_-8px_rgba(245,158,11,0.45)]" },
+  { bg: "bg-sky-50",     text: "text-sky-600",    hoverBg: "group-hover:bg-sky-500",    hoverRing: "group-hover:ring-sky-300/70",    restShadow: "shadow-[0_8px_20px_-8px_rgba(14,165,233,0.20)]", shadow: "group-hover:shadow-[0_14px_28px_-8px_rgba(14,165,233,0.45)]" },
+  { bg: "bg-violet-50",  text: "text-violet-600", hoverBg: "group-hover:bg-violet-500", hoverRing: "group-hover:ring-violet-300/70", restShadow: "shadow-[0_8px_20px_-8px_rgba(139,92,246,0.20)]", shadow: "group-hover:shadow-[0_14px_28px_-8px_rgba(139,92,246,0.45)]" },
+  { bg: "bg-emerald-50", text: "text-emerald-600",hoverBg: "group-hover:bg-emerald-500",hoverRing: "group-hover:ring-emerald-300/70",restShadow: "shadow-[0_8px_20px_-8px_rgba(16,185,129,0.20)]", shadow: "group-hover:shadow-[0_14px_28px_-8px_rgba(16,185,129,0.45)]" },
+  { bg: "bg-pink-50",    text: "text-pink-600",   hoverBg: "group-hover:bg-pink-500",   hoverRing: "group-hover:ring-pink-300/70",   restShadow: "shadow-[0_8px_20px_-8px_rgba(236,72,153,0.20)]", shadow: "group-hover:shadow-[0_14px_28px_-8px_rgba(236,72,153,0.45)]" },
 ];
 
 export const ShopNavBar = () => {
@@ -498,16 +498,17 @@ function PanelContent({
                     key={child.slug}
                     to={categoryHref(cat.slug, child.slug)}
                     onClick={onClose}
-                    className="group flex items-center gap-3 rounded-2xl px-2.5 py-2 transition-all duration-200 hover:bg-muted/50 active:scale-[0.97]"
+                    className="group flex items-center gap-3 rounded-2xl px-2.5 py-2 opacity-0 animate-[megaIn_0.4s_ease-out_forwards] transition-all duration-200 hover:bg-muted/40 active:scale-[0.97]"
+                    style={{ animationDelay: `${60 + idx * 35}ms` }}
                   >
                     <span
                       aria-hidden
-                      className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${chip.bg} ${chip.text} ring-1 ring-foreground/5 transition-all duration-300 ease-out group-hover:scale-[1.08] group-hover:rotate-[-4deg] ${chip.hoverBg} group-hover:text-white ring-2 ${chip.hoverRing} ${chip.shadow}`}
+                      className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-[18px] ${chip.bg} ${chip.text} ring-1 ring-foreground/5 ${chip.restShadow} transition-all duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-[1.08] group-hover:rotate-[-4deg] ${chip.hoverBg} group-hover:text-white ring-2 ${chip.hoverRing} ${chip.shadow}`}
                     >
-                      <TileIcon className="h-[20px] w-[20px] transition-transform duration-300 ease-out" strokeWidth={1.8} aria-hidden />
+                      <TileIcon className="h-[22px] w-[22px] transition-transform duration-300 ease-out" strokeWidth={1.8} aria-hidden />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className={`truncate text-[14px] font-bold tracking-tight text-foreground transition-all duration-200 group-hover:translate-x-0.5 group-hover:${theme.hoverAccent}`}>
+                      <span className={`truncate text-[14.5px] font-bold tracking-tight text-foreground transition-all duration-200 group-hover:translate-x-0.5 ${theme.hoverAccent.replace("text-", "group-hover:text-")}`}>
                         {child.name}
                       </span>
                       {childCount > 0 && (
@@ -572,13 +573,21 @@ function PanelContent({
         </div>
       )}
 
-      <div className="flex items-center justify-between border-t border-header-border/60 bg-muted/30 px-6 py-3">
-        <p className="inline-flex items-center gap-2 text-[12px] text-foreground/60">
-          <Truck className={`h-3.5 w-3.5 ${theme.hoverAccent}`} aria-hidden />
-          Same-day balloon delivery across Tampa Bay
+      <div className="flex flex-col items-center justify-between gap-3 border-t border-header-border/60 bg-muted/30 px-6 py-3.5 sm:flex-row">
+        <p className="inline-flex items-center gap-2.5 text-[12px] text-foreground/65">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+          </span>
+          Same-day balloon delivery across <span className="font-bold text-foreground">Tampa Bay</span>
         </p>
-        <Link to="/shop" onClick={onClose} className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-foreground hover:text-party-green">
-          Shop all products <ArrowUpRight className="h-3.5 w-3.5" />
+        <Link
+          to="/shop"
+          onClick={onClose}
+          className="group inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-background shadow-[0_4px_0_rgba(0,0,0,0.15)] transition-all hover:-translate-y-0.5 hover:bg-party-green hover:shadow-[0_6px_0_rgba(0,0,0,0.18)] active:translate-y-0.5 active:shadow-[0_2px_0_rgba(0,0,0,0.15)]"
+        >
+          Shop all products
+          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
         </Link>
       </div>
     </div>
