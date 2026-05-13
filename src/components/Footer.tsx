@@ -37,10 +37,11 @@ const COLUMNS: { title: string; accent: string; items: LinkItem[] }[] = [
     accent: "logo-blue",
     items: [
       { label: "Balloons", href: "/shop/balloons" },
-      { label: "Birthdays", href: "/shop/birthdays" },
+      { label: "Birthday", href: "/shop/birthday" },
+      { label: "Graduation", href: "/shop/graduation" },
       { label: "Costumes", href: "/shop/costumes" },
-      { label: "Seasonal", href: "/shop/seasonal" },
-      { label: "Custom Printing", href: "/shop/custom-printing" },
+      { label: "Seasonal & Holiday", href: "/shop/seasonal-holiday" },
+      { label: "Themes & Occasions", href: "/shop/themes-occasions" },
     ],
   },
   {
