@@ -9,6 +9,7 @@ import EmptyState from "@/components/shop/EmptyState";
 import CategoryCardsRail from "@/components/shop/CategoryCardsRail";
 import CategorySidebar from "@/components/shop/CategorySidebar";
 import DynamicFilterSidebar, { type DynamicFiltersState } from "@/components/shop/filters/DynamicFilterSidebar";
+import SidebarTabs from "@/components/shop/SidebarTabs";
 import FilterDrawer from "@/components/shop/filters/FilterDrawer";
 import SortDropdown, { type SortValue } from "@/components/shop/filters/SortDropdown";
 import ActiveFilterChips from "@/components/shop/filters/ActiveFilterChips";
