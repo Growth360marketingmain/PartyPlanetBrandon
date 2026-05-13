@@ -27,12 +27,13 @@ import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import { type Category, categoryHref, pinnedChildren } from "@/config/catalog";
 import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
 import balloonsImg from "@/assets/mega-menu/v3/balloons.jpg";
-import costumesImg from "@/assets/mega-menu/v3/costumes.jpg";
-import birthdayImg from "@/assets/mega-menu/v3/birthdays.jpg";
-import seasonalImg from "@/assets/mega-menu/v3/seasonal.jpg";
+import balloonBouquetsImg from "@/assets/mega-menu/v3/balloon-bouquets.jpg";
+import birthdayImg from "@/assets/mega-menu/v3/birthday.jpg";
+import graduationImg from "@/assets/mega-menu/v3/graduation.jpg";
+import seasonalImg from "@/assets/mega-menu/v3/seasonal-holiday.jpg";
 import partyImg from "@/assets/mega-menu/v3/party-supplies.jpg";
+import costumesImg from "@/assets/mega-menu/v3/costumes.jpg";
 import themesImg from "@/assets/mega-menu/v3/themes-occasions.jpg";
-import customImg from "@/assets/mega-menu/v3/custom-printing.jpg";
 
 /**
  * Premium horizontal mega-nav.
@@ -43,7 +44,7 @@ import customImg from "@/assets/mega-menu/v3/custom-printing.jpg";
 
 const OPEN_DELAY = 60;
 const CLOSE_DELAY = 180;
-const TILE_LIMIT = 12;
+const TILE_LIMIT = 6;
 const PANEL_MAX_WIDTH = 1180;
 const VIEWPORT_PAD = 16;
 
@@ -83,14 +84,32 @@ const THEME: Record<string, CatTheme> = {
     accentBar: "bg-rose-500", navIconClass: "text-background/95",
     hoverAccent: "text-rose-600",
   },
-  birthdays: {
+  "balloon-bouquets": {
+    icon: Gift, image: balloonBouquetsImg, eyebrow: "Ready to gift", title: "Pre-made balloon bouquets",
+    cta: "Shop bouquets", href: "/shop/balloon-bouquets",
+    heroGradient: "from-fuchsia-400 via-pink-500 to-rose-500",
+    heroSticker: "bg-fuchsia-50",
+    pillBg: "bg-yellow-300", pillText: "text-fuchsia-900",
+    accentBar: "bg-fuchsia-500", navIconClass: "text-background/95",
+    hoverAccent: "text-fuchsia-600",
+  },
+  birthday: {
     icon: Cake, image: birthdayImg, eyebrow: "Make a wish",  title: "Themed birthday kits",
-    cta: "Shop themes", href: "/shop/birthdays",
+    cta: "Shop themes", href: "/shop/birthday",
     heroGradient: "from-amber-300 via-orange-400 to-rose-400",
     heroSticker: "bg-amber-50",
     pillBg: "bg-fuchsia-400", pillText: "text-white",
     accentBar: "bg-amber-400", navIconClass: "text-background/95",
     hoverAccent: "text-orange-600",
+  },
+  graduation: {
+    icon: PartyPopper, image: graduationImg, eyebrow: "Cap & gown", title: "Celebrate the grad",
+    cta: "Shop graduation", href: "/shop/graduation",
+    heroGradient: "from-amber-400 via-yellow-400 to-orange-400",
+    heroSticker: "bg-amber-50",
+    pillBg: "bg-foreground", pillText: "text-yellow-300",
+    accentBar: "bg-amber-400", navIconClass: "text-background/95",
+    hoverAccent: "text-amber-600",
   },
   costumes: {
     icon: Ghost, image: costumesImg, eyebrow: "Dress to impress", title: "Halloween & dress-up",
@@ -101,9 +120,9 @@ const THEME: Record<string, CatTheme> = {
     accentBar: "bg-violet-500", navIconClass: "text-background/95",
     hoverAccent: "text-violet-600",
   },
-  seasonal: {
+  "seasonal-holiday": {
     icon: Snowflake, image: seasonalImg, eyebrow: "In season now", title: "Holiday décor & supplies",
-    cta: "Shop seasonal", href: "/shop/seasonal",
+    cta: "Shop seasonal", href: "/shop/seasonal-holiday",
     heroGradient: "from-sky-400 via-cyan-400 to-teal-400",
     heroSticker: "bg-sky-50",
     pillBg: "bg-rose-400", pillText: "text-white",
@@ -127,15 +146,6 @@ const THEME: Record<string, CatTheme> = {
     pillBg: "bg-amber-300", pillText: "text-pink-900",
     accentBar: "bg-pink-500", navIconClass: "text-background/95",
     hoverAccent: "text-pink-600",
-  },
-  "custom-printing": {
-    icon: Printer, image: customImg, eyebrow: "Made just for you", title: "Personalized signs & banners",
-    cta: "Start a custom order", href: "/shop/custom-printing",
-    heroGradient: "from-indigo-500 via-blue-500 to-cyan-400",
-    heroSticker: "bg-indigo-50",
-    pillBg: "bg-yellow-300", pillText: "text-indigo-900",
-    accentBar: "bg-indigo-500", navIconClass: "text-background/95",
-    hoverAccent: "text-indigo-600",
   },
 };
 
