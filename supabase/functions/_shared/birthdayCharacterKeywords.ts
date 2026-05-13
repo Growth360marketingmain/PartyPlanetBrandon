@@ -31,8 +31,11 @@ const DENY = new Set(["dc", "babies", "boys", "girls", "cars"]);
 
 // Pull birthday subcategory slugs from the shared editorial config so this
 // file stays in sync as new subcats are added.
-const BIRTHDAY_SLUGS: string[] = ((EDITORIAL as Record<string, string[]>)["birthdays"] ?? [])
-  .filter((s) => !!s);
+const BIRTHDAY_SLUGS: string[] = (
+  (EDITORIAL as Record<string, string[]>)["birthday-balloons"] ??
+  (EDITORIAL as Record<string, string[]>)["birthdays"] ??
+  []
+).filter((s) => !!s);
 
 function buildKeywordMap(): Map<string, string[]> {
   const m = new Map<string, string[]>();
