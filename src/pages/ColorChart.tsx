@@ -359,44 +359,44 @@ const ColorChart = () => {
       <Header />
 
       <main className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
-        <section className="pb-6 pt-10 sm:pb-8 sm:pt-14 md:pt-16">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-            <div>
-              <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                <span className="h-px w-8 bg-foreground/30" />
-                Latex color chart
-              </span>
-              <h1
-                className="mt-4 max-w-4xl font-serif italic leading-[0.96] tracking-tight text-foreground"
-                style={{ fontSize: "clamp(36px, 6vw, 72px)" }}
-              >
-                Latex shades, organized by brand.
-              </h1>
-              <p className="mt-4 max-w-2xl text-[15px] leading-7 text-muted-foreground sm:text-[16px]">
-                Compare Sempertex and Tuftex side by side, scan each family faster, and tap any
-                shade to copy the hex for inspiration or event planning.
-              </p>
-            </div>
+        <section className="relative overflow-hidden pb-8 pt-10 sm:pb-12 sm:pt-16 md:pt-20">
+          {/* Floating confetti / balloon dots — playful but subtle */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+            <div className="absolute left-[6%] top-[18%] h-3 w-3 rounded-full bg-[#ff5b8a]" />
+            <div className="absolute left-[14%] top-[62%] h-2 w-2 rounded-full bg-[#ffd23f]" />
+            <div className="absolute right-[10%] top-[12%] h-4 w-4 rounded-full bg-[#3ec9ff]" />
+            <div className="absolute right-[22%] top-[70%] h-2.5 w-2.5 rounded-full bg-[#7ed957]" />
+            <div className="absolute right-[4%] top-[48%] h-3 w-3 rounded-full bg-[#b07cff]" />
+            <div className="absolute left-[42%] top-[8%] h-1.5 w-1.5 rounded-full bg-[#ff8a3d]" />
+          </div>
 
-            <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
-              <div className="rounded-2xl border border-foreground/10 bg-card/50 p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  Total shades
-                </p>
-                <p className="mt-1 text-2xl font-semibold text-foreground">{totalShades}</p>
-              </div>
-              <div className="rounded-2xl border border-foreground/10 bg-card/50 p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  Brands
-                </p>
-                <p className="mt-1 text-2xl font-semibold text-foreground">2</p>
-              </div>
-              <div className="rounded-2xl border border-foreground/10 bg-card/50 p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                  How to use
-                </p>
-                <p className="mt-1 text-sm leading-6 text-foreground">Start with a color family, then compare by brand.</p>
-              </div>
+          <div className="mx-auto max-w-3xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-card px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground">
+              <span className="h-2 w-2 rounded-full bg-[#ff5b8a]" />
+              Latex color chart
+              <span className="h-2 w-2 rounded-full bg-[#3ec9ff]" />
+            </span>
+            <h1
+              className="mt-5 font-serif italic leading-[0.95] tracking-tight text-foreground"
+              style={{ fontSize: "clamp(40px, 7vw, 84px)" }}
+            >
+              Pick your <span className="text-[#ff5b8a]">party</span> palette.
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-[15px] leading-7 text-muted-foreground sm:text-[16px]">
+              Every latex shade we carry, organized by brand. Tap any color to copy the hex —
+              perfect for matching themes, planning events, or just dreaming up something fun.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <span className="inline-flex items-center gap-2">
+                <span className="text-base font-bold text-foreground">{totalShades}</span> shades
+              </span>
+              <span className="h-3 w-px bg-foreground/20" />
+              <span className="inline-flex items-center gap-2">
+                <span className="text-base font-bold text-foreground">2</span> brands
+              </span>
+              <span className="h-3 w-px bg-foreground/20" />
+              <span className="inline-flex items-center gap-2">Tap to copy hex</span>
             </div>
           </div>
         </section>
