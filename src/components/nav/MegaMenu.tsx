@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { CATALOG, categoryHref, pinnedChildren, type Category } from "@/config/catalog";
-import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 
 /**
  * Desktop hover-intent mega menu driven by /config/catalog.ts.
@@ -13,18 +12,7 @@ import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 
 const OPEN_DELAY = 90;
 const CLOSE_DELAY = 180;
-const MAX_PINNED = 8;
-
-// Rotating accent palette for subcategory icon tiles. Pure Tailwind palette
-// classes so they work without touching the design-token system.
-const ACCENTS = [
-  { bg: "bg-rose-50",    text: "text-rose-500",    hover: "group-hover:text-rose-600",    shadow: "shadow-[0_8px_20px_-6px_rgba(244,63,94,0.18)] group-hover:shadow-[0_14px_28px_-8px_rgba(244,63,94,0.32)]" },
-  { bg: "bg-amber-50",   text: "text-amber-500",   hover: "group-hover:text-amber-600",   shadow: "shadow-[0_8px_20px_-6px_rgba(245,158,11,0.18)] group-hover:shadow-[0_14px_28px_-8px_rgba(245,158,11,0.32)]" },
-  { bg: "bg-sky-50",     text: "text-sky-500",     hover: "group-hover:text-sky-600",     shadow: "shadow-[0_8px_20px_-6px_rgba(14,165,233,0.18)] group-hover:shadow-[0_14px_28px_-8px_rgba(14,165,233,0.32)]" },
-  { bg: "bg-emerald-50", text: "text-emerald-500", hover: "group-hover:text-emerald-600", shadow: "shadow-[0_8px_20px_-6px_rgba(16,185,129,0.18)] group-hover:shadow-[0_14px_28px_-8px_rgba(16,185,129,0.32)]" },
-  { bg: "bg-violet-50",  text: "text-violet-500",  hover: "group-hover:text-violet-600",  shadow: "shadow-[0_8px_20px_-6px_rgba(139,92,246,0.18)] group-hover:shadow-[0_14px_28px_-8px_rgba(139,92,246,0.32)]" },
-  { bg: "bg-orange-50",  text: "text-orange-500",  hover: "group-hover:text-orange-600",  shadow: "shadow-[0_8px_20px_-6px_rgba(249,115,22,0.18)] group-hover:shadow-[0_14px_28px_-8px_rgba(249,115,22,0.32)]" },
-];
+const MAX_PINNED = 10;
 
 export const MegaMenu = () => {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
