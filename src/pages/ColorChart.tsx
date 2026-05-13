@@ -512,32 +512,29 @@ const ColorChart = () => {
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                         {section.swatches.map((swatch) => (
                           <button
                             key={`${section.brand}-${swatch.name}`}
                             type="button"
                             onClick={() => navigator.clipboard?.writeText(swatch.hex.toUpperCase())}
                             title={`Copy ${swatch.hex.toUpperCase()}`}
-                            className="group flex min-h-[250px] flex-col rounded-xl border border-foreground/10 bg-background px-3 py-4 text-left transition-colors hover:border-foreground/25"
+                            className="group flex min-h-[272px] flex-col rounded-xl border border-foreground/10 bg-background px-4 py-4 text-center transition-colors hover:border-foreground/25"
                           >
-                            <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center justify-center">
                               <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                                 {swatch.finish}
                               </span>
-                              <span className="font-mono text-[10px] uppercase text-muted-foreground">
-                                {swatch.hex.toUpperCase()}
-                              </span>
                             </div>
 
-                            <div className="mt-3 flex flex-1 items-center justify-center">
+                            <div className="mt-4 flex flex-1 items-center justify-center">
                               <Balloon swatch={swatch} />
                             </div>
 
                             <div className="mt-3 border-t border-foreground/8 pt-3">
                               <p className="text-[13px] font-semibold leading-tight text-foreground">{swatch.name}</p>
-                              <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                                {section.brand}
+                              <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                                {swatch.hex.toUpperCase()}
                               </p>
                             </div>
                           </button>
