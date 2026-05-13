@@ -22,7 +22,7 @@ const TILE_BG: Record<string, string> = {
   "seasonal-holiday": "hsl(var(--logo-red) / 0.12)",
   costumes: "hsl(var(--logo-purple) / 0.14)",
   "party-supplies": "hsl(var(--logo-blue) / 0.14)",
-  "custom-printing": "hsl(var(--logo-green) / 0.14)",
+  "themes-occasions": "hsl(var(--logo-green) / 0.14)",
 };
 
 const TILE_IMG: Record<string, string> = {
@@ -33,7 +33,7 @@ const TILE_IMG: Record<string, string> = {
   "seasonal-holiday": seasonalImg,
   costumes: costumesImg,
   "party-supplies": partySuppliesImg,
-  "custom-printing": themesImg,
+  "themes-occasions": themesImg,
 };
 
 export const CategoryCardsRail = ({
