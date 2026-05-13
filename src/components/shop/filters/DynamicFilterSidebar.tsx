@@ -196,9 +196,11 @@ export const DynamicFilterSidebar = ({
 
   return (
     <div className="flex flex-col">
-      <div className="flex items-center justify-between pb-4">
+      <div className="flex items-end justify-between pb-3">
         <div className="flex items-center gap-2">
-          <span className="font-display text-[18px] font-medium tracking-tight text-foreground">Filters</span>
+          <span className="font-display text-[22px] font-medium leading-none tracking-tight text-foreground">
+            Filters
+          </span>
           {totalActive > 0 && (
             <span className="inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-sage px-1.5 text-[11px] font-semibold text-sage-foreground">
               {totalActive}
@@ -209,9 +211,9 @@ export const DynamicFilterSidebar = ({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1 text-[12px] font-semibold text-foreground/60 transition-colors hover:text-sage"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/55 transition-colors hover:text-sage"
           >
-            Clear all
+            Clear
             <X className="h-3 w-3" />
           </button>
         )}
