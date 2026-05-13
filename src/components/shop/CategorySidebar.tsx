@@ -77,18 +77,18 @@ export const CategorySidebar = ({
 
   return (
     <nav aria-label="Shop categories" className="flex flex-col">
-      <div className="flex items-center justify-between pb-4">
-        <div className="flex flex-col gap-0.5">
+      <div className="flex items-end justify-between pb-4">
+        <div className="flex flex-col gap-1">
           <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sage">Browse</span>
-          <span className="font-display text-[20px] font-medium leading-none tracking-tight text-foreground">
-            Categories
+          <span className="font-display text-[22px] font-medium leading-none tracking-tight text-foreground">
+            Shop by Category
           </span>
         </div>
         <Link
           to="/shop"
-          className="group inline-flex items-center gap-1 rounded-full border border-header-border/70 bg-card px-3 py-1.5 text-[11px] font-semibold text-foreground/70 transition-all hover:border-sage hover:bg-sage-soft/40 hover:text-sage"
+          className="group inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/55 transition-colors hover:text-sage"
         >
-          View all
+          All
           <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
         </Link>
       </div>
