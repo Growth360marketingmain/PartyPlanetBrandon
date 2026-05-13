@@ -17,6 +17,7 @@ import NotFound from "./pages/NotFound.tsx";
 import Auth from "./pages/Auth.tsx";
 import About from "./pages/About.tsx";
 import ColorChart from "./pages/ColorChart.tsx";
+import Contact from "./pages/Contact.tsx";
 import AdminAudit from "./pages/admin/Audit.tsx";
 import AdminClassification from "./pages/admin/Classification.tsx";
 import AdminVirtualGroups from "./pages/admin/VirtualGroups.tsx";
@@ -53,6 +54,7 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/about" element={<About />} />
             <Route path="/color-chart" element={<ColorChart />} />
+            <Route path="/contact" element={<Contact />} />
             <Route path="/admin/audit" element={<AdminAudit />} />
             <Route path="/admin/classification" element={<AdminClassification />} />
             <Route path="/admin/virtual-groups" element={<AdminVirtualGroups />} />
