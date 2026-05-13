@@ -1,73 +1,169 @@
-## Goal
 
-Make size-tier classification + inflation pricing automatic for **every mylar/shape balloon**, now and for any future product. Latex is excluded entirely.
+# Plan: Adopt your new category taxonomy on the storefront
 
-## Tier rules (single source of truth)
+You'll do the Woo edits. This plan covers everything I do on the storefront side so the moment you sync, the menu, filters, breadcrumbs, and old URLs all work. **Bouquets are untouched — the bouquet builder, slots, and existing `bouquets` slug all stay as-is.**
 
-| Size in name | Tier slug | Inflation fee |
-|---|---|---|
-| 17"–19" | `standard` | $1.50 |
-| 20"–35" | `super-shape` | $3.50 |
-| 36"–42" | `jumbo` | $5.00 |
-| 43"+ | `jumbo-plus` | $7.00 |
-| Air Walker / AirLoonz (any size) | `airloonz-airwalker` | $5.00 |
+---
 
-Trigger: product is in `mylar` OR `shapes` (and **not** in `latex`). Number balloons keep their existing $3.50 flat rule.
+## New top-level structure I'm building toward
 
-## What changes
+```text
+Balloons (balloons)
+├── Latex Balloons              latex-balloons
+├── Foil/Mylar Balloons         foil-mylar-balloons
+├── Number Balloons             number-balloons
+├── Letter Balloons             letter-balloons
+├── Balloon Shapes              balloon-shapes
+├── Specialty Balloons          specialty-balloons
+└── Balloon Accessories         balloon-accessories
 
-### 1. New shared rule module — `supabase/functions/_shared/mylarTierRules.ts`
-- `parseInchesFromName(name)` — first whole‑inch token (handles `18"`, `18''`, `18 inch`, `34x29"` → uses largest dimension).
-- `isAirwalkerName(name)` — matches `airwalker`, `air walker`, `airloonz`, `air loonz`, `air-filled walker`.
-- `deriveMylarTierSlug({ name, categorySlugs })` → returns one of `standard | super-shape | jumbo | jumbo-plus | airloonz-airwalker | null`. Returns `null` when product is in `latex` or has no parseable size and no airwalker keyword.
+Balloon Bouquets (balloon-bouquets)        ← NEW top-level (replaces nested "bouquets")
+├── Birthday Balloon Bouquets   birthday-balloon-bouquets
+├── Graduation Balloon Bouquets graduation-balloon-bouquets
+├── Latex Balloon Bouquets      latex-balloon-bouquets
+├── Foil Balloon Bouquets       foil-balloon-bouquets
+├── Premium Balloon Bouquets    premium-balloon-bouquets
+└── Custom Balloon Bouquets     custom-balloon-bouquets
+   (the bouquet BUILDER product page is unchanged)
 
-This is the **same function** used by both edge functions and (mirrored) by the frontend fee calc, so the rule never drifts.
+Birthday Balloons (birthday-balloons)      ← merged from old "birthdays"
+├── Kids Birthday Balloons        kids-birthday-balloons
+├── Adult Birthday Balloons       adult-birthday-balloons
+├── Milestone Birthday Balloons   milestone-birthday-balloons
+└── Character Birthday Balloons   character-birthday-balloons
 
-### 2. Auto-categorize on every sync
-Hook the derivation into the two write paths that already populate `derived_category_slugs`:
-- `supabase/functions/woo-sync/index.ts`
-- `supabase/functions/woo-resync-product/index.ts`
-- `supabase/functions/woo-webhook/index.ts`
-- `supabase/functions/classification-apply/index.ts`
+Graduation Balloons (graduation-balloons)
+├── General Graduation Balloons   general-graduation-balloons
+├── High School Graduation        high-school-graduation-balloons
+├── College Graduation            college-graduation-balloons
+└── School Spirit                 school-spirit
 
-For each upserted product: if `mylar` or `shapes` is in `category_slugs` and `latex` is not, merge the derived tier slug into `derived_category_slugs`. (We use derived slugs — not Woo categories — so storefront filtering/PDP logic picks it up immediately without touching WooCommerce data.)
+Seasonal & Holiday (seasonal-holiday)
+   Halloween · Christmas · New Year's · Valentine's · Easter
+   St. Patrick's · Thanksgiving · Mother's Day · Father's Day
+   (each gets the "-party-supplies" or "-balloons-gifts" slug per your doc)
 
-Storefront already reads `derived_category_slugs` in `category-facets` and `products-list`, so the 18" round shapes balloons will appear under Standard, the 32" Martini shape under Super Shape, etc., automatically.
+Party Supplies (party-supplies)
+   Candles · Gift Bags · Party Favors · Piñatas · Streamers
+   Sashes · Tiaras & Crowns · Tissue Paper · Wrapping Paper
+   Beads · Buttons · Party Curtains · Hair Spray · Paper Shred
+   Puff Balls · Silly String · Catering Supplies
 
-### 3. One‑shot backfill
-Edge function pass over all existing mylar/shape products to populate `derived_category_slugs` with the tier slug. Run once after deploy; reports counts per tier and any unparseable names.
+Costumes (costumes)
+   Men's · Women's · Kids · Costume Accessories
+   Horror · Funny · Superhero · Movie & TV · Theme · Beach & Tropical
 
-### 4. Update inflation fee thresholds — `src/lib/woo/mylar.ts`
-Current code uses `>=19 super`, `>=27 jumbo`, `>=40 jumbo_plus`. Update to match the new ranges:
-- `>=43` → `jumbo_plus`
-- `>=36` → `jumbo`
-- `>=20` → `super`
-- `>=17` → `standard`
-- airwalker/airloonz keyword or category → `air_walker` ($5)
+Custom Printing (custom-printing)          ← stays flat
+```
 
-Category-first lookup (already in place) keeps working — once tier slugs are derived, every PDP gets the correct fee from category alone, with name parsing as fallback for edge cases.
+Everything not listed above becomes a **filter / attribute**, not a category:
+- Sizes (5", 11", 17", 24", 36", 260Q, Standard, Jumbo, Jumbo Plus)
+- Shapes (Heart, Round, Star, Orbz, Cubez, Diamondz)
+- Age milestones (16th–100th)
+- Characters (Bluey, Mario, Barbie, Frozen, Spiderman, Paw Patrol, etc.)
+- Schools (FSU, UCF, Armwood, etc.)
+- Decades (1920s, 1970s, 1980s, 1990s)
+- Colors (already attribute-driven)
 
-### 5. Latex stays untouched
-`deriveMylarTierSlug` returns `null` when `latex` is in `category_slugs`. `isMylarBalloon` already excludes latex. No inflation selector, no tier slug added.
+---
 
-## Edge cases handled
-- Multi-dimension names (`32x29"`) → use the largest inch number.
-- Number balloons stay on their dedicated `number` tier ($3.50 flat).
-- A product wrongly in both `latex` and `mylar` → latex wins, no tier added (and surfaced in the backfill report so you can clean it up).
-- Decimal sizes (`12.5"`) → rounded down to nearest inch before bucketing.
+## What I'll change on the storefront
 
-## Files touched
+### 1. Rewrite `src/config/catalog.ts`
+Replace the entire CATALOG with the new tree. Drop ~120 nodes, keep emojis/featured/pinned flags on the right new ones. Mega menu, sidebar, mobile drawer, and breadcrumbs all read from this file → all update automatically.
 
-- `supabase/functions/_shared/mylarTierRules.ts` (new)
-- `supabase/functions/woo-sync/index.ts`
-- `supabase/functions/woo-resync-product/index.ts`
-- `supabase/functions/woo-webhook/index.ts`
-- `supabase/functions/classification-apply/index.ts`
-- `src/lib/woo/mylar.ts` (threshold update only)
-- New backfill edge function `supabase/functions/mylar-tier-backfill/index.ts` (admin-only, run once)
+### 2. Rewrite `supabase/functions/_shared/editorialCategories.json`
+Map each new editorial top-level → list of Woo slugs that should roll up into it (new + legacy). This is what powers PLP queries on `/shop/balloons`, `/shop/birthday-balloons`, etc. Including legacy slugs here means **a product still tagged with the old slug for a few hours during your sync still appears under the right new section.**
 
-No DB schema migration needed — `derived_category_slugs` already exists.
+### 3. Add `src/config/categoryRedirects.ts` + handler in `src/pages/Shop.tsx`
+A simple slug map:
+```ts
+{
+  "birthdays": "birthday-balloons",
+  "mylar": "foil-mylar-balloons",
+  "bouquets": "balloon-bouquets",          // top-level only
+  "graduation": "graduation-balloons",
+  "highschool": "high-school-graduation-balloons",
+  "generic-graduation": "general-graduation-balloons",
+  "seasonal": "seasonal-holiday",
+  "themes-occasions": "occasions",
+  "shapes": "balloon-shapes",
+  "ribbon": "balloon-ribbon",
+  "tassels": "balloon-tassels",
+  "pump-inflators": "balloon-pumps-inflators",
+  "curtains": "party-curtains",
+  "puff-ball": "puff-balls",
+  "tmnt": "ninja-turtle-balloons",
+  "coco-melon": "cocomelon-balloons",
+  ...full map covering every slug your doc renames
+}
+```
+On `/shop/<old>/<...>`, Shop.tsx detects the old slug → 301-equivalent client redirect to the new URL. Old Google/print links keep working.
 
-## Question before I implement
+### 4. Update hidden-slug list (`src/lib/woo/storefrontCategories.ts`)
+Hide remaining bouquet-internal slugs + any zero-product legacy slugs you don't want surfacing in chips/filters.
 
-Right now ~120 mylar/shape products have **no tier** at all (e.g. the 18" round/star/heart shapes balloons). My plan assigns them the right tier via `derived_category_slugs` so they show up under the correct subcategory **on the storefront**, but it does not write back to WooCommerce. Is that what you want, or do you also want me to push the category change back into Woo so it shows up in the WP admin too?
+### 5. Update `src/config/categoryFilterRules.ts`
+Add facet allowlists for the new roots/leaves:
+- `birthday-balloons` → `character_name`, `age_group`, `color_family`, `size_group`, `price`
+- `graduation-balloons` → `tags_norm` (school), `color_family`, `size_group`, `price`
+- `latex-balloons` → `color_family`, `size_norm`, `price`
+- `foil-mylar-balloons` → `size_group`, `theme`, `character_name`, `price`
+- `balloon-bouquets` → `occasion`, `theme`, `color_family`, `price`
+- `seasonal-holiday` → `holiday`, `product_type_norm`, `color_family`, `price`
+- `costumes` → `audience_gender`, `age_group`, `theme`, `size_norm`, `price`
+
+### 6. Update `editorialCategories.json` keys
+Add new top-level keys: `balloon-bouquets`, `birthday-balloons`, `graduation-balloons`, `seasonal-holiday`, plus rename `birthdays`→`birthday-balloons`. Legacy key `birthdays` stays as an alias for one release so nothing breaks mid-sync.
+
+### 7. School filter wiring (NEW)
+Schools become tags on graduation products, surfaced as a `School` filter on `/shop/graduation-balloons`. I'll add a `school` facet to `category-facets` edge function + corresponding chip in `DynamicFilterSidebar`. You tag products in Woo with `fsu`, `ucf`, `armwood`, etc.
+
+### 8. Character filter wiring (NEW)
+Same pattern — characters become a `Character` filter on `/shop/birthday-balloons`. The `character_name` facet already exists in the DB; I'll just turn it on for that root and seed the values from the existing `birthdayCharacterKeywords.ts`.
+
+### 9. Age Milestone filter
+Surface `age_group` (already on the products table) as a chip filter for `/shop/birthday-balloons`. Maps to "16th Birthday", "21st Birthday", etc.
+
+### 10. Product slug redirects
+Same pattern as category redirects. I'll add a `legacy_slugs text[]` column on `products` (migration). When you rename in Woo, the sync will populate it from the old slug. On `/product/:slug`, if no product matches, query `legacy_slugs @> ARRAY[slug]` and redirect.
+
+---
+
+## Migration order (when you're ready to execute)
+
+```text
+1. Me: ship all storefront code (catalog rewrite + redirects + filter wiring + DB column).
+   At this point the storefront still works with current Woo data because legacy slugs
+   stay in editorialCategories.json as aliases.
+
+2. You (Woo): rename top-level categories per the doc. Keep old slugs as Yoast/Woo
+   redirects on the WP side too (belt-and-suspenders).
+
+3. You (Woo): merge/move sub-categories. Reassign products from removed sub-cats to
+   their new parent + add the relevant tags (character / school / age milestone).
+
+4. You (Woo): bulk-rename product titles using the formula. Let Woo regenerate slugs.
+
+5. You: run a full sync from /admin/audit. Sync writes new category_slugs +
+   captures old slugs into legacy_slugs.
+
+6. We: spot-check menu, a few PDPs, a handful of old URLs in the wild.
+
+7. Me: prune legacy slug aliases from editorialCategories.json + redirect map
+   after ~30 days (keep redirects forever, drop the editorial alias once data is clean).
+```
+
+If something looks off after a sync, **nothing is destructive** — the redirect map and legacy aliases mean we can roll forward without breaking links.
+
+---
+
+## Things I want to confirm before I start writing code
+
+1. **"Balloon Bouquets" as a new TOP-LEVEL** is a structural change. Today bouquets is a child of Balloons. Confirming you want it broken out on the main nav. (Your doc says yes; just double-checking because it affects the bouquet-builder PDP URL too.)
+2. **Bouquet builder PDP URL** — currently lives under `/shop/balloons/bouquets/...`. Should it move to `/shop/balloon-bouquets/custom-balloon-bouquets/...`? I'll add a redirect either way; just want to know the canonical destination.
+3. **Schools as tags** — confirming you're OK losing the dedicated `/shop/.../fsu` URLs in exchange for a clean School filter. (You said you might keep them for local SEO; I can do *both* — make tag-driven filter primary AND keep a few high-value school landing pages like `fsu-graduation-balloons`. Tell me which schools deserve their own page, if any.)
+4. **`Custom Printing`** has 0 products — keep the menu entry as a placeholder (links to a "coming soon" or service page), or hide for now?
+5. **Decades** — your doc shows them as both a costume filter AND as theme-party-supplies categories (`1920s-party-supplies`, etc.). Pick one: filter-only, or keep small landing pages?
+
+Answer those five and I'll lock the final list and start shipping the code in order: catalog → editorialCategories → redirects → filter wiring → DB migration → product slug redirects.
