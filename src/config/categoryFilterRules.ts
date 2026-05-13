@@ -39,6 +39,10 @@ const LEAF_RULES: Record<string, FacetKey[]> = {
 /** Allowlist by editorial root (e.g. /shop/balloons, /shop/costumes). */
 const ROOT_RULES: Record<string, FacetKey[]> = {
   balloons: ["color_family", "balloon_type", "size_group", "size_norm", "price"],
+  "balloon-bouquets": ["occasion", "theme", "color_family", "price"],
+  "birthday-balloons": ["character_name", "age_group", "color_family", "size_group", "theme", "price"],
+  "graduation-balloons": ["tags_norm", "color_family", "size_group", "price"],
+  "seasonal-holiday": ["holiday", "product_type_norm", "color_family", "theme", "occasion", "price"],
   costumes: ["audience_gender", "age_group", "size_norm", "theme", "character_name", "license", "color_family", "price"],
   "party-supplies": ["product_type_norm", "color_family", "occasion", "theme", "pack_count", "material", "price"],
   tableware: ["product_type_norm", "color_family", "pack_count", "material", "occasion", "theme", "price"],
@@ -74,7 +78,22 @@ const LEAF_FACET_VALUE_ALLOWLIST: Record<string, Partial<Record<FacetKey, string
       "260Q",
     ],
   },
+  "latex-balloons": {
+    size_norm: [
+      "5 inch",
+      "11 inch",
+      "12 inch",
+      "17 inch",
+      "18 inch",
+      "24 inch",
+      "36 inch",
+      "260Q",
+    ],
+  },
   mylar: {
+    size_group: ["Standard", "SuperShape", "Jumbo", "Jumbo Plus"],
+  },
+  "foil-mylar-balloons": {
     size_group: ["Standard", "SuperShape", "Jumbo", "Jumbo Plus"],
   },
   foil: {
