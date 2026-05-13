@@ -14,7 +14,7 @@ import SortDropdown, { type SortValue } from "@/components/shop/filters/SortDrop
 import ActiveFilterChips from "@/components/shop/filters/ActiveFilterChips";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, X } from "lucide-react";
+import { Search, X, LayoutGrid, SlidersHorizontal } from "lucide-react";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
 import { useCategoryFacets } from "@/lib/woo/useCategoryFacets";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
