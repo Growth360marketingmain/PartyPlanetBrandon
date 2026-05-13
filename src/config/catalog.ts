@@ -82,15 +82,7 @@ export const CATALOG: Category[] = [
     emoji: "💐",
     featured: true,
     mode: "type",
-    hint: "Birthday · Graduation · Custom",
-    children: [
-      c("birthday-balloon-bouquets", "Birthday Bouquets", { pinned: true }),
-      c("graduation-balloon-bouquets", "Graduation Bouquets", { pinned: true }),
-      c("latex-balloon-bouquets", "Latex Bouquets", { pinned: true }),
-      c("foil-balloon-bouquets", "Foil Bouquets", { pinned: true }),
-      c("premium-balloon-bouquets", "Premium Bouquets", { pinned: true }),
-      c("custom-balloon-bouquets", "Custom Bouquet Builder", { pinned: true }),
-    ],
+    hint: "All bouquets",
   }),
 
   c("birthday", "Birthday", {
