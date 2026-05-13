@@ -110,7 +110,7 @@ export const CATALOG: Category[] = [
     mode: "occasion",
     hint: "Bluey · Mario · Milestones",
     children: [
-      c("milestone", "Milestone Birthdays", { pinned: true, 
+      c("milestone-birthday", "Milestone Birthdays", { pinned: true, 
         children: leaves([
           ["100th", "100th"],
           ["16th", "16th"],
