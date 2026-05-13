@@ -9,8 +9,8 @@ import EDITORIAL_JSON from "../../supabase/functions/_shared/editorialCategories
 export type EditorialSlug =
   | "balloons"
   | "balloon-bouquets"
-  | "birthday-balloons"
-  | "graduation-balloons"
+  | "birthday"
+  | "graduation"
   | "costumes"
   | "seasonal-holiday"
   | "party-supplies"
@@ -46,7 +46,7 @@ export const KEYWORD_RULES: Array<{ editorial: EditorialSlug; patterns: RegExp[]
     ],
   },
   {
-    editorial: "birthday-balloons",
+    editorial: "birthday",
     patterns: [/\bbirthday/i, /\bcake topper\b/i, /\bnumber candle/i],
   },
   {
@@ -65,7 +65,7 @@ export const KEYWORD_RULES: Array<{ editorial: EditorialSlug; patterns: RegExp[]
     ],
   },
   {
-    editorial: "graduation-balloons",
+    editorial: "graduation",
     patterns: [
       /\bgraduation/i,
       /\bcommencement/i,
