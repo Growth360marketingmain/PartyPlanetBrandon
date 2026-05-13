@@ -9,6 +9,7 @@ import EmptyState from "@/components/shop/EmptyState";
 import CategoryCardsRail from "@/components/shop/CategoryCardsRail";
 import CategorySidebar from "@/components/shop/CategorySidebar";
 import DynamicFilterSidebar, { type DynamicFiltersState } from "@/components/shop/filters/DynamicFilterSidebar";
+import SidebarTabs from "@/components/shop/SidebarTabs";
 import FilterDrawer from "@/components/shop/filters/FilterDrawer";
 import SortDropdown, { type SortValue } from "@/components/shop/filters/SortDropdown";
 import ActiveFilterChips from "@/components/shop/filters/ActiveFilterChips";
@@ -296,39 +297,14 @@ const Shop = () => {
             <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:gap-8">
               {/* Desktop sidebar */}
               <aside className="hidden lg:block">
-                <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-hidden rounded-2xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(20,20,30,0.04),0_12px_32px_-16px_rgba(20,20,30,0.10)]">
-                  <div
-                    className="flex h-full flex-col overflow-y-auto
-                               [scrollbar-width:thin] [scrollbar-color:hsl(var(--sage)/0.3)_transparent]"
-                  >
-                    {/* Categories block */}
-                    <div className="bg-gradient-to-b from-[hsl(45,42%,98%)] to-card px-5 pt-5 pb-4">
-                      <CategorySidebar activePath={activePath} />
-                    </div>
-
-                    {/* Section divider */}
-                    <div className="relative px-5">
-                      <div className="h-px bg-gradient-to-r from-transparent via-header-border to-transparent" />
-                    </div>
-
-                    {/* Filters block */}
-                    <div className="px-5 pt-5 pb-6">
-                      <div className="mb-3 flex items-center gap-2">
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sage">
-                          Refine
-                        </span>
-                        <span className="h-px flex-1 bg-header-border/60" />
-                      </div>
-                      <DynamicFilterSidebar
-                        facets={filteredFacetConfig}
-                        value={filters}
-                        onChange={setFilters}
-                        onReset={reset}
-                        loading={facetsLoading}
-                      />
-                    </div>
-                  </div>
-                </div>
+                <SidebarTabs
+                  activePath={activePath}
+                  filters={filters}
+                  setFilters={setFilters}
+                  reset={reset}
+                  facets={filteredFacetConfig}
+                  facetsLoading={facetsLoading}
+                />
               </aside>
 
               {/* Main column */}
