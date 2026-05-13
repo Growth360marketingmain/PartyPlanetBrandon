@@ -7,6 +7,13 @@
 // Unmapped raw values are logged via the log_unmapped() RPC for admin review.
 
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2";
+import {
+  deriveMylarTierSlug,
+  parseInchesFromName,
+  tierSlugForInches,
+  isAirwalkerName,
+  TIER_SIZE_GROUP_LABEL,
+} from "./mylarTierRules.ts";
 
 export type DictRow = {
   kind: string;
@@ -272,6 +279,23 @@ export function normalizeProductWithDict(p: any, categorySlugs: string[], dict: 
     const r = extractBalloonSizes(dict, [title, ...attrSizes, ...attrAllOptions].join(" "));
     size_norm = r.values;
     size_group = r.groups[0] ?? null;
+    // Authoritative pa_balloon_size_group computation per the new spec:
+    //   17"–19" → Standard, 20"–35" → Super Shape, 36"–42" → Jumbo,
+    //   43"–68" → Jumbo Plus. AirWalker/AirLoonz override numeric buckets.
+    // We override the dictionary-derived group whenever we can compute one
+    // deterministically, so all existing + new products end up on the same
+    // shopper-facing labels (Standard / Super Shape / Jumbo / Jumbo Plus /
+    // AirWalker / AirLoonz) regardless of dictionary drift.
+    {
+      const sizeText = [title, ...attrSizes, ...attrAllOptions].join(" ");
+      if (isAirwalkerName(sizeText) || categorySlugs.includes("airloonz-airwalker")) {
+        size_group = TIER_SIZE_GROUP_LABEL["airloonz-airwalker"];
+      } else {
+        const inches = parseInchesFromName(sizeText);
+        const tier = inches != null ? tierSlugForInches(inches) : null;
+        if (tier) size_group = TIER_SIZE_GROUP_LABEL[tier];
+      }
+    }
     for (const raw of r.raws) unmapped.push({ kind: "balloon_size", raw });
   } else if (fam.isCostume) {
     const r = extractCostumeSizes(dict, [title, ...attrSizes, ...attrAllOptions].join(" "));
