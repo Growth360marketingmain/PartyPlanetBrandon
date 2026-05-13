@@ -32,6 +32,7 @@ const DENY = new Set(["dc", "babies", "boys", "girls", "cars"]);
 // Pull birthday subcategory slugs from the shared editorial config so this
 // file stays in sync as new subcats are added.
 const BIRTHDAY_SLUGS: string[] = (
+  (EDITORIAL as Record<string, string[]>)["birthday"] ??
   (EDITORIAL as Record<string, string[]>)["birthday-balloons"] ??
   (EDITORIAL as Record<string, string[]>)["birthdays"] ??
   []

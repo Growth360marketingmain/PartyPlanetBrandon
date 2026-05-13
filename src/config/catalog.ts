@@ -93,37 +93,56 @@ export const CATALOG: Category[] = [
     ],
   }),
 
-  c("birthday-balloons", "Birthday Balloons", {
+  c("birthday", "Birthday", {
     emoji: "🎂",
     featured: true,
     mode: "occasion",
-    hint: "Kids · Adult · Milestones · Characters",
+    hint: "Balloons · Tableware · Decor · Favors",
     children: [
-      c("kids-birthday-balloons", "Kids Birthday", { pinned: true }),
-      c("adult-birthday-balloons", "Adult Birthday", { pinned: true }),
-      c("milestone-birthday-balloons", "Milestone Birthday", { pinned: true }),
-      c("character-birthday-balloons", "Character Birthday", { pinned: true }),
+      c("birthday-balloons", "Birthday Balloons", {
+        pinned: true,
+        children: [
+          c("kids-birthday-balloons", "Kids Birthday"),
+          c("adult-birthday-balloons", "Adult Birthday"),
+          c("milestone-birthday-balloons", "Milestone Birthday"),
+          c("character-birthday-balloons", "Character Birthday"),
+        ],
+      }),
+      c("birthday-bouquets", "Birthday Bouquets", { pinned: true }),
+      c("birthday-tableware", "Birthday Tableware", { pinned: true }),
+      c("birthday-decor", "Birthday Decor", { pinned: true }),
+      c("birthday-favors", "Birthday Favors", { pinned: true }),
+      c("birthday-cake-toppers", "Cake Toppers", { pinned: true }),
     ],
   }),
 
-  c("graduation-balloons", "Graduation Balloons", {
+  c("graduation", "Graduation", {
     emoji: "🎓",
     featured: true,
     mode: "occasion",
-    hint: "High School · College · School Spirit",
+    hint: "Balloons · Tableware · Decor · Favors",
     children: [
-      c("general-graduation-balloons", "General Graduation", { pinned: true }),
-      c("high-school-graduation-balloons", "High School", { pinned: true }),
-      c("college-graduation-balloons", "College", {
+      c("graduation-balloons", "Graduation Balloons", {
         pinned: true,
-        children: leaves([
-          ["fsu-graduation-balloons", "FSU"],
-          ["ucf-graduation-balloons", "UCF"],
-          ["usf-graduation-balloons", "USF"],
-          ["uf-graduation-balloons", "UF"],
-        ]),
+        children: [
+          c("general-graduation-balloons", "General Graduation"),
+          c("high-school-graduation-balloons", "High School"),
+          c("college-graduation-balloons", "College", {
+            children: leaves([
+              ["fsu-graduation-balloons", "FSU"],
+              ["ucf-graduation-balloons", "UCF"],
+              ["usf-graduation-balloons", "USF"],
+              ["uf-graduation-balloons", "UF"],
+            ]),
+          }),
+          c("school-spirit", "School Spirit"),
+        ],
       }),
-      c("school-spirit", "School Spirit", { pinned: true }),
+      c("graduation-bouquets", "Graduation Bouquets", { pinned: true }),
+      c("graduation-tableware", "Graduation Tableware", { pinned: true }),
+      c("graduation-decor", "Graduation Decor", { pinned: true }),
+      c("graduation-favors", "Graduation Favors", { pinned: true }),
+      c("graduation-gifts", "Graduation Gifts", { pinned: true }),
     ],
   }),
 

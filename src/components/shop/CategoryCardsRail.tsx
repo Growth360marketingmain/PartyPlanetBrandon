@@ -17,8 +17,8 @@ import themesImg from "@/assets/category-themes.png";
 const TILE_BG: Record<string, string> = {
   balloons: "hsl(var(--logo-pink) / 0.14)",
   "balloon-bouquets": "hsl(var(--logo-pink) / 0.10)",
-  "birthday-balloons": "hsl(var(--logo-yellow) / 0.16)",
-  "graduation-balloons": "hsl(var(--logo-blue) / 0.14)",
+  birthday: "hsl(var(--logo-yellow) / 0.16)",
+  graduation: "hsl(var(--logo-blue) / 0.14)",
   "seasonal-holiday": "hsl(var(--logo-red) / 0.12)",
   costumes: "hsl(var(--logo-purple) / 0.14)",
   "party-supplies": "hsl(var(--logo-blue) / 0.14)",
@@ -28,8 +28,8 @@ const TILE_BG: Record<string, string> = {
 const TILE_IMG: Record<string, string> = {
   balloons: balloonsImg,
   "balloon-bouquets": balloonsImg,
-  "birthday-balloons": birthdaysImg,
-  "graduation-balloons": birthdaysImg,
+  birthday: birthdaysImg,
+  graduation: birthdaysImg,
   "seasonal-holiday": seasonalImg,
   costumes: costumesImg,
   "party-supplies": partySuppliesImg,
