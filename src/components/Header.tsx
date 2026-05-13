@@ -6,7 +6,7 @@ import ShopNavBar from "@/components/nav/ShopNavBar";
 
 const utilRightLinks = [
   { label: "Color Chart", href: "/color-chart" },
-  { label: "Contact", href: "#" },
+  { label: "Contact", href: "/contact" },
   { label: "FAQs", href: "#" },
   { label: "About", href: "/about" },
 ];
