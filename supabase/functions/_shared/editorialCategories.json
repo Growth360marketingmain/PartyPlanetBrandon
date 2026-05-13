@@ -21,8 +21,11 @@
     "standard-bouquet-toppers", "super-shape-bouquet-toppers",
     "balloon-numbers-toppers", "balloon-weights-bouquet"
   ],
-  "birthday-balloons": [
+  "birthday": [
     "birthday-balloons",
+    "birthday", "birthday-tableware", "birthday-decor", "birthday-favors",
+    "birthday-bouquets", "birthday-cake-toppers", "cake-toppers",
+    "birthday-plates", "birthday-napkins", "birthday-cups",
     "kids-birthday-balloons", "adult-birthday-balloons",
     "milestone-birthday-balloons", "character-birthday-balloons",
     "birthdays", "milestone-birthday", "generic", "cartoon-characters",
@@ -40,13 +43,17 @@
     "16th", "18th", "21st", "30th", "40th", "50th", "60th", "70th", "80th", "90th", "100th",
     "babies", "boys"
   ],
-  "graduation-balloons": [
+  "graduation": [
     "graduation-balloons",
+    "graduation", "graduation-bouquets", "graduation-tableware",
+    "graduation-decor", "graduation-favors", "graduation-gifts",
+    "graduation-plates", "graduation-napkins", "graduation-cups",
+    "graduation-banners", "commencement",
     "general-graduation-balloons", "high-school-graduation-balloons",
     "college-graduation-balloons", "school-spirit",
     "fsu-graduation-balloons", "ucf-graduation-balloons",
     "usf-graduation-balloons", "uf-graduation-balloons",
-    "graduation", "generic-graduation", "college", "highschool",
+    "generic-graduation", "college", "highschool",
     "fsu", "ucf", "usf", "uf", "ut", "hcc",
     "armwood", "armwood-graduation-balloons",
     "bell-creek-academy", "bloomingdale", "bloomingdale-graduation-balloons",
