@@ -14,6 +14,7 @@ export type EditorialSlug =
   | "costumes"
   | "seasonal-holiday"
   | "party-supplies"
+  | "themes-occasions"
   | "custom-printing";
 
 export const EDITORIAL_TO_WOO: Record<EditorialSlug, string[]> =
