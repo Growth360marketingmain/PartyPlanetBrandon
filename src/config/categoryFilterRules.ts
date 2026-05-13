@@ -40,8 +40,8 @@ const LEAF_RULES: Record<string, FacetKey[]> = {
 const ROOT_RULES: Record<string, FacetKey[]> = {
   balloons: ["color_family", "balloon_type", "size_group", "size_norm", "price"],
   "balloon-bouquets": ["occasion", "theme", "color_family", "price"],
-  "birthday-balloons": ["character_name", "age_group", "color_family", "size_group", "theme", "price"],
-  "graduation-balloons": ["tags_norm", "color_family", "size_group", "price"],
+  birthday: ["product_type_norm", "character_name", "age_group", "color_family", "theme", "price"],
+  graduation: ["product_type_norm", "tags_norm", "color_family", "theme", "price"],
   "seasonal-holiday": ["holiday", "product_type_norm", "color_family", "theme", "occasion", "price"],
   costumes: ["audience_gender", "age_group", "size_norm", "theme", "character_name", "license", "color_family", "price"],
   "party-supplies": ["product_type_norm", "color_family", "occasion", "theme", "pack_count", "material", "price"],
