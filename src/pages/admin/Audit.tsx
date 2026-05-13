@@ -32,7 +32,9 @@ export default function AdminAudit() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
-  const [categories, setCategories] = useState<{ id: number; name: string; product_count: number }[]>([]);
+  const [categories, setCategories] = useState<
+    { id: number; name: string; slug: string; product_count: number; descendant_product_count: number }[]
+  >([]);
   const [selectedCat, setSelectedCat] = useState<string>("");
   const [productSyncing, setProductSyncing] = useState(false);
   const [productMsg, setProductMsg] = useState<string | null>(null);
@@ -40,7 +42,7 @@ export default function AdminAudit() {
   const loadCategories = async () => {
     const { data, error } = await supabase
       .from("woo_categories")
-      .select("id,name,product_count")
+      .select("id,name,slug,product_count,descendant_product_count")
       .order("name", { ascending: true });
 
     if (error) {
@@ -303,11 +305,17 @@ export default function AdminAudit() {
               disabled={productSyncing || checkingAccess || !isAdmin}
             >
               <option value="">Select a category…</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({c.product_count})
-                </option>
-              ))}
+              {categories
+                .filter((c) => (c.product_count ?? 0) + (c.descendant_product_count ?? 0) > 0)
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} — {c.slug} ({c.product_count}
+                    {c.descendant_product_count > c.product_count
+                      ? ` / ${c.descendant_product_count} w/ subs`
+                      : ""}
+                    )
+                  </option>
+                ))}
             </select>
             <button
               onClick={syncProductsForCategory}
