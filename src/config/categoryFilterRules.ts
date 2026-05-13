@@ -27,13 +27,44 @@ export type FacetKey =
 /** Allowlist by deepest-leaf slug (Woo subcategory). */
 const LEAF_RULES: Record<string, FacetKey[]> = {
   latex: ["color_family", "size_norm", "price"],
+  "latex-balloons": ["color_family", "size_norm", "pack_count", "price"],
   mylar: ["size_group", "theme", "price"],
+  "foil-mylar-balloons": ["color_family", "size_group", "size_norm", "material", "theme", "character_name", "price"],
   foil: ["size_group", "theme", "price"],
   "letter-balloons": ["color_family", "size_norm", "material", "price"],
   "number-balloons": ["color_family", "size_norm", "material", "price"],
+  "balloon-shapes": ["shape", "color_family", "size_norm", "price"],
+  "specialty-balloons": ["color_family", "size_norm", "theme", "price"],
   "balloon-bouquets": ["price"],
   bouquets: ["price"],
   "balloon-shapes-bouquet": ["price"],
+  // Birthday leaves
+  "character-birthday": ["character_name", "age_group", "color_family", "product_type_norm", "price"],
+  "milestone-birthday": ["age_group", "color_family", "theme", "price"],
+  "kids-birthday": ["age_group", "character_name", "color_family", "theme", "price"],
+  "adult-birthday": ["age_group", "color_family", "theme", "price"],
+  // Graduation leaves (school children)
+  "high-school-graduation": ["tags_norm", "color_family", "product_type_norm", "price"],
+  "college-graduation": ["tags_norm", "color_family", "product_type_norm", "price"],
+  // Tableware leaves
+  plates: ["color_family", "theme", "pack_count", "occasion", "price"],
+  cups: ["color_family", "theme", "pack_count", "occasion", "price"],
+  napkins: ["color_family", "theme", "pack_count", "occasion", "price"],
+  forks: ["color_family", "pack_count", "material", "price"],
+  knives: ["color_family", "pack_count", "material", "price"],
+  spoons: ["color_family", "pack_count", "material", "price"],
+  "table-covers": ["color_family", "theme", "size_norm", "material", "price"],
+  // Themes & Occasions leaves
+  decades: ["tags_norm", "audience_gender", "size_norm", "price"],
+  sports: ["tags_norm", "color_family", "price"],
+  military: ["tags_norm", "color_family", "price"],
+  // Costume accessories leaves
+  wigs: ["color_family", "audience_gender", "price"],
+  masks: ["theme", "character_name", "price"],
+  hats: ["theme", "color_family", "price"],
+  makeup: ["color_family", "price"],
+  "fx-makeup": ["theme", "price"],
+  "costume-props": ["theme", "price"],
 };
 
 /** Allowlist by editorial root (e.g. /shop/balloons, /shop/costumes). */
