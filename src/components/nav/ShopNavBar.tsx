@@ -425,124 +425,15 @@ function PanelContent({
       }}
     >
       {hasChildren ? (
-        <div className="grid grid-cols-[360px_1fr]">
-          {/* LEFT — playful sticker hero */}
-          <div className="p-5">
-            <Link
-              to={theme.href}
-              onClick={onClose}
-              className={`group relative flex h-full min-h-[420px] flex-col justify-between overflow-hidden rounded-[28px] bg-gradient-to-br ${theme.heroGradient} text-background ring-1 ring-white/40 shadow-[0_24px_50px_-20px_rgba(20,15,40,0.4)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_32px_60px_-20px_rgba(20,15,40,0.5)] active:scale-[0.985]`}
-            >
-              {/* Confetti dots — playful background sparkles */}
-              <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-                <span className="absolute left-6 top-8 h-2 w-2 rounded-full bg-white/70" />
-                <span className="absolute right-10 top-14 h-1.5 w-1.5 rounded-full bg-white/50" />
-                <span className="absolute left-16 top-20 h-1 w-1 rounded-full bg-white/80" />
-                <span className="absolute right-6 top-28 h-2.5 w-2.5 rounded-full bg-white/40" />
-                <span className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
-                <span className="absolute -left-12 bottom-24 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
-              </span>
-
-              {/* Top: sticker pill */}
-              <div className="relative flex items-start justify-between p-6">
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full ${theme.pillBg} ${theme.pillText} px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.14em] shadow-[0_4px_0_rgba(0,0,0,0.08)] -rotate-2`}
-                >
-                  {theme.eyebrow}
-                </span>
-              </div>
-
-              {/* Middle: full-bleed image sticker — flush edges, no padding */}
-              <div className="relative mx-6 flex-1 overflow-hidden rounded-[20px] ring-4 ring-white/70 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.35)]">
-                <img
-                  src={theme.image}
-                  alt={theme.title}
-                  loading="eager"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-                />
-              </div>
-
-              {/* Bottom: title + CTA */}
-              <div className="relative p-6">
-                <h4 className="font-display text-[26px] font-extrabold leading-[1.1] text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]">
-                  {theme.title}
-                </h4>
-                <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[11.5px] font-extrabold uppercase tracking-[0.14em] text-foreground shadow-[0_6px_0_rgba(0,0,0,0.12)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:gap-3">
-                  {theme.cta}
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
-                </span>
-              </div>
-            </Link>
-          </div>
-
-          {/* RIGHT — header + candy-tile grid */}
-          <div className="min-w-0 px-7 py-6 pl-2">
-            <div className="mb-6 flex items-end justify-between gap-4">
-              <div>
-                <p className="text-[10.5px] font-extrabold uppercase tracking-[0.22em] text-foreground/45">
-                  Shop {cat.name}
-                </p>
-                <h3 className="mt-1 font-display text-[26px] font-extrabold leading-tight tracking-tight text-foreground">
-                  Pick your <span className={theme.hoverAccent}>vibe</span>
-                </h3>
-              </div>
-              <Link
-                to={categoryHref(cat.slug)}
-                onClick={onClose}
-                className={`group inline-flex shrink-0 items-center gap-1.5 rounded-full border-2 border-foreground/10 bg-background px-3.5 py-2 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-foreground transition-all hover:border-foreground/30 hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(0,0,0,0.08)]`}
-              >
-                See all
-                <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-              {tiles.map((child, idx) => {
-                const childCount = child.children?.length ?? 0;
-                const TileIcon = subcategoryIcon(slug, child.slug);
-                const chip = TILE_CHIPS[idx % TILE_CHIPS.length];
-                return (
-                  <Link
-                    key={child.slug}
-                    to={categoryHref(cat.slug, child.slug)}
-                    onClick={onClose}
-                    className="group flex items-center gap-3 rounded-2xl px-2.5 py-2 opacity-0 animate-[megaIn_0.4s_ease-out_forwards] transition-all duration-200 hover:bg-muted/40 active:scale-[0.97]"
-                    style={{ animationDelay: `${60 + idx * 35}ms` }}
-                  >
-                    <span
-                      aria-hidden
-                      className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-[18px] ${chip.bg} ${chip.text} ring-1 ring-foreground/5 ${chip.restShadow} transition-all duration-300 ease-out group-hover:-translate-y-0.5 group-hover:scale-[1.08] group-hover:rotate-[-4deg] ${chip.hoverBg} group-hover:text-white ring-2 ${chip.hoverRing} ${chip.shadow}`}
-                    >
-                      <TileIcon className="h-[22px] w-[22px] transition-transform duration-300 ease-out" strokeWidth={1.8} aria-hidden />
-                    </span>
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className={`truncate text-[14.5px] font-bold tracking-tight text-foreground transition-all duration-200 group-hover:translate-x-0.5 ${theme.hoverAccent.replace("text-", "group-hover:text-")}`}>
-                        {child.name}
-                      </span>
-                      {childCount > 0 && (
-                        <span className="text-[11px] font-medium text-foreground/40">
-                          {childCount} {childCount === 1 ? "pick" : "picks"}
-                        </span>
-                      )}
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-
-            {hiddenCount > 0 && (
-              <Link
-                to={categoryHref(cat.slug)}
-                onClick={onClose}
-                className={`mt-5 inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-foreground/55 hover:${theme.hoverAccent}`}
-              >
-                +{hiddenCount} more {cat.name.toLowerCase()}
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            )}
-          </div>
-        </div>
+        <PremiumPanel
+          cat={cat}
+          slug={slug}
+          theme={theme}
+          tiles={tiles}
+          hiddenCount={hiddenCount}
+          totalChildren={totalChildren}
+          onClose={onClose}
+        />
       ) : (
         // No-children fallback (Custom Printing)
         <div className="grid grid-cols-[360px_1fr]">
