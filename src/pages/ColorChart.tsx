@@ -186,7 +186,6 @@ const FINISH_FILTERS: ("All" | Finish)[] = [
 ];
 
 const BRAND_FILTERS: ("All" | Brand)[] = ["All", "Sempertex", "Tuftex"];
-const BRAND_ORDER: Brand[] = ["Sempertex", "Tuftex"];
 
 const TUFTEX_NAMES = new Set([
   "Sugar",
@@ -251,28 +250,18 @@ function mixHex(source: string, target: string, amount: number) {
   return `rgb(${blend(a.r, b.r)}, ${blend(a.g, b.g)}, ${blend(a.b, b.b)})`;
 }
 
-function withAlpha(hex: string, alpha: number) {
-  const { r, g, b } = hexToRgb(hex);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
-function getBalloonPalette(swatch: DisplaySwatch) {
-  const isSoft = swatch.finish === "Pastel" || swatch.finish === "Pastel Matte";
+function getSwatchStyle(swatch: DisplaySwatch) {
   const isReflective =
     swatch.finish === "Pearl" ||
     swatch.finish === "Metallic" ||
     swatch.finish === "Chrome" ||
     swatch.finish === "Reflex" ||
     swatch.finish === "Silk";
+  const top = mixHex(swatch.hex, "#ffffff", isReflective ? 0.34 : 0.12);
+  const bottom = mixHex(swatch.hex, "#000000", isReflective ? 0.1 : 0.18);
 
   return {
-    top: mixHex(swatch.hex, "#ffffff", isSoft ? 0.36 : isReflective ? 0.44 : 0.24),
-    mid: mixHex(swatch.hex, "#ffffff", swatch.finish === "Crystal" ? 0.08 : 0.02),
-    bottom: mixHex(swatch.hex, "#000000", isReflective ? 0.18 : 0.26),
-    outline: withAlpha(mixHex(swatch.hex, "#000000", 0.3), 0.35),
-    shine: swatch.finish === "Crystal" ? withAlpha("#ffffff", 0.82) : withAlpha("#ffffff", 0.65),
-    opacity: swatch.finish === "Crystal" ? 0.8 : 1,
-    string: withAlpha(mixHex(swatch.hex, "#000000", 0.5), 0.28),
+    background: `radial-gradient(120% 100% at 30% 20%, ${top}, ${swatch.hex} 55%, ${bottom})`,
   };
 }
 
@@ -280,38 +269,6 @@ function brandChipClasses(brand: Brand) {
   return brand === "Sempertex"
     ? "border-primary/20 bg-primary/10 text-primary"
     : "border-foreground/10 bg-secondary text-secondary-foreground";
-}
-
-function Balloon({ swatch }: { swatch: DisplaySwatch }) {
-  const palette = getBalloonPalette(swatch);
-  const slug = `${swatch.brand}-${swatch.name}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  const gradientId = `${slug}-gradient`;
-
-  return (
-    <div className="mx-auto w-full max-w-[120px] sm:max-w-[132px]">
-      <svg viewBox="0 0 120 166" className="h-auto w-full overflow-visible" aria-label={`${swatch.name} balloon`}>
-        <defs>
-          <radialGradient id={gradientId} cx="32%" cy="24%" r="74%">
-            <stop offset="0%" stopColor={palette.top} stopOpacity={palette.opacity} />
-            <stop offset="48%" stopColor={palette.mid} stopOpacity={palette.opacity} />
-            <stop offset="100%" stopColor={palette.bottom} stopOpacity={palette.opacity} />
-          </radialGradient>
-        </defs>
-
-        <path
-          d="M60 8C30 8 11 32 11 64c0 30 16 53 39 70l-3 11c-1 2 0 4 2 5l11-6 11 6c2-1 3-3 2-5l-3-11c23-17 39-40 39-70C109 32 90 8 60 8Z"
-          fill={`url(#${gradientId})`}
-          stroke={palette.outline}
-          strokeWidth="1.2"
-          style={{ filter: "drop-shadow(0 16px 16px rgba(0,0,0,0.12))" }}
-        />
-        <path d="M54 134 60 147 66 134Z" fill={mixHex(swatch.hex, "#000000", 0.18)} opacity="0.9" />
-        <path d="M60 146v14" stroke={palette.string} strokeWidth="1.8" strokeLinecap="round" />
-        <ellipse cx="42" cy="41" rx="11" ry="20" fill={palette.shine} transform="rotate(18 42 41)" />
-        <ellipse cx="50" cy="34" rx="4.5" ry="7.5" fill={withAlpha("#ffffff", 0.88)} transform="rotate(18 50 34)" />
-      </svg>
-    </div>
-  );
 }
 
 const ColorChart = () => {
@@ -338,16 +295,7 @@ const ColorChart = () => {
           return matchesQuery && matchesFinish && matchesBrand;
         });
 
-      const byBrand = BRAND_ORDER.map((brand) => ({
-        brand,
-        swatches: swatches.filter((swatch) => swatch.brand === brand),
-      })).filter((section) => section.swatches.length > 0);
-
-      return {
-        ...group,
-        swatches,
-        byBrand,
-      };
+      return { ...group, swatches };
     }).filter((group) => group.swatches.length > 0);
   }, [brandFilter, finish, query]);
 
@@ -358,120 +306,70 @@ const ColorChart = () => {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <main className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">
-        <section className="relative overflow-hidden pb-8 pt-10 sm:pb-12 sm:pt-16 md:pt-20">
-          {/* Floating confetti / balloon dots — playful but subtle */}
-          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <div className="absolute left-[6%] top-[18%] h-3 w-3 rounded-full bg-[#ff5b8a]" />
-            <div className="absolute left-[14%] top-[62%] h-2 w-2 rounded-full bg-[#ffd23f]" />
-            <div className="absolute right-[10%] top-[12%] h-4 w-4 rounded-full bg-[#3ec9ff]" />
-            <div className="absolute right-[22%] top-[70%] h-2.5 w-2.5 rounded-full bg-[#7ed957]" />
-            <div className="absolute right-[4%] top-[48%] h-3 w-3 rounded-full bg-[#b07cff]" />
-            <div className="absolute left-[42%] top-[8%] h-1.5 w-1.5 rounded-full bg-[#ff8a3d]" />
-          </div>
-
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-card px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground">
-              <span className="h-2 w-2 rounded-full bg-[#ff5b8a]" />
-              Latex color chart
-              <span className="h-2 w-2 rounded-full bg-[#3ec9ff]" />
-            </span>
-            <h1
-              className="mt-5 font-serif italic leading-[0.95] tracking-tight text-foreground"
-              style={{ fontSize: "clamp(40px, 7vw, 84px)" }}
-            >
-              Pick your <span className="text-[#ff5b8a]">party</span> palette.
+      <main className="mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <section className="pb-6 pt-10 sm:pt-12 md:pt-14">
+          <div className="mx-auto max-w-2xl text-center">
+            <h1 className="font-display text-[clamp(32px,5vw,56px)] font-medium leading-[1.05] tracking-tight text-foreground">
+              Balloon color chart
             </h1>
-            <p className="mx-auto mt-5 max-w-xl text-[15px] leading-7 text-muted-foreground sm:text-[16px]">
-              Every latex shade we carry, organized by brand. Tap any color to copy the hex —
-              perfect for matching themes, planning events, or just dreaming up something fun.
+            <p className="mt-4 text-[15px] leading-7 text-muted-foreground">
+              Every latex shade we carry. Tap any swatch to copy its hex code.
             </p>
-
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              <span className="inline-flex items-center gap-2">
-                <span className="text-base font-bold text-foreground">{totalShades}</span> shades
-              </span>
-              <span className="h-3 w-px bg-foreground/20" />
-              <span className="inline-flex items-center gap-2">
-                <span className="text-base font-bold text-foreground">2</span> brands
-              </span>
-              <span className="h-3 w-px bg-foreground/20" />
-              <span className="inline-flex items-center gap-2">Tap to copy hex</span>
-            </div>
           </div>
         </section>
 
-        <section className="border-y border-foreground/10 py-4 sm:py-5">
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto_auto] xl:items-center">
-            <div className="relative w-full">
+        <section className="sticky top-[var(--header-height,0)] z-20 border-y border-foreground/10 bg-background/95 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/90">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="relative w-full max-w-md">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search a shade, brand, finish, or hex"
+                placeholder="Search shade, finish, brand, or hex"
                 className="h-11 w-full rounded-full border border-foreground/15 bg-card pl-10 pr-4 text-[14px] text-foreground placeholder:text-muted-foreground focus:border-foreground/35 focus:outline-none"
               />
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {BRAND_FILTERS.map((brand) => (
                 <button
                   key={brand}
                   type="button"
                   onClick={() => setBrandFilter(brand)}
-                  className={`rounded-full border px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+                  className={`rounded-full border px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] transition-colors ${
                     brandFilter === brand
-                      ? brand === "Sempertex"
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : brand === "Tuftex"
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-foreground bg-foreground text-background"
+                      ? "border-foreground bg-foreground text-background"
                       : "border-foreground/15 bg-background text-foreground hover:border-foreground/35"
                   }`}
                 >
                   {brand}
                 </button>
               ))}
+
+              <label className="flex items-center gap-2 rounded-full border border-foreground/15 bg-card px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                Finish
+                <select
+                  value={finish}
+                  onChange={(event) => setFinish(event.target.value as (typeof FINISH_FILTERS)[number])}
+                  className="bg-transparent text-[12px] font-semibold uppercase tracking-[0.12em] text-foreground focus:outline-none"
+                >
+                  {FINISH_FILTERS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
-
-            <label className="flex items-center gap-3 rounded-full border border-foreground/15 bg-card px-4 py-2.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              Finish
-              <select
-                value={finish}
-                onChange={(event) => setFinish(event.target.value as (typeof FINISH_FILTERS)[number])}
-                className="bg-transparent text-[13px] font-semibold uppercase tracking-[0.12em] text-foreground focus:outline-none"
-              >
-                {FINISH_FILTERS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[12px] uppercase tracking-[0.14em] text-muted-foreground">
-            <p>
-              Showing {visibleShades} of {totalShades} shades
-            </p>
-            <p>Brand is shown at the top of each comparison column</p>
-          </div>
-        </section>
-
-        <section className="mt-6 rounded-2xl border border-foreground/10 bg-muted/35 p-4 sm:p-5">
-          <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
-            <p className="text-[13px] leading-6 text-muted-foreground">
-              <strong className="text-foreground">Note:</strong> On-screen colors are approximate.
-              Actual balloon shades can vary slightly by brand, finish, and lighting.
-            </p>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              Tap any shade card to copy its hex
-            </p>
-          </div>
+          <p className="mt-3 text-[12px] text-muted-foreground">
+            Showing {visibleShades} of {totalShades} shades. On-screen colors are approximate.
+          </p>
         </section>
 
         <section className="pb-20 pt-8 sm:pb-24 sm:pt-10">
-          <div className="space-y-12 sm:space-y-14">
+          <div className="space-y-10 sm:space-y-12">
             {filtered.length === 0 && (
               <div className="rounded-2xl border border-dashed border-foreground/20 p-12 text-center text-muted-foreground">
                 No shades match that search. Try another family, brand, finish, or hex.
@@ -479,68 +377,46 @@ const ColorChart = () => {
             )}
 
             {filtered.map((group) => (
-              <section key={group.family} className="space-y-5">
-                <div className="flex flex-col gap-2 border-b border-foreground/10 pb-4 sm:flex-row sm:items-end sm:justify-between">
+              <section key={group.family}>
+                <div className="mb-4 flex items-end justify-between gap-4 border-b border-foreground/10 pb-3">
                   <div>
-                    <h2
-                      className="font-serif italic tracking-tight text-foreground"
-                      style={{ fontSize: "clamp(26px, 3.2vw, 40px)" }}
-                    >
+                    <h2 className="font-display text-[clamp(24px,3vw,34px)] font-medium tracking-tight text-foreground">
                       {group.family}
                     </h2>
-                    <p className="mt-1 text-[14px] leading-6 text-muted-foreground">{group.description}</p>
+                    <p className="mt-0.5 text-[14px] text-muted-foreground">{group.description}</p>
                   </div>
-                  <span className="text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  <span className="hidden text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:block">
                     {group.swatches.length} shades
                   </span>
                 </div>
 
-                <div className={`grid gap-5 ${group.byBrand.length > 1 ? "xl:grid-cols-2" : "grid-cols-1"}`}>
-                  {group.byBrand.map((section) => (
-                    <div
-                      key={`${group.family}-${section.brand}`}
-                      className="rounded-2xl border border-foreground/10 bg-card/55 p-4 sm:p-5"
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+                  {group.swatches.map((swatch) => (
+                    <button
+                      key={`${swatch.brand}-${swatch.name}`}
+                      type="button"
+                      onClick={() => navigator.clipboard?.writeText(swatch.hex.toUpperCase())}
+                      title={`Copy ${swatch.hex.toUpperCase()}`}
+                      className="group flex flex-col gap-2.5 rounded-xl border border-foreground/10 bg-card p-3 text-left transition-all hover:border-foreground/25 hover:shadow-soft"
                     >
-                      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                        <span
-                          className={`inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] ${brandChipClasses(section.brand)}`}
-                        >
-                          {section.brand}
-                        </span>
-                        <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                          {section.swatches.length} shades
-                        </span>
+                      <div
+                        className="aspect-[4/3] w-full rounded-lg shadow-inner ring-1 ring-black/5 transition-transform duration-500 group-hover:scale-[1.02]"
+                        style={getSwatchStyle(swatch)}
+                        aria-hidden
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-semibold leading-tight text-foreground">{swatch.name}</p>
+                        <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">{swatch.hex.toUpperCase()}</p>
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] ${brandChipClasses(swatch.brand)}`}>
+                            {swatch.brand}
+                          </span>
+                          <span className="rounded-full border border-foreground/10 bg-background px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                            {swatch.finish}
+                          </span>
+                        </div>
                       </div>
-
-                      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                        {section.swatches.map((swatch) => (
-                          <button
-                            key={`${section.brand}-${swatch.name}`}
-                            type="button"
-                            onClick={() => navigator.clipboard?.writeText(swatch.hex.toUpperCase())}
-                            title={`Copy ${swatch.hex.toUpperCase()}`}
-                            className="group flex min-h-[272px] flex-col rounded-xl border border-foreground/10 bg-background px-4 py-4 text-center transition-colors hover:border-foreground/25"
-                          >
-                            <div className="flex items-center justify-center">
-                              <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                                {swatch.finish}
-                              </span>
-                            </div>
-
-                            <div className="mt-4 flex flex-1 items-center justify-center">
-                              <Balloon swatch={swatch} />
-                            </div>
-
-                            <div className="mt-3 border-t border-foreground/8 pt-3">
-                              <p className="text-[13px] font-semibold leading-tight text-foreground">{swatch.name}</p>
-                              <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                                {swatch.hex.toUpperCase()}
-                              </p>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </section>
@@ -548,28 +424,26 @@ const ColorChart = () => {
           </div>
         </section>
 
-        <section className="mb-20 rounded-3xl border border-foreground/10 bg-foreground px-6 py-12 text-background sm:px-10 md:px-14">
-          <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+        <section className="mb-20 rounded-2xl border border-foreground/10 bg-card px-6 py-8 sm:px-10 sm:py-10">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-serif italic text-[clamp(28px,4vw,52px)] leading-tight">
-                Need help choosing the closest match?
+              <h2 className="font-display text-[clamp(22px,3vw,30px)] font-medium tracking-tight text-foreground">
+                Need a color match?
               </h2>
-              <p className="mt-3 max-w-2xl text-[15px] leading-7 text-background/72">
-                Send us a photo, invitation, or reference color and we’ll recommend the closest in-stock
-                latex shades for your setup.
+              <p className="mt-1 max-w-xl text-[14px] text-muted-foreground">
+                Send us a photo or reference and we’ll recommend the closest in-stock shades.
               </p>
             </div>
-
-            <div className="flex flex-wrap gap-3 md:justify-end">
+            <div className="flex flex-wrap gap-2">
               <a
                 href="tel:8133247325"
-                className="inline-flex items-center gap-2 rounded-full bg-background px-5 py-2.5 text-[13px] font-semibold uppercase tracking-[0.14em] text-foreground transition-transform hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background transition-transform hover:-translate-y-0.5"
               >
-                Call (813) 324-7325
+                Call us
               </a>
               <Link
                 to="/shop/balloons"
-                className="inline-flex items-center gap-2 rounded-full border border-background/25 px-5 py-2.5 text-[13px] font-semibold uppercase tracking-[0.14em] text-background transition-colors hover:bg-background hover:text-foreground"
+                className="inline-flex items-center gap-2 rounded-full border border-foreground/15 px-5 py-2.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background"
               >
                 Shop balloons <ArrowRight className="h-4 w-4" />
               </Link>
