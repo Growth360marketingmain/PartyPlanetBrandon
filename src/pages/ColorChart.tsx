@@ -318,7 +318,7 @@ const ColorChart = () => {
           </div>
         </section>
 
-        <section className="sticky top-[var(--header-height,0)] z-20 border-y border-foreground/10 bg-background/95 py-4 backdrop-blur supports-[backdrop-filter]:bg-background/90">
+        <section className="border-y border-foreground/10 bg-background py-4">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="relative w-full max-w-md">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
