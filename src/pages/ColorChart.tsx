@@ -281,7 +281,7 @@ function Balloon({ swatch }: { swatch: DisplaySwatch }) {
   const gradientId = `${slug}-gradient`;
 
   return (
-    <div className="mx-auto w-full max-w-[76px]">
+    <div className="mx-auto w-full max-w-[90px]">
       <svg viewBox="0 0 120 166" className="h-auto w-full overflow-visible" aria-label={`${swatch.name} balloon`}>
         <defs>
           <radialGradient id={gradientId} cx="32%" cy="24%" r="74%">
