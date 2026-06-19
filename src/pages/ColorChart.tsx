@@ -442,11 +442,9 @@ const ColorChart = () => {
                       title={`Copy ${swatch.hex.toUpperCase()}`}
                       className="group flex flex-col gap-2.5 rounded-xl border border-foreground/10 bg-card p-3 text-left transition-all hover:border-foreground/25 hover:shadow-soft"
                     >
-                      <div
-                        className="aspect-[4/3] w-full rounded-lg shadow-inner ring-1 ring-black/5 transition-transform duration-500 group-hover:scale-[1.02]"
-                        style={getSwatchStyle(swatch)}
-                        aria-hidden
-                      />
+                      <div className="flex items-center justify-center py-1">
+                        <Balloon swatch={swatch} />
+                      </div>
                       <div className="min-w-0">
                         <p className="truncate text-[13px] font-semibold leading-tight text-foreground">{swatch.name}</p>
                         <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">{swatch.hex.toUpperCase()}</p>
