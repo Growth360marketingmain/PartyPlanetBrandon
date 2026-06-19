@@ -217,12 +217,12 @@ const SubcategoryList = ({
     : parent.children;
 
   return (
-    <ul className="ml-3 space-y-0.5 border-l border-header-border/40 pl-2.5">
+    <ul className="ml-[18px] space-y-px border-l border-header-border/40 pl-2.5">
       {!isSearching && (
         <li>
           <Link
             to={categoryHref(...parentChain)}
-            className="block rounded-md px-2.5 py-2 text-[11.5px] font-semibold uppercase tracking-[0.14em] text-foreground/50 transition-colors hover:bg-sage-soft/40 hover:text-foreground"
+            className="block rounded-md px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-foreground/45 transition-colors hover:bg-sage-soft/40 hover:text-foreground"
           >
             All {parent.name}
           </Link>
@@ -247,7 +247,7 @@ const SubcategoryList = ({
                 defaultValue={isSearching || childIsActive ? child.slug : undefined}
               >
                 <AccordionItem value={child.slug} className="border-0">
-                  <AccordionTrigger className="min-h-[36px] rounded-md px-2.5 py-2 text-[13.5px] font-normal text-foreground/80 transition-colors hover:bg-sage-soft/60 hover:no-underline">
+                  <AccordionTrigger className="min-h-[30px] rounded-md px-2.5 py-1.5 text-[13px] font-normal text-foreground/80 transition-colors hover:bg-sage-soft/60 hover:no-underline">
                     <span className="text-left">
                       <Highlight text={child.name} query={searchQuery} />
                     </span>
@@ -301,7 +301,7 @@ const SubcategoryList = ({
           <li key={child.slug}>
             <Link
               to={href}
-              className={`relative block rounded-md px-2.5 py-2 text-[13.5px] transition-all ${
+              className={`relative block rounded-md px-2.5 py-1.5 text-[13px] transition-all ${
                 active
                   ? "bg-sage-soft font-semibold text-foreground shadow-sm"
                   : "text-foreground/75 hover:bg-sage-soft/60 hover:text-foreground hover:translate-x-0.5"
