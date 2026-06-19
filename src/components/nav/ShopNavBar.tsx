@@ -495,3 +495,164 @@ function PanelContent({
 }
 
 export default ShopNavBar;
+
+/* ------------------------------------------------------------------ */
+/* Premium "split-tier" panel — editorial featured · typographic       */
+/* category lists · editorial story rail. Inspired by Williams-Sonoma. */
+/* ------------------------------------------------------------------ */
+function PremiumPanel({
+  cat, slug, theme, tiles, hiddenCount, totalChildren, onClose,
+}: {
+  cat: Category;
+  slug: string;
+  theme: CatTheme;
+  tiles: Category[];
+  hiddenCount: number;
+  totalChildren: number;
+  onClose: () => void;
+}) {
+  // Split tiles into two balanced columns for the catalog list.
+  const mid = Math.ceil(tiles.length / 2);
+  const colA = tiles.slice(0, mid);
+  const colB = tiles.slice(mid);
+
+  return (
+    <div className="grid grid-cols-[260px_minmax(0,1fr)_260px] min-h-[440px]">
+      {/* LEFT — Featured Hero */}
+      <Link
+        to={theme.href}
+        onClick={onClose}
+        className="group relative overflow-hidden border-r border-header-border/60"
+      >
+        <img
+          src={theme.image}
+          alt={theme.title}
+          loading="eager"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+        />
+        <span
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent"
+        />
+        <div className="relative flex h-full flex-col justify-end p-7">
+          <span className="mb-2 text-[10px] font-bold uppercase tracking-[0.25em] text-white/75">
+            {theme.eyebrow}
+          </span>
+          <h3
+            className="mb-5 text-[22px] italic leading-tight text-white"
+            style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+          >
+            {theme.title}
+          </h3>
+          <span className="inline-flex w-fit items-center gap-2 bg-white px-5 py-2.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-foreground transition-colors group-hover:bg-slate-100">
+            {theme.cta}
+            <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5" />
+          </span>
+        </div>
+      </Link>
+
+      {/* CENTER — Structured catalog */}
+      <div className="grid grid-cols-2 gap-x-10 gap-y-8 px-10 py-9 bg-card">
+        <CatalogColumn
+          label={`Shop ${cat.name}`}
+          items={colA}
+          parentSlug={cat.slug}
+          onClose={onClose}
+        />
+        <div className="flex flex-col">
+          <CatalogColumn
+            label="Specialty Curation"
+            items={colB}
+            parentSlug={cat.slug}
+            onClose={onClose}
+          />
+          <div className="mt-auto pt-8 border-t border-header-border/40">
+            <Link
+              to={categoryHref(cat.slug)}
+              onClick={onClose}
+              className="group inline-flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.22em] text-party-green transition-all hover:translate-x-1"
+            >
+              {hiddenCount > 0 ? `See all ${totalChildren} ${cat.name.toLowerCase()}` : `See all ${cat.name.toLowerCase()}`}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* RIGHT — Editorial story rail */}
+      <div className="flex flex-col border-l border-header-border/60 bg-muted/30 p-7">
+        <div className="mb-5 h-36 overflow-hidden">
+          <img
+            src={theme.image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+        </div>
+        <h5
+          className="mb-3 text-[17px] italic leading-snug text-foreground"
+          style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+        >
+          The Art of Celebration
+        </h5>
+        <p className="mb-6 text-[12.5px] font-light leading-relaxed text-foreground/65">
+          {cat.hint
+            ? `${cat.hint}. Curated for intimate gatherings and grand moments alike.`
+            : `Curated ${cat.name.toLowerCase()} for intimate gatherings and grand moments alike.`}
+        </p>
+        <div className="mt-auto border-t border-header-border/40 pt-4">
+          <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.22em] text-foreground/40">
+            Stylist Note
+          </p>
+          <p className="text-[11.5px] italic leading-snug text-foreground/70">
+            Mix matte textures with high-shine metallics for depth in every arrangement.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CatalogColumn({
+  label, items, parentSlug, onClose,
+}: {
+  label: string;
+  items: Category[];
+  parentSlug: string;
+  onClose: () => void;
+}) {
+  return (
+    <div>
+      <h4 className="mb-7 border-b border-header-border/50 pb-3 text-[10px] font-bold uppercase tracking-[0.3em] text-foreground/45">
+        {label}
+      </h4>
+      <ul className="space-y-5">
+        {items.map((child, idx) => {
+          const count = child.children?.length ?? 0;
+          return (
+            <li
+              key={child.slug}
+              className="opacity-0 animate-[megaIn_0.4s_ease-out_forwards]"
+              style={{ animationDelay: `${80 + idx * 40}ms` }}
+            >
+              <Link
+                to={categoryHref(parentSlug, child.slug)}
+                onClick={onClose}
+                className="group flex flex-col"
+              >
+                <span className="text-[14.5px] font-medium tracking-tight text-foreground transition-colors group-hover:text-party-green">
+                  {child.name}
+                </span>
+                <span className="mt-0.5 text-[10.5px] font-medium uppercase tracking-[0.14em] text-foreground/40">
+                  {count > 0 ? `${count} ${count === 1 ? "style" : "styles"}` : "Shop the edit"}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
