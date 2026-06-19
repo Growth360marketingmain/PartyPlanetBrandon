@@ -77,27 +77,11 @@ export const CategorySidebar = ({
 
   return (
     <nav aria-label="Shop categories" className="flex flex-col">
-      <div className="flex items-end justify-between pb-4">
-        <div className="flex flex-col gap-1">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sage">Browse</span>
-          <span className="font-display text-[22px] font-medium leading-none tracking-tight text-foreground">
-            Shop by Category
-          </span>
-        </div>
-        <Link
-          to="/shop"
-          className="group inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/55 transition-colors hover:text-sage"
-        >
-          All
-          <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
-        </Link>
-      </div>
-
       {/* Mode tabs — segmented control */}
       <div
         role="tablist"
         aria-label="Browse mode"
-        className="relative mb-4 grid grid-cols-2 rounded-full border border-header-border/60 bg-gradient-to-b from-sage-soft/30 to-sage-soft/60 p-1 shadow-inner"
+        className="relative mb-3 grid grid-cols-2 rounded-full border border-header-border/60 bg-gradient-to-b from-sage-soft/30 to-sage-soft/60 p-1 shadow-inner"
       >
         {(["type", "occasion"] as const).map((m) => {
           const active = m === mode;
@@ -108,7 +92,7 @@ export const CategorySidebar = ({
               aria-selected={active}
               type="button"
               onClick={() => setMode(m)}
-              className={`relative z-10 rounded-full px-3 py-2 text-[12.5px] font-semibold transition-all duration-200 ${
+              className={`relative z-10 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-all duration-200 ${
                 active
                   ? "bg-card text-foreground shadow-[0_2px_4px_rgba(20,20,30,0.08),0_8px_20px_-8px_rgba(20,20,30,0.18)] ring-1 ring-header-border/50"
                   : "text-foreground/55 hover:text-foreground"
@@ -121,14 +105,14 @@ export const CategorySidebar = ({
       </div>
 
       {/* Category search */}
-      <label className="relative mb-4 block">
+      <label className="relative mb-2 block">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-foreground/40" />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search categories…"
-          className="h-10 w-full rounded-full border border-header-border bg-background pl-9 pr-9 text-[13px] placeholder:text-foreground/40 transition-all focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/15"
+          className="h-9 w-full rounded-full border border-header-border bg-background pl-9 pr-9 text-[12.5px] placeholder:text-foreground/40 transition-all focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/15"
         />
         {query && (
           <button
@@ -152,7 +136,7 @@ export const CategorySidebar = ({
           collapsible
           value={openTop}
           onValueChange={(v) => setOpenTopState(v || undefined)}
-          className="w-full -mx-1"
+          className="w-full"
         >
           {visibleTops.map((top) => {
             const isOpen = openTop === top.slug;
@@ -160,14 +144,14 @@ export const CategorySidebar = ({
             <AccordionItem
               key={top.slug}
               value={top.slug}
-              className="border-b border-header-border/30 last:border-b-0"
+              className="border-0"
             >
-              <AccordionTrigger className="group min-h-[48px] rounded-xl px-2 py-2.5 text-[14px] font-medium text-foreground/85 transition-all hover:bg-sage-soft/50 hover:no-underline hover:px-2.5 data-[state=open]:text-foreground data-[state=open]:bg-gradient-to-r data-[state=open]:from-sage-soft/60 data-[state=open]:to-sage-soft/20">
+              <AccordionTrigger className="group min-h-[40px] rounded-lg px-2 py-1.5 text-[13.5px] font-medium text-foreground/85 transition-all hover:bg-sage-soft/50 hover:no-underline data-[state=open]:text-foreground data-[state=open]:bg-gradient-to-r data-[state=open]:from-sage-soft/70 data-[state=open]:to-sage-soft/10">
                 <span className="flex items-center gap-2.5">
                   {top.emoji && (
                     <span
                       aria-hidden
-                      className={`grid h-8 w-8 flex-none place-items-center rounded-lg text-[16px] transition-all duration-200 ${
+                      className={`grid h-7 w-7 flex-none place-items-center rounded-md text-[14px] transition-all duration-200 ${
                         isOpen
                           ? "bg-card shadow-sm ring-1 ring-header-border/60"
                           : "bg-sage-soft/50 group-hover:bg-card group-hover:shadow-sm"
@@ -176,10 +160,10 @@ export const CategorySidebar = ({
                       {top.emoji}
                     </span>
                   )}
-                  <span className="font-display text-[14.5px] tracking-tight">{top.name}</span>
+                  <span className="font-display text-[14px] tracking-tight">{top.name}</span>
                 </span>
               </AccordionTrigger>
-              <AccordionContent className="pb-2 pt-0">
+              <AccordionContent className="pb-1 pt-0">
                 <SubcategoryList
                   parent={top}
                   parentChain={[top.slug]}
