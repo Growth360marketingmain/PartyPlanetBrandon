@@ -40,10 +40,9 @@ export const SidebarTabs = ({
   return (
     <div
       className="sticky top-24 flex flex-col overflow-hidden rounded-2xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(20,20,30,0.04),0_18px_40px_-20px_rgba(20,20,30,0.14)]"
-      style={{ height: "calc(100vh - 7rem)" }}
     >
       {/* Tab switcher */}
-      <div className="flex-none border-b border-header-border/60 bg-gradient-to-b from-[hsl(45,42%,98%)] to-card p-2">
+      <div className="flex-none border-b border-header-border/60 bg-gradient-to-b from-[hsl(45,42%,98%)] to-card p-1.5">
         <div
           role="tablist"
           aria-label="Sidebar mode"
@@ -76,11 +75,8 @@ export const SidebarTabs = ({
         )}
       </div>
 
-      {/* Scrollable panel — each tab owns its own scroll context */}
-      <div
-        className="min-h-0 flex-1 overflow-y-auto px-5 py-5
-                   [scrollbar-width:thin] [scrollbar-color:hsl(var(--sage)/0.3)_transparent]"
-      >
+      {/* Panel — sized to its content; no internal scrolling */}
+      <div className="px-4 py-4 sm:px-5">
         {tab === "browse" ? (
           <CategorySidebar activePath={activePath} />
         ) : (
