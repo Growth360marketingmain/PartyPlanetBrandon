@@ -250,20 +250,63 @@ function mixHex(source: string, target: string, amount: number) {
   return `rgb(${blend(a.r, b.r)}, ${blend(a.g, b.g)}, ${blend(a.b, b.b)})`;
 }
 
-function getSwatchStyle(swatch: DisplaySwatch) {
+function withAlpha(hex: string, alpha: number) {
+  const { r, g, b } = hexToRgb(hex);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function getBalloonPalette(swatch: DisplaySwatch) {
+  const isSoft = swatch.finish === "Pastel" || swatch.finish === "Pastel Matte";
   const isReflective =
     swatch.finish === "Pearl" ||
     swatch.finish === "Metallic" ||
     swatch.finish === "Chrome" ||
     swatch.finish === "Reflex" ||
     swatch.finish === "Silk";
-  const top = mixHex(swatch.hex, "#ffffff", isReflective ? 0.34 : 0.12);
-  const bottom = mixHex(swatch.hex, "#000000", isReflective ? 0.1 : 0.18);
 
   return {
-    background: `radial-gradient(120% 100% at 30% 20%, ${top}, ${swatch.hex} 55%, ${bottom})`,
+    top: mixHex(swatch.hex, "#ffffff", isSoft ? 0.36 : isReflective ? 0.44 : 0.24),
+    mid: mixHex(swatch.hex, "#ffffff", swatch.finish === "Crystal" ? 0.08 : 0.02),
+    bottom: mixHex(swatch.hex, "#000000", isReflective ? 0.18 : 0.26),
+    outline: withAlpha(mixHex(swatch.hex, "#000000", 0.3), 0.35),
+    shine: swatch.finish === "Crystal" ? withAlpha("#ffffff", 0.82) : withAlpha("#ffffff", 0.65),
+    opacity: swatch.finish === "Crystal" ? 0.8 : 1,
+    string: withAlpha(mixHex(swatch.hex, "#000000", 0.5), 0.28),
   };
 }
+
+function Balloon({ swatch }: { swatch: DisplaySwatch }) {
+  const palette = getBalloonPalette(swatch);
+  const slug = `${swatch.brand}-${swatch.name}`.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const gradientId = `${slug}-gradient`;
+
+  return (
+    <div className="mx-auto w-full max-w-[76px]">
+      <svg viewBox="0 0 120 166" className="h-auto w-full overflow-visible" aria-label={`${swatch.name} balloon`}>
+        <defs>
+          <radialGradient id={gradientId} cx="32%" cy="24%" r="74%">
+            <stop offset="0%" stopColor={palette.top} stopOpacity={palette.opacity} />
+            <stop offset="48%" stopColor={palette.mid} stopOpacity={palette.opacity} />
+            <stop offset="100%" stopColor={palette.bottom} stopOpacity={palette.opacity} />
+          </radialGradient>
+        </defs>
+
+        <path
+          d="M60 8C30 8 11 32 11 64c0 30 16 53 39 70l-3 11c-1 2 0 4 2 5l11-6 11 6c2-1 3-3 2-5l-3-11c23-17 39-40 39-70C109 32 90 8 60 8Z"
+          fill={`url(#${gradientId})`}
+          stroke={palette.outline}
+          strokeWidth="1.2"
+          style={{ filter: "drop-shadow(0 10px 10px rgba(0,0,0,0.10))" }}
+        />
+        <path d="M54 134 60 147 66 134Z" fill={mixHex(swatch.hex, "#000000", 0.18)} opacity="0.9" />
+        <path d="M60 146v14" stroke={palette.string} strokeWidth="1.8" strokeLinecap="round" />
+        <ellipse cx="42" cy="41" rx="11" ry="20" fill={palette.shine} transform="rotate(18 42 41)" />
+        <ellipse cx="50" cy="34" rx="4.5" ry="7.5" fill={withAlpha("#ffffff", 0.88)} transform="rotate(18 50 34)" />
+      </svg>
+    </div>
+  );
+}
+
 
 function brandChipClasses(brand: Brand) {
   return brand === "Sempertex"
