@@ -384,11 +384,8 @@ function CategoryPanel({
       }}
       className="fixed z-40 overflow-hidden rounded-[20px] border border-header-border/70 bg-card text-foreground shadow-[0_28px_70px_-28px_rgba(15,25,45,0.28),0_2px_10px_-4px_rgba(15,25,45,0.08)]"
     >
-      {/* Hairline accent — subtle, premium, not a candy bar */}
-      <span
-        aria-hidden
-        className={`block h-[2px] w-full ${theme.accentBar} opacity-90 transition-colors duration-500`}
-      />
+      {/* Hairline ink accent */}
+      <span aria-hidden className="block h-px w-full bg-foreground/90" />
 
       {/* Inner content keyed by slug = cross-fade on switch */}
       <PanelContent key={renderedSlug ?? "empty"} slug={renderedSlug} cat={cat} theme={theme} onClose={onClose} />
