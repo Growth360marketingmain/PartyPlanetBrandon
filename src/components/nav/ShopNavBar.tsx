@@ -482,21 +482,18 @@ function PanelContent({
         </div>
       )}
 
-      <div className="flex flex-col items-center justify-between gap-3 border-t border-header-border/60 bg-muted/30 px-6 py-3.5 sm:flex-row">
-        <p className="inline-flex items-center gap-2.5 text-[12px] text-foreground/65">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
-          </span>
-          Same-day balloon delivery across <span className="font-bold text-foreground">Tampa Bay</span>
+      <div className="flex flex-col items-center justify-between gap-3 border-t border-header-border/50 bg-muted/20 px-6 py-3 sm:flex-row">
+        <p className="inline-flex items-center gap-2 text-[12px] text-foreground/65">
+          <span className="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_3px_hsl(var(--party-green)/0.12)]" aria-hidden />
+          Same-day balloon delivery across <span className="font-semibold text-foreground">Tampa Bay</span>
         </p>
         <Link
           to="/shop"
           onClick={onClose}
-          className="group inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-background shadow-[0_4px_0_rgba(0,0,0,0.15)] transition-all hover:-translate-y-0.5 hover:bg-party-green hover:shadow-[0_6px_0_rgba(0,0,0,0.18)] active:translate-y-0.5 active:shadow-[0_2px_0_rgba(0,0,0,0.15)]"
+          className="group inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-background transition-all duration-300 hover:bg-party-green"
         >
           Shop all products
-          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
         </Link>
       </div>
     </div>
