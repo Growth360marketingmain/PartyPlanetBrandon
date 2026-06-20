@@ -106,7 +106,7 @@ const Hero = () => {
 
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
         <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]">
-          {/* Left: Memorial Day · America 250 video card */}
+          {/* Left: 4th of July · America 250 patriotic card */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
               href="/shop/patriotic"
@@ -123,7 +123,7 @@ const Hero = () => {
                 muted
                 playsInline
                 preload="auto"
-                aria-label="America 250 — Memorial Day · Honor · Remember · Never Forget"
+                aria-label="America 250 — 4th of July · Patriotic collection"
                 className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
             </HeroCard>
