@@ -2,8 +2,7 @@ import { useId, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
-import heroFloridaSummer from "@/assets/hero-florida-summer.jpg.asset.json";
-import heroFloridaSummerVideo from "@/assets/hero-florida-summer.mp4.asset.json";
+import heroJuly4 from "@/assets/hero-july4.png.asset.json";
 
 type HeroCardProps = {
   href: string;
@@ -82,63 +81,65 @@ const Hero = () => {
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
               href="/shop/seasonal-holiday"
-              label="Shop the Florida Summer collection"
-              cta="Shop Summer"
-              backgroundClass="bg-[#d4f1f4]"
+              label="Shop the 4th of July collection — America's 250th"
+              cta="Shop 4th of July"
+              backgroundClass="bg-[#0a1838]"
             >
-              <video
-                src={heroFloridaSummerVideo.url}
-                poster={heroFloridaSummer.url}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="auto"
-                aria-hidden
-                className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
+              <img
+                src={heroJuly4.url}
+                alt="Happy 4th of July — celebrate America's 250th birthday, 1776–2026"
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                width={1920}
+                height={820}
+                className={`absolute inset-0 h-full w-full object-cover object-center july4-shimmer ${mediaMotion}`}
+                style={{ animation: "july4-shimmer 6s ease-in-out infinite" }}
               />
 
-              {/* Tropical wash for ambience */}
-              <div
-                aria-hidden
-                className="absolute inset-0 bg-gradient-to-tr from-[#006d77]/25 via-transparent to-[#ff7f50]/15"
-              />
+              {/* Firework bursts — radial gradient rings that scale + fade */}
+              <Firework className="left-[18%] top-[8%]"  size={240} colors={["#ff3b3b", "#ffd166"]} delay="0s"    duration="2.4s" />
+              <Firework className="left-[42%] top-[4%]"  size={300} colors={["#4cc9ff", "#ffffff"]} delay="0.7s"  duration="2.6s" />
+              <Firework className="left-[64%] top-[12%]" size={220} colors={["#ff5577", "#ffb84a"]} delay="1.5s"  duration="2.2s" />
+              <Firework className="left-[78%] top-[6%]"  size={260} colors={["#5b8cff", "#e6f0ff"]} delay="2.2s"  duration="2.8s" />
+              <Firework className="left-[30%] top-[18%]" size={180} colors={["#ffd166", "#ffffff"]} delay="3.0s"  duration="2.0s" />
 
-              {/* Right-side scrim so copy stays legible over any frame */}
-              <div
-                aria-hidden
-                className="absolute inset-y-0 right-0 w-[68%] bg-gradient-to-l from-[#0b3b46]/70 via-[#0b3b46]/35 to-transparent"
-              />
+              {/* Twinkling stars sprinkled across the sky */}
+              {TWINKLES.map((t, i) => (
+                <span
+                  key={i}
+                  aria-hidden
+                  className="july4-twinkle pointer-events-none absolute rounded-full bg-white"
+                  style={{
+                    left: t.left,
+                    top: t.top,
+                    width: t.size,
+                    height: t.size,
+                    boxShadow: "0 0 6px rgba(255,255,255,0.9), 0 0 12px rgba(255,215,120,0.5)",
+                    animation: `july4-twinkle ${t.dur}s ease-in-out ${t.delay}s infinite`,
+                  }}
+                />
+              ))}
 
-              {/* Floating sun glow */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute -left-10 -top-10 h-56 w-56 rounded-full bg-[#ffd27a]/40 blur-3xl animate-pulse"
-              />
-
-              {/* Editorial copy block */}
-              <div className="absolute inset-y-0 right-0 z-10 flex w-[58%] flex-col justify-center px-4 sm:px-5 md:px-8 lg:px-10 text-right">
-                <p className="font-sans text-[10px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.42em] text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] animate-fade-in">
-                  Sunshine State Vibes
-                </p>
-                <p className="mt-2 font-display leading-[0.92] tracking-[-0.015em] text-white text-[clamp(34px,7vw,68px)] lg:text-[68px] drop-shadow-[0_3px_12px_rgba(0,0,0,0.5)] animate-fade-in [animation-delay:120ms]">
-                  Florida
-                  <br />
-                  <span
-                    className="bg-clip-text text-transparent"
-                    style={{
-                      backgroundImage:
-                        "linear-gradient(180deg,#fff8dc 0%,#ffb347 100%)",
-                    }}
-                  >
-                    Summer
-                  </span>
-                </p>
-                <div className="mt-3 ml-auto h-px w-20 bg-gradient-to-l from-white/80 to-transparent" />
-                <p className="mt-3 ml-auto max-w-[24ch] font-sans text-[clamp(10px,1.2vw,12px)] uppercase tracking-[0.28em] text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] animate-fade-in [animation-delay:240ms]">
-                  Pool · Beach · Backyard parties
-                </p>
-              </div>
+              {/* Falling confetti ribbons */}
+              {CONFETTI.map((c, i) => (
+                <span
+                  key={`c-${i}`}
+                  aria-hidden
+                  className="pointer-events-none absolute"
+                  style={{
+                    left: c.left,
+                    top: "-8%",
+                    width: c.w,
+                    height: c.h,
+                    background: c.color,
+                    borderRadius: 1,
+                    animation: `${c.alt ? "july4-confetti-alt" : "july4-confetti"} ${c.dur}s linear ${c.delay}s infinite`,
+                    transform: `rotate(${c.rot}deg)`,
+                    opacity: 0,
+                  }}
+                />
+              ))}
             </HeroCard>
           </div>
 
@@ -193,3 +194,65 @@ const Hero = () => {
 };
 
 export default Hero;
+
+/* ---------------- Firework primitive ---------------- */
+function Firework({
+  className = "",
+  size = 220,
+  colors,
+  delay = "0s",
+  duration = "2.4s",
+}: {
+  className?: string;
+  size?: number;
+  colors: [string, string];
+  delay?: string;
+  duration?: string;
+}) {
+  const [c1, c2] = colors;
+  return (
+    <span
+      aria-hidden
+      className={`july4-firework pointer-events-none absolute ${className}`}
+      style={{
+        width: size,
+        height: size,
+        marginLeft: -size / 2,
+        marginTop: -size / 2,
+        borderRadius: "9999px",
+        background: `radial-gradient(circle, ${c1} 0%, ${c2} 28%, rgba(255,255,255,0.6) 42%, rgba(255,255,255,0) 62%)`,
+        mixBlendMode: "screen",
+        filter: "blur(0.5px)",
+        animation: `july4-firework ${duration} ease-out ${delay} infinite`,
+      }}
+    />
+  );
+}
+
+/* Pre-computed twinkle + confetti layouts (deterministic — no random per render). */
+const TWINKLES = [
+  { left: "10%", top: "12%", size: 3, dur: 2.4, delay: 0.0 },
+  { left: "22%", top: "6%",  size: 2, dur: 3.1, delay: 0.6 },
+  { left: "36%", top: "14%", size: 3, dur: 2.7, delay: 1.2 },
+  { left: "48%", top: "9%",  size: 2, dur: 3.4, delay: 0.3 },
+  { left: "55%", top: "20%", size: 2, dur: 2.9, delay: 1.7 },
+  { left: "62%", top: "6%",  size: 3, dur: 3.2, delay: 0.9 },
+  { left: "72%", top: "16%", size: 2, dur: 2.6, delay: 0.4 },
+  { left: "82%", top: "9%",  size: 3, dur: 3.0, delay: 1.4 },
+  { left: "90%", top: "18%", size: 2, dur: 2.8, delay: 0.7 },
+  { left: "44%", top: "26%", size: 2, dur: 3.3, delay: 2.0 },
+];
+
+const CONFETTI: Array<{
+  left: string; w: number; h: number; color: string; dur: number; delay: number; rot: number; alt?: boolean;
+}> = [
+  { left: "6%",  w: 4, h: 10, color: "#ef3b3b", dur: 7.5, delay: 0.0, rot: 10 },
+  { left: "14%", w: 3, h: 8,  color: "#ffffff", dur: 8.2, delay: 1.4, rot: -20, alt: true },
+  { left: "24%", w: 4, h: 10, color: "#2d5dff", dur: 6.8, delay: 0.7, rot: 30 },
+  { left: "38%", w: 3, h: 9,  color: "#f7c948", dur: 9.0, delay: 2.1, rot: -10, alt: true },
+  { left: "52%", w: 4, h: 11, color: "#ef3b3b", dur: 7.0, delay: 1.0, rot: 25 },
+  { left: "66%", w: 3, h: 8,  color: "#2d5dff", dur: 8.4, delay: 0.4, rot: -25, alt: true },
+  { left: "76%", w: 4, h: 10, color: "#ffffff", dur: 7.6, delay: 1.8, rot: 15 },
+  { left: "88%", w: 3, h: 9,  color: "#f7c948", dur: 8.8, delay: 0.6, rot: -15, alt: true },
+  { left: "94%", w: 4, h: 11, color: "#ef3b3b", dur: 7.2, delay: 2.4, rot: 20 },
+];
