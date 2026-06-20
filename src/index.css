@@ -13,6 +13,38 @@
   }
 }
 
+/* ============================================================
+   Hero — 4th of July fireworks + sparkle + confetti animations
+   Kept in raw CSS so Tailwind's JIT cannot purge the keyframes.
+   ============================================================ */
+@keyframes july4-firework {
+  0%   { transform: scale(0.05); opacity: 0; }
+  18%  { opacity: 1; }
+  60%  { transform: scale(1.05); opacity: 0.9; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+@keyframes july4-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.9); }
+  50%      { opacity: 1;    transform: scale(1.2); }
+}
+@keyframes july4-confetti {
+  0%   { transform: translate3d(0,-12%,0) rotate(0deg);    opacity: 0; }
+  10%  { opacity: 1; }
+  100% { transform: translate3d(8%, 120%,0) rotate(540deg); opacity: 0; }
+}
+@keyframes july4-confetti-alt {
+  0%   { transform: translate3d(0,-15%,0) rotate(0deg);    opacity: 0; }
+  10%  { opacity: 1; }
+  100% { transform: translate3d(-6%,125%,0) rotate(-480deg); opacity: 0; }
+}
+@keyframes july4-shimmer {
+  0%, 100% { opacity: 0.85; filter: brightness(1); }
+  50%      { opacity: 1;    filter: brightness(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .july4-firework, .july4-twinkle, .july4-confetti, .july4-shimmer { animation: none !important; }
+}
+
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
 All colors MUST be HSL.
 */
