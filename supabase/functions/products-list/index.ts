@@ -190,16 +190,24 @@ Deno.serve(async (req) => {
   const url = new URL(req.url);
   const params = url.searchParams;
   const slug = (params.get("slug") || "").toLowerCase().trim();
-  const category = (params.get("category") || "").toLowerCase().trim();
+  let category = (params.get("category") || "").toLowerCase().trim();
   // categories=foo,bar,baz → match any (used for editorial roll-ups like
   // /shop/balloons which spans many Woo subcategories).
-  const categoriesRaw = (params.get("categories") || "").toLowerCase().trim();
+  let categoriesRaw = (params.get("categories") || "").toLowerCase().trim();
   const categoriesList = categoriesRaw
     ? categoriesRaw.split(",").map((s) => s.trim()).filter(Boolean)
     : [];
   const includeChildren = params.get("include_children") === "1";
   const featured = params.get("featured") === "1";
-  const onSale = params.get("on_sale") === "1";
+  let onSale = params.get("on_sale") === "1";
+
+  // Special hub: /shop/sale — no Woo category, just all discounted products.
+  if (category === "sale" || categoriesList.includes("sale")) {
+    onSale = true;
+    category = "";
+    categoriesRaw = "";
+    categoriesList.length = 0;
+  }
   const search = (params.get("search") || "").trim();
   const sort = params.get("sort") || "popular"; // popular | newest | price_asc | price_desc
   const page = Math.max(1, parseInt(params.get("page") || "1", 10));

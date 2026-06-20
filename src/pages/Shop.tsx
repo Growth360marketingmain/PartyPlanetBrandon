@@ -139,6 +139,9 @@ const Shop = () => {
       ? (topSlug as EditorialSlug)
       : undefined;
 
+  // Sale hub: no Woo category aliases, just all discounted products.
+  const isSaleHub = topSlug === "sale";
+
   const sortMap: Record<SortValue, NonNullable<Parameters<typeof useDbProducts>[0]["sort"]>> = {
     featured: "featured",
     "best-sellers": "best_sellers",
@@ -155,13 +158,18 @@ const Shop = () => {
 
   // Editorial top-level (e.g. /shop/balloons) → multi-slug roll-up.
   // Deep paths (e.g. /shop/balloons/latex) → single slug + descendants.
-  const queryCategory = isLeafQuery ? leafSlug : undefined;
-  const queryCategories = editorialSlug ? EDITORIAL_TO_WOO[editorialSlug] : undefined;
+  const queryCategory = isSaleHub ? undefined : isLeafQuery ? leafSlug : undefined;
+  const queryCategories =
+    isSaleHub
+      ? undefined
+      : editorialSlug
+        ? EDITORIAL_TO_WOO[editorialSlug]
+        : undefined;
   const { rows, total, loading } = useDbProducts({
     category: queryCategory,
     categories: queryCategories,
     includeChildren: isLeafQuery || !!editorialSlug,
-    onSale: debouncedFilters.onSaleOnly,
+    onSale: isSaleHub ? true : debouncedFilters.onSaleOnly,
     search: searchQuery || undefined,
     sort: sortMap[sort] ?? "featured",
     page,
