@@ -82,7 +82,7 @@ export const ProductCard = ({
   return (
     <div
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-card shadow-[0_2px_4px_-2px_rgba(15,23,42,0.06),0_12px_28px_-18px_rgba(15,23,42,0.18)] transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-[0_8px_16px_-6px_rgba(15,23,42,0.1),0_24px_48px_-20px_rgba(15,23,42,0.28)]",
+        "group flex h-full flex-col overflow-hidden rounded-xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(15,30,25,0.04),0_10px_24px_-18px_rgba(15,30,25,0.18)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-sage/35 hover:shadow-[0_4px_10px_-4px_rgba(15,30,25,0.08),0_28px_56px_-24px_rgba(15,30,25,0.30)]",
         className,
       )}
     >
@@ -125,7 +125,7 @@ export const ProductCard = ({
           </p>
         )}
         <Link to={pdpHref} className="block">
-          <h3 className="font-product-title line-clamp-2 min-h-[2.6em] text-[15px] font-semibold leading-snug tracking-[-0.01em] text-foreground transition-colors group-hover:text-[hsl(var(--logo-purple))]">
+          <h3 className="font-product-title line-clamp-2 min-h-[2.6em] text-[15px] font-medium leading-snug tracking-[-0.012em] text-foreground transition-colors group-hover:text-sage">
             {product.name}
           </h3>
         </Link>
