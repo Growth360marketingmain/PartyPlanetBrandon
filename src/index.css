@@ -6,8 +6,8 @@
   html, body {
     overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
-    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-feature-settings: "ss01", "cv11";
+    font-family: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "ss01", "ss02", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -19,27 +19,31 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* Warm cream base matching the reference */
-    --background: 45 38% 97%;
-    --foreground: 222.2 30% 15%;
+    /* Emerald Prestige — warm parchment base, deep emerald + soft gold */
+    --background: 44 32% 97%;
+    --foreground: 160 22% 10%;
 
     /* Header-specific tokens */
-    --header-bg: 45 38% 97%;
-    --header-border: 40 15% 88%;
-    --header-muted: 220 9% 46%;
+    --header-bg: 44 32% 97%;
+    --header-border: 150 12% 86%;
+    --header-muted: 160 8% 38%;
 
     /* PDP-specific premium tokens */
-    --bg-warm: 40 30% 95%;
-    --border-subtle: 30 10% 88%;
+    --bg-warm: 44 30% 95%;
+    --border-subtle: 150 10% 88%;
 
-    /* Sage green accent (All Categories pill, cart circle) */
-    --sage: 145 55% 45%;
-    --sage-foreground: 0 0% 100%;
-    --sage-soft: 140 50% 85%;
+    /* Emerald — primary brand accent (refined, premium) */
+    --sage: 158 64% 24%;
+    --sage-foreground: 44 32% 97%;
+    --sage-soft: 150 32% 90%;
 
-    /* Party green — fun footer background */
-    --party-green: 145 62% 32%;
-    --party-green-deep: 148 70% 20%;
+    /* Deep party / footer */
+    --party-green: 158 70% 18%;
+    --party-green-deep: 162 80% 11%;
+
+    /* Champagne gold — luxury accent */
+    --gold: 42 55% 54%;
+    --gold-soft: 44 60% 88%;
 
     /* Promo banner: warm dusty blue, complements sage */
     --cream-banner: 200 35% 65%;
@@ -109,10 +113,9 @@ All colors MUST be HSL.
     --shadow-pop: 0 2px 6px hsl(220 15% 20% / 0.05), 0 24px 56px -20px hsl(220 15% 20% / 0.18);
     --transition-card: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.2s ease;
 
-    /* Editorial display font for premium titles */
-    --font-display: "Fraunces", "Cormorant Garamond", ui-serif, Georgia, serif;
-    /* Refined high-contrast serif used specifically for product titles */
-    --font-product-title: "Playfair Display", "Fraunces", ui-serif, Georgia, serif;
+    /* Display + product title — modern lifestyle (Outfit) */
+    --font-display: "Outfit", "Figtree", ui-sans-serif, system-ui, sans-serif;
+    --font-product-title: "Outfit", "Figtree", ui-sans-serif, system-ui, sans-serif;
   }
 
   .dark {

@@ -48,6 +48,10 @@ export default {
         "badge-red": "hsl(var(--badge-red))",
         "bg-warm": "hsl(var(--bg-warm))",
         "border-subtle": "hsl(var(--border-subtle))",
+        gold: {
+          DEFAULT: "hsl(var(--gold))",
+          soft: "hsl(var(--gold-soft))",
+        },
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
@@ -93,9 +97,9 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
-        display: ["Fraunces", "Cormorant Garamond", "ui-serif", "Georgia", "serif"],
-        productTitle: ["Playfair Display", "Fraunces", "ui-serif", "Georgia", "serif"],
+        sans: ["Figtree", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        display: ["Outfit", "Figtree", "ui-sans-serif", "system-ui", "sans-serif"],
+        productTitle: ["Outfit", "Figtree", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       boxShadow: {
         soft: "0 1px 2px hsl(220 15% 20% / 0.03), 0 6px 16px -8px hsl(220 15% 20% / 0.08)",
