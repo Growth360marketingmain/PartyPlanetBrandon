@@ -433,16 +433,21 @@ function CategoryTrigger({
   );
 }
 
-function CategoryPanel({
-  slug, anchorLeft, catalog, onMouseEnter, onMouseLeave, onClose,
-}: {
+const CategoryPanel = forwardRef<HTMLDivElement, {
   slug: string | null;
   anchorLeft: number;
   catalog: Category[];
+  panelId: string;
+  labelledById?: string;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onClose: () => void;
-}) {
+  onRequestCloseAndReturnFocus: () => void;
+  onArrowUpFromTopRow: () => void;
+}>(function CategoryPanel(
+  { slug, anchorLeft, catalog, panelId, labelledById, onMouseEnter, onMouseLeave, onClose, onRequestCloseAndReturnFocus, onArrowUpFromTopRow },
+  ref,
+) {
   const isOpen = !!slug;
   // Keep last-known slug while closing so the cross-fade out has content.
   const [renderedSlug, setRenderedSlug] = useState<string | null>(slug);
@@ -450,7 +455,6 @@ function CategoryPanel({
     if (slug) setRenderedSlug(slug);
   }, [slug]);
 
-  const containerRef = useRef<HTMLDivElement | null>(null);
   const [topPx, setTopPx] = useState<number>(0);
   useLayoutEffect(() => {
     const header = document.querySelector("header");
@@ -463,12 +467,14 @@ function CategoryPanel({
 
   return (
     <div
-      ref={containerRef}
+      ref={ref}
+      id={panelId}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      role="region"
+      role="menu"
       aria-hidden={!isOpen}
-      aria-label={cat ? `${cat.name} categories` : undefined}
+      aria-labelledby={labelledById}
+      aria-label={!labelledById && cat ? `${cat.name} categories` : undefined}
       style={{
         top: topPx,
         left: anchorLeft,
@@ -484,24 +490,34 @@ function CategoryPanel({
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
-      className="fixed z-40 overflow-hidden rounded-[20px] border border-header-border/70 bg-card text-foreground shadow-[0_28px_70px_-28px_rgba(15,25,45,0.28),0_2px_10px_-4px_rgba(15,25,45,0.08)]"
+      className="fixed z-40 overflow-hidden rounded-[20px] border border-header-border/70 bg-card text-foreground shadow-[0_30px_80px_-28px_hsl(var(--party-green-deep)/0.35),0_4px_14px_-6px_hsl(var(--party-green-deep)/0.15)] ring-1 ring-foreground/[0.04]"
     >
-      {/* Hairline ink accent */}
-      <span aria-hidden className="block h-px w-full bg-foreground/90" />
+      {/* Hairline emerald accent */}
+      <span aria-hidden className="block h-[2px] w-full bg-gradient-to-r from-sage via-party-green to-sage" />
 
       {/* Inner content keyed by slug = cross-fade on switch */}
-      <PanelContent key={renderedSlug ?? "empty"} slug={renderedSlug} cat={cat} theme={theme} onClose={onClose} />
+      <PanelContent
+        key={renderedSlug ?? "empty"}
+        slug={renderedSlug}
+        cat={cat}
+        theme={theme}
+        onClose={onClose}
+        onRequestCloseAndReturnFocus={onRequestCloseAndReturnFocus}
+        onArrowUpFromTopRow={onArrowUpFromTopRow}
+      />
     </div>
   );
-}
+});
 
 function PanelContent({
-  slug, cat, theme, onClose,
+  slug, cat, theme, onClose, onRequestCloseAndReturnFocus, onArrowUpFromTopRow,
 }: {
   slug: string | null;
   cat: Category | null;
   theme: CatTheme;
   onClose: () => void;
+  onRequestCloseAndReturnFocus: () => void;
+  onArrowUpFromTopRow: () => void;
 }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
@@ -541,6 +557,8 @@ function PanelContent({
           hiddenCount={hiddenCount}
           totalChildren={totalChildren}
           onClose={onClose}
+          onRequestCloseAndReturnFocus={onRequestCloseAndReturnFocus}
+          onArrowUpFromTopRow={onArrowUpFromTopRow}
         />
       ) : (
         // No-children fallback (Custom Printing)
