@@ -43,8 +43,8 @@ import themesImg from "@/assets/mega-menu/v3/themes-occasions.jpg";
 
 const OPEN_DELAY = 60;
 const CLOSE_DELAY = 160;
-const TILE_LIMIT = 10;
-const PANEL_MAX_WIDTH = 1180;
+const TILE_LIMIT = 12;
+const PANEL_MAX_WIDTH = 980;
 const VIEWPORT_PAD = 16;
 
 type AnyIcon =
