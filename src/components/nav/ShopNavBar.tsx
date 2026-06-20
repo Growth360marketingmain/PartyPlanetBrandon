@@ -625,6 +625,7 @@ export default ShopNavBar;
 /* ------------------------------------------------------------------ */
 function PremiumPanel({
   cat, slug, theme, tiles, hiddenCount, totalChildren, onClose,
+  onRequestCloseAndReturnFocus, onArrowUpFromTopRow,
 }: {
   cat: Category;
   slug: string;
@@ -633,18 +634,79 @@ function PremiumPanel({
   hiddenCount: number;
   totalChildren: number;
   onClose: () => void;
+  onRequestCloseAndReturnFocus: () => void;
+  onArrowUpFromTopRow: () => void;
 }) {
+  const gridRef = useRef<HTMLUListElement | null>(null);
+  const COLS = 3;
+
+  const focusTileAt = (index: number) => {
+    const tilesEls = gridRef.current?.querySelectorAll<HTMLElement>("[data-mega-tile]");
+    if (!tilesEls || tilesEls.length === 0) return;
+    const clamped = Math.max(0, Math.min(index, tilesEls.length - 1));
+    tilesEls[clamped]?.focus();
+  };
+
+  const handleGridKey = (e: ReactKeyboardEvent<HTMLUListElement>) => {
+    const target = e.target as HTMLElement;
+    const tilesEls = Array.from(
+      gridRef.current?.querySelectorAll<HTMLElement>("[data-mega-tile]") ?? [],
+    );
+    const idx = tilesEls.indexOf(target);
+    if (idx === -1) return;
+
+    switch (e.key) {
+      case "ArrowRight":
+        e.preventDefault();
+        focusTileAt((idx + 1) % tilesEls.length);
+        break;
+      case "ArrowLeft":
+        e.preventDefault();
+        focusTileAt((idx - 1 + tilesEls.length) % tilesEls.length);
+        break;
+      case "ArrowDown": {
+        e.preventDefault();
+        const next = idx + COLS;
+        if (next < tilesEls.length) focusTileAt(next);
+        break;
+      }
+      case "ArrowUp": {
+        e.preventDefault();
+        const prev = idx - COLS;
+        if (prev >= 0) focusTileAt(prev);
+        else onArrowUpFromTopRow();
+        break;
+      }
+      case "Home":
+        e.preventDefault();
+        focusTileAt(0);
+        break;
+      case "End":
+        e.preventDefault();
+        focusTileAt(tilesEls.length - 1);
+        break;
+      case "Escape":
+        e.preventDefault();
+        onRequestCloseAndReturnFocus();
+        break;
+      case "Tab":
+        // Let Tab close the panel and continue natural focus order
+        if (!e.shiftKey) onClose();
+        break;
+    }
+  };
+
   return (
     <div className="px-6 py-6">
       {/* Slim eyebrow */}
       <div className="mb-4 flex items-baseline justify-between">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-foreground/45">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-sage">
           {cat.name}
         </span>
         <Link
           to={categoryHref(cat.slug)}
           onClick={onClose}
-          className="group inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground/70 transition-colors hover:text-foreground"
+          className="group inline-flex items-center gap-1.5 rounded-sm text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground/70 transition-colors hover:text-sage focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2 focus-visible:ring-offset-card"
         >
           {hiddenCount > 0 ? `View all ${totalChildren}` : "View all"}
           <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-1" />
@@ -652,31 +714,40 @@ function PremiumPanel({
       </div>
 
       {/* Compact card grid */}
-      <ul className="grid grid-cols-3 gap-2">
+      <ul
+        ref={gridRef}
+        className="grid grid-cols-3 gap-2"
+        onKeyDown={handleGridKey}
+        aria-label={`${cat.name} subcategories`}
+      >
         {tiles.map((child, idx) => {
           const count = child.children?.length ?? 0;
           return (
             <li
               key={child.slug}
+              role="none"
               className="opacity-0 animate-[megaIn_0.4s_cubic-bezier(0.16,1,0.3,1)_forwards]"
               style={{ animationDelay: `${40 + idx * 22}ms` }}
             >
               <Link
                 to={categoryHref(cat.slug, child.slug)}
                 onClick={onClose}
-                className="group flex items-center justify-between gap-3 rounded-md border border-header-border/60 bg-background px-3.5 py-3 transition-all duration-200 hover:border-foreground hover:bg-foreground hover:text-background"
+                data-mega-tile
+                role="menuitem"
+                aria-label={count > 0 ? `${child.name}, ${count} ${count === 1 ? "style" : "styles"}` : child.name}
+                className="group flex items-center justify-between gap-3 rounded-md border border-header-border/60 bg-background px-3.5 py-3 transition-all duration-200 hover:border-sage hover:bg-sage hover:text-sage-foreground hover:shadow-[0_8px_20px_-12px_hsl(var(--sage)/0.45)] focus-visible:outline-none focus-visible:border-sage focus-visible:bg-sage focus-visible:text-sage-foreground focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2 focus-visible:ring-offset-card"
               >
                 <span className="flex flex-col">
                   <span className="text-[13.5px] font-medium tracking-tight leading-tight">
                     {child.name}
                   </span>
                   {count > 0 && (
-                    <span className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-foreground/40 transition-colors group-hover:text-background/60">
+                    <span className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-foreground/40 transition-colors group-hover:text-sage-foreground/70 group-focus-visible:text-sage-foreground/70">
                       {count} {count === 1 ? "style" : "styles"}
                     </span>
                   )}
                 </span>
-                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-40 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-40 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:opacity-100" />
               </Link>
             </li>
           );
