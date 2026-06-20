@@ -1,12 +1,10 @@
 import {
-  forwardRef,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ComponentType,
-  type KeyboardEvent as ReactKeyboardEvent,
   type SVGProps,
 } from "react";
 import { Link } from "react-router-dom";
@@ -45,8 +43,8 @@ import themesImg from "@/assets/mega-menu/v3/themes-occasions.jpg";
 
 const OPEN_DELAY = 60;
 const CLOSE_DELAY = 160;
-const TILE_LIMIT = 12;
-const PANEL_MAX_WIDTH = 980;
+const TILE_LIMIT = 6;
+const PANEL_MAX_WIDTH = 1180;
 const VIEWPORT_PAD = 16;
 
 type AnyIcon =
@@ -173,15 +171,10 @@ const TILE_CHIPS = [
 export const ShopNavBar = () => {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const [anchorLeft, setAnchorLeft] = useState<number>(0);
-  const [openedByKeyboard, setOpenedByKeyboard] = useState(false);
   const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
   const triggersRef = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const panelRef = useRef<HTMLDivElement | null>(null);
   const { catalog } = useHydratedCatalog();
-
-  const PANEL_ID = "shop-mega-panel";
-  const triggerId = (slug: string) => `shop-trigger-${slug}`;
 
   const clearTimers = () => {
     if (openTimer.current) window.clearTimeout(openTimer.current);
@@ -202,59 +195,17 @@ export const ShopNavBar = () => {
     setAnchorLeft(left);
   };
 
-  const scheduleOpen = (slug: string, opts?: { keyboard?: boolean }) => {
+  const scheduleOpen = (slug: string) => {
     clearTimers();
     openTimer.current = window.setTimeout(() => {
       positionForSlug(slug);
       setOpenSlug(slug);
-      setOpenedByKeyboard(!!opts?.keyboard);
     }, OPEN_DELAY);
   };
   const scheduleClose = () => {
     clearTimers();
     closeTimer.current = window.setTimeout(() => setOpenSlug(null), CLOSE_DELAY);
   };
-
-  const openImmediate = (slug: string, opts?: { keyboard?: boolean }) => {
-    clearTimers();
-    positionForSlug(slug);
-    setOpenSlug(slug);
-    setOpenedByKeyboard(!!opts?.keyboard);
-  };
-
-  const closeAndReturnFocus = () => {
-    const slug = openSlug;
-    clearTimers();
-    setOpenSlug(null);
-    setOpenedByKeyboard(false);
-    if (slug) {
-      const el = triggersRef.current.get(slug);
-      el?.focus();
-    }
-  };
-
-  // Move focus across top-level triggers.
-  const focusSiblingTrigger = (slug: string, dir: 1 | -1) => {
-    const idx = catalog.findIndex((c) => c.slug === slug);
-    if (idx === -1) return;
-    const next = (idx + dir + catalog.length) % catalog.length;
-    const nextSlug = catalog[next]?.slug;
-    if (!nextSlug) return;
-    const el = triggersRef.current.get(nextSlug);
-    el?.focus();
-    // If a menu was already open, hop to the new one
-    if (openSlug) openImmediate(nextSlug, { keyboard: true });
-  };
-
-  // After keyboard-open, move focus into the first tile.
-  useEffect(() => {
-    if (!openSlug || !openedByKeyboard) return;
-    const id = window.requestAnimationFrame(() => {
-      const first = panelRef.current?.querySelector<HTMLElement>("[data-mega-tile]");
-      first?.focus();
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, [openSlug, openedByKeyboard]);
 
   // Reposition on resize while open.
   useEffect(() => {
@@ -267,16 +218,10 @@ export const ShopNavBar = () => {
 
   useEffect(() => clearTimers, []);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && openSlug) {
-        e.preventDefault();
-        closeAndReturnFocus();
-      }
-    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpenSlug(null); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openSlug]);
+  }, []);
 
   // Preload all hero images so switching categories cross-fades instantly.
   const preloadedRef = useRef(false);
@@ -306,50 +251,21 @@ export const ShopNavBar = () => {
       className="flex items-stretch h-full"
       onMouseLeave={scheduleClose}
     >
-      <ul className="flex items-stretch gap-0.5" role="menubar" aria-label="Shop categories">
+      <ul className="flex items-stretch gap-0.5">
         {catalog.map((cat) => (
-          <li key={cat.slug} className="flex" role="none">
+          <li key={cat.slug} className="flex">
             <CategoryTrigger
               cat={cat}
               isOpen={openSlug === cat.slug}
-              triggerId={triggerId(cat.slug)}
-              panelId={PANEL_ID}
               triggerRef={registerTrigger(cat.slug)}
               onEnter={() => { preloadAll(); scheduleOpen(cat.slug); }}
-              onFocus={() => { preloadAll(); }}
+              onFocus={() => { preloadAll(); scheduleOpen(cat.slug); }}
               onClick={() => {
                 if (openSlug === cat.slug) {
                   setOpenSlug(null);
-                  setOpenedByKeyboard(false);
                 } else {
-                  openImmediate(cat.slug);
-                }
-              }}
-              onKeyNav={(e) => {
-                switch (e.key) {
-                  case "ArrowRight":
-                    e.preventDefault();
-                    focusSiblingTrigger(cat.slug, 1);
-                    break;
-                  case "ArrowLeft":
-                    e.preventDefault();
-                    focusSiblingTrigger(cat.slug, -1);
-                    break;
-                  case "ArrowDown":
-                  case "Enter":
-                  case " ":
-                    if ((cat.children?.length ?? 0) > 0) {
-                      e.preventDefault();
-                      openImmediate(cat.slug, { keyboard: true });
-                    }
-                    break;
-                  case "Escape":
-                    if (openSlug === cat.slug) {
-                      e.preventDefault();
-                      setOpenSlug(null);
-                      setOpenedByKeyboard(false);
-                    }
-                    break;
+                  positionForSlug(cat.slug);
+                  setOpenSlug(cat.slug);
                 }
               }}
             />
@@ -358,28 +274,19 @@ export const ShopNavBar = () => {
       </ul>
 
       <CategoryPanel
-        ref={panelRef}
-        panelId={PANEL_ID}
-        labelledById={openSlug ? triggerId(openSlug) : undefined}
         slug={openSlug}
         anchorLeft={anchorLeft}
         catalog={catalog}
         onMouseEnter={clearTimers}
         onMouseLeave={scheduleClose}
         onClose={() => setOpenSlug(null)}
-        onRequestCloseAndReturnFocus={closeAndReturnFocus}
-        onArrowUpFromTopRow={() => {
-          const slug = openSlug;
-          if (!slug) return;
-          triggersRef.current.get(slug)?.focus();
-        }}
       />
     </nav>
   );
 };
 
 function CategoryTrigger({
-  cat, isOpen, onEnter, onFocus, onClick, triggerRef, triggerId, panelId, onKeyNav,
+  cat, isOpen, onEnter, onFocus, onClick, triggerRef,
 }: {
   cat: Category;
   isOpen: boolean;
@@ -387,29 +294,20 @@ function CategoryTrigger({
   onFocus: () => void;
   onClick: () => void;
   triggerRef: (el: HTMLButtonElement | null) => void;
-  triggerId: string;
-  panelId: string;
-  onKeyNav: (e: ReactKeyboardEvent<HTMLButtonElement>) => void;
 }) {
   const Theme = THEME[cat.slug] ?? FALLBACK_THEME;
   const Icon = Theme.icon;
-  const hasChildren = (cat.children?.length ?? 0) > 0;
   return (
     <button
       ref={triggerRef}
-      id={triggerId}
       type="button"
       data-cat-trigger={cat.slug}
-      role="menuitem"
       onMouseEnter={onEnter}
       onFocus={onFocus}
       onClick={onClick}
-      onKeyDown={onKeyNav}
       aria-expanded={isOpen}
-      aria-haspopup={hasChildren ? "true" : undefined}
-      aria-controls={hasChildren ? panelId : undefined}
-      aria-label={hasChildren ? `${cat.name} — open menu` : cat.name}
-      className={`relative inline-flex h-12 items-center gap-1.5 px-3.5 text-[13px] font-semibold tracking-tight transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-party-green-deep focus-visible:ring-background ${
+      aria-haspopup="true"
+      className={`relative inline-flex h-12 items-center gap-1.5 px-3.5 text-[13px] font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/60 ${
         isOpen
           ? "text-background bg-party-green-deep"
           : "text-background/95 hover:bg-party-green-deep/60 hover:text-background"
@@ -433,21 +331,16 @@ function CategoryTrigger({
   );
 }
 
-const CategoryPanel = forwardRef<HTMLDivElement, {
+function CategoryPanel({
+  slug, anchorLeft, catalog, onMouseEnter, onMouseLeave, onClose,
+}: {
   slug: string | null;
   anchorLeft: number;
   catalog: Category[];
-  panelId: string;
-  labelledById?: string;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onClose: () => void;
-  onRequestCloseAndReturnFocus: () => void;
-  onArrowUpFromTopRow: () => void;
-}>(function CategoryPanel(
-  { slug, anchorLeft, catalog, panelId, labelledById, onMouseEnter, onMouseLeave, onClose, onRequestCloseAndReturnFocus, onArrowUpFromTopRow },
-  ref,
-) {
+}) {
   const isOpen = !!slug;
   // Keep last-known slug while closing so the cross-fade out has content.
   const [renderedSlug, setRenderedSlug] = useState<string | null>(slug);
@@ -455,6 +348,7 @@ const CategoryPanel = forwardRef<HTMLDivElement, {
     if (slug) setRenderedSlug(slug);
   }, [slug]);
 
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const [topPx, setTopPx] = useState<number>(0);
   useLayoutEffect(() => {
     const header = document.querySelector("header");
@@ -467,14 +361,12 @@ const CategoryPanel = forwardRef<HTMLDivElement, {
 
   return (
     <div
-      ref={ref}
-      id={panelId}
+      ref={containerRef}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      role="menu"
+      role="region"
       aria-hidden={!isOpen}
-      aria-labelledby={labelledById}
-      aria-label={!labelledById && cat ? `${cat.name} categories` : undefined}
+      aria-label={cat ? `${cat.name} categories` : undefined}
       style={{
         top: topPx,
         left: anchorLeft,
@@ -490,34 +382,27 @@ const CategoryPanel = forwardRef<HTMLDivElement, {
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
-      className="fixed z-40 overflow-hidden rounded-[20px] border border-header-border/70 bg-card text-foreground shadow-[0_30px_80px_-28px_hsl(var(--party-green-deep)/0.35),0_4px_14px_-6px_hsl(var(--party-green-deep)/0.15)] ring-1 ring-foreground/[0.04]"
+      className="fixed z-40 overflow-hidden rounded-[20px] border border-header-border/70 bg-card text-foreground shadow-[0_28px_70px_-28px_rgba(15,25,45,0.28),0_2px_10px_-4px_rgba(15,25,45,0.08)]"
     >
-      {/* Hairline emerald accent */}
-      <span aria-hidden className="block h-[2px] w-full bg-gradient-to-r from-sage via-party-green to-sage" />
+      {/* Hairline accent — subtle, premium, not a candy bar */}
+      <span
+        aria-hidden
+        className={`block h-[2px] w-full ${theme.accentBar} opacity-90 transition-colors duration-500`}
+      />
 
       {/* Inner content keyed by slug = cross-fade on switch */}
-      <PanelContent
-        key={renderedSlug ?? "empty"}
-        slug={renderedSlug}
-        cat={cat}
-        theme={theme}
-        onClose={onClose}
-        onRequestCloseAndReturnFocus={onRequestCloseAndReturnFocus}
-        onArrowUpFromTopRow={onArrowUpFromTopRow}
-      />
+      <PanelContent key={renderedSlug ?? "empty"} slug={renderedSlug} cat={cat} theme={theme} onClose={onClose} />
     </div>
   );
-});
+}
 
 function PanelContent({
-  slug, cat, theme, onClose, onRequestCloseAndReturnFocus, onArrowUpFromTopRow,
+  slug, cat, theme, onClose,
 }: {
   slug: string | null;
   cat: Category | null;
   theme: CatTheme;
   onClose: () => void;
-  onRequestCloseAndReturnFocus: () => void;
-  onArrowUpFromTopRow: () => void;
 }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
@@ -557,8 +442,6 @@ function PanelContent({
           hiddenCount={hiddenCount}
           totalChildren={totalChildren}
           onClose={onClose}
-          onRequestCloseAndReturnFocus={onRequestCloseAndReturnFocus}
-          onArrowUpFromTopRow={onArrowUpFromTopRow}
         />
       ) : (
         // No-children fallback (Custom Printing)
@@ -625,7 +508,6 @@ export default ShopNavBar;
 /* ------------------------------------------------------------------ */
 function PremiumPanel({
   cat, slug, theme, tiles, hiddenCount, totalChildren, onClose,
-  onRequestCloseAndReturnFocus, onArrowUpFromTopRow,
 }: {
   cat: Category;
   slug: string;
@@ -634,125 +516,107 @@ function PremiumPanel({
   hiddenCount: number;
   totalChildren: number;
   onClose: () => void;
-  onRequestCloseAndReturnFocus: () => void;
-  onArrowUpFromTopRow: () => void;
 }) {
-  const gridRef = useRef<HTMLUListElement | null>(null);
-  const COLS = 3;
-
-  const focusTileAt = (index: number) => {
-    const tilesEls = gridRef.current?.querySelectorAll<HTMLElement>("[data-mega-tile]");
-    if (!tilesEls || tilesEls.length === 0) return;
-    const clamped = Math.max(0, Math.min(index, tilesEls.length - 1));
-    tilesEls[clamped]?.focus();
-  };
-
-  const handleGridKey = (e: ReactKeyboardEvent<HTMLUListElement>) => {
-    const target = e.target as HTMLElement;
-    const tilesEls = Array.from(
-      gridRef.current?.querySelectorAll<HTMLElement>("[data-mega-tile]") ?? [],
-    );
-    const idx = tilesEls.indexOf(target);
-    if (idx === -1) return;
-
-    switch (e.key) {
-      case "ArrowRight":
-        e.preventDefault();
-        focusTileAt((idx + 1) % tilesEls.length);
-        break;
-      case "ArrowLeft":
-        e.preventDefault();
-        focusTileAt((idx - 1 + tilesEls.length) % tilesEls.length);
-        break;
-      case "ArrowDown": {
-        e.preventDefault();
-        const next = idx + COLS;
-        if (next < tilesEls.length) focusTileAt(next);
-        break;
-      }
-      case "ArrowUp": {
-        e.preventDefault();
-        const prev = idx - COLS;
-        if (prev >= 0) focusTileAt(prev);
-        else onArrowUpFromTopRow();
-        break;
-      }
-      case "Home":
-        e.preventDefault();
-        focusTileAt(0);
-        break;
-      case "End":
-        e.preventDefault();
-        focusTileAt(tilesEls.length - 1);
-        break;
-      case "Escape":
-        e.preventDefault();
-        onRequestCloseAndReturnFocus();
-        break;
-      case "Tab":
-        // Let Tab close the panel and continue natural focus order
-        if (!e.shiftKey) onClose();
-        break;
-    }
-  };
+  // Split tiles into two balanced columns for the catalog list.
+  const mid = Math.ceil(tiles.length / 2);
+  const colA = tiles.slice(0, mid);
+  const colB = tiles.slice(mid);
 
   return (
-    <div className="px-6 py-6">
-      {/* Slim eyebrow */}
-      <div className="mb-4 flex items-baseline justify-between">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-sage">
-          {cat.name}
-        </span>
-        <Link
-          to={categoryHref(cat.slug)}
-          onClick={onClose}
-          className="group inline-flex items-center gap-1.5 rounded-sm text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground/70 transition-colors hover:text-sage focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-        >
-          {hiddenCount > 0 ? `View all ${totalChildren}` : "View all"}
-          <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-1" />
-        </Link>
+    <div className="grid grid-cols-[260px_minmax(0,1fr)_260px] min-h-[420px]">
+      {/* LEFT — Featured Hero */}
+      <Link
+        to={theme.href}
+        onClick={onClose}
+        className="group relative overflow-hidden border-r border-header-border/50"
+      >
+        <img
+          src={theme.image}
+          alt={theme.title}
+          loading="eager"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+        />
+        <span
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"
+        />
+        <div className="relative flex h-full flex-col justify-end p-7">
+          <span className="mb-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-white/75">
+            {theme.eyebrow}
+          </span>
+          <h3
+            className="mb-5 text-[22px] italic leading-tight text-white/95"
+            style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+          >
+            {theme.title}
+          </h3>
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground shadow-[0_8px_20px_-10px_rgba(0,0,0,0.5)] transition-all duration-300 group-hover:bg-white group-hover:translate-x-0.5">
+            {theme.cta}
+            <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-1" />
+          </span>
+        </div>
+      </Link>
+
+      {/* CENTER — Structured catalog */}
+      <div className="grid grid-cols-2 gap-x-10 gap-y-8 px-10 py-9">
+        <CatalogColumn
+          label={cat.name}
+          items={colA}
+          parentSlug={cat.slug}
+          onClose={onClose}
+        />
+        <div className="flex flex-col">
+          <CatalogColumn
+            label="More to explore"
+            items={colB}
+            parentSlug={cat.slug}
+            onClose={onClose}
+          />
+          <div className="mt-auto pt-7 border-t border-header-border/40">
+            <Link
+              to={categoryHref(cat.slug)}
+              onClick={onClose}
+              className="group inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-party-green transition-transform duration-300 hover:translate-x-1"
+            >
+              {hiddenCount > 0 ? `See all ${totalChildren} ${cat.name.toLowerCase()}` : `See all ${cat.name.toLowerCase()}`}
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          </div>
+        </div>
       </div>
 
-      {/* Compact card grid */}
-      <ul
-        ref={gridRef}
-        className="grid grid-cols-3 gap-2"
-        onKeyDown={handleGridKey}
-        aria-label={`${cat.name} subcategories`}
-      >
-        {tiles.map((child, idx) => {
-          const count = child.children?.length ?? 0;
-          return (
-            <li
-              key={child.slug}
-              role="none"
-              className="opacity-0 animate-[megaIn_0.4s_cubic-bezier(0.16,1,0.3,1)_forwards]"
-              style={{ animationDelay: `${40 + idx * 22}ms` }}
-            >
-              <Link
-                to={categoryHref(cat.slug, child.slug)}
-                onClick={onClose}
-                data-mega-tile
-                role="menuitem"
-                aria-label={count > 0 ? `${child.name}, ${count} ${count === 1 ? "style" : "styles"}` : child.name}
-                className="group flex items-center justify-between gap-3 rounded-md border border-header-border/60 bg-background px-3.5 py-3 transition-all duration-200 hover:border-sage hover:bg-sage hover:text-sage-foreground hover:shadow-[0_8px_20px_-12px_hsl(var(--sage)/0.45)] focus-visible:outline-none focus-visible:border-sage focus-visible:bg-sage focus-visible:text-sage-foreground focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-              >
-                <span className="flex flex-col">
-                  <span className="text-[13.5px] font-medium tracking-tight leading-tight">
-                    {child.name}
-                  </span>
-                  {count > 0 && (
-                    <span className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-foreground/40 transition-colors group-hover:text-sage-foreground/70 group-focus-visible:text-sage-foreground/70">
-                      {count} {count === 1 ? "style" : "styles"}
-                    </span>
-                  )}
-                </span>
-                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-40 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:opacity-100" />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      {/* RIGHT — Editorial rail */}
+      <div className="flex flex-col border-l border-header-border/70 bg-muted p-7">
+        <div className="mb-5 h-36 overflow-hidden rounded-[6px]">
+          <img
+            src={theme.image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03]"
+          />
+        </div>
+        <h5
+          className="mb-3 text-[18px] italic leading-snug text-foreground"
+          style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+        >
+          The Art of Celebration
+        </h5>
+        <p className="text-[12.5px] font-light leading-relaxed text-foreground/65">
+          {cat.hint
+            ? `${cat.hint}. Curated for intimate gatherings and grand moments alike.`
+            : `Curated ${cat.name.toLowerCase()} for intimate gatherings and grand moments alike.`}
+        </p>
+        <Link
+          to={theme.href}
+          onClick={onClose}
+          className="group mt-6 inline-flex w-fit items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground/75 transition-colors hover:text-party-green"
+        >
+          Explore the edit
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+        </Link>
+      </div>
     </div>
   );
 }
@@ -767,35 +631,33 @@ function CatalogColumn({
 }) {
   return (
     <div>
-      <h4 className="mb-3 border-b border-header-border/50 pb-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-foreground/45">
+      <h4 className="mb-6 border-b border-header-border/50 pb-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-foreground/45">
         {label}
       </h4>
-      <ul className="space-y-[6px]">
+      <ul className="space-y-[18px]">
         {items.map((child, idx) => {
           const count = child.children?.length ?? 0;
           return (
             <li
               key={child.slug}
               className="opacity-0 animate-[megaIn_0.45s_cubic-bezier(0.16,1,0.3,1)_forwards]"
-              style={{ animationDelay: `${60 + idx * 30}ms` }}
+              style={{ animationDelay: `${100 + idx * 45}ms` }}
             >
               <Link
                 to={categoryHref(parentSlug, child.slug)}
                 onClick={onClose}
-                className="group flex items-baseline justify-between gap-3 py-1"
+                className="group flex flex-col gap-0.5"
               >
-                <span className="relative text-[14px] font-medium tracking-tight text-foreground transition-colors duration-300 group-hover:text-party-green">
+                <span className="relative w-fit text-[14.5px] font-medium tracking-tight text-foreground transition-colors duration-300 group-hover:text-party-green">
                   {child.name}
                   <span
                     aria-hidden
                     className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-party-green/70 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100"
                   />
                 </span>
-                {count > 0 && (
-                  <span className="shrink-0 rounded-full bg-foreground/[0.05] px-1.5 py-px text-[10px] font-semibold tabular-nums text-foreground/45 transition-colors group-hover:bg-party-green/10 group-hover:text-party-green">
-                    {count}
-                  </span>
-                )}
+                <span className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-foreground/40">
+                  {count > 0 ? `${count} ${count === 1 ? "style" : "styles"}` : "Shop the edit"}
+                </span>
               </Link>
             </li>
           );

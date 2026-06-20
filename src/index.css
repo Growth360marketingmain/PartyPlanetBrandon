@@ -13,69 +13,37 @@
   }
 }
 
-/* ============================================================
-   Hero — 4th of July fireworks + sparkle + confetti animations
-   Kept in raw CSS so Tailwind's JIT cannot purge the keyframes.
-   ============================================================ */
-@keyframes july4-firework {
-  0%   { transform: scale(0.05); opacity: 0; }
-  18%  { opacity: 1; }
-  60%  { transform: scale(1.05); opacity: 0.9; }
-  100% { transform: scale(1.35); opacity: 0; }
-}
-@keyframes july4-twinkle {
-  0%, 100% { opacity: 0.25; transform: scale(0.9); }
-  50%      { opacity: 1;    transform: scale(1.2); }
-}
-@keyframes july4-confetti {
-  0%   { transform: translate3d(0,-12%,0) rotate(0deg);    opacity: 0; }
-  10%  { opacity: 1; }
-  100% { transform: translate3d(8%, 120%,0) rotate(540deg); opacity: 0; }
-}
-@keyframes july4-confetti-alt {
-  0%   { transform: translate3d(0,-15%,0) rotate(0deg);    opacity: 0; }
-  10%  { opacity: 1; }
-  100% { transform: translate3d(-6%,125%,0) rotate(-480deg); opacity: 0; }
-}
-@keyframes july4-shimmer {
-  0%, 100% { opacity: 0.85; filter: brightness(1); }
-  50%      { opacity: 1;    filter: brightness(1.12); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .july4-firework, .july4-twinkle, .july4-confetti, .july4-shimmer { animation: none !important; }
-}
-
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
 All colors MUST be HSL.
 */
 
 @layer base {
   :root {
-    /* Paper & Ink — off-white parchment, rich ink black */
-    --background: 43 22% 95%;
-    --foreground: 0 0% 5%;
+    /* Emerald Prestige — warm parchment base, deep emerald + soft gold */
+    --background: 44 32% 97%;
+    --foreground: 160 22% 10%;
 
     /* Header-specific tokens */
-    --header-bg: 43 22% 95%;
-    --header-border: 39 14% 84%;
-    --header-muted: 0 0% 35%;
+    --header-bg: 44 32% 97%;
+    --header-border: 150 12% 86%;
+    --header-muted: 160 8% 38%;
 
     /* PDP-specific premium tokens */
-    --bg-warm: 39 18% 92%;
-    --border-subtle: 39 14% 86%;
+    --bg-warm: 44 30% 95%;
+    --border-subtle: 150 10% 88%;
 
-    /* Emerald — brand accent (over Paper & Ink) */
+    /* Emerald — primary brand accent (refined, premium) */
     --sage: 158 64% 24%;
-    --sage-foreground: 43 22% 95%;
-    --sage-soft: 150 32% 92%;
+    --sage-foreground: 44 32% 97%;
+    --sage-soft: 150 32% 90%;
 
-    /* Deep emerald / footer / header strip */
+    /* Deep party / footer */
     --party-green: 158 70% 18%;
     --party-green-deep: 162 80% 11%;
 
-    /* Subtle warm accent (kept neutral for Paper & Ink) */
-    --gold: 0 0% 18%;
-    --gold-soft: 39 18% 89%;
+    /* Champagne gold — luxury accent */
+    --gold: 42 55% 54%;
+    --gold-soft: 44 60% 88%;
 
     /* Promo banner: warm dusty blue, complements sage */
     --cream-banner: 200 35% 65%;

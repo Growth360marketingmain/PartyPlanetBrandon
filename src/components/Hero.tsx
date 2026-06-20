@@ -1,8 +1,9 @@
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
-import heroJuly4 from "@/assets/hero-july4.png.asset.json";
+import heroAmerica250 from "@/assets/hero-america-250.jpg";
+import heroAmerica250Video from "@/assets/hero-america-250.mp4.asset.json";
 
 type HeroCardProps = {
   href: string;
@@ -20,6 +21,33 @@ const mediaMotion =
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+function useAutoplayVideo() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    v.playsInline = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+    v.setAttribute("webkit-playsinline", "");
+    const tryPlay = () => {
+      v.muted = true;
+      v.play().catch(() => {});
+    };
+    tryPlay();
+    v.addEventListener("canplay", tryPlay);
+    const onInter = () => tryPlay();
+    window.addEventListener("pointerdown", onInter, { once: true, passive: true });
+    return () => {
+      v.removeEventListener("canplay", tryPlay);
+      window.removeEventListener("pointerdown", onInter);
+    };
+  }, []);
+  return videoRef;
+}
 
 function HeroCta({
   children,
@@ -68,6 +96,7 @@ function HeroCard({
 
 const Hero = () => {
   const headingId = useId();
+  const videoRef = useAutoplayVideo();
 
   return (
     <section aria-labelledby={headingId} className="w-full bg-background">
@@ -77,69 +106,26 @@ const Hero = () => {
 
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
         <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]">
-          {/* Left: 4th of July collection hero card */}
+          {/* Left: Memorial Day · America 250 video card */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
-              href="/shop/seasonal-holiday"
-              label="Shop the 4th of July collection — America's 250th"
-              cta="Shop 4th of July"
-              backgroundClass="bg-[#0a1838]"
+              href="#"
+              label="Shop Memorial Day · America 250 collection"
+              cta="Shop Memorial Day"
+              backgroundClass="bg-[#0a1330]"
             >
-              <img
-                src={heroJuly4.url}
-                alt="Happy 4th of July — celebrate America's 250th birthday, 1776–2026"
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                width={1920}
-                height={820}
-                className={`absolute inset-0 h-full w-full object-cover object-center july4-shimmer ${mediaMotion}`}
-                style={{ animation: "july4-shimmer 6s ease-in-out infinite" }}
+              <video
+                ref={videoRef}
+                src={heroAmerica250Video.url}
+                poster={heroAmerica250}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                aria-label="America 250 — Memorial Day · Honor · Remember · Never Forget"
+                className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
-
-              {/* Firework bursts — radial gradient rings that scale + fade */}
-              <Firework className="left-[18%] top-[8%]"  size={240} colors={["#ff3b3b", "#ffd166"]} delay="0s"    duration="2.4s" />
-              <Firework className="left-[42%] top-[4%]"  size={300} colors={["#4cc9ff", "#ffffff"]} delay="0.7s"  duration="2.6s" />
-              <Firework className="left-[64%] top-[12%]" size={220} colors={["#ff5577", "#ffb84a"]} delay="1.5s"  duration="2.2s" />
-              <Firework className="left-[78%] top-[6%]"  size={260} colors={["#5b8cff", "#e6f0ff"]} delay="2.2s"  duration="2.8s" />
-              <Firework className="left-[30%] top-[18%]" size={180} colors={["#ffd166", "#ffffff"]} delay="3.0s"  duration="2.0s" />
-
-              {/* Twinkling stars sprinkled across the sky */}
-              {TWINKLES.map((t, i) => (
-                <span
-                  key={i}
-                  aria-hidden
-                  className="july4-twinkle pointer-events-none absolute rounded-full bg-white"
-                  style={{
-                    left: t.left,
-                    top: t.top,
-                    width: t.size,
-                    height: t.size,
-                    boxShadow: "0 0 6px rgba(255,255,255,0.9), 0 0 12px rgba(255,215,120,0.5)",
-                    animation: `july4-twinkle ${t.dur}s ease-in-out ${t.delay}s infinite`,
-                  }}
-                />
-              ))}
-
-              {/* Falling confetti ribbons */}
-              {CONFETTI.map((c, i) => (
-                <span
-                  key={`c-${i}`}
-                  aria-hidden
-                  className="pointer-events-none absolute"
-                  style={{
-                    left: c.left,
-                    top: "-8%",
-                    width: c.w,
-                    height: c.h,
-                    background: c.color,
-                    borderRadius: 1,
-                    animation: `${c.alt ? "july4-confetti-alt" : "july4-confetti"} ${c.dur}s linear ${c.delay}s infinite`,
-                    transform: `rotate(${c.rot}deg)`,
-                    opacity: 0,
-                  }}
-                />
-              ))}
             </HeroCard>
           </div>
 
@@ -194,65 +180,3 @@ const Hero = () => {
 };
 
 export default Hero;
-
-/* ---------------- Firework primitive ---------------- */
-function Firework({
-  className = "",
-  size = 220,
-  colors,
-  delay = "0s",
-  duration = "2.4s",
-}: {
-  className?: string;
-  size?: number;
-  colors: [string, string];
-  delay?: string;
-  duration?: string;
-}) {
-  const [c1, c2] = colors;
-  return (
-    <span
-      aria-hidden
-      className={`july4-firework pointer-events-none absolute ${className}`}
-      style={{
-        width: size,
-        height: size,
-        marginLeft: -size / 2,
-        marginTop: -size / 2,
-        borderRadius: "9999px",
-        background: `radial-gradient(circle, ${c1} 0%, ${c2} 28%, rgba(255,255,255,0.6) 42%, rgba(255,255,255,0) 62%)`,
-        mixBlendMode: "screen",
-        filter: "blur(0.5px)",
-        animation: `july4-firework ${duration} ease-out ${delay} infinite`,
-      }}
-    />
-  );
-}
-
-/* Pre-computed twinkle + confetti layouts (deterministic — no random per render). */
-const TWINKLES = [
-  { left: "10%", top: "12%", size: 3, dur: 2.4, delay: 0.0 },
-  { left: "22%", top: "6%",  size: 2, dur: 3.1, delay: 0.6 },
-  { left: "36%", top: "14%", size: 3, dur: 2.7, delay: 1.2 },
-  { left: "48%", top: "9%",  size: 2, dur: 3.4, delay: 0.3 },
-  { left: "55%", top: "20%", size: 2, dur: 2.9, delay: 1.7 },
-  { left: "62%", top: "6%",  size: 3, dur: 3.2, delay: 0.9 },
-  { left: "72%", top: "16%", size: 2, dur: 2.6, delay: 0.4 },
-  { left: "82%", top: "9%",  size: 3, dur: 3.0, delay: 1.4 },
-  { left: "90%", top: "18%", size: 2, dur: 2.8, delay: 0.7 },
-  { left: "44%", top: "26%", size: 2, dur: 3.3, delay: 2.0 },
-];
-
-const CONFETTI: Array<{
-  left: string; w: number; h: number; color: string; dur: number; delay: number; rot: number; alt?: boolean;
-}> = [
-  { left: "6%",  w: 4, h: 10, color: "#ef3b3b", dur: 7.5, delay: 0.0, rot: 10 },
-  { left: "14%", w: 3, h: 8,  color: "#ffffff", dur: 8.2, delay: 1.4, rot: -20, alt: true },
-  { left: "24%", w: 4, h: 10, color: "#2d5dff", dur: 6.8, delay: 0.7, rot: 30 },
-  { left: "38%", w: 3, h: 9,  color: "#f7c948", dur: 9.0, delay: 2.1, rot: -10, alt: true },
-  { left: "52%", w: 4, h: 11, color: "#ef3b3b", dur: 7.0, delay: 1.0, rot: 25 },
-  { left: "66%", w: 3, h: 8,  color: "#2d5dff", dur: 8.4, delay: 0.4, rot: -25, alt: true },
-  { left: "76%", w: 4, h: 10, color: "#ffffff", dur: 7.6, delay: 1.8, rot: 15 },
-  { left: "88%", w: 3, h: 9,  color: "#f7c948", dur: 8.8, delay: 0.6, rot: -15, alt: true },
-  { left: "94%", w: 4, h: 11, color: "#ef3b3b", dur: 7.2, delay: 2.4, rot: 20 },
-];
