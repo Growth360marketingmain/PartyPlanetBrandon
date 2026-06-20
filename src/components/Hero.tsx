@@ -109,9 +109,9 @@ const Hero = () => {
           {/* Left: Memorial Day · America 250 video card */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
-              href="#"
-              label="Shop Memorial Day · America 250 collection"
-              cta="Shop Memorial Day"
+              href="/shop/patriotic"
+              label="Shop 4th of July · Patriotic collection"
+              cta="Shop 4th of July"
               backgroundClass="bg-[#0a1330]"
             >
               <video
