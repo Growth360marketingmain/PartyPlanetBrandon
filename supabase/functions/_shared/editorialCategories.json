@@ -139,4 +139,11 @@
     "rock-roll", "fishing", "western"
   ],
   "custom-printing": ["custom-printing"]
+  ,
+  "party-rentals": [
+    "party-rentals", "rentals", "rental-tables", "rental-chairs",
+    "rental-tents", "rental-linens", "rental-concession",
+    "rental-inflatables", "rental-decor"
+  ],
+  "sale": []
 }

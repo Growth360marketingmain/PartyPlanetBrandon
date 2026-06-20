@@ -17,6 +17,12 @@ export const TOP_LEVEL_SLUG_REDIRECTS: Record<string, string> = {
   "birthday-balloons": "birthday",
   "graduation-balloons": "graduation",
   seasonal: "seasonal-holiday",
+  "holidays-seasonal": "seasonal-holiday",
+  holidays: "seasonal-holiday",
+  "party-rental": "party-rentals",
+  rentals: "party-rentals",
+  clearance: "sale",
+  "on-sale": "sale",
   // themes-occasions is now its own hub, no longer collapses into graduation.
 };
 
@@ -176,6 +182,10 @@ export const CATEGORY_SLUG_REDIRECTS: Record<string, string> = {
   "90s-decades": "1990s",
   airforce: "air-force",
   "navy-military": "navy",
+
+  // ---- Naming fixes ----
+  "june-10th": "juneteenth",
+  "june-10": "juneteenth",
 };
 
 /**

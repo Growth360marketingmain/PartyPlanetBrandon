@@ -15,7 +15,9 @@ export type EditorialSlug =
   | "seasonal-holiday"
   | "party-supplies"
   | "themes-occasions"
-  | "custom-printing";
+  | "custom-printing"
+  | "party-rentals"
+  | "sale";
 
 export const EDITORIAL_TO_WOO: Record<EditorialSlug, string[]> =
   EDITORIAL_JSON as Record<EditorialSlug, string[]>;
