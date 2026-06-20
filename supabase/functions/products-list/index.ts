@@ -424,12 +424,7 @@ Deno.serve(async (req) => {
     if (hiddenWooIds.length) q = q.not("woo_id", "in", `(${hiddenWooIds.join(",")})`);
     if (featured) q = q.eq("featured", true);
     if (onSale) q = q.eq("on_sale", true);
-    if (saleHub) {
-      // Woo's `on_sale` flag isn't maintained — compute from price columns.
-      q = q.not("sale_price", "is", null)
-           .not("regular_price", "is", null)
-           .filter("sale_price", "lt", "regular_price");
-    }
+    if (saleHub) q = q.eq("on_sale", true);
     if (search) {
       // Match on product name OR sku (case-insensitive)
       const escaped = search.replace(/[,()]/g, " ").trim();
