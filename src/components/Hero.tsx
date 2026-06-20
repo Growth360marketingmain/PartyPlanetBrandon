@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
 import heroFloridaSummer from "@/assets/hero-florida-summer.jpg.asset.json";
+import heroFloridaSummerVideo from "@/assets/hero-florida-summer.mp4.asset.json";
 
 type HeroCardProps = {
   href: string;
@@ -85,29 +86,42 @@ const Hero = () => {
               cta="Shop Summer"
               backgroundClass="bg-[#d4f1f4]"
             >
-              <img
-                src={heroFloridaSummer.url}
-                alt="Vibrant Florida summer pool party scene with tropical balloons, palm trees, and party products"
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                width={1920}
-                height={1024}
+              <video
+                src={heroFloridaSummerVideo.url}
+                poster={heroFloridaSummer.url}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-hidden
                 className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
 
-              {/* Tropical wash for legibility */}
+              {/* Tropical wash for ambience */}
               <div
                 aria-hidden
-                className="absolute inset-0 bg-gradient-to-tr from-[#006d77]/30 via-transparent to-[#ff7f50]/20"
+                className="absolute inset-0 bg-gradient-to-tr from-[#006d77]/25 via-transparent to-[#ff7f50]/15"
+              />
+
+              {/* Right-side scrim so copy stays legible over any frame */}
+              <div
+                aria-hidden
+                className="absolute inset-y-0 right-0 w-[68%] bg-gradient-to-l from-[#0b3b46]/70 via-[#0b3b46]/35 to-transparent"
+              />
+
+              {/* Floating sun glow */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -left-10 -top-10 h-56 w-56 rounded-full bg-[#ffd27a]/40 blur-3xl animate-pulse"
               />
 
               {/* Editorial copy block */}
               <div className="absolute inset-y-0 right-0 z-10 flex w-[58%] flex-col justify-center px-4 sm:px-5 md:px-8 lg:px-10 text-right">
-                <p className="font-sans text-[10px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.42em] text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]">
+                <p className="font-sans text-[10px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.42em] text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] animate-fade-in">
                   Sunshine State Vibes
                 </p>
-                <p className="mt-2 font-display leading-[0.92] tracking-[-0.015em] text-white text-[clamp(34px,7vw,68px)] lg:text-[68px] drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
+                <p className="mt-2 font-display leading-[0.92] tracking-[-0.015em] text-white text-[clamp(34px,7vw,68px)] lg:text-[68px] drop-shadow-[0_3px_12px_rgba(0,0,0,0.5)] animate-fade-in [animation-delay:120ms]">
                   Florida
                   <br />
                   <span
@@ -121,7 +135,7 @@ const Hero = () => {
                   </span>
                 </p>
                 <div className="mt-3 ml-auto h-px w-20 bg-gradient-to-l from-white/80 to-transparent" />
-                <p className="mt-3 ml-auto max-w-[24ch] font-sans text-[clamp(10px,1.2vw,12px)] uppercase tracking-[0.28em] text-white/90">
+                <p className="mt-3 ml-auto max-w-[24ch] font-sans text-[clamp(10px,1.2vw,12px)] uppercase tracking-[0.28em] text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] animate-fade-in [animation-delay:240ms]">
                   Pool · Beach · Backyard parties
                 </p>
               </div>
