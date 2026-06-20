@@ -523,12 +523,12 @@ function PremiumPanel({
   const colB = tiles.slice(mid);
 
   return (
-    <div className="grid grid-cols-[260px_minmax(0,1fr)_260px] min-h-[420px]">
+    <div className="grid grid-cols-[240px_minmax(0,1fr)_240px]">
       {/* LEFT — Featured Hero */}
       <Link
         to={theme.href}
         onClick={onClose}
-        className="group relative overflow-hidden border-r border-header-border/50"
+        className="group relative overflow-hidden border-r border-header-border/50 min-h-[340px]"
       >
         <img
           src={theme.image}
@@ -541,17 +541,17 @@ function PremiumPanel({
           aria-hidden
           className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"
         />
-        <div className="relative flex h-full flex-col justify-end p-7">
-          <span className="mb-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-white/75">
+        <div className="relative flex h-full flex-col justify-end p-6">
+          <span className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.28em] text-white/75">
             {theme.eyebrow}
           </span>
           <h3
-            className="mb-5 text-[22px] italic leading-tight text-white/95"
+            className="mb-4 text-[20px] italic leading-tight text-white/95"
             style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
           >
             {theme.title}
           </h3>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground shadow-[0_8px_20px_-10px_rgba(0,0,0,0.5)] transition-all duration-300 group-hover:bg-white group-hover:translate-x-0.5">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground shadow-[0_8px_20px_-10px_rgba(0,0,0,0.5)] transition-all duration-300 group-hover:translate-x-0.5">
             {theme.cta}
             <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-1" />
           </span>
@@ -559,7 +559,7 @@ function PremiumPanel({
       </Link>
 
       {/* CENTER — Structured catalog */}
-      <div className="grid grid-cols-2 gap-x-10 gap-y-8 px-10 py-9">
+      <div className="grid grid-cols-2 gap-x-8 gap-y-5 px-7 py-6">
         <CatalogColumn
           label={cat.name}
           items={colA}
@@ -573,7 +573,7 @@ function PremiumPanel({
             parentSlug={cat.slug}
             onClose={onClose}
           />
-          <div className="mt-auto pt-7 border-t border-header-border/40">
+          <div className="mt-5 pt-4 border-t border-header-border/40">
             <Link
               to={categoryHref(cat.slug)}
               onClick={onClose}
@@ -587,8 +587,8 @@ function PremiumPanel({
       </div>
 
       {/* RIGHT — Editorial rail */}
-      <div className="flex flex-col border-l border-header-border/70 bg-muted p-7">
-        <div className="mb-5 h-36 overflow-hidden rounded-[6px]">
+      <div className="flex flex-col border-l border-header-border/70 bg-muted p-5">
+        <div className="mb-4 h-44 overflow-hidden rounded-[6px]">
           <img
             src={theme.image}
             alt=""
@@ -597,13 +597,16 @@ function PremiumPanel({
             className="h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03]"
           />
         </div>
+        <span className="mb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.28em] text-party-green">
+          The Edit
+        </span>
         <h5
-          className="mb-3 text-[18px] italic leading-snug text-foreground"
+          className="mb-2 text-[17px] italic leading-snug text-foreground"
           style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
         >
           The Art of Celebration
         </h5>
-        <p className="text-[12.5px] font-light leading-relaxed text-foreground/65">
+        <p className="text-[12px] leading-relaxed text-foreground/65">
           {cat.hint
             ? `${cat.hint}. Curated for intimate gatherings and grand moments alike.`
             : `Curated ${cat.name.toLowerCase()} for intimate gatherings and grand moments alike.`}
@@ -611,7 +614,7 @@ function PremiumPanel({
         <Link
           to={theme.href}
           onClick={onClose}
-          className="group mt-6 inline-flex w-fit items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground/75 transition-colors hover:text-party-green"
+          className="group mt-4 inline-flex w-fit items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground/75 transition-colors hover:text-party-green"
         >
           Explore the edit
           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
@@ -631,33 +634,35 @@ function CatalogColumn({
 }) {
   return (
     <div>
-      <h4 className="mb-6 border-b border-header-border/50 pb-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-foreground/45">
+      <h4 className="mb-3 border-b border-header-border/50 pb-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-foreground/45">
         {label}
       </h4>
-      <ul className="space-y-[18px]">
+      <ul className="space-y-[6px]">
         {items.map((child, idx) => {
           const count = child.children?.length ?? 0;
           return (
             <li
               key={child.slug}
               className="opacity-0 animate-[megaIn_0.45s_cubic-bezier(0.16,1,0.3,1)_forwards]"
-              style={{ animationDelay: `${100 + idx * 45}ms` }}
+              style={{ animationDelay: `${60 + idx * 30}ms` }}
             >
               <Link
                 to={categoryHref(parentSlug, child.slug)}
                 onClick={onClose}
-                className="group flex flex-col gap-0.5"
+                className="group flex items-baseline justify-between gap-3 py-1"
               >
-                <span className="relative w-fit text-[14.5px] font-medium tracking-tight text-foreground transition-colors duration-300 group-hover:text-party-green">
+                <span className="relative text-[14px] font-medium tracking-tight text-foreground transition-colors duration-300 group-hover:text-party-green">
                   {child.name}
                   <span
                     aria-hidden
                     className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-party-green/70 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100"
                   />
                 </span>
-                <span className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-foreground/40">
-                  {count > 0 ? `${count} ${count === 1 ? "style" : "styles"}` : "Shop the edit"}
-                </span>
+                {count > 0 && (
+                  <span className="shrink-0 rounded-full bg-foreground/[0.05] px-1.5 py-px text-[10px] font-semibold tabular-nums text-foreground/45 transition-colors group-hover:bg-party-green/10 group-hover:text-party-green">
+                    {count}
+                  </span>
+                )}
               </Link>
             </li>
           );
