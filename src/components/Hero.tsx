@@ -2,7 +2,8 @@ import { useId, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
-import heroJuly4 from "@/assets/hero-july4.png.asset.json";
+import heroJuly4Poster from "@/assets/hero-july4.png.asset.json";
+import heroJuly4Video from "@/assets/hero-july4.mp4.asset.json";
 
 type HeroCardProps = {
   href: string;
@@ -85,61 +86,27 @@ const Hero = () => {
               cta="Shop 4th of July"
               backgroundClass="bg-[#0a1838]"
             >
-              <img
-                src={heroJuly4.url}
-                alt="Happy 4th of July — celebrate America's 250th birthday, 1776–2026"
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                width={1920}
-                height={820}
-                className={`absolute inset-0 h-full w-full object-cover object-center july4-shimmer ${mediaMotion}`}
-                style={{ animation: "july4-shimmer 6s ease-in-out infinite" }}
+              <video
+                src={heroJuly4Video.url}
+                poster={heroJuly4Poster.url}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-label="Happy 4th of July — celebrate America's 250th birthday, 1776–2026"
+                className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
-
-              {/* Firework bursts — radial gradient rings that scale + fade */}
-              <Firework className="left-[18%] top-[8%]"  size={240} colors={["#ff3b3b", "#ffd166"]} delay="0s"    duration="2.4s" />
-              <Firework className="left-[42%] top-[4%]"  size={300} colors={["#4cc9ff", "#ffffff"]} delay="0.7s"  duration="2.6s" />
-              <Firework className="left-[64%] top-[12%]" size={220} colors={["#ff5577", "#ffb84a"]} delay="1.5s"  duration="2.2s" />
-              <Firework className="left-[78%] top-[6%]"  size={260} colors={["#5b8cff", "#e6f0ff"]} delay="2.2s"  duration="2.8s" />
-              <Firework className="left-[30%] top-[18%]" size={180} colors={["#ffd166", "#ffffff"]} delay="3.0s"  duration="2.0s" />
-
-              {/* Twinkling stars sprinkled across the sky */}
-              {TWINKLES.map((t, i) => (
-                <span
-                  key={i}
-                  aria-hidden
-                  className="july4-twinkle pointer-events-none absolute rounded-full bg-white"
-                  style={{
-                    left: t.left,
-                    top: t.top,
-                    width: t.size,
-                    height: t.size,
-                    boxShadow: "0 0 6px rgba(255,255,255,0.9), 0 0 12px rgba(255,215,120,0.5)",
-                    animation: `july4-twinkle ${t.dur}s ease-in-out ${t.delay}s infinite`,
-                  }}
-                />
-              ))}
-
-              {/* Falling confetti ribbons */}
-              {CONFETTI.map((c, i) => (
-                <span
-                  key={`c-${i}`}
-                  aria-hidden
-                  className="pointer-events-none absolute"
-                  style={{
-                    left: c.left,
-                    top: "-8%",
-                    width: c.w,
-                    height: c.h,
-                    background: c.color,
-                    borderRadius: 1,
-                    animation: `${c.alt ? "july4-confetti-alt" : "july4-confetti"} ${c.dur}s linear ${c.delay}s infinite`,
-                    transform: `rotate(${c.rot}deg)`,
-                    opacity: 0,
-                  }}
-                />
-              ))}
+              {/* Subtle warm glow to lift the bursts into the card */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(80% 60% at 50% 20%, rgba(255,210,120,0.10) 0%, rgba(255,210,120,0) 60%)",
+                  mixBlendMode: "screen",
+                }}
+              />
             </HeroCard>
           </div>
 
