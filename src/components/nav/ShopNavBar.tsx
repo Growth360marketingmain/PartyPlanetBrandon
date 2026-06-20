@@ -42,7 +42,7 @@ import themesImg from "@/assets/mega-menu/v3/themes-occasions.jpg";
  */
 
 const OPEN_DELAY = 60;
-const CLOSE_DELAY = 180;
+const CLOSE_DELAY = 160;
 const TILE_LIMIT = 6;
 const PANEL_MAX_WIDTH = 1180;
 const VIEWPORT_PAD = 16;
@@ -316,10 +316,16 @@ function CategoryTrigger({
       <Icon className={`h-4 w-4 ${Theme.navIconClass} drop-shadow-[0_1px_0_rgba(0,0,0,0.25)]`} aria-hidden strokeWidth={2.25} />
       <span className="whitespace-nowrap">{cat.name}</span>
       {(cat.children?.length ?? 0) > 0 && (
-        <ChevronDown className={`h-3.5 w-3.5 opacity-80 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} aria-hidden />
+        <ChevronDown
+          className={`h-3.5 w-3.5 opacity-70 transition-transform duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? "rotate-180 opacity-100" : ""}`}
+          aria-hidden
+        />
       )}
       {isOpen && (
-        <span aria-hidden className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-background/90" />
+        <span
+          aria-hidden
+          className="absolute inset-x-3 -bottom-px h-[2px] rounded-full bg-background/95 animate-[underlineIn_320ms_cubic-bezier(0.16,1,0.3,1)_forwards] origin-left"
+        />
       )}
     </button>
   );
@@ -366,20 +372,23 @@ function CategoryPanel({
         left: anchorLeft,
         width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
         transitionProperty: "opacity, transform",
-        transitionDuration: "420ms",
+        transitionDuration: "360ms",
         transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
         transformOrigin: "top left",
         opacity: isOpen ? 1 : 0,
         transform: isOpen
           ? "translateY(0) scale(1)"
-          : "translateY(-10px) scale(0.98)",
+          : "translateY(-6px) scale(0.985)",
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
-      className="fixed z-40 overflow-hidden rounded-2xl border border-header-border/70 bg-card text-foreground shadow-[0_30px_70px_-30px_rgba(15,25,45,0.45)] ring-1 ring-foreground/[0.04]"
+      className="fixed z-40 overflow-hidden rounded-[20px] border border-header-border/60 bg-card/95 text-foreground shadow-[0_24px_60px_-24px_rgba(15,25,45,0.35),0_2px_8px_-2px_rgba(15,25,45,0.06)] ring-1 ring-foreground/[0.04] backdrop-blur-xl supports-[backdrop-filter]:bg-card/85"
     >
-      {/* Top accent bar tied to the active category */}
-      <span aria-hidden className={`block h-[3px] w-full ${theme.accentBar} transition-colors duration-500`} />
+      {/* Hairline accent — subtle, premium, not a candy bar */}
+      <span
+        aria-hidden
+        className={`block h-[2px] w-full ${theme.accentBar} opacity-90 transition-colors duration-500`}
+      />
 
       {/* Inner content keyed by slug = cross-fade on switch */}
       <PanelContent key={renderedSlug ?? "empty"} slug={renderedSlug} cat={cat} theme={theme} onClose={onClose} />
@@ -420,8 +429,8 @@ function PanelContent({
     <div
       style={{
         opacity: mounted ? 1 : 0,
-        transform: mounted ? "translateY(0)" : "translateY(6px)",
-        transition: "opacity 360ms cubic-bezier(0.16,1,0.3,1), transform 360ms cubic-bezier(0.16,1,0.3,1)",
+        transform: mounted ? "translateY(0)" : "translateY(4px)",
+        transition: "opacity 320ms cubic-bezier(0.16,1,0.3,1), transform 320ms cubic-bezier(0.16,1,0.3,1)",
       }}
     >
       {hasChildren ? (
