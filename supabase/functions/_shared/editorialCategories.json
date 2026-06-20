@@ -88,6 +88,7 @@
     "fathers-day-balloons-gifts", "fall-party-supplies",
     "hanukkah-party-supplies", "kwanzaa-party-supplies",
     "seasonal", "christmas-seasonal", "st-patricks-day-seasonal", "june-10th"
+    , "juneteenth"
   ],
   "party-supplies": [
     "party-supplies",
@@ -139,4 +140,11 @@
     "rock-roll", "fishing", "western"
   ],
   "custom-printing": ["custom-printing"]
+  ,
+  "party-rentals": [
+    "party-rentals", "rentals", "rental-tables", "rental-chairs",
+    "rental-tents", "rental-linens", "rental-concession",
+    "rental-inflatables", "rental-decor"
+  ],
+  "sale": []
 }

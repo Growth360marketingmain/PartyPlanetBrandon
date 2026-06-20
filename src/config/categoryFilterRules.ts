@@ -86,6 +86,10 @@ const ROOT_RULES: Record<string, FacetKey[]> = {
   "shop-by-color": ["product_type_norm", "color_family", "occasion", "theme", "price"],
   "themes-occasions": ["theme", "occasion", "character_name", "license", "color_family", "price"],
   birthdays: ["age_group", "audience_gender", "theme", "character_name", "color_family", "price"],
+  // New hubs — start thin, expand as Woo attributes land.
+  "custom-printing": ["product_type_norm", "color_family", "price"],
+  "party-rentals": ["product_type_norm", "price"],
+  sale: ["product_type_norm", "color_family", "theme", "occasion", "price"],
 };
 
 /** Fallback when nothing matches — keep it minimal so we never leak garbage. */

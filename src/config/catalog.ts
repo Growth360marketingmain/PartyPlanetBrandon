@@ -25,6 +25,8 @@ export type Category = {
   mode?: "type" | "occasion";
   /** Children only: pin to the curated mega-menu slot (~top 10 surface). */
   pinned?: boolean;
+  /** Hide from menus/sidebars but keep slug resolvable + filters working. */
+  hideInMenu?: boolean;
   children?: Category[];
 };
 
@@ -346,7 +348,84 @@ export const CATALOG: Category[] = [
       c("fishing", "Fishing"),
     ],
   }),
+
+  c("custom-printing", "Custom Printing", {
+    emoji: "🖨️",
+    featured: true,
+    mode: "type",
+    hint: "Banners · Signs · Personalized",
+    children: [
+      c("banners", "Banners", { pinned: true }),
+      c("yard-signs", "Yard Signs", { pinned: true }),
+      c("signs", "Signs", { pinned: true }),
+      c("stickers", "Stickers", { pinned: true }),
+      c("apparel", "Apparel", { pinned: true }),
+      c("custom-cake-toppers", "Cake Toppers", { pinned: true }),
+      c("custom-other", "Other Custom"),
+    ],
+  }),
+
+  c("party-rentals", "Party Rentals", {
+    emoji: "🪑",
+    featured: true,
+    mode: "type",
+    hint: "Tables · Tents · Inflatables",
+    children: [
+      c("rental-tables", "Tables", { pinned: true }),
+      c("rental-chairs", "Chairs", { pinned: true }),
+      c("rental-tents", "Tents & Canopies", { pinned: true }),
+      c("rental-linens", "Linens", { pinned: true }),
+      c("rental-concession", "Concession Machines", { pinned: true }),
+      c("rental-inflatables", "Inflatables", { pinned: true }),
+      c("rental-decor", "Decor Rentals", { pinned: true }),
+    ],
+  }),
+
+  c("sale", "Sale", {
+    emoji: "🏷️",
+    featured: true,
+    mode: "type",
+    hint: "Limited-time deals · Clearance",
+  }),
 ];
+
+/* -------------------------------------------------------------------------- */
+/*  Reorder — surface hubs in customer-facing priority order.                 */
+/* -------------------------------------------------------------------------- */
+
+const HUB_ORDER = [
+  "balloons",
+  "balloon-bouquets",
+  "party-supplies",
+  "custom-printing",
+  "costumes",
+  "seasonal-holiday",
+  "themes-occasions",
+  "graduation",
+  "birthday",
+  "party-rentals",
+  "sale",
+];
+CATALOG.sort((a, b) => {
+  const ai = HUB_ORDER.indexOf(a.slug);
+  const bi = HUB_ORDER.indexOf(b.slug);
+  return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+});
+
+// Display-name overrides without changing slugs (slugs are SEO contracts).
+const DISPLAY_NAME_OVERRIDES: Record<string, string> = {
+  "seasonal-holiday": "Holidays & Seasonal",
+};
+for (const cat of CATALOG) {
+  const override = DISPLAY_NAME_OVERRIDES[cat.slug];
+  if (override) cat.name = override;
+}
+
+// Add Juneteenth + a few naming cleanups to Seasonal & Holiday children.
+const seasonal = CATALOG.find((c) => c.slug === "seasonal-holiday");
+if (seasonal?.children && !seasonal.children.some((c) => c.slug === "juneteenth")) {
+  seasonal.children.push(c("juneteenth", "Juneteenth"));
+}
 
 /* -------------------------------------------------------------------------- */
 /*  COLOR FILTERS                                                             */
