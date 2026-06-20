@@ -23,14 +23,13 @@ function getStoreOrigin(raw: string) {
 }
 
 function buildHeaders() {
-  const h: Record<string, string> = {
+  // Woo Store API (/wc/store/v1/*) is a PUBLIC endpoint and must NOT be
+  // called with the REST consumer key — some security plugins return 403
+  // when Basic auth is sent to public routes.
+  return {
     Accept: "application/json",
     "User-Agent": "LovableStorefront/1.0 (+edge-function)",
-  };
-  const ck = Deno.env.get("WOO_CONSUMER_KEY");
-  const cs = Deno.env.get("WOO_CONSUMER_SECRET");
-  if (ck && cs) h.Authorization = `Basic ${btoa(`${ck}:${cs}`)}`;
-  return h;
+  } as Record<string, string>;
 }
 
 function toMajor(raw: string | undefined, minor: number) {
@@ -157,7 +156,14 @@ Deno.serve(async (req) => {
       `${origin}/?rest_route=/wc/store/v1/products/${productId}`,
       { headers },
     );
-    if (!parentRes.ok) return json(502, { error: `parent ${parentRes.status}` });
+    if (!parentRes.ok) {
+      // Don't blank the PDP — just report no variations and let the page
+      // render the simple buy box.
+      console.warn(`[product-variations] parent ${parentRes.status} for ${productId}`);
+      const payload = { attributes: [], variations: [], source: "empty" as const };
+      CACHE.set(cacheKey, { at: Date.now(), payload });
+      return json(200, payload);
+    }
     const parent = await parentRes.json() as Record<string, unknown>;
     // Parent.variations is an array of { id, attributes:[{name,value}] } — that
     // attribute mapping is the SOURCE OF TRUTH for variation→attribute.
