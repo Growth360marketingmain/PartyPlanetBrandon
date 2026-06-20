@@ -1,9 +1,8 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
-import heroAmerica250 from "@/assets/hero-america-250.jpg";
-import heroAmerica250Video from "@/assets/hero-america-250.mp4.asset.json";
+import heroSummer from "@/assets/hero-summer.jpg";
 
 type HeroCardProps = {
   href: string;
@@ -21,33 +20,6 @@ const mediaMotion =
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
-
-function useAutoplayVideo() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = true;
-    v.defaultMuted = true;
-    v.playsInline = true;
-    v.setAttribute("muted", "");
-    v.setAttribute("playsinline", "");
-    v.setAttribute("webkit-playsinline", "");
-    const tryPlay = () => {
-      v.muted = true;
-      v.play().catch(() => {});
-    };
-    tryPlay();
-    v.addEventListener("canplay", tryPlay);
-    const onInter = () => tryPlay();
-    window.addEventListener("pointerdown", onInter, { once: true, passive: true });
-    return () => {
-      v.removeEventListener("canplay", tryPlay);
-      window.removeEventListener("pointerdown", onInter);
-    };
-  }, []);
-  return videoRef;
-}
 
 function HeroCta({
   children,
@@ -96,7 +68,6 @@ function HeroCard({
 
 const Hero = () => {
   const headingId = useId();
-  const videoRef = useAutoplayVideo();
 
   return (
     <section aria-labelledby={headingId} className="w-full bg-background">
@@ -106,26 +77,52 @@ const Hero = () => {
 
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
         <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]">
-          {/* Left: Memorial Day · America 250 video card */}
+          {/* Left: Summer collection hero card */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
-              href="#"
-              label="Shop Memorial Day · America 250 collection"
-              cta="Shop Memorial Day"
-              backgroundClass="bg-[#0a1330]"
+              href="/shop/seasonal-holiday"
+              label="Shop the Summer collection"
+              cta="Shop Summer"
+              backgroundClass="bg-[#fce7c8]"
             >
-              <video
-                ref={videoRef}
-                src={heroAmerica250Video.url}
-                poster={heroAmerica250}
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                aria-label="America 250 — Memorial Day · Honor · Remember · Never Forget"
+              <img
+                src={heroSummer}
+                alt="Tropical poolside balloon bouquet in coral, gold, turquoise and hot pink"
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
+
+              {/* Sun-glow wash for legibility */}
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-gradient-to-tr from-[#0b1f2a]/35 via-transparent to-[#ffb066]/25"
+              />
+
+              {/* Editorial copy block */}
+              <div className="absolute inset-y-0 right-0 z-10 flex w-[58%] flex-col justify-center px-4 sm:px-5 md:px-8 lg:px-10 text-right">
+                <p className="font-sans text-[10px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.42em] text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]">
+                  Now in season
+                </p>
+                <p className="mt-2 font-display leading-[0.92] tracking-[-0.015em] text-white text-[clamp(34px,7vw,68px)] lg:text-[68px] drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
+                  Summer
+                  <br />
+                  <span
+                    className="bg-clip-text text-transparent"
+                    style={{
+                      backgroundImage:
+                        "linear-gradient(180deg,#ffe2a8 0%,#f0a44d 100%)",
+                    }}
+                  >
+                    Soirée
+                  </span>
+                </p>
+                <div className="mt-3 ml-auto h-px w-16 bg-gradient-to-l from-white/80 to-transparent" />
+                <p className="mt-3 ml-auto max-w-[22ch] font-sans text-[clamp(10px,1.2vw,12px)] uppercase tracking-[0.28em] text-white/85">
+                  Pool · Beach · Backyard parties
+                </p>
+              </div>
             </HeroCard>
           </div>
 
