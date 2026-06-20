@@ -42,7 +42,7 @@ import themesImg from "@/assets/mega-menu/v3/themes-occasions.jpg";
  */
 
 const OPEN_DELAY = 60;
-const CLOSE_DELAY = 180;
+const CLOSE_DELAY = 160;
 const TILE_LIMIT = 6;
 const PANEL_MAX_WIDTH = 1180;
 const VIEWPORT_PAD = 16;
@@ -316,10 +316,16 @@ function CategoryTrigger({
       <Icon className={`h-4 w-4 ${Theme.navIconClass} drop-shadow-[0_1px_0_rgba(0,0,0,0.25)]`} aria-hidden strokeWidth={2.25} />
       <span className="whitespace-nowrap">{cat.name}</span>
       {(cat.children?.length ?? 0) > 0 && (
-        <ChevronDown className={`h-3.5 w-3.5 opacity-80 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} aria-hidden />
+        <ChevronDown
+          className={`h-3.5 w-3.5 opacity-70 transition-transform duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${isOpen ? "rotate-180 opacity-100" : ""}`}
+          aria-hidden
+        />
       )}
       {isOpen && (
-        <span aria-hidden className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-background/90" />
+        <span
+          aria-hidden
+          className="absolute inset-x-3 -bottom-px h-[2px] rounded-full bg-background/95 animate-[underlineIn_320ms_cubic-bezier(0.16,1,0.3,1)_forwards] origin-left"
+        />
       )}
     </button>
   );
@@ -366,20 +372,23 @@ function CategoryPanel({
         left: anchorLeft,
         width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
         transitionProperty: "opacity, transform",
-        transitionDuration: "420ms",
+        transitionDuration: "360ms",
         transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
         transformOrigin: "top left",
         opacity: isOpen ? 1 : 0,
         transform: isOpen
           ? "translateY(0) scale(1)"
-          : "translateY(-10px) scale(0.98)",
+          : "translateY(-6px) scale(0.985)",
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
-      className="fixed z-40 overflow-hidden rounded-2xl border border-header-border/70 bg-card text-foreground shadow-[0_30px_70px_-30px_rgba(15,25,45,0.45)] ring-1 ring-foreground/[0.04]"
+      className="fixed z-40 overflow-hidden rounded-[20px] border border-header-border/60 bg-card/95 text-foreground shadow-[0_24px_60px_-24px_rgba(15,25,45,0.35),0_2px_8px_-2px_rgba(15,25,45,0.06)] ring-1 ring-foreground/[0.04] backdrop-blur-xl supports-[backdrop-filter]:bg-card/85"
     >
-      {/* Top accent bar tied to the active category */}
-      <span aria-hidden className={`block h-[3px] w-full ${theme.accentBar} transition-colors duration-500`} />
+      {/* Hairline accent — subtle, premium, not a candy bar */}
+      <span
+        aria-hidden
+        className={`block h-[2px] w-full ${theme.accentBar} opacity-90 transition-colors duration-500`}
+      />
 
       {/* Inner content keyed by slug = cross-fade on switch */}
       <PanelContent key={renderedSlug ?? "empty"} slug={renderedSlug} cat={cat} theme={theme} onClose={onClose} />
@@ -420,8 +429,8 @@ function PanelContent({
     <div
       style={{
         opacity: mounted ? 1 : 0,
-        transform: mounted ? "translateY(0)" : "translateY(6px)",
-        transition: "opacity 360ms cubic-bezier(0.16,1,0.3,1), transform 360ms cubic-bezier(0.16,1,0.3,1)",
+        transform: mounted ? "translateY(0)" : "translateY(4px)",
+        transition: "opacity 320ms cubic-bezier(0.16,1,0.3,1), transform 320ms cubic-bezier(0.16,1,0.3,1)",
       }}
     >
       {hasChildren ? (
@@ -473,21 +482,18 @@ function PanelContent({
         </div>
       )}
 
-      <div className="flex flex-col items-center justify-between gap-3 border-t border-header-border/60 bg-muted/30 px-6 py-3.5 sm:flex-row">
-        <p className="inline-flex items-center gap-2.5 text-[12px] text-foreground/65">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
-          </span>
-          Same-day balloon delivery across <span className="font-bold text-foreground">Tampa Bay</span>
+      <div className="flex flex-col items-center justify-between gap-3 border-t border-header-border/50 bg-muted/20 px-6 py-3 sm:flex-row">
+        <p className="inline-flex items-center gap-2 text-[12px] text-foreground/65">
+          <span className="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_3px_hsl(var(--party-green)/0.12)]" aria-hidden />
+          Same-day balloon delivery across <span className="font-semibold text-foreground">Tampa Bay</span>
         </p>
         <Link
           to="/shop"
           onClick={onClose}
-          className="group inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-background shadow-[0_4px_0_rgba(0,0,0,0.15)] transition-all hover:-translate-y-0.5 hover:bg-party-green hover:shadow-[0_6px_0_rgba(0,0,0,0.18)] active:translate-y-0.5 active:shadow-[0_2px_0_rgba(0,0,0,0.15)]"
+          className="group inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-background transition-all duration-300 hover:bg-party-green"
         >
           Shop all products
-          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
         </Link>
       </div>
     </div>
@@ -517,99 +523,99 @@ function PremiumPanel({
   const colB = tiles.slice(mid);
 
   return (
-    <div className="grid grid-cols-[260px_minmax(0,1fr)_260px] min-h-[440px]">
+    <div className="grid grid-cols-[260px_minmax(0,1fr)_260px] min-h-[420px]">
       {/* LEFT — Featured Hero */}
       <Link
         to={theme.href}
         onClick={onClose}
-        className="group relative overflow-hidden border-r border-header-border/60"
+        className="group relative overflow-hidden border-r border-header-border/50"
       >
         <img
           src={theme.image}
           alt={theme.title}
           loading="eager"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
         />
         <span
           aria-hidden
-          className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent"
+          className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"
         />
         <div className="relative flex h-full flex-col justify-end p-7">
-          <span className="mb-2 text-[10px] font-bold uppercase tracking-[0.25em] text-white/75">
+          <span className="mb-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-white/75">
             {theme.eyebrow}
           </span>
           <h3
-            className="mb-5 text-[22px] italic leading-tight text-white"
+            className="mb-5 text-[22px] italic leading-tight text-white/95"
             style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
           >
             {theme.title}
           </h3>
-          <span className="inline-flex w-fit items-center gap-2 bg-white px-5 py-2.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-foreground transition-colors group-hover:bg-slate-100">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground shadow-[0_8px_20px_-10px_rgba(0,0,0,0.5)] transition-all duration-300 group-hover:bg-white group-hover:translate-x-0.5">
             {theme.cta}
-            <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5" />
+            <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-1" />
           </span>
         </div>
       </Link>
 
       {/* CENTER — Structured catalog */}
-      <div className="grid grid-cols-2 gap-x-10 gap-y-8 px-10 py-9 bg-card">
+      <div className="grid grid-cols-2 gap-x-10 gap-y-8 px-10 py-9">
         <CatalogColumn
-          label={`Shop ${cat.name}`}
+          label={cat.name}
           items={colA}
           parentSlug={cat.slug}
           onClose={onClose}
         />
         <div className="flex flex-col">
           <CatalogColumn
-            label="Specialty Curation"
+            label="More to explore"
             items={colB}
             parentSlug={cat.slug}
             onClose={onClose}
           />
-          <div className="mt-auto pt-8 border-t border-header-border/40">
+          <div className="mt-auto pt-7 border-t border-header-border/40">
             <Link
               to={categoryHref(cat.slug)}
               onClick={onClose}
-              className="group inline-flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.22em] text-party-green transition-all hover:translate-x-1"
+              className="group inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-party-green transition-transform duration-300 hover:translate-x-1"
             >
               {hiddenCount > 0 ? `See all ${totalChildren} ${cat.name.toLowerCase()}` : `See all ${cat.name.toLowerCase()}`}
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
           </div>
         </div>
       </div>
 
-      {/* RIGHT — Editorial story rail */}
-      <div className="flex flex-col border-l border-header-border/60 bg-muted/30 p-7">
-        <div className="mb-5 h-36 overflow-hidden">
+      {/* RIGHT — Editorial rail */}
+      <div className="flex flex-col border-l border-header-border/50 bg-muted/25 p-7">
+        <div className="mb-5 h-36 overflow-hidden rounded-[6px]">
           <img
             src={theme.image}
             alt=""
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03]"
           />
         </div>
         <h5
-          className="mb-3 text-[17px] italic leading-snug text-foreground"
+          className="mb-3 text-[18px] italic leading-snug text-foreground"
           style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
         >
           The Art of Celebration
         </h5>
-        <p className="mb-6 text-[12.5px] font-light leading-relaxed text-foreground/65">
+        <p className="text-[12.5px] font-light leading-relaxed text-foreground/65">
           {cat.hint
             ? `${cat.hint}. Curated for intimate gatherings and grand moments alike.`
             : `Curated ${cat.name.toLowerCase()} for intimate gatherings and grand moments alike.`}
         </p>
-        <div className="mt-auto border-t border-header-border/40 pt-4">
-          <p className="mb-1.5 text-[9px] font-bold uppercase tracking-[0.22em] text-foreground/40">
-            Stylist Note
-          </p>
-          <p className="text-[11.5px] italic leading-snug text-foreground/70">
-            Mix matte textures with high-shine metallics for depth in every arrangement.
-          </p>
-        </div>
+        <Link
+          to={theme.href}
+          onClick={onClose}
+          className="group mt-6 inline-flex w-fit items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground/75 transition-colors hover:text-party-green"
+        >
+          Explore the edit
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+        </Link>
       </div>
     </div>
   );
@@ -625,27 +631,31 @@ function CatalogColumn({
 }) {
   return (
     <div>
-      <h4 className="mb-7 border-b border-header-border/50 pb-3 text-[10px] font-bold uppercase tracking-[0.3em] text-foreground/45">
+      <h4 className="mb-6 border-b border-header-border/50 pb-3 text-[10px] font-semibold uppercase tracking-[0.3em] text-foreground/45">
         {label}
       </h4>
-      <ul className="space-y-5">
+      <ul className="space-y-[18px]">
         {items.map((child, idx) => {
           const count = child.children?.length ?? 0;
           return (
             <li
               key={child.slug}
-              className="opacity-0 animate-[megaIn_0.4s_ease-out_forwards]"
-              style={{ animationDelay: `${80 + idx * 40}ms` }}
+              className="opacity-0 animate-[megaIn_0.45s_cubic-bezier(0.16,1,0.3,1)_forwards]"
+              style={{ animationDelay: `${100 + idx * 45}ms` }}
             >
               <Link
                 to={categoryHref(parentSlug, child.slug)}
                 onClick={onClose}
-                className="group flex flex-col"
+                className="group flex flex-col gap-0.5"
               >
-                <span className="text-[14.5px] font-medium tracking-tight text-foreground transition-colors group-hover:text-party-green">
+                <span className="relative w-fit text-[14.5px] font-medium tracking-tight text-foreground transition-colors duration-300 group-hover:text-party-green">
                   {child.name}
+                  <span
+                    aria-hidden
+                    className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-party-green/70 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100"
+                  />
                 </span>
-                <span className="mt-0.5 text-[10.5px] font-medium uppercase tracking-[0.14em] text-foreground/40">
+                <span className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-foreground/40">
                   {count > 0 ? `${count} ${count === 1 ? "style" : "styles"}` : "Shop the edit"}
                 </span>
               </Link>
