@@ -382,7 +382,7 @@ function CategoryPanel({
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
-      className="fixed z-40 overflow-hidden rounded-[20px] border border-header-border/60 bg-card/95 text-foreground shadow-[0_24px_60px_-24px_rgba(15,25,45,0.35),0_2px_8px_-2px_rgba(15,25,45,0.06)] ring-1 ring-foreground/[0.04] backdrop-blur-xl supports-[backdrop-filter]:bg-card/85"
+      className="fixed z-40 overflow-hidden rounded-[20px] border border-header-border/70 bg-card text-foreground shadow-[0_28px_70px_-28px_rgba(15,25,45,0.28),0_2px_10px_-4px_rgba(15,25,45,0.08)]"
     >
       {/* Hairline accent — subtle, premium, not a candy bar */}
       <span
@@ -482,9 +482,9 @@ function PanelContent({
         </div>
       )}
 
-      <div className="flex flex-col items-center justify-between gap-3 border-t border-header-border/50 bg-muted/20 px-6 py-3 sm:flex-row">
+      <div className="flex flex-col items-center justify-between gap-3 border-t border-header-border/60 bg-muted px-6 py-3 sm:flex-row">
         <p className="inline-flex items-center gap-2 text-[12px] text-foreground/65">
-          <span className="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_3px_hsl(var(--party-green)/0.12)]" aria-hidden />
+          <span className="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
           Same-day balloon delivery across <span className="font-semibold text-foreground">Tampa Bay</span>
         </p>
         <Link
@@ -587,7 +587,7 @@ function PremiumPanel({
       </div>
 
       {/* RIGHT — Editorial rail */}
-      <div className="flex flex-col border-l border-header-border/50 bg-muted/25 p-7">
+      <div className="flex flex-col border-l border-header-border/70 bg-muted p-7">
         <div className="mb-5 h-36 overflow-hidden rounded-[6px]">
           <img
             src={theme.image}
