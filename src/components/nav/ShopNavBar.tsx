@@ -447,7 +447,7 @@ function PanelContent({
         // No-children fallback (Custom Printing)
         <div className="grid grid-cols-[360px_1fr]">
           <div className="p-5">
-            <div className="relative h-full min-h-[320px] overflow-hidden rounded-2xl bg-muted/30 ring-1 ring-foreground/5 shadow-[0_20px_40px_-20px_rgba(20,30,50,0.4)]">
+            <div className="relative h-full min-h-[320px] overflow-hidden rounded-2xl bg-muted ring-1 ring-foreground/5 shadow-[0_20px_40px_-20px_rgba(20,30,50,0.4)]">
               <img src={theme.image} alt={theme.title} loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
               <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-foreground/10" />
             </div>
