@@ -123,7 +123,7 @@ const Hero = () => {
                 muted
                 playsInline
                 preload="auto"
-                aria-label="America 250 — Memorial Day · Honor · Remember · Never Forget"
+                aria-label="America 250 — 4th of July · Patriotic collection"
                 className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
             </HeroCard>
