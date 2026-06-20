@@ -2,7 +2,7 @@ import { useId, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
-import heroSummer from "@/assets/hero-summer.jpg";
+import heroFloridaSummer from "@/assets/hero-florida-summer.jpg.asset.json";
 
 type HeroCardProps = {
   href: string;
@@ -77,49 +77,51 @@ const Hero = () => {
 
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
         <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]">
-          {/* Left: Summer collection hero card */}
+          {/* Left: Florida Summer collection hero card */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
               href="/shop/seasonal-holiday"
-              label="Shop the Summer collection"
+              label="Shop the Florida Summer collection"
               cta="Shop Summer"
-              backgroundClass="bg-[#fce7c8]"
+              backgroundClass="bg-[#d4f1f4]"
             >
               <img
-                src={heroSummer}
-                alt="Tropical poolside balloon bouquet in coral, gold, turquoise and hot pink"
+                src={heroFloridaSummer.url}
+                alt="Vibrant Florida summer pool party scene with tropical balloons, palm trees, and party products"
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
+                width={1920}
+                height={1024}
                 className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
 
-              {/* Sun-glow wash for legibility */}
+              {/* Tropical wash for legibility */}
               <div
                 aria-hidden
-                className="absolute inset-0 bg-gradient-to-tr from-[#0b1f2a]/35 via-transparent to-[#ffb066]/25"
+                className="absolute inset-0 bg-gradient-to-tr from-[#006d77]/30 via-transparent to-[#ff7f50]/20"
               />
 
               {/* Editorial copy block */}
               <div className="absolute inset-y-0 right-0 z-10 flex w-[58%] flex-col justify-center px-4 sm:px-5 md:px-8 lg:px-10 text-right">
                 <p className="font-sans text-[10px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.42em] text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]">
-                  Now in season
+                  Sunshine State Vibes
                 </p>
                 <p className="mt-2 font-display leading-[0.92] tracking-[-0.015em] text-white text-[clamp(34px,7vw,68px)] lg:text-[68px] drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
-                  Summer
+                  Florida
                   <br />
                   <span
                     className="bg-clip-text text-transparent"
                     style={{
                       backgroundImage:
-                        "linear-gradient(180deg,#ffe2a8 0%,#f0a44d 100%)",
+                        "linear-gradient(180deg,#fff8dc 0%,#ffb347 100%)",
                     }}
                   >
-                    Soirée
+                    Summer
                   </span>
                 </p>
-                <div className="mt-3 ml-auto h-px w-16 bg-gradient-to-l from-white/80 to-transparent" />
-                <p className="mt-3 ml-auto max-w-[22ch] font-sans text-[clamp(10px,1.2vw,12px)] uppercase tracking-[0.28em] text-white/85">
+                <div className="mt-3 ml-auto h-px w-20 bg-gradient-to-l from-white/80 to-transparent" />
+                <p className="mt-3 ml-auto max-w-[24ch] font-sans text-[clamp(10px,1.2vw,12px)] uppercase tracking-[0.28em] text-white/90">
                   Pool · Beach · Backyard parties
                 </p>
               </div>
