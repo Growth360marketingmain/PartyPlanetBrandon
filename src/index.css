@@ -32,14 +32,14 @@ All colors MUST be HSL.
     --bg-warm: 39 18% 92%;
     --border-subtle: 39 14% 86%;
 
-    /* Ink — primary brand accent (replaces sage) */
-    --sage: 0 0% 11%;
+    /* Emerald — brand accent (over Paper & Ink) */
+    --sage: 158 64% 24%;
     --sage-foreground: 43 22% 95%;
-    --sage-soft: 39 18% 89%;
+    --sage-soft: 150 32% 92%;
 
-    /* Deep ink / footer (replaces party-green) */
-    --party-green: 0 0% 11%;
-    --party-green-deep: 0 0% 5%;
+    /* Deep emerald / footer / header strip */
+    --party-green: 158 70% 18%;
+    --party-green-deep: 162 80% 11%;
 
     /* Subtle warm accent (kept neutral for Paper & Ink) */
     --gold: 0 0% 18%;
