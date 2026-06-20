@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type ComponentType,
+  type KeyboardEvent as ReactKeyboardEvent,
   type SVGProps,
 } from "react";
 import { Link } from "react-router-dom";
@@ -171,10 +172,15 @@ const TILE_CHIPS = [
 export const ShopNavBar = () => {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const [anchorLeft, setAnchorLeft] = useState<number>(0);
+  const [openedByKeyboard, setOpenedByKeyboard] = useState(false);
   const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
   const triggersRef = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const { catalog } = useHydratedCatalog();
+
+  const PANEL_ID = "shop-mega-panel";
+  const triggerId = (slug: string) => `shop-trigger-${slug}`;
 
   const clearTimers = () => {
     if (openTimer.current) window.clearTimeout(openTimer.current);
@@ -195,17 +201,59 @@ export const ShopNavBar = () => {
     setAnchorLeft(left);
   };
 
-  const scheduleOpen = (slug: string) => {
+  const scheduleOpen = (slug: string, opts?: { keyboard?: boolean }) => {
     clearTimers();
     openTimer.current = window.setTimeout(() => {
       positionForSlug(slug);
       setOpenSlug(slug);
+      setOpenedByKeyboard(!!opts?.keyboard);
     }, OPEN_DELAY);
   };
   const scheduleClose = () => {
     clearTimers();
     closeTimer.current = window.setTimeout(() => setOpenSlug(null), CLOSE_DELAY);
   };
+
+  const openImmediate = (slug: string, opts?: { keyboard?: boolean }) => {
+    clearTimers();
+    positionForSlug(slug);
+    setOpenSlug(slug);
+    setOpenedByKeyboard(!!opts?.keyboard);
+  };
+
+  const closeAndReturnFocus = () => {
+    const slug = openSlug;
+    clearTimers();
+    setOpenSlug(null);
+    setOpenedByKeyboard(false);
+    if (slug) {
+      const el = triggersRef.current.get(slug);
+      el?.focus();
+    }
+  };
+
+  // Move focus across top-level triggers.
+  const focusSiblingTrigger = (slug: string, dir: 1 | -1) => {
+    const idx = catalog.findIndex((c) => c.slug === slug);
+    if (idx === -1) return;
+    const next = (idx + dir + catalog.length) % catalog.length;
+    const nextSlug = catalog[next]?.slug;
+    if (!nextSlug) return;
+    const el = triggersRef.current.get(nextSlug);
+    el?.focus();
+    // If a menu was already open, hop to the new one
+    if (openSlug) openImmediate(nextSlug, { keyboard: true });
+  };
+
+  // After keyboard-open, move focus into the first tile.
+  useEffect(() => {
+    if (!openSlug || !openedByKeyboard) return;
+    const id = window.requestAnimationFrame(() => {
+      const first = panelRef.current?.querySelector<HTMLElement>("[data-mega-tile]");
+      first?.focus();
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [openSlug, openedByKeyboard]);
 
   // Reposition on resize while open.
   useEffect(() => {
@@ -218,10 +266,16 @@ export const ShopNavBar = () => {
 
   useEffect(() => clearTimers, []);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpenSlug(null); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && openSlug) {
+        e.preventDefault();
+        closeAndReturnFocus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openSlug]);
 
   // Preload all hero images so switching categories cross-fades instantly.
   const preloadedRef = useRef(false);
@@ -251,21 +305,50 @@ export const ShopNavBar = () => {
       className="flex items-stretch h-full"
       onMouseLeave={scheduleClose}
     >
-      <ul className="flex items-stretch gap-0.5">
+      <ul className="flex items-stretch gap-0.5" role="menubar" aria-label="Shop categories">
         {catalog.map((cat) => (
-          <li key={cat.slug} className="flex">
+          <li key={cat.slug} className="flex" role="none">
             <CategoryTrigger
               cat={cat}
               isOpen={openSlug === cat.slug}
+              triggerId={triggerId(cat.slug)}
+              panelId={PANEL_ID}
               triggerRef={registerTrigger(cat.slug)}
               onEnter={() => { preloadAll(); scheduleOpen(cat.slug); }}
-              onFocus={() => { preloadAll(); scheduleOpen(cat.slug); }}
+              onFocus={() => { preloadAll(); }}
               onClick={() => {
                 if (openSlug === cat.slug) {
                   setOpenSlug(null);
+                  setOpenedByKeyboard(false);
                 } else {
-                  positionForSlug(cat.slug);
-                  setOpenSlug(cat.slug);
+                  openImmediate(cat.slug);
+                }
+              }}
+              onKeyNav={(e) => {
+                switch (e.key) {
+                  case "ArrowRight":
+                    e.preventDefault();
+                    focusSiblingTrigger(cat.slug, 1);
+                    break;
+                  case "ArrowLeft":
+                    e.preventDefault();
+                    focusSiblingTrigger(cat.slug, -1);
+                    break;
+                  case "ArrowDown":
+                  case "Enter":
+                  case " ":
+                    if ((cat.children?.length ?? 0) > 0) {
+                      e.preventDefault();
+                      openImmediate(cat.slug, { keyboard: true });
+                    }
+                    break;
+                  case "Escape":
+                    if (openSlug === cat.slug) {
+                      e.preventDefault();
+                      setOpenSlug(null);
+                      setOpenedByKeyboard(false);
+                    }
+                    break;
                 }
               }}
             />
@@ -274,19 +357,28 @@ export const ShopNavBar = () => {
       </ul>
 
       <CategoryPanel
+        ref={panelRef}
+        panelId={PANEL_ID}
+        labelledById={openSlug ? triggerId(openSlug) : undefined}
         slug={openSlug}
         anchorLeft={anchorLeft}
         catalog={catalog}
         onMouseEnter={clearTimers}
         onMouseLeave={scheduleClose}
         onClose={() => setOpenSlug(null)}
+        onRequestCloseAndReturnFocus={closeAndReturnFocus}
+        onArrowUpFromTopRow={() => {
+          const slug = openSlug;
+          if (!slug) return;
+          triggersRef.current.get(slug)?.focus();
+        }}
       />
     </nav>
   );
 };
 
 function CategoryTrigger({
-  cat, isOpen, onEnter, onFocus, onClick, triggerRef,
+  cat, isOpen, onEnter, onFocus, onClick, triggerRef, triggerId, panelId, onKeyNav,
 }: {
   cat: Category;
   isOpen: boolean;
@@ -294,20 +386,29 @@ function CategoryTrigger({
   onFocus: () => void;
   onClick: () => void;
   triggerRef: (el: HTMLButtonElement | null) => void;
+  triggerId: string;
+  panelId: string;
+  onKeyNav: (e: ReactKeyboardEvent<HTMLButtonElement>) => void;
 }) {
   const Theme = THEME[cat.slug] ?? FALLBACK_THEME;
   const Icon = Theme.icon;
+  const hasChildren = (cat.children?.length ?? 0) > 0;
   return (
     <button
       ref={triggerRef}
+      id={triggerId}
       type="button"
       data-cat-trigger={cat.slug}
+      role="menuitem"
       onMouseEnter={onEnter}
       onFocus={onFocus}
       onClick={onClick}
+      onKeyDown={onKeyNav}
       aria-expanded={isOpen}
-      aria-haspopup="true"
-      className={`relative inline-flex h-12 items-center gap-1.5 px-3.5 text-[13px] font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/60 ${
+      aria-haspopup={hasChildren ? "true" : undefined}
+      aria-controls={hasChildren ? panelId : undefined}
+      aria-label={hasChildren ? `${cat.name} — open menu` : cat.name}
+      className={`relative inline-flex h-12 items-center gap-1.5 px-3.5 text-[13px] font-semibold tracking-tight transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-party-green-deep focus-visible:ring-background ${
         isOpen
           ? "text-background bg-party-green-deep"
           : "text-background/95 hover:bg-party-green-deep/60 hover:text-background"
