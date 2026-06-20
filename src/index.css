@@ -19,31 +19,31 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* Emerald Prestige — warm parchment base, deep emerald + soft gold */
-    --background: 44 32% 97%;
-    --foreground: 160 22% 10%;
+    /* Paper & Ink — off-white parchment, rich ink black */
+    --background: 43 22% 95%;
+    --foreground: 0 0% 5%;
 
     /* Header-specific tokens */
-    --header-bg: 44 32% 97%;
-    --header-border: 150 12% 86%;
-    --header-muted: 160 8% 38%;
+    --header-bg: 43 22% 95%;
+    --header-border: 39 14% 84%;
+    --header-muted: 0 0% 35%;
 
     /* PDP-specific premium tokens */
-    --bg-warm: 44 30% 95%;
-    --border-subtle: 150 10% 88%;
+    --bg-warm: 39 18% 92%;
+    --border-subtle: 39 14% 86%;
 
-    /* Emerald — primary brand accent (refined, premium) */
-    --sage: 158 64% 24%;
-    --sage-foreground: 44 32% 97%;
-    --sage-soft: 150 32% 90%;
+    /* Ink — primary brand accent (replaces sage) */
+    --sage: 0 0% 11%;
+    --sage-foreground: 43 22% 95%;
+    --sage-soft: 39 18% 89%;
 
-    /* Deep party / footer */
-    --party-green: 158 70% 18%;
-    --party-green-deep: 162 80% 11%;
+    /* Deep ink / footer (replaces party-green) */
+    --party-green: 0 0% 11%;
+    --party-green-deep: 0 0% 5%;
 
-    /* Champagne gold — luxury accent */
-    --gold: 42 55% 54%;
-    --gold-soft: 44 60% 88%;
+    /* Subtle warm accent (kept neutral for Paper & Ink) */
+    --gold: 0 0% 18%;
+    --gold-soft: 39 18% 89%;
 
     /* Promo banner: warm dusty blue, complements sage */
     --cream-banner: 200 35% 65%;

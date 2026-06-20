@@ -43,8 +43,8 @@ import themesImg from "@/assets/mega-menu/v3/themes-occasions.jpg";
 
 const OPEN_DELAY = 60;
 const CLOSE_DELAY = 160;
-const TILE_LIMIT = 10;
-const PANEL_MAX_WIDTH = 1180;
+const TILE_LIMIT = 12;
+const PANEL_MAX_WIDTH = 980;
 const VIEWPORT_PAD = 16;
 
 type AnyIcon =
@@ -384,11 +384,8 @@ function CategoryPanel({
       }}
       className="fixed z-40 overflow-hidden rounded-[20px] border border-header-border/70 bg-card text-foreground shadow-[0_28px_70px_-28px_rgba(15,25,45,0.28),0_2px_10px_-4px_rgba(15,25,45,0.08)]"
     >
-      {/* Hairline accent — subtle, premium, not a candy bar */}
-      <span
-        aria-hidden
-        className={`block h-[2px] w-full ${theme.accentBar} opacity-90 transition-colors duration-500`}
-      />
+      {/* Hairline ink accent */}
+      <span aria-hidden className="block h-px w-full bg-foreground/90" />
 
       {/* Inner content keyed by slug = cross-fade on switch */}
       <PanelContent key={renderedSlug ?? "empty"} slug={renderedSlug} cat={cat} theme={theme} onClose={onClose} />
@@ -517,109 +514,54 @@ function PremiumPanel({
   totalChildren: number;
   onClose: () => void;
 }) {
-  // Split tiles into two balanced columns for the catalog list.
-  const mid = Math.ceil(tiles.length / 2);
-  const colA = tiles.slice(0, mid);
-  const colB = tiles.slice(mid);
-
   return (
-    <div className="grid grid-cols-[240px_minmax(0,1fr)_240px]">
-      {/* LEFT — Featured Hero */}
-      <Link
-        to={theme.href}
-        onClick={onClose}
-        className="group relative overflow-hidden border-r border-header-border/50 min-h-[340px]"
-      >
-        <img
-          src={theme.image}
-          alt={theme.title}
-          loading="eager"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
-        />
-        <span
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"
-        />
-        <div className="relative flex h-full flex-col justify-end p-6">
-          <span className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.28em] text-white/75">
-            {theme.eyebrow}
-          </span>
-          <h3
-            className="mb-4 text-[20px] italic leading-tight text-white/95"
-            style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-          >
-            {theme.title}
-          </h3>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full bg-white px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground shadow-[0_8px_20px_-10px_rgba(0,0,0,0.5)] transition-all duration-300 group-hover:translate-x-0.5">
-            {theme.cta}
-            <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-1" />
-          </span>
-        </div>
-      </Link>
-
-      {/* CENTER — Structured catalog */}
-      <div className="grid grid-cols-2 gap-x-8 gap-y-5 px-7 py-6">
-        <CatalogColumn
-          label={cat.name}
-          items={colA}
-          parentSlug={cat.slug}
-          onClose={onClose}
-        />
-        <div className="flex flex-col">
-          <CatalogColumn
-            label="More to explore"
-            items={colB}
-            parentSlug={cat.slug}
-            onClose={onClose}
-          />
-          <div className="mt-5 pt-4 border-t border-header-border/40">
-            <Link
-              to={categoryHref(cat.slug)}
-              onClick={onClose}
-              className="group inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-party-green transition-transform duration-300 hover:translate-x-1"
-            >
-              {hiddenCount > 0 ? `See all ${totalChildren} ${cat.name.toLowerCase()}` : `See all ${cat.name.toLowerCase()}`}
-              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* RIGHT — Editorial rail */}
-      <div className="flex flex-col border-l border-header-border/70 bg-muted p-5">
-        <div className="mb-4 h-44 overflow-hidden rounded-[6px]">
-          <img
-            src={theme.image}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03]"
-          />
-        </div>
-        <span className="mb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.28em] text-party-green">
-          The Edit
+    <div className="px-6 py-6">
+      {/* Slim eyebrow */}
+      <div className="mb-4 flex items-baseline justify-between">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-foreground/45">
+          {cat.name}
         </span>
-        <h5
-          className="mb-2 text-[17px] italic leading-snug text-foreground"
-          style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-        >
-          The Art of Celebration
-        </h5>
-        <p className="text-[12px] leading-relaxed text-foreground/65">
-          {cat.hint
-            ? `${cat.hint}. Curated for intimate gatherings and grand moments alike.`
-            : `Curated ${cat.name.toLowerCase()} for intimate gatherings and grand moments alike.`}
-        </p>
         <Link
-          to={theme.href}
+          to={categoryHref(cat.slug)}
           onClick={onClose}
-          className="group mt-4 inline-flex w-fit items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground/75 transition-colors hover:text-party-green"
+          className="group inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.22em] text-foreground/70 transition-colors hover:text-foreground"
         >
-          Explore the edit
-          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+          {hiddenCount > 0 ? `View all ${totalChildren}` : "View all"}
+          <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-1" />
         </Link>
       </div>
+
+      {/* Compact card grid */}
+      <ul className="grid grid-cols-3 gap-2">
+        {tiles.map((child, idx) => {
+          const count = child.children?.length ?? 0;
+          return (
+            <li
+              key={child.slug}
+              className="opacity-0 animate-[megaIn_0.4s_cubic-bezier(0.16,1,0.3,1)_forwards]"
+              style={{ animationDelay: `${40 + idx * 22}ms` }}
+            >
+              <Link
+                to={categoryHref(cat.slug, child.slug)}
+                onClick={onClose}
+                className="group flex items-center justify-between gap-3 rounded-md border border-header-border/60 bg-background px-3.5 py-3 transition-all duration-200 hover:border-foreground hover:bg-foreground hover:text-background"
+              >
+                <span className="flex flex-col">
+                  <span className="text-[13.5px] font-medium tracking-tight leading-tight">
+                    {child.name}
+                  </span>
+                  {count > 0 && (
+                    <span className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-foreground/40 transition-colors group-hover:text-background/60">
+                      {count} {count === 1 ? "style" : "styles"}
+                    </span>
+                  )}
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-40 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
