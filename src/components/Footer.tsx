@@ -29,7 +29,7 @@ const COLUMNS: { title: string; accent: string; items: LinkItem[] }[] = [
       { label: "Shop All", href: "/shop" },
       { label: "Our Work", href: "#our-work" },
       { label: "Reviews", href: "#reviews" },
-      { label: "Same-Day Delivery", href: "#" },
+      { label: "Same-Day Delivery", href: "/contact" },
     ],
   },
   {
@@ -37,10 +37,10 @@ const COLUMNS: { title: string; accent: string; items: LinkItem[] }[] = [
     accent: "logo-blue",
     items: [
       { label: "Balloons", href: "/shop/balloons" },
-      { label: "Birthday", href: "/shop/birthday" },
+      { label: "Birthday", href: "/shop/birthdays" },
       { label: "Graduation", href: "/shop/graduation" },
       { label: "Costumes", href: "/shop/costumes" },
-      { label: "Seasonal & Holiday", href: "/shop/seasonal-holiday" },
+      { label: "Seasonal & Holiday", href: "/shop/seasonal" },
       { label: "Themes & Occasions", href: "/shop/themes-occasions" },
     ],
   },
@@ -48,11 +48,11 @@ const COLUMNS: { title: string; accent: string; items: LinkItem[] }[] = [
     title: "Help",
     accent: "logo-purple",
     items: [
-      { label: "Track Order", href: "#" },
-      { label: "Delivery Info", href: "#" },
-      { label: "Returns", href: "#" },
-      { label: "Contact", href: "#" },
-      { label: "FAQs", href: "#" },
+      { label: "Track Order", href: "/contact" },
+      { label: "Delivery Info", href: "/contact" },
+      { label: "Returns", href: "/contact" },
+      { label: "Contact", href: "/contact" },
+      { label: "FAQs", href: "/contact" },
     ],
   },
 ];
