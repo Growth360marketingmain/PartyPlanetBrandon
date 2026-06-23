@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { categoryHref } from "@/config/catalog";
 import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
+import { prefetchCategoryProducts } from "@/lib/woo";
+import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
 import balloonsImg from "@/assets/category-balloons.png";
 import birthdaysImg from "@/assets/category-birthdays.png";
 import costumesImg from "@/assets/category-costumes.png";
@@ -50,10 +52,21 @@ export const CategoryCardsRail = ({
           const bg = TILE_BG[cat.slug] ?? "hsl(var(--logo-yellow) / 0.14)";
           const img = TILE_IMG[cat.slug];
           const active = activeSlug === cat.slug;
+          const warm = () => {
+            const editorial = EDITORIAL_TO_WOO[cat.slug as EditorialSlug];
+            if (editorial) {
+              prefetchCategoryProducts({ categories: editorial, includeChildren: true });
+            } else {
+              prefetchCategoryProducts({ category: cat.slug, includeChildren: true });
+            }
+          };
           return (
             <Link
               key={cat.slug}
               to={categoryHref(cat.slug)}
+              onMouseEnter={warm}
+              onFocus={warm}
+              onTouchStart={warm}
               className={`group relative flex h-full min-h-[200px] flex-col items-center justify-between gap-3 overflow-hidden rounded-2xl border bg-card px-4 pt-6 pb-5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-[0_20px_40px_-24px_rgba(15,23,42,0.28)] ${
                 active ? "border-foreground/30 shadow-[0_8px_20px_-12px_rgba(15,23,42,0.25)]" : "border-foreground/10"
               }`}
