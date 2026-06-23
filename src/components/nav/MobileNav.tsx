@@ -505,6 +505,21 @@ const CategoryLevel = ({
 };
 
 /* ─── Search results ─── */
+const Highlight = ({ text, query }: { text: string; query: string }) => {
+  if (!query) return <>{text}</>;
+  const i = text.toLowerCase().indexOf(query.toLowerCase());
+  if (i === -1) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, i)}
+      <mark className="bg-[hsl(var(--gold))]/20 text-foreground rounded-sm px-0.5">
+        {text.slice(i, i + query.length)}
+      </mark>
+      {text.slice(i + query.length)}
+    </>
+  );
+};
+
 const SearchResults = ({
   results,
   onPick,
@@ -522,7 +537,7 @@ const SearchResults = ({
     );
   }
   return (
-    <ul className="divide-y divide-header-border/50">
+    <ul className="divide-y divide-stone-100 px-2">
       {results.map(({ chain, node }) => {
         const breadcrumb = chain.slice(0, -1).join(" › ");
         return (
@@ -530,10 +545,12 @@ const SearchResults = ({
             <Link
               to={categoryHref(...chain)}
               onClick={onPick}
-              className="flex min-h-14 items-center gap-3 px-4 py-3 active:bg-party-green/5"
+              className="flex min-h-14 items-center gap-3 px-3 py-3 rounded-md transition-colors active:bg-party-green/5 hover:bg-stone-50"
             >
               <div className="flex-1 min-w-0">
-                <div className="text-[14.5px] font-medium text-foreground">{node.name}</div>
+                <div className="text-[14.5px] font-medium text-foreground">
+                  <Highlight text={node.name} query={query} />
+                </div>
                 {breadcrumb && (
                   <div className="mt-0.5 truncate text-[11.5px] text-foreground/50">
                     {breadcrumb}
