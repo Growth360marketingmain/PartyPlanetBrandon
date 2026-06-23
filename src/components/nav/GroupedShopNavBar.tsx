@@ -159,23 +159,35 @@ export const GroupedShopNavBar = () => {
       </ul>
 
       {/* Right side — Studio links (visually separated from category nav) */}
-      <div className="flex items-center gap-2 pr-1">
+      <div className="flex items-center gap-2 pl-3 pr-1">
         <span
           aria-hidden
-          className="mr-1 h-6 w-px bg-background/25"
+          className="mr-1 h-7 w-px bg-gradient-to-b from-transparent via-background/35 to-transparent"
         />
         <Link
           to="/balloon-book"
-          className="group inline-flex h-9 items-center gap-1.5 rounded-full border border-background/30 bg-background/[0.06] px-4 text-[11.5px] font-bold uppercase tracking-[0.14em] text-background/90 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-background/70 hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/60"
+          className="group relative inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-background/35 bg-background/[0.08] pl-3 pr-4 text-[11.5px] font-bold uppercase tracking-[0.16em] text-background backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-background hover:bg-background hover:text-foreground hover:shadow-[0_12px_24px_-12px_rgba(0,0,0,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/70"
         >
-          <BookOpen className="h-3.5 w-3.5" aria-hidden strokeWidth={2.25} />
+          <span className="grid h-5 w-5 place-items-center rounded-full bg-background/20 text-background transition-colors group-hover:bg-party-green group-hover:text-background">
+            <BookOpen className="h-3 w-3" aria-hidden strokeWidth={2.5} />
+          </span>
           Balloon Book
         </Link>
         <Link
           to="/balloon-menu"
-          className="group inline-flex h-9 items-center gap-1.5 rounded-full bg-background px-4 text-[11.5px] font-bold uppercase tracking-[0.14em] text-foreground shadow-[0_8px_18px_-10px_rgba(15,25,45,0.5)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-10px_rgba(15,25,45,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/70"
+          className="group relative inline-flex h-9 items-center gap-2 overflow-hidden whitespace-nowrap rounded-full pl-3 pr-4 text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-foreground shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] ring-1 ring-background/40 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)] hover:ring-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/80"
+          style={{
+            backgroundImage:
+              "linear-gradient(135deg, hsl(var(--background)) 0%, hsl(var(--background)) 55%, hsl(var(--sage-soft)) 100%)",
+          }}
         >
-          <ClipboardList className="h-3.5 w-3.5 text-party-green" aria-hidden strokeWidth={2.25} />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 -left-10 w-10 -skew-x-12 bg-background/70 opacity-0 transition-all duration-500 group-hover:left-[120%] group-hover:opacity-60"
+          />
+          <span className="grid h-5 w-5 place-items-center rounded-full bg-party-green text-background">
+            <ClipboardList className="h-3 w-3" aria-hidden strokeWidth={2.75} />
+          </span>
           Balloon Menu
         </Link>
       </div>
