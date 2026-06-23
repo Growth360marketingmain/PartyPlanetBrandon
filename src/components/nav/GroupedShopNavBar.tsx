@@ -14,6 +14,7 @@ import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import featuredBg from "@/assets/featured-party-bg.png.asset.json";
 import themesOccasionsBg from "@/assets/themes-occasions-featured.png.asset.json";
 import birthdaysBg from "@/assets/birthdays-featured.png.asset.json";
+import shopByColorBg from "@/assets/shop-by-color-featured.png.asset.json";
 import {
   useLiveWooCategories,
   type LiveWooNode,
@@ -56,6 +57,7 @@ const colorForSlug = (slug: string) => {
 const FEATURED_BG: Record<string, { url: string; bgColor: string }> = {
   "themes-occasions": { url: themesOccasionsBg.url, bgColor: "hsl(150, 30%, 95%)" },
   "birthdays": { url: birthdaysBg.url, bgColor: "hsl(160, 15%, 94%)" },
+  "shop-by-color": { url: shopByColorBg.url, bgColor: "hsl(165, 15%, 93%)" },
 };
 const defaultFeatured = { url: featuredBg.url, bgColor: "hsl(150, 30%, 95%)" };
 const featuredFor = (slug: string) => FEATURED_BG[slug] ?? defaultFeatured;
