@@ -48,18 +48,36 @@ const Header = () => {
 
       {/* Row 2 — Main: logo · search · hotline · cart */}
       <div className="relative bg-header">
-        <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-3.5 md:py-5">
+        <div className="mx-auto w-full max-w-[1450px] px-4 sm:px-5 md:px-6 py-3 md:py-4 lg:py-5">
           <div className="flex items-center justify-between gap-3 sm:gap-4 lg:gap-8">
             <BrandLogo size="default" />
 
             {/* Live search (desktop/tablet) — premium pill */}
             <div className="hidden md:block flex-1 max-w-3xl">
-              <div className="relative rounded-full shadow-[0_8px_24px_-14px_rgba(15,30,60,0.25)]">
+              <div className="relative rounded-full shadow-[0_6px_20px_-14px_rgba(15,30,60,0.22)]">
                 <LiveSearch />
               </div>
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              {/* Tablet cart pill (md only, hidden on lg) */}
+              <button
+                type="button"
+                onClick={openCart}
+                aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
+                className="relative hidden md:inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-full border border-header-border bg-white text-foreground/80 shadow-[0_4px_14px_-8px_rgba(15,30,60,0.20)] transition-all duration-200 hover:-translate-y-0.5 hover:text-foreground"
+              >
+                <ShoppingCart className="h-[18px] w-[18px]" aria-hidden strokeWidth={2.1} />
+                {count > 0 && (
+                  <span
+                    aria-hidden
+                    className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-badge-red px-1 text-[10px] font-extrabold text-white ring-2 ring-white"
+                  >
+                    {count}
+                  </span>
+                )}
+              </button>
+
               {/* Hotline (desktop) */}
               <a
                 href="tel:8133247325"
@@ -107,7 +125,7 @@ const Header = () => {
           </div>
 
           {/* Mobile live search */}
-          <div className="mt-3 md:hidden">
+          <div className="mt-2.5 md:hidden">
             <LiveSearch variant="compact" placeholder="Search for products…" />
           </div>
         </div>
