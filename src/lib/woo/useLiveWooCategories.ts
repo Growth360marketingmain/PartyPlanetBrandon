@@ -36,6 +36,12 @@ const EMPTY: State = {
  */
 export function useLiveWooCategories(): State {
   const [state, setState] = useState<State>(EMPTY);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const onInv = () => setTick((t) => t + 1);
+    window.addEventListener("storefront:invalidate", onInv);
+    return () => window.removeEventListener("storefront:invalidate", onInv);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,7 +85,7 @@ export function useLiveWooCategories(): State {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [tick]);
 
   return state;
 }
