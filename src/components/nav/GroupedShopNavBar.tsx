@@ -69,7 +69,7 @@ export const GroupedShopNavBar = () => {
     clearTimers();
     openTimer.current = window.setTimeout(() => {
       positionFor(slug);
-      setOpenSlug(slub);
+      setOpenSlug(slug);
     }, OPEN_DELAY);
   };
   const scheduleClose = () => {
