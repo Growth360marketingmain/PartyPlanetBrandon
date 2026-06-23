@@ -126,10 +126,10 @@ export const GroupedShopNavBar = () => {
   return (
     <nav
       aria-label="Shop"
-      className="flex w-full items-center justify-between gap-4 rounded-full border border-[hsl(155,30%,88%)] bg-white px-2.5 py-1.5 shadow-[0_10px_30px_-12px_rgba(6,78,59,0.18)] font-rounded"
+      className="flex w-full items-center justify-between gap-2 rounded-full border border-[hsl(155,30%,88%)] bg-white px-2 py-1.5 shadow-[0_10px_30px_-12px_rgba(6,78,59,0.18)] font-rounded"
       onMouseLeave={scheduleClose}
     >
-      <ul className="flex items-center gap-0.5 min-w-0">
+      <ul className="flex items-center gap-0 min-w-0">
         {loading && hubs.length === 0 && (
           <li className="flex items-center px-4 text-[13px] text-foreground/60">
             Loading…
@@ -163,7 +163,7 @@ export const GroupedShopNavBar = () => {
                 }}
                 aria-expanded={isOpen}
                 aria-haspopup={hasChildren ? "true" : undefined}
-                className={`group/trigger relative inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-extrabold tracking-[-0.005em] whitespace-nowrap transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 ${
+                className={`group/trigger relative inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[12.5px] font-extrabold tracking-[-0.005em] whitespace-nowrap transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 ${
                   isOpen
                     ? "bg-[hsl(155,42%,38%)]/10 text-[hsl(155,48%,22%)]"
                     : "text-[hsl(155,48%,22%)] hover:bg-[hsl(155,42%,95%)] hover:text-[hsl(155,48%,18%)]"
@@ -202,16 +202,16 @@ export const GroupedShopNavBar = () => {
       <div className="flex items-center gap-2 shrink-0">
         <Link
           to="/balloon-book"
-          className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-gold px-4 text-[12px] font-black uppercase tracking-[0.08em] text-party-green-deep shadow-[0_4px_12px_-2px_hsl(var(--gold)/0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-4px_hsl(var(--gold)/0.6)] active:scale-[0.97]"
+          className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-gold px-3.5 text-[11px] font-black uppercase tracking-[0.08em] text-party-green-deep shadow-[0_4px_12px_-2px_hsl(var(--gold)/0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-4px_hsl(var(--gold)/0.6)] active:scale-[0.97]"
         >
-          <BookOpen className="h-[14px] w-[14px] transition-transform duration-200 group-hover:rotate-[-6deg]" aria-hidden strokeWidth={2.5} />
+          <BookOpen className="h-[13px] w-[13px] transition-transform duration-200 group-hover:rotate-[-6deg]" aria-hidden strokeWidth={2.5} />
           Balloon Book
         </Link>
         <Link
           to="/balloon-menu"
-          className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-party-green-deep px-4 text-[12px] font-black uppercase tracking-[0.08em] text-white shadow-[0_4px_12px_-2px_rgba(6,78,59,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[hsl(155,52%,18%)] hover:shadow-[0_8px_20px_-4px_rgba(6,78,59,0.45)] active:scale-[0.97]"
+          className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-party-green-deep px-3.5 text-[11px] font-black uppercase tracking-[0.08em] text-white shadow-[0_4px_12px_-2px_rgba(6,78,59,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[hsl(155,52%,18%)] hover:shadow-[0_8px_20px_-4px_rgba(6,78,59,0.45)] active:scale-[0.97]"
         >
-          <ClipboardList className="h-[14px] w-[14px] transition-transform duration-200 group-hover:rotate-[6deg]" aria-hidden strokeWidth={2.5} />
+          <ClipboardList className="h-[13px] w-[13px] transition-transform duration-200 group-hover:rotate-[6deg]" aria-hidden strokeWidth={2.5} />
           Balloon Menu
         </Link>
       </div>
