@@ -135,17 +135,15 @@ const Header = () => {
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-[3px]" style={{ background: "linear-gradient(180deg, hsl(var(--gold)) 0%, hsl(var(--gold)) 33%, transparent 33%, transparent 66%, hsl(var(--gold)/0.85) 66%)" }} />
       </div>
 
-      {/* Row 3 — Soft cheerful nav strip */}
+      {/* Row 3 — Floating emerald ribbon nav */}
       <div
-        className="hidden lg:block relative text-background font-rounded"
-        style={{ background: "linear-gradient(180deg, hsl(155 48% 32%) 0%, hsl(158 52% 26%) 100%)" }}
+        className="hidden lg:block relative font-rounded"
+        style={{ background: "linear-gradient(180deg, hsl(160 40% 97%) 0%, hsl(155 35% 94%) 100%)" }}
       >
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "radial-gradient(circle at 20% 50%, hsl(var(--gold)/0.45) 0%, transparent 40%), radial-gradient(circle at 80% 50%, hsl(var(--gold)/0.35) 0%, transparent 40%)" }} />
-        <div className="relative mx-auto flex h-14 w-full max-w-[1450px] items-stretch px-4 md:px-6">
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.5]" style={{ backgroundImage: "radial-gradient(circle at 12% 50%, hsl(var(--gold)/0.18) 0%, transparent 30%), radial-gradient(circle at 88% 50%, hsl(155 42% 38% / 0.10) 0%, transparent 35%)" }} />
+        <div className="relative mx-auto w-full max-w-[1450px] px-4 md:px-6 py-3">
           <GroupedShopNavBar />
         </div>
-        {/* soft gold double-line bottom border */}
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-[3px]" style={{ background: "linear-gradient(180deg, hsl(var(--gold)) 0%, hsl(var(--gold)) 33%, transparent 33%, transparent 66%, hsl(var(--gold)/0.85) 66%)" }} />
       </div>
     </header>
   );
