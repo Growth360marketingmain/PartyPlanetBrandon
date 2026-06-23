@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { iconForHub } from "@/lib/nav/hubIcons";
 import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
+import featuredBg from "@/assets/featured-party-bg.png.asset.json";
 import {
   useLiveWooCategories,
   type LiveWooNode,
@@ -388,7 +389,14 @@ function HubPanel({
           <aside className="col-span-12 p-6 md:col-span-4 md:p-6 md:pl-3">
             <div
               className="relative flex h-full flex-col justify-between overflow-hidden rounded-[18px] p-7"
-              style={{ background: "hsl(150, 35%, 93%)" }}
+              style={{
+                backgroundColor: "hsl(150, 35%, 93%)",
+                backgroundImage: `url(${featuredBg.url})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                backgroundRepeat: "no-repeat",
+                minHeight: 420,
+              }}
             >
               <div className="relative z-10">
                 <p className="text-[11px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
