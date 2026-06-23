@@ -135,10 +135,13 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
 
       <SheetContent
         side="left"
-        className="w-screen sm:max-w-[460px] bg-background p-0 flex flex-col gap-0 [&>button]:hidden"
+        className="w-screen sm:max-w-[440px] md:max-w-[520px] bg-background p-0 flex flex-col gap-0 [&>button]:hidden"
       >
         {/* Sticky header */}
-        <div className="relative z-10 border-b border-header-border bg-background/95 backdrop-blur">
+        <div
+          className="relative z-10 border-b border-header-border bg-background/95 backdrop-blur"
+          style={{ paddingTop: "env(safe-area-inset-top)" }}
+        >
           <div className="flex h-14 items-center justify-between px-3">
             {stack.length > 0 ? (
               <button
@@ -171,7 +174,7 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
           </div>
 
           {stack.length === 0 && (
-            <div className="px-4 pb-3 space-y-3">
+            <div className="px-4 pb-3.5 space-y-3">
               <label className="relative block">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
                 <input
@@ -179,7 +182,7 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search categories…"
-                  className="h-11 w-full rounded-full border border-header-border bg-muted/40 pl-10 pr-9 text-[14px] placeholder:text-foreground/40 focus:border-party-green focus:bg-background focus:outline-none focus:ring-2 focus:ring-party-green/15"
+                  className="h-11 w-full rounded-full border border-header-border/80 bg-muted/50 pl-10 pr-9 text-[14px] text-foreground placeholder:text-foreground/45 transition-colors focus:border-party-green focus:bg-background focus:outline-none focus:ring-2 focus:ring-party-green/15"
                 />
                 {query && (
                   <button
