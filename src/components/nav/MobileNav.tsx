@@ -287,7 +287,9 @@ const RootLevel = ({
         const Inner = (
           <div
             className={`group relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-foreground/5 shadow-sm transition-all active:scale-[0.98] ${
-              meta ? "" : "bg-muted/40"
+              meta
+                ? ""
+                : "bg-gradient-to-br from-sage-soft via-background to-muted"
             }`}
           >
             {meta && (
@@ -303,20 +305,29 @@ const RootLevel = ({
                 />
               </>
             )}
+            {!meta && (
+              <div aria-hidden className="absolute inset-0 grid place-items-center">
+                <span className="text-[42px] leading-none opacity-90">
+                  {cat.emoji ?? "✨"}
+                </span>
+              </div>
+            )}
             {cat.emoji && (
               <span
                 aria-hidden
-                className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-background/90 text-[18px] leading-none shadow-sm backdrop-blur"
+                className={`absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full text-[18px] leading-none shadow-sm backdrop-blur ${
+                  meta ? "bg-background/90" : "bg-background/95 ring-1 ring-foreground/5"
+                }`}
               >
                 {cat.emoji}
               </span>
             )}
-            <div className="absolute inset-x-0 bottom-0 p-3 text-background">
+            <div className={`absolute inset-x-0 bottom-0 p-3 ${meta ? "text-background" : "text-foreground"}`}>
               <p className="text-[14.5px] font-bold leading-tight tracking-tight">
                 {cat.name}
               </p>
               {cat.hint && (
-                <p className="mt-0.5 line-clamp-1 text-[11px] text-background/80">
+                <p className={`mt-0.5 line-clamp-1 text-[11px] ${meta ? "text-background/80" : "text-foreground/55"}`}>
                   {cat.hint}
                 </p>
               )}
