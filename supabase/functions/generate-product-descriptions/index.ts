@@ -200,22 +200,27 @@ async function runJob(supabase: ReturnType<typeof createClient>, runId: string, 
   const BATCH = 25;
   const CONCURRENCY = 5;
   const cap = limit ?? Number.POSITIVE_INFINITY;
+  let cursor = 0; // woo_id cursor to avoid re-fetching rows that failed this run
 
   try {
     while (processed + failed < cap) {
       const { data: rows, error } = await supabase
         .from("products")
         .select(
-          "id,woo_id,name,category_names,category_paths,brand,theme,character_name,occasion,holiday,color_family,size_norm,size_group,material,pack_count,balloon_type,inflation_type,shape,audience_gender,age_group,license,short_description",
+          "id,woo_id,name,category_names,category_paths,brand,theme,character_name,occasion,holiday,color_family,size_norm,size_group,material,pack_count,balloon_type,inflation_type,shape,audience_gender,age_group,license,short_description,full_payload",
         )
         .eq("status", "publish")
+        .gt("woo_id", cursor)
         .order("woo_id", { ascending: true })
         .limit(BATCH);
       if (error) throw new Error(`select: ${error.message}`);
-      const batch = (rows ?? []).filter(
+      const all = rows ?? [];
+      if (all.length === 0) break;
+      cursor = Number(all[all.length - 1].woo_id) || cursor;
+      const batch = all.filter(
         (r: any) => !r.short_description || String(r.short_description).trim().length < THIN,
-      ) as (ProductRow & { short_description: string | null })[];
-      if (batch.length === 0) break;
+      ) as (ProductRow & { short_description: string | null; full_payload: Record<string, unknown> | null })[];
+      if (batch.length === 0) continue;
 
       // Process with limited concurrency.
       let idx = 0;
@@ -235,23 +240,17 @@ async function runJob(supabase: ReturnType<typeof createClient>, runId: string, 
             }
             const short = copy.short_description.trim();
             const long = copy.description.trim();
-            // DB write — short_description column + full_payload.description.
-            const { error: upErr } = await supabase.rpc("noop_unused"); // placeholder removed below
-            void upErr;
+            // Merge into existing full_payload so we don't clobber Woo's other fields.
+            const mergedPayload = {
+              ...((p as any).full_payload && typeof (p as any).full_payload === "object" ? (p as any).full_payload : {}),
+              description: long,
+              short_description: short,
+            };
             const { error: dbErr } = await supabase
               .from("products")
-              .update({ short_description: short })
+              .update({ short_description: short, full_payload: mergedPayload as any })
               .eq("id", p.id);
             if (dbErr) throw new Error(`db: ${dbErr.message}`);
-            // Patch description into jsonb full_payload via separate raw update.
-            await supabase
-              .from("products")
-              .update({ full_payload: { description: long, short_description: short } as any })
-              .eq("id", p.id)
-              .select("id")
-              .single()
-              .then(() => undefined)
-              .catch(() => undefined);
             // Push to Woo (don't fail the row if Woo errors).
             try {
               await pushToWoo(p.woo_id, short, long);
