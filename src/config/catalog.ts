@@ -365,12 +365,6 @@ export const CATALOG: Category[] = [
     ],
   }),
 
-  c("sale", "Sale", {
-    emoji: "🏷️",
-    featured: true,
-    mode: "type",
-    hint: "Limited-time deals · Clearance",
-  }),
 ];
 
 /* -------------------------------------------------------------------------- */
