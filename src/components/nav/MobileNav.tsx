@@ -22,9 +22,12 @@ import {
   type Category,
   type CatalogMode,
   categoryHref,
-  flattenCategories,
-  getCategoriesByMode,
 } from "@/config/catalog";
+import {
+  useHydratedCatalog,
+  flattenIn,
+  topsByModeIn,
+} from "@/lib/woo/useWooCategories";
 import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import balloonsImg from "@/assets/mega-menu/v2/balloons.webp";
 import birthdaysImg from "@/assets/mega-menu/v2/birthdays.webp";
@@ -56,6 +59,7 @@ const META: Record<string, CatMeta> = {
 type Trigger = "hamburger" | "pill" | "tab";
 
 export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
+  const { catalog } = useHydratedCatalog();
   const [open, setOpen] = useState(false);
   const [stack, setStack] = useState<Category[]>([]);
   const [mode, setMode] = useState<CatalogMode>("type");
@@ -83,10 +87,10 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
 
   const searchResults = useMemo(() => {
     if (!isSearching) return [];
-    return flattenCategories()
+    return flattenIn(catalog)
       .filter(({ node }) => node.name.toLowerCase().includes(trimmed))
       .slice(0, 30);
-  }, [isSearching, trimmed]);
+  }, [isSearching, trimmed, catalog]);
 
   const close = () => setOpen(false);
   const navigate = () => close();
@@ -94,7 +98,7 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
   const back = () => setStack((s) => s.slice(0, -1));
 
   const current = stack[stack.length - 1];
-  const visibleTops = getCategoriesByMode(mode);
+  const visibleTops = topsByModeIn(catalog, mode);
   const rootSlug = stack[0]?.slug;
 
   return (
