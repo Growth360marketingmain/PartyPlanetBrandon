@@ -30,7 +30,14 @@ const Index = () => {
             sort="newest"
             shuffle
           />
-          <WooProductCategorySection title="Birthday Balloons" category="birthday-balloons" perPage={4} />
+          <WooProductCategorySection
+            title="Birthday Balloons"
+            category="birthday"
+            perPage={40}
+            displayCount={4}
+            sort="newest"
+            shuffle
+          />
           <WooProductCategorySection title="Balloon Bouquets" category="bouquets" perPage={4} />
           <WorkShowcase />
           <CustomerReviews />
