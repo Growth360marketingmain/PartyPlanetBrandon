@@ -16,7 +16,10 @@ import {
   Sheet,
   SheetContent,
   SheetTrigger,
+  SheetTitle,
+  SheetDescription,
 } from "@/components/ui/sheet";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import {
   type Category,
   type CatalogMode,
@@ -133,8 +136,15 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
 
       <SheetContent
         side="left"
+        aria-modal="true"
         className="w-screen sm:max-w-[440px] md:max-w-[520px] bg-white p-0 flex flex-col gap-0 [&>button]:hidden"
       >
+        <VisuallyHidden>
+          <SheetTitle>Browse categories</SheetTitle>
+          <SheetDescription>
+            Navigate the Party Planet store by type or occasion.
+          </SheetDescription>
+        </VisuallyHidden>
         {/* Sticky header */}
         <div
           className="relative z-10 bg-white"
