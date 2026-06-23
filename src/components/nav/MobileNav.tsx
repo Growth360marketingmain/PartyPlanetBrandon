@@ -374,9 +374,9 @@ const RootLevel = ({
     {/* Utility & footer band */}
     <div className="mt-auto bg-stone-50 px-5 py-6 space-y-6">
       <div className="grid grid-cols-2 gap-x-4 gap-y-3.5">
-        <UtilityLink href="#" icon={<User className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Account" />
-        <UtilityLink href="#" icon={<Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Wishlist" />
-        <UtilityLink href="#" icon={<MapPin className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Store Locator" />
+        <UtilityLink href="/auth" icon={<User className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Account" />
+        <UtilityLink href="/cart" icon={<Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Cart" />
+        <UtilityLink href="/contact" icon={<MapPin className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Store Locator" />
         <UtilityLink href="tel:8133247325" icon={<Phone className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Contact Us" />
       </div>
 
@@ -387,7 +387,7 @@ const RootLevel = ({
         <a href="/about" className="hover:text-foreground/70 transition-colors">About</a>
         <a href="/contact" className="hover:text-foreground/70 transition-colors">Delivery</a>
         <a href="/color-chart" className="hover:text-foreground/70 transition-colors">Color Chart</a>
-        <a href="#" className="hover:text-foreground/70 transition-colors">FAQ</a>
+        <a href="/contact" className="hover:text-foreground/70 transition-colors">FAQ</a>
       </div>
     </div>
   </div>

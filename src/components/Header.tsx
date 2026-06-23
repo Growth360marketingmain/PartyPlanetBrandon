@@ -7,7 +7,7 @@ import GroupedShopNavBar from "@/components/nav/GroupedShopNavBar";
 const utilRightLinks = [
   { label: "Color Chart", href: "/color-chart", Icon: Palette },
   { label: "Contact", href: "/contact", Icon: Phone },
-  { label: "FAQs", href: "#", Icon: HelpCircle },
+  { label: "FAQs", href: "/contact", Icon: HelpCircle },
   { label: "About", href: "/about", Icon: Info },
 ];
 
