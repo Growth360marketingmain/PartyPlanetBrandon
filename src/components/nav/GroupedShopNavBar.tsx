@@ -20,6 +20,7 @@ import seasonalBg from "@/assets/seasonal-featured.png.asset.json";
 import partySuppliesBg from "@/assets/party-supplies-featured.png.asset.json";
 import costumesBg from "@/assets/costumes-featured.png.asset.json";
 import costumeMask from "@/assets/costume-mask.png.asset.json";
+import partyPopper from "@/assets/party-popper.png.asset.json";
 import {
   useLiveWooCategories,
   type LiveWooNode,
@@ -194,9 +195,9 @@ export const GroupedShopNavBar = () => {
                     : "text-[hsl(220,55%,18%)] hover:bg-[hsl(var(--nav-surface-hover))] hover:text-[hsl(220,60%,12%)]"
                 }`}
               >
-                {hub.slug === "costumes" ? (
+                {hub.slug === "costumes" || hub.slug === "party-supplies" ? (
                   <img
-                    src={costumeMask.url}
+                    src={hub.slug === "costumes" ? costumeMask.url : partyPopper.url}
                     alt=""
                     aria-hidden
                     className={`h-[18px] w-[18px] object-contain transition-all duration-200 ${
