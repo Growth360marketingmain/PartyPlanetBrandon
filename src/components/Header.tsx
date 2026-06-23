@@ -1,4 +1,4 @@
-import { HelpCircle, Info, MapPin, Palette, Phone, Search, ShoppingCart, Truck } from "lucide-react";
+import { HelpCircle, Info, Palette, Phone, Search, ShoppingCart } from "lucide-react";
 import { useCart } from "@/lib/woo";
 import LiveSearch from "@/components/search/LiveSearch";
 import BrandLogo from "@/components/brand/BrandLogo";
