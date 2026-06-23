@@ -23,6 +23,14 @@ const EDITORIAL_TO_ROOT: Record<string, string> = {
   favors: "candy",
   seasonal: "seasonal",
   holidays: "seasonal",
+  birthdays: "birthdays",
+  birthday: "birthdays",
+  "themes-occasions": "themes-occasions",
+  "party-supplies": "party-supplies",
+  "shop-by-color": "shop-by-color",
+  graduation: "graduation",
+  "balloon-bouquets": "balloon-bouquets",
+  sale: "sale",
 };
 
 const ARRAY_FACETS = new Set([
