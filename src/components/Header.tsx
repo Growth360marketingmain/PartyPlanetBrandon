@@ -11,8 +11,10 @@ const utilRightLinks = [
   { label: "About", href: "/about" },
 ];
 
+const fmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
 const Header = () => {
-  const { count, open: openCart } = useCart();
+  const { count, subtotal, open: openCart } = useCart();
 
   return (
     <header
