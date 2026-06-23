@@ -313,9 +313,9 @@ function HubPanel({
       {hub && (
         <div className="grid grid-cols-12 gap-0 bg-white">
           {/* Left — header + category columns */}
-          <div className="col-span-12 p-8 md:col-span-8 md:p-10">
+          <div className="col-span-12 p-6 md:col-span-8 md:p-8">
             {/* Header */}
-            <div className="flex items-end justify-between gap-6 border-b border-[rgba(7,25,47,0.10)] pb-6">
+            <div className="flex items-end justify-between gap-6 border-b border-[rgba(7,25,47,0.10)] pb-4">
               <div>
                 <p className="text-[11px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
                   Shop
@@ -337,7 +337,7 @@ function HubPanel({
             {/* Columns */}
             {childrenAll.length > 0 ? (
               <div
-                className="grid gap-x-10 pt-7"
+                className="grid gap-x-10 pt-5"
                 style={{ gridTemplateColumns: `repeat(${CHILD_COLUMNS}, minmax(0, 1fr))` }}
               >
                 {columns.map((col, ci) => {
@@ -378,7 +378,7 @@ function HubPanel({
                       <Link
                         to={categoryHref(hub.slug)}
                         onClick={onClose}
-                        className="mt-6 inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-[hsl(155,42%,38%)] hover:text-[hsl(155,48%,28%)]"
+                        className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-[hsl(155,42%,38%)] hover:text-[hsl(155,48%,28%)]"
                       >
                         Shop {colLabels[ci]}
                         <ArrowRight className="h-3 w-3" />
@@ -388,7 +388,7 @@ function HubPanel({
                 })}
               </div>
             ) : (
-              <div className="pt-9 text-[14px] text-foreground/55">
+              <div className="pt-6 text-[14px] text-foreground/55">
                 Browse all products in this category.
               </div>
             )}
@@ -400,16 +400,24 @@ function HubPanel({
               const featured = featuredFor(hub.slug);
               return (
                 <div
-                  className="relative flex h-full flex-col justify-between overflow-hidden rounded-[18px] p-7"
+                  className="relative flex h-full min-h-[340px] flex-col justify-between overflow-hidden rounded-[18px] p-7"
                   style={{
                     backgroundColor: featured.bgColor,
                     backgroundImage: `url(${featured.url})`,
-                    backgroundSize: "contain",
+                    backgroundSize: "cover",
                     backgroundPosition: "center",
                     backgroundRepeat: "no-repeat",
-                    minHeight: 520,
                   }}
                 >
+                  {/* Readability overlay so text/CTA stay legible over photo */}
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.55) 32%, rgba(255,255,255,0) 55%, rgba(7,25,47,0.18) 100%)",
+                    }}
+                  />
                   <div className="relative z-10">
                     <p className="text-[11px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
                       Featured
