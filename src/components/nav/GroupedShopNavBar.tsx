@@ -12,12 +12,12 @@ import {
  * dropdown that lists its child categories. Plus a bright "Sale" pill.
  */
 
-const OPEN_DELAY = 60;
+const OPEN_DELAY = 50;
 const CLOSE_DELAY = 160;
-const PANEL_MAX_WIDTH = 720;
+const PANEL_MAX_WIDTH = 1040;
 const VIEWPORT_PAD = 16;
-const CHILD_COLS = 2;
-const MAX_CHILDREN = 14;
+const CHILD_COLUMNS = 3;
+const MAX_CHILDREN = 18;
 const MAX_TOP_HUBS = 8;
 
 // Hide internal/empty Woo categories from the public nav.
@@ -134,25 +134,24 @@ export const GroupedShopNavBar = () => {
                 }}
                 aria-expanded={isOpen}
                 aria-haspopup={hasChildren ? "true" : undefined}
-                className={`relative inline-flex h-12 items-center gap-1 px-3.5 text-[13px] font-semibold tracking-tight whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/60 ${
-                  isOpen
-                    ? "text-background bg-party-green-deep"
-                    : "text-background/95 hover:bg-party-green-deep/60 hover:text-background"
+                className={`group/trigger relative inline-flex h-12 items-center gap-1.5 px-4 text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/60 ${
+                  isOpen ? "text-background" : "text-background/85 hover:text-background"
                 }`}
               >
                 <span>{hub.name.replace(/&amp;/g, "&")}</span>
                 {hasChildren && (
                   <ChevronDown
-                    className={`h-3 w-3 opacity-80 transition-transform duration-300 ${isOpen ? "rotate-180 opacity-100" : ""}`}
+                    className={`h-3 w-3 transition-transform duration-300 ${isOpen ? "rotate-180 opacity-100" : "opacity-70 group-hover/trigger:opacity-100"}`}
                     aria-hidden
                   />
                 )}
-                {isOpen && (
-                  <span
-                    aria-hidden
-                    className="absolute inset-x-3 -bottom-px h-[2px] rounded-full bg-background/95"
-                  />
-                )}
+                {/* Animated underline — draws left-to-right on hover/open */}
+                <span
+                  aria-hidden
+                  className={`pointer-events-none absolute inset-x-3 bottom-1.5 h-[2px] origin-left rounded-full bg-background/95 transition-transform duration-300 ease-out ${
+                    isOpen ? "scale-x-100" : "scale-x-0 group-hover/trigger:scale-x-100"
+                  }`}
+                />
               </button>
             </li>
           );
@@ -204,9 +203,16 @@ function HubPanel({
     if (rect) setTopPx(rect.bottom + 6);
   }, [isOpen, anchorLeft, hub?.slug]);
 
-  const children = hub ? hub.children.slice(0, MAX_CHILDREN) : [];
-  const hidden = hub ? Math.max(0, hub.children.length - children.length) : 0;
+  const childrenAll = hub ? hub.children.slice(0, MAX_CHILDREN) : [];
+  const hidden = hub ? Math.max(0, hub.children.length - childrenAll.length) : 0;
   const cleanName = (s: string) => s.replace(/&amp;/g, "&");
+  // Distribute children across balanced columns for the mega-panel grid.
+  const columns: Array<typeof childrenAll> = Array.from(
+    { length: CHILD_COLUMNS },
+    () => [] as typeof childrenAll,
+  );
+  childrenAll.forEach((c, i) => columns[i % CHILD_COLUMNS].push(c));
+  const COL_LABELS = ["Browse", "More", "Also in"];
 
   return (
     <div
@@ -228,68 +234,106 @@ function HubPanel({
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
-      className="fixed z-40 overflow-hidden rounded-[18px] border border-header-border/70 bg-card text-foreground shadow-[0_28px_70px_-28px_rgba(15,25,45,0.28),0_2px_10px_-4px_rgba(15,25,45,0.08)]"
+      className="fixed z-40 overflow-hidden rounded-2xl border border-header-border/70 bg-card text-foreground shadow-[0_40px_80px_-30px_rgba(15,25,45,0.32),0_4px_14px_-6px_rgba(15,25,45,0.10)] backdrop-blur-sm"
     >
       <span aria-hidden className="block h-[2px] w-full bg-party-green/80" />
       {hub && (
-        <>
-          <div className="flex items-end justify-between px-7 pt-6 pb-3">
+        <div className="grid grid-cols-12 gap-0">
+          {/* Left — category columns */}
+          <div className="col-span-12 p-8 md:col-span-8 md:p-10">
+            <div className="mb-6 flex items-end justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-party-green">
+                  Shop
+                </p>
+                <h4 className="mt-1.5 font-display text-[22px] font-semibold leading-tight tracking-tight text-foreground">
+                  {cleanName(hub.name)}
+                </h4>
+              </div>
+              <Link
+                to={categoryHref(hub.slug)}
+                onClick={onClose}
+                className="group/all inline-flex items-center gap-1.5 border-b border-foreground pb-0.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-foreground transition-colors hover:text-party-green hover:border-party-green"
+              >
+                View all
+                <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover/all:translate-x-0.5" />
+              </Link>
+            </div>
+            {childrenAll.length > 0 ? (
+              <div
+                className="grid gap-x-10"
+                style={{ gridTemplateColumns: `repeat(${CHILD_COLUMNS}, minmax(0, 1fr))` }}
+              >
+                {columns.map((col, ci) => (
+                  <div key={ci} className="min-w-0">
+                    <div className="mb-3 border-b border-header-border/70 pb-2">
+                      <span className="text-[9.5px] font-black uppercase tracking-[0.22em] text-foreground/55">
+                        {COL_LABELS[ci] ?? "More"}
+                      </span>
+                    </div>
+                    <ul className="space-y-0.5">
+                      {col.map((child) => (
+                        <li key={child.slug} className="group/link">
+                          <Link
+                            to={categoryHref(hub.slug, child.slug)}
+                            onClick={onClose}
+                            className="flex items-baseline justify-between gap-3 rounded-md py-1.5 pr-1 text-[13px] text-foreground/75 transition-all duration-150 hover:text-foreground group-hover/link:translate-x-0.5"
+                          >
+                            <span className="truncate">{cleanName(child.name)}</span>
+                            {child.descendant_product_count > 0 && (
+                              <span className="shrink-0 text-[10.5px] font-medium tabular-nums text-foreground/35 group-hover/link:text-party-green">
+                                {child.descendant_product_count}
+                              </span>
+                            )}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-[13px] text-foreground/55">
+                Browse all products in this category.
+              </div>
+            )}
+            {hidden > 0 && (
+              <div className="mt-5">
+                <Link
+                  to={categoryHref(hub.slug)}
+                  onClick={onClose}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.18em] text-party-green hover:underline"
+                >
+                  +{hidden} more in {cleanName(hub.name)}
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* Right — featured promo / shop-all card */}
+          <aside className="col-span-12 flex flex-col justify-between gap-8 border-t border-header-border/60 bg-sage-soft/40 p-8 md:col-span-4 md:border-l md:border-t-0 md:p-10">
             <div>
-              <p className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-party-green">
-                Category
+              <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-party-green">
+                Featured
               </p>
-              <h4 className="mt-1 font-display text-[20px] font-semibold leading-tight tracking-tight text-foreground">
-                {cleanName(hub.name)}
-              </h4>
+              <h5 className="mt-2 font-display text-[18px] font-semibold leading-snug tracking-tight text-foreground">
+                Everything you need for {cleanName(hub.name).toLowerCase()}
+              </h5>
+              <p className="mt-2 text-[12.5px] leading-relaxed text-foreground/65">
+                Hand-picked party essentials, ready to ship the same day across Tampa Bay.
+              </p>
             </div>
             <Link
               to={categoryHref(hub.slug)}
               onClick={onClose}
-              className="inline-flex items-center gap-1 text-[11.5px] font-bold uppercase tracking-[0.14em] text-party-green hover:underline"
+              className="group/cta inline-flex items-center justify-between gap-2 rounded-full bg-foreground px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] text-background transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-14px_rgba(15,25,45,0.55)]"
             >
-              Shop all
-              <ArrowRight className="h-3 w-3" />
+              Shop {cleanName(hub.name)}
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
             </Link>
-          </div>
-          {children.length > 0 ? (
-            <ul
-              className="grid gap-x-6 gap-y-2 px-7 pb-6"
-              style={{ gridTemplateColumns: `repeat(${CHILD_COLS}, minmax(0, 1fr))` }}
-            >
-              {children.map((child) => (
-                <li key={child.slug} className="min-w-0">
-                  <Link
-                    to={categoryHref(hub.slug, child.slug)}
-                    onClick={onClose}
-                    className="flex items-baseline justify-between gap-3 truncate rounded px-2 py-1.5 text-[13.5px] font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-party-green"
-                  >
-                    <span className="truncate">{cleanName(child.name)}</span>
-                    {child.descendant_product_count > 0 && (
-                      <span className="text-[11px] text-foreground/40">
-                        {child.descendant_product_count}
-                      </span>
-                    )}
-                  </Link>
-                </li>
-              ))}
-              {hidden > 0 && (
-                <li>
-                  <Link
-                    to={categoryHref(hub.slug)}
-                    onClick={onClose}
-                    className="inline-flex items-center gap-1 px-2 py-1.5 text-[11.5px] font-bold uppercase tracking-[0.14em] text-party-green hover:underline"
-                  >
-                    +{hidden} more
-                  </Link>
-                </li>
-              )}
-            </ul>
-          ) : (
-            <div className="px-7 pb-6 text-[13px] text-foreground/55">
-              Browse all products in this category.
-            </div>
-          )}
-        </>
+          </aside>
+        </div>
       )}
     </div>
   );
