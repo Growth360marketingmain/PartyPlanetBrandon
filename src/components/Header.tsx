@@ -24,7 +24,7 @@ const Header = () => {
       {/* Row 1 — Soft airy utility bar with playful icon details */}
       <div
         className="relative hidden lg:block overflow-hidden"
-        style={{ background: "linear-gradient(90deg, hsl(340 50% 97%) 0%, hsl(160 45% 97%) 50%, hsl(210 50% 97%) 100%)" }}
+        style={{ background: "linear-gradient(90deg, hsl(214 60% 97%) 0%, hsl(158 40% 97%) 50%, hsl(210 60% 98%) 100%)" }}
       >
         {/* Subtle confetti dot decorations */}
         <span className="pointer-events-none absolute left-[12%] top-1 h-1.5 w-1.5 rounded-full bg-[hsl(var(--logo-red)/0.35)]" />
@@ -63,45 +63,37 @@ const Header = () => {
           <div className="flex items-center justify-between gap-3 sm:gap-4 lg:gap-8">
             <BrandLogo size="default" />
 
-            {/* Live search (desktop/tablet) — gold-bordered pill */}
+            {/* Live search (desktop/tablet) — premium pill */}
             <div className="hidden md:block flex-1 max-w-3xl">
-              <div
-                className="relative rounded-full p-[2px] shadow-[0_6px_20px_-10px_rgba(20,30,50,0.25)]"
-                style={{ background: "linear-gradient(135deg, hsl(var(--gold)) 0%, hsl(44 70% 78%) 50%, hsl(var(--gold)) 100%)" }}
-              >
+              <div className="relative rounded-full shadow-[0_8px_24px_-14px_rgba(15,30,60,0.25)]">
                 <LiveSearch />
               </div>
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-              {/* Hotline (desktop) — gold-bordered pill */}
+              {/* Hotline (desktop) */}
               <a
                 href="tel:8133247325"
                 aria-label="Call hotline 813-324-7325"
-                className="group hidden lg:block rounded-full p-[2px] shadow-[0_6px_20px_-10px_rgba(20,30,50,0.25)] transition-transform duration-300 hover:-translate-y-0.5"
-                style={{ background: "linear-gradient(135deg, hsl(var(--gold)) 0%, hsl(44 70% 78%) 50%, hsl(var(--gold)) 100%)" }}
+                className="group hidden lg:flex items-center gap-3 rounded-full border border-header-border bg-white pl-1.5 pr-4 py-1.5 shadow-[0_4px_14px_-8px_rgba(15,30,60,0.20)] transition-all duration-300 hover:-translate-y-0.5 hover:border-sage/40 hover:shadow-[0_8px_22px_-10px_rgba(15,30,60,0.28)]"
               >
-                <span className="flex items-center gap-3 rounded-full bg-white pl-1.5 pr-4 py-1.5">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-party-green text-background shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]">
+                <span className="grid h-9 w-9 place-items-center rounded-full text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]" style={{ background: "var(--gradient-sage)" }}>
                     <Phone className="h-[16px] w-[16px]" aria-hidden strokeWidth={2.25} />
                   </span>
                   <span className="leading-[1.05]">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Call us</span>
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-sage">Call us</span>
                     <span className="block text-[14px] font-extrabold tracking-[-0.01em] text-party-green-deep tabular-nums">(813) 324-7325</span>
                   </span>
-                </span>
               </a>
 
-              {/* Cart (desktop only) — gold-bordered pill */}
+              {/* Cart (desktop only) */}
               <button
                 type="button"
                 onClick={openCart}
                 aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
-                className="group hidden lg:block rounded-full p-[2px] shadow-[0_6px_20px_-10px_rgba(20,30,50,0.25)] transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
-                style={{ background: "linear-gradient(135deg, hsl(var(--gold)) 0%, hsl(44 70% 78%) 50%, hsl(var(--gold)) 100%)" }}
+                className="group hidden lg:flex items-center gap-3 rounded-full border border-header-border bg-white pl-1.5 pr-4 py-1.5 shadow-[0_4px_14px_-8px_rgba(15,30,60,0.20)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[hsl(var(--gold))]/40 hover:shadow-[0_8px_22px_-10px_rgba(15,30,60,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/40"
               >
-                <span className="flex items-center gap-3 rounded-full bg-white pl-1.5 pr-4 py-1.5">
-                  <span className="relative grid h-9 w-9 place-items-center rounded-full bg-party-green text-background shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]">
+                <span className="relative grid h-9 w-9 place-items-center rounded-full text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.18)]" style={{ background: "var(--gradient-primary)" }}>
                     <ShoppingCart className="h-[16px] w-[16px]" aria-hidden strokeWidth={2.25} />
                     {count > 0 && (
                       <span
@@ -113,10 +105,9 @@ const Header = () => {
                     )}
                   </span>
                   <span className="leading-[1.05] text-left">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Your cart</span>
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[hsl(var(--gold))]">Your cart</span>
                     <span className="block text-[14px] font-extrabold tracking-[-0.01em] text-party-green-deep tabular-nums">{fmt.format(subtotal)}</span>
                   </span>
-                </span>
                 <span className="sr-only" aria-live="polite">
                   {count > 0
                     ? `${count} item${count === 1 ? "" : "s"} in cart, total ${fmt.format(subtotal)}`
@@ -131,16 +122,16 @@ const Header = () => {
             <LiveSearch variant="compact" placeholder="Search for products…" />
           </div>
         </div>
-        {/* gold double-line bottom border */}
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-[3px]" style={{ background: "linear-gradient(180deg, hsl(var(--gold)) 0%, hsl(var(--gold)) 33%, transparent 33%, transparent 66%, hsl(var(--gold)/0.85) 66%)" }} />
+        {/* subtle hairline bottom border */}
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-header-border" />
       </div>
 
       {/* Row 3 — Floating emerald ribbon nav */}
       <div
         className="hidden lg:block relative font-rounded"
-        style={{ background: "linear-gradient(180deg, hsl(160 40% 97%) 0%, hsl(155 35% 94%) 100%)" }}
+        style={{ background: "linear-gradient(180deg, hsl(210 40% 99%) 0%, hsl(212 38% 96%) 100%)" }}
       >
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.5]" style={{ backgroundImage: "radial-gradient(circle at 12% 50%, hsl(var(--gold)/0.18) 0%, transparent 30%), radial-gradient(circle at 88% 50%, hsl(155 42% 38% / 0.10) 0%, transparent 35%)" }} />
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.45]" style={{ backgroundImage: "radial-gradient(circle at 12% 50%, hsl(214 88% 52% / 0.10) 0%, transparent 30%), radial-gradient(circle at 88% 50%, hsl(158 58% 32% / 0.10) 0%, transparent 35%)" }} />
         <div className="relative mx-auto w-full max-w-[1450px] px-4 md:px-6 py-3">
           <GroupedShopNavBar />
         </div>

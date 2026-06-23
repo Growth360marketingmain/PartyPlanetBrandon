@@ -168,7 +168,8 @@ export const ProductCard = ({
           <a
             href={CALL_TO_ORDER_PHONE_TEL}
             onClick={stop}
-            className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-foreground/90"
+            className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-bold uppercase tracking-[0.1em] text-white shadow-[0_8px_18px_-8px_rgba(15,30,60,0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_22px_-8px_rgba(15,30,60,0.55)]"
+            style={{ background: "var(--gradient-primary)" }}
           >
             <Phone className="h-3.5 w-3.5" />
             Call to order
@@ -176,7 +177,7 @@ export const ProductCard = ({
         ) : requiresChoice ? (
           <Link
             to={pdpHref}
-            className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-foreground/90"
+            className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-sage/30 bg-white text-[12px] font-bold uppercase tracking-[0.1em] text-sage shadow-[0_4px_12px_-6px_rgba(15,30,60,0.18)] transition-all hover:-translate-y-0.5 hover:border-sage hover:bg-sage-soft/60 hover:shadow-[0_10px_20px_-8px_rgba(15,30,60,0.22)]"
           >
             <Layers className="h-3.5 w-3.5" />
             Choose options
@@ -185,7 +186,8 @@ export const ProductCard = ({
           <button
             type="button"
             onClick={handleAdd}
-            className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-sage text-[12px] font-bold uppercase tracking-[0.1em] text-sage-foreground shadow-[0_6px_16px_-8px_hsl(var(--sage)/0.55)] transition-all hover:bg-sage/90 hover:shadow-[0_10px_22px_-10px_hsl(var(--sage)/0.7)]"
+            className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-bold uppercase tracking-[0.1em] text-white shadow-[0_8px_18px_-8px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-10px_hsl(var(--sage)/0.7)]"
+            style={{ background: "var(--gradient-sage)" }}
           >
             <ShoppingBag className="h-3.5 w-3.5" />
             Add to cart

@@ -19,35 +19,38 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* Emerald Prestige — warm parchment base, deep emerald + soft gold */
-    --background: 44 32% 97%;
-    --foreground: 160 22% 10%;
+    /* Party Planet — premium Shopify storefront
+       Palette: deep navy, brand blue, emerald green, crisp white,
+       with playful logo colors reserved for accents only. */
+    --background: 210 40% 99%;
+    --foreground: 218 35% 12%;
 
-    /* Header-specific tokens */
-    --header-bg: 44 32% 97%;
-    --header-border: 150 12% 86%;
-    --header-muted: 160 8% 38%;
+    /* Header — clean white with soft cool border */
+    --header-bg: 0 0% 100%;
+    --header-border: 215 25% 92%;
+    --header-muted: 218 14% 42%;
 
-    /* PDP-specific premium tokens */
-    --bg-warm: 44 30% 95%;
-    --border-subtle: 150 10% 88%;
+    /* PDP / category surfaces */
+    --bg-warm: 210 36% 98%;
+    --border-subtle: 215 22% 92%;
 
-    /* Emerald — primary brand accent (refined, premium) */
-    --sage: 158 64% 24%;
-    --sage-foreground: 44 32% 97%;
-    --sage-soft: 150 32% 90%;
+    /* Emerald — primary brand green */
+    --sage: 158 58% 32%;
+    --sage-foreground: 0 0% 100%;
+    --sage-soft: 152 42% 94%;
 
-    /* Deep party / footer */
-    --party-green: 158 70% 18%;
-    --party-green-deep: 162 80% 11%;
+    /* Deep navy — premium chrome surfaces (nav bar, footer) */
+    --party-green: 218 55% 18%;
+    --party-green-deep: 220 60% 12%;
 
-    /* Champagne gold — luxury accent */
-    --gold: 42 55% 54%;
-    --gold-soft: 44 60% 88%;
+    /* "Gold" token re-purposed to brand blue so any inline
+       references stop reading as gold without touching components. */
+    --gold: 214 88% 52%;
+    --gold-soft: 212 80% 94%;
 
-    /* Promo banner: warm dusty blue, complements sage */
-    --cream-banner: 200 35% 65%;
-    --cream-banner-foreground: 222 30% 15%;
+    /* Promo banner: refined sky blue */
+    --cream-banner: 210 70% 92%;
+    --cream-banner-foreground: 220 50% 15%;
 
     /* Playful logo letter colors — punchier */
     --logo-red: 358 90% 52%;
@@ -65,11 +68,11 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 218 55% 18%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 210 40% 96.5%;
+    --secondary-foreground: 218 55% 18%;
 
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
@@ -80,11 +83,11 @@ All colors MUST be HSL.
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 215 25% 92%;
+    --input: 215 25% 92%;
+    --ring: 214 88% 52%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
 
     --sidebar-background: 0 0% 98%;
 
@@ -104,13 +107,14 @@ All colors MUST be HSL.
   }
 
   :root {
-    /* Premium gradients & shadows for category/PDP polish */
-    --gradient-sage: linear-gradient(135deg, hsl(145 55% 45%), hsl(145 65% 36%));
-    --gradient-cream: linear-gradient(180deg, hsl(45 38% 99%), hsl(45 38% 97%));
-    --shadow-card: 0 1px 2px hsl(220 15% 20% / 0.04), 0 12px 28px -16px hsl(220 15% 20% / 0.10);
-    --shadow-card-hover: 0 4px 8px hsl(220 15% 20% / 0.05), 0 28px 50px -22px hsl(220 15% 20% / 0.22);
-    --shadow-soft: 0 1px 2px hsl(220 15% 20% / 0.03), 0 6px 16px -8px hsl(220 15% 20% / 0.08);
-    --shadow-pop: 0 2px 6px hsl(220 15% 20% / 0.05), 0 24px 56px -20px hsl(220 15% 20% / 0.18);
+    /* Premium gradients & shadows */
+    --gradient-sage: linear-gradient(135deg, hsl(158 62% 38%), hsl(160 70% 26%));
+    --gradient-primary: linear-gradient(135deg, hsl(214 88% 52%), hsl(220 78% 38%));
+    --gradient-cream: linear-gradient(180deg, hsl(210 40% 99%), hsl(210 36% 97%));
+    --shadow-card: 0 1px 2px hsl(218 35% 12% / 0.04), 0 10px 24px -14px hsl(218 35% 12% / 0.10);
+    --shadow-card-hover: 0 4px 10px hsl(218 35% 12% / 0.06), 0 24px 48px -20px hsl(218 35% 12% / 0.22);
+    --shadow-soft: 0 1px 2px hsl(218 35% 12% / 0.03), 0 6px 16px -8px hsl(218 35% 12% / 0.08);
+    --shadow-pop: 0 2px 6px hsl(218 35% 12% / 0.05), 0 24px 56px -20px hsl(218 35% 12% / 0.16);
     --transition-card: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.2s ease;
 
     /* Display + product title — modern lifestyle (Outfit) */
