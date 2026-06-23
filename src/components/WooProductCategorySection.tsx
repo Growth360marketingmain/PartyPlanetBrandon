@@ -15,6 +15,12 @@ type Props = {
   seeAllHref?: string;
   /** Number of products to load (default 10). */
   perPage?: number;
+  /** Sort order (default "featured"). */
+  sort?: Parameters<typeof useDbProducts>[0]["sort"];
+  /** Shuffle the loaded products client-side before display. */
+  shuffle?: boolean;
+  /** How many cards to show (defaults to perPage). */
+  displayCount?: number;
 };
 
 /**
@@ -29,19 +35,24 @@ const WooProductCategorySection = ({
   editorial,
   seeAllHref,
   perPage = 10,
+  sort = "featured",
+  shuffle = false,
+  displayCount,
 }: Props) => {
   const editorialList = editorial ? EDITORIAL_TO_WOO[editorial as EditorialSlug] : undefined;
   const { rows: products, loading, error } = useDbProducts({
     category: !editorialList ? category : undefined,
     categories: editorialList,
     includeChildren: true,
-    sort: "featured",
+    sort,
     perPage,
   });
 
   const items: CategoryProduct[] = useMemo(
     () =>
-      products.map((p) => {
+      (shuffle ? [...products].sort(() => Math.random() - 0.5) : products)
+        .slice(0, displayCount ?? perPage)
+        .map((p) => {
         const sale = p.sale_price && Number(p.sale_price) > 0 ? Number(p.sale_price) : null;
         const reg = Number(p.regular_price ?? 0) || Number(p.price ?? 0) || 0;
         const display = sale ?? reg;
@@ -52,7 +63,7 @@ const WooProductCategorySection = ({
           href: `/product/${p.slug}`,
         };
       }),
-    [products],
+    [products, shuffle, displayCount, perPage],
   );
 
   if (loading && items.length === 0) {
