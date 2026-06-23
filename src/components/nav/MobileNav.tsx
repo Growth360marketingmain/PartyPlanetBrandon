@@ -180,22 +180,22 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
           </div>
 
           {stack.length === 0 && (
-            <div className="px-4 pb-3.5 space-y-3">
+            <div className="px-5 pb-5 pt-1 space-y-5">
               <label className="relative block">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search categories…"
-                  className="h-11 w-full rounded-full border border-header-border/80 bg-muted/50 pl-10 pr-9 text-[14px] text-foreground placeholder:text-foreground/45 transition-colors focus:border-party-green focus:bg-background focus:outline-none focus:ring-2 focus:ring-party-green/15"
+                  placeholder="Search our collection…"
+                  className="h-11 w-full border-0 border-b border-stone-300 bg-transparent pl-0 pr-9 text-[14px] text-foreground placeholder:text-foreground/40 transition-colors focus:border-party-green focus:outline-none focus:ring-0"
                 />
+                <Search className="pointer-events-none absolute right-7 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery("")}
                     aria-label="Clear search"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-foreground/40 hover:bg-sage-soft hover:text-foreground"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-foreground/40 hover:text-foreground"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -205,7 +205,7 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
               {!isSearching && (
                 <div
                   role="tablist"
-                  className="grid grid-cols-2 gap-1 rounded-full bg-muted/60 p-1"
+                  className="grid grid-cols-2 gap-1 rounded-full bg-stone-100 p-1"
                 >
                   {(["type", "occasion"] as const).map((m) => {
                     const active = m === mode;
@@ -216,10 +216,10 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
                         aria-selected={active}
                         type="button"
                         onClick={() => setMode(m)}
-                        className={`rounded-full px-3 py-2 text-[12.5px] font-semibold transition-all ${
+                        className={`rounded-full px-3 py-2 text-[11px] font-medium uppercase tracking-[0.18em] transition-all ${
                           active
-                            ? "bg-card text-foreground shadow-sm"
-                            : "text-foreground/55 hover:text-foreground/80"
+                            ? "bg-white text-foreground shadow-sm"
+                            : "text-foreground/50 hover:text-foreground/80"
                         }`}
                       >
                         {m === "type" ? "By Type" : "By Occasion"}
