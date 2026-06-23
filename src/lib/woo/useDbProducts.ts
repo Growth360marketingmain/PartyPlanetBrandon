@@ -316,6 +316,14 @@ export function useDbProducts(opts: DbQueryOpts): State {
 const productListCache = new Map<string, { rows: DbProductRow[]; total: number }>();
 const productListInflight = new Map<string, Promise<void>>();
 
+/** Drop all cached product lists and detail rows. Called by the realtime hook. */
+export function invalidateProductCaches(): void {
+  productListCache.clear();
+  productListInflight.clear();
+  productDetailCache.clear();
+  productDetailInflight.clear();
+}
+
 async function fetchProductList(opts: DbQueryOpts): Promise<{ rows: DbProductRow[]; total: number; error: string | null }> {
   const p = new URLSearchParams();
   if (opts.category) p.set("category", opts.category);
