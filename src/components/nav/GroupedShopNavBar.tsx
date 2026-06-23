@@ -437,32 +437,6 @@ function HubPanel({
               );
             })()}
           </aside>
-              <div className="relative z-10">
-                <p className="text-[11px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
-                  Featured
-                </p>
-                <h3 className="mt-2 font-display text-[22px] font-black leading-[1.2] tracking-[-0.02em] text-[#07192f]">
-                  Everything you need for {cleanName(hub.name).toLowerCase()}
-                </h3>
-                <p className="mt-3 text-[13px] leading-[1.55] text-[#5d6b7c]">
-                  Hand-picked {cleanName(hub.name).toLowerCase()}, ready to ship same-day across Tampa Bay.
-                </p>
-              </div>
-
-              <Link
-                to={categoryHref(hub.slug)}
-                onClick={onClose}
-                className="group/cta relative z-10 mt-8 inline-flex h-12 w-full items-center justify-between gap-2 rounded-full px-5 text-[12px] font-black uppercase tracking-[0.14em] text-white transition-all hover:-translate-y-0.5"
-                style={{
-                  background: "linear-gradient(135deg,hsl(158,48%,18%),hsl(158,52%,12%))",
-                  boxShadow: "0 10px 24px hsl(158 50% 15% / 0.28)",
-                }}
-              >
-                Shop {cleanName(hub.name)}
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
-              </Link>
-            </div>
-          </aside>
         </div>
       )}
     </div>
