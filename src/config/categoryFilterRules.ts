@@ -22,7 +22,7 @@ export type FacetKey =
   | "balloon_type" | "inflation_type"
   | "pack_count" | "flavor" | "dietary"
   | "product_type_norm" | "indoor_outdoor" | "placement"
-  | "tags_norm";
+  | "tags_norm" | "decade";
 
 /** Allowlist by deepest-leaf slug (Woo subcategory). */
 const LEAF_RULES: Record<string, FacetKey[]> = {
