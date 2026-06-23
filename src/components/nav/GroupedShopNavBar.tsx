@@ -51,6 +51,13 @@ const colorForSlug = (slug: string) => {
   return CHILD_ICON_COLORS[h % CHILD_ICON_COLORS.length];
 };
 
+/** Per-hub featured card backgrounds so every dropdown has its own look. */
+const FEATURED_BG: Record<string, { url: string; bgColor: string }> = {
+  "themes-occasions": { url: themesOccasionsBg.url, bgColor: "hsl(150, 30%, 95%)" },
+};
+const defaultFeatured = { url: featuredBg.url, bgColor: "hsl(150, 30%, 95%)" };
+const featuredFor = (slug: string) => FEATURED_BG[slug] ?? defaultFeatured;
+
 const iconFor = iconForHub;
 
 // Hide internal/empty Woo categories from the public nav.
