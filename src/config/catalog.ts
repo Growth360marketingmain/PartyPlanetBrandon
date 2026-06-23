@@ -365,22 +365,6 @@ export const CATALOG: Category[] = [
     ],
   }),
 
-  c("party-rentals", "Party Rentals", {
-    emoji: "🪑",
-    featured: true,
-    mode: "type",
-    hint: "Tables · Tents · Inflatables",
-    children: [
-      c("rental-tables", "Tables", { pinned: true }),
-      c("rental-chairs", "Chairs", { pinned: true }),
-      c("rental-tents", "Tents & Canopies", { pinned: true }),
-      c("rental-linens", "Linens", { pinned: true }),
-      c("rental-concession", "Concession Machines", { pinned: true }),
-      c("rental-inflatables", "Inflatables", { pinned: true }),
-      c("rental-decor", "Decor Rentals", { pinned: true }),
-    ],
-  }),
-
   c("sale", "Sale", {
     emoji: "🏷️",
     featured: true,
@@ -403,7 +387,6 @@ const HUB_ORDER = [
   "themes-occasions",
   "graduation",
   "birthday",
-  "party-rentals",
   "sale",
 ];
 CATALOG.sort((a, b) => {
