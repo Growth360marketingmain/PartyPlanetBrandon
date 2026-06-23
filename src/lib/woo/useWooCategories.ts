@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { CATALOG, flattenCategories, type Category } from "@/config/catalog";
+import { useLiveWooCategories, type LiveWooNode } from "./useLiveWooCategories";
 
 export type WooCategory = {
   id: number;
@@ -105,16 +106,116 @@ export function useHydratedCatalog(): {
   loading: boolean;
   error: string | null;
 } {
-  const { bySlug, loading, error } = useWooCategories();
-
-  // Always show the full editorial CATALOG. Woo data is used elsewhere to
-  // enrich (counts, ids, images), but missing Woo slugs should never hide
-  // editorial categories — that previously caused entire top-level sections
-  // (Seasonal, Party Supplies, Themes) to disappear from the menu.
-  const catalog = useMemo(() => CATALOG, []);
-  // bySlug is still surfaced via useWooCategories() for callers that want to
-  // light up "live" badges or counts.
-  void bySlug;
-
+  // Live Woo taxonomy is the source of truth. Static CATALOG only supplies
+  // editorial metadata (emoji / hint / mode / featured flag) by slug overlay.
+  // While Woo is still loading or unreachable, fall back to CATALOG so the
+  // storefront keeps rendering.
+  const { tree, loading, error } = useLiveWooCategories();
+  const catalog = useMemo<Category[]>(() => {
+    if (!tree.length) return CATALOG;
+    return convertLiveTree(tree);
+  }, [tree]);
   return { catalog, loading, error };
+}
+
+// --- Live → editorial conversion ---------------------------------------------
+
+/** Top-level Woo slugs that should appear as hero tiles on the Shop page. */
+const FEATURED_TOP_SLUGS = new Set<string>([
+  "balloons",
+  "balloon-bouquets",
+  "birthday",
+  "costumes",
+  "seasonal-holiday",
+  "party-supplies",
+  "themes-occasions",
+  "graduation",
+]);
+
+/** Top-level Woo slugs that belong on the "Occasion" sidebar tab. */
+const OCCASION_TOP_SLUGS = new Set<string>([
+  "birthday",
+  "graduation",
+  "seasonal-holiday",
+  "themes-occasions",
+  "weddings",
+  "anniversary",
+  "baby-shower",
+  "bridal-shower",
+]);
+
+/** Top-level / internal Woo slugs we never want to surface anywhere. */
+const HIDDEN_TOP_SLUGS = new Set<string>([
+  "uncategorized",
+  "latex-balloons-builder",
+  "balloon-numbers-toppers",
+  "balloon-letters-toppers",
+]);
+
+const slugMetaMap = (() => {
+  const m = new Map<string, Partial<Category>>();
+  for (const { node } of flattenCategories(CATALOG)) {
+    m.set(node.slug.toLowerCase(), {
+      emoji: node.emoji,
+      hint: node.hint,
+      mode: node.mode,
+      featured: node.featured,
+      pinned: node.pinned,
+      hideInMenu: node.hideInMenu,
+    });
+  }
+  return m;
+})();
+
+function convertLiveNode(node: LiveWooNode, depth: number): Category {
+  const meta = slugMetaMap.get(node.slug.toLowerCase()) ?? {};
+  const kids = node.children
+    .filter((c) => !HIDDEN_TOP_SLUGS.has(c.slug))
+    .map((c) => convertLiveNode(c, depth + 1));
+  const out: Category = {
+    slug: node.slug,
+    name: node.name,
+    emoji: meta.emoji,
+    hint: meta.hint,
+    pinned: meta.pinned,
+    hideInMenu: meta.hideInMenu,
+    children: kids.length ? kids : undefined,
+  };
+  if (depth === 0) {
+    out.mode = meta.mode ?? (OCCASION_TOP_SLUGS.has(node.slug) ? "occasion" : "type");
+    out.featured = meta.featured ?? FEATURED_TOP_SLUGS.has(node.slug);
+  }
+  return out;
+}
+
+function convertLiveTree(tree: LiveWooNode[]): Category[] {
+  return tree
+    .filter((n) => !HIDDEN_TOP_SLUGS.has(n.slug))
+    .map((n) => convertLiveNode(n, 0));
+}
+
+/** Walk a slug path against a live-aware catalog and return the matched chain. */
+export function findChainIn(catalog: Category[], parts: string[]): Category[] {
+  const chain: Category[] = [];
+  let pool: Category[] | undefined = catalog;
+  for (const part of parts) {
+    const match = pool?.find((c) => c.slug === part);
+    if (!match) return chain;
+    chain.push(match);
+    pool = match.children;
+  }
+  return chain;
+}
+
+/** Flatten a catalog into `{ chain, node }` rows (live or static). */
+export function flattenIn(catalog: Category[]): Array<{ chain: string[]; node: Category }> {
+  return flattenCategories(catalog);
+}
+
+/** Top-levels filtered by sidebar mode against a live-aware catalog. */
+export function topsByModeIn(
+  catalog: Category[],
+  mode: "type" | "occasion",
+): Category[] {
+  return catalog.filter((c) => c.mode === mode);
 }
