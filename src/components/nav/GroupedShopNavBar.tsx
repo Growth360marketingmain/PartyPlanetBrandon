@@ -15,6 +15,7 @@ import featuredBg from "@/assets/featured-party-bg.png.asset.json";
 import themesOccasionsBg from "@/assets/themes-occasions-featured.png.asset.json";
 import birthdaysBg from "@/assets/birthdays-featured.png.asset.json";
 import shopByColorBg from "@/assets/shop-by-color-featured.png.asset.json";
+import balloonsBg from "@/assets/balloons-featured.png.asset.json";
 import {
   useLiveWooCategories,
   type LiveWooNode,
