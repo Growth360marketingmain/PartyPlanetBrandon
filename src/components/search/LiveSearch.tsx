@@ -6,8 +6,8 @@ import Stars from "@/components/shop/Stars";
 import {
   type Category,
   categoryHref,
-  flattenCategories,
 } from "@/config/catalog";
+import { useHydratedCatalog, flattenIn } from "@/lib/woo/useWooCategories";
 import {
   TRENDING_SEARCHES,
   getRecent,
@@ -56,19 +56,20 @@ export const LiveSearch = ({
   const showDropdown = open && isSearching;
 
   const { products, total } = useProducts({ search: debounced, perPage: MAX_PRODUCT_HITS });
+  const { catalog } = useHydratedCatalog();
 
   const categoryHits: CategoryHit[] = useMemo(() => {
     if (!isSearching) return [];
     const q = debounced.toLowerCase();
     const hits: { hit: CategoryHit; score: number }[] = [];
-    for (const { chain, node } of flattenCategories()) {
+    for (const { chain, node } of flattenIn(catalog)) {
       const name = node.name.toLowerCase();
       if (name.startsWith(q)) hits.push({ hit: { chain, node }, score: 3 });
       else if (name.includes(q)) hits.push({ hit: { chain, node }, score: 2 });
     }
     hits.sort((a, b) => b.score - a.score || a.hit.chain.length - b.hit.chain.length);
     return hits.slice(0, MAX_CATEGORY_HITS).map((h) => h.hit);
-  }, [isSearching, debounced]);
+  }, [isSearching, debounced, catalog]);
 
   const noMatches =
     showDropdown && !isLoading && categoryHits.length === 0 && products.length === 0;
