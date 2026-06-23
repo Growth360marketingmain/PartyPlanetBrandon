@@ -270,6 +270,11 @@ const Shop = () => {
     }),
   ];
 
+  if (rewritten) {
+    const search = window.location.search || "";
+    return <Navigate to={`/shop/${rewritten.join("/")}${search}`} replace />;
+  }
+
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
       <Header />
