@@ -347,11 +347,11 @@ function HubPanel({
             className="relative col-span-12 flex flex-col justify-between overflow-hidden border-t border-[rgba(6,37,74,0.08)] p-7 md:col-span-4 md:border-l md:border-t-0"
             style={{
               background:
-                "radial-gradient(140% 90% at 110% -10%, rgba(0,168,121,0.12), transparent 60%), linear-gradient(165deg,#f0fbf7 0%,#f6fbff 100%)",
+                "radial-gradient(140% 90% at 110% -10%, hsl(155 42% 38% / 0.10), transparent 60%), linear-gradient(165deg,#f0fbf7 0%,#f6fbff 100%)",
             }}
           >
             <div className="relative z-10">
-              <p className="text-[10.5px] font-black uppercase tracking-[0.28em] text-emerald-700">
+              <p className="text-[10.5px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
                 Featured
               </p>
               <h3 className="mt-1.5 font-display text-[18px] font-black leading-[1.25] tracking-[-0.015em] text-[#07192f]">
@@ -367,8 +367,8 @@ function HubPanel({
               onClick={onClose}
               className="group/cta relative z-10 mt-6 inline-flex h-9 items-center justify-between gap-2 rounded-full px-4 text-[11px] font-black uppercase tracking-[0.14em] text-white transition-all hover:-translate-y-0.5"
               style={{
-                background: "linear-gradient(135deg,#00a879,#006b57)",
-                boxShadow: "0 8px 18px rgba(0,107,87,0.22)",
+                background: "linear-gradient(135deg,hsl(155 42% 38%),hsl(158 45% 30%))",
+                boxShadow: "0 8px 18px hsl(155 42% 38% / 0.22)",
               }}
             >
               Shop {cleanName(hub.name)}
