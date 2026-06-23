@@ -241,7 +241,7 @@ const Shop = () => {
   const { facets: facetConfig, loading: facetsLoading } = useCategoryFacets({
     category: queryCategory,
     editorial: editorialSlug,
-    includeChildren: isLeafQuery,
+    includeChildren: isLeafQuery || isLiveTopHub,
     selected: debouncedFilters.facets,
     onSale: debouncedFilters.onSaleOnly,
     minPrice: debouncedFilters.minPrice,
