@@ -381,7 +381,6 @@ const HUB_ORDER = [
   "themes-occasions",
   "graduation",
   "birthday",
-  "sale",
 ];
 CATALOG.sort((a, b) => {
   const ai = HUB_ORDER.indexOf(a.slug);
