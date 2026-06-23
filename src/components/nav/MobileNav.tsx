@@ -261,15 +261,6 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
           `}</style>
         </div>
 
-        {/* Sticky footer for delivery callout */}
-        {stack.length === 0 && !isSearching && (
-          <div className="border-t border-header-border/60 bg-muted/30 px-4 py-2.5">
-            <p className="flex items-center gap-2 text-[12px] text-foreground/65">
-              <Truck className="h-3.5 w-3.5 text-party-green" aria-hidden />
-              Same-day balloon delivery across Tampa Bay
-            </p>
-          </div>
-        )}
       </SheetContent>
     </Sheet>
   );
