@@ -285,23 +285,31 @@ const Shop = () => {
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
       <Header />
       <main>
-        {/* Page hero / breadcrumbs */}
-        <section className="premium-grain w-full border-b border-header-border/60 bg-gradient-to-b from-[hsl(45,42%,98%)] to-background">
-          <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-6 sm:pt-9 md:pt-12 pb-5 sm:pb-7">
+        {/* Compact category header — universal across every /shop/* page */}
+        <section className="w-full border-b border-header-border/60 bg-card">
+          <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-5 md:pt-7 pb-4 md:pb-5">
             <Breadcrumbs items={breadcrumbItems} />
-            <div className="mt-4 flex flex-col gap-2">
-              <span className="eyebrow text-sage">
-                {activeLeaf ? "Collection" : "The Shop"}
-              </span>
-              <h1 className="font-display text-[34px] sm:text-[42px] md:text-[52px] font-medium leading-[1.05] tracking-tight text-foreground">
-                {title}
-              </h1>
-              <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-foreground/65">
-                {intro}
+            <div className="mt-3 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+              <div className="min-w-0">
+                <h1 className="font-display text-[26px] sm:text-[30px] md:text-[34px] font-semibold leading-[1.1] tracking-tight text-foreground">
+                  {title}
+                </h1>
+                {intro && (
+                  <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-foreground/60">
+                    {intro}
+                  </p>
+                )}
+              </div>
+              <p className="shrink-0 text-[13px] text-foreground/55 tabular-nums">
+                {loading ? (
+                  <span className="inline-block h-4 w-24 animate-pulse rounded bg-sage-soft/60 align-middle" />
+                ) : (
+                  <>{total.toLocaleString()} {total === 1 ? "product" : "products"}</>
+                )}
               </p>
             </div>
             {isRoot && (
-              <div className="mt-7">
+              <div className="mt-6">
                 <CategoryCardsRail activeSlug={activePath[0]} />
               </div>
             )}
@@ -309,7 +317,7 @@ const Shop = () => {
         </section>
 
         <section className="w-full bg-background">
-          <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-8 md:pt-10 pb-14 md:pb-20">
+          <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-6 md:pt-8 pb-14 md:pb-20">
             <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:gap-8">
               {/* Desktop sidebar */}
               <aside className="hidden lg:block">
@@ -325,23 +333,9 @@ const Shop = () => {
 
               {/* Main column */}
               <div className="min-w-0">
-                {/* Premium listing header */}
-                <div className="mb-5 overflow-hidden rounded-2xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(20,20,30,0.04),0_8px_24px_-12px_rgba(20,20,30,0.08)]">
-                  {/* Top row: breadcrumbs + title/intro */}
-                  <div className="border-b border-header-border/60 bg-gradient-to-b from-[hsl(45,42%,98%)] to-card px-5 py-4 sm:px-6 sm:py-5">
-                    <Breadcrumbs items={breadcrumbItems} />
-                    <div className="mt-2 flex flex-col gap-1">
-                      <h2 className="font-display text-[22px] font-medium leading-tight tracking-tight text-foreground sm:text-[26px]">
-                        {title}
-                      </h2>
-                      <p className="line-clamp-2 max-w-2xl text-[13.5px] leading-relaxed text-foreground/60">
-                        {intro}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Toolbar: count · search · sort · mobile filter */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-6">
+                {/* Toolbar: filter · count · search · sort */}
+                <div className="mb-5 overflow-hidden rounded-xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(20,20,30,0.04)]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
                     <div className="flex items-center gap-3">
                       <FilterDrawer
                         value={filters}
@@ -409,13 +403,13 @@ const Shop = () => {
                   </div>
 
                   {/* Active filter chips row (only when present) */}
-                  <div className="empty:hidden border-t border-header-border/60 bg-sage-soft/20 px-5 py-3 sm:px-6">
+                  <div className="empty:hidden border-t border-header-border/60 bg-sage-soft/20 px-4 py-3 sm:px-5">
                     <ActiveFilterChips value={filters} onChange={setFilters} facets={filteredFacetConfig} />
                   </div>
                 </div>
 
                 {loading ? (
-                  <ProductGrid products={[]} isLoading />
+                  <ProductGrid products={[]} isLoading columns={4} />
                 ) : products.length === 0 ? (
                   <EmptyState
                     title="No products match your filters"
@@ -425,7 +419,7 @@ const Shop = () => {
                   />
                 ) : (
                   <>
-                    <ProductGrid products={orderedProducts} columns={3} />
+                    <ProductGrid products={orderedProducts} columns={4} />
                     <NumberedPagination
                       page={page}
                       pageSize={PER_PAGE}
