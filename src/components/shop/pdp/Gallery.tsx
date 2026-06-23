@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
+import { ProductImage } from "@/components/shop/ProductImage";
 
 export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
   const [active, setActive] = useState(0);
-  const safeImages = images.length > 0 ? images : ["/placeholder.svg"];
+  const hasImages = images.length > 0;
+  const safeImages = hasImages ? images : [""];
   // When the incoming images change (e.g. customer picks a different variant /
   // balloon option), snap back to the first image so the preview reflects
   // exactly what they just selected instead of a stale thumbnail.
@@ -37,7 +39,7 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
                 aria-pressed={isActive}
               >
                 <span className="block h-full w-full overflow-hidden rounded-[6px] bg-bg-warm">
-                  <img src={src} alt="" className="h-full w-full object-cover" />
+                  <ProductImage src={src} alt="" size="thumb" imgClassName="h-full w-full object-cover" />
                 </span>
               </button>
             );
@@ -57,10 +59,11 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
           </span>
         )}
         <div className="aspect-square w-full overflow-hidden">
-          <img
-            src={safeImages[activeIndex]}
+          <ProductImage
+            src={hasImages ? safeImages[activeIndex] : null}
             alt={alt}
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            size="hero"
+            imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
         </div>
       </div>
