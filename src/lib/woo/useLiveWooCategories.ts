@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { decodeEntities } from "./decodeEntities";
 
 export type LiveWooCategory = {
   id: number;
@@ -61,7 +62,7 @@ export function useLiveWooCategories(): State {
         const byId = new Map<number, LiveWooNode>();
         const bySlug = new Map<string, LiveWooNode>();
         for (const r of rows) {
-          const node: LiveWooNode = { ...r, children: [] };
+          const node: LiveWooNode = { ...r, name: decodeEntities(r.name), children: [] };
           byId.set(r.id, node);
           bySlug.set(r.slug.toLowerCase(), node);
         }
