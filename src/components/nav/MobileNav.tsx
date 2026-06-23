@@ -276,90 +276,59 @@ const RootLevel = ({
   onDrillIn: (c: Category) => void;
   onPick: () => void;
 }) => (
-  <div className="px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
-    <ul className="grid grid-cols-2 gap-2.5">
-      {tops.map((cat) => {
-        const hasChildren = !!cat.children?.length;
-        const meta = META[cat.slug];
-        const Inner = (
-          <div
-            className={`group relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-foreground/5 shadow-sm transition-all active:scale-[0.98] ${
-              meta
-                ? ""
-                : "bg-gradient-to-br from-sage-soft via-background to-muted"
-            }`}
-          >
-            {meta && (
-              <>
-                <img src={meta.image} alt="" loading="eager" decoding="async" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
-                <div
-                  aria-hidden
-                  className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/40 to-transparent"
-                />
-                <div
-                  aria-hidden
-                  className={`absolute inset-0 bg-gradient-to-br ${meta.from} ${meta.to} mix-blend-overlay opacity-60`}
-                />
-              </>
-            )}
-            {!meta && (
-              <div aria-hidden className="absolute inset-0 overflow-hidden">
-                <span className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-gradient-to-br from-party-green/25 to-sage/10 blur-md" />
-                <span className="absolute -left-4 bottom-6 h-16 w-16 rounded-full bg-gradient-to-br from-[hsl(var(--gold))]/30 to-transparent blur-sm" />
-                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-14 w-14 rounded-2xl bg-background/70 ring-1 ring-foreground/5 backdrop-blur-sm" />
-              </div>
-            )}
-            {cat.emoji && (
-              <span
-                aria-hidden
-                className={`absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full text-[18px] leading-none shadow-sm backdrop-blur ${
-                  meta ? "bg-background/90" : "bg-background/95 ring-1 ring-foreground/5"
-                }`}
-              >
-                {cat.emoji}
-              </span>
-            )}
-            <div className={`absolute inset-x-0 bottom-0 p-3 ${meta ? "text-background" : "text-foreground"}`}>
-              <p className="text-[14.5px] font-bold leading-tight tracking-tight">
+  <div className="flex min-h-full flex-col">
+    {/* Typographic category list */}
+    <nav className="px-5 py-2">
+      <ul>
+        {tops.map((cat, i) => {
+          const hasChildren = !!cat.children?.length;
+          const isLast = i === tops.length - 1;
+          const Row = (
+            <div
+              className={`group flex items-center justify-between py-4 transition-all duration-200 hover:pl-2 ${
+                isLast ? "" : "border-b border-stone-100"
+              }`}
+            >
+              <span className="text-[18px] font-light text-foreground/85 transition-colors group-hover:text-party-green">
                 {cat.name}
-              </p>
-              {cat.hint && (
-                <p className={`mt-0.5 line-clamp-1 text-[11px] ${meta ? "text-background/80" : "text-foreground/55"}`}>
-                  {cat.hint}
-                </p>
-              )}
+              </span>
+              <ChevronRight className="h-4 w-4 text-stone-300 transition-colors group-hover:text-[hsl(var(--gold))]" strokeWidth={2} />
             </div>
-          </div>
-        );
-        return (
-          <li key={cat.slug}>
-            {hasChildren ? (
-              <button type="button" onClick={() => onDrillIn(cat)} className="block w-full text-left">
-                {Inner}
-              </button>
-            ) : (
-              <Link to={categoryHref(cat.slug)} onClick={onPick} className="block">
-                {Inner}
-              </Link>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+          );
+          return (
+            <li key={cat.slug}>
+              {hasChildren ? (
+                <button type="button" onClick={() => onDrillIn(cat)} className="block w-full text-left">
+                  {Row}
+                </button>
+              ) : (
+                <Link to={categoryHref(cat.slug)} onClick={onPick} className="block">
+                  {Row}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
 
-    {/* Utility footer */}
-    <div className="mt-5 rounded-2xl border border-header-border/60 bg-muted/30 p-2">
-      <div className="grid grid-cols-2 gap-1">
-        <UtilityLink href="#" icon={<User className="h-4 w-4" />} label="Account" />
-        <UtilityLink href="#" icon={<Heart className="h-4 w-4" />} label="Wishlist" />
-        <UtilityLink href="#" icon={<MapPin className="h-4 w-4" />} label="Stores" />
-        <UtilityLink href="tel:8133247325" icon={<Phone className="h-4 w-4" />} label="813-324-7325" />
+    {/* Utility & footer band */}
+    <div className="mt-auto bg-stone-50 px-5 py-6 space-y-6">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3.5">
+        <UtilityLink href="#" icon={<User className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Account" />
+        <UtilityLink href="#" icon={<Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Wishlist" />
+        <UtilityLink href="#" icon={<MapPin className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Store Locator" />
+        <UtilityLink href="tel:8133247325" icon={<Phone className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Contact Us" />
       </div>
-      <div className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 border-t border-header-border/60 px-2 pt-2 text-[12.5px] text-foreground/65">
-        <a href="#" className="py-1.5 hover:text-foreground">About Us</a>
-        <a href="#" className="py-1.5 hover:text-foreground">Contact Us</a>
-        <a href="#" className="py-1.5 hover:text-foreground">Delivery</a>
-        <a href="#" className="py-1.5 hover:text-foreground">Color Chart</a>
+
+      <div
+        className="flex flex-wrap gap-x-4 gap-y-2 border-t border-stone-200 pt-4 text-[10px] font-medium uppercase tracking-[0.18em] text-foreground/40"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <a href="/about" className="hover:text-foreground/70 transition-colors">About</a>
+        <a href="/contact" className="hover:text-foreground/70 transition-colors">Delivery</a>
+        <a href="/color-chart" className="hover:text-foreground/70 transition-colors">Color Chart</a>
+        <a href="#" className="hover:text-foreground/70 transition-colors">FAQ</a>
       </div>
     </div>
   </div>
@@ -368,7 +337,7 @@ const RootLevel = ({
 const UtilityLink = ({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) => (
   <a
     href={href}
-    className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-foreground/80 hover:bg-card hover:text-foreground"
+    className="flex items-center gap-3 text-[13px] font-light text-foreground/70 transition-colors hover:text-foreground"
   >
     <span className="text-party-green">{icon}</span>
     {label}
