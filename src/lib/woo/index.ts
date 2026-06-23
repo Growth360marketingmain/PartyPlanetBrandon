@@ -12,7 +12,14 @@ export {
 } from "./fulfillment-store";
 export { useProductVariations, findMatchingVariation } from "./useProductVariations";
 export type { VariationOption, VariationAttribute } from "./useProductVariations";
-export { useDbProducts, useDbProductBySlug, dbRowToProduct, detailRowToProduct, prefetchProductBySlug } from "./useDbProducts";
+export {
+  useDbProducts,
+  useDbProductBySlug,
+  dbRowToProduct,
+  detailRowToProduct,
+  prefetchProductBySlug,
+  prefetchCategoryProducts,
+} from "./useDbProducts";
 export { useLiveStock, type LiveStock } from "./useLiveStock";
 export {
   isMylarBalloon,
