@@ -193,23 +193,11 @@ export const CATEGORY_SLUG_REDIRECTS: Record<string, string> = {
  * mapping. Returns null when nothing changed.
  */
 export function rewriteCategoryPath(segments: string[]): string[] | null {
-  let changed = false;
-  const out = segments.map((seg, i) => {
-    // First segment = top-level hub. Apply hub-only renames here first so they
-    // never accidentally rewrite a child slug that shares the same name.
-    if (i === 0) {
-      const top = TOP_LEVEL_SLUG_REDIRECTS[seg];
-      if (top && top !== seg) {
-        changed = true;
-        return top;
-      }
-    }
-    const next = CATEGORY_SLUG_REDIRECTS[seg];
-    if (next && next !== seg) {
-      changed = true;
-      return next;
-    }
-    return seg;
-  });
-  return changed ? out : null;
+  // Live WooCommerce taxonomy is now the source of truth — the storefront
+  // reads slugs directly from `public.woo_categories`, so legacy slug
+  // rewrites are disabled. Keeping the maps above as a reference only.
+  void TOP_LEVEL_SLUG_REDIRECTS;
+  void CATEGORY_SLUG_REDIRECTS;
+  void segments;
+  return null;
 }
