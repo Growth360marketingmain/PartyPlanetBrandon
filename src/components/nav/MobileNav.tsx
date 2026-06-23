@@ -135,39 +135,45 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
 
       <SheetContent
         side="left"
-        className="w-screen sm:max-w-[440px] md:max-w-[520px] bg-background p-0 flex flex-col gap-0 [&>button]:hidden"
+        className="w-screen sm:max-w-[440px] md:max-w-[520px] bg-white p-0 flex flex-col gap-0 [&>button]:hidden"
       >
         {/* Sticky header */}
         <div
-          className="relative z-10 border-b border-header-border bg-background/95 backdrop-blur"
+          className="relative z-10 bg-white"
           style={{ paddingTop: "env(safe-area-inset-top)" }}
         >
-          <div className="flex h-14 items-center justify-between px-3">
+          <div className="flex h-16 items-center justify-between px-5">
             {stack.length > 0 ? (
               <button
                 onClick={back}
                 aria-label="Back"
-                className="flex h-11 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold text-foreground hover:bg-sage-soft -ml-1"
+                className="-ml-2 flex h-11 items-center gap-1 px-2 text-[13px] font-normal text-foreground/60 hover:text-foreground"
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronLeft className="h-4 w-4" />
                 <span className="truncate max-w-[140px]">
                   {stack.length > 1 ? stack[stack.length - 2].name : "Browse"}
                 </span>
               </button>
             ) : (
-              <span className="pl-1 font-display text-[18px] font-semibold tracking-tight">
-                Browse
+              <span
+                className="text-[22px] italic text-foreground"
+                style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+              >
+                Party Planet
               </span>
             )}
             {stack.length > 0 && (
-              <span className="absolute left-1/2 -translate-x-1/2 truncate font-display text-[15px] font-semibold tracking-tight max-w-[50%] text-center">
+              <span
+                className="absolute left-1/2 -translate-x-1/2 truncate text-[16px] italic max-w-[55%] text-center text-foreground"
+                style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+              >
                 {current?.name ?? ""}
               </span>
             )}
             <button
               onClick={close}
               aria-label="Close menu"
-              className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-sage-soft -mr-1"
+              className="-mr-2 flex h-10 w-10 items-center justify-center text-foreground/50 hover:text-foreground"
             >
               <X className="h-5 w-5" />
             </button>
