@@ -387,7 +387,6 @@ const HUB_ORDER = [
   "themes-occasions",
   "graduation",
   "birthday",
-  "party-rentals",
   "sale",
 ];
 CATALOG.sort((a, b) => {
