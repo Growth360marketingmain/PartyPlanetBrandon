@@ -1,84 +1,95 @@
 import { useMemo } from "react";
-import { PRODUCTS, CATEGORIES, findProductBySlug } from "./placeholder";
-import type { Product, ProductsQuery } from "./types";
+import type { Category, Product, ProductsQuery } from "./types";
+import { useDbProducts, dbRowToProduct, type DbQueryOpts } from "./useDbProducts";
+import { useLiveWooCategories } from "./useLiveWooCategories";
 
 /**
- * Placeholder-driven hooks. When `VITE_WOO_REST_URL` is configured these
- * should be swapped for real fetches against:
- *   GET /wp-json/wc/v3/products
- *   GET /wp-json/wc/v3/products?slug=...
- *   GET /wp-json/wc/v3/products/categories
- *   GET /wp-json/wc/store/v1/products
- * The return shapes already mirror the WooCommerce REST product schema in spirit.
+ * Real-data hooks backed by `public.products` and `public.woo_categories`.
+ * All previous placeholder/demo data has been removed.
  */
 
-export const useCategories = () => CATEGORIES;
-
-export const useProducts = (query: ProductsQuery = {}): { products: Product[]; total: number } => {
-  return useMemo(() => {
-    let list = [...PRODUCTS];
-    if (query.category) list = list.filter((p) => p.category === query.category);
-    if (query.search) {
-      const q = query.search.toLowerCase().trim();
-      list = list.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.categoryLabel.toLowerCase().includes(q) ||
-          p.description.toLowerCase().includes(q),
-      );
-    }
-    if (query.onSaleOnly) list = list.filter((p) => p.salePrice !== undefined);
-    if (typeof query.minPrice === "number")
-      list = list.filter((p) => (p.salePrice ?? p.price) >= query.minPrice!);
-    if (typeof query.maxPrice === "number")
-      list = list.filter((p) => (p.salePrice ?? p.price) <= query.maxPrice!);
-    if (query.colors?.length) {
-      const tokens = query.colors.map((c) => c.replace(/-/g, " ").toLowerCase());
-      list = list.filter((p) => {
-        const hay = `${p.name} ${p.description}`.toLowerCase();
-        return tokens.some((t) => hay.includes(t));
-      });
-    }
-
-    const sort = query.sort ?? "featured";
-    const eff = (p: Product) => p.salePrice ?? p.price;
-    if (sort === "price-asc") list.sort((a, b) => eff(a) - eff(b));
-    if (sort === "price-desc") list.sort((a, b) => eff(b) - eff(a));
-    if (sort === "rating") list.sort((a, b) => b.rating - a.rating);
-    if (sort === "newest") list.sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew));
-
-    const total = list.length;
-    const perPage = query.perPage ?? 24;
-    const page = query.page ?? 1;
-    const start = (page - 1) * perPage;
-    return { products: list.slice(start, start + perPage), total };
-  }, [
-    query.category,
-    query.search,
-    query.sort,
-    query.minPrice,
-    query.maxPrice,
-    query.onSaleOnly,
-    query.colors?.join(","),
-    query.page,
-    query.perPage,
-  ]);
+const SORT_MAP: Record<NonNullable<ProductsQuery["sort"]>, DbQueryOpts["sort"]> = {
+  featured: "featured",
+  "price-asc": "price_asc",
+  "price-desc": "price_desc",
+  newest: "newest",
+  rating: "popular",
 };
 
-export const useProduct = (slug: string | undefined): Product | undefined => {
-  return useMemo(() => (slug ? findProductBySlug(slug) : undefined), [slug]);
+const EMOJI_BY_SLUG: Record<string, string> = {
+  balloons: "🎈",
+  costumes: "🎭",
+  birthdays: "🎂",
+  "themes-occasions": "🎉",
+  "shop-by-color": "🎨",
+  seasonal: "🍂",
+  "party-supplies": "🎊",
+  graduation: "🎓",
+  weddings: "💍",
+  baby: "👶",
 };
 
-export const useRelatedProducts = (product: Product | undefined, count = 4): Product[] => {
-  return useMemo(() => {
-    if (!product) return [];
-    return PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id).slice(0, count);
-  }, [product, count]);
+export const useCategories = (): Category[] => {
+  const { tree } = useLiveWooCategories();
+  return useMemo(
+    () =>
+      tree
+        .filter((c) => c.descendant_product_count > 0 && c.slug !== "uncategorized")
+        .slice(0, 12)
+        .map((c) => ({
+          slug: c.slug,
+          label: c.name.replace(/&amp;/g, "&"),
+          emoji: EMOJI_BY_SLUG[c.slug] ?? "✨",
+        })),
+    [tree],
+  );
+};
+
+export const useProducts = (
+  query: ProductsQuery = {},
+): { products: Product[]; total: number } => {
+  const opts: DbQueryOpts = {
+    category: query.category,
+    search: query.search,
+    onSale: query.onSaleOnly,
+    minPrice: query.minPrice,
+    maxPrice: query.maxPrice,
+    page: query.page,
+    perPage: query.perPage ?? 24,
+    sort: SORT_MAP[query.sort ?? "featured"],
+    facets: query.colors?.length ? { color_family: query.colors } : undefined,
+  };
+  const { rows, total } = useDbProducts(opts);
+  const products = useMemo(() => rows.map((r) => dbRowToProduct(r)), [rows]);
+  return { products, total };
+};
+
+/** Legacy hook — placeholder lookup is gone; PDP resolves via useDbProductBySlug. */
+export const useProduct = (_slug: string | undefined): Product | undefined => undefined;
+
+export const useRelatedProducts = (
+  product: Product | undefined,
+  count = 4,
+): Product[] => {
+  const { rows } = useDbProducts(
+    product?.category
+      ? { category: product.category, includeChildren: true, perPage: count + 4, sort: "featured" }
+      : { perPage: 0 },
+  );
+  return useMemo(
+    () =>
+      rows
+        .map((r) => dbRowToProduct(r))
+        .filter((p) => p.id !== product?.id)
+        .slice(0, count),
+    [rows, product?.id, count],
+  );
 };
 
 export const useUpsellProduct = (excludeIds: string[] = []): Product | undefined => {
+  const { rows } = useDbProducts({ onSale: true, perPage: 8, sort: "featured" });
   return useMemo(() => {
-    const pool = PRODUCTS.filter((p) => !excludeIds.includes(p.id) && p.salePrice);
-    return pool[0];
-  }, [excludeIds.join(",")]);
+    const mapped = rows.map((r) => dbRowToProduct(r));
+    return mapped.find((p) => !excludeIds.includes(p.id) && p.salePrice);
+  }, [rows, excludeIds.join(",")]);
 };

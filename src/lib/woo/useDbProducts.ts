@@ -286,6 +286,14 @@ export function useDbProducts(opts: DbQueryOpts): State {
       : { rows: [], total: 0, loading: true, error: null },
   );
 
+  // Realtime: when storefront invalidation fires, refetch this query.
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const onInv = () => setTick((t) => t + 1);
+    window.addEventListener("storefront:invalidate", onInv);
+    return () => window.removeEventListener("storefront:invalidate", onInv);
+  }, []);
+
   useEffect(() => {
     const hit = productListCache.get(key);
     if (hit) {
@@ -307,7 +315,7 @@ export function useDbProducts(opts: DbQueryOpts): State {
     })();
     return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, tick]);
 
   return state;
 }
@@ -315,6 +323,14 @@ export function useDbProducts(opts: DbQueryOpts): State {
 // ---- Product list cache + prefetch -------------------------------------------
 const productListCache = new Map<string, { rows: DbProductRow[]; total: number }>();
 const productListInflight = new Map<string, Promise<void>>();
+
+/** Drop all cached product lists and detail rows. Called by the realtime hook. */
+export function invalidateProductCaches(): void {
+  productListCache.clear();
+  productListInflight.clear();
+  productDetailCache.clear();
+  productDetailInflight.clear();
+}
 
 async function fetchProductList(opts: DbQueryOpts): Promise<{ rows: DbProductRow[]; total: number; error: string | null }> {
   const p = new URLSearchParams();

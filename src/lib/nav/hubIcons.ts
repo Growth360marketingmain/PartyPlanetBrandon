@@ -30,3 +30,5 @@ export const HUB_ICONS: Record<string, LucideIcon> = {
 
 export const iconForHub = (slug: string): LucideIcon =>
   HUB_ICONS[slug.toLowerCase()] ?? PartyPopper;
+
+export const DEFAULT_HUB_ICON: LucideIcon = PartyPopper;

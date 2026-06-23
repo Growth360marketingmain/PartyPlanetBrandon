@@ -3,13 +3,7 @@ import { categoryHref } from "@/config/catalog";
 import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
 import { prefetchCategoryProducts } from "@/lib/woo";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
-import balloonsImg from "@/assets/tile-balloons.jpg";
-import birthdaysImg from "@/assets/tile-birthdays.jpg";
-import costumesImg from "@/assets/tile-costumes.jpg";
-import seasonalImg from "@/assets/tile-seasonal.jpg";
-import partySuppliesImg from "@/assets/tile-party-supplies.jpg";
-import themesImg from "@/assets/tile-themes.jpg";
-import graduationImg from "@/assets/tile-graduation.jpg";
+import { iconForHub } from "@/lib/nav/hubIcons";
 
 /**
  * Vibrant editorial rail of featured top-level categories.
@@ -24,85 +18,23 @@ type TileStyle = {
   shadow: string;
   /** Small accent tone used for the reveal CTA. */
   accent: string;
-  /** Hero photographic image source. */
-  img: string;
 };
 
 const TILE_STYLE: Record<string, TileStyle> = {
-  balloons: {
-    base: "hsl(330 78% 52%)",
-    shadow: "hsl(330 70% 14%)",
-    accent: "hsl(46 96% 68%)",
-    img: balloonsImg,
-  },
-  "balloon-bouquets": {
-    base: "hsl(330 78% 52%)",
-    shadow: "hsl(330 70% 14%)",
-    accent: "hsl(46 96% 70%)",
-    img: balloonsImg,
-  },
-  birthdays: {
-    base: "hsl(345 78% 60%)",
-    shadow: "hsl(345 60% 16%)",
-    accent: "hsl(46 96% 72%)",
-    img: birthdaysImg,
-  },
-  birthday: {
-    base: "hsl(345 78% 60%)",
-    shadow: "hsl(345 60% 16%)",
-    accent: "hsl(46 96% 72%)",
-    img: birthdaysImg,
-  },
-  graduation: {
-    base: "hsl(220 60% 16%)",
-    shadow: "hsl(220 70% 6%)",
-    accent: "hsl(46 96% 64%)",
-    img: graduationImg,
-  },
-  seasonal: {
-    base: "hsl(160 55% 16%)",
-    shadow: "hsl(160 65% 6%)",
-    accent: "hsl(38 95% 68%)",
-    img: seasonalImg,
-  },
-  "seasonal-holiday": {
-    base: "hsl(160 55% 16%)",
-    shadow: "hsl(160 65% 6%)",
-    accent: "hsl(38 95% 68%)",
-    img: seasonalImg,
-  },
-  costumes: {
-    base: "hsl(265 55% 22%)",
-    shadow: "hsl(265 60% 8%)",
-    accent: "hsl(320 82% 72%)",
-    img: costumesImg,
-  },
-  "party-supplies": {
-    base: "hsl(38 78% 48%)",
-    shadow: "hsl(28 70% 14%)",
-    accent: "hsl(46 96% 64%)",
-    img: partySuppliesImg,
-  },
-  "themes-occasions": {
-    base: "hsl(335 70% 28%)",
-    shadow: "hsl(335 70% 10%)",
-    accent: "hsl(46 96% 70%)",
-    img: themesImg,
-  },
-  "shop-by-color": {
-    base: "hsl(0 0% 0%)", // overridden by gradient
-    shadow: "hsl(0 0% 0%)",
-    accent: "hsl(0 0% 100%)",
-    img: themesImg,
-  },
+  balloons:           { base: "hsl(330 78% 52%)", shadow: "hsl(330 70% 14%)", accent: "hsl(46 96% 68%)" },
+  "balloon-bouquets": { base: "hsl(330 78% 52%)", shadow: "hsl(330 70% 14%)", accent: "hsl(46 96% 70%)" },
+  birthdays:          { base: "hsl(345 78% 60%)", shadow: "hsl(345 60% 16%)", accent: "hsl(46 96% 72%)" },
+  birthday:           { base: "hsl(345 78% 60%)", shadow: "hsl(345 60% 16%)", accent: "hsl(46 96% 72%)" },
+  graduation:         { base: "hsl(220 60% 16%)", shadow: "hsl(220 70% 6%)",  accent: "hsl(46 96% 64%)" },
+  seasonal:           { base: "hsl(160 55% 16%)", shadow: "hsl(160 65% 6%)",  accent: "hsl(38 95% 68%)" },
+  "seasonal-holiday": { base: "hsl(160 55% 16%)", shadow: "hsl(160 65% 6%)",  accent: "hsl(38 95% 68%)" },
+  costumes:           { base: "hsl(265 55% 22%)", shadow: "hsl(265 60% 8%)",  accent: "hsl(320 82% 72%)" },
+  "party-supplies":   { base: "hsl(38 78% 48%)",  shadow: "hsl(28 70% 14%)",  accent: "hsl(46 96% 64%)" },
+  "themes-occasions": { base: "hsl(335 70% 28%)", shadow: "hsl(335 70% 10%)", accent: "hsl(46 96% 70%)" },
+  "shop-by-color":    { base: "hsl(0 0% 0%)",      shadow: "hsl(0 0% 0%)",     accent: "hsl(0 0% 100%)" },
 };
 
-const FALLBACK: TileStyle = {
-  base: "hsl(265 55% 22%)",
-  shadow: "hsl(265 60% 8%)",
-  accent: "hsl(46 96% 64%)",
-  img: themesImg,
-};
+const FALLBACK: TileStyle = { base: "hsl(265 55% 22%)", shadow: "hsl(265 60% 8%)", accent: "hsl(46 96% 64%)" };
 
 export const CategoryCardsRail = ({
   activeSlug,
@@ -163,15 +95,17 @@ export const CategoryCardsRail = ({
                 </>
               )}
 
-              {/* Full-bleed editorial photo */}
-              {!isColorTile && (
-                <img
-                  src={style.img}
-                  alt=""
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.08]"
-                />
-              )}
+              {/* Big decorative hub icon */}
+              {!isColorTile && (() => {
+                const Icon = iconForHub(cat.slug);
+                return (
+                  <Icon
+                    aria-hidden
+                    strokeWidth={1.25}
+                    className="pointer-events-none absolute -right-6 -bottom-6 h-[68%] w-[68%] text-white/15 transition-transform duration-[900ms] ease-out group-hover:scale-110 group-hover:-rotate-6"
+                  />
+                );
+              })()}
 
               {/* Bottom gradient for legibility */}
               <span

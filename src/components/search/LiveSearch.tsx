@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Clock, Search, Sparkles, X } from "lucide-react";
 import { useProducts } from "@/lib/woo";
+import { ProductImage } from "@/components/shop/ProductImage";
 import Stars from "@/components/shop/Stars";
 import {
   type Category,
@@ -317,11 +318,11 @@ export const LiveSearch = ({
                           className="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-party-green/8"
                         >
                           <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md bg-card ring-1 ring-header-border">
-                            <img
+                            <ProductImage
                               src={p.images[0]}
                               alt={p.name}
-                              className="h-full w-full object-contain p-1"
-                              loading="lazy"
+                              size="thumb"
+                              imgClassName="h-full w-full object-contain p-1"
                             />
                           </div>
                           <div className="min-w-0 flex-1">

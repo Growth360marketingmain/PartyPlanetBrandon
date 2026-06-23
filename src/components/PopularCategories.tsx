@@ -1,81 +1,83 @@
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import catBalloons from "@/assets/cat-balloons.png";
-import catGraduation from "@/assets/cat-graduation.png";
-import catColor from "@/assets/cat-color.png";
-import catSeasonal from "@/assets/cat-seasonal.png";
+import { useLiveWooCategories } from "@/lib/woo/useLiveWooCategories";
+import { HUB_ICONS, DEFAULT_HUB_ICON } from "@/lib/nav/hubIcons";
 
-type Category = {
-  label: string;
-  hint: string;
-  icon: string;
-  href: string;
-  /** Tailwind classes for the rich tinted background + halo + accent color */
-  tone: {
-    bg: string;
-    halo: string;
-    accent: string;
-    chip: string;
-    ring: string;
-  };
+type Tone = {
+  bg: string;
+  halo: string;
+  accent: string;
+  chip: string;
+  ring: string;
 };
 
-const categories: Category[] = [
+type DisplayCategory = {
+  id: number;
+  label: string;
+  hint: string;
+  href: string;
+  count: number;
+  Icon: typeof DEFAULT_HUB_ICON;
+  tone: Tone;
+};
+
+const TONES: Tone[] = [
   {
-    label: "Balloons",
-    hint: "Latex · Foil · Numbered",
-    icon: catBalloons,
-    href: "/shop?category=balloons",
-    tone: {
-      bg: "bg-[radial-gradient(130%_95%_at_50%_0%,hsl(358_90%_62%/0.32),transparent_65%),linear-gradient(180deg,hsl(12_85%_96%),hsl(358_70%_92%))]",
-      halo: "bg-[radial-gradient(closest-side,hsl(358_90%_55%/0.45),transparent_72%)]",
-      accent: "text-logo-red",
-      chip: "bg-logo-red/10 text-logo-red",
-      ring: "ring-logo-red/25",
-    },
+    bg: "bg-[radial-gradient(130%_95%_at_50%_0%,hsl(358_90%_62%/0.32),transparent_65%),linear-gradient(180deg,hsl(12_85%_96%),hsl(358_70%_92%))]",
+    halo: "bg-[radial-gradient(closest-side,hsl(358_90%_55%/0.45),transparent_72%)]",
+    accent: "text-logo-red",
+    chip: "bg-logo-red/10 text-logo-red",
+    ring: "ring-logo-red/25",
   },
   {
-    label: "Graduation",
-    hint: "Caps · Banners · Bouquets",
-    icon: catGraduation,
-    href: "/shop?category=decorations",
-    tone: {
-      bg: "bg-[radial-gradient(130%_95%_at_50%_0%,hsl(215_95%_60%/0.32),transparent_65%),linear-gradient(180deg,hsl(210_90%_96%),hsl(215_85%_90%))]",
-      halo: "bg-[radial-gradient(closest-side,hsl(215_95%_55%/0.45),transparent_72%)]",
-      accent: "text-logo-blue",
-      chip: "bg-logo-blue/10 text-logo-blue",
-      ring: "ring-logo-blue/25",
-    },
+    bg: "bg-[radial-gradient(130%_95%_at_50%_0%,hsl(215_95%_60%/0.32),transparent_65%),linear-gradient(180deg,hsl(210_90%_96%),hsl(215_85%_90%))]",
+    halo: "bg-[radial-gradient(closest-side,hsl(215_95%_55%/0.45),transparent_72%)]",
+    accent: "text-logo-blue",
+    chip: "bg-logo-blue/10 text-logo-blue",
+    ring: "ring-logo-blue/25",
   },
   {
-    label: "Shop By Color",
-    hint: "Curated palettes",
-    icon: catColor,
-    href: "/shop",
-    tone: {
-      bg: "bg-[radial-gradient(130%_95%_at_50%_0%,hsl(285_85%_62%/0.32),transparent_65%),linear-gradient(180deg,hsl(290_85%_96%),hsl(285_70%_90%))]",
-      halo: "bg-[radial-gradient(closest-side,hsl(285_85%_55%/0.45),transparent_72%)]",
-      accent: "text-logo-purple",
-      chip: "bg-logo-purple/10 text-logo-purple",
-      ring: "ring-logo-purple/25",
-    },
+    bg: "bg-[radial-gradient(130%_95%_at_50%_0%,hsl(285_85%_62%/0.32),transparent_65%),linear-gradient(180deg,hsl(290_85%_96%),hsl(285_70%_90%))]",
+    halo: "bg-[radial-gradient(closest-side,hsl(285_85%_55%/0.45),transparent_72%)]",
+    accent: "text-logo-purple",
+    chip: "bg-logo-purple/10 text-logo-purple",
+    ring: "ring-logo-purple/25",
   },
   {
-    label: "Seasonal",
-    hint: "Holidays · Themes",
-    icon: catSeasonal,
-    href: "/shop?category=gifts",
-    tone: {
-      bg: "bg-[radial-gradient(130%_95%_at_50%_0%,hsl(145_70%_50%/0.32),transparent_65%),linear-gradient(180deg,hsl(140_70%_95%),hsl(145_60%_88%))]",
-      halo: "bg-[radial-gradient(closest-side,hsl(145_70%_45%/0.45),transparent_72%)]",
-      accent: "text-logo-green",
-      chip: "bg-logo-green/10 text-logo-green",
-      ring: "ring-logo-green/30",
-    },
+    bg: "bg-[radial-gradient(130%_95%_at_50%_0%,hsl(145_70%_50%/0.32),transparent_65%),linear-gradient(180deg,hsl(140_70%_95%),hsl(145_60%_88%))]",
+    halo: "bg-[radial-gradient(closest-side,hsl(145_70%_45%/0.45),transparent_72%)]",
+    accent: "text-logo-green",
+    chip: "bg-logo-green/10 text-logo-green",
+    ring: "ring-logo-green/30",
   },
 ];
 
+const cleanName = (n: string) => n.replace(/&amp;/g, "&");
+
 const PopularCategories = () => {
+  const { tree, loading } = useLiveWooCategories();
+  const categories: DisplayCategory[] = useMemo(() => {
+    const hubs = tree
+      .filter(
+        (c) =>
+          c.descendant_product_count > 0 &&
+          c.slug !== "uncategorized" &&
+          c.slug !== "latex-balloons-builder",
+      )
+      .sort((a, b) => b.descendant_product_count - a.descendant_product_count)
+      .slice(0, 4);
+    return hubs.map((h, i) => ({
+      id: h.id,
+      label: cleanName(h.name),
+      hint: `${h.descendant_product_count.toLocaleString()} products`,
+      href: `/shop/${h.slug}`,
+      count: h.descendant_product_count,
+      Icon: HUB_ICONS[h.slug] ?? DEFAULT_HUB_ICON,
+      tone: TONES[i % TONES.length],
+    }));
+  }, [tree]);
+
   return (
     <section aria-labelledby="popular-categories-heading" className="w-full bg-background">
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-10 sm:py-12 md:py-16">
@@ -100,9 +102,22 @@ const PopularCategories = () => {
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-4">
-          {categories.map((cat) => (
+          {(loading && categories.length === 0
+            ? Array.from({ length: 4 }).map((_, i) => ({ skeleton: true, i }))
+            : categories
+          ).map((catOrSkeleton: any, i: number) => {
+            if (catOrSkeleton.skeleton) {
+              return (
+                <div
+                  key={`s-${i}`}
+                  className="aspect-[4/5] sm:aspect-[1/1] md:aspect-[5/6] animate-pulse rounded-[22px] bg-muted/60 ring-1 ring-foreground/5"
+                />
+              );
+            }
+            const cat = catOrSkeleton as DisplayCategory;
+            return (
             <Link
-              key={cat.label}
+              key={cat.id}
               to={cat.href}
               aria-label={`Shop ${cat.label}`}
               className={`group relative flex flex-col items-center justify-end overflow-hidden rounded-[22px] ${cat.tone.bg} ring-1 ${cat.tone.ring} shadow-[0_1px_0_0_rgba(255,255,255,0.7)_inset,0_2px_6px_-2px_rgba(15,23,42,0.06),0_18px_36px_-22px_rgba(15,23,42,0.28)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-[0_1px_0_0_rgba(255,255,255,0.8)_inset,0_4px_10px_-2px_rgba(15,23,42,0.08),0_30px_50px_-20px_rgba(15,23,42,0.35)] aspect-[4/5] sm:aspect-[1/1] md:aspect-[5/6] p-3 sm:p-4 md:p-5`}
@@ -136,17 +151,12 @@ const PopularCategories = () => {
                 <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
               </span>
 
-              {/* Image stage with halo */}
+              {/* Icon stage with halo */}
               <div className="relative flex flex-1 w-full items-center justify-center pt-2">
                 <span aria-hidden className={`absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full ${cat.tone.halo} blur-xl transition-all duration-500 group-hover:scale-110`} />
-                <img
-                  src={cat.icon}
-                  alt=""
-                  aria-hidden
-                  loading="lazy"
-                  width={200}
-                  height={200}
-                  className="relative h-[120px] w-[120px] sm:h-[140px] sm:w-[140px] md:h-[160px] md:w-[160px] object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.22)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.08] group-hover:rotate-[-2deg]"
+                <cat.Icon
+                  className={`relative h-[88px] w-[88px] sm:h-[108px] sm:w-[108px] md:h-[124px] md:w-[124px] ${cat.tone.accent} drop-shadow-[0_14px_22px_rgba(0,0,0,0.18)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.08] group-hover:rotate-[-2deg]`}
+                  strokeWidth={1.5}
                 />
               </div>
 
@@ -160,7 +170,8 @@ const PopularCategories = () => {
                 </span>
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

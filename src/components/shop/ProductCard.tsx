@@ -5,6 +5,7 @@ import type { Product } from "@/lib/woo";
 import { useCart, isMylarBalloon, prefetchProductBySlug } from "@/lib/woo";
 import { cn } from "@/lib/utils";
 import { Stars } from "./Stars";
+import { ProductImage } from "./ProductImage";
 import { StockBadge } from "./StockBadge";
 import {
   isCallToOrder,
@@ -111,14 +112,15 @@ export const ProductCard = ({
           <Heart className={cn("h-4 w-4", wished && "fill-current")} />
         </button>
         <div className="relative aspect-square w-full overflow-hidden bg-white p-3">
-          <img
+          <ProductImage
             src={product.images[0]}
             alt={product.name}
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             width={1250}
             height={1250}
-            className="absolute inset-0 h-full w-full object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            className="absolute inset-0"
+            imgClassName="absolute inset-0 h-full w-full object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           />
         </div>
       </Link>
