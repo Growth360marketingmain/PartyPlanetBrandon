@@ -22,7 +22,14 @@ const Index = () => {
         <Suspense fallback={<SectionFallback />}>
           <RecommendedProducts />
           <PromoBanners />
-          <WooProductCategorySection title="Latex Balloons" category="latex" perPage={4} />
+          <WooProductCategorySection
+            title="Latex Balloons"
+            category="latex"
+            perPage={40}
+            displayCount={4}
+            sort="newest"
+            shuffle
+          />
           <WooProductCategorySection title="Birthday Balloons" category="birthday-balloons" perPage={4} />
           <WooProductCategorySection title="Balloon Bouquets" category="bouquets" perPage={4} />
           <WorkShowcase />
