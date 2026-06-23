@@ -390,12 +390,12 @@ function HubPanel({
             <div
               className="relative flex h-full flex-col justify-between overflow-hidden rounded-[18px] p-7"
               style={{
-                backgroundColor: "hsl(150, 35%, 93%)",
+                backgroundColor: "hsl(150, 30%, 95%)",
                 backgroundImage: `url(${featuredBg.url})`,
-                backgroundSize: "cover",
+                backgroundSize: "contain",
                 backgroundPosition: "center",
                 backgroundRepeat: "no-repeat",
-                minHeight: 420,
+                minHeight: 520,
               }}
             >
               <div className="relative z-10">
