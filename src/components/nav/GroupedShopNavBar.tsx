@@ -194,15 +194,28 @@ export const GroupedShopNavBar = () => {
                     : "text-[hsl(220,55%,18%)] hover:bg-[hsl(var(--nav-surface-hover))] hover:text-[hsl(220,60%,12%)]"
                 }`}
               >
-                <Icon
-                  className={`h-[15px] w-[15px] transition-all duration-200 ${
-                    isOpen
-                      ? "text-sage scale-110"
-                      : "text-[hsl(214,75%,45%)] group-hover/trigger:text-sage group-hover/trigger:scale-110 group-hover/trigger:rotate-[8deg]"
-                  }`}
-                  aria-hidden
-                  strokeWidth={2.25}
-                />
+                {hub.slug === "costumes" ? (
+                  <img
+                    src={costumeMask.url}
+                    alt=""
+                    aria-hidden
+                    className={`h-[18px] w-[18px] object-contain transition-all duration-200 ${
+                      isOpen
+                        ? "scale-110"
+                        : "group-hover/trigger:scale-110 group-hover/trigger:rotate-[8deg]"
+                    }`}
+                  />
+                ) : (
+                  <Icon
+                    className={`h-[15px] w-[15px] transition-all duration-200 ${
+                      isOpen
+                        ? "text-sage scale-110"
+                        : "text-[hsl(214,75%,45%)] group-hover/trigger:text-sage group-hover/trigger:scale-110 group-hover/trigger:rotate-[8deg]"
+                    }`}
+                    aria-hidden
+                    strokeWidth={2.25}
+                  />
+                )}
                 <span>{hub.name.replace(/&amp;/g, "&")}</span>
                 {hasChildren && (
                   <ChevronDown
