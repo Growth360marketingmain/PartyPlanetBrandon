@@ -126,12 +126,13 @@ const Header = () => {
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-header-border" />
       </div>
 
-      {/* Row 3 — Floating emerald ribbon nav */}
+      {/* Row 3 — Premium light-blue ribbon nav */}
       <div
         className="hidden lg:block relative font-rounded"
-        style={{ background: "linear-gradient(180deg, hsl(210 40% 99%) 0%, hsl(212 38% 96%) 100%)" }}
+        style={{ background: "linear-gradient(180deg, hsl(210 72% 96%) 0%, hsl(212 68% 94%) 100%)" }}
       >
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.45]" style={{ backgroundImage: "radial-gradient(circle at 12% 50%, hsl(214 88% 52% / 0.10) 0%, transparent 30%), radial-gradient(circle at 88% 50%, hsl(158 58% 32% / 0.10) 0%, transparent 35%)" }} />
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.35]" style={{ backgroundImage: "radial-gradient(circle at 15% 50%, hsl(214 88% 52% / 0.12) 0%, transparent 35%), radial-gradient(circle at 85% 50%, hsl(214 88% 52% / 0.08) 0%, transparent 40%)" }} />
+        <div aria-hidden className="absolute inset-x-0 top-0 h-px" style={{ background: "linear-gradient(90deg, transparent, hsl(var(--nav-border)), transparent)" }} />
         <div className="relative mx-auto w-full max-w-[1450px] px-4 md:px-6 py-3">
           <GroupedShopNavBar />
         </div>
