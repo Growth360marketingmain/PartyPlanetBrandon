@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, Tag } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, ClipboardList } from "lucide-react";
 import {
   useLiveWooCategories,
   type LiveWooNode,
@@ -158,14 +158,25 @@ export const GroupedShopNavBar = () => {
         })}
       </ul>
 
-      {/* Right side — Sale pill */}
-      <div className="flex items-center pr-1">
+      {/* Right side — Studio links (visually separated from category nav) */}
+      <div className="flex items-center gap-2 pr-1">
+        <span
+          aria-hidden
+          className="mr-1 h-6 w-px bg-background/25"
+        />
         <Link
-          to="/shop/sale"
-          className="group relative inline-flex h-9 items-center gap-1.5 rounded-full bg-badge-red px-4 text-[12px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_8px_18px_-8px_rgba(220,38,38,0.65)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-8px_rgba(220,38,38,0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          to="/balloon-book"
+          className="group inline-flex h-9 items-center gap-1.5 rounded-full border border-background/30 bg-background/[0.06] px-4 text-[11.5px] font-bold uppercase tracking-[0.14em] text-background/90 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-background/70 hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/60"
         >
-          <Tag className="h-3.5 w-3.5" aria-hidden strokeWidth={2.5} />
-          Sale
+          <BookOpen className="h-3.5 w-3.5" aria-hidden strokeWidth={2.25} />
+          Balloon Book
+        </Link>
+        <Link
+          to="/balloon-menu"
+          className="group inline-flex h-9 items-center gap-1.5 rounded-full bg-background px-4 text-[11.5px] font-bold uppercase tracking-[0.14em] text-foreground shadow-[0_8px_18px_-10px_rgba(15,25,45,0.5)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-10px_rgba(15,25,45,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/70"
+        >
+          <ClipboardList className="h-3.5 w-3.5 text-party-green" aria-hidden strokeWidth={2.25} />
+          Balloon Menu
         </Link>
       </div>
 
