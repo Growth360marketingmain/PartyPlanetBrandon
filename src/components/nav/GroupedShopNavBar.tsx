@@ -150,7 +150,7 @@ export const GroupedShopNavBar = () => {
   return (
     <nav
       aria-label="Shop"
-      className="flex w-full items-center justify-between gap-2 rounded-full border border-header-border bg-white px-2 py-1.5 shadow-[0_10px_30px_-14px_rgba(15,30,60,0.18)] font-rounded"
+      className="flex w-full items-center justify-between gap-2 rounded-full border border-[hsl(var(--nav-border))] bg-[hsl(var(--nav-surface))] px-2 py-1.5 shadow-[0_10px_30px_-14px_rgba(15,30,60,0.14),inset_0_1px_1px_rgba(255,255,255,0.6)] font-rounded"
       onMouseLeave={scheduleClose}
     >
       <ul className="flex items-center gap-0 min-w-0">
