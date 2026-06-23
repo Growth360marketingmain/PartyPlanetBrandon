@@ -39,7 +39,7 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
                 aria-pressed={isActive}
               >
                 <span className="block h-full w-full overflow-hidden rounded-[6px] bg-bg-warm">
-                  <ProductImage src={src} alt="" size="thumb" imgClassName="h-full w-full object-cover" />
+                  <ProductImage src={src} alt="" size="thumb" imgClassName="h-full w-full object-contain p-1" />
                 </span>
               </button>
             );
@@ -58,12 +58,12 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
             {activeIndex + 1} / {safeImages.length}
           </span>
         )}
-        <div className="aspect-square w-full overflow-hidden">
+        <div className="aspect-square w-full overflow-hidden bg-white p-6 sm:p-10">
           <ProductImage
             src={hasImages ? safeImages[activeIndex] : null}
             alt={alt}
             size="hero"
-            imgClassName="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            imgClassName="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
         </div>
       </div>
