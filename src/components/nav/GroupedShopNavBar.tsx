@@ -14,7 +14,7 @@ import {
 
 const OPEN_DELAY = 50;
 const CLOSE_DELAY = 160;
-const PANEL_MAX_WIDTH = 1040;
+const PANEL_MAX_WIDTH = 960;
 const VIEWPORT_PAD = 16;
 const CHILD_COLUMNS = 3;
 const MAX_CHILDREN = 18;
@@ -283,7 +283,7 @@ function HubPanel({
     { length: CHILD_COLUMNS },
     (_, i) => childrenAll.slice(i * perCol, (i + 1) * perCol),
   );
-  const hubEmoji = hub ? HUB_EMOJI[hub.slug.toLowerCase()] ?? "🎉" : "🎉";
+  // hubEmoji reserved for future use
 
   return (
     <div
@@ -313,38 +313,38 @@ function HubPanel({
           style={{ background: "linear-gradient(135deg,#ffffff 0%,#ffffff 58%,#f6fbff 100%)" }}
         >
           {/* Left — category columns */}
-          <div className="col-span-12 p-10 md:col-span-8 md:p-11">
-            <div className="flex items-end justify-between gap-6 border-b border-[rgba(7,25,47,0.1)] pb-7">
+          <div className="col-span-12 p-7 md:col-span-8 md:p-8">
+            <div className="flex items-end justify-between gap-6 border-b border-[rgba(7,25,47,0.08)] pb-5">
               <div>
-                <p className="text-[12px] font-black uppercase tracking-[0.28em] text-emerald-700">
+                <p className="text-[10.5px] font-black uppercase tracking-[0.28em] text-emerald-700">
                   Shop
                 </p>
-                <h4 className="mt-3 font-display text-[40px] font-black leading-[1.02] tracking-[-0.045em] text-[#07192f]">
+                <h4 className="mt-1.5 font-display text-[26px] font-black leading-[1.05] tracking-[-0.025em] text-[#07192f]">
                   {cleanName(hub.name)}
                 </h4>
               </div>
               <Link
                 to={categoryHref(hub.slug)}
                 onClick={onClose}
-                className="group/all inline-flex items-center gap-2.5 border-b-2 border-emerald-700 pb-2 text-[13px] font-black uppercase tracking-[0.14em] text-emerald-700 transition-colors hover:text-emerald-800"
+                className="group/all inline-flex items-center gap-1.5 border-b border-emerald-700/80 pb-1 text-[11px] font-black uppercase tracking-[0.14em] text-emerald-700 transition-colors hover:text-emerald-800"
               >
                 View all
-                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/all:translate-x-0.5" />
+                <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover/all:translate-x-0.5" />
               </Link>
             </div>
             {childrenAll.length > 0 ? (
               <div
-                className="grid gap-x-9 pt-9"
+                className="grid gap-x-6 pt-6"
                 style={{ gridTemplateColumns: `repeat(${CHILD_COLUMNS}, minmax(0, 1fr))` }}
               >
                 {columns.map((col, ci) => (
                   <div
                     key={ci}
-                    className={`min-w-0 ${ci < CHILD_COLUMNS - 1 ? "md:pr-8 md:border-r md:border-dashed md:border-[rgba(6,37,74,0.13)]" : ""}`}
+                    className={`min-w-0 ${ci < CHILD_COLUMNS - 1 ? "md:pr-6 md:border-r md:border-[rgba(6,37,74,0.08)]" : ""}`}
                   >
-                    <div className="mb-5 flex items-center gap-3 text-[13px] font-black uppercase tracking-[0.18em] text-[#07192f]">
+                    <div className="mb-3 flex items-center gap-2 text-[10.5px] font-black uppercase tracking-[0.22em] text-[#6f7c8c]">
                       <span
-                        className="grid h-[42px] w-[42px] place-items-center rounded-full text-[18px]"
+                        className="grid h-6 w-6 place-items-center rounded-full text-[12px]"
                         style={{ background: "linear-gradient(135deg,#e9f8f3,#eaf4ff)" }}
                         aria-hidden
                       >
@@ -358,22 +358,11 @@ function HubPanel({
                           <Link
                             to={categoryHref(hub.slug, child.slug)}
                             onClick={onClose}
-                            className="grid min-h-[43px] grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl pl-1 pr-3 text-[15px] font-semibold text-[#07192f] transition-all duration-200 hover:translate-x-1 hover:text-emerald-700"
-                            style={{}}
-                            onMouseEnter={(e) => {
-                              (e.currentTarget as HTMLElement).style.background =
-                                "linear-gradient(90deg,rgba(0,168,121,0.08),rgba(0,107,214,0.06))";
-                            }}
-                            onMouseLeave={(e) => {
-                              (e.currentTarget as HTMLElement).style.background = "";
-                            }}
+                            className="flex min-h-[32px] items-center justify-between gap-3 rounded-lg px-2 text-[13px] font-semibold text-[#07192f] transition-colors duration-150 hover:bg-emerald-50/70 hover:text-emerald-700"
                           >
-                            <span className="text-center text-[21px] leading-none" aria-hidden>
-                              {childEmoji(child.slug, child.name)}
-                            </span>
                             <span className="truncate">{cleanName(child.name)}</span>
                             {child.descendant_product_count > 0 && (
-                              <span className="shrink-0 text-[13px] font-bold tabular-nums text-[#97a2af]">
+                              <span className="shrink-0 text-[11px] font-bold tabular-nums text-[#97a2af]">
                                 {child.descendant_product_count}
                               </span>
                             )}
@@ -384,7 +373,7 @@ function HubPanel({
                     <Link
                       to={categoryHref(hub.slug)}
                       onClick={onClose}
-                      className="mt-6 inline-flex text-[13px] font-black uppercase tracking-[0.08em] text-emerald-700 hover:text-emerald-800"
+                      className="mt-4 inline-flex items-center gap-1 text-[10.5px] font-black uppercase tracking-[0.14em] text-emerald-700 hover:text-emerald-800"
                     >
                       Shop {COL_META[ci]?.label ?? "More"} →
                     </Link>
@@ -397,11 +386,11 @@ function HubPanel({
               </div>
             )}
             {hidden > 0 && (
-              <div className="mt-6">
+              <div className="mt-5">
                 <Link
                   to={categoryHref(hub.slug)}
                   onClick={onClose}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-700 hover:underline"
+                  className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-emerald-700 hover:underline"
                 >
                   +{hidden} more in {cleanName(hub.name)}
                   <ArrowRight className="h-3 w-3" />
@@ -410,76 +399,46 @@ function HubPanel({
             )}
           </div>
 
-          {/* Right — featured promo / shop-all card */}
+          {/* Right — featured promo (compact, clean) */}
           <aside
-            className="relative col-span-12 m-0 overflow-hidden p-9 md:col-span-4 md:m-6 md:rounded-[18px]"
+            className="relative col-span-12 flex flex-col justify-between overflow-hidden border-t border-[rgba(6,37,74,0.08)] p-7 md:col-span-4 md:border-l md:border-t-0"
             style={{
-              minHeight: 530,
-              border: "1px solid rgba(0,107,87,0.08)",
               background:
-                "radial-gradient(circle at 88% 16%, rgba(0,168,121,0.24), transparent 20%), radial-gradient(circle at 90% 45%, rgba(0,107,214,0.22), transparent 20%), linear-gradient(145deg,#f0fbf7 0%,#f8fcff 100%)",
+                "radial-gradient(140% 90% at 110% -10%, rgba(0,168,121,0.18), transparent 60%), linear-gradient(165deg,#f0fbf7 0%,#f6fbff 100%)",
             }}
           >
-            {/* Decorative balloon shapes */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute"
-              style={{
-                width: 110, height: 142, right: -28, top: 36,
-                borderRadius: "50% 50% 48% 52%",
-                background: "linear-gradient(145deg,#7bffd4,#00a879 65%,#00745e)",
-                boxShadow: "inset -14px -18px 26px rgba(3,26,54,0.16), 0 18px 32px rgba(3,26,54,0.16)",
-              }}
-            />
-            <span
-              aria-hidden
-              className="pointer-events-none absolute"
-              style={{
-                width: 145, height: 178, right: -40, top: 245,
-                borderRadius: "50% 50% 48% 52%",
-                background: "linear-gradient(145deg,#70c8ff,#006bd6 70%,#064fa8)",
-                boxShadow: "inset -14px -18px 26px rgba(3,26,54,0.16), 0 18px 32px rgba(3,26,54,0.16)",
-              }}
-            />
-            <span aria-hidden className="pointer-events-none absolute" style={{ right: 175, top: 140, width: 12, height: 12, borderRadius: 3, background: "#00a879", transform: "rotate(25deg)" }} />
-            <span aria-hidden className="pointer-events-none absolute" style={{ right: 110, top: 220, width: 12, height: 12, borderRadius: 3, background: "#006bd6", transform: "rotate(-18deg)" }} />
-            <span aria-hidden className="pointer-events-none absolute" style={{ right: 205, top: 315, width: 12, height: 12, borderRadius: 3, background: "#7f4dff", transform: "rotate(45deg)" }} />
-            <span
-              aria-hidden
-              className="pointer-events-none absolute grid place-items-center text-[56px]"
-              style={{
-                right: 60, bottom: 130, width: 138, height: 138,
-                borderRadius: 28, background: "#ffffff",
-                boxShadow: "0 24px 60px rgba(3,26,54,0.16)",
-                transform: "rotate(-5deg)",
-              }}
-            >
-              {hubEmoji}
-            </span>
-
-            <div className="relative z-10 max-w-[285px]">
-              <p className="text-[12px] font-black uppercase tracking-[0.28em] text-emerald-700">
-                Featured
-              </p>
-              <h3 className="mt-3 font-display text-[30px] font-black leading-[1.18] tracking-[-0.045em] text-[#07192f]">
-                Everything you need for {cleanName(hub.name).toLowerCase()}
+            <div className="relative z-10">
+              <div className="mb-5 flex items-center gap-2">
+                <span
+                  className="grid h-9 w-9 place-items-center rounded-full text-[16px] shadow-[0_8px_18px_rgba(0,107,87,0.18)]"
+                  style={{ background: "linear-gradient(135deg,#7bffd4,#00a879 70%,#00745e)" }}
+                  aria-hidden
+                >
+                  {HUB_EMOJI[hub.slug.toLowerCase()] ?? "🎉"}
+                </span>
+                <p className="text-[10.5px] font-black uppercase tracking-[0.28em] text-emerald-700">
+                  Featured
+                </p>
+              </div>
+              <h3 className="font-display text-[19px] font-black leading-[1.2] tracking-[-0.015em] text-[#07192f]">
+                Everything for {cleanName(hub.name).toLowerCase()}
               </h3>
-              <p className="mt-5 text-[16px] leading-[1.7] font-medium text-[#6f7c8c]">
-                Hand-picked party essentials, ready to ship the same day across Tampa Bay.
+              <p className="mt-2.5 text-[12.5px] leading-[1.55] text-[#6f7c8c]">
+                Hand-picked essentials, ready to ship same-day across Tampa Bay.
               </p>
             </div>
 
             <Link
               to={categoryHref(hub.slug)}
               onClick={onClose}
-              className="group/cta absolute left-9 right-9 bottom-8 z-10 flex h-[58px] items-center justify-between rounded-full px-7 text-[14px] font-black uppercase tracking-[0.08em] text-white transition-all hover:-translate-y-0.5"
+              className="group/cta relative z-10 mt-6 inline-flex h-10 items-center justify-between gap-2 rounded-full px-4 text-[11px] font-black uppercase tracking-[0.14em] text-white transition-all hover:-translate-y-0.5"
               style={{
                 background: "linear-gradient(135deg,#00a879,#006b57)",
-                boxShadow: "0 18px 34px rgba(0,107,87,0.28)",
+                boxShadow: "0 10px 22px rgba(0,107,87,0.28)",
               }}
             >
               Shop {cleanName(hub.name)}
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/cta:translate-x-1" />
             </Link>
           </aside>
         </div>
