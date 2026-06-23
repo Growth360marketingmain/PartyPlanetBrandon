@@ -1,4 +1,4 @@
-import { HelpCircle, Info, MapPin, Palette, Phone, Search, ShoppingCart, Truck } from "lucide-react";
+import { HelpCircle, Info, Palette, Phone, Search, ShoppingCart } from "lucide-react";
 import { useCart } from "@/lib/woo";
 import LiveSearch from "@/components/search/LiveSearch";
 import BrandLogo from "@/components/brand/BrandLogo";
@@ -21,26 +21,34 @@ const Header = () => {
       className="sticky top-0 z-30 w-full bg-header text-foreground shadow-[0_8px_24px_-18px_rgba(20,30,50,0.18)] backdrop-blur supports-[backdrop-filter]:bg-header/95"
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
-      {/* Row 1 — Clean utility bar */}
-      <div className="relative hidden lg:block overflow-hidden bg-party-green-deep text-white">
+      {/* Row 1 — Soft airy utility bar with playful icon details */}
+      <div
+        className="relative hidden lg:block overflow-hidden"
+        style={{ background: "linear-gradient(90deg, hsl(340 50% 97%) 0%, hsl(160 45% 97%) 50%, hsl(210 50% 97%) 100%)" }}
+      >
+        {/* Subtle confetti dot decorations */}
+        <span className="pointer-events-none absolute left-[12%] top-1 h-1.5 w-1.5 rounded-full bg-[hsl(var(--logo-red)/0.35)]" />
+        <span className="pointer-events-none absolute left-[28%] top-[6px] h-1 w-1 rounded-full bg-[hsl(var(--logo-yellow)/0.35)]" />
+        <span className="pointer-events-none absolute right-[18%] top-1.5 h-1.5 w-1.5 rounded-full bg-[hsl(var(--logo-green)/0.3)]" />
+        <span className="pointer-events-none absolute right-[38%] top-[5px] h-1 w-1 rounded-full bg-[hsl(var(--logo-blue)/0.3)]" />
         <div className="relative mx-auto flex h-9 w-full max-w-[1450px] items-center justify-between px-6 md:px-8">
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold tracking-tight text-white/85">
-              <MapPin className="h-3 w-3 text-gold/90" aria-hidden strokeWidth={2} />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/60 px-2.5 py-0.5 text-[11.5px] font-semibold tracking-tight text-foreground/75 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+              <span aria-hidden>🎈</span>
               Tampa, FL
             </span>
-            <span className="h-3 w-px bg-white/15" />
-            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold tracking-tight text-white/85">
-              <Truck className="h-3 w-3 text-gold/90" aria-hidden strokeWidth={2} />
+            <span className="h-3 w-px bg-foreground/10" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/60 px-2.5 py-0.5 text-[11.5px] font-semibold tracking-tight text-foreground/75 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+              <span aria-hidden>🚚</span>
               Same-day balloon delivery across Tampa Bay
             </span>
           </div>
-          <nav aria-label="Help" className="flex items-center gap-4">
+          <nav aria-label="Help" className="flex items-center gap-4 font-rounded">
             {utilRightLinks.map((l) => (
               <a
                 key={l.label}
                 href={l.href}
-                className="text-[11.5px] font-medium text-white/70 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:underline focus-visible:underline-offset-2"
+                className="text-[11.5px] font-semibold text-foreground/60 transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:underline focus-visible:underline-offset-2"
               >
                 {l.label}
               </a>
@@ -127,16 +135,16 @@ const Header = () => {
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-[3px]" style={{ background: "linear-gradient(180deg, hsl(var(--gold)) 0%, hsl(var(--gold)) 33%, transparent 33%, transparent 66%, hsl(var(--gold)/0.85) 66%)" }} />
       </div>
 
-      {/* Row 3 — Deep green nav strip with horizontal mega-nav */}
+      {/* Row 3 — Soft cheerful nav strip */}
       <div
-        className="hidden lg:block relative text-background"
-        style={{ background: "linear-gradient(180deg, hsl(158 70% 16%) 0%, hsl(160 75% 13%) 100%)" }}
+        className="hidden lg:block relative text-background font-rounded"
+        style={{ background: "linear-gradient(180deg, hsl(155 48% 32%) 0%, hsl(158 52% 26%) 100%)" }}
       >
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.18]" style={{ backgroundImage: "radial-gradient(circle at 20% 50%, hsl(var(--gold)/0.35) 0%, transparent 40%), radial-gradient(circle at 80% 50%, hsl(var(--gold)/0.3) 0%, transparent 40%)" }} />
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.12]" style={{ backgroundImage: "radial-gradient(circle at 20% 50%, hsl(var(--gold)/0.45) 0%, transparent 40%), radial-gradient(circle at 80% 50%, hsl(var(--gold)/0.35) 0%, transparent 40%)" }} />
         <div className="relative mx-auto flex h-14 w-full max-w-[1450px] items-stretch px-4 md:px-6">
           <GroupedShopNavBar />
         </div>
-        {/* gold double-line bottom border */}
+        {/* soft gold double-line bottom border */}
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-[3px]" style={{ background: "linear-gradient(180deg, hsl(var(--gold)) 0%, hsl(var(--gold)) 33%, transparent 33%, transparent 66%, hsl(var(--gold)/0.85) 66%)" }} />
       </div>
     </header>
