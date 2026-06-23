@@ -402,42 +402,28 @@ function HubPanel({
             )}
           </div>
 
-          {/* Right — featured promo card (compact, contained) */}
+          {/* Right — featured promo (compact, clean) */}
           <aside
             className="relative col-span-12 flex flex-col justify-between overflow-hidden border-t border-[rgba(6,37,74,0.08)] p-7 md:col-span-4 md:border-l md:border-t-0"
             style={{
               background:
-                "radial-gradient(120% 80% at 100% 0%, rgba(0,168,121,0.16), transparent 55%), radial-gradient(120% 80% at 100% 100%, rgba(0,107,214,0.14), transparent 55%), linear-gradient(160deg,#f0fbf7 0%,#f6fbff 100%)",
+                "radial-gradient(140% 90% at 110% -10%, rgba(0,168,121,0.18), transparent 60%), linear-gradient(165deg,#f0fbf7 0%,#f6fbff 100%)",
             }}
           >
-            {/* Decorative balloon glyphs, contained */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute"
-              style={{
-                width: 84, height: 108, right: 18, top: 24,
-                borderRadius: "50% 50% 48% 52%",
-                background: "linear-gradient(145deg,#7bffd4,#00a879 65%,#00745e)",
-                boxShadow: "inset -10px -14px 20px rgba(3,26,54,0.16), 0 12px 22px rgba(3,26,54,0.12)",
-              }}
-            />
-            <span
-              aria-hidden
-              className="pointer-events-none absolute"
-              style={{
-                width: 64, height: 80, right: 96, top: 80,
-                borderRadius: "50% 50% 48% 52%",
-                background: "linear-gradient(145deg,#70c8ff,#006bd6 70%,#064fa8)",
-                boxShadow: "inset -8px -10px 16px rgba(3,26,54,0.16), 0 10px 18px rgba(3,26,54,0.12)",
-                opacity: 0.9,
-              }}
-            />
-
-            <div className="relative z-10 max-w-[230px]">
-              <p className="text-[10.5px] font-black uppercase tracking-[0.28em] text-emerald-700">
-                Featured
-              </p>
-              <h3 className="mt-2 font-display text-[20px] font-black leading-[1.18] tracking-[-0.02em] text-[#07192f]">
+            <div className="relative z-10">
+              <div className="mb-5 flex items-center gap-2">
+                <span
+                  className="grid h-9 w-9 place-items-center rounded-full text-[16px] shadow-[0_8px_18px_rgba(0,107,87,0.18)]"
+                  style={{ background: "linear-gradient(135deg,#7bffd4,#00a879 70%,#00745e)" }}
+                  aria-hidden
+                >
+                  {HUB_EMOJI[hub.slug.toLowerCase()] ?? "🎉"}
+                </span>
+                <p className="text-[10.5px] font-black uppercase tracking-[0.28em] text-emerald-700">
+                  Featured
+                </p>
+              </div>
+              <h3 className="font-display text-[19px] font-black leading-[1.2] tracking-[-0.015em] text-[#07192f]">
                 Everything for {cleanName(hub.name).toLowerCase()}
               </h3>
               <p className="mt-2.5 text-[12.5px] leading-[1.55] text-[#6f7c8c]">
@@ -448,10 +434,10 @@ function HubPanel({
             <Link
               to={categoryHref(hub.slug)}
               onClick={onClose}
-              className="group/cta relative z-10 mt-6 flex h-11 items-center justify-between rounded-full px-5 text-[11px] font-black uppercase tracking-[0.14em] text-white transition-all hover:-translate-y-0.5"
+              className="group/cta relative z-10 mt-6 inline-flex h-10 items-center justify-between gap-2 rounded-full px-4 text-[11px] font-black uppercase tracking-[0.14em] text-white transition-all hover:-translate-y-0.5"
               style={{
                 background: "linear-gradient(135deg,#00a879,#006b57)",
-                boxShadow: "0 12px 24px rgba(0,107,87,0.28)",
+                boxShadow: "0 10px 22px rgba(0,107,87,0.28)",
               }}
             >
               Shop {cleanName(hub.name)}
