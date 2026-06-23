@@ -358,11 +358,8 @@ function HubPanel({
                           <Link
                             to={categoryHref(hub.slug, child.slug)}
                             onClick={onClose}
-                            className="grid min-h-[34px] grid-cols-[22px_minmax(0,1fr)_auto] items-center gap-2.5 rounded-lg px-2 text-[13px] font-semibold text-[#07192f] transition-colors duration-150 hover:bg-emerald-50/70 hover:text-emerald-700"
+                            className="flex min-h-[32px] items-center justify-between gap-3 rounded-lg px-2 text-[13px] font-semibold text-[#07192f] transition-colors duration-150 hover:bg-emerald-50/70 hover:text-emerald-700"
                           >
-                            <span className="text-center text-[15px] leading-none" aria-hidden>
-                              {childEmoji(child.slug, child.name)}
-                            </span>
                             <span className="truncate">{cleanName(child.name)}</span>
                             {child.descendant_product_count > 0 && (
                               <span className="shrink-0 text-[11px] font-bold tabular-nums text-[#97a2af]">
