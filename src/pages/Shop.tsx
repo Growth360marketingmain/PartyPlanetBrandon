@@ -284,33 +284,33 @@ const Shop = () => {
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
       <Header />
-      <main className="bg-[hsl(40,33%,98.5%)]">
-        {/* Editorial hero — generous whitespace, serif headline */}
-        <section className="premium-grain w-full border-b border-stone-200/70">
-          <div className="mx-auto w-full max-w-[1450px] px-4 sm:px-6 md:px-10 pt-10 sm:pt-14 md:pt-20 pb-10 md:pb-14">
+      <main>
+        {/* Page hero / breadcrumbs */}
+        <section className="premium-grain w-full border-b border-header-border/60 bg-gradient-to-b from-[hsl(45,42%,98%)] to-background">
+          <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-6 sm:pt-9 md:pt-12 pb-5 sm:pb-7">
             <Breadcrumbs items={breadcrumbItems} />
-            <div className="mt-6 flex flex-col gap-3">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.32em] text-foreground/45">
+            <div className="mt-4 flex flex-col gap-2">
+              <span className="eyebrow text-sage">
                 {activeLeaf ? "Collection" : "The Shop"}
               </span>
-              <h1 className="font-editorial text-[44px] sm:text-[56px] md:text-[72px] font-normal leading-[1.02] tracking-tight text-foreground">
+              <h1 className="font-display text-[34px] sm:text-[42px] md:text-[52px] font-medium leading-[1.05] tracking-tight text-foreground">
                 {title}
               </h1>
-              <p className="mt-3 max-w-xl text-[14px] leading-relaxed tracking-wide text-foreground/55">
+              <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-foreground/65">
                 {intro}
               </p>
             </div>
             {isRoot && (
-              <div className="mt-10">
+              <div className="mt-7">
                 <CategoryCardsRail activeSlug={activePath[0]} />
               </div>
             )}
           </div>
         </section>
 
-        <section className="w-full">
-          <div className="mx-auto w-full max-w-[1450px] px-4 sm:px-6 md:px-10 pt-10 md:pt-14 pb-16 md:pb-24">
-            <div className="grid gap-10 lg:grid-cols-[260px_1fr] lg:gap-16">
+        <section className="w-full bg-background">
+          <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-8 md:pt-10 pb-14 md:pb-20">
+            <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:gap-8">
               {/* Desktop sidebar */}
               <aside className="hidden lg:block">
                 <SidebarTabs
@@ -325,9 +325,23 @@ const Shop = () => {
 
               {/* Main column */}
               <div className="min-w-0">
-                {/* Editorial toolbar — inline, no card chrome */}
-                <div className="mb-8 border-b border-stone-200/80 pb-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+                {/* Premium listing header */}
+                <div className="mb-5 overflow-hidden rounded-2xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(20,20,30,0.04),0_8px_24px_-12px_rgba(20,20,30,0.08)]">
+                  {/* Top row: breadcrumbs + title/intro */}
+                  <div className="border-b border-header-border/60 bg-gradient-to-b from-[hsl(45,42%,98%)] to-card px-5 py-4 sm:px-6 sm:py-5">
+                    <Breadcrumbs items={breadcrumbItems} />
+                    <div className="mt-2 flex flex-col gap-1">
+                      <h2 className="font-display text-[22px] font-medium leading-tight tracking-tight text-foreground sm:text-[26px]">
+                        {title}
+                      </h2>
+                      <p className="line-clamp-2 max-w-2xl text-[13.5px] leading-relaxed text-foreground/60">
+                        {intro}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Toolbar: count · search · sort · mobile filter */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-6">
                     <div className="flex items-center gap-3">
                       <FilterDrawer
                         value={filters}
@@ -338,25 +352,27 @@ const Shop = () => {
                         facets={filteredFacetConfig}
                         loading={facetsLoading}
                       />
-                      <p className="text-[11px] uppercase tracking-[0.18em] text-foreground/55">
+                      <p className="text-[13px] text-foreground/65">
                         {loading ? (
-                          <span className="inline-block h-3 w-32 animate-pulse rounded bg-stone-200 align-middle" />
+                          <span className="inline-block h-4 w-40 animate-pulse rounded bg-sage-soft/60 align-middle" />
                         ) : total === 0 ? (
                           <>No products</>
                         ) : (
                           <>
-                            <span className="font-semibold text-foreground tabular-nums">
+                            Showing{" "}
+                            <strong className="font-semibold text-foreground tabular-nums">
                               {((page - 1) * PER_PAGE + 1).toLocaleString()}–
                               {Math.min(page * PER_PAGE, total).toLocaleString()}
-                            </span>{" "}
-                            <span className="text-foreground/40">of</span>{" "}
-                            <span className="font-semibold text-foreground tabular-nums">
+                            </strong>{" "}
+                            of{" "}
+                            <strong className="font-semibold text-foreground tabular-nums">
                               {total.toLocaleString()}
-                            </span>
+                            </strong>{" "}
+                            {activeLeaf ? activeLeaf.name : total === 1 ? "product" : "products"}
                           </>
                         )}
                         {searchQuery && (
-                          <span className="normal-case tracking-normal"> · &ldquo;<span className="font-medium text-foreground">{searchQuery}</span>&rdquo;</span>
+                          <> for &ldquo;<span className="font-medium text-foreground">{searchQuery}</span>&rdquo;</>
                         )}
                       </p>
                     </div>
@@ -372,7 +388,7 @@ const Shop = () => {
                               ? `Search in ${activeLeaf.name}…`
                               : "Search products or SKU…"
                           }
-                          className="h-10 w-[240px] rounded-none border-0 border-b border-stone-300 bg-transparent pl-8 pr-8 text-[13px] focus-visible:border-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
+                          className="h-10 w-[220px] rounded-full border-header-border/80 pl-8 pr-8 text-[13px]"
                           aria-label="Search products in this category"
                         />
                         {searchInput && (
@@ -391,8 +407,9 @@ const Shop = () => {
                       <SortDropdown value={sort} onChange={setSort} />
                     </div>
                   </div>
+
                   {/* Active filter chips row (only when present) */}
-                  <div className="empty:hidden mt-4">
+                  <div className="empty:hidden border-t border-header-border/60 bg-sage-soft/20 px-5 py-3 sm:px-6">
                     <ActiveFilterChips value={filters} onChange={setFilters} facets={filteredFacetConfig} />
                   </div>
                 </div>
