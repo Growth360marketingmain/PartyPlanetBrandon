@@ -13,6 +13,7 @@ import { iconForHub } from "@/lib/nav/hubIcons";
 import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import featuredBg from "@/assets/featured-party-bg.png.asset.json";
 import themesOccasionsBg from "@/assets/themes-occasions-featured.png.asset.json";
+import birthdaysBg from "@/assets/birthdays-featured.png.asset.json";
 import {
   useLiveWooCategories,
   type LiveWooNode,
@@ -54,6 +55,7 @@ const colorForSlug = (slug: string) => {
 /** Per-hub featured card backgrounds so every dropdown has its own look. */
 const FEATURED_BG: Record<string, { url: string; bgColor: string }> = {
   "themes-occasions": { url: themesOccasionsBg.url, bgColor: "hsl(150, 30%, 95%)" },
+  "birthdays": { url: birthdaysBg.url, bgColor: "hsl(160, 15%, 94%)" },
 };
 const defaultFeatured = { url: featuredBg.url, bgColor: "hsl(150, 30%, 95%)" };
 const featuredFor = (slug: string) => FEATURED_BG[slug] ?? defaultFeatured;
