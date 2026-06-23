@@ -301,7 +301,7 @@ function HubPanel({
                           <Link
                             to={categoryHref(hub.slug, child.slug)}
                             onClick={onClose}
-                            className="flex min-h-[32px] items-center justify-between gap-3 rounded-lg px-2 text-[13px] font-medium text-[#07192f] transition-colors duration-150 hover:bg-emerald-50/70 hover:text-emerald-700"
+                            className="flex min-h-[32px] items-center justify-between gap-3 rounded-lg px-2 text-[13px] font-medium text-[#07192f] transition-colors duration-150 hover:bg-[hsl(155,35%,95%)] hover:text-[hsl(155,42%,38%)]"
                           >
                             <span className="truncate">{cleanName(child.name)}</span>
                             {child.descendant_product_count > 0 && (
@@ -316,7 +316,7 @@ function HubPanel({
                     <Link
                       to={categoryHref(hub.slug)}
                       onClick={onClose}
-                      className="mt-4 inline-flex items-center gap-1 text-[10.5px] font-black uppercase tracking-[0.14em] text-emerald-700 hover:text-emerald-800"
+                      className="mt-4 inline-flex items-center gap-1 text-[10.5px] font-black uppercase tracking-[0.14em] text-[hsl(155,42%,38%)] hover:text-[hsl(155,48%,28%)]"
                     >
                       Shop {colLabels[ci]} →
                     </Link>
