@@ -4,6 +4,7 @@ import {
   filterVisibleStorefrontCategories,
   resolvePrimaryStorefrontCategory,
 } from "./storefrontCategories";
+import { decodeEntities } from "./decodeEntities";
 
 export type DbProductRow = {
   id: string;
