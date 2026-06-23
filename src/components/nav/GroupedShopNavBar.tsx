@@ -12,6 +12,7 @@ import {
 import { iconForHub } from "@/lib/nav/hubIcons";
 import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import featuredBg from "@/assets/featured-party-bg.png.asset.json";
+import themesOccasionsBg from "@/assets/themes-occasions-featured.png.asset.json";
 import {
   useLiveWooCategories,
   type LiveWooNode,
