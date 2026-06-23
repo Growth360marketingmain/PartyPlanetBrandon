@@ -109,7 +109,7 @@ const Hero = () => {
           {/* Left: 4th of July · America 250 patriotic card */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
-              href="/shop/patriotic"
+              href="/shop/themes-occasions/patriotic"
               label="Shop 4th of July · Patriotic collection"
               cta="Shop 4th of July"
               backgroundClass="bg-[#0a1330]"
@@ -132,7 +132,7 @@ const Hero = () => {
           {/* Right: Balloon Bouquets editorial card */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
-              href="/product/balloon-bouquet"
+              href="/balloon-book"
               label="Shop balloon bouquets"
               cta="Build a bouquet"
               backgroundClass="bg-[#f1e7d6]"
