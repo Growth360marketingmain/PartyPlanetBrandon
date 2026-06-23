@@ -442,6 +442,8 @@ function PickGrid({
             src={item.image}
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-contain p-3 transition-transform duration-500 motion-safe:group-hover:scale-[1.04]"
           />
         ) : (
@@ -495,7 +497,13 @@ function PickGrid({
         return (
           <div key={i} className="group relative aspect-square overflow-hidden rounded-xl border border-foreground/25 bg-[linear-gradient(180deg,hsl(var(--background)),hsl(var(--cream)/0.4))] shadow-[0_2px_10px_-4px_hsl(var(--foreground)/0.18)]">
             {item.image ? (
-              <img src={item.image} alt={item.name} className="h-full w-full object-contain p-2.5" />
+              <img
+                src={item.image}
+                alt={item.name}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-contain p-2.5"
+              />
             ) : (
               <div className="flex h-full items-center justify-center text-[10px] text-foreground/40">No image</div>
             )}
@@ -554,6 +562,8 @@ function LatexPicker({
                     src={item.image}
                     alt=""
                     aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-contain p-2"
                   />
                 ) : (
