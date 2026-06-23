@@ -365,12 +365,6 @@ export const CATALOG: Category[] = [
     ],
   }),
 
-  c("sale", "Sale", {
-    emoji: "🏷️",
-    featured: true,
-    mode: "type",
-    hint: "Limited-time deals · Clearance",
-  }),
 ];
 
 /* -------------------------------------------------------------------------- */
@@ -387,7 +381,6 @@ const HUB_ORDER = [
   "themes-occasions",
   "graduation",
   "birthday",
-  "sale",
 ];
 CATALOG.sort((a, b) => {
   const ai = HUB_ORDER.indexOf(a.slug);
