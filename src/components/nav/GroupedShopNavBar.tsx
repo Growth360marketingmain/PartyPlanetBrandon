@@ -393,9 +393,9 @@ function HubPanel({
                 backgroundColor: "hsl(150, 35%, 93%)",
                 backgroundImage: `url(${featuredBg.url})`,
                 backgroundSize: "cover",
-                backgroundPosition: "center",
+                backgroundPosition: "bottom center",
                 backgroundRepeat: "no-repeat",
-                minHeight: 420,
+                minHeight: 520,
               }}
             >
               <div className="relative z-10">
