@@ -1,37 +1,36 @@
-Build a complete, per-category filter system across the storefront. Categories define where products live; attributes (filters) let shoppers narrow inside a category.
+Auto-generate high-quality short + long product descriptions for the 8,342 published products with missing/thin copy, write them to the Lovable DB, and push both fields back to WooCommerce.
 
-## What's already there
-- Products have ~25 normalized facet columns (`color_family`, `size_norm`, `size_group`, `material`, `theme`, `character_name`, `license`, `occasion`, `holiday`, `season`, `decade`, `age_group`, `audience_gender`, `pack_count`, `shape`, `finish`, `balloon_type`, `inflation_type`, `placement`, `indoor_outdoor`, `product_type_norm`, `tags_norm`, etc.)
-- `category-facets` edge function reads `category_filter_config` from the DB to know which facets to expose per category/root.
-- `src/config/categoryFilterRules.ts` is the front-end allowlist that hides anything off-spec.
-- Today only a handful of leaves (latex, mylar, foil, bouquets) have DB rows; root rules in code use stale slugs (`birthday`, `seasonal-holiday`, `tableware`) that no longer match the live Woo hubs.
+## How it works
 
-## What this delivers
+1. **New edge function `generate-product-descriptions`** (admin-only). Two modes:
+   - `POST /start` — kicks off a background job that selects products with `status='publish'` AND `length(trim(coalesce(short_description,'')))<40`, processes them in batches of 25 with concurrency 5, then exits. Uses `EdgeRuntime.waitUntil` so the HTTP response returns immediately.
+   - `GET /status` — returns rows processed / failed / remaining (reads `sync_runs` for the active run).
 
-Per-hub filter spec mapped to existing normalized columns. Filters with no backing column (graduation year, pattern, gender-theme, branch, sport, school, letter) fall back to `tags_norm` so they still narrow results. Each page caps at ~6–8 visible filters to keep the sidebar clean.
+2. **Generation prompt.** For each product we send name, primary category, category path, brand, theme/character/occasion/holiday, color/size/material/pack_count, balloon_type/inflation_type when present. Model: `google/gemini-3.1-flash-lite` (cheapest high-volume Gemini, plenty for product copy). Structured output via `Output.object` returning:
+   - `short_description` — 1–2 sentence card blurb, 140–220 chars, no marketing fluff, no emojis.
+   - `description` — HTML: one 2–3 sentence intro paragraph + a `<ul>` of 3–5 spec/feature bullets pulled from the attributes (size, pack count, material, occasion, etc.). 350–700 chars.
 
-| Hub (live slug) | Filters shown |
-|---|---|
-| balloons | balloon_type, color_family, size_group, size_norm, shape, occasion, theme, character_name, inflation_type, price |
-| birthdays | product_type_norm, age_group, theme, character_name, color_family, audience_gender, license, price |
-| seasonal | holiday, product_type_norm, color_family, theme, material, occasion, price |
-| themes-occasions | occasion, theme, product_type_norm, color_family, audience_gender, character_name, license, price |
-| party-supplies | product_type_norm, color_family, occasion, theme, material, pack_count, finish, price |
-| costumes | audience_gender, size_norm, theme, occasion, color_family, character_name, license, age_group, price |
-| shop-by-color | color_family, product_type_norm, material, pack_count, finish, occasion, price |
-| graduation | tags_norm (school), product_type_norm, color_family, theme, price |
+   Tone: clear, retail, benefit-led, never invents specs. If an attribute isn't on the product we don't mention it.
 
-Plus expanded leaf rules for the high-traffic subcategories: latex-balloons, mylar-balloons / foil-mylar-balloons, number-balloons, letter-balloons, balloon-accessories, milestone-birthday, character-birthday, kids-birthday, adult-birthday, plates/cups/napkins/table-covers, party-favors, gift-bags, costume-accessories, wigs/masks/hats/makeup/fx-makeup/costume-props, halloween, christmas, valentines-day, new-years, baby-shower, bachelorette, sports, military, decades, college-graduation, high-school-graduation. Each leaf inherits sensible filters per the user's spec.
+3. **Persist.** For each product:
+   - `UPDATE products SET short_description=$1, full_payload = jsonb_set(full_payload, '{description}', $2::jsonb) WHERE id=$3` (storefront renders both immediately).
+   - `PUT https://connector-gateway.lovable.dev/woocommerce/products/{woo_id}` with `{ short_description, description }` so the change lands in Woo too.
+   - On Woo failure, still keep the DB write and log the error; the row is retried next run.
 
-## Changes
+4. **Progress + safety.** Each run inserts a row into `sync_runs` (`kind='product-descriptions'`) with running counts. The function refuses to start a second run if one is already `running`. Throttles to ~6 req/s into Lovable AI and ~4 req/s into the Woo gateway to stay under rate limits; surfaces 402/429 errors back into `sync_runs.error` and stops cleanly so it can be resumed.
 
-1. **`src/config/categoryFilterRules.ts`** — rewrite `ROOT_RULES` so keys match live Woo hub slugs (`birthdays`, `seasonal`, `themes-occasions`, `party-supplies`, `shop-by-color`, `graduation`, `costumes`, `balloons`) with the filter sets above. Expand `LEAF_RULES` with the new leaves. Keep `DEFAULT_RULES` minimal.
+5. **Tiny admin trigger.** Add a "Generate product descriptions" panel to the existing admin sync page (or `/admin/data` if that's where sync controls live — confirmed during build). Shows count remaining, Start button, and live status polled every 5s. Restricted to users with the `admin` role via `has_role`.
 
-2. **`supabase/functions/category-facets/index.ts`** — extend `EDITORIAL_TO_ROOT` so the live hubs (`birthdays`, `themes-occasions`, `party-supplies`, `shop-by-color`, `graduation`) resolve to a root key, then redeploy.
+## Cost & runtime
+- ~8,342 calls × small prompt + small structured output. Gemini 3.1 Flash Lite is the cheapest option in the catalog. Expect roughly 30–60 min wall-clock with the concurrency above.
+- Resumable: if the function dies, the next `/start` picks up the remaining empty rows automatically.
 
-3. **Migration: seed `category_filter_config`** — insert/upsert one row per (category_slug or applies_to_root, facet_key) for every hub and key leaf above, with `enabled=true`, sensible `display` (`swatches` for color, `range` for price, `chips` otherwise), `position` ordered by priority, and curated labels. Idempotent via `ON CONFLICT (coalesce(category_slug,''), coalesce(applies_to_root,''), facet_key) DO UPDATE`.
+## Files
+- `supabase/functions/generate-product-descriptions/index.ts` — new.
+- `src/pages/admin/...` (existing sync admin page) — small "Product descriptions" card.
+- No schema changes; uses existing `products.short_description`, `products.full_payload.description`, and `sync_runs` table.
 
 ## Verification
-- Visit `/shop/balloons`, `/shop/birthdays`, `/shop/seasonal`, `/shop/costumes`, `/shop/party-supplies`, `/shop/shop-by-color`, `/shop/themes-occasions`, `/shop/graduation` and confirm the sidebar shows the spec'd filters in priority order.
-- Visit deep leaves (`/shop/balloons/latex-balloons`, `/shop/costumes/costume-accessories/wigs`, `/shop/seasonal/halloween`, `/shop/shop-by-color/plates`) and confirm leaf-specific facets appear.
-- Apply one filter on each and confirm the product count narrows correctly.
+- Run on a 10-product dry-run subset first (function accepts `?limit=10`). Spot-check 5 products in the storefront and 5 in WooCommerce admin.
+- Then run unlimited; watch `sync_runs` until done.
+- After completion: `select count(*) from products where status='publish' and length(trim(coalesce(short_description,'')))<40` should be 0.

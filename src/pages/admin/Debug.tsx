@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect } from "react";
+import DescriptionGeneratorCard from "@/components/admin/DescriptionGeneratorCard";
 
 type HealthStats = {
   products: number;
@@ -332,6 +333,8 @@ export default function AdminDebug() {
           </>
         )}
       </div>
+
+      <DescriptionGeneratorCard />
 
       <div className="rounded-md border p-4 space-y-3">
         <label className="block text-sm font-medium">WooCommerce product ID</label>
