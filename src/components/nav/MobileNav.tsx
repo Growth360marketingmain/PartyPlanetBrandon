@@ -9,7 +9,6 @@ import {
   MapPin,
   Phone,
   Search,
-  Truck,
   User,
   X,
 } from "lucide-react";
@@ -28,7 +27,6 @@ import {
   flattenIn,
   topsByModeIn,
 } from "@/lib/woo/useWooCategories";
-import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import balloonsImg from "@/assets/mega-menu/v2/balloons.webp";
 import birthdaysImg from "@/assets/mega-menu/v2/birthdays.webp";
 import costumesImg from "@/assets/mega-menu/v2/costumes.webp";
@@ -135,61 +133,67 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
 
       <SheetContent
         side="left"
-        className="w-screen sm:max-w-[440px] md:max-w-[520px] bg-background p-0 flex flex-col gap-0 [&>button]:hidden"
+        className="w-screen sm:max-w-[440px] md:max-w-[520px] bg-white p-0 flex flex-col gap-0 [&>button]:hidden"
       >
         {/* Sticky header */}
         <div
-          className="relative z-10 border-b border-header-border bg-background/95 backdrop-blur"
+          className="relative z-10 bg-white"
           style={{ paddingTop: "env(safe-area-inset-top)" }}
         >
-          <div className="flex h-14 items-center justify-between px-3">
+          <div className="flex h-16 items-center justify-between px-5">
             {stack.length > 0 ? (
               <button
                 onClick={back}
                 aria-label="Back"
-                className="flex h-11 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold text-foreground hover:bg-sage-soft -ml-1"
+                className="-ml-2 flex h-11 items-center gap-1 px-2 text-[13px] font-normal text-foreground/60 hover:text-foreground"
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronLeft className="h-4 w-4" />
                 <span className="truncate max-w-[140px]">
                   {stack.length > 1 ? stack[stack.length - 2].name : "Browse"}
                 </span>
               </button>
             ) : (
-              <span className="pl-1 font-display text-[18px] font-semibold tracking-tight">
-                Browse
+              <span
+                className="text-[22px] italic text-foreground"
+                style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+              >
+                Party Planet
               </span>
             )}
             {stack.length > 0 && (
-              <span className="absolute left-1/2 -translate-x-1/2 truncate font-display text-[15px] font-semibold tracking-tight max-w-[50%] text-center">
+              <span
+                className="absolute left-1/2 -translate-x-1/2 truncate text-[16px] italic max-w-[55%] text-center text-foreground"
+                style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+              >
                 {current?.name ?? ""}
               </span>
             )}
             <button
               onClick={close}
               aria-label="Close menu"
-              className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-sage-soft -mr-1"
+              className="-mr-2 flex h-10 w-10 items-center justify-center text-foreground/50 hover:text-foreground"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
           {stack.length === 0 && (
-            <div className="px-4 pb-3.5 space-y-3">
+            <div className="px-5 pb-5 pt-1 space-y-5">
               <label className="relative block">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search categories…"
-                  className="h-11 w-full rounded-full border border-header-border/80 bg-muted/50 pl-10 pr-9 text-[14px] text-foreground placeholder:text-foreground/45 transition-colors focus:border-party-green focus:bg-background focus:outline-none focus:ring-2 focus:ring-party-green/15"
+                  placeholder="Search our collection…"
+                  className="h-11 w-full border-0 border-b border-stone-300 bg-transparent pl-0 pr-9 text-[14px] text-foreground placeholder:text-foreground/40 transition-colors focus:border-party-green focus:outline-none focus:ring-0"
                 />
+                <Search className="pointer-events-none absolute right-7 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery("")}
                     aria-label="Clear search"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-foreground/40 hover:bg-sage-soft hover:text-foreground"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-foreground/40 hover:text-foreground"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -199,7 +203,7 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
               {!isSearching && (
                 <div
                   role="tablist"
-                  className="grid grid-cols-2 gap-1 rounded-full bg-muted/60 p-1"
+                  className="grid grid-cols-2 gap-1 rounded-full bg-stone-100 p-1"
                 >
                   {(["type", "occasion"] as const).map((m) => {
                     const active = m === mode;
@@ -210,10 +214,10 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
                         aria-selected={active}
                         type="button"
                         onClick={() => setMode(m)}
-                        className={`rounded-full px-3 py-2 text-[12.5px] font-semibold transition-all ${
+                        className={`rounded-full px-3 py-2 text-[11px] font-medium uppercase tracking-[0.18em] transition-all ${
                           active
-                            ? "bg-card text-foreground shadow-sm"
-                            : "text-foreground/55 hover:text-foreground/80"
+                            ? "bg-white text-foreground shadow-sm"
+                            : "text-foreground/50 hover:text-foreground/80"
                         }`}
                       >
                         {m === "type" ? "By Type" : "By Occasion"}
@@ -255,15 +259,6 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
           `}</style>
         </div>
 
-        {/* Sticky footer for delivery callout */}
-        {stack.length === 0 && !isSearching && (
-          <div className="border-t border-header-border/60 bg-muted/30 px-4 py-2.5">
-            <p className="flex items-center gap-2 text-[12px] text-foreground/65">
-              <Truck className="h-3.5 w-3.5 text-party-green" aria-hidden />
-              Same-day balloon delivery across Tampa Bay
-            </p>
-          </div>
-        )}
       </SheetContent>
     </Sheet>
   );
@@ -279,90 +274,59 @@ const RootLevel = ({
   onDrillIn: (c: Category) => void;
   onPick: () => void;
 }) => (
-  <div className="px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
-    <ul className="grid grid-cols-2 gap-2.5">
-      {tops.map((cat) => {
-        const hasChildren = !!cat.children?.length;
-        const meta = META[cat.slug];
-        const Inner = (
-          <div
-            className={`group relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-foreground/5 shadow-sm transition-all active:scale-[0.98] ${
-              meta
-                ? ""
-                : "bg-gradient-to-br from-sage-soft via-background to-muted"
-            }`}
-          >
-            {meta && (
-              <>
-                <img src={meta.image} alt="" loading="eager" decoding="async" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
-                <div
-                  aria-hidden
-                  className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/40 to-transparent"
-                />
-                <div
-                  aria-hidden
-                  className={`absolute inset-0 bg-gradient-to-br ${meta.from} ${meta.to} mix-blend-overlay opacity-60`}
-                />
-              </>
-            )}
-            {!meta && (
-              <div aria-hidden className="absolute inset-0 overflow-hidden">
-                <span className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-gradient-to-br from-party-green/25 to-sage/10 blur-md" />
-                <span className="absolute -left-4 bottom-6 h-16 w-16 rounded-full bg-gradient-to-br from-[hsl(var(--gold))]/30 to-transparent blur-sm" />
-                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-14 w-14 rounded-2xl bg-background/70 ring-1 ring-foreground/5 backdrop-blur-sm" />
-              </div>
-            )}
-            {cat.emoji && (
-              <span
-                aria-hidden
-                className={`absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full text-[18px] leading-none shadow-sm backdrop-blur ${
-                  meta ? "bg-background/90" : "bg-background/95 ring-1 ring-foreground/5"
-                }`}
-              >
-                {cat.emoji}
-              </span>
-            )}
-            <div className={`absolute inset-x-0 bottom-0 p-3 ${meta ? "text-background" : "text-foreground"}`}>
-              <p className="text-[14.5px] font-bold leading-tight tracking-tight">
+  <div className="flex min-h-full flex-col">
+    {/* Typographic category list */}
+    <nav className="px-5 py-2">
+      <ul>
+        {tops.map((cat, i) => {
+          const hasChildren = !!cat.children?.length;
+          const isLast = i === tops.length - 1;
+          const Row = (
+            <div
+              className={`group flex items-center justify-between py-4 transition-all duration-200 hover:pl-2 ${
+                isLast ? "" : "border-b border-stone-100"
+              }`}
+            >
+              <span className="text-[18px] font-light text-foreground/85 transition-colors group-hover:text-party-green">
                 {cat.name}
-              </p>
-              {cat.hint && (
-                <p className={`mt-0.5 line-clamp-1 text-[11px] ${meta ? "text-background/80" : "text-foreground/55"}`}>
-                  {cat.hint}
-                </p>
-              )}
+              </span>
+              <ChevronRight className="h-4 w-4 text-stone-300 transition-colors group-hover:text-[hsl(var(--gold))]" strokeWidth={2} />
             </div>
-          </div>
-        );
-        return (
-          <li key={cat.slug}>
-            {hasChildren ? (
-              <button type="button" onClick={() => onDrillIn(cat)} className="block w-full text-left">
-                {Inner}
-              </button>
-            ) : (
-              <Link to={categoryHref(cat.slug)} onClick={onPick} className="block">
-                {Inner}
-              </Link>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+          );
+          return (
+            <li key={cat.slug}>
+              {hasChildren ? (
+                <button type="button" onClick={() => onDrillIn(cat)} className="block w-full text-left">
+                  {Row}
+                </button>
+              ) : (
+                <Link to={categoryHref(cat.slug)} onClick={onPick} className="block">
+                  {Row}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
 
-    {/* Utility footer */}
-    <div className="mt-5 rounded-2xl border border-header-border/60 bg-muted/30 p-2">
-      <div className="grid grid-cols-2 gap-1">
-        <UtilityLink href="#" icon={<User className="h-4 w-4" />} label="Account" />
-        <UtilityLink href="#" icon={<Heart className="h-4 w-4" />} label="Wishlist" />
-        <UtilityLink href="#" icon={<MapPin className="h-4 w-4" />} label="Stores" />
-        <UtilityLink href="tel:8133247325" icon={<Phone className="h-4 w-4" />} label="813-324-7325" />
+    {/* Utility & footer band */}
+    <div className="mt-auto bg-stone-50 px-5 py-6 space-y-6">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3.5">
+        <UtilityLink href="#" icon={<User className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Account" />
+        <UtilityLink href="#" icon={<Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Wishlist" />
+        <UtilityLink href="#" icon={<MapPin className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Store Locator" />
+        <UtilityLink href="tel:8133247325" icon={<Phone className="h-[18px] w-[18px]" strokeWidth={1.5} />} label="Contact Us" />
       </div>
-      <div className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 border-t border-header-border/60 px-2 pt-2 text-[12.5px] text-foreground/65">
-        <a href="#" className="py-1.5 hover:text-foreground">About Us</a>
-        <a href="#" className="py-1.5 hover:text-foreground">Contact Us</a>
-        <a href="#" className="py-1.5 hover:text-foreground">Delivery</a>
-        <a href="#" className="py-1.5 hover:text-foreground">Color Chart</a>
+
+      <div
+        className="flex flex-wrap gap-x-4 gap-y-2 border-t border-stone-200 pt-4 text-[10px] font-medium uppercase tracking-[0.18em] text-foreground/40"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <a href="/about" className="hover:text-foreground/70 transition-colors">About</a>
+        <a href="/contact" className="hover:text-foreground/70 transition-colors">Delivery</a>
+        <a href="/color-chart" className="hover:text-foreground/70 transition-colors">Color Chart</a>
+        <a href="#" className="hover:text-foreground/70 transition-colors">FAQ</a>
       </div>
     </div>
   </div>
@@ -371,7 +335,7 @@ const RootLevel = ({
 const UtilityLink = ({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) => (
   <a
     href={href}
-    className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] font-medium text-foreground/80 hover:bg-card hover:text-foreground"
+    className="flex items-center gap-3 text-[13px] font-light text-foreground/70 transition-colors hover:text-foreground"
   >
     <span className="text-party-green">{icon}</span>
     {label}
@@ -399,11 +363,11 @@ const CategoryLevel = ({
   return (
     <div className="pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       {meta && (
-        <div className="px-4 pt-4">
+        <div className="px-5 pt-4">
           <Link
             to={categoryHref(...chain)}
             onClick={onPick}
-            className="group relative flex aspect-[16/9] flex-col justify-end overflow-hidden rounded-2xl shadow-md ring-1 ring-foreground/5"
+            className="group relative flex aspect-[21/9] flex-col justify-end overflow-hidden rounded-xl ring-1 ring-foreground/5"
           >
             <img
               src={meta.image}
@@ -415,26 +379,21 @@ const CategoryLevel = ({
             />
             <div
               aria-hidden
-              className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/45 to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/40 to-transparent"
             />
-            <div
-              aria-hidden
-              className={`absolute inset-0 bg-gradient-to-br ${meta.from} ${meta.to} mix-blend-overlay opacity-60`}
-            />
-            <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-background/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-foreground backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-party-green" />
-              {meta.eyebrow}
-            </span>
             <div className="relative p-4 text-background">
+              <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-background/75">
+                {meta.eyebrow}
+              </span>
               <p
-                className="text-[19px] font-bold leading-[1.15] tracking-tight"
-                style={{ fontFamily: '"Playfair Display", Georgia, serif', fontStyle: "italic" }}
+                className="mt-1 text-[20px] italic leading-[1.15]"
+                style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
               >
                 {meta.title}
               </p>
-              <span className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold uppercase tracking-[0.12em]">
-                Shop all {category.name}
-                <ArrowRight className="h-3.5 w-3.5" />
+              <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.18em]">
+                Shop all
+                <ArrowRight className="h-3 w-3" />
               </span>
             </div>
           </Link>
@@ -445,37 +404,24 @@ const CategoryLevel = ({
         <Link
           to={categoryHref(...chain)}
           onClick={onPick}
-          className="mx-4 mt-4 flex items-center justify-between rounded-xl bg-party-green/10 px-4 py-3 text-[13.5px] font-semibold text-foreground hover:bg-party-green/15"
+          className="mx-5 mt-4 flex items-center justify-between border-b border-stone-200 px-0 py-3 text-[12px] font-medium uppercase tracking-[0.18em] text-foreground/60 hover:text-foreground"
         >
           Shop all {category.name}
-          <ArrowRight className="h-4 w-4 text-party-green" />
+          <ArrowRight className="h-3.5 w-3.5 text-[hsl(var(--gold))]" />
         </Link>
       )}
 
-      <ul className="mt-4 divide-y divide-header-border/50 border-t border-header-border/50">
+      <ul className="mt-2 px-5">
         {children.map((child) => {
           const childChain = [...chain, child.slug];
           const hasGrand = !!child.children?.length;
-          const Icon = subcategoryIcon(rootSlug, child.slug);
+          const isLast = false;
           const Row = (
-            <div className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-party-green/5 hover:bg-muted/40">
-              <span
-                aria-hidden
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-party-green/10 text-party-green ring-1 ring-party-green/15"
-              >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
+            <div className="group flex items-center justify-between border-b border-stone-100 py-4 transition-all duration-200 hover:pl-2">
+              <span className="text-[16px] font-light text-foreground/85 transition-colors group-hover:text-party-green">
+                {child.name}
               </span>
-              <div className="flex-1 min-w-0">
-                <div className="text-[14.5px] font-semibold text-foreground">
-                  {child.name}
-                </div>
-                {hasGrand && (
-                  <div className="mt-0.5 text-[11.5px] text-foreground/50">
-                    {child.children!.length} options
-                  </div>
-                )}
-              </div>
-              <ChevronRight className="h-5 w-5 shrink-0 text-foreground/30" />
+              <ChevronRight className="h-4 w-4 shrink-0 text-stone-300 transition-colors group-hover:text-[hsl(var(--gold))]" strokeWidth={2} />
             </div>
           );
           return (
