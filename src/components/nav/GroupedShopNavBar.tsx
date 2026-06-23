@@ -101,7 +101,7 @@ export const GroupedShopNavBar = () => {
   return (
     <nav
       aria-label="Shop"
-      className="flex w-full items-center justify-between gap-2 rounded-full border border-[hsl(155,30%,88%)] bg-white px-2 py-1.5 shadow-[0_10px_30px_-12px_rgba(6,78,59,0.18)] font-rounded"
+      className="flex w-full items-center justify-between gap-2 rounded-full border border-header-border bg-white px-2 py-1.5 shadow-[0_10px_30px_-14px_rgba(15,30,60,0.18)] font-rounded"
       onMouseLeave={scheduleClose}
     >
       <ul className="flex items-center gap-0 min-w-0">
@@ -138,17 +138,17 @@ export const GroupedShopNavBar = () => {
                 }}
                 aria-expanded={isOpen}
                 aria-haspopup={hasChildren ? "true" : undefined}
-                className={`group/trigger relative inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[12.5px] font-extrabold tracking-[-0.005em] whitespace-nowrap transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 ${
+                className={`group/trigger relative inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[12.5px] font-extrabold tracking-[-0.005em] whitespace-nowrap transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/50 ${
                   isOpen
-                    ? "bg-[hsl(155,42%,38%)]/10 text-[hsl(155,48%,22%)]"
-                    : "text-[hsl(155,48%,22%)] hover:bg-[hsl(155,42%,95%)] hover:text-[hsl(155,48%,18%)]"
+                    ? "bg-[hsl(214,88%,52%)]/10 text-[hsl(220,55%,18%)]"
+                    : "text-[hsl(220,55%,18%)] hover:bg-[hsl(212,60%,96%)] hover:text-[hsl(220,60%,12%)]"
                 }`}
               >
                 <Icon
                   className={`h-[15px] w-[15px] transition-all duration-200 ${
                     isOpen
-                      ? "text-gold scale-110"
-                      : "text-[hsl(155,42%,52%)] group-hover/trigger:text-gold group-hover/trigger:scale-110 group-hover/trigger:rotate-[8deg]"
+                      ? "text-sage scale-110"
+                      : "text-[hsl(214,75%,45%)] group-hover/trigger:text-sage group-hover/trigger:scale-110 group-hover/trigger:rotate-[8deg]"
                   }`}
                   aria-hidden
                   strokeWidth={2.25}
@@ -156,14 +156,14 @@ export const GroupedShopNavBar = () => {
                 <span>{hub.name.replace(/&amp;/g, "&")}</span>
                 {hasChildren && (
                   <ChevronDown
-                    className={`h-3 w-3 text-[hsl(155,42%,38%)]/55 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                    className={`h-3 w-3 text-[hsl(218,30%,40%)]/60 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
                     aria-hidden
                   />
                 )}
-                {/* Gold active dot */}
+                {/* Active dot */}
                 <span
                   aria-hidden
-                  className={`pointer-events-none absolute left-1/2 -translate-x-1/2 -bottom-0.5 h-1 w-1 rounded-full bg-gold transition-opacity duration-200 ${
+                  className={`pointer-events-none absolute left-1/2 -translate-x-1/2 -bottom-0.5 h-1 w-1 rounded-full bg-sage transition-opacity duration-200 ${
                     isOpen ? "opacity-100" : "opacity-0"
                   }`}
                 />
@@ -177,14 +177,16 @@ export const GroupedShopNavBar = () => {
       <div className="flex items-center gap-2 shrink-0">
         <Link
           to="/balloon-book"
-          className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-gold px-3.5 text-[11px] font-black uppercase tracking-[0.08em] text-party-green-deep shadow-[0_4px_12px_-2px_hsl(var(--gold)/0.5)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_20px_-4px_hsl(var(--gold)/0.6)] active:scale-[0.97]"
+          className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[11px] font-black uppercase tracking-[0.08em] text-white shadow-[0_4px_14px_-3px_hsl(214,88%,52%/0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_22px_-5px_hsl(214,88%,52%/0.55)] active:scale-[0.97]"
+          style={{ background: "var(--gradient-primary)" }}
         >
           <BookOpen className="h-[13px] w-[13px] transition-transform duration-200 group-hover:rotate-[-6deg]" aria-hidden strokeWidth={2.5} />
           Balloon Book
         </Link>
         <Link
           to="/balloon-menu"
-          className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-party-green-deep px-3.5 text-[11px] font-black uppercase tracking-[0.08em] text-white shadow-[0_4px_12px_-2px_rgba(6,78,59,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[hsl(155,52%,18%)] hover:shadow-[0_8px_20px_-4px_rgba(6,78,59,0.45)] active:scale-[0.97]"
+          className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[11px] font-black uppercase tracking-[0.08em] text-white shadow-[0_4px_14px_-3px_hsl(158,58%,32%/0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_22px_-5px_hsl(158,58%,32%/0.55)] active:scale-[0.97]"
+          style={{ background: "var(--gradient-sage)" }}
         >
           <ClipboardList className="h-[13px] w-[13px] transition-transform duration-200 group-hover:rotate-[6deg]" aria-hidden strokeWidth={2.5} />
           Balloon Menu
