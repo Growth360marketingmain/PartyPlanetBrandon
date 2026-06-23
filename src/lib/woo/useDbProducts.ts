@@ -286,6 +286,14 @@ export function useDbProducts(opts: DbQueryOpts): State {
       : { rows: [], total: 0, loading: true, error: null },
   );
 
+  // Realtime: when storefront invalidation fires, refetch this query.
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const onInv = () => setTick((t) => t + 1);
+    window.addEventListener("storefront:invalidate", onInv);
+    return () => window.removeEventListener("storefront:invalidate", onInv);
+  }, []);
+
   useEffect(() => {
     const hit = productListCache.get(key);
     if (hit) {
@@ -307,7 +315,7 @@ export function useDbProducts(opts: DbQueryOpts): State {
     })();
     return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, tick]);
 
   return state;
 }
