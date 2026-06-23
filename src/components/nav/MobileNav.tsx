@@ -306,10 +306,10 @@ const RootLevel = ({
               </>
             )}
             {!meta && (
-              <div aria-hidden className="absolute inset-0 grid place-items-center">
-                <span className="text-[42px] leading-none opacity-90">
-                  {cat.emoji ?? "✨"}
-                </span>
+              <div aria-hidden className="absolute inset-0 overflow-hidden">
+                <span className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-gradient-to-br from-party-green/25 to-sage/10 blur-md" />
+                <span className="absolute -left-4 bottom-6 h-16 w-16 rounded-full bg-gradient-to-br from-[hsl(var(--gold))]/30 to-transparent blur-sm" />
+                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-14 w-14 rounded-2xl bg-background/70 ring-1 ring-foreground/5 backdrop-blur-sm" />
               </div>
             )}
             {cat.emoji && (
