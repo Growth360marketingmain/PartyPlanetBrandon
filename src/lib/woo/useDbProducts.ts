@@ -215,28 +215,26 @@ export function useDbProductBySlug(slug: string | undefined): {
   loading: boolean;
   error: string | null;
 } {
-  const [state, setState] = useState<{ product: Product | null; loading: boolean; error: string | null }>({
-    product: null,
-    loading: !!slug,
-    error: null,
-  });
+  const cached = slug ? productDetailCache.get(slug) : undefined;
+  const [state, setState] = useState<{ product: Product | null; loading: boolean; error: string | null }>(
+    cached
+      ? { product: cached, loading: false, error: null }
+      : { product: null, loading: !!slug, error: null },
+  );
   useEffect(() => {
     if (!slug) { setState({ product: null, loading: false, error: null }); return; }
+    const hit = productDetailCache.get(slug);
+    if (hit) {
+      setState({ product: hit, loading: false, error: null });
+      return;
+    }
     let cancelled = false;
     setState({ product: null, loading: true, error: null });
     (async () => {
       try {
-        const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
-        const res = await fetch(`${base}?slug=${encodeURIComponent(slug)}`, {
-          headers: {
-            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          },
-        });
-        const data = await res.json().catch(() => ({}));
+        const product = await fetchProductBySlug(slug);
         if (cancelled) return;
-        const row = data?.product as DbProductDetail | null | undefined;
-        setState({ product: row ? detailRowToProduct(row) : null, loading: false, error: data?.error ?? null });
+        setState({ product, loading: false, error: null });
       } catch (e) {
         if (cancelled) return;
         setState({ product: null, loading: false, error: e instanceof Error ? e.message : "Failed" });
@@ -245,6 +243,36 @@ export function useDbProductBySlug(slug: string | undefined): {
     return () => { cancelled = true; };
   }, [slug]);
   return state;
+}
+
+// ---- Lightweight product-detail prefetch cache --------------------------------
+// Backs both useDbProductBySlug and prefetchProductBySlug so hovering a product
+// card warms the PDP request and navigation feels instant.
+const productDetailCache = new Map<string, Product>();
+const productDetailInflight = new Map<string, Promise<Product | null>>();
+
+async function fetchProductBySlug(slug: string): Promise<Product | null> {
+  const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
+  const res = await fetch(`${base}?slug=${encodeURIComponent(slug)}`, {
+    headers: {
+      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
+  });
+  const data = await res.json().catch(() => ({}));
+  const row = data?.product as DbProductDetail | null | undefined;
+  const product = row ? detailRowToProduct(row) : null;
+  if (product) productDetailCache.set(slug, product);
+  return product;
+}
+
+export function prefetchProductBySlug(slug: string | undefined): void {
+  if (!slug) return;
+  if (productDetailCache.has(slug) || productDetailInflight.has(slug)) return;
+  const p = fetchProductBySlug(slug)
+    .catch(() => null)
+    .finally(() => productDetailInflight.delete(slug));
+  productDetailInflight.set(slug, p);
 }
 
 type State = { rows: DbProductRow[]; total: number; loading: boolean; error: string | null };
