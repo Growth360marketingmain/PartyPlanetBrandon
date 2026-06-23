@@ -30,6 +30,11 @@ All colors MUST be HSL.
     --header-border: 215 25% 92%;
     --header-muted: 218 14% 42%;
 
+    /* Light-blue nav-bar surface (Row 3) */
+    --nav-surface: 210 72% 96.5%;
+    --nav-surface-hover: 210 68% 93%;
+    --nav-border: 214 55% 88%;
+
     /* PDP / category surfaces */
     --bg-warm: 210 36% 98%;
     --border-subtle: 215 22% 92%;
