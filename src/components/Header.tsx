@@ -21,31 +21,31 @@ const Header = () => {
       className="sticky top-0 z-30 w-full bg-header text-foreground shadow-[0_1px_0_0_hsl(var(--header-border)/0.6),0_8px_24px_-18px_rgba(20,30,50,0.18)] backdrop-blur supports-[backdrop-filter]:bg-header/95"
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
-      {/* Row 1 — Dark utility bar (desktop only) */}
-      <div className="relative hidden lg:block bg-[hsl(225_45%_11%)] text-white/75">
+      {/* Row 1 — Premium utility bar (desktop only) */}
+      <div className="relative hidden lg:block bg-party-green-deep text-white/70">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-9 bg-gradient-to-r from-transparent via-party-green/10 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-party-green/30 to-transparent"
         />
-        <div className="relative mx-auto flex h-9 w-full max-w-[1450px] items-center justify-between px-4 md:px-6 text-[11.5px] font-medium tracking-tight">
+        <div className="relative mx-auto flex h-10 w-full max-w-[1450px] items-center justify-between px-4 md:px-6">
           <div className="flex items-center gap-5">
-            <span className="inline-flex items-center gap-1.5 text-white/85">
-              <MapPin className="h-3.5 w-3.5 text-party-green" aria-hidden />
-              Tampa, FL
+            <span className="inline-flex items-center gap-1.5 text-white/90">
+              <MapPin className="h-3.5 w-3.5 text-party-green" aria-hidden strokeWidth={2.5} />
+              <span className="text-[12px] font-semibold tracking-tight">Tampa, FL</span>
             </span>
-            <span className="h-3 w-px bg-white/15" aria-hidden />
-            <span className="inline-flex items-center gap-1.5 text-white/70">
-              <Truck className="h-3.5 w-3.5 text-party-green" aria-hidden />
-              Same-day balloon delivery across Tampa Bay
+            <span className="h-3.5 w-px bg-white/10" aria-hidden />
+            <span className="inline-flex items-center gap-1.5 text-white/60">
+              <Truck className="h-3.5 w-3.5 text-party-green" aria-hidden strokeWidth={2} />
+              <span className="text-[12px] font-medium tracking-tight">Same-day balloon delivery across Tampa Bay</span>
             </span>
           </div>
-          <nav aria-label="Help" className="flex items-center gap-5">
+          <nav aria-label="Help" className="flex items-center">
             {utilRightLinks.map((l, i) => (
-              <span key={l.label} className="flex items-center gap-5">
-                {i > 0 && <span className="h-3 w-px bg-white/15" aria-hidden />}
+              <span key={l.label} className="flex items-center">
+                {i > 0 && <span className="mx-4 h-3 w-px bg-white/10" aria-hidden />}
                 <a
                   href={l.href}
-                  className="rounded transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                  className="relative text-[12px] font-semibold tracking-tight text-white/60 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 rounded-sm py-0.5"
                 >
                   {l.label}
                 </a>
