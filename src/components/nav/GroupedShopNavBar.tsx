@@ -12,6 +12,7 @@ import {
 import { iconForHub } from "@/lib/nav/hubIcons";
 import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import featuredBg from "@/assets/featured-party-bg.png.asset.json";
+import themesOccasionsBg from "@/assets/themes-occasions-featured.png.asset.json";
 import {
   useLiveWooCategories,
   type LiveWooNode,
@@ -49,6 +50,13 @@ const colorForSlug = (slug: string) => {
   for (let i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
   return CHILD_ICON_COLORS[h % CHILD_ICON_COLORS.length];
 };
+
+/** Per-hub featured card backgrounds so every dropdown has its own look. */
+const FEATURED_BG: Record<string, { url: string; bgColor: string }> = {
+  "themes-occasions": { url: themesOccasionsBg.url, bgColor: "hsl(150, 30%, 95%)" },
+};
+const defaultFeatured = { url: featuredBg.url, bgColor: "hsl(150, 30%, 95%)" };
+const featuredFor = (slug: string) => FEATURED_BG[slug] ?? defaultFeatured;
 
 const iconFor = iconForHub;
 
@@ -387,42 +395,47 @@ function HubPanel({
 
           {/* Right — featured promo card */}
           <aside className="col-span-12 p-6 md:col-span-4 md:p-6 md:pl-3">
-            <div
-              className="relative flex h-full flex-col justify-between overflow-hidden rounded-[18px] p-7"
-              style={{
-                backgroundColor: "hsl(150, 30%, 95%)",
-                backgroundImage: `url(${featuredBg.url})`,
-                backgroundSize: "contain",
-                backgroundPosition: "center",
-                backgroundRepeat: "no-repeat",
-                minHeight: 520,
-              }}
-            >
-              <div className="relative z-10">
-                <p className="text-[11px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
-                  Featured
-                </p>
-                <h3 className="mt-2 font-display text-[22px] font-black leading-[1.2] tracking-[-0.02em] text-[#07192f]">
-                  Everything you need for {cleanName(hub.name).toLowerCase()}
-                </h3>
-                <p className="mt-3 text-[13px] leading-[1.55] text-[#5d6b7c]">
-                  Hand-picked {cleanName(hub.name).toLowerCase()}, ready to ship same-day across Tampa Bay.
-                </p>
-              </div>
+            {(() => {
+              const featured = featuredFor(hub.slug);
+              return (
+                <div
+                  className="relative flex h-full flex-col justify-between overflow-hidden rounded-[18px] p-7"
+                  style={{
+                    backgroundColor: featured.bgColor,
+                    backgroundImage: `url(${featured.url})`,
+                    backgroundSize: "contain",
+                    backgroundPosition: "center",
+                    backgroundRepeat: "no-repeat",
+                    minHeight: 520,
+                  }}
+                >
+                  <div className="relative z-10">
+                    <p className="text-[11px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
+                      Featured
+                    </p>
+                    <h3 className="mt-2 font-display text-[22px] font-black leading-[1.2] tracking-[-0.02em] text-[#07192f]">
+                      Everything you need for {cleanName(hub.name).toLowerCase()}
+                    </h3>
+                    <p className="mt-3 text-[13px] leading-[1.55] text-[#5d6b7c]">
+                      Hand-picked {cleanName(hub.name).toLowerCase()}, ready to ship same-day across Tampa Bay.
+                    </p>
+                  </div>
 
-              <Link
-                to={categoryHref(hub.slug)}
-                onClick={onClose}
-                className="group/cta relative z-10 mt-8 inline-flex h-12 w-full items-center justify-between gap-2 rounded-full px-5 text-[12px] font-black uppercase tracking-[0.14em] text-white transition-all hover:-translate-y-0.5"
-                style={{
-                  background: "linear-gradient(135deg,hsl(158,48%,18%),hsl(158,52%,12%))",
-                  boxShadow: "0 10px 24px hsl(158 50% 15% / 0.28)",
-                }}
-              >
-                Shop {cleanName(hub.name)}
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
-              </Link>
-            </div>
+                  <Link
+                    to={categoryHref(hub.slug)}
+                    onClick={onClose}
+                    className="group/cta relative z-10 mt-8 inline-flex h-12 w-full items-center justify-between gap-2 rounded-full px-5 text-[12px] font-black uppercase tracking-[0.14em] text-white transition-all hover:-translate-y-0.5"
+                    style={{
+                      background: "linear-gradient(135deg,hsl(158,48%,18%),hsl(158,52%,12%))",
+                      boxShadow: "0 10px 24px hsl(158 50% 15% / 0.28)",
+                    }}
+                  >
+                    Shop {cleanName(hub.name)}
+                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
+                  </Link>
+                </div>
+              );
+            })()}
           </aside>
         </div>
       )}
