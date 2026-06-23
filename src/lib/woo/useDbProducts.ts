@@ -378,7 +378,7 @@ export function prefetchCategoryProducts(opts: {
     onSale: opts.onSale,
     sort: "featured",
     page: 1,
-    perPage: opts.perPage ?? 18,
+    perPage: opts.perPage ?? 16,
     facets: {},
   };
   const key = JSON.stringify(full);

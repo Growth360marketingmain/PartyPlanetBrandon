@@ -64,12 +64,12 @@ const Shop = () => {
   });
   const [sort, setSort] = useState<SortValue>((params.get("sort") as SortValue) || "featured");
 
-  // Pagination — numbered pages, fixed 18 per page (3×6 desktop grid).
+  // Pagination — numbered pages, fixed 16 per page (4×4 desktop grid).
   // Bouquets is a small, hand-curated collection that needs a custom display
   // order (Table → Floor → #1, #2, …). Fetch them all in one page so the
   // client-side reorder isn't fighting Postgres pagination.
   const isBouquetsLeaf = activePath[activePath.length - 1] === "bouquets";
-  const PER_PAGE = isBouquetsLeaf ? 60 : 18;
+  const PER_PAGE = isBouquetsLeaf ? 60 : 16;
   const [page, setPage] = useState(() => Math.max(1, parseInt(params.get("page") || "1", 10)));
 
   // In-page search box (debounced) — scoped to the current category.
