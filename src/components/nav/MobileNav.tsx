@@ -411,37 +411,24 @@ const CategoryLevel = ({
         <Link
           to={categoryHref(...chain)}
           onClick={onPick}
-          className="mx-4 mt-4 flex items-center justify-between rounded-xl bg-party-green/10 px-4 py-3 text-[13.5px] font-semibold text-foreground hover:bg-party-green/15"
+          className="mx-5 mt-4 flex items-center justify-between border-b border-stone-200 px-0 py-3 text-[12px] font-medium uppercase tracking-[0.18em] text-foreground/60 hover:text-foreground"
         >
           Shop all {category.name}
-          <ArrowRight className="h-4 w-4 text-party-green" />
+          <ArrowRight className="h-3.5 w-3.5 text-[hsl(var(--gold))]" />
         </Link>
       )}
 
-      <ul className="mt-4 divide-y divide-header-border/50 border-t border-header-border/50">
+      <ul className="mt-2 px-5">
         {children.map((child) => {
           const childChain = [...chain, child.slug];
           const hasGrand = !!child.children?.length;
-          const Icon = subcategoryIcon(rootSlug, child.slug);
+          const isLast = false;
           const Row = (
-            <div className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-party-green/5 hover:bg-muted/40">
-              <span
-                aria-hidden
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-party-green/10 text-party-green ring-1 ring-party-green/15"
-              >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
+            <div className="group flex items-center justify-between border-b border-stone-100 py-4 transition-all duration-200 hover:pl-2">
+              <span className="text-[16px] font-light text-foreground/85 transition-colors group-hover:text-party-green">
+                {child.name}
               </span>
-              <div className="flex-1 min-w-0">
-                <div className="text-[14.5px] font-semibold text-foreground">
-                  {child.name}
-                </div>
-                {hasGrand && (
-                  <div className="mt-0.5 text-[11.5px] text-foreground/50">
-                    {child.children!.length} options
-                  </div>
-                )}
-              </div>
-              <ChevronRight className="h-5 w-5 shrink-0 text-foreground/30" />
+              <ChevronRight className="h-4 w-4 shrink-0 text-stone-300 transition-colors group-hover:text-[hsl(var(--gold))]" strokeWidth={2} />
             </div>
           );
           return (
