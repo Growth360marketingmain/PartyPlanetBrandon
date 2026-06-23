@@ -11,10 +11,10 @@ type AccessoryTile = {
 };
 
 const accessories: AccessoryTile[] = [
-  { name: "Plates",  image: platesImg,  bg: "linear-gradient(180deg,#FBEAEC 0%,#F4C8CE 100%)", href: "#" },
-  { name: "Napkins", image: napkinsImg, bg: "linear-gradient(180deg,#E9F5EC 0%,#CDE9D5 100%)", href: "#" },
-  { name: "Cups",    image: cupsImg,    bg: "linear-gradient(180deg,#FBF6E8 0%,#F2E6BF 100%)", href: "#" },
-  { name: "Cutlery", image: cutleryImg, bg: "linear-gradient(180deg,#EAF1FB 0%,#CFDDF2 100%)", href: "#" },
+  { name: "Plates",  image: platesImg,  bg: "linear-gradient(180deg,#FBEAEC 0%,#F4C8CE 100%)", href: "/shop/party-supplies/solid-color-tableware/solid-color-plates" },
+  { name: "Napkins", image: napkinsImg, bg: "linear-gradient(180deg,#E9F5EC 0%,#CDE9D5 100%)", href: "/shop/party-supplies/solid-color-tableware/solid-color-napkins" },
+  { name: "Cups",    image: cupsImg,    bg: "linear-gradient(180deg,#FBF6E8 0%,#F2E6BF 100%)", href: "/shop/party-supplies/solid-color-tableware/solid-color-cups" },
+  { name: "Cutlery", image: cutleryImg, bg: "linear-gradient(180deg,#EAF1FB 0%,#CFDDF2 100%)", href: "/shop/party-supplies/solid-color-tableware/solid-color-cutlery" },
 ];
 
 const ShopByColor = () => {
@@ -29,7 +29,7 @@ const ShopByColor = () => {
             Shop Party Accessories
           </h2>
           <a
-            href="#"
+            href="/shop/party-supplies"
             className="shrink-0 text-[13px] sm:text-[14px] font-medium text-foreground underline underline-offset-4 decoration-foreground/40 transition-colors hover:decoration-foreground"
           >
             All Products
