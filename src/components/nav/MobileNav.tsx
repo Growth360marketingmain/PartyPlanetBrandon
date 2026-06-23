@@ -9,7 +9,6 @@ import {
   MapPin,
   Phone,
   Search,
-  Truck,
   User,
   X,
 } from "lucide-react";
@@ -28,7 +27,6 @@ import {
   flattenIn,
   topsByModeIn,
 } from "@/lib/woo/useWooCategories";
-import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import balloonsImg from "@/assets/mega-menu/v2/balloons.webp";
 import birthdaysImg from "@/assets/mega-menu/v2/birthdays.webp";
 import costumesImg from "@/assets/mega-menu/v2/costumes.webp";
