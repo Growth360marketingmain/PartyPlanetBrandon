@@ -66,58 +66,58 @@ const Header = () => {
               <LiveSearch />
             </div>
 
-            <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               {/* Hotline (desktop) */}
               <a
                 href="tel:8133247325"
                 aria-label="Call hotline 813-324-7325"
-                className="hidden lg:flex items-center gap-2.5 rounded-full pl-1 pr-2 transition-colors hover:text-party-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green"
+                className="group hidden lg:flex items-center gap-3 rounded-2xl px-3.5 py-2.5 transition-all duration-300 hover:bg-party-green/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green/40"
               >
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-party-green/10 text-party-green ring-1 ring-party-green/20">
-                  <Phone className="h-4 w-4" aria-hidden strokeWidth={2.25} />
+                <span className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-party-green/15 to-party-green/5 text-party-green shadow-[inset_0_1px_1px_rgba(255,255,255,0.5)] ring-1 ring-party-green/15 transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_8px_20px_-8px_hsl(var(--party-green)/0.35)]">
+                  <Phone className="h-[18px] w-[18px]" aria-hidden strokeWidth={2} />
                 </span>
-                <span className="leading-tight">
-                  <span className="block text-[10.5px] font-semibold uppercase tracking-[0.12em] text-header-muted">
+                <span className="leading-[1.15]">
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-header-muted/80">
                     Call us
                   </span>
-                  <span className="block text-[14px] font-bold tracking-tight text-foreground tabular-nums">
+                  <span className="block text-[15px] font-bold tracking-[-0.01em] text-foreground tabular-nums">
                     (813) 324-7325
                   </span>
                 </span>
               </a>
 
-              {/* Divider */}
-              <span className="hidden xl:block h-9 w-px bg-header-border" aria-hidden />
+              {/* Elegant divider */}
+              <span className="hidden xl:block h-10 w-px bg-gradient-to-b from-transparent via-header-border to-transparent" aria-hidden />
 
               {/* Cart (desktop only — mobile/tablet uses bottom tab bar) */}
               <button
                 type="button"
                 onClick={openCart}
                 aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
-                className="group relative hidden lg:flex items-center gap-2.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green"
+                className="group relative hidden lg:flex items-center gap-3 rounded-2xl px-3.5 py-2.5 transition-all duration-300 hover:bg-party-green/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green/40"
               >
-                <span className="relative grid h-11 w-11 place-items-center rounded-full bg-party-green text-background shadow-sm transition-all group-hover:-translate-y-0.5 group-hover:shadow-[0_10px_22px_-10px_hsl(var(--party-green)/0.6)]">
-                  <ShoppingCart className="h-5 w-5" aria-hidden />
+                <span className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-party-green to-party-green-deep text-background shadow-[0_4px_14px_-4px_hsl(var(--party-green)/0.45)] transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_10px_24px_-8px_hsl(var(--party-green)/0.55)]">
+                  <ShoppingCart className="h-[18px] w-[18px]" aria-hidden strokeWidth={2} />
                   {count > 0 && (
                     <span
                       aria-hidden
-                      className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-badge-red px-1 text-[10px] font-bold text-white ring-2 ring-header"
+                      className="absolute -top-1.5 -right-1.5 flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-badge-red px-1 text-[10px] font-extrabold text-white shadow-[0_2px_6px_-1px_rgba(220,38,38,0.45)] ring-[2.5px] ring-header"
                     >
                       {count}
                     </span>
                   )}
                 </span>
-                <span className="hidden xl:block leading-tight text-left">
-                  <span className="block text-[10.5px] font-semibold uppercase tracking-[0.12em] text-header-muted">
+                <span className="hidden xl:block leading-[1.15] text-left">
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-header-muted/80">
                     Your cart
                   </span>
-                  <span className="block text-[14px] font-bold tracking-tight text-foreground tabular-nums">
-                    $0.00
+                  <span className="block text-[15px] font-bold tracking-[-0.01em] text-foreground tabular-nums">
+                    {fmt.format(subtotal)}
                   </span>
                 </span>
                 <span className="sr-only" aria-live="polite">
                   {count > 0
-                    ? `${count} item${count === 1 ? "" : "s"} in cart`
+                    ? `${count} item${count === 1 ? "" : "s"} in cart, total ${fmt.format(subtotal)}`
                     : "Cart is empty"}
                 </span>
               </button>
