@@ -190,7 +190,7 @@ export const GroupedShopNavBar = () => {
                 className={`group/trigger relative inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[12.5px] font-extrabold tracking-[-0.005em] whitespace-nowrap transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/50 ${
                   isOpen
                     ? "bg-[hsl(214,88%,52%)]/10 text-[hsl(220,55%,18%)]"
-                    : "text-[hsl(220,55%,18%)] hover:bg-[hsl(212,60%,96%)] hover:text-[hsl(220,60%,12%)]"
+                    : "text-[hsl(220,55%,18%)] hover:bg-[hsl(var(--nav-surface-hover))] hover:text-[hsl(220,60%,12%)]"
                 }`}
               >
                 <Icon
