@@ -77,10 +77,11 @@ const Header = () => {
 
             {/* Live search (desktop/tablet) — gold-bordered pill */}
             <div className="hidden md:block flex-1 max-w-3xl">
-              <div className="relative rounded-full p-[2px] shadow-[0_6px_20px_-10px_rgba(20,30,50,0.25)]" style={{ background: "linear-gradient(135deg, hsl(var(--gold)) 0%, hsl(44 70% 78%) 50%, hsl(var(--gold)) 100%)" }}>
-                <div className="rounded-full bg-white">
-                  <LiveSearch />
-                </div>
+              <div
+                className="relative rounded-full p-[2px] shadow-[0_6px_20px_-10px_rgba(20,30,50,0.25)]"
+                style={{ background: "linear-gradient(135deg, hsl(var(--gold)) 0%, hsl(44 70% 78%) 50%, hsl(var(--gold)) 100%)" }}
+              >
+                <LiveSearch />
               </div>
             </div>
 
