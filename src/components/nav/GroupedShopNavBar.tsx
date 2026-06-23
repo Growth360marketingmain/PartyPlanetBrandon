@@ -65,7 +65,7 @@ const FEATURED_BG: Record<string, { url: string; bgColor: string }> = {
   "balloons": { url: balloonsBg.url, bgColor: "hsl(160, 18%, 94%)" },
   "seasonal": { url: seasonalBg.url, bgColor: "hsl(210, 15%, 96%)" },
   "party-supplies": { url: partySuppliesBg.url, bgColor: "hsl(155, 18%, 94%)" },
-  "costumes": { url: costumesBg.url, bgColor: "hsl(165, 16%, 94%)" },
+  "costumes": { url: costumesBg.url, bgColor: "hsl(155, 10%, 96%)" },
 };
 const defaultFeatured = { url: featuredBg.url, bgColor: "hsl(150, 30%, 95%)" };
 const featuredFor = (slug: string) => FEATURED_BG[slug] ?? defaultFeatured;
