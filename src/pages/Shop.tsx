@@ -145,6 +145,13 @@ const Shop = () => {
   // Sale hub: no Woo category aliases, just all discounted products.
   const isSaleHub = topSlug === "sale";
 
+  // Single-segment hub whose slug isn't in the editorial map (e.g. live Woo
+  // hubs like `seasonal`, `birthdays`, `shop-by-color`). Treat it as a real
+  // Woo category and include all descendants so /shop/<hub> is scoped to
+  // that hub instead of falling through to the unfiltered global catalog.
+  const isLiveTopHub =
+    !isLeafQuery && !!topSlug && !isSaleHub && !editorialSlug;
+
   const sortMap: Record<SortValue, NonNullable<Parameters<typeof useDbProducts>[0]["sort"]>> = {
     featured: "featured",
     "best-sellers": "best_sellers",
@@ -161,7 +168,13 @@ const Shop = () => {
 
   // Editorial top-level (e.g. /shop/balloons) → multi-slug roll-up.
   // Deep paths (e.g. /shop/balloons/latex) → single slug + descendants.
-  const queryCategory = isSaleHub ? undefined : isLeafQuery ? leafSlug : undefined;
+  const queryCategory = isSaleHub
+    ? undefined
+    : isLeafQuery
+      ? leafSlug
+      : isLiveTopHub
+        ? topSlug
+        : undefined;
   const queryCategories =
     isSaleHub
       ? undefined
@@ -171,7 +184,7 @@ const Shop = () => {
   const { rows, total, loading } = useDbProducts({
     category: queryCategory,
     categories: queryCategories,
-    includeChildren: isLeafQuery || !!editorialSlug,
+    includeChildren: isLeafQuery || !!editorialSlug || isLiveTopHub,
     onSale: isSaleHub ? true : debouncedFilters.onSaleOnly,
     search: searchQuery || undefined,
     sort: sortMap[sort] ?? "featured",
