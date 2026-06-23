@@ -426,9 +426,17 @@ Deno.serve(async (req) => {
     if (onSale) q = q.eq("on_sale", true);
     if (saleHub) q = q.eq("on_sale", true);
     if (search) {
-      // Match on product name OR sku (case-insensitive)
-      const escaped = search.replace(/[,()]/g, " ").trim();
-      q = q.or(`name.ilike.%${escaped}%,sku.ilike.%${escaped}%`);
+      // Tokenized search: every word in the query must appear in either
+      // the product name or SKU (case-insensitive). This makes multi-word
+      // queries like "happy birthday balloon" match products regardless of
+      // word order, and lets the dropdown find products live as the
+      // shopper types.
+      const cleaned = search.replace(/[,()*%]/g, " ").trim();
+      const tokens = cleaned.split(/\s+/).filter((t) => t.length > 0).slice(0, 6);
+      for (const token of tokens) {
+        const safe = token.replace(/[\\]/g, "\\\\");
+        q = q.or(`name.ilike.%${safe}%,sku.ilike.%${safe}%`);
+      }
     }
     if (minPrice != null && !Number.isNaN(minPrice)) q = q.gte("price", minPrice);
     if (maxPrice != null && !Number.isNaN(maxPrice)) q = q.lte("price", maxPrice);
