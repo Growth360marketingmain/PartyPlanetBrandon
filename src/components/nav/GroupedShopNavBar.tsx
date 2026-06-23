@@ -1,19 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  BookOpen,
-  Cake,
-  Calendar,
-  ChevronDown,
-  ClipboardList,
-  Drama,
-  Gift,
-  PartyPopper,
-  Palette as PaletteIcon,
-  Sparkles,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, ClipboardList } from "lucide-react";
+import { iconForHub } from "@/lib/nav/hubIcons";
 import {
   useLiveWooCategories,
   type LiveWooNode,
@@ -33,20 +21,7 @@ const CHILD_COLUMNS = 3;
 const MAX_CHILDREN = 18;
 const MAX_TOP_HUBS = 8;
 
-// Playful icon mapping per top-level Woo slug (with sensible fallback).
-const HUB_ICONS: Record<string, LucideIcon> = {
-  costumes: Drama,
-  "party-supplies": PartyPopper,
-  seasonal: Calendar,
-  "shop-by-color": PaletteIcon,
-  themes: Sparkles,
-  "themes-occasions": Sparkles,
-  "themes-and-occasions": Sparkles,
-  balloons: Sparkles,
-  birthdays: Cake,
-  gifts: Gift,
-};
-const iconFor = (slug: string): LucideIcon => HUB_ICONS[slug.toLowerCase()] ?? PartyPopper;
+const iconFor = iconForHub;
 
 // Hide internal/empty Woo categories from the public nav.
 const HIDDEN_SLUGS = new Set([
