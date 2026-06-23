@@ -23,7 +23,15 @@ export const CartLineItem = ({ item, liveStock }: Props) => {
         to={`/product/${item.slug}`}
         className="h-20 w-20 shrink-0 overflow-hidden rounded-md bg-white ring-1 ring-black/[0.06]"
       >
-        <img src={item.image} alt={item.name} className="h-full w-full object-contain p-2" />
+        <img
+          src={item.image}
+          alt={item.name}
+          loading="lazy"
+          decoding="async"
+          width={160}
+          height={160}
+          className="h-full w-full object-contain p-2"
+        />
       </Link>
       <div className="flex flex-1 flex-col gap-1.5">
         <div className="flex items-start justify-between gap-2">

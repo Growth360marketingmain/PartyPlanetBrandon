@@ -11,6 +11,8 @@ type Props = {
   fetchPriority?: "high" | "low" | "auto";
   width?: number;
   height?: number;
+  /** Responsive sizes hint (e.g. "(min-width: 1024px) 25vw, 50vw"). */
+  sizes?: string;
   /** "card" = compact tile; "hero" = full PDP gallery. */
   size?: "card" | "thumb" | "hero";
 };
@@ -28,6 +30,7 @@ export const ProductImage = ({
   fetchPriority = "auto",
   width,
   height,
+  sizes,
   size = "card",
 }: Props) => {
   const [failed, setFailed] = useState(false);
@@ -71,6 +74,8 @@ export const ProductImage = ({
       alt={alt}
       loading={loading}
       fetchPriority={fetchPriority}
+      decoding="async"
+      sizes={sizes}
       width={width}
       height={height}
       onError={() => setFailed(true)}

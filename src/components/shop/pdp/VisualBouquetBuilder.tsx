@@ -142,6 +142,8 @@ export default function VisualBouquetBuilder({
             <img
               src={previewUrl ?? baseImageUrl}
               alt="Bouquet preview"
+              loading="lazy"
+              decoding="async"
               className={
                 "h-full w-full object-contain transition-opacity " +
                 (previewLoading && previewUrl ? "opacity-60" : "opacity-100")
@@ -195,6 +197,8 @@ export default function VisualBouquetBuilder({
                       <img
                         src={pick.image}
                         alt={pick.name}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-contain"
                       />
                     ) : (

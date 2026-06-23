@@ -130,6 +130,8 @@ export const SimilarProducts = ({ product, count = 3 }: Props) => {
                     src={p.images[0]}
                     alt={p.name}
                     loading="lazy"
+                    decoding="async"
+                    sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 45vw"
                     className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
                 </div>

@@ -184,6 +184,7 @@ export default function SlotPickerModal({
                           alt=""
                           aria-hidden="true"
                           loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-110"
                         />
                       ) : (

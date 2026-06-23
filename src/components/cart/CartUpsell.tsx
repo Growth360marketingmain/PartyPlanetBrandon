@@ -12,7 +12,15 @@ export const CartUpsell = ({ product }: { product: Product }) => {
       </p>
       <div className="flex items-center gap-3">
         <div className="h-16 w-16 shrink-0 overflow-hidden rounded-md bg-sage-soft/40">
-          <img src={product.images[0]} alt={product.name} className="h-full w-full object-contain p-1.5" />
+          <img
+            src={product.images[0]}
+            alt={product.name}
+            loading="lazy"
+            decoding="async"
+            width={128}
+            height={128}
+            className="h-full w-full object-contain p-1.5"
+          />
         </div>
         <div className="flex-1">
           <p className="line-clamp-2 text-[13px] font-semibold text-foreground">{product.name}</p>

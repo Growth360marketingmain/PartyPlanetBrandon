@@ -119,6 +119,7 @@ export const ProductCard = ({
             fetchPriority={priority ? "high" : "auto"}
             width={1250}
             height={1250}
+            sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 28vw, (min-width: 640px) 45vw, 92vw"
             className="absolute inset-0"
             imgClassName="absolute inset-0 h-full w-full object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           />

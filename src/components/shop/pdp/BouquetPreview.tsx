@@ -96,6 +96,8 @@ export default function BouquetPreview({
                   <img
                     src={slot.item.image}
                     alt={slot.item.name}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover animate-in fade-in zoom-in-95 duration-200"
                   />
                 ) : (
@@ -136,6 +138,8 @@ export default function BouquetPreview({
                 <img
                   src={fallbackImage}
                   alt={productName}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                 />
               ) : (
