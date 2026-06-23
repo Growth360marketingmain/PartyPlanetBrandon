@@ -27,7 +27,6 @@ const PRODUCT_HUBS = [
   "balloon-bouquets",
   "party-supplies",
   "custom-printing",
-  "party-rentals",
 ];
 
 const OCCASION_HUBS = [
