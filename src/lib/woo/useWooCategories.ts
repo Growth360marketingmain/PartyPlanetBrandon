@@ -123,20 +123,20 @@ export function useHydratedCatalog(): {
 /** Top-level Woo slugs that should appear as hero tiles on the Shop page. */
 const FEATURED_TOP_SLUGS = new Set<string>([
   "balloons",
-  "balloon-bouquets",
-  "birthday",
+  "birthdays",
   "costumes",
-  "seasonal-holiday",
+  "seasonal",
   "party-supplies",
   "themes-occasions",
   "graduation",
+  "shop-by-color",
 ]);
 
 /** Top-level Woo slugs that belong on the "Occasion" sidebar tab. */
 const OCCASION_TOP_SLUGS = new Set<string>([
-  "birthday",
+  "birthdays",
   "graduation",
-  "seasonal-holiday",
+  "seasonal",
   "themes-occasions",
   "weddings",
   "anniversary",
