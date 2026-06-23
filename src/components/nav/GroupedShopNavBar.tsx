@@ -333,7 +333,7 @@ function HubPanel({
                 <Link
                   to={categoryHref(hub.slug)}
                   onClick={onClose}
-                  className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-emerald-700 hover:underline"
+                  className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[hsl(155,42%,38%)] hover:underline"
                 >
                   +{hidden} more in {cleanName(hub.name)}
                   <ArrowRight className="h-3 w-3" />
