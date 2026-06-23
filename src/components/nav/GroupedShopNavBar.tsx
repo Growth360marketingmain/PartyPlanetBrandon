@@ -266,7 +266,7 @@ function HubPanel({
           <div className="col-span-12 p-7 md:col-span-8 md:p-8">
             <div className="flex items-end justify-between gap-6 border-b border-[rgba(7,25,47,0.08)] pb-5">
               <div>
-                <p className="text-[10.5px] font-black uppercase tracking-[0.28em] text-emerald-700">
+                <p className="text-[10.5px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
                   Shop
                 </p>
                 <h4 className="mt-1 font-display text-[24px] font-black leading-[1.05] tracking-[-0.025em] text-[#07192f]">
@@ -276,7 +276,7 @@ function HubPanel({
               <Link
                 to={categoryHref(hub.slug)}
                 onClick={onClose}
-                className="group/all inline-flex items-center gap-1.5 border-b border-emerald-700/80 pb-1 text-[11px] font-black uppercase tracking-[0.14em] text-emerald-700 transition-colors hover:text-emerald-800"
+                className="group/all inline-flex items-center gap-1.5 border-b border-[hsl(155,42%,38%)]/80 pb-1 text-[11px] font-black uppercase tracking-[0.14em] text-[hsl(155,42%,38%)] transition-colors hover:text-[hsl(155,48%,28%)]"
               >
                 View all
                 <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover/all:translate-x-0.5" />
