@@ -12,12 +12,12 @@ import {
  * dropdown that lists its child categories. Plus a bright "Sale" pill.
  */
 
-const OPEN_DELAY = 60;
+const OPEN_DELAY = 50;
 const CLOSE_DELAY = 160;
-const PANEL_MAX_WIDTH = 720;
+const PANEL_MAX_WIDTH = 1040;
 const VIEWPORT_PAD = 16;
-const CHILD_COLS = 2;
-const MAX_CHILDREN = 14;
+const CHILD_COLUMNS = 3;
+const MAX_CHILDREN = 18;
 const MAX_TOP_HUBS = 8;
 
 // Hide internal/empty Woo categories from the public nav.
@@ -134,25 +134,24 @@ export const GroupedShopNavBar = () => {
                 }}
                 aria-expanded={isOpen}
                 aria-haspopup={hasChildren ? "true" : undefined}
-                className={`relative inline-flex h-12 items-center gap-1 px-3.5 text-[13px] font-semibold tracking-tight whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/60 ${
-                  isOpen
-                    ? "text-background bg-party-green-deep"
-                    : "text-background/95 hover:bg-party-green-deep/60 hover:text-background"
+                className={`group/trigger relative inline-flex h-12 items-center gap-1.5 px-4 text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/60 ${
+                  isOpen ? "text-background" : "text-background/85 hover:text-background"
                 }`}
               >
                 <span>{hub.name.replace(/&amp;/g, "&")}</span>
                 {hasChildren && (
                   <ChevronDown
-                    className={`h-3 w-3 opacity-80 transition-transform duration-300 ${isOpen ? "rotate-180 opacity-100" : ""}`}
+                    className={`h-3 w-3 transition-transform duration-300 ${isOpen ? "rotate-180 opacity-100" : "opacity-70 group-hover/trigger:opacity-100"}`}
                     aria-hidden
                   />
                 )}
-                {isOpen && (
-                  <span
-                    aria-hidden
-                    className="absolute inset-x-3 -bottom-px h-[2px] rounded-full bg-background/95"
-                  />
-                )}
+                {/* Animated underline — draws left-to-right on hover/open */}
+                <span
+                  aria-hidden
+                  className={`pointer-events-none absolute inset-x-3 bottom-1.5 h-[2px] origin-left rounded-full bg-background/95 transition-transform duration-300 ease-out ${
+                    isOpen ? "scale-x-100" : "scale-x-0 group-hover/trigger:scale-x-100"
+                  }`}
+                />
               </button>
             </li>
           );
