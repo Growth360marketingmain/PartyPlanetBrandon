@@ -98,7 +98,7 @@ export const GroupedShopNavBar = () => {
   return (
     <nav
       aria-label="Shop"
-      className="flex w-full items-stretch justify-between h-full"
+      className="flex w-full items-stretch justify-between h-full font-rounded"
       onMouseLeave={scheduleClose}
     >
       <ul className="flex items-stretch gap-0.5 pl-4">
