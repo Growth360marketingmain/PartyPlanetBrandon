@@ -1,0 +1,1 @@
+SET statement_timeout = '600s'; SELECT public.recompute_category_counts();
