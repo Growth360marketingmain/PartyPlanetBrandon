@@ -2,7 +2,7 @@ import { MapPin, Phone, ShoppingCart, Truck } from "lucide-react";
 import { useCart } from "@/lib/woo";
 import LiveSearch from "@/components/search/LiveSearch";
 import BrandLogo from "@/components/brand/BrandLogo";
-import ShopNavBar from "@/components/nav/ShopNavBar";
+import GroupedShopNavBar from "@/components/nav/GroupedShopNavBar";
 
 const utilRightLinks = [
   { label: "Color Chart", href: "/color-chart" },
@@ -136,7 +136,7 @@ const Header = () => {
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-party-green-deep/40 via-transparent to-party-green-deep/40"
         />
         <div className="relative mx-auto flex h-12 w-full max-w-[1450px] items-stretch px-4 md:px-6">
-          <ShopNavBar />
+          <GroupedShopNavBar />
         </div>
       </div>
     </header>
