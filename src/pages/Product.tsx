@@ -802,7 +802,7 @@ const Product = () => {
                       type="button"
                       onClick={handleAdd}
                       disabled={ctaDisabled}
-                      className="group/cta relative flex h-13 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                      className="group/cta relative flex h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-muted px-6 text-[13px] font-semibold tracking-[0.02em] text-foreground ring-1 ring-border-subtle transition-all hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
                       {(isVirtualGroup && !selectedVgOption) ||
@@ -812,13 +812,64 @@ const Product = () => {
                           ? "Customize to continue"
                           : inflationChoiceMissing
                             ? "Choose inflation option"
-                            : `${isCustomBouquet ? "Add bouquet to cart" : profile.ctaPrimaryLabel} — $${((effectivePrice * qty)).toFixed(2)}`}
+                            : `${isCustomBouquet ? "Add bouquet to cart" : "Add to cart"} — $${((effectivePrice * qty)).toFixed(2)}`}
                     </button>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (ctaDisabled) return;
+                      handleAdd();
+                      navigate("/checkout");
+                    }}
+                    disabled={ctaDisabled}
+                    className="flex h-12 w-full items-center justify-center rounded-full bg-foreground px-6 text-[13px] font-semibold tracking-[0.02em] text-background transition-all hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Buy it now
+                  </button>
+                  <ul className="mt-1 flex flex-col gap-2 text-[12.5px] text-foreground/70">
+                    <li className="inline-flex items-center gap-2">
+                      <Truck className="h-4 w-4 text-foreground/60" strokeWidth={1.75} />
+                      {profile.fulfillment.tone === "pickup"
+                        ? "Local pickup only for this item"
+                        : "Ships nationwide · free over $50"}
+                    </li>
+                    <li className="inline-flex items-center gap-2">
+                      <ShieldOff className="h-4 w-4 text-foreground/60" strokeWidth={1.75} />
+                      All sales final — no returns, refunds, or exchanges
+                    </li>
+                  </ul>
+                  <a
+                    href="/contact"
+                    className="mt-1 flex items-center justify-between rounded-2xl border border-border-subtle bg-card px-4 py-3 transition-colors hover:border-foreground/30"
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted">
+                        <MapPin className="h-4 w-4 text-foreground/70" strokeWidth={1.75} />
+                      </span>
+                      <span className="flex flex-col leading-tight">
+                        <span className="text-[13px] font-semibold text-foreground">
+                          Pickup available at Party Planet
+                        </span>
+                        <span className="text-[11.5px] text-foreground/60">
+                          Usually ready in 24 hours
+                        </span>
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-foreground/40" />
+                  </a>
                 </div>
               )}
 
-              <PaymentBadges />
+              <div className="border-t border-border-subtle pt-5">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/55">
+                  Payment & security
+                </p>
+                <PaymentBadges />
+                <p className="mt-2 text-[11.5px] leading-snug text-foreground/55">
+                  Your payment information is processed securely.
+                </p>
+              </div>
             </div>
           </div>
 
