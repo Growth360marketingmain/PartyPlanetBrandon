@@ -27,9 +27,9 @@ const Header = () => {
         style={{ background: "linear-gradient(90deg, hsl(340 50% 97%) 0%, hsl(160 45% 97%) 50%, hsl(210 50% 97%) 100%)" }}
       >
         {/* Subtle confetti dot decorations */}
-        <span className="pointer-events-none absolute left-[12%] top-1 h-1.5 w-1.5 rounded-full bg-[hsl(var(--logo-pink)/0.35)]" />
+        <span className="pointer-events-none absolute left-[12%] top-1 h-1.5 w-1.5 rounded-full bg-[hsl(var(--logo-red)/0.35)]" />
         <span className="pointer-events-none absolute left-[28%] top-[6px] h-1 w-1 rounded-full bg-[hsl(var(--logo-yellow)/0.35)]" />
-        <span className="pointer-events-none absolute right-[18%] top-1.5 h-1.5 w-1.5 rounded-full bg-[hsl(var(--logo-mint)/0.3)]" />
+        <span className="pointer-events-none absolute right-[18%] top-1.5 h-1.5 w-1.5 rounded-full bg-[hsl(var(--logo-green)/0.3)]" />
         <span className="pointer-events-none absolute right-[38%] top-[5px] h-1 w-1 rounded-full bg-[hsl(var(--logo-blue)/0.3)]" />
         <div className="relative mx-auto flex h-9 w-full max-w-[1450px] items-center justify-between px-6 md:px-8">
           <div className="flex items-center gap-3">
