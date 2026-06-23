@@ -283,7 +283,7 @@ function HubPanel({
     { length: CHILD_COLUMNS },
     (_, i) => childrenAll.slice(i * perCol, (i + 1) * perCol),
   );
-  const hubEmoji = hub ? HUB_EMOJI[hub.slug.toLowerCase()] ?? "🎉" : "🎉";
+  // hubEmoji reserved for future use
 
   return (
     <div
