@@ -365,11 +365,11 @@ const CategoryLevel = ({
   return (
     <div className="pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       {meta && (
-        <div className="px-4 pt-4">
+        <div className="px-5 pt-4">
           <Link
             to={categoryHref(...chain)}
             onClick={onPick}
-            className="group relative flex aspect-[16/9] flex-col justify-end overflow-hidden rounded-2xl shadow-md ring-1 ring-foreground/5"
+            className="group relative flex aspect-[21/9] flex-col justify-end overflow-hidden rounded-xl ring-1 ring-foreground/5"
           >
             <img
               src={meta.image}
@@ -381,26 +381,21 @@ const CategoryLevel = ({
             />
             <div
               aria-hidden
-              className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/45 to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/40 to-transparent"
             />
-            <div
-              aria-hidden
-              className={`absolute inset-0 bg-gradient-to-br ${meta.from} ${meta.to} mix-blend-overlay opacity-60`}
-            />
-            <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-background/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-foreground backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-party-green" />
-              {meta.eyebrow}
-            </span>
             <div className="relative p-4 text-background">
+              <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-background/75">
+                {meta.eyebrow}
+              </span>
               <p
-                className="text-[19px] font-bold leading-[1.15] tracking-tight"
-                style={{ fontFamily: '"Playfair Display", Georgia, serif', fontStyle: "italic" }}
+                className="mt-1 text-[20px] italic leading-[1.15]"
+                style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
               >
                 {meta.title}
               </p>
-              <span className="mt-2 inline-flex items-center gap-1 text-[12px] font-bold uppercase tracking-[0.12em]">
-                Shop all {category.name}
-                <ArrowRight className="h-3.5 w-3.5" />
+              <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.18em]">
+                Shop all
+                <ArrowRight className="h-3 w-3" />
               </span>
             </div>
           </Link>
