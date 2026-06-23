@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, ChevronDown, ClipboardList, ShoppingBag, Sparkles, Heart } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, ClipboardList } from "lucide-react";
 import {
   useLiveWooCategories,
   type LiveWooNode,
@@ -9,7 +9,7 @@ import {
 /**
  * Top nav driven LIVE from the `woo_categories` table.
  * Each top-level Woo category becomes its own nav item with a mega-menu
- * dropdown that lists its child categories. Plus a bright "Sale" pill.
+ * dropdown that lists its child categories.
  */
 
 const OPEN_DELAY = 50;
@@ -30,53 +30,6 @@ const HIDDEN_SLUGS = new Set([
   "standard-bouquet-toppers",
   "super-shape-bouquet-toppers",
 ]);
-
-/** Emoji per top-level hub slug (falls back to 🎉). */
-const HUB_EMOJI: Record<string, string> = {
-  "party-supplies": "🎉",
-  "seasonal": "❄️",
-  "seasonal-holiday": "❄️",
-  "shop-by-color": "🎨",
-  "themes-occasions": "🎁",
-  "balloons": "🎈",
-  "balloons-bouquets": "🎈",
-  "birthdays": "🎂",
-  "graduation": "🎓",
-  "costumes": "🎭",
-  "weddings": "💍",
-  "baby-shower": "🍼",
-  "bridal-shower": "👰",
-  "anniversary": "💝",
-};
-
-/** Emoji per child link, matched by slug substring then name keyword. */
-const CHILD_EMOJI_RULES: Array<[RegExp, string]> = [
-  [/bead/i, "🟢"], [/cater/i, "🍽️"], [/gift\s*bag/i, "🛍️"], [/favor\s*bag/i, "🛍️"],
-  [/party\s*favor/i, "⭐"], [/sash/i, "🎀"], [/tiara|crown/i, "👑"], [/button/i, "🔘"],
-  [/curtain/i, "🎪"], [/hair/i, "🧴"], [/pinata|piñata/i, "🪅"], [/silly/i, "🎊"],
-  [/tissue/i, "🧻"], [/candle/i, "🕯️"], [/paper\s*shred|shred/i, "💛"],
-  [/puff/i, "🔵"], [/streamer/i, "〰️"], [/wrap/i, "🎁"], [/balloon/i, "🎈"],
-  [/cake|birthday/i, "🎂"], [/grad/i, "🎓"], [/wedding|brid/i, "💍"], [/baby/i, "🍼"],
-  [/hallow/i, "🎃"], [/christmas|xmas/i, "🎄"], [/easter/i, "🐰"], [/valentine/i, "💝"],
-  [/star/i, "⭐"], [/heart/i, "❤️"], [/unicorn/i, "🦄"], [/mermaid/i, "🧜‍♀️"],
-  [/shark/i, "🦈"], [/pirate/i, "🏴‍☠️"], [/dino/i, "🦖"], [/sport|ball/i, "⚽"],
-  [/music/i, "🎵"], [/disco/i, "🪩"], [/flower|floral/i, "🌸"], [/gold/i, "🟡"],
-  [/silver/i, "⚪"], [/pink/i, "🌷"], [/blue/i, "🔵"], [/red/i, "🔴"],
-  [/green/i, "🟢"], [/purple|violet/i, "🟣"], [/black/i, "⚫"], [/white/i, "⚪"],
-  [/orange/i, "🟠"], [/yellow/i, "🟡"],
-];
-
-function childEmoji(slug: string, name: string): string {
-  const hay = `${slug} ${name}`;
-  for (const [re, e] of CHILD_EMOJI_RULES) if (re.test(hay)) return e;
-  return "✨";
-}
-
-const COL_META = [
-  { label: "Browse", emoji: "🛍️", Icon: ShoppingBag },
-  { label: "More", emoji: "✨", Icon: Sparkles },
-  { label: "Also In", emoji: "💚", Icon: Heart },
-] as const;
 
 const categoryHref = (...slugs: string[]) => `/shop/${slugs.join("/")}`;
 
@@ -116,7 +69,7 @@ export const GroupedShopNavBar = () => {
     clearTimers();
     openTimer.current = window.setTimeout(() => {
       positionFor(slug);
-      setOpenSlug(slug);
+      setOpenSlug(slub);
     }, OPEN_DELAY);
   };
   const scheduleClose = () => {
@@ -150,19 +103,18 @@ export const GroupedShopNavBar = () => {
     >
       <ul className="flex items-stretch gap-0.5 pl-4">
         {loading && hubs.length === 0 && (
-          <li className="flex items-center px-5 text-[13px] text-background/70">
+          <li className="flex items-center px-4 text-[13px] text-background/70">
             Loading…
           </li>
         )}
         {!loading && hubs.length === 0 && (
-          <li className="flex items-center px-5 text-[13px] text-background/70">
+          <li className="flex items-center px-4 text-[13px] text-background/70">
             {error ?? "Catalog coming soon"}
           </li>
         )}
         {hubs.map((hub) => {
           const isOpen = openSlug === hub.slug;
           const hasChildren = hub.children.length > 0;
-          const emoji = HUB_EMOJI[hub.slug.toLowerCase()] ?? "🎉";
           return (
             <li key={hub.slug} className="flex">
               <button
@@ -182,27 +134,25 @@ export const GroupedShopNavBar = () => {
                 }}
                 aria-expanded={isOpen}
                 aria-haspopup={hasChildren ? "true" : undefined}
-                className={`group/trigger relative inline-flex h-full items-center gap-2.5 px-5 text-[12px] font-extrabold uppercase tracking-[0.055em] whitespace-nowrap border-r border-white/10 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 ${
+                className={`group/trigger relative inline-flex h-full items-center gap-2 px-5 text-[12.5px] font-semibold tracking-[-0.01em] whitespace-nowrap border-r border-white/10 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 ${
                   isOpen
-                    ? "text-white bg-gradient-to-br from-emerald-400/30 to-emerald-700/50"
-                    : "text-white/90 hover:text-white hover:bg-white/10"
+                    ? "text-white bg-white/10"
+                    : "text-white/80 hover:text-white hover:bg-white/[0.07]"
                 }`}
               >
-                <span className="text-[20px] leading-none saturate-[1.1]" aria-hidden>{emoji}</span>
                 <span>{hub.name.replace(/&amp;/g, "&")}</span>
                 {hasChildren && (
                   <ChevronDown
-                    className={`h-3.5 w-3.5 text-white/80 transition-transform duration-300 ${isOpen ? "rotate-180 opacity-100" : "opacity-80 group-hover/trigger:opacity-100"}`}
+                    className={`h-3 w-3 text-white/60 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
                     aria-hidden
                   />
                 )}
-                {/* Active gradient pill underline */}
+                {/* Subtle underline on hover/active */}
                 <span
                   aria-hidden
-                  className={`pointer-events-none absolute inset-x-[22px] bottom-0 h-[3px] rounded-full transition-opacity duration-300 ${
+                  className={`pointer-events-none absolute inset-x-5 bottom-0 h-[2px] rounded-full bg-gold transition-opacity duration-200 ${
                     isOpen ? "opacity-100" : "opacity-0 group-hover/trigger:opacity-60"
                   }`}
-                  style={{ background: "linear-gradient(90deg,#73ffc8,#35a8ff)" }}
                 />
               </button>
             </li>
@@ -210,7 +160,7 @@ export const GroupedShopNavBar = () => {
         })}
       </ul>
 
-      {/* Right side — Studio links (visually separated from category nav) */}
+      {/* Right side — Studio links */}
       <div className="flex items-center gap-2.5 pl-4 pr-1">
         <span aria-hidden className="mr-1 h-7 w-px bg-gradient-to-b from-transparent via-gold/40 to-transparent" />
         <Link
@@ -277,13 +227,13 @@ function HubPanel({
   const childrenAll = hub ? hub.children.slice(0, MAX_CHILDREN) : [];
   const hidden = hub ? Math.max(0, hub.children.length - childrenAll.length) : 0;
   const cleanName = (s: string) => s.replace(/&amp;/g, "&");
-  // Distribute sequentially (6 per column) so column reads top-to-bottom.
   const perCol = Math.ceil(childrenAll.length / CHILD_COLUMNS) || 1;
   const columns: Array<typeof childrenAll> = Array.from(
     { length: CHILD_COLUMNS },
     (_, i) => childrenAll.slice(i * perCol, (i + 1) * perCol),
   );
-  // hubEmoji reserved for future use
+
+  const colLabels = ["Browse", "More", "Also In"] as const;
 
   return (
     <div
@@ -305,7 +255,7 @@ function HubPanel({
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
-      className="fixed z-40 overflow-hidden rounded-[18px] border border-[rgba(6,37,74,0.08)] text-foreground shadow-[0_24px_70px_rgba(3,26,54,0.16)]"
+      className="fixed z-40 overflow-hidden rounded-2xl border border-[rgba(6,37,74,0.08)] text-foreground shadow-[0_24px_70px_rgba(3,26,54,0.16)]"
     >
       {hub && (
         <div
@@ -319,7 +269,7 @@ function HubPanel({
                 <p className="text-[10.5px] font-black uppercase tracking-[0.28em] text-emerald-700">
                   Shop
                 </p>
-                <h4 className="mt-1.5 font-display text-[26px] font-black leading-[1.05] tracking-[-0.025em] text-[#07192f]">
+                <h4 className="mt-1 font-display text-[24px] font-black leading-[1.05] tracking-[-0.025em] text-[#07192f]">
                   {cleanName(hub.name)}
                 </h4>
               </div>
@@ -342,15 +292,8 @@ function HubPanel({
                     key={ci}
                     className={`min-w-0 ${ci < CHILD_COLUMNS - 1 ? "md:pr-6 md:border-r md:border-[rgba(6,37,74,0.08)]" : ""}`}
                   >
-                    <div className="mb-3 flex items-center gap-2 text-[10.5px] font-black uppercase tracking-[0.22em] text-[#6f7c8c]">
-                      <span
-                        className="grid h-6 w-6 place-items-center rounded-full text-[12px]"
-                        style={{ background: "linear-gradient(135deg,#e9f8f3,#eaf4ff)" }}
-                        aria-hidden
-                      >
-                        {COL_META[ci]?.emoji ?? "✨"}
-                      </span>
-                      {COL_META[ci]?.label ?? "More"}
+                    <div className="mb-3 text-[10.5px] font-black uppercase tracking-[0.22em] text-[#97a2af]">
+                      {colLabels[ci]}
                     </div>
                     <ul className="space-y-0.5">
                       {col.map((child) => (
@@ -358,7 +301,7 @@ function HubPanel({
                           <Link
                             to={categoryHref(hub.slug, child.slug)}
                             onClick={onClose}
-                            className="flex min-h-[32px] items-center justify-between gap-3 rounded-lg px-2 text-[13px] font-semibold text-[#07192f] transition-colors duration-150 hover:bg-emerald-50/70 hover:text-emerald-700"
+                            className="flex min-h-[32px] items-center justify-between gap-3 rounded-lg px-2 text-[13px] font-medium text-[#07192f] transition-colors duration-150 hover:bg-emerald-50/70 hover:text-emerald-700"
                           >
                             <span className="truncate">{cleanName(child.name)}</span>
                             {child.descendant_product_count > 0 && (
@@ -375,7 +318,7 @@ function HubPanel({
                       onClick={onClose}
                       className="mt-4 inline-flex items-center gap-1 text-[10.5px] font-black uppercase tracking-[0.14em] text-emerald-700 hover:text-emerald-800"
                     >
-                      Shop {COL_META[ci]?.label ?? "More"} →
+                      Shop {colLabels[ci]} →
                     </Link>
                   </div>
                 ))}
@@ -399,31 +342,22 @@ function HubPanel({
             )}
           </div>
 
-          {/* Right — featured promo (compact, clean) */}
+          {/* Right — featured promo */}
           <aside
             className="relative col-span-12 flex flex-col justify-between overflow-hidden border-t border-[rgba(6,37,74,0.08)] p-7 md:col-span-4 md:border-l md:border-t-0"
             style={{
               background:
-                "radial-gradient(140% 90% at 110% -10%, rgba(0,168,121,0.18), transparent 60%), linear-gradient(165deg,#f0fbf7 0%,#f6fbff 100%)",
+                "radial-gradient(140% 90% at 110% -10%, rgba(0,168,121,0.12), transparent 60%), linear-gradient(165deg,#f0fbf7 0%,#f6fbff 100%)",
             }}
           >
             <div className="relative z-10">
-              <div className="mb-5 flex items-center gap-2">
-                <span
-                  className="grid h-9 w-9 place-items-center rounded-full text-[16px] shadow-[0_8px_18px_rgba(0,107,87,0.18)]"
-                  style={{ background: "linear-gradient(135deg,#7bffd4,#00a879 70%,#00745e)" }}
-                  aria-hidden
-                >
-                  {HUB_EMOJI[hub.slug.toLowerCase()] ?? "🎉"}
-                </span>
-                <p className="text-[10.5px] font-black uppercase tracking-[0.28em] text-emerald-700">
-                  Featured
-                </p>
-              </div>
-              <h3 className="font-display text-[19px] font-black leading-[1.2] tracking-[-0.015em] text-[#07192f]">
+              <p className="text-[10.5px] font-black uppercase tracking-[0.28em] text-emerald-700">
+                Featured
+              </p>
+              <h3 className="mt-1.5 font-display text-[18px] font-black leading-[1.25] tracking-[-0.015em] text-[#07192f]">
                 Everything for {cleanName(hub.name).toLowerCase()}
               </h3>
-              <p className="mt-2.5 text-[12.5px] leading-[1.55] text-[#6f7c8c]">
+              <p className="mt-2 text-[12.5px] leading-[1.55] text-[#6f7c8c]">
                 Hand-picked essentials, ready to ship same-day across Tampa Bay.
               </p>
             </div>
@@ -431,10 +365,10 @@ function HubPanel({
             <Link
               to={categoryHref(hub.slug)}
               onClick={onClose}
-              className="group/cta relative z-10 mt-6 inline-flex h-10 items-center justify-between gap-2 rounded-full px-4 text-[11px] font-black uppercase tracking-[0.14em] text-white transition-all hover:-translate-y-0.5"
+              className="group/cta relative z-10 mt-6 inline-flex h-9 items-center justify-between gap-2 rounded-full px-4 text-[11px] font-black uppercase tracking-[0.14em] text-white transition-all hover:-translate-y-0.5"
               style={{
                 background: "linear-gradient(135deg,#00a879,#006b57)",
-                boxShadow: "0 10px 22px rgba(0,107,87,0.28)",
+                boxShadow: "0 8px 18px rgba(0,107,87,0.22)",
               }}
             >
               Shop {cleanName(hub.name)}
