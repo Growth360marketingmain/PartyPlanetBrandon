@@ -94,7 +94,7 @@ export function dbRowToProduct(r: DbProductRow, opts?: { matchedSize?: string })
   const visibleCategories = filterVisibleStorefrontCategories(
     (r.category_slugs ?? []).map((slug, index) => ({
       slug,
-      name: r.category_names?.[index],
+      name: r.category_names?.[index] ? decodeEntities(r.category_names[index]) : r.category_names?.[index],
       path: r.category_paths?.[index],
     })),
   );
@@ -102,7 +102,7 @@ export function dbRowToProduct(r: DbProductRow, opts?: { matchedSize?: string })
   return {
     id: String(r.woo_id ?? r.id),
     slug: r.slug,
-    name: r.name,
+    name: decodeEntities(r.name),
     category: primary?.slug ?? "",
     categoryLabel: primary?.name ?? "",
     categorySlugs: visibleCategories.map((category) => category.slug),
