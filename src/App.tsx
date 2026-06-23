@@ -5,6 +5,9 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider, FulfillmentProvider } from "@/lib/woo";
+import { useCallback } from "react";
+import { invalidateProductCaches } from "@/lib/woo/useDbProducts";
+import { useRealtimeStorefront } from "@/lib/woo/useRealtimeProducts";
 import CartDrawer from "@/components/cart/CartDrawer";
 import MobileTabBar from "@/components/nav/MobileTabBar";
 import Index from "./pages/Index.tsx";
@@ -36,6 +39,17 @@ const queryClient = new QueryClient({
   },
 });
 
+const StorefrontRealtime = () => {
+  const onChange = useCallback(() => {
+    invalidateProductCaches();
+    queryClient.invalidateQueries();
+    // Nudge React tree to re-read from the cleared caches.
+    window.dispatchEvent(new Event("storefront:invalidate"));
+  }, []);
+  useRealtimeStorefront(onChange);
+  return null;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -43,6 +57,7 @@ const App = () => (
       <Sonner />
       <CartProvider>
         <FulfillmentProvider>
+        <StorefrontRealtime />
         <BrowserRouter>
           <ScrollToTop />
           <Routes>
