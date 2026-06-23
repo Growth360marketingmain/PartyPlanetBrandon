@@ -29,7 +29,14 @@ const Stars = ({ rating, count }: { rating: number; count: number }) => {
 };
 
 const RecommendedProducts = () => {
-  const { rows, loading } = useDbProducts({ sort: "featured", perPage: 8 });
+  // World Cup tie-in: pull from the Soccer category so the home page
+  // reflects what shoppers are coming in for during the tournament.
+  const { rows, loading } = useDbProducts({
+    category: "soccer",
+    includeChildren: true,
+    sort: "featured",
+    perPage: 8,
+  });
   const products = rows;
   const { addItem } = useCart();
 
