@@ -116,6 +116,8 @@ All colors MUST be HSL.
     /* Display + product title — modern lifestyle (Outfit) */
     --font-display: "Outfit", "Figtree", ui-sans-serif, system-ui, sans-serif;
     --font-product-title: "Outfit", "Figtree", ui-sans-serif, system-ui, sans-serif;
+    /* Editorial serif — used for premium shop headlines/product titles */
+    --font-editorial: "Playfair Display", "Cormorant Garamond", ui-serif, Georgia, serif;
   }
 
   .dark {
@@ -251,6 +253,11 @@ All colors MUST be HSL.
     font-family: var(--font-product-title);
     font-optical-sizing: auto;
     letter-spacing: -0.015em;
+  }
+  .font-editorial {
+    font-family: var(--font-editorial);
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
   }
   /* Subtle premium grain on hero / page bands */
   .premium-grain {
