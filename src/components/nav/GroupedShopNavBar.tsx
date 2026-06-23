@@ -341,19 +341,8 @@ function HubPanel({
                 style={{ gridTemplateColumns: `repeat(${CHILD_COLUMNS}, minmax(0, 1fr))` }}
               >
                 {columns.map((col, ci) => {
-                  const ColIcon = colIcons[ci];
                   return (
                     <div key={ci} className="min-w-0 flex flex-col">
-                      {/* Column header badge */}
-                      <div className="mb-4 flex items-center gap-2.5">
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[hsl(155,35%,94%)]">
-                          <ColIcon className="h-4 w-4 text-[hsl(155,42%,38%)]" strokeWidth={2.25} aria-hidden />
-                        </span>
-                        <span className="text-[11px] font-black uppercase tracking-[0.22em] text-[#6f7c8c]">
-                          {colLabels[ci]}
-                        </span>
-                      </div>
-
                       {/* Items */}
                       <ul className="space-y-1 flex-1">
                         {col.map((child) => {
