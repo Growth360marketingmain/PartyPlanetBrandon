@@ -23,9 +23,9 @@ import { allowedFacetKeys, allowedFacetValues } from "@/config/categoryFilterRul
 import { rewriteCategoryPath } from "@/config/categoryRedirects";
 import {
   categoryHref,
-  findCategoryBySlugPath,
   type Category,
 } from "@/config/catalog";
+import { useHydratedCatalog, findChainIn } from "@/lib/woo/useWooCategories";
 
 const Shop = () => {
   const { pathname } = useLocation();
@@ -41,7 +41,13 @@ const Shop = () => {
   // Compute first; render the redirect at the bottom so hook order stays stable.
   const rewritten = useMemo(() => rewriteCategoryPath(activePath), [activePath]);
 
-  const chain = useMemo(() => findCategoryBySlugPath(activePath), [activePath]);
+  // Live Woo taxonomy → breadcrumbs + page title. Falls back to the static
+  // CATALOG while the live tree is loading so the initial paint isn't blank.
+  const { catalog: liveCatalog } = useHydratedCatalog();
+  const chain = useMemo(
+    () => findChainIn(liveCatalog, activePath),
+    [liveCatalog, activePath],
+  );
   const activeLeaf: Category | undefined = chain[chain.length - 1];
 
   const [filters, setFilters] = useState<DynamicFiltersState>(() => {
