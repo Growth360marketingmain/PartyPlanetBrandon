@@ -334,11 +334,6 @@ const Product = () => {
       chip: "bg-sage text-sage-foreground shadow-[0_4px_12px_-4px_hsl(var(--sage)/0.55)]",
     },
   }[profile.fulfillment.tone];
-  const recentlyViewed = (
-    related.length >= 4
-      ? related
-      : [...related, ...allProducts.filter((p) => p.id !== product.id && !related.find((r) => r.id === p.id))]
-  ).slice(0, 4);
   const highlights = profile.highlights;
 
   const cartImage = isVirtualGroup
