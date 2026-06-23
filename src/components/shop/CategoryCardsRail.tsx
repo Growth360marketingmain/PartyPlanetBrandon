@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { categoryHref } from "@/config/catalog";
 import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
 import { prefetchCategoryProducts } from "@/lib/woo";
@@ -12,30 +11,110 @@ import partySuppliesImg from "@/assets/category-party-supplies.png";
 import themesImg from "@/assets/category-themes.png";
 
 /**
- * 6-tile editorial hero rail of featured top-level categories.
- * Driven by the catalog config (`featured: true` flag).
+ * Vibrant editorial rail of featured top-level categories.
+ * Tall full-bleed tiles, color-blocked surface, name dominates,
+ * shop CTA reveals on hover.
  */
 
-const TILE_BG: Record<string, string> = {
-  balloons: "hsl(var(--logo-pink) / 0.14)",
-  "balloon-bouquets": "hsl(var(--logo-pink) / 0.10)",
-  birthday: "hsl(var(--logo-yellow) / 0.16)",
-  graduation: "hsl(var(--logo-blue) / 0.14)",
-  "seasonal-holiday": "hsl(var(--logo-red) / 0.12)",
-  costumes: "hsl(var(--logo-purple) / 0.14)",
-  "party-supplies": "hsl(var(--logo-blue) / 0.14)",
-  "themes-occasions": "hsl(var(--logo-green) / 0.14)",
+type TileStyle = {
+  /** Solid card surface base color (rich, saturated). */
+  base: string;
+  /** Gradient overlay base (bottom) — hex without alpha. */
+  shadow: string;
+  /** Small accent tone used for CTA + eyebrow on hover. */
+  accent: string;
+  /** PNG illustration source. */
+  img: string;
+  /** Blend mode applied to the illustration. */
+  blend: "mix-blend-multiply" | "mix-blend-overlay" | "mix-blend-screen";
 };
 
-const TILE_IMG: Record<string, string> = {
-  balloons: balloonsImg,
-  "balloon-bouquets": balloonsImg,
-  birthday: birthdaysImg,
-  graduation: birthdaysImg,
-  "seasonal-holiday": seasonalImg,
-  costumes: costumesImg,
-  "party-supplies": partySuppliesImg,
-  "themes-occasions": themesImg,
+const TILE_STYLE: Record<string, TileStyle> = {
+  balloons: {
+    base: "hsl(340 78% 56%)",
+    shadow: "hsl(340 70% 18%)",
+    accent: "hsl(46 96% 64%)",
+    img: balloonsImg,
+    blend: "mix-blend-multiply",
+  },
+  "balloon-bouquets": {
+    base: "hsl(330 82% 60%)",
+    shadow: "hsl(330 65% 20%)",
+    accent: "hsl(46 96% 70%)",
+    img: balloonsImg,
+    blend: "mix-blend-multiply",
+  },
+  birthdays: {
+    base: "hsl(38 95% 56%)",
+    shadow: "hsl(20 70% 18%)",
+    accent: "hsl(0 0% 100%)",
+    img: birthdaysImg,
+    blend: "mix-blend-multiply",
+  },
+  birthday: {
+    base: "hsl(38 95% 56%)",
+    shadow: "hsl(20 70% 18%)",
+    accent: "hsl(0 0% 100%)",
+    img: birthdaysImg,
+    blend: "mix-blend-multiply",
+  },
+  graduation: {
+    base: "hsl(220 70% 30%)",
+    shadow: "hsl(220 65% 12%)",
+    accent: "hsl(46 96% 64%)",
+    img: birthdaysImg,
+    blend: "mix-blend-screen",
+  },
+  seasonal: {
+    base: "hsl(160 65% 28%)",
+    shadow: "hsl(160 65% 10%)",
+    accent: "hsl(38 95% 64%)",
+    img: seasonalImg,
+    blend: "mix-blend-screen",
+  },
+  "seasonal-holiday": {
+    base: "hsl(160 65% 28%)",
+    shadow: "hsl(160 65% 10%)",
+    accent: "hsl(38 95% 64%)",
+    img: seasonalImg,
+    blend: "mix-blend-screen",
+  },
+  costumes: {
+    base: "hsl(258 60% 32%)",
+    shadow: "hsl(258 55% 12%)",
+    accent: "hsl(330 82% 70%)",
+    img: costumesImg,
+    blend: "mix-blend-screen",
+  },
+  "party-supplies": {
+    base: "hsl(202 80% 48%)",
+    shadow: "hsl(202 70% 16%)",
+    accent: "hsl(46 96% 64%)",
+    img: partySuppliesImg,
+    blend: "mix-blend-multiply",
+  },
+  "themes-occasions": {
+    base: "hsl(295 60% 38%)",
+    shadow: "hsl(295 60% 14%)",
+    accent: "hsl(46 96% 68%)",
+    img: themesImg,
+    blend: "mix-blend-screen",
+  },
+  "shop-by-color": {
+    base: "hsl(0 0% 0%)", // overridden by gradient
+    shadow: "hsl(0 0% 0%)",
+    accent: "hsl(0 0% 100%)",
+    img: themesImg,
+    blend: "mix-blend-overlay",
+  },
+};
+
+const FALLBACK: TileStyle = {
+  base: "hsl(258 60% 32%)",
+  shadow: "hsl(258 55% 12%)",
+  accent: "hsl(46 96% 64%)",
+  img: themesImg,
+  blend: "mix-blend-screen",
 };
 
 export const CategoryCardsRail = ({
@@ -47,11 +126,16 @@ export const CategoryCardsRail = ({
   const featured = catalog.filter((c) => c.featured);
   return (
     <div className="-mx-3 sm:-mx-4 md:-mx-6">
-      <div className="rail-scroll grid auto-cols-[minmax(170px,1fr)] grid-flow-col gap-4 overflow-x-auto px-3 sm:px-4 md:px-6 pb-2 lg:grid-cols-6 lg:grid-flow-row lg:auto-cols-auto">
+      <div
+        className="rail-scroll grid auto-cols-[minmax(180px,1fr)] grid-flow-col gap-3 overflow-x-auto px-3 sm:px-4 md:px-6 pb-2 sm:gap-4
+                   md:grid-cols-4 md:grid-flow-row md:auto-cols-auto md:overflow-visible
+                   lg:grid-cols-6
+                   xl:grid-cols-8"
+      >
         {featured.map((cat) => {
-          const bg = TILE_BG[cat.slug] ?? "hsl(var(--logo-yellow) / 0.14)";
-          const img = TILE_IMG[cat.slug];
+          const style = TILE_STYLE[cat.slug] ?? FALLBACK;
           const active = activeSlug === cat.slug;
+          const isColorTile = cat.slug === "shop-by-color";
           const warm = () => {
             const editorial = EDITORIAL_TO_WOO[cat.slug as EditorialSlug];
             if (editorial) {
@@ -67,38 +151,68 @@ export const CategoryCardsRail = ({
               onMouseEnter={warm}
               onFocus={warm}
               onTouchStart={warm}
-              className={`group relative flex h-full min-h-[200px] flex-col items-center justify-between gap-3 overflow-hidden rounded-2xl border bg-card px-4 pt-6 pb-5 text-center transition-all duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-[0_20px_40px_-24px_rgba(15,23,42,0.28)] ${
-                active ? "border-foreground/30 shadow-[0_8px_20px_-12px_rgba(15,23,42,0.25)]" : "border-foreground/10"
-              }`}
+              aria-label={`Shop ${cat.name}`}
+              className={`group relative isolate aspect-[3/4.4] overflow-hidden rounded-[1.75rem] transition-all duration-500
+                          hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-20px_rgba(15,23,42,0.45)]
+                          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2
+                          ${active ? "ring-2 ring-foreground/60 ring-offset-2" : ""}`}
+              style={{
+                background: isColorTile
+                  ? "linear-gradient(135deg, hsl(0 85% 58%) 0%, hsl(330 82% 60%) 35%, hsl(280 70% 58%) 65%, hsl(46 96% 60%) 100%)"
+                  : style.base,
+              }}
             >
-              {/* soft top color wash */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 h-24"
-                style={{
-                  background: `linear-gradient(180deg, ${bg}, transparent)`,
-                }}
-              />
-              <span
-                className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full ring-1 ring-foreground/5 transition-transform duration-300 group-hover:scale-110"
-                style={{ backgroundColor: bg }}
-              >
+              {/* Decorative ring for Shop by Color */}
+              {isColorTile && (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-[14%] rounded-2xl border-2 border-white/25 rotate-12 transition-transform duration-700 group-hover:rotate-0"
+                />
+              )}
+
+              {/* Full-bleed illustration with blend */}
+              {!isColorTile && (
                 <img
-                  src={img}
+                  src={style.img}
                   alt=""
                   loading="lazy"
-                  width={80}
-                  height={80}
-                  className="h-14 w-14 object-contain"
+                  className={`absolute inset-0 h-full w-full object-cover opacity-70 transition-transform duration-700 group-hover:scale-110 ${style.blend}`}
                 />
-              </span>
-              <h3 className="relative line-clamp-2 min-h-[2.4em] font-display text-[14px] font-semibold leading-tight tracking-tight text-foreground">
-                {cat.name}
-              </h3>
-              <span className="relative inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/55 transition-colors group-hover:text-sage">
-                Shop
-                <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5" />
-              </span>
+              )}
+
+              {/* Bottom shadow gradient for legibility */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background: `linear-gradient(180deg, transparent 35%, ${isColorTile ? "hsl(0 0% 0% / 0.85)" : style.shadow} 100%)`,
+                  opacity: 0.85,
+                }}
+              />
+
+              {/* Top sheen */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-0 h-1/3 opacity-50"
+                style={{
+                  background: "linear-gradient(180deg, hsl(0 0% 100% / 0.18), transparent)",
+                }}
+              />
+
+              {/* Content */}
+              <div className="relative z-10 flex h-full flex-col justify-end p-4 sm:p-5">
+                <h3
+                  className="font-display text-[20px] sm:text-[22px] font-bold uppercase leading-[0.95] tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:-translate-y-1"
+                >
+                  {cat.name}
+                </h3>
+                <span
+                  className="mt-2 inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-[0.22em] opacity-0 transition-all duration-300 translate-y-2 group-hover:translate-y-0 group-hover:opacity-100"
+                  style={{ color: style.accent }}
+                >
+                  Shop Now <span aria-hidden>→</span>
+                </span>
+              </div>
             </Link>
           );
         })}
