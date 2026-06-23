@@ -1,7 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, ChevronDown, ClipboardList } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  ChevronDown,
+  ClipboardList,
+  Compass,
+  Heart,
+  Star,
+} from "lucide-react";
 import { iconForHub } from "@/lib/nav/hubIcons";
+import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import {
   useLiveWooCategories,
   type LiveWooNode,
@@ -15,11 +24,30 @@ import {
 
 const OPEN_DELAY = 50;
 const CLOSE_DELAY = 160;
-const PANEL_MAX_WIDTH = 960;
+const PANEL_MAX_WIDTH = 1180;
 const VIEWPORT_PAD = 16;
 const CHILD_COLUMNS = 3;
-const MAX_CHILDREN = 18;
+const MAX_CHILDREN = 21;
 const MAX_TOP_HUBS = 8;
+
+// Color palette for child icons — cycles through distinctive hues so each row
+// reads like the colorful reference mock.
+const CHILD_ICON_COLORS = [
+  "#22c55e", // green
+  "#0ea5e9", // sky
+  "#f59e0b", // amber
+  "#ec4899", // pink
+  "#8b5cf6", // violet
+  "#f97316", // orange
+  "#14b8a6", // teal
+  "#eab308", // gold
+  "#ef4444", // red
+];
+const colorForSlug = (slug: string) => {
+  let h = 0;
+  for (let i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
+  return CHILD_ICON_COLORS[h % CHILD_ICON_COLORS.length];
+};
 
 const iconFor = iconForHub;
 
@@ -237,6 +265,7 @@ function HubPanel({
   );
 
   const colLabels = ["Browse", "More", "Also In"] as const;
+  const colIcons = [Compass, Star, Heart] as const;
 
   return (
     <div
@@ -258,125 +287,134 @@ function HubPanel({
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
-      className="fixed z-40 overflow-hidden rounded-2xl border border-[rgba(6,37,74,0.08)] text-foreground shadow-[0_24px_70px_rgba(3,26,54,0.16)]"
+      className="fixed z-40 overflow-hidden rounded-[20px] border border-[rgba(6,37,74,0.08)] bg-white text-foreground shadow-[0_24px_70px_rgba(3,26,54,0.16)]"
     >
       {hub && (
-        <div
-          className="grid grid-cols-12 gap-0"
-          style={{ background: "linear-gradient(135deg,#ffffff 0%,#ffffff 58%,#f6fbff 100%)" }}
-        >
-          {/* Left — category columns */}
-          <div className="col-span-12 p-7 md:col-span-8 md:p-8">
-            <div className="flex items-end justify-between gap-6 border-b border-[rgba(7,25,47,0.08)] pb-5">
+        <div className="grid grid-cols-12 gap-0 bg-white">
+          {/* Left — header + category columns */}
+          <div className="col-span-12 p-8 md:col-span-8 md:p-10">
+            {/* Header */}
+            <div className="flex items-end justify-between gap-6 border-b border-[rgba(7,25,47,0.10)] pb-6">
               <div>
-                <p className="text-[10.5px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
+                <p className="text-[11px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
                   Shop
                 </p>
-                <h4 className="mt-1 font-display text-[24px] font-black leading-[1.05] tracking-[-0.025em] text-[#07192f]">
+                <h4 className="mt-2 font-display text-[34px] font-black leading-[1.02] tracking-[-0.028em] text-[#07192f]">
                   {cleanName(hub.name)}
                 </h4>
               </div>
               <Link
                 to={categoryHref(hub.slug)}
                 onClick={onClose}
-                className="group/all inline-flex items-center gap-1.5 border-b border-[hsl(155,42%,38%)]/80 pb-1 text-[11px] font-black uppercase tracking-[0.14em] text-[hsl(155,42%,38%)] transition-colors hover:text-[hsl(155,48%,28%)]"
+                className="group/all inline-flex items-center gap-1.5 border-b-2 border-[hsl(155,42%,38%)] pb-1 text-[12px] font-black uppercase tracking-[0.16em] text-[hsl(155,42%,38%)] transition-colors hover:text-[hsl(155,48%,28%)]"
               >
                 View all
-                <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover/all:translate-x-0.5" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/all:translate-x-0.5" />
               </Link>
             </div>
+
+            {/* Columns */}
             {childrenAll.length > 0 ? (
               <div
-                className="grid gap-x-6 pt-6"
+                className="grid gap-x-10 pt-7"
                 style={{ gridTemplateColumns: `repeat(${CHILD_COLUMNS}, minmax(0, 1fr))` }}
               >
-                {columns.map((col, ci) => (
-                  <div
-                    key={ci}
-                    className={`min-w-0 ${ci < CHILD_COLUMNS - 1 ? "md:pr-6 md:border-r md:border-[rgba(6,37,74,0.08)]" : ""}`}
-                  >
-                    <div className="mb-3 text-[10.5px] font-black uppercase tracking-[0.22em] text-[#97a2af]">
-                      {colLabels[ci]}
+                {columns.map((col, ci) => {
+                  const ColIcon = colIcons[ci];
+                  return (
+                    <div key={ci} className="min-w-0 flex flex-col">
+                      {/* Column header badge */}
+                      <div className="mb-4 flex items-center gap-2.5">
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[hsl(155,35%,94%)]">
+                          <ColIcon className="h-4 w-4 text-[hsl(155,42%,38%)]" strokeWidth={2.25} aria-hidden />
+                        </span>
+                        <span className="text-[11px] font-black uppercase tracking-[0.22em] text-[#6f7c8c]">
+                          {colLabels[ci]}
+                        </span>
+                      </div>
+
+                      {/* Items */}
+                      <ul className="space-y-1 flex-1">
+                        {col.map((child) => {
+                          const Icon = subcategoryIcon(hub.slug, child.slug);
+                          const color = colorForSlug(child.slug);
+                          return (
+                            <li key={child.slug}>
+                              <Link
+                                to={categoryHref(hub.slug, child.slug)}
+                                onClick={onClose}
+                                className="group/link flex min-h-[40px] items-center gap-3 rounded-lg pl-1 pr-2 text-[14px] font-semibold text-[#07192f] transition-colors duration-150 hover:text-[hsl(155,42%,38%)]"
+                              >
+                                <span
+                                  aria-hidden
+                                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center"
+                                  style={{ color }}
+                                >
+                                  <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
+                                </span>
+                                <span className="flex-1 truncate">{cleanName(child.name)}</span>
+                                {child.descendant_product_count > 0 && (
+                                  <span className="shrink-0 text-[12px] font-semibold tabular-nums text-[#97a2af]">
+                                    {child.descendant_product_count}
+                                  </span>
+                                )}
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+
+                      {/* Column footer */}
+                      <Link
+                        to={categoryHref(hub.slug)}
+                        onClick={onClose}
+                        className="mt-6 inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-[hsl(155,42%,38%)] hover:text-[hsl(155,48%,28%)]"
+                      >
+                        Shop {colLabels[ci]}
+                        <ArrowRight className="h-3 w-3" />
+                      </Link>
                     </div>
-                    <ul className="space-y-0.5">
-                      {col.map((child) => (
-                        <li key={child.slug} className="group/link">
-                          <Link
-                            to={categoryHref(hub.slug, child.slug)}
-                            onClick={onClose}
-                            className="flex min-h-[32px] items-center justify-between gap-3 rounded-lg px-2 text-[13px] font-medium text-[#07192f] transition-colors duration-150 hover:bg-[hsl(155,35%,95%)] hover:text-[hsl(155,42%,38%)]"
-                          >
-                            <span className="truncate">{cleanName(child.name)}</span>
-                            {child.descendant_product_count > 0 && (
-                              <span className="shrink-0 text-[11px] font-bold tabular-nums text-[#97a2af]">
-                                {child.descendant_product_count}
-                              </span>
-                            )}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    <Link
-                      to={categoryHref(hub.slug)}
-                      onClick={onClose}
-                      className="mt-4 inline-flex items-center gap-1 text-[10.5px] font-black uppercase tracking-[0.14em] text-[hsl(155,42%,38%)] hover:text-[hsl(155,48%,28%)]"
-                    >
-                      Shop {colLabels[ci]} →
-                    </Link>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="pt-9 text-[14px] text-foreground/55">
                 Browse all products in this category.
               </div>
             )}
-            {hidden > 0 && (
-              <div className="mt-5">
-                <Link
-                  to={categoryHref(hub.slug)}
-                  onClick={onClose}
-                  className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[hsl(155,42%,38%)] hover:underline"
-                >
-                  +{hidden} more in {cleanName(hub.name)}
-                  <ArrowRight className="h-3 w-3" />
-                </Link>
-              </div>
-            )}
           </div>
 
-          {/* Right — featured promo */}
-          <aside
-            className="relative col-span-12 flex flex-col justify-between overflow-hidden border-t border-[rgba(6,37,74,0.08)] p-7 md:col-span-4 md:border-l md:border-t-0"
-            style={{
-              background:
-                "radial-gradient(140% 90% at 110% -10%, hsl(155 42% 38% / 0.10), transparent 60%), linear-gradient(165deg,#f0fbf7 0%,#f6fbff 100%)",
-            }}
-          >
-            <div className="relative z-10">
-              <p className="text-[10.5px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
-                Featured
-              </p>
-              <h3 className="mt-1.5 font-display text-[18px] font-black leading-[1.25] tracking-[-0.015em] text-[#07192f]">
-                Everything for {cleanName(hub.name).toLowerCase()}
-              </h3>
-              <p className="mt-2 text-[12.5px] leading-[1.55] text-[#6f7c8c]">
-                Hand-picked essentials, ready to ship same-day across Tampa Bay.
-              </p>
-            </div>
-
-            <Link
-              to={categoryHref(hub.slug)}
-              onClick={onClose}
-              className="group/cta relative z-10 mt-6 inline-flex h-9 items-center justify-between gap-2 rounded-full px-4 text-[11px] font-black uppercase tracking-[0.14em] text-white transition-all hover:-translate-y-0.5"
-              style={{
-                background: "linear-gradient(135deg,hsl(155 42% 38%),hsl(158 45% 30%))",
-                boxShadow: "0 8px 18px hsl(155 42% 38% / 0.22)",
-              }}
+          {/* Right — featured promo card */}
+          <aside className="col-span-12 p-6 md:col-span-4 md:p-6 md:pl-3">
+            <div
+              className="relative flex h-full flex-col justify-between overflow-hidden rounded-[18px] p-7"
+              style={{ background: "hsl(150, 35%, 93%)" }}
             >
-              Shop {cleanName(hub.name)}
-              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/cta:translate-x-1" />
-            </Link>
+              <div className="relative z-10">
+                <p className="text-[11px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
+                  Featured
+                </p>
+                <h3 className="mt-2 font-display text-[22px] font-black leading-[1.2] tracking-[-0.02em] text-[#07192f]">
+                  Everything you need for {cleanName(hub.name).toLowerCase()}
+                </h3>
+                <p className="mt-3 text-[13px] leading-[1.55] text-[#5d6b7c]">
+                  Hand-picked {cleanName(hub.name).toLowerCase()}, ready to ship same-day across Tampa Bay.
+                </p>
+              </div>
+
+              <Link
+                to={categoryHref(hub.slug)}
+                onClick={onClose}
+                className="group/cta relative z-10 mt-8 inline-flex h-12 w-full items-center justify-between gap-2 rounded-full px-5 text-[12px] font-black uppercase tracking-[0.14em] text-white transition-all hover:-translate-y-0.5"
+                style={{
+                  background: "linear-gradient(135deg,hsl(158,48%,18%),hsl(158,52%,12%))",
+                  boxShadow: "0 10px 24px hsl(158 50% 15% / 0.28)",
+                }}
+              >
+                Shop {cleanName(hub.name)}
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
+              </Link>
+            </div>
           </aside>
         </div>
       )}
