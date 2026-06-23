@@ -21,10 +21,10 @@ export const MobileTabBar = () => {
 
       <nav
         aria-label="Quick actions"
-        className="fixed inset-x-0 bottom-0 z-40 lg:hidden border-t border-header-border/70 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 shadow-[0_-10px_30px_-18px_rgba(20,30,50,0.35)]"
+        className="fixed inset-x-0 bottom-0 z-40 lg:hidden border-t border-header-border/60 bg-background/90 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75 shadow-[0_-12px_32px_-20px_rgba(20,30,50,0.30)]"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <ul className="mx-auto grid h-16 w-full max-w-[640px] grid-cols-3 items-stretch">
+        <ul className="mx-auto grid h-16 w-full max-w-[560px] grid-cols-3 items-stretch">
           <li className="flex">
             <MobileNav trigger="tab" />
           </li>
@@ -35,10 +35,13 @@ export const MobileTabBar = () => {
               aria-label="Call 813-324-7325"
               className="flex h-full w-full flex-col items-center justify-center gap-1 text-foreground/75 transition-colors active:text-party-green"
             >
-              <span className="grid h-10 w-10 -mt-3 place-items-center rounded-full bg-party-green text-background shadow-md ring-4 ring-background">
+              <span
+                className="grid h-11 w-11 -mt-4 place-items-center rounded-full text-white shadow-[0_8px_20px_-8px_rgba(15,30,60,0.45)] ring-[3px] ring-background"
+                style={{ background: "var(--gradient-sage)" }}
+              >
                 <Phone className="h-[18px] w-[18px]" strokeWidth={2.25} aria-hidden />
               </span>
-              <span className="text-[10.5px] font-semibold tracking-tight -mt-1">Call</span>
+              <span className="text-[10.5px] font-semibold tracking-tight -mt-0.5">Call</span>
             </a>
           </li>
 
