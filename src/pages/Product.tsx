@@ -883,38 +883,6 @@ const Product = () => {
           {/* Recently viewed / Related */}
           <SimilarProducts product={product} />
 
-          {recentlyViewed.length > 0 && (
-            <section
-              aria-labelledby="recently-viewed"
-              className="mt-20 md:mt-24"
-            >
-              <div className="mb-8 flex items-end justify-between gap-4 border-b border-border-subtle pb-5">
-                <div>
-                  <p className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-sage">
-                    <Sparkles className="h-3 w-3" strokeWidth={2.25} />
-                    Keep the party going
-                  </p>
-                  <h2
-                    id="recently-viewed"
-                    className="mt-2 font-display text-[26px] sm:text-[30px] md:text-[34px] font-medium tracking-[-0.02em] text-foreground"
-                  >
-                    You may also <em className="not-italic font-display italic text-sage">love</em>
-                  </h2>
-                </div>
-                <a
-                  href="/shop"
-                  className="inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium text-foreground/70 transition-colors hover:text-sage"
-                >
-                  View all <ArrowRight className="h-3.5 w-3.5" />
-                </a>
-              </div>
-              <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-                {recentlyViewed.map((p) => (
-                  <RecentlyViewedCard key={p.id} product={p} />
-                ))}
-              </div>
-            </section>
-          )}
         </div>
       </main>
 
