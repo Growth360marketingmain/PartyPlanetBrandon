@@ -11,10 +11,13 @@ import {
   type Category,
   type CatalogMode,
   categoryHref,
-  findCategoryBySlugPath,
-  getCategoriesByMode,
-  flattenCategories,
 } from "@/config/catalog";
+import {
+  useHydratedCatalog,
+  findChainIn,
+  flattenIn,
+  topsByModeIn,
+} from "@/lib/woo/useWooCategories";
 
 /**
  * Two-mode (Type / Occasion) collapsible category sidebar with category search.
@@ -27,9 +30,10 @@ export const CategorySidebar = ({
   /** Current category chain (e.g. ["balloons", "latex"]). */
   activePath?: string[];
 }) => {
+  const { catalog } = useHydratedCatalog();
   const activeChain = useMemo(
-    () => (activePath?.length ? findCategoryBySlugPath(activePath) : []),
-    [activePath],
+    () => (activePath?.length ? findChainIn(catalog, activePath) : []),
+    [catalog, activePath],
   );
   const activeMode: CatalogMode = activeChain[0]?.mode === "occasion" ? "occasion" : "type";
 
@@ -44,7 +48,7 @@ export const CategorySidebar = ({
   // need to stay visible too, so we walk the flattened tree once.
   const matchedChainSlugs = useMemo(() => {
     if (!isSearching) return null;
-    const flat = flattenCategories();
+    const flat = flattenIn(catalog);
     const allow = new Set<string>();
     for (const { chain, node } of flat) {
       if (node.name.toLowerCase().includes(trimmed)) {
@@ -55,13 +59,13 @@ export const CategorySidebar = ({
       }
     }
     return allow;
-  }, [trimmed, isSearching]);
+  }, [trimmed, isSearching, catalog]);
 
   const visibleTops = useMemo(() => {
-    const tops = getCategoriesByMode(mode);
+    const tops = topsByModeIn(catalog, mode);
     if (!isSearching) return tops;
     return tops.filter((t) => matchedChainSlugs?.has(t.slug));
-  }, [mode, isSearching, matchedChainSlugs]);
+  }, [catalog, mode, isSearching, matchedChainSlugs]);
 
   // Seed open branch from active path / search result, but let the user override.
   const derivedOpen = isSearching
