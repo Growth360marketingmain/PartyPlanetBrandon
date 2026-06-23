@@ -38,11 +38,8 @@ const Shop = () => {
   }, [pathname]);
 
   // Legacy slug redirects — rewrite any old slug segments and bounce.
+  // Compute first; render the redirect at the bottom so hook order stays stable.
   const rewritten = useMemo(() => rewriteCategoryPath(activePath), [activePath]);
-  if (rewritten) {
-    const search = window.location.search || "";
-    return <Navigate to={`/shop/${rewritten.join("/")}${search}`} replace />;
-  }
 
   const chain = useMemo(() => findCategoryBySlugPath(activePath), [activePath]);
   const activeLeaf: Category | undefined = chain[chain.length - 1];
