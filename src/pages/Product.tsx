@@ -573,28 +573,29 @@ const Product = () => {
                       {product.shortDescription}
                     </p>
                   )}
-                  <div
-                    className={`flex items-start gap-3 rounded-2xl p-3.5 ring-1 backdrop-blur-sm ${fulfillTone.surface}`}
-                  >
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${fulfillTone.chip}`}
-                    >
-                      <FulfillIcon className="h-4 w-4" strokeWidth={2.25} />
-                    </span>
-                    <span className="flex min-w-0 flex-col leading-tight">
-                      <span className={`text-[13px] font-semibold tracking-[-0.005em] ${fulfillTone.heading}`}>
-                        {profile.fulfillment.primary}
-                      </span>
-                      <span className={`mt-0.5 text-[11.5px] font-medium ${fulfillTone.sub}`}>
-                        {profile.fulfillment.tone === "stock"
-                          ? `In stock — ${available} ready${
-                              profile.fulfillment.secondary ? ` · ${profile.fulfillment.secondary}` : ""
-                            }`
-                          : profile.fulfillment.secondary}
-                      </span>
-                    </span>
-                  </div>
-                  <Highlights items={highlights} />
+                  {highlights.length > 0 && (
+                    <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-foreground/80">
+                      {highlights.slice(0, 4).map((h) => (
+                        <li key={h} className="inline-flex items-center gap-1.5">
+                          <Check className="h-3.5 w-3.5 text-sage" strokeWidth={2.75} />
+                          <span>{h}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {displayedStockQty != null && displayedStockQty > 0 && displayedStockQty <= 10 && (
+                    <div className="flex flex-col gap-2">
+                      <p className="text-[13px] font-semibold text-sage">
+                        Hurry up, only {displayedStockQty} {displayedStockQty === 1 ? "item" : "items"} left in stock.
+                      </p>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-sage/10">
+                        <div
+                          className="h-full rounded-full bg-sage transition-all"
+                          style={{ width: `${Math.max(8, Math.min(100, (displayedStockQty / 10) * 100))}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
