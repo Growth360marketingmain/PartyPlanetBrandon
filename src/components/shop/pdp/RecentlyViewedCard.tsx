@@ -14,12 +14,12 @@ export const RecentlyViewedCard = ({ product }: { product: Product }) => {
         to={`/product/${product.slug}`}
         className="lift-hover relative block overflow-hidden rounded-[14px] bg-bg-warm"
       >
-        <div className="aspect-[4/5] w-full overflow-hidden">
+        <div className="aspect-[4/5] w-full overflow-hidden bg-white p-4">
           <img
             src={product.images[0]}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+            className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           />
         </div>
         {discount > 0 && (
