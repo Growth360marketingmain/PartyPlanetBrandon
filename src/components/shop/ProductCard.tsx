@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ShoppingBag, Heart, Layers, Phone } from "lucide-react";
 import { useState } from "react";
 import type { Product } from "@/lib/woo";
-import { useCart, isMylarBalloon } from "@/lib/woo";
+import { useCart, isMylarBalloon, prefetchProductBySlug } from "@/lib/woo";
 import { cn } from "@/lib/utils";
 import { Stars } from "./Stars";
 import { StockBadge } from "./StockBadge";
@@ -45,6 +45,8 @@ export const ProductCard = ({
     e.stopPropagation();
   };
 
+  const warm = () => prefetchProductBySlug(product.slug);
+
   const isVirtualGroup = !!product.isVirtualGroup;
   const callToOrder = isCallToOrder(product.slug);
   const needsCustomization = isCustomizableBouquet(product as any);
@@ -85,6 +87,9 @@ export const ProductCard = ({
         "group flex h-full flex-col overflow-hidden rounded-xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(15,30,25,0.04),0_10px_24px_-18px_rgba(15,30,25,0.18)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-sage/35 hover:shadow-[0_4px_10px_-4px_rgba(15,30,25,0.08),0_28px_56px_-24px_rgba(15,30,25,0.30)]",
         className,
       )}
+      onMouseEnter={warm}
+      onFocus={warm}
+      onTouchStart={warm}
     >
       <Link
         to={pdpHref}
