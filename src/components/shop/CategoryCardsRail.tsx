@@ -3,12 +3,13 @@ import { categoryHref } from "@/config/catalog";
 import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
 import { prefetchCategoryProducts } from "@/lib/woo";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
-import balloonsImg from "@/assets/category-balloons.png";
-import birthdaysImg from "@/assets/category-birthdays.png";
-import costumesImg from "@/assets/category-costumes.png";
-import seasonalImg from "@/assets/category-seasonal.png";
-import partySuppliesImg from "@/assets/category-party-supplies.png";
-import themesImg from "@/assets/category-themes.png";
+import balloonsImg from "@/assets/tile-balloons.jpg";
+import birthdaysImg from "@/assets/tile-birthdays.jpg";
+import costumesImg from "@/assets/tile-costumes.jpg";
+import seasonalImg from "@/assets/tile-seasonal.jpg";
+import partySuppliesImg from "@/assets/tile-party-supplies.jpg";
+import themesImg from "@/assets/tile-themes.jpg";
+import graduationImg from "@/assets/tile-graduation.jpg";
 
 /**
  * Vibrant editorial rail of featured top-level categories.
@@ -17,104 +18,90 @@ import themesImg from "@/assets/category-themes.png";
  */
 
 type TileStyle = {
-  /** Solid card surface base color (rich, saturated). */
+  /** Card fallback color shown until image loads. */
   base: string;
-  /** Gradient overlay base (bottom) — hex without alpha. */
+  /** Bottom gradient color used for legibility behind the title. */
   shadow: string;
-  /** Small accent tone used for CTA + eyebrow on hover. */
+  /** Small accent tone used for the reveal CTA. */
   accent: string;
-  /** PNG illustration source. */
+  /** Hero photographic image source. */
   img: string;
-  /** Blend mode applied to the illustration. */
-  blend: "mix-blend-multiply" | "mix-blend-overlay" | "mix-blend-screen";
 };
 
 const TILE_STYLE: Record<string, TileStyle> = {
   balloons: {
-    base: "hsl(340 78% 56%)",
-    shadow: "hsl(340 70% 18%)",
-    accent: "hsl(46 96% 64%)",
+    base: "hsl(330 78% 52%)",
+    shadow: "hsl(330 70% 14%)",
+    accent: "hsl(46 96% 68%)",
     img: balloonsImg,
-    blend: "mix-blend-multiply",
   },
   "balloon-bouquets": {
-    base: "hsl(330 82% 60%)",
-    shadow: "hsl(330 65% 20%)",
+    base: "hsl(330 78% 52%)",
+    shadow: "hsl(330 70% 14%)",
     accent: "hsl(46 96% 70%)",
     img: balloonsImg,
-    blend: "mix-blend-multiply",
   },
   birthdays: {
-    base: "hsl(38 95% 56%)",
-    shadow: "hsl(20 70% 18%)",
-    accent: "hsl(0 0% 100%)",
+    base: "hsl(345 78% 60%)",
+    shadow: "hsl(345 60% 16%)",
+    accent: "hsl(46 96% 72%)",
     img: birthdaysImg,
-    blend: "mix-blend-multiply",
   },
   birthday: {
-    base: "hsl(38 95% 56%)",
-    shadow: "hsl(20 70% 18%)",
-    accent: "hsl(0 0% 100%)",
+    base: "hsl(345 78% 60%)",
+    shadow: "hsl(345 60% 16%)",
+    accent: "hsl(46 96% 72%)",
     img: birthdaysImg,
-    blend: "mix-blend-multiply",
   },
   graduation: {
-    base: "hsl(220 70% 30%)",
-    shadow: "hsl(220 65% 12%)",
+    base: "hsl(220 60% 16%)",
+    shadow: "hsl(220 70% 6%)",
     accent: "hsl(46 96% 64%)",
-    img: birthdaysImg,
-    blend: "mix-blend-screen",
+    img: graduationImg,
   },
   seasonal: {
-    base: "hsl(160 65% 28%)",
-    shadow: "hsl(160 65% 10%)",
-    accent: "hsl(38 95% 64%)",
+    base: "hsl(160 55% 16%)",
+    shadow: "hsl(160 65% 6%)",
+    accent: "hsl(38 95% 68%)",
     img: seasonalImg,
-    blend: "mix-blend-screen",
   },
   "seasonal-holiday": {
-    base: "hsl(160 65% 28%)",
-    shadow: "hsl(160 65% 10%)",
-    accent: "hsl(38 95% 64%)",
+    base: "hsl(160 55% 16%)",
+    shadow: "hsl(160 65% 6%)",
+    accent: "hsl(38 95% 68%)",
     img: seasonalImg,
-    blend: "mix-blend-screen",
   },
   costumes: {
-    base: "hsl(258 60% 32%)",
-    shadow: "hsl(258 55% 12%)",
-    accent: "hsl(330 82% 70%)",
+    base: "hsl(265 55% 22%)",
+    shadow: "hsl(265 60% 8%)",
+    accent: "hsl(320 82% 72%)",
     img: costumesImg,
-    blend: "mix-blend-screen",
   },
   "party-supplies": {
-    base: "hsl(202 80% 48%)",
-    shadow: "hsl(202 70% 16%)",
+    base: "hsl(38 78% 48%)",
+    shadow: "hsl(28 70% 14%)",
     accent: "hsl(46 96% 64%)",
     img: partySuppliesImg,
-    blend: "mix-blend-multiply",
   },
   "themes-occasions": {
-    base: "hsl(295 60% 38%)",
-    shadow: "hsl(295 60% 14%)",
-    accent: "hsl(46 96% 68%)",
+    base: "hsl(335 70% 28%)",
+    shadow: "hsl(335 70% 10%)",
+    accent: "hsl(46 96% 70%)",
     img: themesImg,
-    blend: "mix-blend-screen",
   },
   "shop-by-color": {
     base: "hsl(0 0% 0%)", // overridden by gradient
     shadow: "hsl(0 0% 0%)",
     accent: "hsl(0 0% 100%)",
     img: themesImg,
-    blend: "mix-blend-overlay",
   },
 };
 
 const FALLBACK: TileStyle = {
-  base: "hsl(258 60% 32%)",
-  shadow: "hsl(258 55% 12%)",
+  base: "hsl(265 55% 22%)",
+  shadow: "hsl(265 60% 8%)",
   accent: "hsl(46 96% 64%)",
   img: themesImg,
-  blend: "mix-blend-screen",
 };
 
 export const CategoryCardsRail = ({
@@ -152,8 +139,8 @@ export const CategoryCardsRail = ({
               onFocus={warm}
               onTouchStart={warm}
               aria-label={`Shop ${cat.name}`}
-              className={`group relative isolate aspect-[3/4.4] overflow-hidden rounded-[1.75rem] transition-all duration-500
-                          hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-20px_rgba(15,23,42,0.45)]
+              className={`group relative isolate aspect-[3/4.4] overflow-hidden rounded-[1.75rem] shadow-[0_10px_24px_-14px_rgba(15,23,42,0.35)] transition-all duration-500
+                          hover:-translate-y-1.5 hover:shadow-[0_28px_52px_-18px_rgba(15,23,42,0.5)]
                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2
                           ${active ? "ring-2 ring-foreground/60 ring-offset-2" : ""}`}
               style={{
@@ -164,54 +151,71 @@ export const CategoryCardsRail = ({
             >
               {/* Decorative ring for Shop by Color */}
               {isColorTile && (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-[14%] rounded-2xl border-2 border-white/25 rotate-12 transition-transform duration-700 group-hover:rotate-0"
-                />
+                <>
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-[18%] rounded-full border border-white/30 rotate-12 transition-transform duration-700 group-hover:rotate-0"
+                  />
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-[28%] rounded-full border border-white/40 -rotate-6 transition-transform duration-700 group-hover:rotate-0"
+                  />
+                </>
               )}
 
-              {/* Full-bleed illustration with blend */}
+              {/* Full-bleed editorial photo */}
               {!isColorTile && (
                 <img
                   src={style.img}
                   alt=""
                   loading="lazy"
-                  className={`absolute inset-0 h-full w-full object-cover opacity-70 transition-transform duration-700 group-hover:scale-110 ${style.blend}`}
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.08]"
                 />
               )}
 
-              {/* Bottom shadow gradient for legibility */}
+              {/* Bottom gradient for legibility */}
               <span
                 aria-hidden
                 className="pointer-events-none absolute inset-0"
                 style={{
-                  background: `linear-gradient(180deg, transparent 35%, ${isColorTile ? "hsl(0 0% 0% / 0.85)" : style.shadow} 100%)`,
-                  opacity: 0.85,
+                  background: `linear-gradient(180deg, transparent 30%, ${isColorTile ? "hsl(0 0% 0% / 0.7)" : style.shadow} 100%)`,
+                  opacity: 0.92,
                 }}
               />
 
-              {/* Top sheen */}
+              {/* Top vignette for depth */}
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 h-1/3 opacity-50"
+                className="pointer-events-none absolute inset-x-0 top-0 h-1/2 opacity-40"
                 style={{
-                  background: "linear-gradient(180deg, hsl(0 0% 100% / 0.18), transparent)",
+                  background: "linear-gradient(180deg, hsl(0 0% 0% / 0.35), transparent)",
                 }}
+              />
+
+              {/* Inner ring for premium edge */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-0 rounded-[1.75rem] ring-1 ring-inset ring-white/10"
               />
 
               {/* Content */}
-              <div className="relative z-10 flex h-full flex-col justify-end p-4 sm:p-5">
-                <h3
-                  className="font-display text-[20px] sm:text-[22px] font-bold uppercase leading-[0.95] tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:-translate-y-1"
-                >
-                  {cat.name}
-                </h3>
+              <div className="relative z-10 flex h-full flex-col justify-between p-4 sm:p-5">
                 <span
-                  className="mt-2 inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-[0.22em] opacity-0 transition-all duration-300 translate-y-2 group-hover:translate-y-0 group-hover:opacity-100"
-                  style={{ color: style.accent }}
+                  className="self-start rounded-full bg-white/15 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.22em] text-white backdrop-blur-md ring-1 ring-white/20"
                 >
-                  Shop Now <span aria-hidden>→</span>
+                  Shop
                 </span>
+                <div>
+                  <h3 className="font-display text-[20px] sm:text-[22px] md:text-[24px] font-bold uppercase leading-[0.95] tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:-translate-y-1">
+                    {cat.name}
+                  </h3>
+                  <span
+                    className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.22em] opacity-0 transition-all duration-300 translate-y-1 group-hover:translate-y-0 group-hover:opacity-100"
+                    style={{ color: style.accent }}
+                  >
+                    Shop Now <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                  </span>
+                </div>
               </div>
             </Link>
           );
