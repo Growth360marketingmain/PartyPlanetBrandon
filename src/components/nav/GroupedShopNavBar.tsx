@@ -2,16 +2,15 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronDown, Tag } from "lucide-react";
 import {
-  CATALOG,
-  categoryHref,
-  pinnedChildren,
-  type Category,
-} from "@/config/catalog";
+  useLiveWooCategories,
+  type LiveWooNode,
+} from "@/lib/woo/useLiveWooCategories";
 
 /**
- * Slim grouped top nav.
- * Two mega menus — "Shop by Product" and "Shop by Occasion" —
- * plus a bright "Sale" pill. Replaces the 11-hub flat strip.
+ * Slim top nav driven LIVE from the `woo_categories` table.
+ * One "Shop" mega menu (lists top-level Woo categories with a few children
+ * each), plus a bright "Sale" pill. When Woo has not been synced yet, the
+ * dropdown shows a friendly empty state instead of editorial fallbacks.
  */
 
 const OPEN_DELAY = 60;
@@ -19,36 +18,16 @@ const CLOSE_DELAY = 160;
 const PANEL_MAX_WIDTH = 1180;
 const VIEWPORT_PAD = 16;
 const COL_CHILD_LIMIT = 6;
+const HUB_COLUMN_LIMIT = 10;
 
-type GroupKey = "product" | "occasion";
-
-const PRODUCT_HUBS = [
-  "balloons",
-  "balloon-bouquets",
-  "party-supplies",
-  "custom-printing",
-];
-
-const OCCASION_HUBS = [
-  "birthday",
-  "graduation",
-  "seasonal-holiday",
-  "themes-occasions",
-  "costumes",
-];
-
-function hubsForGroup(group: GroupKey): Category[] {
-  const order = group === "product" ? PRODUCT_HUBS : OCCASION_HUBS;
-  const map = new Map(CATALOG.map((c) => [c.slug, c]));
-  return order.map((slug) => map.get(slug)).filter(Boolean) as Category[];
-}
+const categoryHref = (...slugs: string[]) => `/shop/${slugs.join("/")}`;
 
 export const GroupedShopNavBar = () => {
-  const [openGroup, setOpenGroup] = useState<GroupKey | null>(null);
+  const [open, setOpen] = useState(false);
   const [anchorLeft, setAnchorLeft] = useState(0);
   const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
-  const triggersRef = useRef<Map<GroupKey, HTMLButtonElement>>(new Map());
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   const clearTimers = () => {
     if (openTimer.current) window.clearTimeout(openTimer.current);
@@ -57,8 +36,8 @@ export const GroupedShopNavBar = () => {
     closeTimer.current = null;
   };
 
-  const positionFor = (group: GroupKey) => {
-    const el = triggersRef.current.get(group);
+  const positionFor = () => {
+    const el = triggerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const vw = window.innerWidth;
@@ -69,39 +48,33 @@ export const GroupedShopNavBar = () => {
     setAnchorLeft(left);
   };
 
-  const scheduleOpen = (group: GroupKey) => {
+  const scheduleOpen = () => {
     clearTimers();
     openTimer.current = window.setTimeout(() => {
-      positionFor(group);
-      setOpenGroup(group);
+      positionFor();
+      setOpen(true);
     }, OPEN_DELAY);
   };
   const scheduleClose = () => {
     clearTimers();
-    closeTimer.current = window.setTimeout(() => setOpenGroup(null), CLOSE_DELAY);
+    closeTimer.current = window.setTimeout(() => setOpen(false), CLOSE_DELAY);
   };
 
   useEffect(() => clearTimers, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenGroup(null);
+      if (e.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   useEffect(() => {
-    if (!openGroup) return;
-    const onResize = () => positionFor(openGroup);
+    if (!open) return;
+    const onResize = () => positionFor();
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [openGroup]);
-
-  const registerTrigger =
-    (group: GroupKey) => (el: HTMLButtonElement | null) => {
-      if (el) triggersRef.current.set(group, el);
-      else triggersRef.current.delete(group);
-    };
+  }, [open]);
 
   return (
     <nav
@@ -110,46 +83,40 @@ export const GroupedShopNavBar = () => {
       onMouseLeave={scheduleClose}
     >
       <ul className="flex items-stretch gap-1">
-        {(["product", "occasion"] as GroupKey[]).map((group) => {
-          const isOpen = openGroup === group;
-          const label = group === "product" ? "Shop by Product" : "Shop by Occasion";
-          return (
-            <li key={group} className="flex">
-              <button
-                ref={registerTrigger(group)}
-                type="button"
-                onMouseEnter={() => scheduleOpen(group)}
-                onFocus={() => scheduleOpen(group)}
-                onClick={() => {
-                  if (openGroup === group) setOpenGroup(null);
-                  else {
-                    positionFor(group);
-                    setOpenGroup(group);
-                  }
-                }}
-                aria-expanded={isOpen}
-                aria-haspopup="true"
-                className={`relative inline-flex h-12 items-center gap-1.5 px-5 text-[13.5px] font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/60 ${
-                  isOpen
-                    ? "text-background bg-party-green-deep"
-                    : "text-background/95 hover:bg-party-green-deep/60 hover:text-background"
-                }`}
-              >
-                <span className="whitespace-nowrap">{label}</span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 opacity-80 transition-transform duration-300 ${isOpen ? "rotate-180 opacity-100" : ""}`}
-                  aria-hidden
-                />
-                {isOpen && (
-                  <span
-                    aria-hidden
-                    className="absolute inset-x-4 -bottom-px h-[2px] rounded-full bg-background/95"
-                  />
-                )}
-              </button>
-            </li>
-          );
-        })}
+        <li className="flex">
+          <button
+            ref={triggerRef}
+            type="button"
+            onMouseEnter={scheduleOpen}
+            onFocus={scheduleOpen}
+            onClick={() => {
+              if (open) setOpen(false);
+              else {
+                positionFor();
+                setOpen(true);
+              }
+            }}
+            aria-expanded={open}
+            aria-haspopup="true"
+            className={`relative inline-flex h-12 items-center gap-1.5 px-5 text-[13.5px] font-semibold tracking-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/60 ${
+              open
+                ? "text-background bg-party-green-deep"
+                : "text-background/95 hover:bg-party-green-deep/60 hover:text-background"
+            }`}
+          >
+            <span className="whitespace-nowrap">Shop</span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 opacity-80 transition-transform duration-300 ${open ? "rotate-180 opacity-100" : ""}`}
+              aria-hidden
+            />
+            {open && (
+              <span
+                aria-hidden
+                className="absolute inset-x-4 -bottom-px h-[2px] rounded-full bg-background/95"
+              />
+            )}
+          </button>
+        </li>
       </ul>
 
       {/* Right side — Sale pill */}
@@ -164,35 +131,30 @@ export const GroupedShopNavBar = () => {
       </div>
 
       <GroupPanel
-        group={openGroup}
+        isOpen={open}
         anchorLeft={anchorLeft}
         onMouseEnter={clearTimers}
         onMouseLeave={scheduleClose}
-        onClose={() => setOpenGroup(null)}
+        onClose={() => setOpen(false)}
       />
     </nav>
   );
 };
 
 function GroupPanel({
-  group,
+  isOpen,
   anchorLeft,
   onMouseEnter,
   onMouseLeave,
   onClose,
 }: {
-  group: GroupKey | null;
+  isOpen: boolean;
   anchorLeft: number;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onClose: () => void;
 }) {
-  const isOpen = !!group;
-  const [renderedGroup, setRenderedGroup] = useState<GroupKey | null>(group);
-  useEffect(() => {
-    if (group) setRenderedGroup(group);
-  }, [group]);
-
+  const { tree, loading, error } = useLiveWooCategories();
   const [topPx, setTopPx] = useState(0);
   useLayoutEffect(() => {
     const header = document.querySelector("header");
@@ -200,13 +162,14 @@ function GroupPanel({
     if (rect) setTopPx(rect.bottom + 6);
   }, [isOpen, anchorLeft]);
 
-  const hubs = renderedGroup ? hubsForGroup(renderedGroup) : [];
-  const title =
-    renderedGroup === "product" ? "Shop by Product" : "Shop by Occasion";
+  const hubs = tree.slice(0, HUB_COLUMN_LIMIT);
+  const title = "Shop";
   const subtitle =
-    renderedGroup === "product"
-      ? "Browse our catalog by what you need."
-      : "Browse by the moment you're celebrating.";
+    loading
+      ? "Loading catalog…"
+      : hubs.length
+        ? "Browse our full catalog by category."
+        : "Catalog coming soon — we're getting fresh inventory ready.";
 
   return (
     <div
@@ -236,17 +199,28 @@ function GroupPanel({
           {title}
         </p>
         <p className="mt-1 text-[13px] text-foreground/55">{subtitle}</p>
+        {error && (
+          <p className="mt-1 text-[12px] text-badge-red">{error}</p>
+        )}
       </div>
-      <div
-        className="grid gap-x-8 gap-y-6 px-8 pb-8"
-        style={{
-          gridTemplateColumns: `repeat(${Math.max(1, hubs.length)}, minmax(0, 1fr))`,
-        }}
-      >
-        {hubs.map((hub) => (
-          <HubColumn key={hub.slug} hub={hub} onClose={onClose} />
-        ))}
-      </div>
+      {hubs.length > 0 ? (
+        <div
+          className="grid gap-x-8 gap-y-6 px-8 pb-8"
+          style={{
+            gridTemplateColumns: `repeat(${Math.min(5, hubs.length)}, minmax(0, 1fr))`,
+          }}
+        >
+          {hubs.map((hub) => (
+            <HubColumn key={hub.slug} hub={hub} onClose={onClose} />
+          ))}
+        </div>
+      ) : (
+        <div className="px-8 pb-8 pt-2 text-[13px] text-foreground/55">
+          {loading
+            ? "Hang tight…"
+            : "No categories yet. Check back soon!"}
+        </div>
+      )}
       <div className="flex flex-col items-center justify-between gap-3 border-t border-header-border/60 bg-muted px-8 py-3 sm:flex-row">
         <p className="inline-flex items-center gap-2 text-[12px] text-foreground/65">
           <span className="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
@@ -266,13 +240,9 @@ function GroupPanel({
   );
 }
 
-function HubColumn({ hub, onClose }: { hub: Category; onClose: () => void }) {
-  const pinned = pinnedChildren(hub);
-  const children = (pinned.length ? pinned : hub.children ?? []).slice(
-    0,
-    COL_CHILD_LIMIT,
-  );
-  const total = hub.children?.length ?? 0;
+function HubColumn({ hub, onClose }: { hub: LiveWooNode; onClose: () => void }) {
+  const children = hub.children.slice(0, COL_CHILD_LIMIT);
+  const total = hub.children.length;
   const hidden = Math.max(0, total - children.length);
 
   return (
@@ -283,7 +253,6 @@ function HubColumn({ hub, onClose }: { hub: Category; onClose: () => void }) {
         className="group block"
       >
         <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-foreground/45 transition-colors group-hover:text-party-green">
-          {hub.emoji ? <span aria-hidden>{hub.emoji}</span> : null}
           Browse
         </span>
         <h4 className="mt-1 font-display text-[18px] font-semibold leading-tight tracking-tight text-foreground transition-colors group-hover:text-party-green">
