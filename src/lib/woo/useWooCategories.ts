@@ -150,6 +150,10 @@ const HIDDEN_TOP_SLUGS = new Set<string>([
   "latex-balloons-builder",
   "balloon-numbers-toppers",
   "balloon-letters-toppers",
+  "balloon-shapes-bouquet",
+  "balloon-weights-bouquet",
+  "standard-bouquet-toppers",
+  "super-shape-bouquet-toppers",
 ]);
 
 const slugMetaMap = (() => {
