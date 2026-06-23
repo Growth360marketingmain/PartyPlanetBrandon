@@ -66,6 +66,12 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
   const [mode, setMode] = useState<CatalogMode>("type");
   const [query, setQuery] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+  // Preserve scroll position per level
+  const scrollMemo = useRef<Record<string, number>>({});
+  const prevKeyRef = useRef<string>("root");
+  // Swipe-to-close tracking
+  const touchStart = useRef<{ x: number; y: number; t: number } | null>(null);
+  const swipeLocked = useRef(false);
 
   // reset on close
   useEffect(() => {
@@ -73,15 +79,12 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
       const t = window.setTimeout(() => {
         setStack([]);
         setQuery("");
+        scrollMemo.current = {};
+        prevKeyRef.current = "root";
       }, 250);
       return () => window.clearTimeout(t);
     }
   }, [open]);
-
-  // scroll to top on level change
-  useEffect(() => {
-    scrollRef.current?.scrollTo({ top: 0 });
-  }, [stack.length]);
 
   const trimmed = query.trim().toLowerCase();
   const isSearching = trimmed.length > 0 && stack.length === 0;
@@ -101,6 +104,52 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
   const current = stack[stack.length - 1];
   const visibleTops = topsByModeIn(catalog, mode);
   const rootSlug = stack[0]?.slug;
+  const levelKey = isSearching ? "search" : stack.map((s) => s.slug).join("/") || "root";
+
+  // Save scroll on level change, restore for known levels
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    // save previous
+    scrollMemo.current[prevKeyRef.current] = el.scrollTop;
+    const next = scrollMemo.current[levelKey] ?? 0;
+    // restore after paint
+    requestAnimationFrame(() => {
+      el.scrollTo({ top: next });
+    });
+    prevKeyRef.current = levelKey;
+  }, [levelKey]);
+
+  // Swipe-left to close (only when not scrolling vertically)
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY, t: Date.now() };
+    swipeLocked.current = false;
+  };
+  const onTouchMove = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    if (!start || swipeLocked.current) return;
+    const t = e.touches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    // If user is scrolling vertically, lock out swipe-close
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+      swipeLocked.current = true;
+    }
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || swipeLocked.current) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    const dt = Date.now() - start.t;
+    // horizontal left swipe: fast, long, mostly horizontal
+    if (dx < -60 && Math.abs(dy) < 40 && dt < 500) {
+      close();
+    }
+  };
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -138,6 +187,9 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
         side="left"
         aria-modal="true"
         className="w-screen sm:max-w-[440px] md:max-w-[520px] bg-white p-0 flex flex-col gap-0 [&>button]:hidden"
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
       >
         <VisuallyHidden>
           <SheetTitle>Browse categories</SheetTitle>
@@ -243,9 +295,8 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
         {/* Scrollable body */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain">
           <div
-            key={isSearching ? "search" : stack.map((s) => s.slug).join("/") || "root"}
-            className="animate-fade-in"
-            style={{ animation: "mn-slide-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both" }}
+            key={levelKey}
+            style={{ animation: "mn-slide-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both" }}
           >
             {isSearching ? (
               <SearchResults results={searchResults} onPick={navigate} query={trimmed} />
@@ -263,7 +314,7 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
           </div>
           <style>{`
             @keyframes mn-slide-in {
-              from { opacity: 0; transform: translateX(16px); }
+              from { opacity: 0; transform: translateX(14px); }
               to   { opacity: 1; transform: translateX(0); }
             }
           `}</style>
