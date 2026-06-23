@@ -32,7 +32,7 @@ const Index = () => {
           />
           <WooProductCategorySection
             title="Birthday Balloons"
-            category="birthday"
+            category="birthday-balloons"
             perPage={40}
             displayCount={4}
             sort="newest"
