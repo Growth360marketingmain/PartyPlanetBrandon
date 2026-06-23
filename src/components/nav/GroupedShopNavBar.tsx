@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, ChevronDown, ClipboardList } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, ClipboardList, ShoppingBag, Sparkles, Heart } from "lucide-react";
 import {
   useLiveWooCategories,
   type LiveWooNode,
@@ -30,6 +30,53 @@ const HIDDEN_SLUGS = new Set([
   "standard-bouquet-toppers",
   "super-shape-bouquet-toppers",
 ]);
+
+/** Emoji per top-level hub slug (falls back to 🎉). */
+const HUB_EMOJI: Record<string, string> = {
+  "party-supplies": "🎉",
+  "seasonal": "❄️",
+  "seasonal-holiday": "❄️",
+  "shop-by-color": "🎨",
+  "themes-occasions": "🎁",
+  "balloons": "🎈",
+  "balloons-bouquets": "🎈",
+  "birthdays": "🎂",
+  "graduation": "🎓",
+  "costumes": "🎭",
+  "weddings": "💍",
+  "baby-shower": "🍼",
+  "bridal-shower": "👰",
+  "anniversary": "💝",
+};
+
+/** Emoji per child link, matched by slug substring then name keyword. */
+const CHILD_EMOJI_RULES: Array<[RegExp, string]> = [
+  [/bead/i, "🟢"], [/cater/i, "🍽️"], [/gift\s*bag/i, "🛍️"], [/favor\s*bag/i, "🛍️"],
+  [/party\s*favor/i, "⭐"], [/sash/i, "🎀"], [/tiara|crown/i, "👑"], [/button/i, "🔘"],
+  [/curtain/i, "🎪"], [/hair/i, "🧴"], [/pinata|piñata/i, "🪅"], [/silly/i, "🎊"],
+  [/tissue/i, "🧻"], [/candle/i, "🕯️"], [/paper\s*shred|shred/i, "💛"],
+  [/puff/i, "🔵"], [/streamer/i, "〰️"], [/wrap/i, "🎁"], [/balloon/i, "🎈"],
+  [/cake|birthday/i, "🎂"], [/grad/i, "🎓"], [/wedding|brid/i, "💍"], [/baby/i, "🍼"],
+  [/hallow/i, "🎃"], [/christmas|xmas/i, "🎄"], [/easter/i, "🐰"], [/valentine/i, "💝"],
+  [/star/i, "⭐"], [/heart/i, "❤️"], [/unicorn/i, "🦄"], [/mermaid/i, "🧜‍♀️"],
+  [/shark/i, "🦈"], [/pirate/i, "🏴‍☠️"], [/dino/i, "🦖"], [/sport|ball/i, "⚽"],
+  [/music/i, "🎵"], [/disco/i, "🪩"], [/flower|floral/i, "🌸"], [/gold/i, "🟡"],
+  [/silver/i, "⚪"], [/pink/i, "🌷"], [/blue/i, "🔵"], [/red/i, "🔴"],
+  [/green/i, "🟢"], [/purple|violet/i, "🟣"], [/black/i, "⚫"], [/white/i, "⚪"],
+  [/orange/i, "🟠"], [/yellow/i, "🟡"],
+];
+
+function childEmoji(slug: string, name: string): string {
+  const hay = `${slug} ${name}`;
+  for (const [re, e] of CHILD_EMOJI_RULES) if (re.test(hay)) return e;
+  return "✨";
+}
+
+const COL_META = [
+  { label: "Browse", emoji: "🛍️", Icon: ShoppingBag },
+  { label: "More", emoji: "✨", Icon: Sparkles },
+  { label: "Also In", emoji: "💚", Icon: Heart },
+] as const;
 
 const categoryHref = (...slugs: string[]) => `/shop/${slugs.join("/")}`;
 
@@ -115,6 +162,7 @@ export const GroupedShopNavBar = () => {
         {hubs.map((hub) => {
           const isOpen = openSlug === hub.slug;
           const hasChildren = hub.children.length > 0;
+          const emoji = HUB_EMOJI[hub.slug.toLowerCase()] ?? "🎉";
           return (
             <li key={hub.slug} className="flex">
               <button
@@ -134,23 +182,27 @@ export const GroupedShopNavBar = () => {
                 }}
                 aria-expanded={isOpen}
                 aria-haspopup={hasChildren ? "true" : undefined}
-                className={`group/trigger relative inline-flex h-full items-center gap-1.5 px-4 text-[11.5px] font-extrabold uppercase tracking-[0.16em] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 ${
-                  isOpen ? "text-background" : "text-background/90 hover:text-background"
+                className={`group/trigger relative inline-flex h-full items-center gap-2.5 px-5 text-[12px] font-extrabold uppercase tracking-[0.055em] whitespace-nowrap border-r border-white/10 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 ${
+                  isOpen
+                    ? "text-white bg-gradient-to-br from-emerald-400/30 to-emerald-700/50"
+                    : "text-white/90 hover:text-white hover:bg-white/10"
                 }`}
               >
+                <span className="text-[20px] leading-none saturate-[1.1]" aria-hidden>{emoji}</span>
                 <span>{hub.name.replace(/&amp;/g, "&")}</span>
                 {hasChildren && (
                   <ChevronDown
-                    className={`h-3 w-3 text-gold transition-transform duration-300 ${isOpen ? "rotate-180 opacity-100" : "opacity-90 group-hover/trigger:opacity-100"}`}
+                    className={`h-3.5 w-3.5 text-white/80 transition-transform duration-300 ${isOpen ? "rotate-180 opacity-100" : "opacity-80 group-hover/trigger:opacity-100"}`}
                     aria-hidden
                   />
                 )}
-                {/* Animated underline — draws left-to-right on hover/open */}
+                {/* Active gradient pill underline */}
                 <span
                   aria-hidden
-                  className={`pointer-events-none absolute inset-x-3 bottom-2 h-[2px] origin-left rounded-full bg-gold transition-transform duration-300 ease-out ${
-                    isOpen ? "scale-x-100" : "scale-x-0 group-hover/trigger:scale-x-100"
+                  className={`pointer-events-none absolute inset-x-[22px] bottom-0 h-[3px] rounded-full transition-opacity duration-300 ${
+                    isOpen ? "opacity-100" : "opacity-0 group-hover/trigger:opacity-60"
                   }`}
+                  style={{ background: "linear-gradient(90deg,#73ffc8,#35a8ff)" }}
                 />
               </button>
             </li>
@@ -225,13 +277,13 @@ function HubPanel({
   const childrenAll = hub ? hub.children.slice(0, MAX_CHILDREN) : [];
   const hidden = hub ? Math.max(0, hub.children.length - childrenAll.length) : 0;
   const cleanName = (s: string) => s.replace(/&amp;/g, "&");
-  // Distribute children across balanced columns for the mega-panel grid.
+  // Distribute sequentially (6 per column) so column reads top-to-bottom.
+  const perCol = Math.ceil(childrenAll.length / CHILD_COLUMNS) || 1;
   const columns: Array<typeof childrenAll> = Array.from(
     { length: CHILD_COLUMNS },
-    () => [] as typeof childrenAll,
+    (_, i) => childrenAll.slice(i * perCol, (i + 1) * perCol),
   );
-  childrenAll.forEach((c, i) => columns[i % CHILD_COLUMNS].push(c));
-  const COL_LABELS = ["Browse", "More", "Also in"];
+  const hubEmoji = hub ? HUB_EMOJI[hub.slug.toLowerCase()] ?? "🎉" : "🎉";
 
   return (
     <div
@@ -253,42 +305,52 @@ function HubPanel({
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
-      className="fixed z-40 overflow-hidden rounded-2xl border border-header-border/70 bg-card text-foreground shadow-[0_40px_80px_-30px_rgba(15,25,45,0.32),0_4px_14px_-6px_rgba(15,25,45,0.10)] backdrop-blur-sm"
+      className="fixed z-40 overflow-hidden rounded-[18px] border border-[rgba(6,37,74,0.08)] text-foreground shadow-[0_24px_70px_rgba(3,26,54,0.16)]"
     >
-      <span aria-hidden className="block h-[2px] w-full bg-party-green/80" />
       {hub && (
-        <div className="grid grid-cols-12 gap-0">
+        <div
+          className="grid grid-cols-12 gap-0"
+          style={{ background: "linear-gradient(135deg,#ffffff 0%,#ffffff 58%,#f6fbff 100%)" }}
+        >
           {/* Left — category columns */}
-          <div className="col-span-12 p-8 md:col-span-8 md:p-10">
-            <div className="mb-6 flex items-end justify-between gap-4">
+          <div className="col-span-12 p-10 md:col-span-8 md:p-11">
+            <div className="flex items-end justify-between gap-6 border-b border-[rgba(7,25,47,0.1)] pb-7">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-party-green">
+                <p className="text-[12px] font-black uppercase tracking-[0.28em] text-emerald-700">
                   Shop
                 </p>
-                <h4 className="mt-1.5 font-display text-[22px] font-semibold leading-tight tracking-tight text-foreground">
+                <h4 className="mt-3 font-display text-[40px] font-black leading-[1.02] tracking-[-0.045em] text-[#07192f]">
                   {cleanName(hub.name)}
                 </h4>
               </div>
               <Link
                 to={categoryHref(hub.slug)}
                 onClick={onClose}
-                className="group/all inline-flex items-center gap-1.5 border-b border-foreground pb-0.5 text-[10.5px] font-bold uppercase tracking-[0.18em] text-foreground transition-colors hover:text-party-green hover:border-party-green"
+                className="group/all inline-flex items-center gap-2.5 border-b-2 border-emerald-700 pb-2 text-[13px] font-black uppercase tracking-[0.14em] text-emerald-700 transition-colors hover:text-emerald-800"
               >
                 View all
-                <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover/all:translate-x-0.5" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/all:translate-x-0.5" />
               </Link>
             </div>
             {childrenAll.length > 0 ? (
               <div
-                className="grid gap-x-10"
+                className="grid gap-x-9 pt-9"
                 style={{ gridTemplateColumns: `repeat(${CHILD_COLUMNS}, minmax(0, 1fr))` }}
               >
                 {columns.map((col, ci) => (
-                  <div key={ci} className="min-w-0">
-                    <div className="mb-3 border-b border-header-border/70 pb-2">
-                      <span className="text-[9.5px] font-black uppercase tracking-[0.22em] text-foreground/55">
-                        {COL_LABELS[ci] ?? "More"}
+                  <div
+                    key={ci}
+                    className={`min-w-0 ${ci < CHILD_COLUMNS - 1 ? "md:pr-8 md:border-r md:border-dashed md:border-[rgba(6,37,74,0.13)]" : ""}`}
+                  >
+                    <div className="mb-5 flex items-center gap-3 text-[13px] font-black uppercase tracking-[0.18em] text-[#07192f]">
+                      <span
+                        className="grid h-[42px] w-[42px] place-items-center rounded-full text-[18px]"
+                        style={{ background: "linear-gradient(135deg,#e9f8f3,#eaf4ff)" }}
+                        aria-hidden
+                      >
+                        {COL_META[ci]?.emoji ?? "✨"}
                       </span>
+                      {COL_META[ci]?.label ?? "More"}
                     </div>
                     <ul className="space-y-0.5">
                       {col.map((child) => (
@@ -296,11 +358,22 @@ function HubPanel({
                           <Link
                             to={categoryHref(hub.slug, child.slug)}
                             onClick={onClose}
-                            className="flex items-baseline justify-between gap-3 rounded-md py-1.5 pr-1 text-[13px] text-foreground/75 transition-all duration-150 hover:text-foreground group-hover/link:translate-x-0.5"
+                            className="grid min-h-[43px] grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl pl-1 pr-3 text-[15px] font-semibold text-[#07192f] transition-all duration-200 hover:translate-x-1 hover:text-emerald-700"
+                            style={{}}
+                            onMouseEnter={(e) => {
+                              (e.currentTarget as HTMLElement).style.background =
+                                "linear-gradient(90deg,rgba(0,168,121,0.08),rgba(0,107,214,0.06))";
+                            }}
+                            onMouseLeave={(e) => {
+                              (e.currentTarget as HTMLElement).style.background = "";
+                            }}
                           >
+                            <span className="text-center text-[21px] leading-none" aria-hidden>
+                              {childEmoji(child.slug, child.name)}
+                            </span>
                             <span className="truncate">{cleanName(child.name)}</span>
                             {child.descendant_product_count > 0 && (
-                              <span className="shrink-0 text-[10.5px] font-medium tabular-nums text-foreground/35 group-hover/link:text-party-green">
+                              <span className="shrink-0 text-[13px] font-bold tabular-nums text-[#97a2af]">
                                 {child.descendant_product_count}
                               </span>
                             )}
@@ -308,20 +381,27 @@ function HubPanel({
                         </li>
                       ))}
                     </ul>
+                    <Link
+                      to={categoryHref(hub.slug)}
+                      onClick={onClose}
+                      className="mt-6 inline-flex text-[13px] font-black uppercase tracking-[0.08em] text-emerald-700 hover:text-emerald-800"
+                    >
+                      Shop {COL_META[ci]?.label ?? "More"} →
+                    </Link>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="text-[13px] text-foreground/55">
+              <div className="pt-9 text-[14px] text-foreground/55">
                 Browse all products in this category.
               </div>
             )}
             {hidden > 0 && (
-              <div className="mt-5">
+              <div className="mt-6">
                 <Link
                   to={categoryHref(hub.slug)}
                   onClick={onClose}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.18em] text-party-green hover:underline"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-700 hover:underline"
                 >
                   +{hidden} more in {cleanName(hub.name)}
                   <ArrowRight className="h-3 w-3" />
@@ -331,25 +411,75 @@ function HubPanel({
           </div>
 
           {/* Right — featured promo / shop-all card */}
-          <aside className="col-span-12 flex flex-col justify-between gap-8 border-t border-header-border/60 bg-sage-soft/40 p-8 md:col-span-4 md:border-l md:border-t-0 md:p-10">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.28em] text-party-green">
+          <aside
+            className="relative col-span-12 m-0 overflow-hidden p-9 md:col-span-4 md:m-6 md:rounded-[18px]"
+            style={{
+              minHeight: 530,
+              border: "1px solid rgba(0,107,87,0.08)",
+              background:
+                "radial-gradient(circle at 88% 16%, rgba(0,168,121,0.24), transparent 20%), radial-gradient(circle at 90% 45%, rgba(0,107,214,0.22), transparent 20%), linear-gradient(145deg,#f0fbf7 0%,#f8fcff 100%)",
+            }}
+          >
+            {/* Decorative balloon shapes */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute"
+              style={{
+                width: 110, height: 142, right: -28, top: 36,
+                borderRadius: "50% 50% 48% 52%",
+                background: "linear-gradient(145deg,#7bffd4,#00a879 65%,#00745e)",
+                boxShadow: "inset -14px -18px 26px rgba(3,26,54,0.16), 0 18px 32px rgba(3,26,54,0.16)",
+              }}
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute"
+              style={{
+                width: 145, height: 178, right: -40, top: 245,
+                borderRadius: "50% 50% 48% 52%",
+                background: "linear-gradient(145deg,#70c8ff,#006bd6 70%,#064fa8)",
+                boxShadow: "inset -14px -18px 26px rgba(3,26,54,0.16), 0 18px 32px rgba(3,26,54,0.16)",
+              }}
+            />
+            <span aria-hidden className="pointer-events-none absolute" style={{ right: 175, top: 140, width: 12, height: 12, borderRadius: 3, background: "#00a879", transform: "rotate(25deg)" }} />
+            <span aria-hidden className="pointer-events-none absolute" style={{ right: 110, top: 220, width: 12, height: 12, borderRadius: 3, background: "#006bd6", transform: "rotate(-18deg)" }} />
+            <span aria-hidden className="pointer-events-none absolute" style={{ right: 205, top: 315, width: 12, height: 12, borderRadius: 3, background: "#7f4dff", transform: "rotate(45deg)" }} />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute grid place-items-center text-[56px]"
+              style={{
+                right: 60, bottom: 130, width: 138, height: 138,
+                borderRadius: 28, background: "#ffffff",
+                boxShadow: "0 24px 60px rgba(3,26,54,0.16)",
+                transform: "rotate(-5deg)",
+              }}
+            >
+              {hubEmoji}
+            </span>
+
+            <div className="relative z-10 max-w-[285px]">
+              <p className="text-[12px] font-black uppercase tracking-[0.28em] text-emerald-700">
                 Featured
               </p>
-              <h5 className="mt-2 font-display text-[18px] font-semibold leading-snug tracking-tight text-foreground">
+              <h3 className="mt-3 font-display text-[30px] font-black leading-[1.18] tracking-[-0.045em] text-[#07192f]">
                 Everything you need for {cleanName(hub.name).toLowerCase()}
-              </h5>
-              <p className="mt-2 text-[12.5px] leading-relaxed text-foreground/65">
+              </h3>
+              <p className="mt-5 text-[16px] leading-[1.7] font-medium text-[#6f7c8c]">
                 Hand-picked party essentials, ready to ship the same day across Tampa Bay.
               </p>
             </div>
+
             <Link
               to={categoryHref(hub.slug)}
               onClick={onClose}
-              className="group/cta inline-flex items-center justify-between gap-2 rounded-full bg-foreground px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] text-background transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-14px_rgba(15,25,45,0.55)]"
+              className="group/cta absolute left-9 right-9 bottom-8 z-10 flex h-[58px] items-center justify-between rounded-full px-7 text-[14px] font-black uppercase tracking-[0.08em] text-white transition-all hover:-translate-y-0.5"
+              style={{
+                background: "linear-gradient(135deg,#00a879,#006b57)",
+                boxShadow: "0 18px 34px rgba(0,107,87,0.28)",
+              }}
             >
               Shop {cleanName(hub.name)}
-              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5" />
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
             </Link>
           </aside>
         </div>
