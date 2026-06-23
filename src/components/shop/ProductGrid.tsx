@@ -16,13 +16,12 @@ interface ProductGridProps {
 }
 
 const SkeletonCard = () => (
-  <div className="flex flex-col overflow-hidden rounded-[14px] bg-card ring-1 ring-header-border/80 shadow-soft">
-    <div className="aspect-square w-full animate-pulse bg-sage-soft/50" />
-    <div className="flex flex-col gap-2 p-4">
-      <div className="h-3 w-1/3 animate-pulse rounded bg-sage-soft/70" />
-      <div className="h-4 w-4/5 animate-pulse rounded bg-sage-soft/70" />
-      <div className="h-4 w-2/3 animate-pulse rounded bg-sage-soft/70" />
-      <div className="mt-2 h-10 w-full animate-pulse rounded-full bg-sage-soft/60" />
+  <div className="flex flex-col">
+    <div className="aspect-[3/4] w-full animate-pulse bg-stone-200/60" />
+    <div className="flex flex-col gap-2 pt-5">
+      <div className="h-2.5 w-1/4 animate-pulse rounded bg-stone-200/70" />
+      <div className="h-4 w-4/5 animate-pulse rounded bg-stone-200/70" />
+      <div className="h-3 w-1/3 animate-pulse rounded bg-stone-200/60" />
     </div>
   </div>
 );
@@ -33,7 +32,7 @@ const gridClassByColumns = {
   4: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4",
 } as const;
 
-const GRID_CLASS = "grid gap-x-5 gap-y-10 lg:gap-x-6";
+const GRID_CLASS = "grid gap-x-8 gap-y-16 lg:gap-x-10 lg:gap-y-20";
 
 export const ProductGrid = ({
   products,

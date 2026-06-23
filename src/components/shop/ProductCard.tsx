@@ -84,7 +84,7 @@ export const ProductCard = ({
   return (
     <div
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(15,30,25,0.04),0_10px_24px_-18px_rgba(15,30,25,0.18)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-sage/35 hover:shadow-[0_4px_10px_-4px_rgba(15,30,25,0.08),0_28px_56px_-24px_rgba(15,30,25,0.30)]",
+        "group flex h-full flex-col",
         className,
       )}
       onMouseEnter={warm}
@@ -94,7 +94,7 @@ export const ProductCard = ({
       <Link
         to={pdpHref}
         aria-label={`View ${product.name}`}
-        className="relative block overflow-hidden bg-white"
+        className="relative block overflow-hidden bg-stone-100"
       >
         <button
           type="button"
@@ -104,90 +104,92 @@ export const ProductCard = ({
             setWished((w) => !w);
           }}
           className={cn(
-            "absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-card/95 text-foreground/55 ring-1 ring-foreground/10 backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:text-badge-red",
+            "absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/85 text-foreground/55 ring-1 ring-foreground/5 backdrop-blur-sm opacity-0 transition-all duration-300 group-hover:opacity-100 hover:scale-105 hover:text-badge-red focus-visible:opacity-100",
             wished && "text-badge-red",
           )}
         >
           <Heart className={cn("h-4 w-4", wished && "fill-current")} />
         </button>
-        <div className="relative aspect-square w-full overflow-hidden bg-white p-3">
+        <div className="relative aspect-[3/4] w-full overflow-hidden bg-stone-100">
           <img
             src={product.images[0]}
             alt={product.name}
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             width={1250}
-            height={1250}
-            className="absolute inset-0 h-full w-full object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            height={1666}
+            className="absolute inset-0 h-full w-full object-contain p-6 transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
           />
+          {/* Quick-add reveal */}
+          {!isSoldOut && (
+            <div className="pointer-events-none absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition-all duration-500 ease-out group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100">
+              {callToOrder ? (
+                <a
+                  href={CALL_TO_ORDER_PHONE_TEL}
+                  onClick={stop}
+                  className="flex h-11 w-full items-center justify-center gap-1.5 bg-white/95 text-[10px] font-bold uppercase tracking-[0.22em] text-foreground backdrop-blur-sm shadow-[0_8px_24px_-12px_rgba(15,23,42,0.25)] transition-colors hover:bg-foreground hover:text-background"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                  Call to order
+                </a>
+              ) : requiresChoice ? (
+                <Link
+                  to={pdpHref}
+                  onClick={stop}
+                  className="flex h-11 w-full items-center justify-center gap-1.5 bg-white/95 text-[10px] font-bold uppercase tracking-[0.22em] text-foreground backdrop-blur-sm shadow-[0_8px_24px_-12px_rgba(15,23,42,0.25)] transition-colors hover:bg-foreground hover:text-background"
+                >
+                  <Layers className="h-3.5 w-3.5" />
+                  Choose options
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleAdd}
+                  className="flex h-11 w-full items-center justify-center gap-1.5 bg-white/95 text-[10px] font-bold uppercase tracking-[0.22em] text-foreground backdrop-blur-sm shadow-[0_8px_24px_-12px_rgba(15,23,42,0.25)] transition-colors hover:bg-foreground hover:text-background"
+                >
+                  <ShoppingBag className="h-3.5 w-3.5" />
+                  Quick add
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex flex-1 flex-col gap-1.5 pt-5">
         {showCategory && !product.matchedSize && (
-          <p className="min-h-[14px] text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/45">
+          <p className="min-h-[14px] text-[10px] font-semibold uppercase tracking-[0.28em] text-foreground/40">
             {product.categoryLabel || "\u00A0"}
           </p>
         )}
         <Link to={pdpHref} className="block">
-          <h3 className="font-product-title line-clamp-2 min-h-[2.6em] text-[15px] font-medium leading-snug tracking-[-0.012em] text-foreground transition-colors group-hover:text-sage">
-            {product.name}
-          </h3>
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="font-editorial line-clamp-2 min-h-[2.4em] text-[17px] font-normal leading-snug tracking-[-0.005em] text-foreground transition-colors group-hover:text-foreground/70">
+              {product.name}
+            </h3>
+            <span className="shrink-0 pt-[3px] text-[13.5px] font-light text-foreground/70 tabular-nums">
+              ${effectivePrice.toFixed(2)}
+            </span>
+          </div>
         </Link>
-        <div className="min-h-[22px]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
           {sizeBadge && (
-            <span className="inline-flex w-fit items-center rounded-full bg-sage-soft/70 px-2.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-foreground/70">
+            <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-foreground/45">
               {sizeBadge}
             </span>
           )}
-        </div>
-        <div className="min-h-[16px]">
-          <Stars rating={product.rating} size={13} />
-        </div>
-        <p className="text-[15px] font-bold text-foreground tabular-nums">
-          ${effectivePrice.toFixed(2)}
-        </p>
-        <div className="min-h-[20px]">
+          {product.rating > 0 && (
+            <Stars rating={product.rating} size={12} />
+          )}
           <StockBadge
             quantity={effectiveStockQty}
             manageStock={product.manageStock ?? effectiveStockQty != null}
           />
         </div>
-        {isSoldOut ? (
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            className="mt-auto inline-flex h-11 w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-full bg-foreground/15 text-[12px] font-bold uppercase tracking-[0.1em] text-foreground/50"
-          >
+        {isSoldOut && (
+          <span className="mt-2 inline-flex w-fit items-center text-[10px] font-bold uppercase tracking-[0.28em] text-foreground/50">
             Sold out
-          </button>
-        ) : callToOrder ? (
-          <a
-            href={CALL_TO_ORDER_PHONE_TEL}
-            onClick={stop}
-            className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-foreground/90"
-          >
-            <Phone className="h-3.5 w-3.5" />
-            Call to order
-          </a>
-        ) : requiresChoice ? (
-          <Link
-            to={pdpHref}
-            className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-foreground text-[12px] font-bold uppercase tracking-[0.1em] text-background shadow-[0_6px_16px_-8px_rgba(15,23,42,0.45)] transition-all hover:bg-foreground/90"
-          >
-            <Layers className="h-3.5 w-3.5" />
-            Choose options
-          </Link>
-        ) : (
-          <button
-            type="button"
-            onClick={handleAdd}
-            className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-sage text-[12px] font-bold uppercase tracking-[0.1em] text-sage-foreground shadow-[0_6px_16px_-8px_hsl(var(--sage)/0.55)] transition-all hover:bg-sage/90 hover:shadow-[0_10px_22px_-10px_hsl(var(--sage)/0.7)]"
-          >
-            <ShoppingBag className="h-3.5 w-3.5" />
-            Add to cart
-          </button>
+          </span>
         )}
       </div>
     </div>
