@@ -1,6 +1,4 @@
 import { Sparkles, Truck, Clock } from "lucide-react";
-import balloonsCharacter from "@/assets/promo-balloons-character.png";
-import deliveryCharacter from "@/assets/promo-delivery-character.png";
 
 /**
  * Two editorial promo cards — distinct personalities, no CTAs.
@@ -87,14 +85,10 @@ const PromoBanners = () => {
             {/* Soft floor glow */}
             <div aria-hidden className="pointer-events-none absolute bottom-2 right-[6%] z-0 h-7 w-[40%] rounded-[50%] bg-foreground/25 blur-2xl" />
 
-            <img
-              src={balloonsCharacter}
-              alt="Smiling character holding a colorful bunch of balloons"
-              loading="lazy"
-              decoding="async"
-              width={768}
-              height={768}
-              className="pointer-events-none absolute bottom-0 right-0 z-10 h-[94%] sm:h-[96%] md:h-[100%] w-auto max-w-[44%] sm:max-w-[46%] md:max-w-[48%] object-contain object-bottom drop-shadow-[0_18px_28px_rgba(0,0,0,0.28)] transition-transform duration-700 ease-out group-hover:-translate-y-1.5 group-hover:rotate-[0.5deg] md:right-2"
+            <Sparkles
+              aria-hidden
+              strokeWidth={1}
+              className="pointer-events-none absolute -right-6 -bottom-6 z-0 h-[80%] w-[80%] text-sage-foreground/15 transition-transform duration-700 ease-out group-hover:rotate-6"
             />
           </article>
 
@@ -170,14 +164,10 @@ const PromoBanners = () => {
             {/* Soft floor glow */}
             <div aria-hidden className="pointer-events-none absolute bottom-2 right-[5%] z-0 h-7 w-[44%] rounded-[50%] bg-foreground/25 blur-2xl" />
 
-            <img
-              src={deliveryCharacter}
-              alt="Friendly delivery rider on a scooter carrying balloons"
-              loading="lazy"
-              decoding="async"
-              width={896}
-              height={704}
-              className="pointer-events-none absolute bottom-0 right-0 z-10 h-[92%] sm:h-[96%] md:h-[100%] w-auto max-w-[46%] sm:max-w-[48%] md:max-w-[50%] object-contain object-bottom drop-shadow-[0_18px_28px_rgba(0,0,0,0.28)] transition-transform duration-700 ease-out group-hover:-translate-x-1.5 group-hover:-translate-y-1 sm:right-1 md:right-2"
+            <Truck
+              aria-hidden
+              strokeWidth={1}
+              className="pointer-events-none absolute -right-4 -bottom-4 z-0 h-[78%] w-[78%] text-cream-banner-foreground/15 transition-transform duration-700 ease-out group-hover:-translate-x-2"
             />
           </article>
         </div>
