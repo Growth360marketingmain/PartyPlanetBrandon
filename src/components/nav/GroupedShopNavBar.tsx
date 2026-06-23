@@ -20,6 +20,7 @@ import seasonalBg from "@/assets/seasonal-featured.png.asset.json";
 import partySuppliesBg from "@/assets/party-supplies-featured.png.asset.json";
 import costumesBg from "@/assets/costumes-featured.png.asset.json";
 import costumeMask from "@/assets/costume-mask.png.asset.json";
+import partyPopper from "@/assets/party-popper.png.asset.json";
 import {
   useLiveWooCategories,
   type LiveWooNode,
