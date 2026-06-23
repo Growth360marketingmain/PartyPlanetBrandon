@@ -215,28 +215,26 @@ export function useDbProductBySlug(slug: string | undefined): {
   loading: boolean;
   error: string | null;
 } {
-  const [state, setState] = useState<{ product: Product | null; loading: boolean; error: string | null }>({
-    product: null,
-    loading: !!slug,
-    error: null,
-  });
+  const cached = slug ? productDetailCache.get(slug) : undefined;
+  const [state, setState] = useState<{ product: Product | null; loading: boolean; error: string | null }>(
+    cached
+      ? { product: cached, loading: false, error: null }
+      : { product: null, loading: !!slug, error: null },
+  );
   useEffect(() => {
     if (!slug) { setState({ product: null, loading: false, error: null }); return; }
+    const hit = productDetailCache.get(slug);
+    if (hit) {
+      setState({ product: hit, loading: false, error: null });
+      return;
+    }
     let cancelled = false;
     setState({ product: null, loading: true, error: null });
     (async () => {
       try {
-        const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
-        const res = await fetch(`${base}?slug=${encodeURIComponent(slug)}`, {
-          headers: {
-            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          },
-        });
-        const data = await res.json().catch(() => ({}));
+        const product = await fetchProductBySlug(slug);
         if (cancelled) return;
-        const row = data?.product as DbProductDetail | null | undefined;
-        setState({ product: row ? detailRowToProduct(row) : null, loading: false, error: data?.error ?? null });
+        setState({ product, loading: false, error: null });
       } catch (e) {
         if (cancelled) return;
         setState({ product: null, loading: false, error: e instanceof Error ? e.message : "Failed" });
@@ -247,46 +245,61 @@ export function useDbProductBySlug(slug: string | undefined): {
   return state;
 }
 
+// ---- Lightweight product-detail prefetch cache --------------------------------
+// Backs both useDbProductBySlug and prefetchProductBySlug so hovering a product
+// card warms the PDP request and navigation feels instant.
+const productDetailCache = new Map<string, Product>();
+const productDetailInflight = new Map<string, Promise<Product | null>>();
+
+async function fetchProductBySlug(slug: string): Promise<Product | null> {
+  const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
+  const res = await fetch(`${base}?slug=${encodeURIComponent(slug)}`, {
+    headers: {
+      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
+  });
+  const data = await res.json().catch(() => ({}));
+  const row = data?.product as DbProductDetail | null | undefined;
+  const product = row ? detailRowToProduct(row) : null;
+  if (product) productDetailCache.set(slug, product);
+  return product;
+}
+
+export function prefetchProductBySlug(slug: string | undefined): void {
+  if (!slug) return;
+  if (productDetailCache.has(slug) || productDetailInflight.has(slug)) return;
+  const p = fetchProductBySlug(slug)
+    .catch(() => null)
+    .finally(() => productDetailInflight.delete(slug));
+  productDetailInflight.set(slug, p);
+}
+
 type State = { rows: DbProductRow[]; total: number; loading: boolean; error: string | null };
 
 export function useDbProducts(opts: DbQueryOpts): State {
   const key = JSON.stringify(opts);
-  const [state, setState] = useState<State>({ rows: [], total: 0, loading: true, error: null });
+  const cached = productListCache.get(key);
+  const [state, setState] = useState<State>(
+    cached
+      ? { rows: cached.rows, total: cached.total, loading: false, error: null }
+      : { rows: [], total: 0, loading: true, error: null },
+  );
 
   useEffect(() => {
+    const hit = productListCache.get(key);
+    if (hit) {
+      setState({ rows: hit.rows, total: hit.total, loading: false, error: null });
+      return;
+    }
     let cancelled = false;
     setState((s) => ({ ...s, loading: true, error: null }));
     (async () => {
       try {
-        const p = new URLSearchParams();
-        if (opts.category) p.set("category", opts.category);
-        if (opts.categories?.length) p.set("categories", opts.categories.join(","));
-        if (opts.includeChildren) p.set("include_children", "1");
-        if (opts.onSale) p.set("on_sale", "1");
-        if (opts.search) p.set("search", opts.search);
-        if (opts.sort) p.set("sort", opts.sort);
-        if (opts.page) p.set("page", String(opts.page));
-        if (opts.perPage) p.set("per_page", String(opts.perPage));
-        if (opts.minPrice != null) p.set("min_price", String(opts.minPrice));
-        if (opts.maxPrice != null) p.set("max_price", String(opts.maxPrice));
-        for (const [k, vals] of Object.entries(opts.facets ?? {})) {
-          if (vals?.length) p.set(`f_${k}`, vals.join(","));
-        }
-        const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
-        const res = await fetch(`${base}?${p.toString()}`, {
-          headers: {
-            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          },
-        });
-        const data = await res.json().catch(() => ({}));
+        const { rows, total, error } = await fetchProductList(opts);
         if (cancelled) return;
-        setState({
-          rows: Array.isArray(data?.products) ? data.products : [],
-          total: Number(data?.total ?? 0),
-          loading: false,
-          error: data?.error ?? null,
-        });
+        productListCache.set(key, { rows, total });
+        setState({ rows, total, loading: false, error });
       } catch (err) {
         if (cancelled) return;
         setState({ rows: [], total: 0, loading: false, error: err instanceof Error ? err.message : "Failed" });
@@ -297,4 +310,67 @@ export function useDbProducts(opts: DbQueryOpts): State {
   }, [key]);
 
   return state;
+}
+
+// ---- Product list cache + prefetch -------------------------------------------
+const productListCache = new Map<string, { rows: DbProductRow[]; total: number }>();
+const productListInflight = new Map<string, Promise<void>>();
+
+async function fetchProductList(opts: DbQueryOpts): Promise<{ rows: DbProductRow[]; total: number; error: string | null }> {
+  const p = new URLSearchParams();
+  if (opts.category) p.set("category", opts.category);
+  if (opts.categories?.length) p.set("categories", opts.categories.join(","));
+  if (opts.includeChildren) p.set("include_children", "1");
+  if (opts.onSale) p.set("on_sale", "1");
+  if (opts.search) p.set("search", opts.search);
+  if (opts.sort) p.set("sort", opts.sort);
+  if (opts.page) p.set("page", String(opts.page));
+  if (opts.perPage) p.set("per_page", String(opts.perPage));
+  if (opts.minPrice != null) p.set("min_price", String(opts.minPrice));
+  if (opts.maxPrice != null) p.set("max_price", String(opts.maxPrice));
+  for (const [k, vals] of Object.entries(opts.facets ?? {})) {
+    if (vals?.length) p.set(`f_${k}`, vals.join(","));
+  }
+  const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
+  const res = await fetch(`${base}?${p.toString()}`, {
+    headers: {
+      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
+  });
+  const data = await res.json().catch(() => ({}));
+  return {
+    rows: Array.isArray(data?.products) ? data.products : [],
+    total: Number(data?.total ?? 0),
+    error: data?.error ?? null,
+  };
+}
+
+/** Warm the cache for a category landing (page 1, default sort, no filters). */
+export function prefetchCategoryProducts(opts: {
+  category?: string;
+  categories?: string[];
+  includeChildren?: boolean;
+  onSale?: boolean;
+  perPage?: number;
+}): void {
+  const full: DbQueryOpts = {
+    category: opts.category,
+    categories: opts.categories,
+    includeChildren: opts.includeChildren,
+    onSale: opts.onSale,
+    sort: "featured",
+    page: 1,
+    perPage: opts.perPage ?? 18,
+    facets: {},
+  };
+  const key = JSON.stringify(full);
+  if (productListCache.has(key) || productListInflight.has(key)) return;
+  const p = fetchProductList(full)
+    .then(({ rows, total }) => {
+      productListCache.set(key, { rows, total });
+    })
+    .catch(() => undefined)
+    .finally(() => productListInflight.delete(key));
+  productListInflight.set(key, p);
 }
