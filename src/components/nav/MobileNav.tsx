@@ -135,10 +135,13 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
 
       <SheetContent
         side="left"
-        className="w-screen sm:max-w-[460px] bg-background p-0 flex flex-col gap-0 [&>button]:hidden"
+        className="w-screen sm:max-w-[440px] md:max-w-[520px] bg-background p-0 flex flex-col gap-0 [&>button]:hidden"
       >
         {/* Sticky header */}
-        <div className="relative z-10 border-b border-header-border bg-background/95 backdrop-blur">
+        <div
+          className="relative z-10 border-b border-header-border bg-background/95 backdrop-blur"
+          style={{ paddingTop: "env(safe-area-inset-top)" }}
+        >
           <div className="flex h-14 items-center justify-between px-3">
             {stack.length > 0 ? (
               <button
@@ -171,7 +174,7 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
           </div>
 
           {stack.length === 0 && (
-            <div className="px-4 pb-3 space-y-3">
+            <div className="px-4 pb-3.5 space-y-3">
               <label className="relative block">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
                 <input
@@ -179,7 +182,7 @@ export const MobileNav = ({ trigger = "hamburger" }: { trigger?: Trigger }) => {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search categories…"
-                  className="h-11 w-full rounded-full border border-header-border bg-muted/40 pl-10 pr-9 text-[14px] placeholder:text-foreground/40 focus:border-party-green focus:bg-background focus:outline-none focus:ring-2 focus:ring-party-green/15"
+                  className="h-11 w-full rounded-full border border-header-border/80 bg-muted/50 pl-10 pr-9 text-[14px] text-foreground placeholder:text-foreground/45 transition-colors focus:border-party-green focus:bg-background focus:outline-none focus:ring-2 focus:ring-party-green/15"
                 />
                 {query && (
                   <button
@@ -284,7 +287,9 @@ const RootLevel = ({
         const Inner = (
           <div
             className={`group relative aspect-[4/5] overflow-hidden rounded-2xl ring-1 ring-foreground/5 shadow-sm transition-all active:scale-[0.98] ${
-              meta ? "" : "bg-muted/40"
+              meta
+                ? ""
+                : "bg-gradient-to-br from-sage-soft via-background to-muted"
             }`}
           >
             {meta && (
@@ -300,20 +305,29 @@ const RootLevel = ({
                 />
               </>
             )}
+            {!meta && (
+              <div aria-hidden className="absolute inset-0 overflow-hidden">
+                <span className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-gradient-to-br from-party-green/25 to-sage/10 blur-md" />
+                <span className="absolute -left-4 bottom-6 h-16 w-16 rounded-full bg-gradient-to-br from-[hsl(var(--gold))]/30 to-transparent blur-sm" />
+                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-14 w-14 rounded-2xl bg-background/70 ring-1 ring-foreground/5 backdrop-blur-sm" />
+              </div>
+            )}
             {cat.emoji && (
               <span
                 aria-hidden
-                className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-background/90 text-[18px] leading-none shadow-sm backdrop-blur"
+                className={`absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full text-[18px] leading-none shadow-sm backdrop-blur ${
+                  meta ? "bg-background/90" : "bg-background/95 ring-1 ring-foreground/5"
+                }`}
               >
                 {cat.emoji}
               </span>
             )}
-            <div className="absolute inset-x-0 bottom-0 p-3 text-background">
+            <div className={`absolute inset-x-0 bottom-0 p-3 ${meta ? "text-background" : "text-foreground"}`}>
               <p className="text-[14.5px] font-bold leading-tight tracking-tight">
                 {cat.name}
               </p>
               {cat.hint && (
-                <p className="mt-0.5 line-clamp-1 text-[11px] text-background/80">
+                <p className={`mt-0.5 line-clamp-1 text-[11px] ${meta ? "text-background/80" : "text-foreground/55"}`}>
                   {cat.hint}
                 </p>
               )}
