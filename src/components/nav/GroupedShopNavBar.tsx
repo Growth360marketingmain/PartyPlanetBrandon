@@ -400,16 +400,24 @@ function HubPanel({
               const featured = featuredFor(hub.slug);
               return (
                 <div
-                  className="relative flex h-full flex-col justify-between overflow-hidden rounded-[18px] p-7"
+                  className="relative flex h-full min-h-[340px] flex-col justify-between overflow-hidden rounded-[18px] p-7"
                   style={{
                     backgroundColor: featured.bgColor,
                     backgroundImage: `url(${featured.url})`,
-                    backgroundSize: "contain",
+                    backgroundSize: "cover",
                     backgroundPosition: "center",
                     backgroundRepeat: "no-repeat",
-                    minHeight: 520,
                   }}
                 >
+                  {/* Readability overlay so text/CTA stay legible over photo */}
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.55) 32%, rgba(255,255,255,0) 55%, rgba(7,25,47,0.18) 100%)",
+                    }}
+                  />
                   <div className="relative z-10">
                     <p className="text-[11px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
                       Featured
