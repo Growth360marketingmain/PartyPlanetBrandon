@@ -101,7 +101,7 @@ export const GroupedShopNavBar = () => {
       className="flex w-full items-stretch justify-between h-full"
       onMouseLeave={scheduleClose}
     >
-      <ul className="flex items-stretch gap-0.5">
+      <ul className="flex items-stretch gap-0.5 pl-4">
         {loading && hubs.length === 0 && (
           <li className="flex items-center px-5 text-[13px] text-background/70">
             Loading…
@@ -134,21 +134,21 @@ export const GroupedShopNavBar = () => {
                 }}
                 aria-expanded={isOpen}
                 aria-haspopup={hasChildren ? "true" : undefined}
-                className={`group/trigger relative inline-flex h-12 items-center gap-1.5 px-4 text-[11.5px] font-bold uppercase tracking-[0.14em] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/60 ${
-                  isOpen ? "text-background" : "text-background/85 hover:text-background"
+                className={`group/trigger relative inline-flex h-full items-center gap-1.5 px-4 text-[11.5px] font-extrabold uppercase tracking-[0.16em] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 ${
+                  isOpen ? "text-background" : "text-background/90 hover:text-background"
                 }`}
               >
                 <span>{hub.name.replace(/&amp;/g, "&")}</span>
                 {hasChildren && (
                   <ChevronDown
-                    className={`h-3 w-3 transition-transform duration-300 ${isOpen ? "rotate-180 opacity-100" : "opacity-70 group-hover/trigger:opacity-100"}`}
+                    className={`h-3 w-3 text-gold transition-transform duration-300 ${isOpen ? "rotate-180 opacity-100" : "opacity-90 group-hover/trigger:opacity-100"}`}
                     aria-hidden
                   />
                 )}
                 {/* Animated underline — draws left-to-right on hover/open */}
                 <span
                   aria-hidden
-                  className={`pointer-events-none absolute inset-x-3 bottom-1.5 h-[2px] origin-left rounded-full bg-background/95 transition-transform duration-300 ease-out ${
+                  className={`pointer-events-none absolute inset-x-3 bottom-2 h-[2px] origin-left rounded-full bg-gold transition-transform duration-300 ease-out ${
                     isOpen ? "scale-x-100" : "scale-x-0 group-hover/trigger:scale-x-100"
                   }`}
                 />
@@ -159,36 +159,32 @@ export const GroupedShopNavBar = () => {
       </ul>
 
       {/* Right side — Studio links (visually separated from category nav) */}
-      <div className="flex items-center gap-2 pl-3 pr-1">
-        <span
-          aria-hidden
-          className="mr-1 h-7 w-px bg-gradient-to-b from-transparent via-background/35 to-transparent"
-        />
+      <div className="flex items-center gap-2.5 pl-4 pr-1">
+        <span aria-hidden className="mr-1 h-7 w-px bg-gradient-to-b from-transparent via-gold/40 to-transparent" />
         <Link
           to="/balloon-book"
-          className="group relative inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-background/35 bg-background/[0.08] pl-3 pr-4 text-[11.5px] font-bold uppercase tracking-[0.16em] text-background backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-background hover:bg-background hover:text-foreground hover:shadow-[0_12px_24px_-12px_rgba(0,0,0,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/70"
+          className="group relative block rounded-full p-[2px] transition-transform duration-300 hover:-translate-y-0.5"
+          style={{ background: "linear-gradient(135deg, hsl(var(--gold)) 0%, hsl(44 70% 78%) 50%, hsl(var(--gold)) 100%)" }}
         >
-          <span className="grid h-5 w-5 place-items-center rounded-full bg-background/20 text-background transition-colors group-hover:bg-party-green group-hover:text-background">
-            <BookOpen className="h-3 w-3" aria-hidden strokeWidth={2.5} />
+          <span className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full bg-background pl-2 pr-4 text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-party-green-deep">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-party-green text-background">
+              <BookOpen className="h-3 w-3" aria-hidden strokeWidth={2.5} />
+            </span>
+            Balloon Book
           </span>
-          Balloon Book
         </Link>
         <Link
           to="/balloon-menu"
-          className="group relative inline-flex h-9 items-center gap-2 overflow-hidden whitespace-nowrap rounded-full pl-3 pr-4 text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-foreground shadow-[0_8px_22px_-10px_rgba(0,0,0,0.5)] ring-1 ring-background/40 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.55)] hover:ring-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/80"
-          style={{
-            backgroundImage:
-              "linear-gradient(135deg, hsl(var(--background)) 0%, hsl(var(--background)) 55%, hsl(var(--sage-soft)) 100%)",
-          }}
+          className="group relative block rounded-full p-[2px] transition-transform duration-300 hover:-translate-y-0.5"
+          style={{ background: "linear-gradient(135deg, hsl(var(--gold)) 0%, hsl(44 70% 78%) 50%, hsl(var(--gold)) 100%)" }}
         >
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 -left-10 w-10 -skew-x-12 bg-background/70 opacity-0 transition-all duration-500 group-hover:left-[120%] group-hover:opacity-60"
-          />
-          <span className="grid h-5 w-5 place-items-center rounded-full bg-party-green text-background">
-            <ClipboardList className="h-3 w-3" aria-hidden strokeWidth={2.75} />
+          <span className="relative inline-flex h-9 items-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-background pl-2 pr-4 text-[11.5px] font-extrabold uppercase tracking-[0.16em] text-party-green-deep">
+            <span aria-hidden className="pointer-events-none absolute inset-y-0 -left-10 w-10 -skew-x-12 bg-gold/40 opacity-0 transition-all duration-500 group-hover:left-[120%] group-hover:opacity-100" />
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-party-green text-background">
+              <ClipboardList className="h-3 w-3" aria-hidden strokeWidth={2.75} />
+            </span>
+            Balloon Menu
           </span>
-          Balloon Menu
         </Link>
       </div>
 
