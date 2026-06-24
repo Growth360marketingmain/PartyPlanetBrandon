@@ -113,15 +113,15 @@ export const getProductProfile = (p: Product): ProductProfile => {
         kind,
         badge: p.categoryLabel,
         fulfillment: {
-          primary: "Free in-store pickup · Ships nationwide",
-          secondary: "Helium inflation available in store at pickup",
+          primary: "Free in-store pickup",
+          secondary: "Latex bags ship nationwide · foil & inflated balloons are pickup only",
           tone: "pickup",
         },
         highlights: [
           "Premium latex / foil — long float time with helium",
           "Free in-store pickup, ready in 2 hrs",
           "Vivid, photo-ready color match",
-          "Ships nationwide · arrives flat, ready to inflate",
+          "Only latex sold by the bag ships nationwide",
         ],
         showVariants: true,
         showWeight: false,

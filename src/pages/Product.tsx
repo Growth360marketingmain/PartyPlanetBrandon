@@ -719,7 +719,7 @@ const Product = () => {
                     if (isMylar) {
                       return (
                         <p className="text-[11.5px] leading-snug text-foreground/65">
-                          In stock — eligible for <span className="font-semibold text-foreground">shipping or local pickup</span>. Switch to Inflated for in-store pickup with helium fill.
+                          In stock — <span className="font-semibold text-foreground">local pickup only</span>. Foil/mylar balloons can't be shipped. Switch to Inflated for in-store helium fill.
                         </p>
                       );
                     }
@@ -755,9 +755,9 @@ const Product = () => {
                   <ul className="divide-y divide-border-subtle overflow-hidden rounded-xl bg-muted/30 ring-1 ring-border-subtle">
                     <li className="flex items-start gap-2.5 px-3 py-2.5">
                       <Truck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage" strokeWidth={2.25} />
-                      <p className="text-[11.5px] leading-snug text-foreground/70">
-                        <span className="font-semibold text-foreground">Non-inflated</span> — ships nationwide or pickup in-store.
-                      </p>
+                       <p className="text-[11.5px] leading-snug text-foreground/70">
+                         <span className="font-semibold text-foreground">Non-inflated</span> — local pickup only (mylar/foil can't be shipped).
+                       </p>
                     </li>
                     <li className="flex items-start gap-2.5 px-3 py-2.5">
                       <Store className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[hsl(var(--logo-pink))]" strokeWidth={2.25} />
@@ -832,9 +832,9 @@ const Product = () => {
                   <ul className="mt-1 flex flex-col gap-2 text-[12.5px] text-foreground/70">
                     <li className="inline-flex items-center gap-2">
                       <Truck className="h-4 w-4 text-foreground/60" strokeWidth={1.75} />
-                      {profile.fulfillment.tone === "pickup"
-                        ? "Local pickup only for this item"
-                        : "Ships nationwide · free over $50"}
+                       {profile.fulfillment.tone === "pickup"
+                         ? "Local pickup only for this item"
+                         : "Ships nationwide"}
                     </li>
                     <li className="inline-flex items-center gap-2">
                       <ShieldOff className="h-4 w-4 text-foreground/60" strokeWidth={1.75} />
