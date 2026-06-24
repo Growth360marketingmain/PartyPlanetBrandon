@@ -25,6 +25,7 @@ type DisplayCategory = {
   count: number;
   Icon: typeof DEFAULT_HUB_ICON;
   tone: Tone;
+  image?: string;
 };
 
 const TONES: Tone[] = [
@@ -80,6 +81,7 @@ const PopularCategories = () => {
       count: h.descendant_product_count,
       Icon: HUB_ICONS[h.slug] ?? DEFAULT_HUB_ICON,
       tone: TONES[i % TONES.length],
+      image: HUB_IMAGE_OVERRIDES[h.slug],
     }));
   }, [tree]);
 
