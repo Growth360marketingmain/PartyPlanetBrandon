@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  Check, ChevronDown, Loader2, Plus, X, Sparkles,
+  Check, ChevronDown, Loader2, Plus, Minus, X, Sparkles,
   ShoppingBasket, Scale, Wand2, CircleDot, Star, Truck, Store,
   ClipboardCheck, MapPin,
 } from "lucide-react";
