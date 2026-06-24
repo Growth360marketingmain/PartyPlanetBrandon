@@ -18,7 +18,7 @@ export const ProductTabs = ({ product }: { product: Product }) => {
       ? {
           icon: Truck,
           title: "Pickup or local delivery",
-          body: "Inflated balloons and bouquets are pickup only. Only latex sold by the bag can ship.",
+          body: "Inflated balloons and bouquets are local pickup only. Flat/uninflated mylar and latex sold by the bag ship nationwide.",
         }
       : {
           icon: Truck,
@@ -97,7 +97,7 @@ export const ProductTabs = ({ product }: { product: Product }) => {
             </p>
             {isBalloon && (
               <p className="mt-3">
-                Only latex balloons sold by the bag ship nationwide. Foil/mylar and any inflated balloons are local pickup only.
+                Inflated balloons and bouquets are local pickup only. Flat/uninflated mylar and latex sold by the bag ship nationwide.
               </p>
             )}
           </div>
