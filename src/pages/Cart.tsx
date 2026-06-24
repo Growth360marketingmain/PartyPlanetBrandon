@@ -149,7 +149,7 @@ const Cart = () => {
               </section>
 
               {upsells.length > 0 && (
-                <section className="lg:col-span-1">
+                <section className="lg:col-start-1 lg:row-start-2">
                   <CartUpsell products={upsells} title="Complete your order" />
                 </section>
               )}
