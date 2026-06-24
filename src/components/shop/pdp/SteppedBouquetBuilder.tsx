@@ -131,7 +131,7 @@ function isStepDone(s: StepKind, rule: BouquetRule, sel: SteppedSelection): bool
       }
       return sel.topper.length >= rule.topper_count;
     case "star": return sel.stars.length >= rule.star_count;
-    case "latex": return sel.latex.length === rule.latex_count;
+    case "latex": return sel.latex.length >= 1;
     case "treatment": return sel.treatment !== null;
     case "weight": return sel.weight.length >= rule.weight_count;
     case "bag": return true;
@@ -164,23 +164,16 @@ export function steppedProgress(rule: BouquetRule, sel: SteppedSelection): { don
 
 /** Add-on price totals for cart pricing. */
 export function steppedExtras(rule: BouquetRule, sel: SteppedSelection) {
-  const bagTotal = rule.bag_included ? rule.bag_unit_price * rule.bag_count : 0;
+  // Bouquets are flat-priced — the only upcharge is treatment.
+  const bagTotal = 0;
   const treatmentTotal = sel.treatment && rule.treatment_enabled
-    ? rule.treatment_flat_price + rule.treatment_per_balloon_price * sel.latex.length
+    ? rule.treatment_flat_price + rule.treatment_per_balloon_price * (rule.latex_count || 0)
     : 0;
   return { bagTotal, treatmentTotal, total: bagTotal + treatmentTotal };
 }
 
-/** Group latex by item id with counts (used by preview + summary). */
-export function steppedLatexGroups(sel: SteppedSelection): { item: SlotItem; count: number }[] {
-  const map = new Map<string, { item: SlotItem; count: number }>();
-  for (const it of sel.latex) {
-    const g = map.get(it.id);
-    if (g) g.count += 1;
-    else map.set(it.id, { item: it, count: 1 });
-  }
-  return [...map.values()];
-}
+/** Kept for backwards compat with preview components — latex is now color-only, so this is unused. */
+export function steppedLatexGroups(_sel: SteppedSelection): never[] { return []; }
 
 /** Convert selection → cart line item meta. */
 export function steppedSelectionToCartMeta(rule: BouquetRule, sel: SteppedSelection) {
@@ -202,11 +195,10 @@ export function steppedSelectionToCartMeta(rule: BouquetRule, sel: SteppedSelect
     });
   }
   if (sel.latex.length) {
-    const groups = steppedLatexGroups(sel);
     meta.push({
       key: "latex",
-      label: `Latex balloons (${sel.latex.length})`,
-      value: groups.map((g) => (g.count > 1 ? `${g.count}× ${g.item.name}` : g.item.name)).join(", "),
+      label: "Latex colors",
+      value: sel.latex.join(", "),
     });
   }
   if (sel.weight.length) {
@@ -216,14 +208,19 @@ export function steppedSelectionToCartMeta(rule: BouquetRule, sel: SteppedSelect
     meta.push({
       key: "bag",
       label: `Transport bag × ${rule.bag_count}`,
-      value: `+$${(rule.bag_unit_price * rule.bag_count).toFixed(2)} (required)`,
+      value: "Included",
     });
   }
   if (rule.treatment_enabled) {
+    const treatmentTotal = sel.treatment
+      ? rule.treatment_flat_price + rule.treatment_per_balloon_price * (rule.latex_count || 0)
+      : 0;
     meta.push({
       key: "treatment",
       label: "Treatment",
-      value: sel.treatment ? "Hi-Float (up to 3 days)" : "None (6–8 hours)",
+      value: sel.treatment
+        ? `Hi-Float (up to 3 days)${treatmentTotal > 0 ? ` · +$${treatmentTotal.toFixed(2)}` : ""}`
+        : "None (6–8 hours)",
     });
   }
   if (sel.fulfillment) {
