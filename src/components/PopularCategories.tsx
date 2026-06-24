@@ -5,10 +5,13 @@ import { useLiveWooCategories } from "@/lib/woo/useLiveWooCategories";
 import { HUB_ICONS, DEFAULT_HUB_ICON } from "@/lib/nav/hubIcons";
 import pirateAsset from "@/assets/pirate.png.asset.json";
 import balloonsAsset from "@/assets/balloons.png.asset.json";
+import cakeAsset from "@/assets/cake.png.asset.json";
 
 const HUB_IMAGE_OVERRIDES: Record<string, string> = {
   costumes: pirateAsset.url,
   balloons: balloonsAsset.url,
+  birthdays: cakeAsset.url,
+  "birthday-party": cakeAsset.url,
 };
 
 type Tone = {
