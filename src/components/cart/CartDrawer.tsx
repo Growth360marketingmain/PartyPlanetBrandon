@@ -4,10 +4,9 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useCart, useUpsellProduct, useLiveStock, buildWooCheckoutUrl } from "@/lib/woo";
 import CartLineItem from "./CartLineItem";
 import CartUpsell from "./CartUpsell";
-import FreeShippingBar from "./FreeShippingBar";
 
 export const CartDrawer = () => {
-  const { isOpen, close, items, subtotal, freeShippingThreshold, count } = useCart();
+  const { isOpen, close, items, subtotal, count } = useCart();
   // Subscribe to realtime stock for every product currently in the cart.
   const live = useLiveStock(items.map((i) => Number(i.productId)).filter(Number.isFinite));
   const upsell = useUpsellProduct(items.map((i) => i.productId));
@@ -57,8 +56,7 @@ export const CartDrawer = () => {
         ) : (
           <>
             <div className="flex-1 overflow-y-auto px-5 py-4">
-              <FreeShippingBar subtotal={subtotal} threshold={freeShippingThreshold} />
-              <ul className="mt-4 space-y-4">
+              <ul className="space-y-4">
                 {items.map((item) => (
                   <CartLineItem
                     key={`${item.productId}-${item.variantSummary ?? ""}`}
@@ -78,7 +76,7 @@ export const CartDrawer = () => {
               <div className="mb-3 flex items-center gap-2 rounded-full bg-sage-soft/70 px-3 py-1.5 ring-1 ring-sage/15">
                 <Truck className="h-3.5 w-3.5 text-sage" aria-hidden />
                 <span className="text-[12px] font-semibold text-foreground/80">
-                  Local delivery starting at $30 across Tampa Bay
+                  Local delivery available on balloon bouquets across Tampa Bay
                 </span>
               </div>
               <div className="mb-3 flex items-center justify-between text-[14px]">
