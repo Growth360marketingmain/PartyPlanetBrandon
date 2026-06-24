@@ -37,12 +37,13 @@ const PICKUP_TIMES = [
   "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM",
 ];
 
-const DELIVERY_WINDOWS = [
-  "9:00 AM - 11:00 AM",
-  "11:00 AM - 1:00 PM",
-  "1:00 PM - 3:00 PM",
-  "3:00 PM - 5:00 PM",
-  "5:00 PM - 7:00 PM",
+// 2-hour delivery windows — values are 24h "HH:MM" start times sent to the backend.
+const DELIVERY_WINDOWS: { value: string; label: string }[] = [
+  { value: "09:00", label: "9:00 AM - 11:00 AM" },
+  { value: "11:00", label: "11:00 AM - 1:00 PM" },
+  { value: "13:00", label: "1:00 PM - 3:00 PM" },
+  { value: "15:00", label: "3:00 PM - 5:00 PM" },
+  { value: "17:00", label: "5:00 PM - 7:00 PM" },
 ];
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
