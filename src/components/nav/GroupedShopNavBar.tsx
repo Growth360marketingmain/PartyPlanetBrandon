@@ -168,9 +168,9 @@ export const GroupedShopNavBar = () => {
                 }}
                 aria-expanded={isOpen}
                 aria-haspopup={hasChildren ? "true" : undefined}
-                className={`group/trigger relative inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[12.5px] font-extrabold tracking-[-0.005em] whitespace-nowrap transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/50 ${
+                className={`group/trigger relative inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[12.5px] font-extrabold tracking-[-0.005em] whitespace-nowrap transition-[background-color,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/50 ${
                   isOpen
-                    ? "bg-[hsl(214,88%,52%)]/10 text-[hsl(220,55%,18%)]"
+                    ? "bg-[hsl(214,88%,52%)]/[0.10] text-[hsl(220,60%,12%)]"
                     : "text-[hsl(220,55%,18%)] hover:bg-[hsl(var(--nav-surface-hover))] hover:text-[hsl(220,60%,12%)]"
                 }`}
               >
@@ -179,18 +179,16 @@ export const GroupedShopNavBar = () => {
                     src={hub.slug === "costumes" ? costumeMask.url : partyPopper.url}
                     alt=""
                     aria-hidden
-                    className={`h-[18px] w-[18px] object-contain transition-all duration-200 ${
-                      isOpen
-                        ? "scale-110"
-                        : "group-hover/trigger:scale-110 group-hover/trigger:rotate-[8deg]"
+                    className={`h-[18px] w-[18px] object-contain transition-transform duration-200 ease-out ${
+                      isOpen ? "scale-105" : "group-hover/trigger:scale-105"
                     }`}
                   />
                 ) : (
                   <Icon
-                    className={`h-[15px] w-[15px] transition-all duration-200 ${
+                    className={`h-[15px] w-[15px] transition-[color,transform] duration-200 ease-out ${
                       isOpen
-                        ? "text-sage scale-110"
-                        : "text-[hsl(214,75%,45%)] group-hover/trigger:text-sage group-hover/trigger:scale-110 group-hover/trigger:rotate-[8deg]"
+                        ? "text-sage scale-105"
+                        : "text-[hsl(214,75%,45%)] group-hover/trigger:text-sage group-hover/trigger:scale-105"
                     }`}
                     aria-hidden
                     strokeWidth={2.25}
@@ -291,11 +289,11 @@ function HubPanel({
         left: anchorLeft,
         width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
         transitionProperty: "opacity, transform",
-        transitionDuration: "260ms",
-        transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
+        transitionDuration: isOpen ? "240ms" : "160ms",
+        transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
         transformOrigin: "top left",
         opacity: isOpen ? 1 : 0,
-        transform: isOpen ? "translateY(0) scale(1)" : "translateY(-6px) scale(0.985)",
+        transform: isOpen ? "translateY(0) scale(1)" : "translateY(-4px) scale(0.99)",
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
