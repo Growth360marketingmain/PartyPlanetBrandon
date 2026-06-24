@@ -23,25 +23,17 @@ export default function BouquetPreview({
 }) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const topper = selection.topper[0] ?? null;
-  const latexGroups: { id: string; image: string | null; name: string; count: number }[] = [];
-  const seen = new Map<string, number>();
-  for (const it of selection.latex) {
-    const idx = seen.get(it.id);
-    if (idx == null) {
-      seen.set(it.id, latexGroups.length);
-      latexGroups.push({ id: it.id, image: it.image ?? null, name: it.name, count: 1 });
-    } else {
-      latexGroups[idx].count += 1;
-    }
-  }
+  const latexColors: string[] = selection.latex;
   const weight = selection.weight[0] ?? null;
-  const hasAnyPick = !!topper || latexGroups.length > 0 || !!weight;
+  const hasAnyPick = !!topper || latexColors.length > 0 || !!weight;
 
   const slots: {
     key: string;
     label: string;
     icon: JSX.Element;
     item: { image: string | null; name: string } | null;
+    /** For latex color chips — render a solid swatch instead of an image. */
+    swatchHex?: string;
     badge?: string;
   }[] = [
     {
@@ -50,13 +42,13 @@ export default function BouquetPreview({
       icon: <Sparkles className="h-3.5 w-3.5" />,
       item: topper ? { image: topper.image, name: topper.name } : null,
     },
-    ...(latexGroups.length > 0
-      ? latexGroups.map((g, i) => ({
-          key: `latex-${g.id}-${i}`,
+    ...(latexColors.length > 0
+      ? latexColors.map((c, i) => ({
+          key: `latex-${c}-${i}`,
           label: "Latex",
           icon: <CircleDot className="h-3.5 w-3.5" />,
-          item: { image: g.image, name: g.name },
-          badge: g.count > 1 ? `×${g.count}` : undefined,
+          item: { image: null, name: c },
+          swatchHex: latexHexForName(c),
         }))
       : [
           {
@@ -92,7 +84,13 @@ export default function BouquetPreview({
               }
             >
               <span className="relative block h-full w-full overflow-hidden rounded-[6px] bg-bg-warm">
-                {slot.item?.image ? (
+                {slot.swatchHex ? (
+                  <span
+                    aria-hidden
+                    className="block h-full w-full"
+                    style={{ backgroundColor: slot.swatchHex }}
+                  />
+                ) : slot.item?.image ? (
                   <img
                     src={slot.item.image}
                     alt={slot.item.name}
