@@ -393,16 +393,16 @@ const Checkout = () => {
                 <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                   <h2 className="text-[15px] font-bold text-foreground">Contact information</h2>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    <Field label="First name" error={errors.firstName}>
+                    <Field label="First name" error={errors.firstName} name="firstName">
                       <Input value={form.firstName} onChange={(e) => set("firstName", e.target.value)} autoComplete="given-name" maxLength={60} />
                     </Field>
-                    <Field label="Last name" error={errors.lastName}>
+                    <Field label="Last name" error={errors.lastName} name="lastName">
                       <Input value={form.lastName} onChange={(e) => set("lastName", e.target.value)} autoComplete="family-name" maxLength={60} />
                     </Field>
-                    <Field label="Email" error={errors.email}>
+                    <Field label="Email" error={errors.email} name="email">
                       <Input type="email" value={form.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" maxLength={255} />
                     </Field>
-                    <Field label="Phone" error={errors.phone}>
+                    <Field label="Phone" error={errors.phone} name="phone">
                       <Input type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel" maxLength={20} />
                     </Field>
                   </div>
