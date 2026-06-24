@@ -398,27 +398,16 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         }
 
         if (step.kind === "latex") {
-          const groups = steppedLatexGroups(selection);
+          const palette = rule.latex_color_families;
           return (
             <Step key="latex" n={n} title="Pick your latex balloons"
-              subtitle={`${selection.latex.length}/${rule.latex_count} balloons · up to ${rule.max_latex_colors} different colors`}
+              subtitle="Choose the colors you want — we'll mix them into your bouquet"
               icon={<CircleDot className="h-4 w-4" />} done={done} active={active}>
-              <QtyPicker
-                groups={groups}
-                totalSelected={selection.latex.length}
-                totalMax={rule.latex_count}
-                maxStyles={rule.max_latex_colors}
-                placeholder="Pick a balloon"
-                onAdd={() => setPicker({ kind: "latex" })}
-                onSetQty={setLatexQty}
+              <LatexColorPicker
+                palette={palette}
+                selected={selection.latex}
+                onToggle={toggleLatexColor}
               />
-              {selection.latex.length !== rule.latex_count && selection.latex.length > 0 && (
-                <p className="mt-2 text-[11.5px] font-medium text-foreground/65">
-                  {selection.latex.length < rule.latex_count
-                    ? `Add ${rule.latex_count - selection.latex.length} more to total exactly ${rule.latex_count}.`
-                    : `Remove ${selection.latex.length - rule.latex_count} to total exactly ${rule.latex_count}.`}
-                </p>
-              )}
             </Step>
           );
         }
@@ -435,7 +424,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
                 ].map((opt) => {
                   const selected = selection.treatment === opt.key;
                   const surcharge = opt.key && rule.treatment_per_balloon_price
-                    ? rule.treatment_per_balloon_price * selection.latex.length : 0;
+                    ? rule.treatment_per_balloon_price * (rule.latex_count || 0) : 0;
                   return (
                     <button key={String(opt.key)} type="button"
                       onClick={() => set({ treatment: opt.key })}
