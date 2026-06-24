@@ -403,6 +403,8 @@ const Product = () => {
           customizations: meta,
           quantity: qty,
           eligibleForLocalDelivery: true,
+          category: product.category,
+          categorySlugs: product.categorySlugs,
         });
         return;
       }
@@ -424,6 +426,8 @@ const Product = () => {
         customizations: meta,
         quantity: qty,
         eligibleForLocalDelivery: true,
+        category: product.category,
+        categorySlugs: product.categorySlugs,
       });
       return;
     }
@@ -443,6 +447,8 @@ const Product = () => {
       quantity: safeQty,
       eligibleForLocalDelivery:
         isBouquetCategory && !(isMylar && inflation === "inflated"),
+      category: product.category,
+      categorySlugs: product.categorySlugs,
       ...(isMylar
         ? {
             customizations: [
