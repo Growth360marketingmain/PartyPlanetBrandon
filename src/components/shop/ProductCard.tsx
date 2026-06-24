@@ -79,6 +79,8 @@ export const ProductCard = ({
       image: product.images[0],
       price: effectivePrice,
       quantity: 1,
+      category: product.category,
+      categorySlugs: product.categorySlugs,
     });
   };
 
