@@ -196,7 +196,7 @@ export const GroupedShopNavBar = () => {
                     strokeWidth={2.25}
                   />
                 )}
-                <span>{hub.name.replace(/&amp;/g, "&")}</span>
+                <span>{decodeEntities(hub.name)}</span>
                 {hasChildren && (
                   <ChevronDown
                     className={`h-3 w-3 text-[hsl(218,30%,40%)]/60 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
@@ -299,7 +299,7 @@ function HubPanel({
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
-      className="fixed z-40 overflow-hidden rounded-[20px] border border-[rgba(6,37,74,0.08)] bg-white text-foreground shadow-[0_24px_70px_rgba(3,26,54,0.16)]"
+      className="fixed z-40 overflow-hidden rounded-[22px] border border-[rgba(6,37,74,0.06)] bg-white/95 text-foreground shadow-[0_30px_80px_-20px_rgba(3,26,54,0.22),0_8px_24px_-12px_rgba(3,26,54,0.10)] backdrop-blur-xl supports-[backdrop-filter]:bg-white/85"
     >
       {hub && (
         <div className="grid grid-cols-12 gap-0 bg-white">
@@ -338,24 +338,22 @@ function HubPanel({
                       <ul className="space-y-1 flex-1">
                         {col.map((child) => {
                           const Icon = subcategoryIcon(hub.slug, child.slug);
-                          const color = colorForSlug(child.slug);
                           return (
                             <li key={child.slug}>
                               <Link
                                 to={categoryHref(hub.slug, child.slug)}
                                 onClick={onClose}
-                                className="group/link flex min-h-[40px] items-center gap-3 rounded-lg pl-1 pr-2 text-[14px] font-semibold text-[#07192f] transition-colors duration-150 hover:text-[hsl(155,42%,38%)]"
+                                className="group/link flex min-h-[40px] items-center gap-3 rounded-lg -mx-1 px-2 text-[14px] font-semibold text-[#07192f] transition-all duration-150 ease-out hover:bg-[hsl(155,42%,38%)]/[0.06] hover:text-[hsl(155,48%,28%)]"
                               >
                                 <span
                                   aria-hidden
-                                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center"
-                                  style={{ color }}
+                                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-[hsl(155,42%,38%)]/70 transition-colors duration-150 group-hover/link:text-[hsl(155,48%,28%)]"
                                 >
                                   <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
                                 </span>
                                 <span className="flex-1 truncate">{cleanName(child.name)}</span>
                                 {child.descendant_product_count > 0 && (
-                                  <span className="shrink-0 text-[12px] font-semibold tabular-nums text-[#97a2af]">
+                                  <span className="shrink-0 text-[11.5px] font-semibold tabular-nums text-[#97a2af] transition-colors group-hover/link:text-[hsl(155,48%,28%)]/80">
                                     {child.descendant_product_count}
                                   </span>
                                 )}
@@ -364,16 +362,6 @@ function HubPanel({
                           );
                         })}
                       </ul>
-
-                      {/* Column footer */}
-                      <Link
-                        to={categoryHref(hub.slug)}
-                        onClick={onClose}
-                        className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-[hsl(155,42%,38%)] hover:text-[hsl(155,48%,28%)]"
-                      >
-                        Shop {colLabels[ci]}
-                        <ArrowRight className="h-3 w-3" />
-                      </Link>
                     </div>
                   );
                 })}
