@@ -94,6 +94,10 @@ const LATEX_EXCLUDE_PATTERNS = [
   /graduat/i,
   /\bbaby\b.*(shower|boy|girl)/i,
 ];
+function filterImageless(items: SlotItem[]): SlotItem[] {
+  return items.filter((p) => !!p.image);
+}
+
 function filterLatexPool(items: SlotItem[]): SlotItem[] {
   return items.filter((p) => {
     if (!p.image) return false;
@@ -275,7 +279,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         fetchProductsFromCategories(rule.weight_category_slugs),
         fetchProductsFromCategories(rule.latex_category_slugs),
       ]);
-      setItems({ topper: t, star: s, weight: w, latex: filterLatexPool(l) });
+      setItems({ topper: filterImageless(t), star: filterImageless(s), weight: filterImageless(w), latex: filterLatexPool(l) });
       setLoading(false);
     })();
   }, [
