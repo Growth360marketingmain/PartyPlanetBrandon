@@ -22,7 +22,6 @@ import {
   useCart,
   useFulfillment,
   useUpsellProducts,
-  buildWooCheckoutUrl,
 } from "@/lib/woo";
 import CartUpsell from "@/components/cart/CartUpsell";
 import { Input } from "@/components/ui/input";
@@ -339,18 +338,8 @@ const Checkout = () => {
         window.location.assign(data.url);
         return;
       }
-      const fallback = buildWooCheckoutUrl(items, {
-        fulfillment: method,
-        zip,
-        contact,
-        shipping,
-        pickup,
-        delivery,
-        couponCode: coupon?.code,
-        returnPath: `/order-confirmation?ref=${encodeURIComponent(reference)}`,
-        notes: form.notes || undefined,
-      });
-      window.location.assign(fallback);
+      setSubmitError("We couldn't open the payment page. Please try again or call the store to complete your order.");
+      setSubmitting(false);
     } catch {
       setSubmitError("We couldn't open the payment page. Please try again or call the store to complete your order.");
       setSubmitting(false);
