@@ -689,64 +689,6 @@ function PickGrid({
   );
 }
 
-/** Color-swatch picker for latex. No counts — just multi-select colors. */
-function LatexColorPicker({
-  palette, selected, onToggle,
-}: {
-  palette: string[];
-  selected: string[];
-  onToggle: (color: string) => void;
-}) {
-  if (!palette.length) {
-    return (
-      <p className="rounded-xl border border-dashed border-border-subtle bg-cream/30 px-3.5 py-3 text-[12px] text-foreground/55">
-        No latex colors are configured for this bouquet yet.
-      </p>
-    );
-  }
-  return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-        {palette.map((color) => {
-          const isSelected = selected.includes(color);
-          const hex = latexHex(color);
-          const isLight = ["white","ivory","mint","lavender","silver","pink","yellow","gold","rose gold"].includes(color.toLowerCase());
-          return (
-            <button
-              key={color}
-              type="button"
-              onClick={() => onToggle(color)}
-              aria-pressed={isSelected}
-              className={"group relative flex flex-col items-center gap-1.5 rounded-xl border-2 p-2.5 text-center transition-all " +
-                (isSelected
-                  ? "border-foreground bg-foreground/[0.03] shadow-[0_4px_14px_-6px_hsl(var(--foreground)/0.25)]"
-                  : "border-border-subtle bg-background hover:border-foreground/40")}
-            >
-              <span
-                className={"relative flex h-12 w-12 items-center justify-center rounded-full ring-1 " +
-                  (isLight ? "ring-foreground/15" : "ring-foreground/10")}
-                style={{ backgroundColor: hex }}
-              >
-                {isSelected && (
-                  <Check
-                    className={"h-5 w-5 " + (isLight ? "text-foreground" : "text-white")}
-                    strokeWidth={3}
-                  />
-                )}
-              </span>
-              <span className="text-[11.5px] font-semibold leading-tight tracking-[-0.005em] text-foreground">{color}</span>
-            </button>
-          );
-        })}
-      </div>
-      <p className="rounded-xl border border-border-subtle/70 bg-cream/30 px-3.5 py-2.5 text-[11.5px] text-foreground/65">
-        <span className="font-bold text-foreground tabular-nums">{selected.length}</span> color{selected.length === 1 ? "" : "s"} selected
-        {selected.length > 0 && <span className="text-foreground/45"> · {selected.join(", ")}</span>}
-      </p>
-    </div>
-  );
-}
-
 /** Quantity-based picker (used for stars). */
 function QtyPicker({
   groups, totalSelected, totalMax, maxStyles, placeholder, onAdd, onSetQty,
