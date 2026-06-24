@@ -719,7 +719,7 @@ const Product = () => {
                     if (isMylar) {
                       return (
                         <p className="text-[11.5px] leading-snug text-foreground/65">
-                          In stock — <span className="font-semibold text-foreground">local pickup only</span>. Foil/mylar balloons can't be shipped. Switch to Inflated for in-store helium fill.
+                          In stock — flat/uninflated ships nationwide or pick up in store. Switch to Inflated for in-store helium fill (<span className="font-semibold text-foreground">pickup only</span>).
                         </p>
                       );
                     }
@@ -756,7 +756,7 @@ const Product = () => {
                     <li className="flex items-start gap-2.5 px-3 py-2.5">
                       <Truck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage" strokeWidth={2.25} />
                        <p className="text-[11.5px] leading-snug text-foreground/70">
-                         <span className="font-semibold text-foreground">Non-inflated</span> — local pickup only (mylar/foil can't be shipped).
+                         <span className="font-semibold text-foreground">Non-inflated (flat)</span> — ships nationwide or free in-store pickup.
                        </p>
                     </li>
                     <li className="flex items-start gap-2.5 px-3 py-2.5">
