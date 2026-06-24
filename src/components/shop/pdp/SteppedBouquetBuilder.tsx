@@ -182,8 +182,25 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
   return (
     <div className="space-y-3">
       {loading && (
-        <div className="flex items-center gap-2 rounded-2xl border border-border-subtle bg-cream/40 p-4 text-[12.5px] text-foreground/60">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading balloons…
+        <div className="space-y-3" aria-hidden>
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className="overflow-hidden rounded-2xl border border-border-subtle/70 bg-background"
+            >
+              <div className="flex items-center gap-3.5 px-4 py-4">
+                <div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-foreground/5" />
+                <div className="flex-1 space-y-1.5">
+                  <div className="h-3.5 w-44 animate-pulse rounded bg-foreground/5" />
+                  <div className="h-2.5 w-32 animate-pulse rounded bg-foreground/5" />
+                </div>
+                <div className="h-4 w-4 animate-pulse rounded-full bg-foreground/5" />
+              </div>
+            </div>
+          ))}
+          <p className="flex items-center justify-center gap-1.5 pt-1 text-[11px] text-foreground/45">
+            <Loader2 className="h-3 w-3 animate-spin" /> Loading your balloon options…
+          </p>
         </div>
       )}
 
