@@ -79,6 +79,29 @@ function toSlotItem(p: any): SlotItem {
   } as SlotItem;
 }
 
+/** Exclude assortments, message/printed balloons, and items without an image from the latex pool. */
+const LATEX_EXCLUDE_PATTERNS = [
+  /assort/i,
+  /\bmulti[\s-]?pack\b/i,
+  /happy birthday/i,
+  /\bbirthday\b/i,
+  /congrat/i,
+  /anniversary/i,
+  /thank you/i,
+  /get well/i,
+  /welcome/i,
+  /retire/i,
+  /graduat/i,
+  /\bbaby\b.*(shower|boy|girl)/i,
+];
+function filterLatexPool(items: SlotItem[]): SlotItem[] {
+  return items.filter((p) => {
+    if (!p.image) return false;
+    const name = p.name || "";
+    return !LATEX_EXCLUDE_PATTERNS.some((re) => re.test(name));
+  });
+}
+
 /* ─────────────────────────  Step config helpers  ───────────────────────── */
 
 type StepKind =
