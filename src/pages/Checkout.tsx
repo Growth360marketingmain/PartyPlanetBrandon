@@ -166,6 +166,7 @@ const Checkout = () => {
   const [form, setForm] = useState<FormState>(() => loadStoredForm(zip));
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Promo state
   const [promoInput, setPromoInput] = useState("");
@@ -204,6 +205,7 @@ const Checkout = () => {
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
+    setSubmitError(null);
   };
 
   const applyCoupon = async () => {
@@ -246,9 +248,10 @@ const Checkout = () => {
     setPromoError(null);
   };
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0) return;
+    setSubmitError(null);
     const schema = isPickup ? pickupSchema : shippingSchema;
     const result = schema.safeParse(form);
     if (!result.success) {
@@ -271,27 +274,33 @@ const Checkout = () => {
     }
     setSubmitting(true);
     const reference = `PP-${Date.now().toString(36).toUpperCase()}`;
+    const contact = {
+      firstName: form.firstName,
+      lastName: form.lastName,
+      email: form.email,
+      phone: form.phone,
+    };
+    const shipping = isPickup
+      ? undefined
+      : {
+          address1: form.address1,
+          address2: form.address2 || undefined,
+          city: form.city,
+          state: form.state,
+          postcode: form.postcode,
+        };
+    const pickup = isPickup ? { date: form.pickupDate, time: form.pickupTime } : undefined;
+    const delivery = isPickup ? undefined : { date: form.deliveryDate, time: form.deliveryTime };
+    const returnUrl = `${window.location.origin}/order-confirmation?ref=${encodeURIComponent(reference)}`;
+
     saveLastOrder({
       reference,
       placedAt: new Date().toISOString(),
       fulfillment: method,
-      contact: {
-        firstName: form.firstName,
-        lastName: form.lastName,
-        email: form.email,
-        phone: form.phone,
-      },
-      shipping: isPickup
-        ? undefined
-        : {
-            address1: form.address1,
-            address2: form.address2 || undefined,
-            city: form.city,
-            state: form.state,
-            postcode: form.postcode,
-          },
-      pickup: isPickup ? { date: form.pickupDate, time: form.pickupTime } : undefined,
-      delivery: isPickup ? undefined : { date: form.deliveryDate, time: form.deliveryTime },
+      contact,
+      shipping,
+      pickup,
+      delivery,
       notes: form.notes || undefined,
       items: items.map((i) => ({
         name: i.name,
@@ -306,32 +315,46 @@ const Checkout = () => {
       fee,
       total,
     });
-    window.location.href = buildWooCheckoutUrl(items, {
+
+    const payload = {
+      items: items.map((i) => ({
+        productId: i.productId,
+        variationId: i.variationId,
+        quantity: i.quantity,
+      })),
       fulfillment: method,
       zip,
-      contact: {
-        firstName: form.firstName,
-        lastName: form.lastName,
-        email: form.email,
-        phone: form.phone,
-      },
-      shipping: isPickup
-        ? undefined
-        : {
-            address1: form.address1,
-            address2: form.address2 || undefined,
-            city: form.city,
-            state: form.state,
-            postcode: form.postcode,
-          },
-      pickup: isPickup
-        ? { date: form.pickupDate, time: form.pickupTime }
-        : undefined,
-      delivery: isPickup ? undefined : { date: form.deliveryDate, time: form.deliveryTime },
+      contact,
+      shipping,
+      pickup,
+      delivery,
       couponCode: coupon?.code,
-      returnPath: `/order-confirmation?ref=${encodeURIComponent(reference)}`,
+      returnUrl,
       notes: form.notes || undefined,
-    });
+    };
+
+    try {
+      const { data, error } = await supabase.functions.invoke("woo-checkout-url", { body: payload });
+      if (!error && typeof data?.url === "string") {
+        window.location.assign(data.url);
+        return;
+      }
+      const fallback = buildWooCheckoutUrl(items, {
+        fulfillment: method,
+        zip,
+        contact,
+        shipping,
+        pickup,
+        delivery,
+        couponCode: coupon?.code,
+        returnPath: `/order-confirmation?ref=${encodeURIComponent(reference)}`,
+        notes: form.notes || undefined,
+      });
+      window.location.assign(fallback);
+    } catch {
+      setSubmitError("We couldn't open the payment page. Please try again or call the store to complete your order.");
+      setSubmitting(false);
+    }
   };
 
   const minDate = useMemo(() => todayISO(), []);
@@ -646,6 +669,11 @@ const Checkout = () => {
                     {submitting ? "Redirecting…" : "Continue to payment"}
                     <ArrowRight className="h-4 w-4" />
                   </button>
+                  {submitError && (
+                    <p className="mt-2 text-center text-[12px] font-medium text-badge-red">
+                      {submitError}
+                    </p>
+                  )}
                   <Link
                     to="/cart"
                     className="mt-2 flex h-10 w-full items-center justify-center rounded-full text-[12.5px] font-medium text-foreground/65 hover:text-foreground"
