@@ -755,6 +755,69 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_bookings: {
+        Row: {
+          address: string | null
+          city: string | null
+          created_at: string
+          customer_email: string | null
+          customer_name: string | null
+          customer_phone: string | null
+          delivery_date: string
+          distance_miles: number | null
+          id: string
+          notes: string | null
+          postal_code: string | null
+          price_cents: number | null
+          state: string | null
+          status: string
+          updated_at: string
+          window_end: string
+          window_start: string
+          woo_order_id: string | null
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          created_at?: string
+          customer_email?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          delivery_date: string
+          distance_miles?: number | null
+          id?: string
+          notes?: string | null
+          postal_code?: string | null
+          price_cents?: number | null
+          state?: string | null
+          status?: string
+          updated_at?: string
+          window_end: string
+          window_start: string
+          woo_order_id?: string | null
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          created_at?: string
+          customer_email?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          delivery_date?: string
+          distance_miles?: number | null
+          id?: string
+          notes?: string | null
+          postal_code?: string | null
+          price_cents?: number | null
+          state?: string | null
+          status?: string
+          updated_at?: string
+          window_end?: string
+          window_start?: string
+          woo_order_id?: string | null
+        }
+        Relationships: []
+      }
       normalization_dictionary: {
         Row: {
           confidence: number

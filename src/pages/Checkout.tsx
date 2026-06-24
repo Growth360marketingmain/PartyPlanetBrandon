@@ -37,12 +37,13 @@ const PICKUP_TIMES = [
   "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM",
 ];
 
-const DELIVERY_WINDOWS = [
-  "9:00 AM - 11:00 AM",
-  "11:00 AM - 1:00 PM",
-  "1:00 PM - 3:00 PM",
-  "3:00 PM - 5:00 PM",
-  "5:00 PM - 7:00 PM",
+// 2-hour delivery windows — values are 24h "HH:MM" start times sent to the backend.
+const DELIVERY_WINDOWS: { value: string; label: string }[] = [
+  { value: "09:00", label: "9:00 AM - 11:00 AM" },
+  { value: "11:00", label: "11:00 AM - 1:00 PM" },
+  { value: "13:00", label: "1:00 PM - 3:00 PM" },
+  { value: "15:00", label: "3:00 PM - 5:00 PM" },
+  { value: "17:00", label: "5:00 PM - 7:00 PM" },
 ];
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -156,6 +157,14 @@ type AppliedCoupon = {
   freeShipping: boolean;
 };
 
+type DeliveryQuote = {
+  miles: number;
+  priceCents: number;
+  addressKey: string;
+};
+
+type DeliverySlot = { value: string; label: string; available: boolean };
+
 const Checkout = () => {
   const { items, subtotal, count } = useCart();
   const { method, zip, deliveryEligible } = useFulfillment();
@@ -172,6 +181,18 @@ const Checkout = () => {
   const [promoError, setPromoError] = useState<string | null>(null);
   const [promoLoading, setPromoLoading] = useState(false);
   const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+
+  // Delivery quote + slot availability
+  const [quote, setQuote] = useState<DeliveryQuote | null>(null);
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [slots, setSlots] = useState<DeliverySlot[]>(
+    DELIVERY_WINDOWS.map((w) => ({ ...w, available: true })),
+  );
+  const [slotsLoading, setSlotsLoading] = useState(false);
+
+  const addressKey = `${form.address1}|${form.address2}|${form.city}|${form.state}|${form.postcode}`;
+  const quoteValid = quote && quote.addressKey === addressKey;
 
   // Persist form to localStorage on change
   useEffect(() => {
@@ -196,7 +217,12 @@ const Checkout = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subtotal]);
 
-  const baseFee = method === "delivery" && deliveryEligible ? DELIVERY_FEE : 0;
+  const baseFee =
+    method === "delivery" && deliveryEligible
+      ? quoteValid
+        ? quote!.priceCents / 100
+        : DELIVERY_FEE
+      : 0;
   const fee = coupon?.freeShipping ? 0 : baseFee;
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
   const total = Math.max(0, subtotal - discount + fee);
@@ -206,6 +232,77 @@ const Checkout = () => {
     setErrors((e) => ({ ...e, [k]: undefined }));
     setSubmitError(null);
   };
+
+  const getQuote = async () => {
+    setQuoteError(null);
+    const street = form.address1.trim();
+    if (!street || !form.city.trim() || !form.state.trim() || !/^\d{5}$/.test(form.postcode)) {
+      setQuoteError("Fill in your address, city, state and ZIP first.");
+      return;
+    }
+    const fullAddress = `${street}${form.address2 ? ` ${form.address2}` : ""}, ${form.city}, ${form.state} ${form.postcode}`;
+    setQuoteLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("delivery-quote", {
+        body: { address: fullAddress },
+      });
+      if (error || !data) {
+        setQuoteError("Could not calculate delivery. Please try again.");
+        setQuote(null);
+        return;
+      }
+      if (!data.deliverable) {
+        setQuoteError(data.error ?? "Address is outside our delivery area.");
+        setQuote(null);
+        return;
+      }
+      setQuote({ miles: data.miles, priceCents: data.priceCents, addressKey });
+    } catch {
+      setQuoteError("Could not calculate delivery. Please try again.");
+      setQuote(null);
+    } finally {
+      setQuoteLoading(false);
+    }
+  };
+
+  // Refresh slot availability whenever the delivery date changes (and quote is valid).
+  useEffect(() => {
+    if (isPickup || !quoteValid || !form.deliveryDate) return;
+    let cancelled = false;
+    setSlotsLoading(true);
+    // functions.invoke doesn't pass query params on GET — call the function URL directly.
+    const base = import.meta.env.VITE_SUPABASE_URL as string;
+    const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+    fetch(`${base}/functions/v1/delivery-slots?date=${form.deliveryDate}`, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled) return;
+        if (Array.isArray(data?.slots)) {
+          setSlots(
+            data.slots.map((s: any) => ({
+              value: s.start,
+              label: s.label,
+              available: !!s.available,
+            })),
+          );
+          // Clear selection if no longer available
+          const stillOk = data.slots.find(
+            (s: any) => s.start === form.deliveryTime && s.available,
+          );
+          if (form.deliveryTime && !stillOk) {
+            setForm((f) => ({ ...f, deliveryTime: "" }));
+          }
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => !cancelled && setSlotsLoading(false));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.deliveryDate, quoteValid, isPickup]);
 
   const applyCoupon = async () => {
     const code = promoInput.trim();
@@ -271,6 +368,10 @@ const Checkout = () => {
       });
       return;
     }
+    if (!isPickup && !quoteValid) {
+      setSubmitError("Please get a delivery quote for your address first.");
+      return;
+    }
     setSubmitting(true);
     const reference = `PP-${Date.now().toString(36).toUpperCase()}`;
     const contact = {
@@ -289,8 +390,43 @@ const Checkout = () => {
           postcode: form.postcode,
         };
     const pickup = isPickup ? { date: form.pickupDate, time: form.pickupTime } : undefined;
-    const delivery = isPickup ? undefined : { date: form.deliveryDate, time: form.deliveryTime };
+    const windowLabel = DELIVERY_WINDOWS.find((w) => w.value === form.deliveryTime)?.label ?? form.deliveryTime;
+    const delivery = isPickup ? undefined : { date: form.deliveryDate, time: windowLabel };
     const returnUrl = `${window.location.origin}/order-confirmation?ref=${encodeURIComponent(reference)}`;
+
+    // Reserve the delivery slot first so we don't double-book.
+    if (!isPickup) {
+      const { data: reserveData, error: reserveError } = await supabase.functions.invoke(
+        "delivery-reserve",
+        {
+          body: {
+            deliveryDate: form.deliveryDate,
+            windowStart: form.deliveryTime,
+            customerName: `${form.firstName} ${form.lastName}`.trim(),
+            customerEmail: form.email,
+            customerPhone: form.phone,
+            address: `${form.address1}${form.address2 ? ` ${form.address2}` : ""}`,
+            city: form.city,
+            state: form.state,
+            postalCode: form.postcode,
+            distanceMiles: quote!.miles,
+            priceCents: quote!.priceCents,
+            notes: form.notes || undefined,
+          },
+        },
+      );
+      if (reserveError || (reserveData as any)?.error) {
+        const msg = (reserveData as any)?.error ?? "We couldn't reserve that delivery slot. Please pick another window.";
+        setSubmitError(msg);
+        // Refresh availability so the taken slot disappears
+        setSlots((prev) =>
+          prev.map((s) => (s.value === form.deliveryTime ? { ...s, available: false } : s)),
+        );
+        setForm((f) => ({ ...f, deliveryTime: "" }));
+        setSubmitting(false);
+        return;
+      }
+    }
 
     saveLastOrder({
       reference,
@@ -491,6 +627,47 @@ const Checkout = () => {
                           />
                         </Field>
                       </div>
+
+                      <div className="mt-4 rounded-md bg-sage-soft/40 p-3 ring-1 ring-sage/20">
+                        {quoteValid ? (
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <p className="text-[12.5px] font-semibold text-foreground">Delivery quote</p>
+                              <p className="text-[12px] text-foreground/70">
+                                {quote!.miles.toFixed(1)} mi from our Brandon store ·{" "}
+                                <span className="font-bold text-foreground">
+                                  ${(quote!.priceCents / 100).toFixed(2)} delivery fee
+                                </span>
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={getQuote}
+                              disabled={quoteLoading}
+                              className="text-[12px] font-semibold text-foreground/70 underline-offset-2 hover:text-foreground hover:underline"
+                            >
+                              Recalculate
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-[12.5px] text-foreground/70">
+                              Calculate your delivery price based on distance from our Brandon store.
+                            </p>
+                            <button
+                              type="button"
+                              onClick={getQuote}
+                              disabled={quoteLoading}
+                              className="flex h-9 items-center gap-1.5 rounded-md bg-foreground px-3 text-[12.5px] font-semibold text-background disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {quoteLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Get delivery quote"}
+                            </button>
+                          </div>
+                        )}
+                        {quoteError && (
+                          <p className="mt-2 text-[11.5px] font-medium text-badge-red">{quoteError}</p>
+                        )}
+                      </div>
                     </section>
 
                     <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
@@ -498,8 +675,13 @@ const Checkout = () => {
                         <CalendarDays className="h-4 w-4 text-sage" /> Delivery date & window
                       </h2>
                       <p className="mt-1 text-[12.5px] text-foreground/60">
-                        Local delivery is for balloon bouquets — pick a 2-hour window that works for you.
+                        Local delivery is for balloon bouquets — pick a 2-hour window. Booked slots are disabled so we don't double-book.
                       </p>
+                      {!quoteValid && (
+                        <p className="mt-2 text-[12px] font-medium text-foreground/70">
+                          Get a delivery quote above to unlock available windows.
+                        </p>
+                      )}
                       <div className="mt-4 grid gap-3 sm:grid-cols-2">
                         <Field label="Delivery date" error={errors.deliveryDate} name="deliveryDate">
                           <Input
@@ -507,17 +689,23 @@ const Checkout = () => {
                             min={minDate}
                             value={form.deliveryDate}
                             onChange={(e) => set("deliveryDate", e.target.value)}
+                            disabled={!quoteValid}
                           />
                         </Field>
                         <Field label="Delivery window" error={errors.deliveryTime} name="deliveryTime">
                           <select
                             value={form.deliveryTime}
                             onChange={(e) => set("deliveryTime", e.target.value)}
-                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            disabled={!quoteValid || slotsLoading}
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                           >
-                            <option value="">Select a window…</option>
-                            {DELIVERY_WINDOWS.map((t) => (
-                              <option key={t} value={t}>{t}</option>
+                            <option value="">
+                              {slotsLoading ? "Checking availability…" : "Select a window…"}
+                            </option>
+                            {slots.map((s) => (
+                              <option key={s.value} value={s.value} disabled={!s.available}>
+                                {s.label}{!s.available ? " — booked" : ""}
+                              </option>
                             ))}
                           </select>
                         </Field>
