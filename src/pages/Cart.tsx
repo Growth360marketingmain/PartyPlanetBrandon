@@ -4,9 +4,10 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import EmptyState from "@/components/shop/EmptyState";
-import { useCart, useFulfillment, useLiveStock, buildWooCheckoutUrl } from "@/lib/woo";
+import { useCart, useFulfillment, useLiveStock, useUpsellProducts, buildWooCheckoutUrl } from "@/lib/woo";
 import StockBadge from "@/components/shop/StockBadge";
 import FulfillmentPicker from "@/components/cart/FulfillmentPicker";
+import CartUpsell from "@/components/cart/CartUpsell";
 
 const DELIVERY_FEE = 12;
 
@@ -14,6 +15,7 @@ const Cart = () => {
   const { items, subtotal, updateQuantity, removeItem, count } = useCart();
   const { method, zip, deliveryEligible } = useFulfillment();
   const live = useLiveStock(items.map((i) => Number(i.productId)).filter(Number.isFinite));
+  const upsells = useUpsellProducts(items, 8);
   const fee = method === "delivery" && deliveryEligible ? DELIVERY_FEE : 0;
   const total = subtotal + fee;
   const canCheckout =
