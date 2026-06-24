@@ -61,6 +61,8 @@ export type BouquetRule = {
   weight_category_slugs: string[];
   /** Latex color choices shown as swatches (no quantity). */
   latex_color_families: string[];
+  /** Live category sources for latex products. */
+  latex_category_slugs: string[];
 };
 
 function rowToRule(row: any): BouquetRule {
@@ -110,6 +112,7 @@ function rowToRule(row: any): BouquetRule {
     star_category_slugs: Array.isArray(row.star_category_slugs) ? row.star_category_slugs.map(String) : [],
     weight_category_slugs: Array.isArray(row.weight_category_slugs) ? row.weight_category_slugs.map(String) : [],
     latex_color_families: Array.isArray(row.latex_color_families) ? row.latex_color_families.map(String) : [],
+    latex_category_slugs: Array.isArray(row.latex_category_slugs) ? row.latex_category_slugs.map(String) : [],
   };
 }
 
