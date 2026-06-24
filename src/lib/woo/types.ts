@@ -128,6 +128,10 @@ export interface CartItem {
   customizations?: Array<{ key: string; label: string; value: string; priceDelta?: number }>;
   /** True only for balloon bouquets. Drives the local-delivery option in cart. */
   eligibleForLocalDelivery?: boolean;
+  /** Primary category slug — used to suggest similar upsell items. */
+  category?: string;
+  /** All category slugs this item belongs to — used for upsell matching. */
+  categorySlugs?: string[];
 }
 
 export interface ProductsQuery {
