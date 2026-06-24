@@ -525,18 +525,15 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
                 ? (rule.topper_pool_labels[picker.topperIndex] ?? `Choose topper ${picker.topperIndex + 1}`)
                 : "Choose a topper")
             : picker.kind === "star" ? "Choose a star balloon"
-            : picker.kind === "latex" ? "Choose a latex balloon"
             : "Choose a balloon weight"
         }
         subtitle={
           !picker ? undefined :
-          picker.kind === "latex"
-            ? `${rule.latex_count - selection.latex.length} balloon${rule.latex_count - selection.latex.length === 1 ? "" : "s"} left · up to ${rule.max_latex_colors} different colors`
-            : picker.kind === "star"
-              ? `${rule.star_count - selection.stars.length} star${rule.star_count - selection.stars.length === 1 ? "" : "s"} left`
-              : undefined
+          picker.kind === "star"
+            ? `${rule.star_count - selection.stars.length} star${rule.star_count - selection.stars.length === 1 ? "" : "s"} left`
+            : undefined
         }
-        colorFilter={picker?.kind === "latex" || picker?.kind === "star"}
+        colorFilter={picker?.kind === "star"}
         items={picker ? items[picker.kind] : []}
         selectedId={null}
         onClose={() => setPicker(null)}
@@ -546,7 +543,6 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
             if (picker.topperIndex != null) addTopperAt(picker.topperIndex, item);
             else addTopperSingle(item);
           } else if (picker.kind === "star") addStar(item);
-          else if (picker.kind === "latex") addLatex(item);
           else if (picker.kind === "weight") addWeight(item);
         }}
       />
