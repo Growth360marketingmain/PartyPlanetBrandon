@@ -832,9 +832,9 @@ const Product = () => {
                   <ul className="mt-1 flex flex-col gap-2 text-[12.5px] text-foreground/70">
                     <li className="inline-flex items-center gap-2">
                       <Truck className="h-4 w-4 text-foreground/60" strokeWidth={1.75} />
-                      {profile.fulfillment.tone === "pickup"
-                        ? "Local pickup only for this item"
-                        : "Ships nationwide · free over $50"}
+                       {profile.fulfillment.tone === "pickup"
+                         ? "Local pickup only for this item"
+                         : "Ships nationwide"}
                     </li>
                     <li className="inline-flex items-center gap-2">
                       <ShieldOff className="h-4 w-4 text-foreground/60" strokeWidth={1.75} />
