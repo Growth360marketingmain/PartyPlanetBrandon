@@ -3,6 +3,11 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { useLiveWooCategories } from "@/lib/woo/useLiveWooCategories";
 import { HUB_ICONS, DEFAULT_HUB_ICON } from "@/lib/nav/hubIcons";
+import pirateAsset from "@/assets/pirate.png.asset.json";
+
+const HUB_IMAGE_OVERRIDES: Record<string, string> = {
+  costumes: pirateAsset.url,
+};
 
 type Tone = {
   bg: string;
@@ -154,10 +159,21 @@ const PopularCategories = () => {
               {/* Icon stage with halo */}
               <div className="relative flex flex-1 w-full items-center justify-center pt-2">
                 <span aria-hidden className={`absolute left-1/2 top-1/2 h-[78%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-full ${cat.tone.halo} blur-xl transition-all duration-500 group-hover:scale-110`} />
-                <cat.Icon
-                  className={`relative h-[88px] w-[88px] sm:h-[108px] sm:w-[108px] md:h-[124px] md:w-[124px] ${cat.tone.accent} drop-shadow-[0_14px_22px_rgba(0,0,0,0.18)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.08] group-hover:rotate-[-2deg]`}
-                  strokeWidth={1.5}
-                />
+                {cat.image ? (
+                  <img
+                    src={cat.image}
+                    alt=""
+                    aria-hidden
+                    loading="lazy"
+                    decoding="async"
+                    className="relative h-[88px] w-[88px] sm:h-[108px] sm:w-[108px] md:h-[124px] md:w-[124px] object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,0.18)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.08] group-hover:rotate-[-2deg]"
+                  />
+                ) : (
+                  <cat.Icon
+                    className={`relative h-[88px] w-[88px] sm:h-[108px] sm:w-[108px] md:h-[124px] md:w-[124px] ${cat.tone.accent} drop-shadow-[0_14px_22px_rgba(0,0,0,0.18)] transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.08] group-hover:rotate-[-2deg]`}
+                    strokeWidth={1.5}
+                  />
+                )}
               </div>
 
               {/* Label block — solid white plate for contrast */}
