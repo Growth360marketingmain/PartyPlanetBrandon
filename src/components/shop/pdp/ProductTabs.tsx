@@ -14,11 +14,17 @@ export const ProductTabs = ({ product }: { product: Product }) => {
   const isBalloon = profile.kind === "balloon" || profile.kind === "bouquet";
 
   const policies = [
-    {
-      icon: Truck,
-      title: "Ships nationwide",
-      body: "Flat-rate shipping across the US. Most orders go out within 1 business day.",
-    },
+    isBalloon
+      ? {
+          icon: Truck,
+          title: "Pickup or local delivery",
+          body: "Inflated balloons and bouquets are pickup only. Only latex sold by the bag can ship.",
+        }
+      : {
+          icon: Truck,
+          title: "Ships nationwide",
+          body: "Flat-rate shipping across the US. Most orders go out within 1 business day.",
+        },
     {
       icon: Store,
       title: "Free in-store pickup",
@@ -91,7 +97,7 @@ export const ProductTabs = ({ product }: { product: Product }) => {
             </p>
             {isBalloon && (
               <p className="mt-3">
-                Mylar/foil balloons ship flat (uninflated). Add inflation at checkout and we'll fill them in store for pickup.
+                Only latex balloons sold by the bag ship nationwide. Foil/mylar and any inflated balloons are local pickup only.
               </p>
             )}
           </div>
