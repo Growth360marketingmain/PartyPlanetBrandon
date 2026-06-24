@@ -143,7 +143,7 @@ export function assignSelectionToSlots(
     }
   };
   fill(byKind.topper, selection.topper);
-  fill(byKind.latex, selection.latex.map((c) => ({ name: c, image: null })));
+  fill(byKind.latex, selection.latex);
   fill(byKind.weight, selection.weight);
   // foil_side currently has no source; render empty.
   fill(byKind.foil_side, []);
