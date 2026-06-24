@@ -279,9 +279,6 @@ function HubPanel({
     (_, i) => childrenAll.slice(i * perCol, (i + 1) * perCol),
   );
 
-  const colLabels = ["Browse", "More", "Also In"] as const;
-  const colIcons = [Compass, Star, Heart] as const;
-
   return (
     <div
       onMouseEnter={onMouseEnter}
