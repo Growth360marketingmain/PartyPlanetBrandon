@@ -154,7 +154,6 @@ type AppliedCoupon = {
   discount: number;
   discountType: "percent" | "fixed_cart" | "fixed_product";
   amount: number;
-  freeShipping: boolean;
 };
 
 type DeliveryQuote = {
@@ -217,13 +216,12 @@ const Checkout = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subtotal]);
 
-  const baseFee =
+  const fee =
     method === "delivery" && deliveryEligible
       ? quoteValid
         ? quote!.priceCents / 100
         : DELIVERY_FEE
       : 0;
-  const fee = coupon?.freeShipping ? 0 : baseFee;
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
   const total = Math.max(0, subtotal - discount + fee);
 
@@ -329,7 +327,6 @@ const Checkout = () => {
         discount: data.discount,
         discountType: data.discount_type,
         amount: data.amount,
-        freeShipping: !!data.free_shipping,
       });
       setPromoInput("");
     } catch {
