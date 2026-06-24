@@ -101,7 +101,7 @@ export default function WooSetup() {
             </div>
           </div>
         )}
-        {result && !result.ok && (
+        {result && result.ok === false && (
           <div className="rounded-md border border-destructive/50 bg-destructive/5 p-4 text-sm">
             <div className="flex items-center gap-2 font-semibold text-destructive">
               <XCircle className="h-4 w-4" /> Connection failed
