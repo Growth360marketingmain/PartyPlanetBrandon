@@ -521,7 +521,30 @@ Deno.serve(async (req) => {
     }
 
     const { data, error, count } = await q;
-    if (error) throw error;
+    if (error) {
+      // Postgrest returns a 416-style "Requested range not satisfiable" when
+      // page * perPage exceeds the row count. Treat that as an empty page
+      // instead of a 500.
+      const code = (error as any).code;
+      if (code === "PGRST103") {
+        const payload = {
+          products: virtualSlice,
+          total: (count ?? 0) + virtualRows.length,
+          page,
+          per_page: perPage,
+          total_pages: Math.ceil(((count ?? 0) + virtualRows.length) / perPage),
+          category: resolvedCategory,
+          virtual_count: virtualRows.length,
+          hidden_source_count: hiddenWooIds.length,
+          elapsed_ms: Date.now() - t0,
+          source: "db",
+          count_mode: countMode ?? (resolvedCategory ? "precomputed" : "none"),
+        };
+        CACHE.set(cacheKey2, { at: Date.now(), payload });
+        return json(200, payload);
+      }
+      throw error;
+    }
     const productRows = data ?? [];
     const merged = [...virtualSlice, ...productRows];
 
@@ -587,7 +610,12 @@ Deno.serve(async (req) => {
     CACHE.set(cacheKey2, { at: Date.now(), payload });
     return json(200, payload);
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const message =
+      err instanceof Error
+        ? err.message
+        : typeof err === "object" && err !== null
+          ? JSON.stringify(err)
+          : String(err);
     console.error("[products-list] error:", message);
     return json(500, { error: message, products: [], total: 0 });
   }
