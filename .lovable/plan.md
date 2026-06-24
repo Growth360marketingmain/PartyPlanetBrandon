@@ -1,65 +1,49 @@
-# Custom Bouquet Builder — Rebuild to Spec
+## Goal
 
-Aligns the builder with the four bouquet specs you sent. Replaces today's "one template + ribbon + card" flow with per-bouquet rules that define how many of each item, which item types are required, in what order, and what the review summary looks like. **All bouquets become pickup-or-local-delivery only — shipping is hidden entirely for bouquets.**
+The custom bouquet builder should pull live products from real Woo categories so counts stay accurate, hide all per-item prices (bouquet is flat-priced), and let latex be a color-only choice with no quantity.
 
-## Bouquets in scope
+## Rule storage (per bouquet)
 
-| # | Name | Toppers | Stars | Latex | Weight | Bag | Treatment |
-|---|------|---------|-------|-------|--------|-----|-----------|
-| 1 | Standard Bouquet | 1× standard 18" | — | 5 | 1 | included | optional |
-| 2 | Super Shape / Number Bouquet | 1× super-shape OR number | — | 5 | 1 | included | optional |
-| 3 | Double Super Shape Bouquet | 2× super-shape (picked one at a time) | — | 8 | 1 | — | — |
-| 5 | Milestone Bouquet | 2× number (picked one at a time) | 2× star | 12 (≥3 color slots) | 1 | — | — |
+Replace the curated `*_woo_ids` arrays with category slug arrays. Each rule says *which Woo categories to source from* for each slot type.
 
-## Builder behavior changes
+New columns on `bouquet_rules`:
+- `topper_category_slugs text[]`
+- `star_category_slugs text[]`
+- `weight_category_slugs text[]`
+- `latex_color_families text[]` — the allowed color choices for latex (e.g. `red, pink, blue, ...`)
 
-1. **Step list is rule-driven**, not hard-coded. The builder reads the bouquet's rule row and renders only the steps that apply, in the order defined per bouquet. Steps available: Topper → (Second Topper) → (Stars) → Latex → (Treatment) → Weight → (Bag confirmation) → Fulfillment → Review.
-2. **Sequential topper picks** for bouquets #3 and #5 — "Choose first topper" then "Choose second topper" as two separate steps, each opening its own picker with the eligible pool (super-shapes for #3, numbers for #5).
-3. **New "Star" slot type** for #5 — picker pulls from a curated star-balloon pool with quantity controls (must total exactly 2; any color mix allowed).
-4. **Latex step**
-   - Counts vary per bouquet (5, 5, 8, 12).
-   - "Must total exactly N" — Add-to-cart stays disabled until the count matches.
-   - Show a live "X / N balloons" counter and per-color +/− steppers.
-   - Color slot count: #1/#2 up to 5 styles, #3 unlimited (up to N), #5 ≥ 3 color slots available.
-5. **Treatment step** only renders for #1 and #2 (rule flag).
-6. **Bag step** only renders for #1 and #2; it's a confirmation card showing "Included — required" (no remove button).
-7. **New Fulfillment step inside the builder** — Local pickup vs. Local delivery (ZIP gate reuses existing `FulfillmentPicker` logic). Selection writes to the cart's fulfillment store so checkout already knows.
-8. **Review step** — final summary card listing: bouquet name, toppers, stars (if any), latex breakdown by color/qty, weight, bag (if included), treatment choice (if offered), fulfillment method. Edit links jump back to that step.
-9. **Remove ribbon + greeting card steps** — not in the spec. Delete `bouquet-addons.ts` usage from the builder (file kept until Phase 2 in case you want it back later).
-10. **Hide shipping for bouquets everywhere**: `FulfillmentPicker`, cart drawer copy, and `eligibleForLocalDelivery` flag — bouquet line items force pickup/delivery only and the picker hides the shipping option when the cart is bouquet-only.
+Drop usage of `topper_woo_ids / star_woo_ids / weight_woo_ids / latex_woo_ids` in the storefront (columns kept for backwards compat, ignored). `latex_count / max_latex_colors` become unused in the UI but stay on the table.
 
-## Data model
+Seed the four bouquets:
 
-Add per-bouquet columns to `bouquet_rules` so each bouquet can declare its own shape without code changes:
+| # | Topper categories | Star categories | Weight categories | Latex colors |
+|---|---|---|---|---|
+| 1 Standard | `balloon-shapes-bouquet` | — | `balloon-weights-bouquet` | full palette |
+| 2 Deluxe | `super-shape-bouquet-toppers`, `balloon-numbers-toppers` | — | `balloon-weights-bouquet` | full palette |
+| 3 Special Occasion | `super-shape-bouquet-toppers`, `balloon-numbers-toppers` | — | `balloon-weights-bouquet` | full palette |
+| 5 Milestone | `balloon-numbers-toppers` | `star` (cat 1851) | `balloon-weights-bouquet` | full palette |
 
-- `star_count int default 0`
-- `star_woo_ids int[] default '{}'`
-- `topper_pick_mode text default 'single'` — `'single'` or `'sequential'` (drives the one-at-a-time UX for #3 and #5)
-- `topper_pool_labels text[] default '{}'` — optional per-pick label override (e.g. `['First super shape', 'Second super shape']`)
-- `bag_included bool default true` — when false, skip the bag step
-- `fulfillment_modes text[] default '{pickup,delivery}'` — controls which fulfillment options render
-- `require_local_only bool default true` — when true, blocks shipping at the cart/checkout layer
+## Storefront builder changes (`SteppedBouquetBuilder.tsx`)
 
-Seed the four bouquet rows (matching the spec table above) in the same migration so they work as soon as the migration runs.
+1. **Live category fetch** — `fetchProducts` now takes `categorySlugs[]` only and queries `products` filtered by `category_slugs` overlap + `status='publish'`. No curated-id branch.
+2. **Hide prices everywhere** — remove price from slot cards, picker modal, treatment block, bag block, review summary. Keep only the treatment line item as an upcharge.
+3. **Drop bag/treatment dollar amounts from cards** — show "Included" for bag; treatment shows "+$X.XX" (only upcharge).
+4. **Latex step rebuild** — instead of a product picker with quantities and a target count, render a grid of color swatches from `latex_color_families`. Multi-select, no count, no totals. Selection stored as `latex: { colors: string[] }` (selection shape change).
+5. **Selection shape** — change `latex: SlotItem[]` to `latex: { colors: string[] }`. Update `isSteppedSelectionComplete` (at least 1 color), `steppedExtras` (only treatment is an upcharge), `steppedSelectionToCartMeta` (emit `Latex colors: red, blue`), and the review summary.
+6. **Treatment surcharge** — keep `rule.treatment_flat_price + rule.treatment_per_balloon_price * (some latex count)`. Since there's no latex count anymore, use a sensible derived count: fall back to `rule.latex_count` from the rule for the per-balloon multiplier.
 
-## Files to touch
+## Files touched
 
-- `supabase/migrations/<new>.sql` — new columns + seed rows for bouquets 1/2/3/5
-- `src/lib/bouquet-rules.ts` — extend `BouquetRule` type, rowToRule mapper, helpers
-- `src/components/shop/pdp/SteppedBouquetBuilder.tsx` — large rewrite: rule-driven step list, sequential toppers, star step, in-builder fulfillment, review step; drop ribbon/card
-- `src/components/shop/pdp/SlotPickerModal.tsx` — small additions for star pool + sequential-topper title overrides
-- `src/pages/Product.tsx` — wire new completeness check, pass fulfillment selection from builder; bouquet products always set `eligibleForLocalDelivery: true`
-- `src/components/cart/FulfillmentPicker.tsx` — hide shipping when every line item is a bouquet; surface "Pickup or local delivery only" copy
-- `src/components/cart/CartDrawer.tsx` — adjust the "shipping & taxes" line for bouquet-only carts
+- migration: add the 4 new columns
+- data seed: populate the 4 bouquet rows with category slugs + latex color list
+- `src/lib/bouquet-rules.ts` — type additions
+- `src/components/shop/pdp/SteppedBouquetBuilder.tsx` — fetch, latex step, prices, selection shape, cart meta
+- `src/components/shop/pdp/SlotPickerModal.tsx` — strip price chip from cards
+- `src/pages/Product.tsx` — pass new selection shape (`emptySteppedSelection` change is enough)
+- `src/pages/admin/Bouquets.tsx` — leave for a later pass (form still works, just shows empty curated arrays); not in scope here
 
-## Out of scope (saved for later phases per your earlier plan)
+## Out of scope
 
-- Per-bouquet admin editor upgrades (Phase 2 in the original plan)
-- Pulling balloon pools live from Woo categories (Phase 3)
-- Woo checkout / live shipping rate integration (Phase 4)
-
-## Open question
-
-- For **#1 Standard Bouquet** the spec says "1 standard 18-inch topper balloon". I'll pull toppers from the existing `standard-bouquet-toppers` curated pool — same source already configured. Confirm or point me at the right pool.
-
-Approve and I'll execute the migration + code in one pass.
+- Admin UI for picking category slugs / latex colors (next pass)
+- WooCommerce REST live counts on the storefront (we already read from the synced `products` table, which mirrors Woo and stays in sync via the sync job)
+- Bag, treatment, weight UX overhauls

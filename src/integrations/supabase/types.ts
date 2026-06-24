@@ -76,6 +76,7 @@ export type Database = {
           enabled: boolean
           fulfillment_modes: string[]
           id: string
+          latex_color_families: string[]
           latex_count: number
           latex_woo_ids: number[]
           max_balloons: number | null
@@ -85,9 +86,11 @@ export type Database = {
           product_slug: string | null
           require_local_only: boolean
           reviews: Json
+          star_category_slugs: string[]
           star_count: number
           star_woo_ids: number[]
           template_slug: string | null
+          topper_category_slugs: string[]
           topper_count: number
           topper_pick_mode: string
           topper_pool_labels: string[]
@@ -98,6 +101,7 @@ export type Database = {
           treatment_label: string
           treatment_per_balloon_price: number
           updated_at: string
+          weight_category_slugs: string[]
           weight_count: number
           weight_woo_ids: number[]
           what_you_get: Json
@@ -119,6 +123,7 @@ export type Database = {
           enabled?: boolean
           fulfillment_modes?: string[]
           id?: string
+          latex_color_families?: string[]
           latex_count?: number
           latex_woo_ids?: number[]
           max_balloons?: number | null
@@ -128,9 +133,11 @@ export type Database = {
           product_slug?: string | null
           require_local_only?: boolean
           reviews?: Json
+          star_category_slugs?: string[]
           star_count?: number
           star_woo_ids?: number[]
           template_slug?: string | null
+          topper_category_slugs?: string[]
           topper_count?: number
           topper_pick_mode?: string
           topper_pool_labels?: string[]
@@ -141,6 +148,7 @@ export type Database = {
           treatment_label?: string
           treatment_per_balloon_price?: number
           updated_at?: string
+          weight_category_slugs?: string[]
           weight_count?: number
           weight_woo_ids?: number[]
           what_you_get?: Json
@@ -162,6 +170,7 @@ export type Database = {
           enabled?: boolean
           fulfillment_modes?: string[]
           id?: string
+          latex_color_families?: string[]
           latex_count?: number
           latex_woo_ids?: number[]
           max_balloons?: number | null
@@ -171,9 +180,11 @@ export type Database = {
           product_slug?: string | null
           require_local_only?: boolean
           reviews?: Json
+          star_category_slugs?: string[]
           star_count?: number
           star_woo_ids?: number[]
           template_slug?: string | null
+          topper_category_slugs?: string[]
           topper_count?: number
           topper_pick_mode?: string
           topper_pool_labels?: string[]
@@ -184,6 +195,7 @@ export type Database = {
           treatment_label?: string
           treatment_per_balloon_price?: number
           updated_at?: string
+          weight_category_slugs?: string[]
           weight_count?: number
           weight_woo_ids?: number[]
           what_you_get?: Json
