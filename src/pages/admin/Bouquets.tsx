@@ -285,6 +285,7 @@ function BouquetEditor({
     star_category_slugs: [],
     weight_category_slugs: [],
     latex_color_families: [],
+    latex_category_slugs: [],
   };
   const [form, setForm] = useState<BouquetRule>(rule ?? empty);
   const [saving, setSaving] = useState(false);
