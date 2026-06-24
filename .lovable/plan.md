@@ -1,36 +1,57 @@
-Auto-generate high-quality short + long product descriptions for the 8,342 published products with missing/thin copy, write them to the Lovable DB, and push both fields back to WooCommerce.
+# Finish the Balloon Bouquet Builder
 
-## How it works
+The bouquet builder already exists with stepped UX (Topper → Latex → Weight → Bag → Treatment), per-bouquet rules in `bouquet_rules`, and an admin page. We'll finish it in 4 phases, starting on the storefront so you can feel the customer experience first.
 
-1. **New edge function `generate-product-descriptions`** (admin-only). Two modes:
-   - `POST /start` — kicks off a background job that selects products with `status='publish'` AND `length(trim(coalesce(short_description,'')))<40`, processes them in batches of 25 with concurrency 5, then exits. Uses `EdgeRuntime.waitUntil` so the HTTP response returns immediately.
-   - `GET /status` — returns rows processed / failed / remaining (reads `sync_runs` for the active run).
+## Phase 1 — Storefront builder polish (start here)
 
-2. **Generation prompt.** For each product we send name, primary category, category path, brand, theme/character/occasion/holiday, color/size/material/pack_count, balloon_type/inflation_type when present. Model: `google/gemini-3.1-flash-lite` (cheapest high-volume Gemini, plenty for product copy). Structured output via `Output.object` returning:
-   - `short_description` — 1–2 sentence card blurb, 140–220 chars, no marketing fluff, no emojis.
-   - `description` — HTML: one 2–3 sentence intro paragraph + a `<ul>` of 3–5 spec/feature bullets pulled from the attributes (size, pack count, material, occasion, etc.). 350–700 chars.
+Goal: every balloon bouquet PDP feels finished, easy to complete on mobile, and the live price/preview reflects every pick.
 
-   Tone: clear, retail, benefit-led, never invents specs. If an attribute isn't on the product we don't mention it.
+- **Empty/loading states** — friendly skeletons instead of "Loading balloons…" text; clear "this bouquet isn't set up yet" fallback if the rule is missing.
+- **Sticky progress + price bar** on mobile: "Step 3 of 6 · $XX.XX · Add to cart" pinned to bottom so the customer always sees progress and total.
+- **Live bouquet preview** — small visual cluster of chosen items above the steps that updates as picks are made (we already have `BouquetPreview`; wire it into the stepped flow, not just visual builder).
+- **Inline color filter chip row** in the latex step (not buried in the modal) so picking "pink + gold" feels natural.
+- **Pick modal upgrades** — bigger thumbs, price chip, "tap to add" feedback, prevent body scroll, X close on swipe-down on mobile.
+- **Two new add-on steps** (after Treatment, before review):
+  - **Ribbon color** — single pick from a small swatch grid (sourced from a `ribbons` category in Woo or hand-curated list per bouquet). Free unless rule sets a price.
+  - **Greeting card** — optional. Pick card design + 200-char message textarea. Price from rule.
+- **Review step** — clean summary card with thumbnails, prices, edit-link per step, then Add to Cart.
+- **Fulfillment surface** — show "Always inflated · Pickup or local delivery available at checkout" callout near price so the inflation/fulfillment story is obvious.
+- **Cart line item** — items list shows the topper thumbnail + "5 latex (3 pink, 2 gold) · Hi-Float · Ribbon: Gold · Card: Birthday" instead of opaque metadata.
 
-3. **Persist.** For each product:
-   - `UPDATE products SET short_description=$1, full_payload = jsonb_set(full_payload, '{description}', $2::jsonb) WHERE id=$3` (storefront renders both immediately).
-   - `PUT https://connector-gateway.lovable.dev/woocommerce/products/{woo_id}` with `{ short_description, description }` so the change lands in Woo too.
-   - On Woo failure, still keep the DB write and log the error; the row is retried next run.
+## Phase 2 — Per-bouquet admin upgrades
 
-4. **Progress + safety.** Each run inserts a row into `sync_runs` (`kind='product-descriptions'`) with running counts. The function refuses to start a second run if one is already `running`. Throttles to ~6 req/s into Lovable AI and ~4 req/s into the Woo gateway to stay under rate limits; surfaces 402/429 errors back into `sync_runs.error` and stops cleanly so it can be resumed.
+Goal: setting up a new bouquet takes 2 minutes and pulls from the live Woo catalog.
 
-5. **Tiny admin trigger.** Add a "Generate product descriptions" panel to the existing admin sync page (or `/admin/data` if that's where sync controls live — confirmed during build). Shows count remaining, Start button, and live status polled every 5s. Restricted to users with the `admin` role via `has_role`.
+- **One-screen editor** — pick a bouquet on the left, edit everything (counts, curated woo_ids, treatment pricing, ribbon/card config, description) on the right with autosave.
+- **Searchable Woo picker** with thumbnails + filter by category/balloon_type, replacing today's long lists.
+- **"Copy from another bouquet"** button — clones a working rule as the starting point.
+- **Validation banner** — flags missing pieces ("no toppers curated", "latex count 5 but pool has 2") before the bouquet goes live.
+- **Enable/disable + preview link** so you can ship a bouquet only when it's ready.
+- **Ribbon + Card config blocks** added to the rule (which products/colors are offered for this specific bouquet, price overrides).
 
-## Cost & runtime
-- ~8,342 calls × small prompt + small structured output. Gemini 3.1 Flash Lite is the cheapest option in the catalog. Expect roughly 30–60 min wall-clock with the concurrency above.
-- Resumable: if the function dies, the next `/start` picks up the remaining empty rows automatically.
+## Phase 3 — Real Woo data sourcing
 
-## Files
-- `supabase/functions/generate-product-descriptions/index.ts` — new.
-- `src/pages/admin/...` (existing sync admin page) — small "Product descriptions" card.
-- No schema changes; uses existing `products.short_description`, `products.full_payload.description`, and `sync_runs` table.
+Goal: stop hand-curating where you don't have to. Curated lists still win when set.
 
-## Verification
-- Run on a 10-product dry-run subset first (function accepts `?limit=10`). Spot-check 5 products in the storefront and 5 in WooCommerce admin.
-- Then run unlimited; watch `sync_runs` until done.
-- After completion: `select count(*) from products where status='publish' and length(trim(coalesce(short_description,'')))<40` should be 0.
+- **Auto-pool fallbacks** by Woo category and tag (already partly there) — surface the resolved pool inside the admin so you can see what the customer sees without curation.
+- **Ribbons + cards** sourced from dedicated Woo categories (`ribbons`, `greeting-cards`) with an admin override per bouquet.
+- **Daily resync hook** so newly added Woo balloons show up in builder pools automatically.
+
+## Phase 4 — Checkout + delivery hookup
+
+Goal: the bouquet checkout flow respects "always inflated · pickup or delivery."
+
+- Force fulfillment picker to pickup/delivery only (no shipping) for bouquet line items.
+- Pass the full customization (topper, latex breakdown by style, weight, ribbon, card text) to Woo as line-item meta so your team can fulfill from the order screen.
+- Add-on prices (treatment, ribbon, card) flow into the Woo line total correctly.
+
+## Technical notes (for me)
+
+- **No DB migration needed for Phase 1.** Ribbon/card surfaces in Phase 1 will read from rule fields we already have or temporary client constants; Phase 2 will add the columns (`ribbon_woo_ids`, `ribbon_unit_price`, `card_woo_ids`, `card_max_message_length`, `card_unit_price`) and update `SteppedSelection` + cart meta.
+- Storefront work is contained to: `src/components/shop/pdp/SteppedBouquetBuilder.tsx`, `SlotPickerModal.tsx`, `BouquetPreview.tsx`, `src/pages/Product.tsx`, and `src/components/cart/CartDrawer.tsx` for line-item display.
+- Admin work (Phase 2) is contained to `src/pages/admin/Bouquets.tsx` with a likely split into smaller subcomponents.
+- No changes to delivery edge functions — Phase 4 is just wiring existing pieces.
+
+## What I need from you to start
+
+Just approve the plan. I'll start on Phase 1 immediately and ship it in iterations you can review as I go. If you want a different starting phase, say which one.

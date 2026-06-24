@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { X, Search } from "lucide-react";
 import type { SlotItem } from "@/lib/bouquet-slots";
 
@@ -42,6 +42,22 @@ export default function SlotPickerModal({
 }: Props) {
   const [query, setQuery] = useState("");
   const [activeColor, setActiveColor] = useState<string | null>(null);
+
+  // Lock body scroll while open + close on ESC.
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+
   // All distinct color families across items (only used when colorFilter is on)
   const allColors = useMemo(() => {
     if (!colorFilter) return [] as string[];
