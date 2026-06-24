@@ -42,6 +42,19 @@ export type BouquetRule = {
   content_generated_at: string | null;
   enabled: boolean;
   template_slug: string | null;
+  /** Star balloons (used by the Milestone bouquet). 0 = no star step. */
+  star_count: number;
+  star_woo_ids: number[];
+  /** "single" picks all toppers in one modal; "sequential" gives one step per topper. */
+  topper_pick_mode: "single" | "sequential";
+  /** Optional per-pick labels for sequential mode (e.g. ["First number","Second number"]). */
+  topper_pool_labels: string[];
+  /** When true, the bag confirmation step renders and the bag price is added. */
+  bag_included: boolean;
+  /** Which fulfillment options the in-builder fulfillment step shows. */
+  fulfillment_modes: ("pickup" | "delivery")[];
+  /** When true, bouquet line items block shipping at the cart/checkout layer. */
+  require_local_only: boolean;
 };
 
 function rowToRule(row: any): BouquetRule {
@@ -78,6 +91,15 @@ function rowToRule(row: any): BouquetRule {
     content_generated_at: row.content_generated_at ?? null,
     enabled: !!row.enabled,
     template_slug: row.template_slug ?? null,
+    star_count: Number(row.star_count ?? 0),
+    star_woo_ids: Array.isArray(row.star_woo_ids) ? row.star_woo_ids.map(Number) : [],
+    topper_pick_mode: row.topper_pick_mode === "sequential" ? "sequential" : "single",
+    topper_pool_labels: Array.isArray(row.topper_pool_labels) ? row.topper_pool_labels.map(String) : [],
+    bag_included: row.bag_included !== false && !!row.bag_woo_product_id,
+    fulfillment_modes: Array.isArray(row.fulfillment_modes) && row.fulfillment_modes.length
+      ? (row.fulfillment_modes as string[]).filter((m) => m === "pickup" || m === "delivery") as ("pickup" | "delivery")[]
+      : ["pickup", "delivery"],
+    require_local_only: row.require_local_only !== false,
   };
 }
 

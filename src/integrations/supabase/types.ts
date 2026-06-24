@@ -65,6 +65,7 @@ export type Database = {
           allowed_color_families: string[]
           allowed_slot_keys: string[]
           bag_count: number
+          bag_included: boolean
           bag_required: boolean
           bag_unit_price: number
           bag_woo_product_id: number | null
@@ -73,6 +74,7 @@ export type Database = {
           created_at: string
           description_md: string | null
           enabled: boolean
+          fulfillment_modes: string[]
           id: string
           latex_count: number
           latex_woo_ids: number[]
@@ -81,9 +83,14 @@ export type Database = {
           min_balloons: number | null
           notes: string | null
           product_slug: string | null
+          require_local_only: boolean
           reviews: Json
+          star_count: number
+          star_woo_ids: number[]
           template_slug: string | null
           topper_count: number
+          topper_pick_mode: string
+          topper_pool_labels: string[]
           topper_woo_ids: number[]
           treatment_enabled: boolean
           treatment_flat_price: number
@@ -101,6 +108,7 @@ export type Database = {
           allowed_color_families?: string[]
           allowed_slot_keys?: string[]
           bag_count?: number
+          bag_included?: boolean
           bag_required?: boolean
           bag_unit_price?: number
           bag_woo_product_id?: number | null
@@ -109,6 +117,7 @@ export type Database = {
           created_at?: string
           description_md?: string | null
           enabled?: boolean
+          fulfillment_modes?: string[]
           id?: string
           latex_count?: number
           latex_woo_ids?: number[]
@@ -117,9 +126,14 @@ export type Database = {
           min_balloons?: number | null
           notes?: string | null
           product_slug?: string | null
+          require_local_only?: boolean
           reviews?: Json
+          star_count?: number
+          star_woo_ids?: number[]
           template_slug?: string | null
           topper_count?: number
+          topper_pick_mode?: string
+          topper_pool_labels?: string[]
           topper_woo_ids?: number[]
           treatment_enabled?: boolean
           treatment_flat_price?: number
@@ -137,6 +151,7 @@ export type Database = {
           allowed_color_families?: string[]
           allowed_slot_keys?: string[]
           bag_count?: number
+          bag_included?: boolean
           bag_required?: boolean
           bag_unit_price?: number
           bag_woo_product_id?: number | null
@@ -145,6 +160,7 @@ export type Database = {
           created_at?: string
           description_md?: string | null
           enabled?: boolean
+          fulfillment_modes?: string[]
           id?: string
           latex_count?: number
           latex_woo_ids?: number[]
@@ -153,9 +169,14 @@ export type Database = {
           min_balloons?: number | null
           notes?: string | null
           product_slug?: string | null
+          require_local_only?: boolean
           reviews?: Json
+          star_count?: number
+          star_woo_ids?: number[]
           template_slug?: string | null
           topper_count?: number
+          topper_pick_mode?: string
+          topper_pool_labels?: string[]
           topper_woo_ids?: number[]
           treatment_enabled?: boolean
           treatment_flat_price?: number

@@ -40,6 +40,7 @@ import SteppedBouquetBuilder, {
   isSteppedSelectionComplete,
   steppedSelectionToCartMeta,
   steppedExtras,
+  steppedProgress,
   type SteppedSelection,
 } from "@/components/shop/pdp/SteppedBouquetBuilder";
 import { useBouquetRule } from "@/lib/bouquet-rules";
@@ -901,16 +902,7 @@ const Product = () => {
               ${(effectivePrice * qty).toFixed(2)}
             </span>
             {isCustomBouquet && useStepped && bouquetRule && (() => {
-              const steps = [
-                steppedSelection.topper.length >= bouquetRule.topper_count,
-                steppedSelection.latex.length >= bouquetRule.latex_count,
-                steppedSelection.weight.length >= bouquetRule.weight_count,
-                true, // bag (auto)
-                bouquetRule.treatment_enabled ? steppedSelection.treatment !== null : true,
-                !!steppedSelection.ribbon_id,
-              ];
-              const done = steps.filter(Boolean).length;
-              const total = steps.length;
+              const { done, total } = steppedProgress(bouquetRule, steppedSelection);
               return (
                 <span className="mt-0.5 text-[10px] font-medium tabular-nums text-foreground/55">
                   Step {Math.min(done + 1, total)} of {total}

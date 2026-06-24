@@ -1,57 +1,65 @@
-# Finish the Balloon Bouquet Builder
+# Custom Bouquet Builder — Rebuild to Spec
 
-The bouquet builder already exists with stepped UX (Topper → Latex → Weight → Bag → Treatment), per-bouquet rules in `bouquet_rules`, and an admin page. We'll finish it in 4 phases, starting on the storefront so you can feel the customer experience first.
+Aligns the builder with the four bouquet specs you sent. Replaces today's "one template + ribbon + card" flow with per-bouquet rules that define how many of each item, which item types are required, in what order, and what the review summary looks like. **All bouquets become pickup-or-local-delivery only — shipping is hidden entirely for bouquets.**
 
-## Phase 1 — Storefront builder polish (start here)
+## Bouquets in scope
 
-Goal: every balloon bouquet PDP feels finished, easy to complete on mobile, and the live price/preview reflects every pick.
+| # | Name | Toppers | Stars | Latex | Weight | Bag | Treatment |
+|---|------|---------|-------|-------|--------|-----|-----------|
+| 1 | Standard Bouquet | 1× standard 18" | — | 5 | 1 | included | optional |
+| 2 | Super Shape / Number Bouquet | 1× super-shape OR number | — | 5 | 1 | included | optional |
+| 3 | Double Super Shape Bouquet | 2× super-shape (picked one at a time) | — | 8 | 1 | — | — |
+| 5 | Milestone Bouquet | 2× number (picked one at a time) | 2× star | 12 (≥3 color slots) | 1 | — | — |
 
-- **Empty/loading states** — friendly skeletons instead of "Loading balloons…" text; clear "this bouquet isn't set up yet" fallback if the rule is missing.
-- **Sticky progress + price bar** on mobile: "Step 3 of 6 · $XX.XX · Add to cart" pinned to bottom so the customer always sees progress and total.
-- **Live bouquet preview** — small visual cluster of chosen items above the steps that updates as picks are made (we already have `BouquetPreview`; wire it into the stepped flow, not just visual builder).
-- **Inline color filter chip row** in the latex step (not buried in the modal) so picking "pink + gold" feels natural.
-- **Pick modal upgrades** — bigger thumbs, price chip, "tap to add" feedback, prevent body scroll, X close on swipe-down on mobile.
-- **Two new add-on steps** (after Treatment, before review):
-  - **Ribbon color** — single pick from a small swatch grid (sourced from a `ribbons` category in Woo or hand-curated list per bouquet). Free unless rule sets a price.
-  - **Greeting card** — optional. Pick card design + 200-char message textarea. Price from rule.
-- **Review step** — clean summary card with thumbnails, prices, edit-link per step, then Add to Cart.
-- **Fulfillment surface** — show "Always inflated · Pickup or local delivery available at checkout" callout near price so the inflation/fulfillment story is obvious.
-- **Cart line item** — items list shows the topper thumbnail + "5 latex (3 pink, 2 gold) · Hi-Float · Ribbon: Gold · Card: Birthday" instead of opaque metadata.
+## Builder behavior changes
 
-## Phase 2 — Per-bouquet admin upgrades
+1. **Step list is rule-driven**, not hard-coded. The builder reads the bouquet's rule row and renders only the steps that apply, in the order defined per bouquet. Steps available: Topper → (Second Topper) → (Stars) → Latex → (Treatment) → Weight → (Bag confirmation) → Fulfillment → Review.
+2. **Sequential topper picks** for bouquets #3 and #5 — "Choose first topper" then "Choose second topper" as two separate steps, each opening its own picker with the eligible pool (super-shapes for #3, numbers for #5).
+3. **New "Star" slot type** for #5 — picker pulls from a curated star-balloon pool with quantity controls (must total exactly 2; any color mix allowed).
+4. **Latex step**
+   - Counts vary per bouquet (5, 5, 8, 12).
+   - "Must total exactly N" — Add-to-cart stays disabled until the count matches.
+   - Show a live "X / N balloons" counter and per-color +/− steppers.
+   - Color slot count: #1/#2 up to 5 styles, #3 unlimited (up to N), #5 ≥ 3 color slots available.
+5. **Treatment step** only renders for #1 and #2 (rule flag).
+6. **Bag step** only renders for #1 and #2; it's a confirmation card showing "Included — required" (no remove button).
+7. **New Fulfillment step inside the builder** — Local pickup vs. Local delivery (ZIP gate reuses existing `FulfillmentPicker` logic). Selection writes to the cart's fulfillment store so checkout already knows.
+8. **Review step** — final summary card listing: bouquet name, toppers, stars (if any), latex breakdown by color/qty, weight, bag (if included), treatment choice (if offered), fulfillment method. Edit links jump back to that step.
+9. **Remove ribbon + greeting card steps** — not in the spec. Delete `bouquet-addons.ts` usage from the builder (file kept until Phase 2 in case you want it back later).
+10. **Hide shipping for bouquets everywhere**: `FulfillmentPicker`, cart drawer copy, and `eligibleForLocalDelivery` flag — bouquet line items force pickup/delivery only and the picker hides the shipping option when the cart is bouquet-only.
 
-Goal: setting up a new bouquet takes 2 minutes and pulls from the live Woo catalog.
+## Data model
 
-- **One-screen editor** — pick a bouquet on the left, edit everything (counts, curated woo_ids, treatment pricing, ribbon/card config, description) on the right with autosave.
-- **Searchable Woo picker** with thumbnails + filter by category/balloon_type, replacing today's long lists.
-- **"Copy from another bouquet"** button — clones a working rule as the starting point.
-- **Validation banner** — flags missing pieces ("no toppers curated", "latex count 5 but pool has 2") before the bouquet goes live.
-- **Enable/disable + preview link** so you can ship a bouquet only when it's ready.
-- **Ribbon + Card config blocks** added to the rule (which products/colors are offered for this specific bouquet, price overrides).
+Add per-bouquet columns to `bouquet_rules` so each bouquet can declare its own shape without code changes:
 
-## Phase 3 — Real Woo data sourcing
+- `star_count int default 0`
+- `star_woo_ids int[] default '{}'`
+- `topper_pick_mode text default 'single'` — `'single'` or `'sequential'` (drives the one-at-a-time UX for #3 and #5)
+- `topper_pool_labels text[] default '{}'` — optional per-pick label override (e.g. `['First super shape', 'Second super shape']`)
+- `bag_included bool default true` — when false, skip the bag step
+- `fulfillment_modes text[] default '{pickup,delivery}'` — controls which fulfillment options render
+- `require_local_only bool default true` — when true, blocks shipping at the cart/checkout layer
 
-Goal: stop hand-curating where you don't have to. Curated lists still win when set.
+Seed the four bouquet rows (matching the spec table above) in the same migration so they work as soon as the migration runs.
 
-- **Auto-pool fallbacks** by Woo category and tag (already partly there) — surface the resolved pool inside the admin so you can see what the customer sees without curation.
-- **Ribbons + cards** sourced from dedicated Woo categories (`ribbons`, `greeting-cards`) with an admin override per bouquet.
-- **Daily resync hook** so newly added Woo balloons show up in builder pools automatically.
+## Files to touch
 
-## Phase 4 — Checkout + delivery hookup
+- `supabase/migrations/<new>.sql` — new columns + seed rows for bouquets 1/2/3/5
+- `src/lib/bouquet-rules.ts` — extend `BouquetRule` type, rowToRule mapper, helpers
+- `src/components/shop/pdp/SteppedBouquetBuilder.tsx` — large rewrite: rule-driven step list, sequential toppers, star step, in-builder fulfillment, review step; drop ribbon/card
+- `src/components/shop/pdp/SlotPickerModal.tsx` — small additions for star pool + sequential-topper title overrides
+- `src/pages/Product.tsx` — wire new completeness check, pass fulfillment selection from builder; bouquet products always set `eligibleForLocalDelivery: true`
+- `src/components/cart/FulfillmentPicker.tsx` — hide shipping when every line item is a bouquet; surface "Pickup or local delivery only" copy
+- `src/components/cart/CartDrawer.tsx` — adjust the "shipping & taxes" line for bouquet-only carts
 
-Goal: the bouquet checkout flow respects "always inflated · pickup or delivery."
+## Out of scope (saved for later phases per your earlier plan)
 
-- Force fulfillment picker to pickup/delivery only (no shipping) for bouquet line items.
-- Pass the full customization (topper, latex breakdown by style, weight, ribbon, card text) to Woo as line-item meta so your team can fulfill from the order screen.
-- Add-on prices (treatment, ribbon, card) flow into the Woo line total correctly.
+- Per-bouquet admin editor upgrades (Phase 2 in the original plan)
+- Pulling balloon pools live from Woo categories (Phase 3)
+- Woo checkout / live shipping rate integration (Phase 4)
 
-## Technical notes (for me)
+## Open question
 
-- **No DB migration needed for Phase 1.** Ribbon/card surfaces in Phase 1 will read from rule fields we already have or temporary client constants; Phase 2 will add the columns (`ribbon_woo_ids`, `ribbon_unit_price`, `card_woo_ids`, `card_max_message_length`, `card_unit_price`) and update `SteppedSelection` + cart meta.
-- Storefront work is contained to: `src/components/shop/pdp/SteppedBouquetBuilder.tsx`, `SlotPickerModal.tsx`, `BouquetPreview.tsx`, `src/pages/Product.tsx`, and `src/components/cart/CartDrawer.tsx` for line-item display.
-- Admin work (Phase 2) is contained to `src/pages/admin/Bouquets.tsx` with a likely split into smaller subcomponents.
-- No changes to delivery edge functions — Phase 4 is just wiring existing pieces.
+- For **#1 Standard Bouquet** the spec says "1 standard 18-inch topper balloon". I'll pull toppers from the existing `standard-bouquet-toppers` curated pool — same source already configured. Confirm or point me at the right pool.
 
-## What I need from you to start
-
-Just approve the plan. I'll start on Phase 1 immediately and ship it in iterations you can review as I go. If you want a different starting phase, say which one.
+Approve and I'll execute the migration + code in one pass.
