@@ -239,7 +239,7 @@ export function steppedSelectionToCartMeta(rule: BouquetRule, sel: SteppedSelect
 
 export default function SteppedBouquetBuilder({ rule, selection, onChange }: Props) {
   const [items, setItems] = useState<Record<ItemKind, SlotItem[]>>({
-    topper: [], star: [], latex: [], weight: [],
+    topper: [], star: [], weight: [],
   });
   const [loading, setLoading] = useState(true);
   const [picker, setPicker] = useState<{ kind: ItemKind; topperIndex?: number } | null>(null);
@@ -248,18 +248,22 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
   useEffect(() => {
     (async () => {
       setLoading(true);
-      const [t, s, l, w] = await Promise.all([
-        fetchProducts({ kind: "topper", curatedIds: rule.topper_woo_ids }),
+      const [t, s, w] = await Promise.all([
+        fetchProductsFromCategories(rule.topper_category_slugs),
         rule.star_count > 0
-          ? fetchProducts({ kind: "star", curatedIds: rule.star_woo_ids })
+          ? fetchProductsFromCategories(rule.star_category_slugs)
           : Promise.resolve([]),
-        fetchProducts({ kind: "latex", curatedIds: rule.latex_woo_ids }),
-        fetchProducts({ kind: "weight", curatedIds: rule.weight_woo_ids }),
+        fetchProductsFromCategories(rule.weight_category_slugs),
       ]);
-      setItems({ topper: t, star: s, latex: l, weight: w });
+      setItems({ topper: t, star: s, weight: w });
       setLoading(false);
     })();
-  }, [rule.topper_woo_ids, rule.star_woo_ids, rule.latex_woo_ids, rule.weight_woo_ids, rule.star_count]);
+  }, [
+    rule.topper_category_slugs.join(","),
+    rule.star_category_slugs.join(","),
+    rule.weight_category_slugs.join(","),
+    rule.star_count,
+  ]);
 
   const set = (patch: Partial<SteppedSelection>) => onChange({ ...selection, ...patch });
 
@@ -290,19 +294,9 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
     if (next.length >= rule.weight_count) setPicker(null);
   };
 
-  const addLatex = (item: SlotItem) => {
-    if (selection.latex.length >= rule.latex_count) return;
-    const isNewStyle = !selection.latex.some((c) => c.id === item.id);
-    if (isNewStyle && new Set(selection.latex.map((i) => i.id)).size >= rule.max_latex_colors) return;
-    set({ latex: [...selection.latex, item] });
-    setPicker(null);
-  };
-  const setLatexQty = (item: SlotItem, qty: number) => {
-    const others = selection.latex.filter((p) => p.id !== item.id);
-    const cap = rule.latex_count - others.length;
-    const clamped = Math.max(0, Math.min(qty, cap));
-    const repeated = Array.from({ length: clamped }, () => item);
-    set({ latex: [...others, ...repeated] });
+  const toggleLatexColor = (color: string) => {
+    const has = selection.latex.includes(color);
+    set({ latex: has ? selection.latex.filter((c) => c !== color) : [...selection.latex, color] });
   };
 
   const addStar = (item: SlotItem) => {
