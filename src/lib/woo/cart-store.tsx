@@ -7,15 +7,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { CART_STORAGE_KEY, FREE_SHIPPING_THRESHOLD } from "./config";
+import { CART_STORAGE_KEY } from "./config";
 import type { CartItem } from "./types";
 
 interface CartContextValue {
   items: CartItem[];
   count: number;
   subtotal: number;
-  freeShippingThreshold: number;
-  freeShippingProgress: number; // 0-1
   isOpen: boolean;
   open: () => void;
   close: () => void;
@@ -136,13 +134,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const value = useMemo<CartContextValue>(() => {
     const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
     const count = items.reduce((sum, i) => sum + i.quantity, 0);
-    const freeShippingProgress = Math.min(1, subtotal / FREE_SHIPPING_THRESHOLD);
     return {
       items,
       count,
       subtotal,
-      freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
-      freeShippingProgress,
       isOpen,
       open: () => setIsOpen(true),
       close: () => setIsOpen(false),
