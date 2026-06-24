@@ -635,6 +635,47 @@ const Checkout = () => {
                           />
                         </Field>
                       </div>
+
+                      <div className="mt-4 rounded-md bg-sage-soft/40 p-3 ring-1 ring-sage/20">
+                        {quoteValid ? (
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <p className="text-[12.5px] font-semibold text-foreground">Delivery quote</p>
+                              <p className="text-[12px] text-foreground/70">
+                                {quote!.miles.toFixed(1)} mi from our Brandon store ·{" "}
+                                <span className="font-bold text-foreground">
+                                  ${(quote!.priceCents / 100).toFixed(2)} delivery fee
+                                </span>
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={getQuote}
+                              disabled={quoteLoading}
+                              className="text-[12px] font-semibold text-foreground/70 underline-offset-2 hover:text-foreground hover:underline"
+                            >
+                              Recalculate
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-[12.5px] text-foreground/70">
+                              Calculate your delivery price based on distance from our Brandon store.
+                            </p>
+                            <button
+                              type="button"
+                              onClick={getQuote}
+                              disabled={quoteLoading}
+                              className="flex h-9 items-center gap-1.5 rounded-md bg-foreground px-3 text-[12.5px] font-semibold text-background disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {quoteLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Get delivery quote"}
+                            </button>
+                          </div>
+                        )}
+                        {quoteError && (
+                          <p className="mt-2 text-[11.5px] font-medium text-badge-red">{quoteError}</p>
+                        )}
+                      </div>
                     </section>
 
                     <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
@@ -642,8 +683,13 @@ const Checkout = () => {
                         <CalendarDays className="h-4 w-4 text-sage" /> Delivery date & window
                       </h2>
                       <p className="mt-1 text-[12.5px] text-foreground/60">
-                        Local delivery is for balloon bouquets — pick a 2-hour window that works for you.
+                        Local delivery is for balloon bouquets — pick a 2-hour window. Booked slots are disabled so we don't double-book.
                       </p>
+                      {!quoteValid && (
+                        <p className="mt-2 text-[12px] font-medium text-foreground/70">
+                          Get a delivery quote above to unlock available windows.
+                        </p>
+                      )}
                       <div className="mt-4 grid gap-3 sm:grid-cols-2">
                         <Field label="Delivery date" error={errors.deliveryDate} name="deliveryDate">
                           <Input
@@ -651,17 +697,23 @@ const Checkout = () => {
                             min={minDate}
                             value={form.deliveryDate}
                             onChange={(e) => set("deliveryDate", e.target.value)}
+                            disabled={!quoteValid}
                           />
                         </Field>
                         <Field label="Delivery window" error={errors.deliveryTime} name="deliveryTime">
                           <select
                             value={form.deliveryTime}
                             onChange={(e) => set("deliveryTime", e.target.value)}
-                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            disabled={!quoteValid || slotsLoading}
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                           >
-                            <option value="">Select a window…</option>
-                            {DELIVERY_WINDOWS.map((t) => (
-                              <option key={t} value={t}>{t}</option>
+                            <option value="">
+                              {slotsLoading ? "Checking availability…" : "Select a window…"}
+                            </option>
+                            {slots.map((s) => (
+                              <option key={s.value} value={s.value} disabled={!s.available}>
+                                {s.label}{!s.available ? " — booked" : ""}
+                              </option>
                             ))}
                           </select>
                         </Field>
