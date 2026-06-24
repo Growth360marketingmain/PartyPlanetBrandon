@@ -274,6 +274,13 @@ function BouquetEditor({
     content_generated_at: null,
     enabled: true,
     template_slug: null,
+    star_count: 0,
+    star_woo_ids: [],
+    topper_pick_mode: "single",
+    topper_pool_labels: [],
+    bag_included: false,
+    fulfillment_modes: ["pickup", "delivery"],
+    require_local_only: true,
   };
   const [form, setForm] = useState<BouquetRule>(rule ?? empty);
   const [saving, setSaving] = useState(false);
