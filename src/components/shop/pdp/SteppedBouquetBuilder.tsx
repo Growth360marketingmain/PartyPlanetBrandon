@@ -742,7 +742,8 @@ export function isSteppedSelectionComplete(rule: BouquetRule, sel: SteppedSelect
     sel.topper.length >= rule.topper_count &&
     sel.latex.length >= rule.latex_count &&
     sel.weight.length >= rule.weight_count &&
-    (rule.treatment_enabled ? sel.treatment !== null : true)
+    (rule.treatment_enabled ? sel.treatment !== null : true) &&
+    !!sel.ribbon_id
   );
 }
 
@@ -756,6 +757,16 @@ export function steppedSelectionToCartMeta(rule: BouquetRule, sel: SteppedSelect
   if (rule.treatment_enabled) {
     meta.push({ key: "treatment", label: "Treatment", value: sel.treatment ? "Hi-Float (up to 3 days)" : "None (6–8 hours)" });
   }
+  const ribbon = findRibbon(sel.ribbon_id);
+  if (ribbon) meta.push({ key: "ribbon", label: "Ribbon", value: ribbon.label });
+  if (sel.card) {
+    const design = findCardDesign(sel.card.design_id);
+    meta.push({
+      key: "card",
+      label: `Greeting card${CARD_PRICE ? ` (+$${CARD_PRICE.toFixed(2)})` : ""}`,
+      value: `${design?.label ?? "Card"}${sel.card.message ? ` — "${sel.card.message}"` : ""}`,
+    });
+  }
   return meta;
 }
 
@@ -767,5 +778,217 @@ export function steppedExtras(rule: BouquetRule, sel: SteppedSelection) {
   const treatmentTotal = sel.treatment && rule.treatment_enabled
     ? rule.treatment_flat_price + rule.treatment_per_balloon_price * treatableBalloons
     : 0;
-  return { bagTotal, treatmentTotal, total: bagTotal + treatmentTotal };
+  const ribbon = findRibbon(sel.ribbon_id);
+  const ribbonTotal = ribbon?.price ?? 0;
+  const cardTotal = sel.card ? CARD_PRICE : 0;
+  return {
+    bagTotal,
+    treatmentTotal,
+    ribbonTotal,
+    cardTotal,
+    total: bagTotal + treatmentTotal + ribbonTotal + cardTotal,
+  };
+}
+
+/* ─── Step 6: Ribbon ─── */
+function RibbonStep({
+  n,
+  ribbonId,
+  onChange,
+  active,
+}: {
+  n: number;
+  ribbonId: string | null;
+  onChange: (id: string) => void;
+  active: boolean;
+}) {
+  const current = findRibbon(ribbonId);
+  return (
+    <Step
+      n={n}
+      title="Ribbon color"
+      subtitle={current ? `${current.label}${current.price ? ` · +$${current.price.toFixed(2)}` : " · Included"}` : "Pick a ribbon to finish your bouquet"}
+      icon={<Ribbon className="h-4 w-4" />}
+      done={!!ribbonId}
+      active={active}
+    >
+      <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+        {RIBBON_OPTIONS.map((r) => {
+          const selected = r.id === ribbonId;
+          return (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => onChange(r.id)}
+              aria-label={r.label}
+              title={r.label}
+              className={
+                "group flex flex-col items-center gap-1.5 rounded-xl border p-2 transition-all " +
+                (selected
+                  ? "border-foreground bg-foreground/[0.03] shadow-[0_4px_14px_-8px_hsl(var(--foreground)/0.3)]"
+                  : "border-border-subtle hover:border-foreground/40")
+              }
+            >
+              <span
+                className={
+                  "relative flex h-9 w-9 items-center justify-center rounded-full ring-1 ring-foreground/15 transition-transform " +
+                  (selected ? "scale-105" : "")
+                }
+                style={{ backgroundColor: r.hex }}
+              >
+                {selected && (
+                  <Check
+                    className={
+                      "h-4 w-4 " +
+                      (["#f8fafc", "#cbd5e1", "#d4af37", "#e0a899"].includes(r.hex)
+                        ? "text-foreground"
+                        : "text-white")
+                    }
+                    strokeWidth={3}
+                  />
+                )}
+              </span>
+              <span className="line-clamp-1 text-[10px] font-medium text-foreground/70">
+                {r.label.split(" ")[0]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </Step>
+  );
+}
+
+/* ─── Step 7: Greeting card (optional) ─── */
+function CardStep({
+  n,
+  card,
+  onChange,
+  active,
+}: {
+  n: number;
+  card: SteppedSelection["card"];
+  onChange: (c: SteppedSelection["card"]) => void;
+  active: boolean;
+}) {
+  const design = card ? findCardDesign(card.design_id) : null;
+  const subtitle = card
+    ? `${design?.label ?? "Card"} · +$${CARD_PRICE.toFixed(2)}`
+    : `Optional · +$${CARD_PRICE.toFixed(2)}`;
+  return (
+    <Step
+      n={n}
+      title="Add a greeting card"
+      subtitle={subtitle}
+      icon={<Mail className="h-4 w-4" />}
+      done
+      active={active}
+    >
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <button
+            type="button"
+            onClick={() => onChange(null)}
+            className={
+              "flex items-center justify-center gap-2 rounded-xl border p-3 text-[12.5px] font-semibold transition-all " +
+              (!card
+                ? "border-foreground bg-foreground text-background shadow-[0_4px_14px_-6px_hsl(var(--foreground)/0.3)]"
+                : "border-border-subtle text-foreground/70 hover:border-foreground/40")
+            }
+          >
+            No card
+          </button>
+          {CARD_DESIGNS.map((d) => {
+            const selected = card?.design_id === d.id;
+            return (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => onChange({ design_id: d.id, message: card?.message ?? "" })}
+                className={
+                  "flex items-center justify-center gap-2 rounded-xl border p-3 text-[12.5px] font-semibold transition-all " +
+                  (selected
+                    ? "border-foreground bg-foreground text-background shadow-[0_4px_14px_-6px_hsl(var(--foreground)/0.3)]"
+                    : "border-border-subtle text-foreground/75 hover:border-foreground/40 hover:bg-cream/30")
+                }
+              >
+                <span aria-hidden>{d.hint}</span>
+                <span>{d.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        {card && (
+          <div className="space-y-1.5">
+            <label
+              htmlFor="card-message"
+              className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/55"
+            >
+              <span>Your message</span>
+              <span className="font-mono tabular-nums">
+                {card.message.length}/{CARD_MESSAGE_MAX}
+              </span>
+            </label>
+            <textarea
+              id="card-message"
+              value={card.message}
+              maxLength={CARD_MESSAGE_MAX}
+              onChange={(e) =>
+                onChange({ design_id: card.design_id, message: e.target.value })
+              }
+              placeholder="Write a short note (optional)…"
+              rows={3}
+              className="w-full resize-none rounded-xl border border-border-subtle bg-background p-3 text-[13px] leading-relaxed transition-colors focus:border-foreground/60 focus:outline-none focus:ring-2 focus:ring-foreground/10"
+            />
+          </div>
+        )}
+      </div>
+    </Step>
+  );
+}
+
+/* ─── Step 8: Review summary ─── */
+function ReviewStep({
+  n,
+  rule,
+  selection,
+  active,
+}: {
+  n: number;
+  rule: BouquetRule;
+  selection: SteppedSelection;
+  active: boolean;
+}) {
+  const extras = steppedExtras(rule, selection);
+  const meta = steppedSelectionToCartMeta(rule, selection);
+  return (
+    <Step
+      n={n}
+      title="Review your bouquet"
+      subtitle={active ? "Everything looks good? Add it to your cart." : "Finish the steps above to review"}
+      icon={<ClipboardCheck className="h-4 w-4" />}
+      done={false}
+      active={active}
+    >
+      <ul className="divide-y divide-border-subtle overflow-hidden rounded-xl bg-cream/30 ring-1 ring-border-subtle">
+        {meta.map((m) => (
+          <li
+            key={m.key}
+            className="flex items-start justify-between gap-3 px-3.5 py-2.5 text-[12.5px]"
+          >
+            <div className="min-w-0">
+              <p className="font-semibold text-foreground">{m.label}</p>
+              <p className="mt-0.5 line-clamp-2 text-foreground/65">{m.value}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {extras.total > 0 && (
+        <div className="mt-3 flex items-center justify-between rounded-xl border border-sage/20 bg-sage-soft/30 px-3.5 py-2.5 text-[12.5px]">
+          <span className="font-semibold text-foreground">Add-ons total</span>
+          <span className="font-bold tabular-nums text-sage">+${extras.total.toFixed(2)}</span>
+        </div>
+      )}
+    </Step>
+  );
 }
