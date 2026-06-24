@@ -40,12 +40,40 @@ const sameLine = (
     (a.variationId ?? "") === (b.variationId ?? "")) &&
   (a.variantSummary ?? "") === (b.variantSummary ?? "");
 
+const sanitizeStoredCart = (value: unknown): CartItem[] => {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((raw): CartItem | null => {
+      if (raw == null || typeof raw !== "object") return null;
+      const item = raw as Partial<CartItem>;
+      const productId = String(item.productId ?? item.variationId ?? "");
+      const price = Number(item.price ?? 0);
+      if (!productId || !Number.isFinite(price)) return null;
+      return {
+        productId,
+        variationId: item.variationId ? String(item.variationId) : undefined,
+        slug: typeof item.slug === "string" ? item.slug : productId,
+        name: String(item.name ?? "Item"),
+        image: typeof item.image === "string" ? item.image : "",
+        price,
+        quantity: Math.max(1, Math.floor(Number(item.quantity ?? 1))),
+        variantSummary: item.variantSummary ? String(item.variantSummary) : undefined,
+        maxStock: typeof item.maxStock === "number" ? item.maxStock : undefined,
+        customizations: Array.isArray(item.customizations) ? item.customizations : undefined,
+        eligibleForLocalDelivery: Boolean(item.eligibleForLocalDelivery),
+        category: typeof item.category === "string" ? item.category : undefined,
+        categorySlugs: Array.isArray(item.categorySlugs) ? item.categorySlugs : undefined,
+      };
+    })
+    .filter((item): item is CartItem => item !== null);
+};
+
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<CartItem[]>(() => {
     if (typeof window === "undefined") return [];
     try {
       const raw = window.localStorage.getItem(CART_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as CartItem[]) : [];
+      return raw ? sanitizeStoredCart(JSON.parse(raw)) : [];
     } catch {
       return [];
     }

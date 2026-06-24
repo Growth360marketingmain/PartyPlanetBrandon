@@ -23,6 +23,3 @@ verify_jwt = false
 
 [functions.classification-apply]
 verify_jwt = false
-
-[functions.woo-validate-coupon]
-verify_jwt = false
