@@ -22,8 +22,5 @@ export const WOO_CHECKOUT_URL: string =
 export const isWooConfigured = (): boolean =>
   typeof WOO_REST_URL === "string" && WOO_REST_URL.length > 0;
 
-/** Free shipping threshold (USD). */
-export const FREE_SHIPPING_THRESHOLD = 50;
-
 /** LocalStorage key for the cart. */
 export const CART_STORAGE_KEY = "pp-cart-v1";
