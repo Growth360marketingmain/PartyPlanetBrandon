@@ -5,7 +5,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import EmptyState from "@/components/shop/EmptyState";
-import { useCart, useFulfillment, buildWooCheckoutUrl } from "@/lib/woo";
+import { useCart, useFulfillment, useUpsellProducts, buildWooCheckoutUrl } from "@/lib/woo";
+import CartUpsell from "@/components/cart/CartUpsell";
 
 /**
  * Checkout handoff page. Displays an order review and forwards the visitor to
@@ -14,6 +15,7 @@ import { useCart, useFulfillment, buildWooCheckoutUrl } from "@/lib/woo";
 const Checkout = () => {
   const { items, subtotal, count } = useCart();
   const { method, zip, deliveryEligible } = useFulfillment();
+  const upsells = useUpsellProducts(items, 6);
   const fee = method === "delivery" && deliveryEligible ? 12 : 0;
   const total = subtotal + fee;
 
@@ -94,6 +96,12 @@ const Checkout = () => {
                   Back to cart
                 </Link>
               </section>
+
+              {upsells.length > 0 && (
+                <section className="lg:col-start-1 lg:row-start-2">
+                  <CartUpsell products={upsells} title="Last chance — add before you go" />
+                </section>
+              )}
 
               <aside>
                 <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">

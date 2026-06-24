@@ -86,10 +86,58 @@ export const useRelatedProducts = (
   );
 };
 
-export const useUpsellProduct = (excludeIds: string[] = []): Product | undefined => {
-  const { rows } = useDbProducts({ onSale: true, perPage: 8, sort: "featured" });
+/**
+ * Suggest similar items to upsell based on what's already in the cart.
+ * Picks the primary category from the first cart item (preferring balloon
+ * subcategories like weights/ribbons when the cart is balloon-heavy) and
+ * returns up to `count` related products, excluding anything already in cart.
+ */
+export const useUpsellProducts = (
+  cartItems: Array<{ productId: string; category?: string; categorySlugs?: string[] }>,
+  count = 6,
+): Product[] => {
+  const excludeIds = cartItems.map((i) => i.productId);
+  // Prefer a "balloon accessory" category when the cart contains balloons.
+  const allSlugs = cartItems.flatMap((i) => i.categorySlugs ?? (i.category ? [i.category] : []));
+  const hasBalloons = allSlugs.some((s) => /balloon/i.test(s));
+  const accessoryCategory = allSlugs.find((s) =>
+    /(weight|ribbon|accessor|pump|tassel|streamer)/i.test(s),
+  );
+  const seedCategory =
+    accessoryCategory ??
+    (hasBalloons ? "balloon-accessories" : undefined) ??
+    cartItems[0]?.category ??
+    cartItems[0]?.categorySlugs?.[0];
+
+  const { rows: primary } = useDbProducts(
+    seedCategory
+      ? { category: seedCategory, includeChildren: true, perPage: count + excludeIds.length + 4, sort: "featured" }
+      : { perPage: 0 },
+  );
+  // Fallback pool — featured items — so we always have something to show even
+  // when the category lookup returns nothing.
+  const { rows: fallback } = useDbProducts({ perPage: 12, sort: "featured" });
+
   return useMemo(() => {
-    const mapped = rows.map((r) => dbRowToProduct(r));
-    return mapped.find((p) => !excludeIds.includes(p.id) && p.salePrice);
-  }, [rows, excludeIds.join(",")]);
+    const seen = new Set(excludeIds);
+    const pick = (rows: typeof primary) =>
+      rows
+        .map((r) => dbRowToProduct(r))
+        .filter((p) => {
+          if (seen.has(p.id)) return false;
+          if (!p.inStock) return false;
+          seen.add(p.id);
+          return true;
+        });
+    const out = pick(primary);
+    if (out.length < count) out.push(...pick(fallback).slice(0, count - out.length));
+    return out.slice(0, count);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [primary, fallback, excludeIds.join(","), count]);
+};
+
+/** @deprecated use useUpsellProducts. Kept as a thin wrapper for back-compat. */
+export const useUpsellProduct = (excludeIds: string[] = []): Product | undefined => {
+  const items = excludeIds.map((id) => ({ productId: id }));
+  return useUpsellProducts(items, 1)[0];
 };
