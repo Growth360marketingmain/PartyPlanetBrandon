@@ -42,14 +42,41 @@ function authHeader() {
   return "Basic " + btoa(`${ck}:${cs}`);
 }
 
+const GATEWAY_URL = "https://connector-gateway.lovable.dev/woocommerce";
+
+function useGateway(): boolean {
+  return !!Deno.env.get("WOOCOMMERCE_API_KEY") && !!Deno.env.get("LOVABLE_API_KEY");
+}
+
+function buildWooRequest(
+  origin: string,
+  resource: string,
+  qs: URLSearchParams,
+): { url: string; headers: Record<string, string> } {
+  if (useGateway()) {
+    return {
+      url: `${GATEWAY_URL}/${resource}?${qs.toString()}`,
+      headers: {
+        Authorization: `Bearer ${Deno.env.get("LOVABLE_API_KEY")}`,
+        "X-Connection-Api-Key": Deno.env.get("WOOCOMMERCE_API_KEY")!,
+        Accept: "application/json",
+      },
+    };
+  }
+  const auth = authHeader();
+  if (!auth) throw new Error("Missing WooCommerce credentials (connector or WOO_CONSUMER_KEY/SECRET)");
+  return {
+    url: `${origin}/wp-json/wc/v3/${resource}?${qs.toString()}`,
+    headers: { Authorization: auth, Accept: "application/json" },
+  };
+}
+
 async function fetchWooPaged(
   origin: string,
   resource: "products" | "products/categories",
   perPage = 100,
   filters: Record<string, string> = {},
 ) {
-  const auth = authHeader();
-  if (!auth) throw new Error("Missing WOO_CONSUMER_KEY / WOO_CONSUMER_SECRET");
   const all: any[] = [];
   for (let page = 1; page <= 200; page++) {
     const qs = new URLSearchParams({
@@ -57,10 +84,8 @@ async function fetchWooPaged(
       page: String(page),
       ...filters,
     });
-    const url = `${origin}/wp-json/wc/v3/${resource}?${qs.toString()}`;
-    const res = await fetch(url, {
-      headers: { Authorization: auth, Accept: "application/json" },
-    });
+    const { url, headers } = buildWooRequest(origin, resource, qs);
+    const res = await fetch(url, { headers });
     if (!res.ok) {
       const txt = await res.text().catch(() => "");
       throw new Error(`Woo ${resource} page ${page} ${res.status}: ${txt.slice(0, 300)}`);
@@ -85,17 +110,13 @@ async function fetchWooSinglePage(
   perPage: number,
   filters: Record<string, string> = {},
 ): Promise<{ batch: any[]; totalPages: number; total: number }> {
-  const auth = authHeader();
-  if (!auth) throw new Error("Missing WOO_CONSUMER_KEY / WOO_CONSUMER_SECRET");
   const qs = new URLSearchParams({
     per_page: String(perPage),
     page: String(page),
     ...filters,
   });
-  const url = `${origin}/wp-json/wc/v3/${resource}?${qs.toString()}`;
-  const res = await fetch(url, {
-    headers: { Authorization: auth, Accept: "application/json" },
-  });
+  const { url, headers } = buildWooRequest(origin, resource, qs);
+  const res = await fetch(url, { headers });
   if (!res.ok) {
     const txt = await res.text().catch(() => "");
     throw new Error(`Woo ${resource} page ${page} ${res.status}: ${txt.slice(0, 300)}`);
@@ -352,8 +373,8 @@ Deno.serve(async (req) => {
     if (!isAdmin) return json(403, { error: "Admins only" });
   }
 
-  const origin = getStoreOrigin(Deno.env.get("WOO_STORE_URL") ?? "");
-  if (!origin) return json(500, { error: "WOO_STORE_URL not configured" });
+  const origin = getStoreOrigin(Deno.env.get("WOO_STORE_URL") ?? "") ?? "";
+  if (!useGateway() && !origin) return json(500, { error: "WOO_STORE_URL not configured and no connector linked" });
 
   const startedAt = Date.now();
 
