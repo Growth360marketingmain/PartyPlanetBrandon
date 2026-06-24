@@ -648,7 +648,7 @@ const Product = () => {
                       <div className="flex items-start gap-2.5">
                         <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--logo-blue))]" strokeWidth={2.25} />
                         <p className="text-[12.5px] leading-snug text-foreground/80">
-                          <span className="font-semibold text-foreground">Local delivery from our shop</span> or free in-store pickup. Bouquets are the only items we deliver.
+                          <span className="font-semibold text-foreground">Always fully inflated</span> — local delivery from our shop or free in-store pickup. Bouquets are the only items we deliver.
                         </p>
                       </div>
                       <div className="flex items-start gap-2.5">
