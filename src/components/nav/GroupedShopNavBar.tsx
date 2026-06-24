@@ -5,12 +5,10 @@ import {
   BookOpen,
   ChevronDown,
   ClipboardList,
-  Compass,
-  Heart,
-  Star,
 } from "lucide-react";
 import { iconForHub } from "@/lib/nav/hubIcons";
 import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
+import { decodeEntities } from "@/lib/woo/decodeEntities";
 import featuredBg from "@/assets/featured-party-bg.png.asset.json";
 import themesOccasionsBg from "@/assets/themes-occasions-featured.png.asset.json";
 import birthdaysBg from "@/assets/birthdays-featured.png.asset.json";
@@ -32,32 +30,13 @@ import {
  * dropdown that lists its child categories.
  */
 
-const OPEN_DELAY = 50;
-const CLOSE_DELAY = 160;
+const OPEN_DELAY = 60;
+const CLOSE_DELAY = 140;
 const PANEL_MAX_WIDTH = 1180;
 const VIEWPORT_PAD = 16;
 const CHILD_COLUMNS = 3;
 const MAX_CHILDREN = 21;
 const MAX_TOP_HUBS = 8;
-
-// Color palette for child icons — cycles through distinctive hues so each row
-// reads like the colorful reference mock.
-const CHILD_ICON_COLORS = [
-  "#22c55e", // green
-  "#0ea5e9", // sky
-  "#f59e0b", // amber
-  "#ec4899", // pink
-  "#8b5cf6", // violet
-  "#f97316", // orange
-  "#14b8a6", // teal
-  "#eab308", // gold
-  "#ef4444", // red
-];
-const colorForSlug = (slug: string) => {
-  let h = 0;
-  for (let i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
-  return CHILD_ICON_COLORS[h % CHILD_ICON_COLORS.length];
-};
 
 /** Per-hub featured card backgrounds so every dropdown has its own look. */
 const FEATURED_BG: Record<string, { url: string; bgColor: string }> = {
