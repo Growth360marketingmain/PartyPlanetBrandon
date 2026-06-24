@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { useLiveWooCategories } from "@/lib/woo/useLiveWooCategories";
 import { HUB_ICONS, DEFAULT_HUB_ICON } from "@/lib/nav/hubIcons";
+import { decodeEntities } from "@/lib/woo/decodeEntities";
 import pirateAsset from "@/assets/pirate.png.asset.json";
 import balloonsAsset from "@/assets/balloons.png.asset.json";
 import cakeAsset from "@/assets/cake.png.asset.json";
@@ -17,6 +18,15 @@ const HUB_IMAGE_OVERRIDES: Record<string, string> = {
   "themes-and-occasions": rugbyAsset.url,
   themes: rugbyAsset.url,
 };
+
+// Pin the four hero hubs (and their accepted slug aliases) so the section
+// always links to the right Shop sections regardless of Woo product counts.
+const PINNED_HUBS: Array<{ label: string; slugs: string[] }> = [
+  { label: "Costumes", slugs: ["costumes"] },
+  { label: "Balloons", slugs: ["balloons"] },
+  { label: "Birthdays", slugs: ["birthdays", "birthday-party"] },
+  { label: "Themes & Occasions", slugs: ["themes-occasions", "themes-and-occasions", "themes"] },
+];
 
 type Tone = {
   bg: string;
@@ -68,30 +78,29 @@ const TONES: Tone[] = [
   },
 ];
 
-const cleanName = (n: string) => n.replace(/&amp;/g, "&");
-
 const PopularCategories = () => {
   const { tree, loading } = useLiveWooCategories();
   const categories: DisplayCategory[] = useMemo(() => {
-    const hubs = tree
-      .filter(
-        (c) =>
-          c.descendant_product_count > 0 &&
-          c.slug !== "uncategorized" &&
-          c.slug !== "latex-balloons-builder",
-      )
-      .sort((a, b) => b.descendant_product_count - a.descendant_product_count)
-      .slice(0, 4);
-    return hubs.map((h, i) => ({
-      id: h.id,
-      label: cleanName(h.name),
-      hint: `${h.descendant_product_count.toLocaleString()} products`,
-      href: `/shop/${h.slug}`,
-      count: h.descendant_product_count,
-      Icon: HUB_ICONS[h.slug] ?? DEFAULT_HUB_ICON,
-      tone: TONES[i % TONES.length],
-      image: HUB_IMAGE_OVERRIDES[h.slug],
-    }));
+    return PINNED_HUBS.map((pin, i) => {
+      const match = pin.slugs
+        .map((s) => tree.find((c) => c.slug === s))
+        .find(Boolean);
+      const slug = match?.slug ?? pin.slugs[0];
+      const count = match?.descendant_product_count ?? 0;
+      const image =
+        HUB_IMAGE_OVERRIDES[slug] ??
+        pin.slugs.map((s) => HUB_IMAGE_OVERRIDES[s]).find(Boolean);
+      return {
+        id: match?.id ?? -i,
+        label: match ? decodeEntities(match.name) : pin.label,
+        hint: count > 0 ? `${count.toLocaleString()} products` : "Shop now",
+        href: `/shop/${slug}`,
+        count,
+        Icon: HUB_ICONS[slug] ?? DEFAULT_HUB_ICON,
+        tone: TONES[i % TONES.length],
+        image,
+      };
+    });
   }, [tree]);
 
   return (
