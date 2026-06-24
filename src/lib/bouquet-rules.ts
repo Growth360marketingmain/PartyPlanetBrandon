@@ -55,6 +55,12 @@ export type BouquetRule = {
   fulfillment_modes: ("pickup" | "delivery")[];
   /** When true, bouquet line items block shipping at the cart/checkout layer. */
   require_local_only: boolean;
+  /** Live category sources for builder pools. */
+  topper_category_slugs: string[];
+  star_category_slugs: string[];
+  weight_category_slugs: string[];
+  /** Latex color choices shown as swatches (no quantity). */
+  latex_color_families: string[];
 };
 
 function rowToRule(row: any): BouquetRule {
@@ -100,6 +106,10 @@ function rowToRule(row: any): BouquetRule {
       ? (row.fulfillment_modes as string[]).filter((m) => m === "pickup" || m === "delivery") as ("pickup" | "delivery")[]
       : ["pickup", "delivery"],
     require_local_only: row.require_local_only !== false,
+    topper_category_slugs: Array.isArray(row.topper_category_slugs) ? row.topper_category_slugs.map(String) : [],
+    star_category_slugs: Array.isArray(row.star_category_slugs) ? row.star_category_slugs.map(String) : [],
+    weight_category_slugs: Array.isArray(row.weight_category_slugs) ? row.weight_category_slugs.map(String) : [],
+    latex_color_families: Array.isArray(row.latex_color_families) ? row.latex_color_families.map(String) : [],
   };
 }
 
