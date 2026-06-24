@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  Check, ChevronDown, Loader2, Plus, Minus, X, Sparkles,
+  Check, ChevronDown, Loader2, Plus, X, Sparkles,
   ShoppingBasket, Scale, Wand2, CircleDot, Star, Truck, Store,
   ClipboardCheck, MapPin,
 } from "lucide-react";
@@ -32,7 +32,8 @@ export type FulfillmentChoice =
 export type SteppedSelection = {
   topper: SlotItem[];
   stars: SlotItem[];
-  latex: SlotItem[];
+  /** Latex is color-only: list of selected color names. No counts shown — bouquet ships with the spec'd quantity. */
+  latex: string[];
   weight: SlotItem[];
   treatment: boolean | null;
   fulfillment: FulfillmentChoice;
@@ -49,32 +50,18 @@ type Props = {
   onChange: (s: SteppedSelection) => void;
 };
 
-type ItemKind = "topper" | "star" | "latex" | "weight";
+type ItemKind = "topper" | "star" | "weight";
 
-const BUILDER_CATEGORY_SLUGS: Record<ItemKind, string[]> = {
-  topper: ["standard-bouquet-toppers", "super-shape-bouquet-toppers", "number-bouquet-toppers"],
-  star: ["star-balloons", "bouquet-star-balloons"],
-  latex: ["latex-balloons-builder"],
-  weight: ["balloon-weights", "balloon-weights-bouquet"],
-};
-
-async function fetchProducts(opts: { kind: ItemKind; curatedIds?: number[] }): Promise<SlotItem[]> {
-  if (opts.curatedIds && opts.curatedIds.length > 0) {
-    const { data } = await supabase
-      .from("products")
-      .select("id, woo_id, name, main_image_url, price, sku, balloon_type, color_family")
-      .in("woo_id", opts.curatedIds);
-    const byId = new Map((data ?? []).map((p: any) => [Number(p.woo_id), p]));
-    return opts.curatedIds.map((id) => byId.get(id)).filter(Boolean).map(toSlotItem);
-  }
-  const slugs = BUILDER_CATEGORY_SLUGS[opts.kind];
+/** Live category fetch — pulls whatever Woo currently has in the given category slugs. */
+async function fetchProductsFromCategories(slugs: string[]): Promise<SlotItem[]> {
+  if (!slugs || slugs.length === 0) return [];
   const { data } = await supabase
     .from("products")
-    .select("id, woo_id, name, main_image_url, price, sku, balloon_type, color_family")
+    .select("id, woo_id, name, main_image_url, price, sku, balloon_type, color_family, category_slugs")
     .eq("status", "publish")
     .overlaps("category_slugs", slugs)
     .order("name", { ascending: true })
-    .limit(300);
+    .limit(500);
   return (data ?? []).map(toSlotItem);
 }
 
@@ -84,10 +71,24 @@ function toSlotItem(p: any): SlotItem {
     woo_id: Number(p.woo_id),
     name: String(p.name ?? ""),
     image: p.main_image_url ?? null,
-    price: p.price != null ? Number(p.price) : null,
+    // Price intentionally null in the builder — bouquets are flat-priced.
+    price: null,
     sku: p.sku ?? null,
     color_family: Array.isArray(p.color_family) ? p.color_family : [],
   } as SlotItem;
+}
+
+/** Hex lookup for the latex color palette. Keeps swatches visually accurate. */
+const LATEX_HEX: Record<string, string> = {
+  white: "#fafafa", ivory: "#fffff0", black: "#0f172a",
+  red: "#dc2626", pink: "#f9a8d4", "hot pink": "#ec4899",
+  orange: "#f97316", yellow: "#facc15", gold: "#d4af37",
+  green: "#16a34a", mint: "#9ee6c5", teal: "#14b8a6",
+  blue: "#2563eb", navy: "#1e3a8a", purple: "#7c3aed",
+  lavender: "#c4b5fd", silver: "#cbd5e1", "rose gold": "#e0a899",
+};
+function latexHex(name: string): string {
+  return LATEX_HEX[name.trim().toLowerCase()] ?? "#cbd5e1";
 }
 
 /* ─────────────────────────  Step config helpers  ───────────────────────── */
