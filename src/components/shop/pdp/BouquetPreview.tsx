@@ -5,6 +5,19 @@ import type { BouquetTemplate } from "@/lib/bouquet-template";
 import BouquetTemplatePreview from "./BouquetTemplatePreview";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
+/** Small palette for latex thumbnail swatches — mirrors LATEX_HEX in the builder. */
+const LATEX_THUMB_HEX: Record<string, string> = {
+  white: "#fafafa", ivory: "#fffff0", black: "#0f172a",
+  red: "#dc2626", pink: "#f9a8d4", "hot pink": "#ec4899",
+  orange: "#f97316", yellow: "#facc15", gold: "#d4af37",
+  green: "#16a34a", mint: "#9ee6c5", teal: "#14b8a6",
+  blue: "#2563eb", navy: "#1e3a8a", purple: "#7c3aed",
+  lavender: "#c4b5fd", silver: "#cbd5e1", "rose gold": "#e0a899",
+};
+function latexHexForName(name: string): string {
+  return LATEX_THUMB_HEX[name.trim().toLowerCase()] ?? "#cbd5e1";
+}
+
 /**
  * Hero preview + "Your picks" thumbnail rail.
  * - When `template` is provided, the hero is the live compositor.
