@@ -32,8 +32,8 @@ export type FulfillmentChoice =
 export type SteppedSelection = {
   topper: SlotItem[];
   stars: SlotItem[];
-  /** Latex is color-only: list of selected color names. No counts shown — bouquet ships with the spec'd quantity. */
-  latex: string[];
+  /** Latex picks: actual latex products with quantities (one entry per balloon). */
+  latex: SlotItem[];
   weight: SlotItem[];
   treatment: boolean | null;
   fulfillment: FulfillmentChoice;
@@ -51,6 +51,7 @@ type Props = {
 };
 
 type ItemKind = "topper" | "star" | "weight";
+type PickerKind = ItemKind | "latex";
 
 /** Live category fetch — pulls whatever Woo currently has in the given category slugs. */
 async function fetchProductsFromCategories(slugs: string[]): Promise<SlotItem[]> {
@@ -76,19 +77,6 @@ function toSlotItem(p: any): SlotItem {
     sku: p.sku ?? null,
     color_family: Array.isArray(p.color_family) ? p.color_family : [],
   } as SlotItem;
-}
-
-/** Hex lookup for the latex color palette. Keeps swatches visually accurate. */
-const LATEX_HEX: Record<string, string> = {
-  white: "#fafafa", ivory: "#fffff0", black: "#0f172a",
-  red: "#dc2626", pink: "#f9a8d4", "hot pink": "#ec4899",
-  orange: "#f97316", yellow: "#facc15", gold: "#d4af37",
-  green: "#16a34a", mint: "#9ee6c5", teal: "#14b8a6",
-  blue: "#2563eb", navy: "#1e3a8a", purple: "#7c3aed",
-  lavender: "#c4b5fd", silver: "#cbd5e1", "rose gold": "#e0a899",
-};
-function latexHex(name: string): string {
-  return LATEX_HEX[name.trim().toLowerCase()] ?? "#cbd5e1";
 }
 
 /* ─────────────────────────  Step config helpers  ───────────────────────── */
@@ -131,7 +119,7 @@ function isStepDone(s: StepKind, rule: BouquetRule, sel: SteppedSelection): bool
       }
       return sel.topper.length >= rule.topper_count;
     case "star": return sel.stars.length >= rule.star_count;
-    case "latex": return sel.latex.length >= 1;
+    case "latex": return sel.latex.length >= rule.latex_count;
     case "treatment": return sel.treatment !== null;
     case "weight": return sel.weight.length >= rule.weight_count;
     case "bag": return true;
@@ -167,13 +155,20 @@ export function steppedExtras(rule: BouquetRule, sel: SteppedSelection) {
   // Bouquets are flat-priced — the only upcharge is treatment.
   const bagTotal = 0;
   const treatmentTotal = sel.treatment && rule.treatment_enabled
-    ? rule.treatment_flat_price + rule.treatment_per_balloon_price * (rule.latex_count || 0)
+    ? rule.treatment_flat_price + rule.treatment_per_balloon_price * (sel.latex.length || rule.latex_count || 0)
     : 0;
   return { bagTotal, treatmentTotal, total: bagTotal + treatmentTotal };
 }
 
-/** Kept for backwards compat with preview components — latex is now color-only, so this is unused. */
-export function steppedLatexGroups(_sel: SteppedSelection): never[] { return []; }
+/** Group latex picks by product for summary/cart rendering. */
+export function steppedLatexGroups(sel: SteppedSelection): { item: SlotItem; count: number }[] {
+  const m = new Map<string, { item: SlotItem; count: number }>();
+  for (const it of sel.latex) {
+    const g = m.get(it.id);
+    if (g) g.count += 1; else m.set(it.id, { item: it, count: 1 });
+  }
+  return [...m.values()];
+}
 
 /** Convert selection → cart line item meta. */
 export function steppedSelectionToCartMeta(rule: BouquetRule, sel: SteppedSelection) {
@@ -195,10 +190,11 @@ export function steppedSelectionToCartMeta(rule: BouquetRule, sel: SteppedSelect
     });
   }
   if (sel.latex.length) {
+    const groups = steppedLatexGroups(sel);
     meta.push({
       key: "latex",
-      label: "Latex colors",
-      value: sel.latex.join(", "),
+      label: `Latex balloons (${sel.latex.length})`,
+      value: groups.map((g) => (g.count > 1 ? `${g.count}× ${g.item.name}` : g.item.name)).join(", "),
     });
   }
   if (sel.weight.length) {
@@ -213,7 +209,7 @@ export function steppedSelectionToCartMeta(rule: BouquetRule, sel: SteppedSelect
   }
   if (rule.treatment_enabled) {
     const treatmentTotal = sel.treatment
-      ? rule.treatment_flat_price + rule.treatment_per_balloon_price * (rule.latex_count || 0)
+      ? rule.treatment_flat_price + rule.treatment_per_balloon_price * (sel.latex.length || rule.latex_count || 0)
       : 0;
     meta.push({
       key: "treatment",
@@ -238,30 +234,32 @@ export function steppedSelectionToCartMeta(rule: BouquetRule, sel: SteppedSelect
 /* ───────────────────────────  Main component  ──────────────────────────── */
 
 export default function SteppedBouquetBuilder({ rule, selection, onChange }: Props) {
-  const [items, setItems] = useState<Record<ItemKind, SlotItem[]>>({
-    topper: [], star: [], weight: [],
+  const [items, setItems] = useState<Record<PickerKind, SlotItem[]>>({
+    topper: [], star: [], weight: [], latex: [],
   });
   const [loading, setLoading] = useState(true);
-  const [picker, setPicker] = useState<{ kind: ItemKind; topperIndex?: number } | null>(null);
+  const [picker, setPicker] = useState<{ kind: PickerKind; topperIndex?: number } | null>(null);
   const { setMethod: setGlobalMethod, setZip: setGlobalZip } = useFulfillment();
 
   useEffect(() => {
     (async () => {
       setLoading(true);
-      const [t, s, w] = await Promise.all([
+      const [t, s, w, l] = await Promise.all([
         fetchProductsFromCategories(rule.topper_category_slugs),
         rule.star_count > 0
           ? fetchProductsFromCategories(rule.star_category_slugs)
           : Promise.resolve([]),
         fetchProductsFromCategories(rule.weight_category_slugs),
+        fetchProductsFromCategories(rule.latex_category_slugs),
       ]);
-      setItems({ topper: t, star: s, weight: w });
+      setItems({ topper: t, star: s, weight: w, latex: l });
       setLoading(false);
     })();
   }, [
     rule.topper_category_slugs.join(","),
     rule.star_category_slugs.join(","),
     rule.weight_category_slugs.join(","),
+    rule.latex_category_slugs.join(","),
     rule.star_count,
   ]);
 
@@ -294,9 +292,16 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
     if (next.length >= rule.weight_count) setPicker(null);
   };
 
-  const toggleLatexColor = (color: string) => {
-    const has = selection.latex.includes(color);
-    set({ latex: has ? selection.latex.filter((c) => c !== color) : [...selection.latex, color] });
+  const addLatex = (item: SlotItem) => {
+    if (selection.latex.length >= rule.latex_count) return;
+    set({ latex: [...selection.latex, item] });
+    setPicker(null);
+  };
+  const setLatexQty = (item: SlotItem, qty: number) => {
+    const others = selection.latex.filter((p) => p.id !== item.id);
+    const cap = rule.latex_count - others.length;
+    const clamped = Math.max(0, Math.min(qty, cap));
+    set({ latex: [...others, ...Array.from({ length: clamped }, () => item)] });
   };
 
   const addStar = (item: SlotItem) => {
@@ -398,15 +403,26 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         }
 
         if (step.kind === "latex") {
-          const palette = rule.latex_color_families;
+          const groups = (() => {
+            const m = new Map<string, { item: SlotItem; count: number }>();
+            for (const s of selection.latex) {
+              const g = m.get(s.id);
+              if (g) g.count += 1; else m.set(s.id, { item: s, count: 1 });
+            }
+            return [...m.values()];
+          })();
           return (
             <Step key="latex" n={n} title="Pick your latex balloons"
-              subtitle="Choose the colors you want — we'll mix them into your bouquet"
+              subtitle={`${selection.latex.length}/${rule.latex_count} balloons · up to ${rule.max_latex_colors} different style${rule.max_latex_colors === 1 ? "" : "s"}`}
               icon={<CircleDot className="h-4 w-4" />} done={done} active={active}>
-              <LatexColorPicker
-                palette={palette}
-                selected={selection.latex}
-                onToggle={toggleLatexColor}
+              <QtyPicker
+                groups={groups}
+                totalSelected={selection.latex.length}
+                totalMax={rule.latex_count}
+                maxStyles={rule.max_latex_colors}
+                placeholder="Pick a latex balloon"
+                onAdd={() => setPicker({ kind: "latex" })}
+                onSetQty={setLatexQty}
               />
             </Step>
           );
@@ -424,7 +440,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
                 ].map((opt) => {
                   const selected = selection.treatment === opt.key;
                   const surcharge = opt.key && rule.treatment_per_balloon_price
-                    ? rule.treatment_per_balloon_price * (rule.latex_count || 0) : 0;
+                    ? rule.treatment_per_balloon_price * (selection.latex.length || rule.latex_count || 0) : 0;
                   return (
                     <button key={String(opt.key)} type="button"
                       onClick={() => set({ treatment: opt.key })}
@@ -525,15 +541,18 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
                 ? (rule.topper_pool_labels[picker.topperIndex] ?? `Choose topper ${picker.topperIndex + 1}`)
                 : "Choose a topper")
             : picker.kind === "star" ? "Choose a star balloon"
+            : picker.kind === "latex" ? "Choose a latex balloon"
             : "Choose a balloon weight"
         }
         subtitle={
           !picker ? undefined :
           picker.kind === "star"
             ? `${rule.star_count - selection.stars.length} star${rule.star_count - selection.stars.length === 1 ? "" : "s"} left`
+            : picker.kind === "latex"
+            ? `${rule.latex_count - selection.latex.length} balloon${rule.latex_count - selection.latex.length === 1 ? "" : "s"} left`
             : undefined
         }
-        colorFilter={picker?.kind === "star"}
+        colorFilter={picker?.kind === "star" || picker?.kind === "latex"}
         items={picker ? items[picker.kind] : []}
         selectedId={null}
         onClose={() => setPicker(null)}
@@ -543,6 +562,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
             if (picker.topperIndex != null) addTopperAt(picker.topperIndex, item);
             else addTopperSingle(item);
           } else if (picker.kind === "star") addStar(item);
+          else if (picker.kind === "latex") addLatex(item);
           else if (picker.kind === "weight") addWeight(item);
         }}
       />
