@@ -148,6 +148,12 @@ const Cart = () => {
                 </ul>
               </section>
 
+              {upsells.length > 0 && (
+                <section className="lg:col-span-1">
+                  <CartUpsell products={upsells} title="Complete your order" />
+                </section>
+              )}
+
               {/* Summary */}
               <aside className="lg:sticky lg:top-28 lg:self-start">
                 <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
