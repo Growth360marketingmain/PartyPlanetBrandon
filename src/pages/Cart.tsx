@@ -4,7 +4,6 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import EmptyState from "@/components/shop/EmptyState";
-import FreeShippingBar from "@/components/cart/FreeShippingBar";
 import { useCart, useFulfillment, useLiveStock, buildWooCheckoutUrl } from "@/lib/woo";
 import StockBadge from "@/components/shop/StockBadge";
 import FulfillmentPicker from "@/components/cart/FulfillmentPicker";
@@ -12,7 +11,7 @@ import FulfillmentPicker from "@/components/cart/FulfillmentPicker";
 const DELIVERY_FEE = 12;
 
 const Cart = () => {
-  const { items, subtotal, freeShippingThreshold, updateQuantity, removeItem, count } = useCart();
+  const { items, subtotal, updateQuantity, removeItem, count } = useCart();
   const { method, zip, deliveryEligible } = useFulfillment();
   const live = useLiveStock(items.map((i) => Number(i.productId)).filter(Number.isFinite));
   const fee = method === "delivery" && deliveryEligible ? DELIVERY_FEE : 0;
@@ -151,9 +150,6 @@ const Cart = () => {
               <aside className="lg:sticky lg:top-28 lg:self-start">
                 <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                   <h2 className="text-[16px] font-bold text-foreground">Order summary</h2>
-                  <div className="mt-4">
-                    <FreeShippingBar subtotal={subtotal} threshold={freeShippingThreshold} />
-                  </div>
                   <div className="mt-4">
                     <FulfillmentPicker deliveryFee={DELIVERY_FEE} />
                   </div>
