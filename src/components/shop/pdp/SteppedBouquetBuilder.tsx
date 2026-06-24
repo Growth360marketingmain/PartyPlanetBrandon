@@ -354,6 +354,33 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         )}
       </Step>
 
+      {/* STEP 6 — Ribbon */}
+      <RibbonStep
+        n={6}
+        ribbonId={selection.ribbon_id}
+        onChange={(id) => set({ ribbon_id: id })}
+        active={stepDone.treatment}
+      />
+
+      {/* STEP 7 — Greeting card */}
+      <CardStep
+        n={7}
+        card={selection.card}
+        onChange={(c) => set({ card: c })}
+        active={stepDone.treatment && !!selection.ribbon_id}
+      />
+
+      {/* STEP 8 — Review */}
+      <ReviewStep
+        n={8}
+        rule={rule}
+        selection={selection}
+        active={
+          stepDone.topper && stepDone.latex && stepDone.weight && stepDone.treatment
+          && !!selection.ribbon_id
+        }
+      />
+
       <SlotPickerModal
         open={!!picker}
         title={
