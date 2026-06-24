@@ -272,7 +272,7 @@ function HubPanel({
 
   const childrenAll = hub ? hub.children.slice(0, MAX_CHILDREN) : [];
   const hidden = hub ? Math.max(0, hub.children.length - childrenAll.length) : 0;
-  const cleanName = (s: string) => s.replace(/&amp;/g, "&");
+  const cleanName = (s: string) => decodeEntities(s);
   const perCol = Math.ceil(childrenAll.length / CHILD_COLUMNS) || 1;
   const columns: Array<typeof childrenAll> = Array.from(
     { length: CHILD_COLUMNS },
