@@ -157,6 +157,14 @@ type AppliedCoupon = {
   freeShipping: boolean;
 };
 
+type DeliveryQuote = {
+  miles: number;
+  priceCents: number;
+  addressKey: string;
+};
+
+type DeliverySlot = { value: string; label: string; available: boolean };
+
 const Checkout = () => {
   const { items, subtotal, count } = useCart();
   const { method, zip, deliveryEligible } = useFulfillment();
@@ -173,6 +181,18 @@ const Checkout = () => {
   const [promoError, setPromoError] = useState<string | null>(null);
   const [promoLoading, setPromoLoading] = useState(false);
   const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+
+  // Delivery quote + slot availability
+  const [quote, setQuote] = useState<DeliveryQuote | null>(null);
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [slots, setSlots] = useState<DeliverySlot[]>(
+    DELIVERY_WINDOWS.map((w) => ({ ...w, available: true })),
+  );
+  const [slotsLoading, setSlotsLoading] = useState(false);
+
+  const addressKey = `${form.address1}|${form.address2}|${form.city}|${form.state}|${form.postcode}`;
+  const quoteValid = quote && quote.addressKey === addressKey;
 
   // Persist form to localStorage on change
   useEffect(() => {
@@ -197,7 +217,12 @@ const Checkout = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subtotal]);
 
-  const baseFee = method === "delivery" && deliveryEligible ? DELIVERY_FEE : 0;
+  const baseFee =
+    method === "delivery" && deliveryEligible
+      ? quoteValid
+        ? quote!.priceCents / 100
+        : DELIVERY_FEE
+      : 0;
   const fee = coupon?.freeShipping ? 0 : baseFee;
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
   const total = Math.max(0, subtotal - discount + fee);
@@ -207,6 +232,85 @@ const Checkout = () => {
     setErrors((e) => ({ ...e, [k]: undefined }));
     setSubmitError(null);
   };
+
+  const getQuote = async () => {
+    setQuoteError(null);
+    const street = form.address1.trim();
+    if (!street || !form.city.trim() || !form.state.trim() || !/^\d{5}$/.test(form.postcode)) {
+      setQuoteError("Fill in your address, city, state and ZIP first.");
+      return;
+    }
+    const fullAddress = `${street}${form.address2 ? ` ${form.address2}` : ""}, ${form.city}, ${form.state} ${form.postcode}`;
+    setQuoteLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("delivery-quote", {
+        body: { address: fullAddress },
+      });
+      if (error || !data) {
+        setQuoteError("Could not calculate delivery. Please try again.");
+        setQuote(null);
+        return;
+      }
+      if (!data.deliverable) {
+        setQuoteError(data.error ?? "Address is outside our delivery area.");
+        setQuote(null);
+        return;
+      }
+      setQuote({ miles: data.miles, priceCents: data.priceCents, addressKey });
+    } catch {
+      setQuoteError("Could not calculate delivery. Please try again.");
+      setQuote(null);
+    } finally {
+      setQuoteLoading(false);
+    }
+  };
+
+  // Refresh slot availability whenever the delivery date changes (and quote is valid).
+  useEffect(() => {
+    if (isPickup || !quoteValid || !form.deliveryDate) return;
+    let cancelled = false;
+    setSlotsLoading(true);
+    supabase.functions
+      .invoke("delivery-slots", { method: "GET" as any, body: undefined })
+      .then(async () => {
+        // supabase-js doesn't pass query params on GET; use fetch via project URL
+      })
+      .catch(() => undefined);
+    // Use direct fetch since functions.invoke doesn't carry query params
+    const url = `https://reqbruiygikwbtduuxpw.supabase.co/functions/v1/delivery-slots?date=${form.deliveryDate}`;
+    fetch(url, {
+      headers: {
+        apikey:
+          "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJlcWJydWl5Z2lrd2J0ZHV1eHB3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc5MDQ1NzAsImV4cCI6MjA5MzQ4MDU3MH0.MgZfyTeNWzoB_GpaoeS-drICruzPUyeANvn6h0yib9o",
+      },
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled) return;
+        if (Array.isArray(data?.slots)) {
+          setSlots(
+            data.slots.map((s: any) => ({
+              value: s.start,
+              label: s.label,
+              available: !!s.available,
+            })),
+          );
+          // Clear selection if no longer available
+          const stillOk = data.slots.find(
+            (s: any) => s.start === form.deliveryTime && s.available,
+          );
+          if (form.deliveryTime && !stillOk) {
+            setForm((f) => ({ ...f, deliveryTime: "" }));
+          }
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => !cancelled && setSlotsLoading(false));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.deliveryDate, quoteValid, isPickup]);
 
   const applyCoupon = async () => {
     const code = promoInput.trim();
@@ -272,6 +376,10 @@ const Checkout = () => {
       });
       return;
     }
+    if (!isPickup && !quoteValid) {
+      setSubmitError("Please get a delivery quote for your address first.");
+      return;
+    }
     setSubmitting(true);
     const reference = `PP-${Date.now().toString(36).toUpperCase()}`;
     const contact = {
@@ -290,8 +398,43 @@ const Checkout = () => {
           postcode: form.postcode,
         };
     const pickup = isPickup ? { date: form.pickupDate, time: form.pickupTime } : undefined;
-    const delivery = isPickup ? undefined : { date: form.deliveryDate, time: form.deliveryTime };
+    const windowLabel = DELIVERY_WINDOWS.find((w) => w.value === form.deliveryTime)?.label ?? form.deliveryTime;
+    const delivery = isPickup ? undefined : { date: form.deliveryDate, time: windowLabel };
     const returnUrl = `${window.location.origin}/order-confirmation?ref=${encodeURIComponent(reference)}`;
+
+    // Reserve the delivery slot first so we don't double-book.
+    if (!isPickup) {
+      const { data: reserveData, error: reserveError } = await supabase.functions.invoke(
+        "delivery-reserve",
+        {
+          body: {
+            deliveryDate: form.deliveryDate,
+            windowStart: form.deliveryTime,
+            customerName: `${form.firstName} ${form.lastName}`.trim(),
+            customerEmail: form.email,
+            customerPhone: form.phone,
+            address: `${form.address1}${form.address2 ? ` ${form.address2}` : ""}`,
+            city: form.city,
+            state: form.state,
+            postalCode: form.postcode,
+            distanceMiles: quote!.miles,
+            priceCents: quote!.priceCents,
+            notes: form.notes || undefined,
+          },
+        },
+      );
+      if (reserveError || (reserveData as any)?.error) {
+        const msg = (reserveData as any)?.error ?? "We couldn't reserve that delivery slot. Please pick another window.";
+        setSubmitError(msg);
+        // Refresh availability so the taken slot disappears
+        setSlots((prev) =>
+          prev.map((s) => (s.value === form.deliveryTime ? { ...s, available: false } : s)),
+        );
+        setForm((f) => ({ ...f, deliveryTime: "" }));
+        setSubmitting(false);
+        return;
+      }
+    }
 
     saveLastOrder({
       reference,
