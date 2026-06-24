@@ -22,6 +22,12 @@ export interface CheckoutHandoffOpts {
     date?: string; // YYYY-MM-DD
     time?: string; // e.g. "10:00 AM"
   };
+  delivery?: {
+    date?: string; // YYYY-MM-DD
+    time?: string; // e.g. "10:00 AM - 12:00 PM"
+  };
+  couponCode?: string;
+  returnPath?: string; // path on our site to send the customer back to
   notes?: string;
 }
 
@@ -71,6 +77,17 @@ export const buildWooCheckoutUrl = (
   if (s?.postcode) url.searchParams.set("shipping_postcode", s.postcode);
   if (opts.pickup?.date) url.searchParams.set("pp_pickup_date", opts.pickup.date);
   if (opts.pickup?.time) url.searchParams.set("pp_pickup_time", opts.pickup.time);
+  if (opts.delivery?.date) url.searchParams.set("pp_delivery_date", opts.delivery.date);
+  if (opts.delivery?.time) url.searchParams.set("pp_delivery_time", opts.delivery.time);
+  if (opts.couponCode) url.searchParams.set("coupon_code", opts.couponCode);
+  if (opts.returnPath) {
+    try {
+      const ret = new URL(opts.returnPath, window.location.origin).toString();
+      url.searchParams.set("pp_return_url", ret);
+    } catch {
+      /* ignore */
+    }
+  }
   if (opts.notes) url.searchParams.set("order_comments", opts.notes);
   return url.toString();
 };

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { z } from "zod";
 import {
@@ -9,6 +9,10 @@ import {
   Store,
   Truck,
   CalendarDays,
+  Tag,
+  Loader2,
+  X,
+  CheckCircle2,
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -23,26 +27,54 @@ import {
 import CartUpsell from "@/components/cart/CartUpsell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
+import { saveLastOrder } from "@/pages/OrderConfirmation";
 
 const DELIVERY_FEE = 12;
+const FORM_STORAGE_KEY = "pp-checkout-form-v1";
 
 const PICKUP_TIMES = [
   "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM",
   "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM",
 ];
 
+const DELIVERY_WINDOWS = [
+  "9:00 AM - 11:00 AM",
+  "11:00 AM - 1:00 PM",
+  "1:00 PM - 3:00 PM",
+  "3:00 PM - 5:00 PM",
+  "5:00 PM - 7:00 PM",
+];
+
 const todayISO = () => new Date().toISOString().slice(0, 10);
+
+// US phone — strip non-digits and require 10–15 digits.
+const phoneSchema = z
+  .string()
+  .trim()
+  .min(1, "Phone required")
+  .refine((v) => {
+    const digits = v.replace(/\D/g, "");
+    return digits.length >= 10 && digits.length <= 15;
+  }, "Enter a valid phone (10+ digits)");
+
+const US_STATES = new Set([
+  "AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA",
+  "KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ",
+  "NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT",
+  "VA","WA","WV","WI","WY","DC",
+]);
 
 const baseContact = z.object({
   firstName: z.string().trim().min(1, "First name required").max(60),
   lastName: z.string().trim().min(1, "Last name required").max(60),
-  email: z.string().trim().email("Enter a valid email").max(255),
-  phone: z
+  email: z
     .string()
     .trim()
-    .min(7, "Enter a valid phone")
-    .max(20)
-    .regex(/^[0-9+\-().\s]+$/, "Numbers and -+() only"),
+    .max(255, "Email too long")
+    .email("Enter a valid email")
+    .regex(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, "Enter a valid email"),
+  phone: phoneSchema,
   notes: z.string().trim().max(500).optional().or(z.literal("")),
 });
 
@@ -50,8 +82,14 @@ const shippingSchema = baseContact.extend({
   address1: z.string().trim().min(1, "Address required").max(120),
   address2: z.string().trim().max(120).optional().or(z.literal("")),
   city: z.string().trim().min(1, "City required").max(60),
-  state: z.string().trim().min(2, "State required").max(40),
+  state: z
+    .string()
+    .trim()
+    .transform((v) => v.toUpperCase())
+    .refine((v) => US_STATES.has(v), "Use 2-letter state (e.g. FL)"),
   postcode: z.string().trim().regex(/^\d{5}$/, "5-digit ZIP"),
+  deliveryDate: z.string().min(1, "Pick a delivery date"),
+  deliveryTime: z.string().min(1, "Pick a delivery window"),
 });
 
 const pickupSchema = baseContact.extend({
@@ -72,6 +110,8 @@ type FormState = {
   postcode: string;
   pickupDate: string;
   pickupTime: string;
+  deliveryDate: string;
+  deliveryTime: string;
 };
 
 const initialForm = (zip: string): FormState => ({
@@ -87,23 +127,117 @@ const initialForm = (zip: string): FormState => ({
   postcode: zip || "",
   pickupDate: todayISO(),
   pickupTime: "",
+  deliveryDate: todayISO(),
+  deliveryTime: "",
 });
+
+const loadStoredForm = (zip: string): FormState => {
+  if (typeof window === "undefined") return initialForm(zip);
+  try {
+    const raw = window.localStorage.getItem(FORM_STORAGE_KEY);
+    if (!raw) return initialForm(zip);
+    const parsed = JSON.parse(raw) as Partial<FormState>;
+    return { ...initialForm(zip), ...parsed, postcode: parsed.postcode || zip || "" };
+  } catch {
+    return initialForm(zip);
+  }
+};
+
+type AppliedCoupon = {
+  code: string;
+  discount: number;
+  discountType: "percent" | "fixed_cart" | "fixed_product";
+  amount: number;
+  freeShipping: boolean;
+};
 
 const Checkout = () => {
   const { items, subtotal, count } = useCart();
   const { method, zip, deliveryEligible } = useFulfillment();
   const upsells = useUpsellProducts(items, 6);
-  const fee = method === "delivery" && deliveryEligible ? DELIVERY_FEE : 0;
-  const total = subtotal + fee;
   const isPickup = method === "pickup";
 
-  const [form, setForm] = useState<FormState>(() => initialForm(zip));
+  const [form, setForm] = useState<FormState>(() => loadStoredForm(zip));
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitting, setSubmitting] = useState(false);
+
+  // Promo state
+  const [promoInput, setPromoInput] = useState("");
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [promoLoading, setPromoLoading] = useState(false);
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+
+  // Persist form to localStorage on change
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(FORM_STORAGE_KEY, JSON.stringify(form));
+    } catch {
+      /* ignore */
+    }
+  }, [form]);
+
+  // Recompute discount if subtotal changes after applying a percent coupon
+  useEffect(() => {
+    if (!coupon) return;
+    if (coupon.discountType === "percent") {
+      const next = Math.min(Math.round(subtotal * coupon.amount) / 100, subtotal);
+      if (Math.abs(next - coupon.discount) > 0.005) {
+        setCoupon({ ...coupon, discount: next });
+      }
+    } else if (coupon.discount > subtotal) {
+      setCoupon({ ...coupon, discount: subtotal });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subtotal]);
+
+  const baseFee = method === "delivery" && deliveryEligible ? DELIVERY_FEE : 0;
+  const fee = coupon?.freeShipping ? 0 : baseFee;
+  const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
+  const total = Math.max(0, subtotal - discount + fee);
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
+  };
+
+  const applyCoupon = async () => {
+    const code = promoInput.trim();
+    setPromoError(null);
+    if (!code) {
+      setPromoError("Enter a promo code");
+      return;
+    }
+    setPromoLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("woo-validate-coupon", {
+        body: { code, subtotal },
+      });
+      if (error) {
+        setPromoError("Could not validate code");
+        return;
+      }
+      if (!data?.valid) {
+        setPromoError(data?.error ?? "Invalid promo code");
+        return;
+      }
+      setCoupon({
+        code: data.code,
+        discount: data.discount,
+        discountType: data.discount_type,
+        amount: data.amount,
+        freeShipping: !!data.free_shipping,
+      });
+      setPromoInput("");
+    } catch {
+      setPromoError("Could not validate code");
+    } finally {
+      setPromoLoading(false);
+    }
+  };
+
+  const removeCoupon = () => {
+    setCoupon(null);
+    setPromoError(null);
   };
 
   const onSubmit = (e: React.FormEvent) => {
@@ -118,9 +252,54 @@ const Checkout = () => {
         if (!next[key]) next[key] = issue.message;
       }
       setErrors(next);
+      // Scroll to first error
+      requestAnimationFrame(() => {
+        const firstKey = Object.keys(next)[0];
+        if (firstKey) {
+          document
+            .querySelector(`[data-field="${firstKey}"]`)
+            ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
       return;
     }
     setSubmitting(true);
+    const reference = `PP-${Date.now().toString(36).toUpperCase()}`;
+    saveLastOrder({
+      reference,
+      placedAt: new Date().toISOString(),
+      fulfillment: method,
+      contact: {
+        firstName: form.firstName,
+        lastName: form.lastName,
+        email: form.email,
+        phone: form.phone,
+      },
+      shipping: isPickup
+        ? undefined
+        : {
+            address1: form.address1,
+            address2: form.address2 || undefined,
+            city: form.city,
+            state: form.state,
+            postcode: form.postcode,
+          },
+      pickup: isPickup ? { date: form.pickupDate, time: form.pickupTime } : undefined,
+      delivery: isPickup ? undefined : { date: form.deliveryDate, time: form.deliveryTime },
+      notes: form.notes || undefined,
+      items: items.map((i) => ({
+        name: i.name,
+        quantity: i.quantity,
+        price: i.price,
+        image: i.image,
+        variantSummary: i.variantSummary,
+      })),
+      subtotal,
+      discount,
+      couponCode: coupon?.code,
+      fee,
+      total,
+    });
     window.location.href = buildWooCheckoutUrl(items, {
       fulfillment: method,
       zip,
@@ -142,6 +321,9 @@ const Checkout = () => {
       pickup: isPickup
         ? { date: form.pickupDate, time: form.pickupTime }
         : undefined,
+      delivery: isPickup ? undefined : { date: form.deliveryDate, time: form.deliveryTime },
+      couponCode: coupon?.code,
+      returnPath: `/order-confirmation?ref=${encodeURIComponent(reference)}`,
       notes: form.notes || undefined,
     });
   };
@@ -211,16 +393,16 @@ const Checkout = () => {
                 <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                   <h2 className="text-[15px] font-bold text-foreground">Contact information</h2>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    <Field label="First name" error={errors.firstName}>
+                    <Field label="First name" error={errors.firstName} name="firstName">
                       <Input value={form.firstName} onChange={(e) => set("firstName", e.target.value)} autoComplete="given-name" maxLength={60} />
                     </Field>
-                    <Field label="Last name" error={errors.lastName}>
+                    <Field label="Last name" error={errors.lastName} name="lastName">
                       <Input value={form.lastName} onChange={(e) => set("lastName", e.target.value)} autoComplete="family-name" maxLength={60} />
                     </Field>
-                    <Field label="Email" error={errors.email}>
+                    <Field label="Email" error={errors.email} name="email">
                       <Input type="email" value={form.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" maxLength={255} />
                     </Field>
-                    <Field label="Phone" error={errors.phone}>
+                    <Field label="Phone" error={errors.phone} name="phone">
                       <Input type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel" maxLength={20} />
                     </Field>
                   </div>
@@ -236,7 +418,7 @@ const Checkout = () => {
                       We'll have your order ready at the selected time.
                     </p>
                     <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                      <Field label="Pickup date" error={errors.pickupDate}>
+                      <Field label="Pickup date" error={errors.pickupDate} name="pickupDate">
                         <Input
                           type="date"
                           min={minDate}
@@ -244,7 +426,7 @@ const Checkout = () => {
                           onChange={(e) => set("pickupDate", e.target.value)}
                         />
                       </Field>
-                      <Field label="Pickup time" error={errors.pickupTime}>
+                      <Field label="Pickup time" error={errors.pickupTime} name="pickupTime">
                         <select
                           value={form.pickupTime}
                           onChange={(e) => set("pickupTime", e.target.value)}
@@ -259,32 +441,71 @@ const Checkout = () => {
                     </div>
                   </section>
                 ) : (
-                  <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
-                    <h2 className="text-[15px] font-bold text-foreground">Shipping address</h2>
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                      <Field label="Address" error={errors.address1} className="sm:col-span-2">
-                        <Input value={form.address1} onChange={(e) => set("address1", e.target.value)} autoComplete="address-line1" maxLength={120} />
-                      </Field>
-                      <Field label="Apt, suite (optional)" error={errors.address2} className="sm:col-span-2">
-                        <Input value={form.address2} onChange={(e) => set("address2", e.target.value)} autoComplete="address-line2" maxLength={120} />
-                      </Field>
-                      <Field label="City" error={errors.city}>
-                        <Input value={form.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" maxLength={60} />
-                      </Field>
-                      <Field label="State" error={errors.state}>
-                        <Input value={form.state} onChange={(e) => set("state", e.target.value)} autoComplete="address-level1" maxLength={40} />
-                      </Field>
-                      <Field label="ZIP" error={errors.postcode}>
-                        <Input
-                          inputMode="numeric"
-                          value={form.postcode}
-                          onChange={(e) => set("postcode", e.target.value.replace(/\D/g, "").slice(0, 5))}
-                          autoComplete="postal-code"
-                          maxLength={5}
-                        />
-                      </Field>
-                    </div>
-                  </section>
+                  <>
+                    <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+                      <h2 className="text-[15px] font-bold text-foreground">Delivery address</h2>
+                      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                        <Field label="Address" error={errors.address1} name="address1" className="sm:col-span-2">
+                          <Input value={form.address1} onChange={(e) => set("address1", e.target.value)} autoComplete="address-line1" maxLength={120} />
+                        </Field>
+                        <Field label="Apt, suite (optional)" error={errors.address2} name="address2" className="sm:col-span-2">
+                          <Input value={form.address2} onChange={(e) => set("address2", e.target.value)} autoComplete="address-line2" maxLength={120} />
+                        </Field>
+                        <Field label="City" error={errors.city} name="city">
+                          <Input value={form.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" maxLength={60} />
+                        </Field>
+                        <Field label="State" error={errors.state} name="state">
+                          <Input
+                            value={form.state}
+                            onChange={(e) => set("state", e.target.value.toUpperCase().slice(0, 2))}
+                            autoComplete="address-level1"
+                            maxLength={2}
+                            placeholder="FL"
+                          />
+                        </Field>
+                        <Field label="ZIP" error={errors.postcode} name="postcode">
+                          <Input
+                            inputMode="numeric"
+                            value={form.postcode}
+                            onChange={(e) => set("postcode", e.target.value.replace(/\D/g, "").slice(0, 5))}
+                            autoComplete="postal-code"
+                            maxLength={5}
+                          />
+                        </Field>
+                      </div>
+                    </section>
+
+                    <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+                      <h2 className="flex items-center gap-2 text-[15px] font-bold text-foreground">
+                        <CalendarDays className="h-4 w-4 text-sage" /> Delivery date & window
+                      </h2>
+                      <p className="mt-1 text-[12.5px] text-foreground/60">
+                        Local delivery is for balloon bouquets — pick a 2-hour window that works for you.
+                      </p>
+                      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                        <Field label="Delivery date" error={errors.deliveryDate} name="deliveryDate">
+                          <Input
+                            type="date"
+                            min={minDate}
+                            value={form.deliveryDate}
+                            onChange={(e) => set("deliveryDate", e.target.value)}
+                          />
+                        </Field>
+                        <Field label="Delivery window" error={errors.deliveryTime} name="deliveryTime">
+                          <select
+                            value={form.deliveryTime}
+                            onChange={(e) => set("deliveryTime", e.target.value)}
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <option value="">Select a window…</option>
+                            {DELIVERY_WINDOWS.map((t) => (
+                              <option key={t} value={t}>{t}</option>
+                            ))}
+                          </select>
+                        </Field>
+                      </div>
+                    </section>
+                  </>
                 )}
 
                 {/* Notes */}
@@ -331,15 +552,78 @@ const Checkout = () => {
                     ))}
                   </ul>
 
+                  {/* Promo code */}
+                  <div className="mt-4 border-t border-header-border pt-4">
+                    {coupon ? (
+                      <div className="flex items-center justify-between rounded-md bg-sage-soft/60 px-3 py-2 ring-1 ring-sage/30">
+                        <span className="flex items-center gap-2 text-[12.5px] font-semibold text-foreground">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-sage" />
+                          {coupon.code.toUpperCase()} applied
+                        </span>
+                        <button
+                          type="button"
+                          onClick={removeCoupon}
+                          className="rounded-full p-1 text-foreground/60 hover:bg-background hover:text-foreground"
+                          aria-label="Remove promo"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <Label className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-foreground/75">
+                          <Tag className="h-3.5 w-3.5" /> Promo code
+                        </Label>
+                        <div className="flex gap-2">
+                          <Input
+                            value={promoInput}
+                            onChange={(e) => {
+                              setPromoInput(e.target.value);
+                              setPromoError(null);
+                            }}
+                            placeholder="Enter code"
+                            maxLength={40}
+                            className="h-10"
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                applyCoupon();
+                              }
+                            }}
+                          />
+                          <button
+                            type="button"
+                            onClick={applyCoupon}
+                            disabled={promoLoading || !promoInput.trim()}
+                            className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md bg-foreground px-4 text-[12.5px] font-semibold text-background disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {promoLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Apply"}
+                          </button>
+                        </div>
+                        {promoError && (
+                          <p className="mt-1.5 text-[11.5px] font-medium text-badge-red">{promoError}</p>
+                        )}
+                      </>
+                    )}
+                  </div>
+
                   <dl className="mt-4 space-y-2 border-t border-header-border pt-4 text-[13.5px]">
                     <div className="flex justify-between">
                       <dt className="text-foreground/70">Subtotal ({count})</dt>
                       <dd className="tabular-nums">${subtotal.toFixed(2)}</dd>
                     </div>
+                    {discount > 0 && (
+                      <div className="flex justify-between">
+                        <dt className="text-foreground/70">
+                          Promo{coupon ? ` (${coupon.code})` : ""}
+                        </dt>
+                        <dd className="tabular-nums text-sage">-${discount.toFixed(2)}</dd>
+                      </div>
+                    )}
                     <div className="flex justify-between">
                       <dt className="text-foreground/70">{isPickup ? "Pickup" : "Delivery"}</dt>
                       <dd className="tabular-nums text-foreground/80">
-                        {isPickup ? "Free" : `$${fee.toFixed(2)}`}
+                        {isPickup || fee === 0 ? "Free" : `$${fee.toFixed(2)}`}
                       </dd>
                     </div>
                   </dl>
@@ -382,14 +666,16 @@ const Field = ({
   label,
   error,
   className,
+  name,
   children,
 }: {
   label: string;
   error?: string;
   className?: string;
+  name?: string;
   children: React.ReactNode;
 }) => (
-  <div className={className}>
+  <div className={className} data-field={name}>
     <Label className="mb-1.5 block text-[12px] font-semibold text-foreground/75">{label}</Label>
     {children}
     {error && <p className="mt-1 text-[11.5px] font-medium text-badge-red">{error}</p>}
