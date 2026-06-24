@@ -40,12 +40,29 @@ const sameLine = (
     (a.variationId ?? "") === (b.variationId ?? "")) &&
   (a.variantSummary ?? "") === (b.variantSummary ?? "");
 
+const sanitizeStoredCart = (value: unknown): CartItem[] => {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item): item is Partial<CartItem> => item != null && typeof item === "object")
+    .map((item) => ({
+      ...item,
+      productId: String(item.productId ?? item.variationId ?? ""),
+      name: String(item.name ?? "Item"),
+      image: typeof item.image === "string" ? item.image : "",
+      price: Number(item.price ?? 0),
+      quantity: Math.max(1, Math.floor(Number(item.quantity ?? 1))),
+      variationId: item.variationId ? String(item.variationId) : undefined,
+      variantSummary: item.variantSummary ? String(item.variantSummary) : undefined,
+    }))
+    .filter((item): item is CartItem => Boolean(item.productId) && Number.isFinite(item.price));
+};
+
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<CartItem[]>(() => {
     if (typeof window === "undefined") return [];
     try {
       const raw = window.localStorage.getItem(CART_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as CartItem[]) : [];
+      return raw ? sanitizeStoredCart(JSON.parse(raw)) : [];
     } catch {
       return [];
     }

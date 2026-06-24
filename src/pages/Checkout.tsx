@@ -28,7 +28,7 @@ import CartUpsell from "@/components/cart/CartUpsell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { saveLastOrder } from "@/pages/OrderConfirmation";
+import { saveLastOrder } from "@/lib/woo/order-confirmation";
 
 const DELIVERY_FEE = 12;
 const FORM_STORAGE_KEY = "pp-checkout-form-v1";
@@ -137,7 +137,13 @@ const loadStoredForm = (zip: string): FormState => {
     const raw = window.localStorage.getItem(FORM_STORAGE_KEY);
     if (!raw) return initialForm(zip);
     const parsed = JSON.parse(raw) as Partial<FormState>;
-    return { ...initialForm(zip), ...parsed, postcode: parsed.postcode || zip || "" };
+    const base = initialForm(zip);
+    return Object.fromEntries(
+      Object.keys(base).map((key) => {
+        const value = parsed[key as keyof FormState];
+        return [key, typeof value === "string" ? value : base[key as keyof FormState]];
+      }),
+    ) as FormState;
   } catch {
     return initialForm(zip);
   }

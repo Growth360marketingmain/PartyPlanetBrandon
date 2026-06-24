@@ -5,50 +5,14 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import EmptyState from "@/components/shop/EmptyState";
-
-const STORAGE_KEY = "pp-last-order-v1";
-
-export interface StoredOrder {
-  reference: string;
-  placedAt: string;
-  fulfillment: "pickup" | "delivery";
-  contact: { firstName: string; lastName: string; email: string; phone: string };
-  shipping?: { address1: string; address2?: string; city: string; state: string; postcode: string };
-  pickup?: { date: string; time: string };
-  delivery?: { date: string; time: string };
-  notes?: string;
-  items: Array<{ name: string; quantity: number; price: number; image?: string; variantSummary?: string }>;
-  subtotal: number;
-  discount: number;
-  couponCode?: string;
-  fee: number;
-  total: number;
-}
-
-export const saveLastOrder = (order: StoredOrder) => {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(order));
-  } catch {
-    /* ignore */
-  }
-};
-
-const readStored = (): StoredOrder | null => {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as StoredOrder;
-  } catch {
-    return null;
-  }
-};
+import { readLastOrder, type StoredOrder } from "@/lib/woo/order-confirmation";
 
 const OrderConfirmation = () => {
   const [params] = useSearchParams();
   const [order, setOrder] = useState<StoredOrder | null>(null);
 
   useEffect(() => {
-    setOrder(readStored());
+    setOrder(readLastOrder());
   }, []);
 
   const ref = params.get("ref") ?? order?.reference ?? "";
