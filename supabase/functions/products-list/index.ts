@@ -418,9 +418,10 @@ Deno.serve(async (req) => {
     if (!browsingRealCategory) {
       q = q.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
     }
-    // Hide products that have no real category (only "uncategorized" or empty).
-    q = q.not("category_slugs", "eq", "{}");
-    q = q.not("category_slugs", "ov", "{uncategorized,Uncategorized}");
+    // Note: products with only "uncategorized" or empty categories used to be
+    // hidden here. The shop now shows them so nothing disappears just because
+    // Woo never assigned a category — the classifier fills derived categories
+    // for organization, but visibility is unconditional.
     if (hiddenWooIds.length) q = q.not("woo_id", "in", `(${hiddenWooIds.join(",")})`);
     if (featured) q = q.eq("featured", true);
     if (onSale) q = q.eq("on_sale", true);
