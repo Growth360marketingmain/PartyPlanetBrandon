@@ -1,3 +1,4 @@
+import { useRef, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { categoryHref } from "@/config/catalog";
 import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
@@ -9,6 +10,7 @@ import { iconForHub } from "@/lib/nav/hubIcons";
  * Vibrant editorial rail of featured top-level categories.
  * Tall full-bleed tiles, color-blocked surface, name dominates,
  * shop CTA reveals on hover.
+ * Horizontal scroll with optional drag on all screen sizes.
  */
 
 type TileStyle = {
@@ -36,6 +38,85 @@ const TILE_STYLE: Record<string, TileStyle> = {
 
 const FALLBACK: TileStyle = { base: "hsl(265 55% 22%)", shadow: "hsl(265 60% 8%)", accent: "hsl(46 96% 64%)" };
 
+function useDragScroll() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const isDown = useRef(false);
+  const startX = useRef(0);
+  const scrollLeft = useRef(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStarted = useRef(false);
+
+  const onMouseDown = useCallback((e: React.MouseEvent) => {
+    if (!ref.current) return;
+    isDown.current = true;
+    dragStarted.current = false;
+    startX.current = e.pageX - ref.current.offsetLeft;
+    scrollLeft.current = ref.current.scrollLeft;
+  }, []);
+
+  const onMouseMove = useCallback((e: React.MouseEvent) => {
+    if (!isDown.current || !ref.current) return;
+    const x = e.pageX - ref.current.offsetLeft;
+    const walk = (x - startX.current) * 1.2;
+    if (Math.abs(walk) > 3) {
+      dragStarted.current = true;
+      setIsDragging(true);
+    }
+    ref.current.scrollLeft = scrollLeft.current - walk;
+  }, []);
+
+  const onMouseUpOrLeave = useCallback(() => {
+    isDown.current = false;
+    setIsDragging(false);
+  }, []);
+
+  const onTouchStart = useCallback((e: React.TouchEvent) => {
+    if (!ref.current) return;
+    isDown.current = true;
+    dragStarted.current = false;
+    startX.current = e.touches[0].pageX - ref.current.offsetLeft;
+    scrollLeft.current = ref.current.scrollLeft;
+  }, []);
+
+  const onTouchMove = useCallback((e: React.TouchEvent) => {
+    if (!isDown.current || !ref.current) return;
+    const x = e.touches[0].pageX - ref.current.offsetLeft;
+    const walk = (x - startX.current) * 1.2;
+    if (Math.abs(walk) > 3) {
+      dragStarted.current = true;
+      setIsDragging(true);
+    }
+    ref.current.scrollLeft = scrollLeft.current - walk;
+  }, []);
+
+  const onTouchEnd = useCallback(() => {
+    isDown.current = false;
+    setIsDragging(false);
+  }, []);
+
+  const handleClick = useCallback((e: React.MouseEvent) => {
+    if (dragStarted.current) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, []);
+
+  return {
+    ref,
+    isDragging,
+    handlers: {
+      onMouseDown,
+      onMouseMove,
+      onMouseUp: onMouseUpOrLeave,
+      onMouseLeave: onMouseUpOrLeave,
+      onTouchStart,
+      onTouchMove,
+      onTouchEnd,
+      handleClick,
+    },
+  };
+}
+
 export const CategoryCardsRail = ({
   activeSlug,
 }: {
@@ -43,10 +124,14 @@ export const CategoryCardsRail = ({
 }) => {
   const { catalog } = useHydratedCatalog();
   const featured = catalog.filter((c) => c.featured);
+  const { ref, handlers, isDragging } = useDragScroll();
+
   return (
     <div className="-mx-3 sm:-mx-4 md:-mx-6">
       <div
-        className="rail-scroll grid auto-cols-[minmax(220px,1fr)] grid-flow-col gap-4 overflow-x-auto px-3 sm:px-4 md:px-6 pb-3 sm:gap-5 md:gap-6
+        ref={ref}
+        {...handlers}
+        className="rail-scroll grid auto-cols-[minmax(220px,1fr)] grid-flow-col gap-4 overflow-x-auto px-3 sm:px-4 md:px-6 pb-3 sm:gap-5 md:gap-6 select-none
                    sm:auto-cols-[minmax(240px,1fr)]
                    md:auto-cols-[minmax(260px,1fr)]"
       >
@@ -69,11 +154,14 @@ export const CategoryCardsRail = ({
               onMouseEnter={warm}
               onFocus={warm}
               onTouchStart={warm}
+              onClick={handlers.handleClick}
+              draggable={false}
               aria-label={`Shop ${cat.name}`}
               className={`group relative isolate aspect-[4/5] overflow-hidden rounded-[2rem] shadow-[0_18px_40px_-22px_rgba(15,23,42,0.45)] transition-all duration-500
                           hover:-translate-y-2 hover:shadow-[0_36px_60px_-22px_rgba(15,23,42,0.55)]
                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2
-                          ${active ? "ring-2 ring-foreground/60 ring-offset-2" : ""}`}
+                          ${active ? "ring-2 ring-foreground/60 ring-offset-2" : ""}
+                          ${isDragging ? "pointer-events-none" : ""}`}
               style={{
                 background: isColorTile
                   ? "linear-gradient(135deg, hsl(0 85% 58%) 0%, hsl(330 82% 60%) 35%, hsl(280 70% 58%) 65%, hsl(46 96% 60%) 100%)"
