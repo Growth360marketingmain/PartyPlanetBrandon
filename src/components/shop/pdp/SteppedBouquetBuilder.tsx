@@ -94,6 +94,10 @@ const LATEX_EXCLUDE_PATTERNS = [
   /graduat/i,
   /\bbaby\b.*(shower|boy|girl)/i,
 ];
+function filterImageless(items: SlotItem[]): SlotItem[] {
+  return items.filter((p) => !!p.image);
+}
+
 function filterLatexPool(items: SlotItem[]): SlotItem[] {
   return items.filter((p) => {
     if (!p.image) return false;
