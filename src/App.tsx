@@ -30,6 +30,7 @@ import AdminVirtualGroups from "./pages/admin/VirtualGroups.tsx";
 import AdminDebug from "./pages/admin/Debug.tsx";
 import AdminBouquets from "./pages/admin/Bouquets.tsx";
 import AdminWooSetup from "./pages/admin/WooSetup.tsx";
+import AdminSyncStatus from "./pages/admin/SyncStatus.tsx";
 
 // Single QueryClient — also powers the WooGraphQL data layer in src/lib/woo.
 const queryClient = new QueryClient({
@@ -83,6 +84,7 @@ const App = () => (
             <Route path="/admin/debug" element={<AdminDebug />} />
             <Route path="/admin/bouquets" element={<AdminBouquets />} />
             <Route path="/admin/woo-setup" element={<AdminWooSetup />} />
+            <Route path="/admin/sync-status" element={<AdminSyncStatus />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
