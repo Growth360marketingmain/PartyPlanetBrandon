@@ -270,19 +270,11 @@ const Checkout = () => {
     if (isPickup || !quoteValid || !form.deliveryDate) return;
     let cancelled = false;
     setSlotsLoading(true);
-    supabase.functions
-      .invoke("delivery-slots", { method: "GET" as any, body: undefined })
-      .then(async () => {
-        // supabase-js doesn't pass query params on GET; use fetch via project URL
-      })
-      .catch(() => undefined);
-    // Use direct fetch since functions.invoke doesn't carry query params
-    const url = `https://reqbruiygikwbtduuxpw.supabase.co/functions/v1/delivery-slots?date=${form.deliveryDate}`;
-    fetch(url, {
-      headers: {
-        apikey:
-          "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJlcWJydWl5Z2lrd2J0ZHV1eHB3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc5MDQ1NzAsImV4cCI6MjA5MzQ4MDU3MH0.MgZfyTeNWzoB_GpaoeS-drICruzPUyeANvn6h0yib9o",
-      },
+    // functions.invoke doesn't pass query params on GET — call the function URL directly.
+    const base = import.meta.env.VITE_SUPABASE_URL as string;
+    const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+    fetch(`${base}/functions/v1/delivery-slots?date=${form.deliveryDate}`, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
     })
       .then((r) => r.json())
       .then((data) => {
