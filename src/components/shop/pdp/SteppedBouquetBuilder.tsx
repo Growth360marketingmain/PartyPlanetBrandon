@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronDown, Loader2, Plus, Minus, X, Sparkles, ShoppingBasket, Scale, Wand2, CircleDot, Ribbon, Mail, ClipboardCheck, Pencil } from "lucide-react";
+import { Check, ChevronDown, Loader2, Plus, Minus, X, Sparkles, ShoppingBasket, Scale, Wand2, CircleDot, Ribbon, Mail, ClipboardCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { BouquetRule } from "@/lib/bouquet-rules";
 import type { SlotItem } from "@/lib/bouquet-slots";
