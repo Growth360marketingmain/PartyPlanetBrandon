@@ -281,6 +281,10 @@ function BouquetEditor({
     bag_included: false,
     fulfillment_modes: ["pickup", "delivery"],
     require_local_only: true,
+    topper_category_slugs: [],
+    star_category_slugs: [],
+    weight_category_slugs: [],
+    latex_color_families: [],
   };
   const [form, setForm] = useState<BouquetRule>(rule ?? empty);
   const [saving, setSaving] = useState(false);
