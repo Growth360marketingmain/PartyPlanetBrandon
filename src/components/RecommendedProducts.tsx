@@ -170,6 +170,8 @@ const RecommendedProducts = () => {
                           name: product.name,
                           image,
                           price: numericPrice,
+                          category: product.primary_category_slug ?? product.category_slugs?.[0],
+                          categorySlugs: product.category_slugs,
                         })
                       }
                       className="mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-sage text-[12px] font-bold uppercase tracking-[0.1em] text-sage-foreground shadow-[0_6px_16px_-8px_hsl(var(--sage)/0.55)] transition-all hover:bg-sage/90 hover:shadow-[0_10px_22px_-10px_hsl(var(--sage)/0.7)]"
