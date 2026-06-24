@@ -76,6 +76,7 @@ export type Database = {
           enabled: boolean
           fulfillment_modes: string[]
           id: string
+          latex_category_slugs: string[]
           latex_color_families: string[]
           latex_count: number
           latex_woo_ids: number[]
@@ -123,6 +124,7 @@ export type Database = {
           enabled?: boolean
           fulfillment_modes?: string[]
           id?: string
+          latex_category_slugs?: string[]
           latex_color_families?: string[]
           latex_count?: number
           latex_woo_ids?: number[]
@@ -170,6 +172,7 @@ export type Database = {
           enabled?: boolean
           fulfillment_modes?: string[]
           id?: string
+          latex_category_slugs?: string[]
           latex_color_families?: string[]
           latex_count?: number
           latex_woo_ids?: number[]
