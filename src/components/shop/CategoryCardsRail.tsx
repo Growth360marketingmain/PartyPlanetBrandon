@@ -48,9 +48,7 @@ export const CategoryCardsRail = ({
       <div
         className="rail-scroll grid auto-cols-[minmax(220px,1fr)] grid-flow-col gap-4 overflow-x-auto px-3 sm:px-4 md:px-6 pb-3 sm:gap-5 md:gap-6
                    sm:auto-cols-[minmax(240px,1fr)]
-                   md:grid-cols-3 md:grid-flow-row md:auto-cols-auto md:overflow-visible
-                   lg:grid-cols-4
-                   xl:grid-cols-4"
+                   md:auto-cols-[minmax(260px,1fr)]"
       >
         {featured.map((cat) => {
           const style = TILE_STYLE[cat.slug] ?? FALLBACK;
