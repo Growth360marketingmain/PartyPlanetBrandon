@@ -287,9 +287,18 @@ All colors MUST be HSL.
   .bg-gradient-sage {
     background: var(--gradient-sage);
   }
-  /* Hide native scrollbar on horizontal rails. */
+  /* Smooth horizontal rail: no wrap, hidden scrollbar, grab cursor. */
   .rail-scroll {
     scrollbar-width: none;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    cursor: grab;
+    flex-wrap: nowrap !important;
+    white-space: nowrap;
+  }
+  .rail-scroll:active {
+    cursor: grabbing;
   }
   .rail-scroll::-webkit-scrollbar {
     display: none;
