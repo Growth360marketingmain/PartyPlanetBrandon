@@ -127,8 +127,8 @@ export const InflationSelector = ({ value, onChange, tier, fee }: Props) => {
             </>
           ) : (
             <>
-              <span className="font-semibold text-foreground">Local pickup only.</span>{" "}
-              Foil/mylar balloons can't be shipped. Switch to Inflated for in-store helium fill.
+              <span className="font-semibold text-foreground">Ships flat or pickup.</span>{" "}
+              Uninflated mylar can be shipped or picked up in store. Switch to Inflated for in-store helium fill (pickup only).
             </>
           )}
         </p>
