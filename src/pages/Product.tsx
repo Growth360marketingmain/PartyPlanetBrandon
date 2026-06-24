@@ -895,11 +895,28 @@ const Product = () => {
         <div className="flex items-center gap-3">
           <div className="flex flex-col">
             <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-foreground/55">
-              Total
+              {isCustomBouquet && !bouquetReady ? "Building…" : "Total"}
             </span>
             <span className="font-display text-[18px] font-medium text-foreground">
               ${(effectivePrice * qty).toFixed(2)}
             </span>
+            {isCustomBouquet && useStepped && bouquetRule && (() => {
+              const steps = [
+                steppedSelection.topper.length >= bouquetRule.topper_count,
+                steppedSelection.latex.length >= bouquetRule.latex_count,
+                steppedSelection.weight.length >= bouquetRule.weight_count,
+                true, // bag (auto)
+                bouquetRule.treatment_enabled ? steppedSelection.treatment !== null : true,
+                !!steppedSelection.ribbon_id,
+              ];
+              const done = steps.filter(Boolean).length;
+              const total = steps.length;
+              return (
+                <span className="mt-0.5 text-[10px] font-medium tabular-nums text-foreground/55">
+                  Step {Math.min(done + 1, total)} of {total}
+                </span>
+              );
+            })()}
           </div>
           <button
             type="button"
@@ -911,7 +928,7 @@ const Product = () => {
             {hasRealVariations && !allRequiredSelected
               ? "Select options"
               : isCustomBouquet && !bouquetReady
-                ? "Customize to continue"
+                ? "Keep customizing"
                 : inflationChoiceMissing
                   ? "Choose inflation"
                   : "Add to cart"}
