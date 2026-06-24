@@ -1,9 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronDown, Loader2, Plus, Minus, X, Sparkles, ShoppingBasket, Scale, Wand2, CircleDot } from "lucide-react";
+import { Check, ChevronDown, Loader2, Plus, Minus, X, Sparkles, ShoppingBasket, Scale, Wand2, CircleDot, Ribbon, Mail, ClipboardCheck, Pencil } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { BouquetRule } from "@/lib/bouquet-rules";
 import type { SlotItem } from "@/lib/bouquet-slots";
 import SlotPickerModal from "./SlotPickerModal";
+import {
+  RIBBON_OPTIONS,
+  CARD_DESIGNS,
+  CARD_MESSAGE_MAX,
+  CARD_PRICE,
+  DEFAULT_RIBBON,
+  findRibbon,
+  findCardDesign,
+} from "@/lib/bouquet-addons";
 
 /**
  * Per-bouquet rule-driven stepped builder.
@@ -22,10 +31,15 @@ export type SteppedSelection = {
   weight: SlotItem[];
   bag: SlotItem | null;       // resolved automatically from rule.bag_woo_product_id (if set)
   treatment: boolean | null;  // null = not chosen yet
+  /** Required — defaults to the first ribbon (coordinating). */
+  ribbon_id: string | null;
+  /** Optional add-on. null means no card. */
+  card: { design_id: string; message: string } | null;
 };
 
 export const emptySteppedSelection: SteppedSelection = {
   topper: [], latex: [], weight: [], bag: null, treatment: null,
+  ribbon_id: DEFAULT_RIBBON.id, card: null,
 };
 
 type Props = {
