@@ -12,7 +12,7 @@ export const SuggestedCategories = ({ heading = "Popular categories" }: { headin
         {categories.map((c) => (
           <Link
             key={c.slug}
-            to={`/shop?category=${c.slug}`}
+            to={`/shop/${c.slug}`}
             className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-medium text-foreground ring-1 ring-black/[0.06] shadow-sm transition-all hover:-translate-y-0.5 hover:ring-sage/30"
           >
             <span aria-hidden>{c.emoji}</span>
