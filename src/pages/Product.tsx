@@ -478,7 +478,7 @@ const Product = () => {
             items={[
               { label: "Home", href: "/" },
               { label: "Shop", href: "/shop" },
-              { label: product.categoryLabel, href: `/shop?category=${product.category}` },
+              { label: product.categoryLabel, href: `/shop/${product.category}` },
               { label: product.name },
             ]}
           />
