@@ -2273,15 +2273,26 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      delivery_booking_slots: {
+        Row: {
+          delivery_date: string | null
+          window_end: string | null
+          window_start: string | null
+        }
+        Insert: {
+          delivery_date?: string | null
+          window_end?: string | null
+          window_start?: string | null
+        }
+        Update: {
+          delivery_date?: string | null
+          window_end?: string | null
+          window_start?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
-      get_booked_delivery_slots: {
-        Args: { _date: string }
-        Returns: {
-          window_start: string
-        }[]
-      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
