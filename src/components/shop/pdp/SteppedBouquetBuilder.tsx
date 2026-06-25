@@ -418,16 +418,19 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
             }
             return [...m.values()];
           })();
+          const starIsStar = rule.star_category_slugs.some((s) => /\bstar\b/i.test(s));
+          const starNoun = starIsStar ? "star" : "balloon";
+          const starTitle = starIsStar ? "Pick your star balloons" : "Pick your standard mylars";
           return (
-            <Step key="star" n={n} title="Pick your star balloons"
-              subtitle={`${selection.stars.length}/${rule.star_count} stars · any color mix`}
+            <Step key="star" n={n} title={starTitle}
+              subtitle={`${selection.stars.length}/${rule.star_count} ${starNoun}${rule.star_count === 1 ? "" : "s"} · any color mix`}
               icon={<Star className="h-4 w-4" />} done={done} active={active}>
               <QtyPicker
                 groups={groups}
                 totalSelected={selection.stars.length}
                 totalMax={rule.star_count}
                 maxStyles={rule.star_count}
-                placeholder="Pick a star"
+                placeholder={starIsStar ? "Pick a star" : "Pick a mylar"}
                 onAdd={() => setPicker({ kind: "star" })}
                 onSetQty={setStarQty}
               />
@@ -573,14 +576,19 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
             ? (picker.topperIndex != null
                 ? (rule.topper_pool_labels[picker.topperIndex] ?? `Choose topper ${picker.topperIndex + 1}`)
                 : "Choose a topper")
-            : picker.kind === "star" ? "Choose a star balloon"
+            : picker.kind === "star"
+              ? (rule.star_category_slugs.some((s) => /\bstar\b/i.test(s)) ? "Choose a star balloon" : "Choose a standard mylar")
             : picker.kind === "latex" ? "Choose a latex balloon"
             : "Choose a balloon weight"
         }
         subtitle={
           !picker ? undefined :
           picker.kind === "star"
-            ? `${rule.star_count - selection.stars.length} star${rule.star_count - selection.stars.length === 1 ? "" : "s"} left`
+            ? (() => {
+                const noun = rule.star_category_slugs.some((s) => /\bstar\b/i.test(s)) ? "star" : "mylar";
+                const left = rule.star_count - selection.stars.length;
+                return `${left} ${noun}${left === 1 ? "" : "s"} left`;
+              })()
             : picker.kind === "latex"
             ? `${rule.latex_count - selection.latex.length} balloon${rule.latex_count - selection.latex.length === 1 ? "" : "s"} left`
             : undefined
