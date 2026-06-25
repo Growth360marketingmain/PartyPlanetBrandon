@@ -631,7 +631,7 @@ const Checkout = () => {
                             <div>
                               <p className="text-[12.5px] font-semibold text-foreground">Delivery quote</p>
                               <p className="text-[12px] text-foreground/70">
-                                {quote!.miles.toFixed(1)} mi from our Brandon store ·{" "}
+                                {quote!.miles.toFixed(1)} mi from our Tampa store ·{" "}
                                 <span className="font-bold text-foreground">
                                   ${(quote!.priceCents / 100).toFixed(2)} delivery fee
                                 </span>
