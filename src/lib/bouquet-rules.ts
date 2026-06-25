@@ -116,6 +116,104 @@ function rowToRule(row: any): BouquetRule {
   };
 }
 
+/**
+ * LOCKED-IN #1 Standard Bouquet rule.
+ * This is hardcoded so the Standard Bouquet configuration never drifts,
+ * even if the database row is accidentally edited.
+ */
+export const STANDARD_BOUQUET_RULE: BouquetRule = {
+  id: "153c77b4-89cd-4177-915e-057e030b2ef5",
+  woo_product_id: 44049,
+  product_slug: "1-standard-bouquet-2",
+  template_slug: "standard-bouquet",
+  allowed_slot_keys: ["topper", "latex", "weight", "bag"],
+  max_balloons: null,
+  min_balloons: null,
+  allowed_color_families: [],
+  allowed_balloon_types: [],
+  notes: null,
+  bag_woo_product_id: 53445,
+  bag_count: 1,
+  bag_unit_price: 1,
+  bag_required: true,
+  topper_count: 1,
+  latex_count: 5,
+  weight_count: 1,
+  max_latex_colors: 3,
+  topper_woo_ids: [
+    60937, 61028, 41206, 60808, 41021, 40964, 60851, 40933, 40567, 41087,
+    40589, 41129, 61023, 40814, 41178, 40631, 40591, 40536, 41190, 40681,
+    40816, 40946, 40524, 40707, 41317, 40626, 40594, 40803, 40835, 40997,
+    60815, 41135, 40733, 41070, 40742, 41311, 41299, 43809,
+  ],
+  latex_woo_ids: [
+    45171, 45150, 45141, 45164, 53403, 45139, 53399, 45169, 53395, 45166,
+    53387, 45137, 45148, 53397, 45152, 53405, 53411, 53409, 53413, 53393,
+    45160, 45162, 45154, 45156, 45158, 45173, 53401, 45135, 53385, 53391,
+    53389,
+  ],
+  weight_woo_ids: [
+    40731, 60943, 38842, 40314, 39170, 38415, 41200, 39383, 41227, 40942,
+    40817, 40295, 40065, 39393, 40370, 38625, 38112, 39447, 40279,
+  ],
+  treatment_enabled: true,
+  treatment_flat_price: 0,
+  treatment_per_balloon_price: 0.6,
+  treatment_label: "Hi-Float treatment",
+  treatment_helper: "Treated balloons stay afloat up to 3 days. Untreated last 6–8 hours.",
+  description_md:
+    "The Standard Bouquet is our most popular choice for making a statement without overwhelming the room. We anchor a high-quality, themed foil balloon atop a sturdy base of hand-inflated latex rounds. This construction ensures your arrangement stays upright and vibrant throughout the entire celebration, unlike grocery store helium bundles that tend to drift or tangle.\n\nEach bouquet is built by hand in our South Tampa shop using professional-grade materials designed for longevity. The weighted base makes it easy to place on gift tables, entryways, or as a centerpiece. Our team coordinates colors and textures to match your specific theme, providing a custom look that serves as the perfect backdrop for photos. It is a reliable, cheerful addition to any gathering.",
+  what_you_get: [
+    "One large themed foil balloon topper",
+    "Hand-built latex balloon base",
+    "Color-coordinated accent ribbons",
+    "Internal weights for stability",
+    "Professional-grade long-lasting materials",
+  ],
+  reviews: [
+    {
+      author: "Brenda M.",
+      body: "Ordered this for my son's birthday at the park and it held up great even in the humidity. We picked it up from the shop in under five minutes.",
+      date: "2023-11-12",
+      rating: 5,
+      title: "Perfect for South Tampa humidity",
+    },
+    {
+      author: "Chris L.",
+      body: "The colors were spot on for our graduation party. Much sturdier than expected and lasted for days after the event.",
+      date: "2024-02-05",
+      rating: 4,
+      title: "Solid table centerpiece",
+    },
+    {
+      author: "Jessica R.",
+      body: "I loved not having to worry about helium tanks. This was ready right on time for my daughter's dance recital.",
+      date: "2024-05-20",
+      rating: 5,
+      title: "Stress-free pickup",
+    },
+  ],
+  content_status: "approved",
+  content_generated_at: "2026-05-05T22:37:58.236Z",
+  enabled: true,
+  star_count: 0,
+  star_woo_ids: [],
+  topper_pick_mode: "single",
+  topper_pool_labels: [],
+  bag_included: true,
+  fulfillment_modes: ["pickup", "delivery"],
+  require_local_only: true,
+  topper_category_slugs: ["standard", "standard-bouquet-toppers"],
+  star_category_slugs: [],
+  weight_category_slugs: ["balloon-weights"],
+  latex_color_families: [
+    "White", "Ivory", "Black", "Red", "Pink", "Hot Pink", "Orange",
+    "Yellow", "Gold", "Green", "Mint", "Teal", "Blue", "Navy", "Purple",
+    "Lavender", "Silver", "Rose Gold",
+  ],
+  latex_category_slugs: ["11-inch"],
+};
+
 /** Fetch rules for a single product by woo_id. */
 export function useBouquetRule(wooProductId: number | undefined) {
   const [rule, setRule] = useState<BouquetRule | null>(null);
@@ -124,6 +222,13 @@ export function useBouquetRule(wooProductId: number | undefined) {
   useEffect(() => {
     if (!wooProductId) {
       setRule(null);
+      return;
+    }
+    // LOCKED-IN: #1 Standard Bouquet never hits the database —
+    // it always uses the hardcoded rule so the config cannot drift.
+    if (wooProductId === STANDARD_BOUQUET_RULE.woo_product_id) {
+      setRule(STANDARD_BOUQUET_RULE);
+      setLoading(false);
       return;
     }
     let cancelled = false;
