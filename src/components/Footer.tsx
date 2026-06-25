@@ -27,8 +27,8 @@ const COLUMNS: { title: string; accent: string; items: LinkItem[] }[] = [
     items: [
       { label: "Home", href: "/" },
       { label: "Shop All", href: "/shop" },
-      { label: "Our Work", href: "#our-work" },
-      { label: "Reviews", href: "#reviews" },
+      { label: "Our Work", href: "/#our-work" },
+      { label: "Reviews", href: "/#reviews" },
       { label: "Same-Day Delivery", href: "/contact" },
     ],
   },
@@ -57,11 +57,12 @@ const COLUMNS: { title: string; accent: string; items: LinkItem[] }[] = [
   },
 ];
 
-const SOCIALS = [
-  { Icon: Facebook, label: "Facebook", href: "#", color: "logo-blue" },
-  { Icon: Instagram, label: "Instagram", href: "#", color: "logo-red" },
-  { Icon: TikTokIcon, label: "TikTok", href: "#", color: "logo-purple" },
-];
+const SOCIALS: Array<{
+  Icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  href: string;
+  color: string;
+}> = [];
 
 const Footer = () => {
   const year = new Date().getFullYear();
@@ -212,13 +213,16 @@ const Footer = () => {
                 <PaymentBadges />
 
                 <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[12px] text-foreground/55">
-                  {["Privacy", "Terms", "Cookies", "Accessibility"].map((l) => (
-                    <li key={l}>
-                      <a href="#" className="transition-colors duration-200 hover:text-foreground">
-                        {l}
-                      </a>
-                    </li>
-                  ))}
+                  <li>
+                    <Link to="/contact" className="transition-colors duration-200 hover:text-foreground">
+                      Contact
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/about" className="transition-colors duration-200 hover:text-foreground">
+                      About
+                    </Link>
+                  </li>
                 </ul>
               </div>
             </div>
