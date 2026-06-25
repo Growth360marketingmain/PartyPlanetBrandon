@@ -24,6 +24,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { loadDictionaries, normalizeProductWithDict } from "../_shared/normalizer_v2.ts";
+import { requireAdmin } from "../_shared/adminAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -202,9 +203,9 @@ Deno.serve(async (req) => {
   const cronSecret = (Deno.env.get("WOO_SYNC_SECRET") ?? "").trim();
   const headerSecret = (req.headers.get("x-sync-secret") ?? "").trim();
   const isCron = !!cronSecret && headerSecret === cronSecret;
-  const authH = req.headers.get("Authorization") ?? "";
-  if (!isCron && !authH.startsWith("Bearer ")) {
-    return json(401, { error: "Unauthorized" });
+  if (!isCron) {
+    const gate = await requireAdmin(req, corsHeaders);
+    if (gate instanceof Response) return gate;
   }
 
   const url = new URL(req.url);
