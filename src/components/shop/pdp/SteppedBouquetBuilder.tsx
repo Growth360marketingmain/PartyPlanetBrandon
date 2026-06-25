@@ -72,11 +72,15 @@ function toSlotItem(p: any): SlotItem {
     woo_id: Number(p.woo_id),
     name: String(p.name ?? ""),
     image: p.main_image_url ?? null,
-    // Price intentionally null in the builder — bouquets are flat-priced.
-    price: null,
+    price: p.price != null ? Number(p.price) : null,
     sku: p.sku ?? null,
     color_family: Array.isArray(p.color_family) ? p.color_family : [],
   } as SlotItem;
+}
+
+/** Keep only $1.99 weights so the bouquet builder shows the standard option set. */
+function filterWeightPool(items: SlotItem[]): SlotItem[] {
+  return items.filter((p) => p.price === 1.99);
 }
 
 /** Exclude assortments, message/printed balloons, and items without an image from the latex pool. */
