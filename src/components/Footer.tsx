@@ -57,12 +57,13 @@ const COLUMNS: { title: string; accent: string; items: LinkItem[] }[] = [
   },
 ];
 
-const SOCIALS: Array<{
-  Icon: React.ComponentType<{ className?: string }>;
+type SocialItem = {
+  Icon: (props: { className?: string }) => JSX.Element;
   label: string;
   href: string;
   color: string;
-}> = [];
+};
+const SOCIALS: SocialItem[] = [];
 
 const Footer = () => {
   const year = new Date().getFullYear();
