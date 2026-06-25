@@ -2273,7 +2273,24 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      delivery_booking_slots: {
+        Row: {
+          delivery_date: string | null
+          window_end: string | null
+          window_start: string | null
+        }
+        Insert: {
+          delivery_date?: string | null
+          window_end?: string | null
+          window_start?: string | null
+        }
+        Update: {
+          delivery_date?: string | null
+          window_end?: string | null
+          window_start?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {

@@ -12,6 +12,24 @@ const WINDOW_MAP: Record<string, { end: string; label: string }> = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
+    // Validate that the request carries a valid Supabase-issued JWT (either a
+    // signed-in user session or the project's publishable/anon key). This
+    // blocks arbitrary unauthenticated callers from outside the app while
+    // still allowing guest checkout from the storefront client.
+    const authHeader = req.headers.get("Authorization") ?? "";
+    if (!authHeader.startsWith("Bearer ")) {
+      return json({ error: "Unauthorized" }, 401);
+    }
+    const token = authHeader.slice("Bearer ".length).trim();
+    const authClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+    );
+    const { data: claims, error: claimsErr } = await authClient.auth.getClaims(token);
+    if (claimsErr || !claims?.claims) {
+      return json({ error: "Unauthorized" }, 401);
+    }
+
     const body = await req.json().catch(() => ({}));
     const {
       deliveryDate,
@@ -36,11 +54,26 @@ Deno.serve(async (req) => {
     if (!customerEmail || !address) {
       return json({ error: "Missing customer details" }, 400);
     }
+    const emailStr = String(customerEmail).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailStr) || emailStr.length > 255) {
+      return json({ error: "Invalid email address" }, 400);
+    }
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    // Per-email throttle: cap how many active bookings a single email may
+    // hold to prevent slot flooding.
+    const { count: activeForEmail } = await supabase
+      .from("delivery_bookings")
+      .select("id", { count: "exact", head: true })
+      .eq("customer_email", emailStr)
+      .in("status", ["reserved", "confirmed"]);
+    if ((activeForEmail ?? 0) >= 5) {
+      return json({ error: "Too many active delivery bookings for this email." }, 429);
+    }
 
     const { data, error } = await supabase
       .from("delivery_bookings")
@@ -50,7 +83,7 @@ Deno.serve(async (req) => {
         window_end: win.end,
         status: "reserved",
         customer_name: String(customerName ?? "").slice(0, 120),
-        customer_email: String(customerEmail).slice(0, 255),
+        customer_email: emailStr.slice(0, 255),
         customer_phone: String(customerPhone ?? "").slice(0, 40),
         address: String(address).slice(0, 300),
         city: city ? String(city).slice(0, 80) : null,
