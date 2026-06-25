@@ -277,11 +277,11 @@ Deno.serve(async (req) => {
         .in("catalog_visibility", ["visible", "catalog"])
         .maybeSingle();
       if (error) throw error;
-      // Treat uncategorized-only products as not-yet-published.
-      const cats = (data?.category_slugs ?? []) as string[];
-      const realCats = cats.filter((c) => c && c.toLowerCase() !== "uncategorized");
+      // PDP is reachable for any published, in-stock product — even if it is
+      // only in `uncategorized`. Browse listings hide uncategorized-only
+      // products elsewhere, but direct links / search must still resolve.
       const isInStock = data?.stock_status !== "outofstock";
-      const visible = data && realCats.length > 0 && isInStock ? data : null;
+      const visible = data && isInStock ? data : null;
       const payload = { product: visible, products: visible ? [visible] : [], elapsed_ms: Date.now() - t0, source: "db" };
       CACHE.set(cacheKey, { at: Date.now(), payload });
       return json(200, payload);
