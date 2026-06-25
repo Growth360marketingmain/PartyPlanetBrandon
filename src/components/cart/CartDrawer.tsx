@@ -1,7 +1,7 @@
 import { ShoppingBag, X, Truck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { useCart, useUpsellProducts, useLiveStock, buildWooCheckoutUrl } from "@/lib/woo";
+import { useCart, useUpsellProducts, useLiveStock, resolveWooCheckoutUrl } from "@/lib/woo";
 import CartLineItem from "./CartLineItem";
 import CartUpsell from "./CartUpsell";
 
@@ -11,8 +11,8 @@ export const CartDrawer = () => {
   const live = useLiveStock(items.map((i) => Number(i.productId)).filter(Number.isFinite));
   const upsells = useUpsellProducts(items, 6);
 
-  const handleCheckout = () => {
-    const url = buildWooCheckoutUrl(items);
+  const handleCheckout = async () => {
+    const url = await resolveWooCheckoutUrl(items);
     window.location.href = url;
   };
 

@@ -1,4 +1,5 @@
 import { WOO_CHECKOUT_URL } from "./config";
+import { supabase } from "@/integrations/supabase/client";
 import type { CartItem } from "./types";
 import type { FulfillmentMethod } from "./fulfillment-store";
 
@@ -90,4 +91,46 @@ export const buildWooCheckoutUrl = (
   }
   if (opts.notes) url.searchParams.set("order_comments", opts.notes);
   return url.toString();
+};
+
+/**
+ * Build a checkout URL server-side using the live WooCommerce store URL stored
+ * in backend secrets (WOO_STORE_URL). Falls back to the local builder if the
+ * edge function is unreachable.
+ */
+export const resolveWooCheckoutUrl = async (
+  items: CartItem[],
+  opts: CheckoutHandoffOpts = {},
+): Promise<string> => {
+  try {
+    const payload: Record<string, unknown> = {
+      items: items.map((i) => ({
+        productId: i.productId,
+        variationId: i.variationId,
+        quantity: i.quantity,
+      })),
+      fulfillment: opts.fulfillment,
+      zip: opts.zip,
+      contact: opts.contact,
+      shipping: opts.shipping,
+      pickup: opts.pickup,
+      delivery: opts.delivery,
+      couponCode: opts.couponCode,
+      notes: opts.notes,
+    };
+    if (opts.returnPath) {
+      try {
+        payload.returnUrl = new URL(opts.returnPath, window.location.origin).toString();
+      } catch {
+        /* ignore */
+      }
+    }
+    const { data, error } = await supabase.functions.invoke("woo-checkout-url", { body: payload });
+    if (error) throw error;
+    const url = (data as { url?: string } | null)?.url;
+    if (url) return url;
+  } catch (e) {
+    console.warn("[checkout] falling back to local URL builder", e);
+  }
+  return buildWooCheckoutUrl(items, opts);
 };

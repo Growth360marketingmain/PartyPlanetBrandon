@@ -4,7 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import EmptyState from "@/components/shop/EmptyState";
-import { useCart, useFulfillment, useLiveStock, useUpsellProducts, buildWooCheckoutUrl } from "@/lib/woo";
+import { useCart, useFulfillment, useLiveStock, useUpsellProducts, resolveWooCheckoutUrl } from "@/lib/woo";
 import StockBadge from "@/components/shop/StockBadge";
 import FulfillmentPicker from "@/components/cart/FulfillmentPicker";
 import CartUpsell from "@/components/cart/CartUpsell";
@@ -21,9 +21,10 @@ const Cart = () => {
   const canCheckout =
     items.length > 0 && (method === "pickup" || (method === "delivery" && deliveryEligible));
 
-  const goCheckout = () => {
+  const goCheckout = async () => {
     if (!canCheckout) return;
-    window.location.href = buildWooCheckoutUrl(items, { fulfillment: method, zip });
+    const url = await resolveWooCheckoutUrl(items, { fulfillment: method, zip });
+    window.location.href = url;
   };
 
   return (
