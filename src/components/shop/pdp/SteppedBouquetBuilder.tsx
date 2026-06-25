@@ -576,14 +576,19 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
             ? (picker.topperIndex != null
                 ? (rule.topper_pool_labels[picker.topperIndex] ?? `Choose topper ${picker.topperIndex + 1}`)
                 : "Choose a topper")
-            : picker.kind === "star" ? "Choose a star balloon"
+            : picker.kind === "star"
+              ? (rule.star_category_slugs.some((s) => /\bstar\b/i.test(s)) ? "Choose a star balloon" : "Choose a standard mylar")
             : picker.kind === "latex" ? "Choose a latex balloon"
             : "Choose a balloon weight"
         }
         subtitle={
           !picker ? undefined :
           picker.kind === "star"
-            ? `${rule.star_count - selection.stars.length} star${rule.star_count - selection.stars.length === 1 ? "" : "s"} left`
+            ? (() => {
+                const noun = rule.star_category_slugs.some((s) => /\bstar\b/i.test(s)) ? "star" : "mylar";
+                const left = rule.star_count - selection.stars.length;
+                return `${left} ${noun}${left === 1 ? "" : "s"} left`;
+              })()
             : picker.kind === "latex"
             ? `${rule.latex_count - selection.latex.length} balloon${rule.latex_count - selection.latex.length === 1 ? "" : "s"} left`
             : undefined
