@@ -11,6 +11,7 @@
 // Admin must approve before they affect the storefront (Pass 2 wires storefront).
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { requireAdmin } from "../_shared/adminAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -537,6 +538,9 @@ async function suggest(supabase: any, productType: "costume" | "latex_balloon", 
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const gate = await requireAdmin(req, corsHeaders);
+  if (gate instanceof Response) return gate;
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);
   const url = new URL(req.url);
