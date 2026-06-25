@@ -31,6 +31,7 @@ import AdminDebug from "./pages/admin/Debug.tsx";
 import AdminBouquets from "./pages/admin/Bouquets.tsx";
 import AdminWooSetup from "./pages/admin/WooSetup.tsx";
 import AdminSyncStatus from "./pages/admin/SyncStatus.tsx";
+import RequireAdmin from "./components/admin/RequireAdmin";
 
 // Single QueryClient — also powers the WooGraphQL data layer in src/lib/woo.
 const queryClient = new QueryClient({
@@ -78,13 +79,13 @@ const App = () => (
             <Route path="/contact" element={<Contact />} />
             <Route path="/balloon-book" element={<BalloonBook />} />
             <Route path="/balloon-menu" element={<BalloonMenu />} />
-            <Route path="/admin/audit" element={<AdminAudit />} />
-            <Route path="/admin/classification" element={<AdminClassification />} />
-            <Route path="/admin/virtual-groups" element={<AdminVirtualGroups />} />
-            <Route path="/admin/debug" element={<AdminDebug />} />
-            <Route path="/admin/bouquets" element={<AdminBouquets />} />
-            <Route path="/admin/woo-setup" element={<AdminWooSetup />} />
-            <Route path="/admin/sync-status" element={<AdminSyncStatus />} />
+            <Route path="/admin/audit" element={<RequireAdmin><AdminAudit /></RequireAdmin>} />
+            <Route path="/admin/classification" element={<RequireAdmin><AdminClassification /></RequireAdmin>} />
+            <Route path="/admin/virtual-groups" element={<RequireAdmin><AdminVirtualGroups /></RequireAdmin>} />
+            <Route path="/admin/debug" element={<RequireAdmin><AdminDebug /></RequireAdmin>} />
+            <Route path="/admin/bouquets" element={<RequireAdmin><AdminBouquets /></RequireAdmin>} />
+            <Route path="/admin/woo-setup" element={<RequireAdmin><AdminWooSetup /></RequireAdmin>} />
+            <Route path="/admin/sync-status" element={<RequireAdmin><AdminSyncStatus /></RequireAdmin>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
