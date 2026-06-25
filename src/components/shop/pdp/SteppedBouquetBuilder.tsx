@@ -179,8 +179,10 @@ export function steppedProgress(rule: BouquetRule, sel: SteppedSelection): { don
 
 /** Add-on price totals for cart pricing. */
 export function steppedExtras(rule: BouquetRule, sel: SteppedSelection) {
-  // Bouquets are flat-priced — the only upcharge is treatment.
-  const bagTotal = 0;
+  // Bouquets are flat-priced — only the transport bag and optional treatment add to the total.
+  const bagTotal = rule.bag_included && rule.bag_woo_product_id
+    ? (rule.bag_unit_price || 0) * (rule.bag_count || 1)
+    : 0;
   const treatmentTotal = sel.treatment && rule.treatment_enabled
     ? rule.treatment_flat_price + rule.treatment_per_balloon_price * (sel.latex.length || rule.latex_count || 0)
     : 0;
