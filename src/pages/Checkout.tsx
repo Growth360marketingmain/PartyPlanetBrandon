@@ -202,18 +202,19 @@ const Checkout = () => {
     }
   }, [form]);
 
-  // Recompute discount if subtotal changes after applying a percent coupon
+  // Recompute discount if subtotal changes after applying a percent coupon.
+  // Functional update keeps us safe from stale-closure races.
   useEffect(() => {
-    if (!coupon) return;
-    if (coupon.discountType === "percent") {
-      const next = Math.min(Math.round(subtotal * coupon.amount) / 100, subtotal);
-      if (Math.abs(next - coupon.discount) > 0.005) {
-        setCoupon({ ...coupon, discount: next });
+    setCoupon((prev) => {
+      if (!prev) return prev;
+      if (prev.discountType === "percent") {
+        const next = Math.min(Math.round(subtotal * prev.amount) / 100, subtotal);
+        if (Math.abs(next - prev.discount) <= 0.005) return prev;
+        return { ...prev, discount: next };
       }
-    } else if (coupon.discount > subtotal) {
-      setCoupon({ ...coupon, discount: subtotal });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+      if (prev.discount > subtotal) return { ...prev, discount: subtotal };
+      return prev;
+    });
   }, [subtotal]);
 
   const fee =
