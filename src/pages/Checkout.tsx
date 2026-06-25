@@ -649,7 +649,7 @@ const Checkout = () => {
                         ) : (
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="text-[12.5px] text-foreground/70">
-                              Calculate your delivery price based on distance from our Brandon store.
+                              Calculate your delivery price based on distance from our Tampa store.
                             </p>
                             <button
                               type="button"
