@@ -214,6 +214,80 @@ export const STANDARD_BOUQUET_RULE: BouquetRule = {
   latex_category_slugs: ["11-inch"],
 };
 
+/**
+ * LOCKED-IN #2 Deluxe Occasion Bouquet rule.
+ * Hardcoded so config never drifts from database edits.
+ */
+export const DELUXE_BOUQUET_RULE: BouquetRule = {
+  id: "3f685105-5ebe-40aa-9712-3b450e9f9f8d",
+  woo_product_id: 43786,
+  product_slug: "2-deluxe-occasion-bouquet",
+  template_slug: "super-or-number-bouquet",
+  allowed_slot_keys: ["topper", "latex", "weight", "bag"],
+  max_balloons: null,
+  min_balloons: null,
+  allowed_color_families: [],
+  allowed_balloon_types: [],
+  notes: null,
+  bag_woo_product_id: 53445,
+  bag_count: 1,
+  bag_unit_price: 1,
+  bag_required: true,
+  topper_count: 1,
+  latex_count: 5,
+  weight_count: 1,
+  max_latex_colors: 3,
+  topper_woo_ids: [
+    41098, 40981, 40969, 40812, 40664, 40303, 39194, 39700, 39509, 39484,
+    39211, 38504, 38058, 37684, 44458, 44456, 44460, 44462, 44448, 44452,
+    44142, 44144, 44150, 44136, 44152, 44140, 44138, 44134, 44148, 44146,
+    44196, 44132, 40753, 44260, 44444, 44422, 44410, 44324, 44292, 62702,
+    39703, 44164,
+  ],
+  latex_woo_ids: [
+    45171, 45150, 45141, 45164, 53403, 45139, 53399, 45169, 53395, 45166,
+    53387, 45137, 45148, 53397, 45152, 53405, 53411, 53409, 53413, 53393,
+    45160, 45162, 45154, 45156, 45158, 45173, 53401, 45135, 53385, 53391,
+    53389,
+  ],
+  weight_woo_ids: [
+    40731, 60943, 38842, 40314, 39170, 38415, 41200, 39383, 41227, 40942,
+    40817, 40295, 40065, 39393, 40370, 38625, 38112, 39447, 40279,
+  ],
+  treatment_enabled: true,
+  treatment_flat_price: 0,
+  treatment_per_balloon_price: 0.6,
+  treatment_label: "Hi-Float treatment",
+  treatment_helper: "Treated balloons stay afloat up to 3 days. Untreated last 6–8 hours.",
+  description_md: null,
+  what_you_get: [],
+  reviews: [],
+  content_status: "approved",
+  content_generated_at: null,
+  enabled: true,
+  star_count: 0,
+  star_woo_ids: [],
+  topper_pick_mode: "single",
+  topper_pool_labels: ["Super shape"],
+  bag_included: true,
+  fulfillment_modes: ["pickup", "delivery"],
+  require_local_only: true,
+  topper_category_slugs: ["super-shape", "number-balloons"],
+  star_category_slugs: [],
+  weight_category_slugs: ["balloon-weights"],
+  latex_color_families: [
+    "White", "Ivory", "Black", "Red", "Pink", "Hot Pink", "Orange",
+    "Yellow", "Gold", "Green", "Mint", "Teal", "Blue", "Navy", "Purple",
+    "Lavender", "Silver", "Rose Gold",
+  ],
+  latex_category_slugs: ["11-inch"],
+};
+
+const LOCKED_RULES: Record<number, BouquetRule> = {
+  [STANDARD_BOUQUET_RULE.woo_product_id]: STANDARD_BOUQUET_RULE,
+  [DELUXE_BOUQUET_RULE.woo_product_id]: DELUXE_BOUQUET_RULE,
+};
+
 /** Fetch rules for a single product by woo_id. */
 export function useBouquetRule(wooProductId: number | undefined) {
   const [rule, setRule] = useState<BouquetRule | null>(null);
@@ -224,10 +298,10 @@ export function useBouquetRule(wooProductId: number | undefined) {
       setRule(null);
       return;
     }
-    // LOCKED-IN: #1 Standard Bouquet never hits the database —
-    // it always uses the hardcoded rule so the config cannot drift.
-    if (wooProductId === STANDARD_BOUQUET_RULE.woo_product_id) {
-      setRule(STANDARD_BOUQUET_RULE);
+    // LOCKED-IN bouquets bypass the database so their config cannot drift.
+    const locked = LOCKED_RULES[wooProductId];
+    if (locked) {
+      setRule(locked);
       setLoading(false);
       return;
     }
