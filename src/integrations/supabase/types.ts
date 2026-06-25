@@ -2276,6 +2276,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_booked_delivery_slots: {
+        Args: { _date: string }
+        Returns: {
+          window_start: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
