@@ -76,7 +76,7 @@ export const ProductCard = ({
       productId: product.id,
       slug: product.slug,
       name: product.name,
-      image: product.images[0],
+      image: product.images[0] ?? "",
       price: effectivePrice,
       quantity: 1,
       category: product.category,

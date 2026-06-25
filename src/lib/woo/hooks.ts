@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { Category, Product, ProductsQuery } from "./types";
 import { useDbProducts, dbRowToProduct, type DbQueryOpts } from "./useDbProducts";
 import { useLiveWooCategories } from "./useLiveWooCategories";
+import { decodeEntities } from "./decodeEntities";
 
 /**
  * Real-data hooks backed by `public.products` and `public.woo_categories`.
@@ -38,7 +39,7 @@ export const useCategories = (): Category[] => {
         .slice(0, 12)
         .map((c) => ({
           slug: c.slug,
-          label: c.name.replace(/&amp;/g, "&"),
+          label: decodeEntities(c.name),
           emoji: EMOJI_BY_SLUG[c.slug] ?? "✨",
         })),
     [tree],
