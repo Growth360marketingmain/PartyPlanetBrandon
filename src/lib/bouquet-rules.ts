@@ -234,7 +234,7 @@ export const DELUXE_BOUQUET_RULE: BouquetRule = {
   bag_unit_price: 1,
   bag_required: true,
   topper_count: 1,
-  latex_count: 5,
+  latex_count: 6,
   weight_count: 1,
   max_latex_colors: 3,
   topper_woo_ids: [
