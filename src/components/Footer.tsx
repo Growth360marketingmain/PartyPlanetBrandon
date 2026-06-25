@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Facebook, Instagram, Mail, MapPin, Phone, Sparkles } from "lucide-react";
+import { ArrowRight, Mail, MapPin, Phone, Sparkles } from "lucide-react";
 
 import BrandLogo from "@/components/brand/BrandLogo";
 import PaymentBadges from "@/components/footer/PaymentBadges";
@@ -12,12 +12,6 @@ import PaymentBadges from "@/components/footer/PaymentBadges";
  *   • Bottom bar with payment badges & legal
  */
 
-const TikTokIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
-    <path d="M16.5 3a5.5 5.5 0 0 0 4.5 4.5v3a8.4 8.4 0 0 1-4.5-1.4v6.4a6 6 0 1 1-6-6c.34 0 .67.03 1 .1v3.1a3 3 0 1 0 2 2.8V3h3z" />
-  </svg>
-);
-
 type LinkItem = { label: string; href: string };
 
 const COLUMNS: { title: string; accent: string; items: LinkItem[] }[] = [
@@ -27,8 +21,8 @@ const COLUMNS: { title: string; accent: string; items: LinkItem[] }[] = [
     items: [
       { label: "Home", href: "/" },
       { label: "Shop All", href: "/shop" },
-      { label: "Our Work", href: "#our-work" },
-      { label: "Reviews", href: "#reviews" },
+      { label: "Our Work", href: "/#our-work" },
+      { label: "Reviews", href: "/#reviews" },
       { label: "Same-Day Delivery", href: "/contact" },
     ],
   },
@@ -57,11 +51,13 @@ const COLUMNS: { title: string; accent: string; items: LinkItem[] }[] = [
   },
 ];
 
-const SOCIALS = [
-  { Icon: Facebook, label: "Facebook", href: "#", color: "logo-blue" },
-  { Icon: Instagram, label: "Instagram", href: "#", color: "logo-red" },
-  { Icon: TikTokIcon, label: "TikTok", href: "#", color: "logo-purple" },
-];
+type SocialItem = {
+  Icon: (props: { className?: string }) => JSX.Element;
+  label: string;
+  href: string;
+  color: string;
+};
+const SOCIALS: SocialItem[] = [];
 
 const Footer = () => {
   const year = new Date().getFullYear();
@@ -212,13 +208,16 @@ const Footer = () => {
                 <PaymentBadges />
 
                 <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[12px] text-foreground/55">
-                  {["Privacy", "Terms", "Cookies", "Accessibility"].map((l) => (
-                    <li key={l}>
-                      <a href="#" className="transition-colors duration-200 hover:text-foreground">
-                        {l}
-                      </a>
-                    </li>
-                  ))}
+                  <li>
+                    <Link to="/contact" className="transition-colors duration-200 hover:text-foreground">
+                      Contact
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/about" className="transition-colors duration-200 hover:text-foreground">
+                      About
+                    </Link>
+                  </li>
                 </ul>
               </div>
             </div>

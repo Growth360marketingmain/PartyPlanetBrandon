@@ -201,15 +201,14 @@ export const getProductProfile = (p: Product): ProductProfile => {
         kind,
         badge: p.categoryLabel,
         fulfillment: {
-          primary: "Free in-store pickup · Ships nationwide",
-          secondary: "Free returns within 30 days · unworn with tags",
+          primary: "In-store pickup · Shipping available",
+          secondary: "Ready in 2 hrs at our Tampa shop",
           tone: "pickup",
         },
         highlights: [
           "True-to-size fit with full size guide",
           "Quality fabrics — comfortable for all-night wear",
           "Mix-and-match accessories sold separately",
-          "Free 30-day returns",
         ],
         showVariants: true,
         showWeight: false,
@@ -223,7 +222,7 @@ export const getProductProfile = (p: Product): ProductProfile => {
         kind,
         badge: p.categoryLabel,
         fulfillment: {
-          primary: "Free in-store pickup · Ships nationwide",
+          primary: "In-store pickup · Shipping available",
           secondary: "Bundle with napkins and cups to save",
           tone: "pickup",
         },
@@ -245,7 +244,7 @@ export const getProductProfile = (p: Product): ProductProfile => {
         kind,
         badge: p.categoryLabel,
         fulfillment: {
-          primary: "Free in-store pickup · Ships nationwide",
+          primary: "In-store pickup · Shipping available",
           secondary: "Reusable — store flat for next year",
           tone: "pickup",
         },
@@ -267,7 +266,7 @@ export const getProductProfile = (p: Product): ProductProfile => {
         kind,
         badge: p.categoryLabel,
         fulfillment: {
-          primary: "Free in-store pickup · Ships nationwide",
+          primary: "In-store pickup · Shipping available",
           secondary: "Ready in 2 hrs at our Tampa shop",
           tone: "pickup",
         },
@@ -282,13 +281,6 @@ export const getProductProfile = (p: Product): ProductProfile => {
   }
 };
 
-export const getStockNumbers = (p: Product) => {
-  const total = 80 + (hash(p.id + "stk") % 200);
-  const sold = 20 + (hash(p.id + "sld") % 60);
-  const available = Math.max(2, total - sold);
-  return { available, sold, total };
-};
-
 export const getHighlights = (p: Product): string[] => {
   // Try to derive bullets from short description (split on ". " or newlines).
   const raw = p.shortDescription
@@ -296,20 +288,17 @@ export const getHighlights = (p: Product): string[] => {
     .map((s) => s.trim().replace(/\.$/, ""))
     .filter((s) => s.length > 6);
   if (raw.length >= 3) return raw.slice(0, 5);
-  // Fallback set tailored to celebration goods.
+  // Neutral fallback — avoid fabricated marketing claims when there's no
+  // short description to summarise.
   return [
-    "Premium materials, party-ready straight out of the box",
-    "Vivid colors that photograph beautifully",
-    "Designed and tested by event stylists",
-    "Ships same business day from Tampa",
-    "Loved by 10,000+ celebrations and counting",
+    "Curated by our Tampa party stylists",
+    "Quality-checked before every order ships",
+    "Questions? Call or text (813) 324-7325",
   ];
 };
 
-export const getKeyBenefits = (p: Product): string[] => [
-  "Hand-finished detailing for a high-end, photo-ready look.",
-  "Reinforced construction for setup, transport and re-use.",
-  "Color-matched across the full Party Planet collection.",
-  "Backed by our 30-day satisfaction guarantee.",
-  "Sustainably sourced packaging — fully recyclable.",
+export const getKeyBenefits = (_p: Product): string[] => [
+  "Quality-checked at our Tampa shop before pickup or ship-out",
+  "Color-matched across the Party Planet collection",
+  "Questions? Text or call (813) 324-7325 for help",
 ];
