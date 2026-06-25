@@ -418,16 +418,19 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
             }
             return [...m.values()];
           })();
+          const starIsStar = rule.star_category_slugs.some((s) => /\bstar\b/i.test(s));
+          const starNoun = starIsStar ? "star" : "balloon";
+          const starTitle = starIsStar ? "Pick your star balloons" : "Pick your standard mylars";
           return (
-            <Step key="star" n={n} title="Pick your star balloons"
-              subtitle={`${selection.stars.length}/${rule.star_count} stars · any color mix`}
+            <Step key="star" n={n} title={starTitle}
+              subtitle={`${selection.stars.length}/${rule.star_count} ${starNoun}${rule.star_count === 1 ? "" : "s"} · any color mix`}
               icon={<Star className="h-4 w-4" />} done={done} active={active}>
               <QtyPicker
                 groups={groups}
                 totalSelected={selection.stars.length}
                 totalMax={rule.star_count}
                 maxStyles={rule.star_count}
-                placeholder="Pick a star"
+                placeholder={starIsStar ? "Pick a star" : "Pick a mylar"}
                 onAdd={() => setPicker({ kind: "star" })}
                 onSetQty={setStarQty}
               />
