@@ -124,18 +124,20 @@ type StepKind =
 
 function buildStepList(rule: BouquetRule): StepKind[] {
   const list: StepKind[] = [];
-  if (rule.topper_pick_mode === "sequential" && rule.topper_count > 1) {
+  if (rule.topper_count > 0) {
+    if (rule.topper_pick_mode === "sequential" && rule.topper_count > 1) {
     for (let i = 0; i < rule.topper_count; i++) {
       const label = rule.topper_pool_labels[i] ?? `Topper ${i + 1}`;
       list.push({ kind: "topper", index: i, label });
     }
-  } else {
-    list.push({ kind: "topper", index: 0, label: rule.topper_count > 1 ? "Toppers" : "Topper" });
+    } else {
+      list.push({ kind: "topper", index: 0, label: rule.topper_count > 1 ? "Toppers" : "Topper" });
+    }
   }
   if (rule.star_count > 0) list.push({ kind: "star" });
-  list.push({ kind: "latex" });
+  if (rule.latex_count > 0) list.push({ kind: "latex" });
   if (rule.treatment_enabled) list.push({ kind: "treatment" });
-  list.push({ kind: "weight" });
+  if (rule.weight_count > 0) list.push({ kind: "weight" });
   if (rule.bag_included) list.push({ kind: "bag" });
   list.push({ kind: "fulfillment" });
   list.push({ kind: "review" });
