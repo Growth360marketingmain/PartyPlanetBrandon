@@ -17,7 +17,7 @@ import PaymentBadges from "@/components/shop/pdp/PaymentBadges";
 import ProductTabs from "@/components/shop/pdp/ProductTabs";
 
 import SimilarProducts from "@/components/shop/pdp/SimilarProducts";
-import { getStockNumbers, getProductProfile } from "@/components/shop/pdp/derived";
+import { getProductProfile } from "@/components/shop/pdp/derived";
 import {
   useProduct,
   useRelatedProducts,
@@ -284,7 +284,6 @@ const Product = () => {
       ? !bouquetReady
       : hasRealVariations && (!allRequiredSelected || !matchedVariation || !matchedVariation.inStock);
   const ctaDisabled = baseCtaDisabled || inflationChoiceMissing;
-  const { available } = getStockNumbers(product);
   const profile = getProductProfile(product);
   const FulfillIcon =
     profile.fulfillment.tone === "rental"
