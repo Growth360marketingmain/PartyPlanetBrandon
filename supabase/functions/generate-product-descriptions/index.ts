@@ -10,6 +10,7 @@
 // re-running picks up where the last one stopped.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { requireAdmin } from "../_shared/adminAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -309,6 +310,9 @@ async function runJob(supabase: ReturnType<typeof createClient>, runId: string, 
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const gate = await requireAdmin(req, corsHeaders);
+  if (gate instanceof Response) return gate;
 
   if (!LOVABLE_API_KEY || !WOO_KEY) {
     return json(500, { error: "missing LOVABLE_API_KEY or WOOCOMMERCE_API_KEY" });
