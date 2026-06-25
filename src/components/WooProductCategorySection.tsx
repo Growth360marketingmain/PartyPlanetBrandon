@@ -98,9 +98,9 @@ const WooProductCategorySection = ({
 
   const fallbackHref = editorial
     ? `/shop/${encodeURIComponent(editorial)}`
-    : category
-      ? `/shop?category=${encodeURIComponent(category)}`
-      : "/shop";
+      : category
+        ? `/shop/${encodeURIComponent(category)}`
+        : "/shop";
 
   return (
     <ProductCategorySection
