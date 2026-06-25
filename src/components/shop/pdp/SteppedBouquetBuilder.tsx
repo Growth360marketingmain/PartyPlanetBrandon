@@ -285,7 +285,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         fetchProductsFromCategories(rule.weight_category_slugs),
         fetchProductsFromCategories(rule.latex_category_slugs),
       ]);
-      setItems({ topper: filterImageless(t), star: filterImageless(s), weight: filterImageless(w), latex: filterLatexPool(l) });
+      setItems({ topper: filterImageless(t), star: filterImageless(s), weight: filterWeightPool(filterImageless(w)), latex: filterLatexPool(l) });
       setLoading(false);
     })();
   }, [
