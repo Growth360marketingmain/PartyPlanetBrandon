@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ChevronDown, Search, X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ChevronDown, Search } from "lucide-react";
 import { COLOR_FILTERS } from "@/config/catalog";
 import type { FacetConfig } from "@/lib/woo/useCategoryFacets";
 
@@ -184,15 +184,6 @@ export const DynamicFilterSidebar = ({
     else delete next[key];
     onChange({ ...value, facets: next });
   };
-
-  const totalActive = useMemo(() => {
-    let n = 0;
-    if (value.onSaleOnly) n++;
-    if (value.minPrice != null) n++;
-    if (value.maxPrice != null) n++;
-    for (const arr of Object.values(value.facets)) n += arr.length;
-    return n;
-  }, [value]);
 
   return (
     <div className="flex flex-col">
