@@ -323,11 +323,11 @@ function MobileNavTrigger({ trigger }: { trigger: Trigger }) {
     return (
       <button
         type="button"
-        aria-label="Browse categories"
+        aria-label="More — browse categories"
         className="flex h-full w-full flex-col items-center justify-center gap-1 text-foreground/75 transition-colors active:text-party-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        <LayoutGrid className="h-[22px] w-[22px]" strokeWidth={2.1} aria-hidden="true" />
-        <span className="text-[10.5px] font-semibold tracking-tight">Browse</span>
+        <LayoutGrid className="h-[20px] w-[20px]" strokeWidth={2.1} aria-hidden="true" />
+        <span className="text-[10px] font-semibold tracking-tight">More</span>
       </button>
     );
   }
