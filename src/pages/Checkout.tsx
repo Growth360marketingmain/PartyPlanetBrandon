@@ -28,6 +28,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { saveLastOrder } from "@/lib/woo/order-confirmation";
+import StripeEmbeddedCheckoutPanel from "@/components/checkout/StripeEmbeddedCheckout";
+import PaymentTestModeBanner from "@/components/PaymentTestModeBanner";
+import { isPaymentsConfigured } from "@/lib/stripe";
 
 const DELIVERY_FEE = 12;
 const FORM_STORAGE_KEY = "pp-checkout-form-v1";
@@ -164,6 +167,14 @@ type DeliveryQuote = {
 
 type DeliverySlot = { value: string; label: string; available: boolean };
 
+type PaymentState = {
+  orderId: number;
+  orderNumber: string;
+  customerEmail: string;
+  returnUrl: string;
+  total: number;
+};
+
 const Checkout = () => {
   const { items, subtotal, count } = useCart();
   const { method, zip, deliveryEligible } = useFulfillment();
@@ -189,6 +200,7 @@ const Checkout = () => {
     DELIVERY_WINDOWS.map((w) => ({ ...w, available: true })),
   );
   const [slotsLoading, setSlotsLoading] = useState(false);
+  const [payment, setPayment] = useState<PaymentState | null>(null);
 
   const addressKey = `${form.address1}|${form.address2}|${form.city}|${form.state}|${form.postcode}`;
   const quoteValid = quote && quote.addressKey === addressKey;
@@ -449,33 +461,49 @@ const Checkout = () => {
       total,
     });
 
-    const payload = {
-      items: items.map((i) => ({
-        productId: i.productId,
-        variationId: i.variationId,
-        quantity: i.quantity,
-      })),
-      fulfillment: method,
-      zip,
-      contact,
-      shipping,
-      pickup,
-      delivery,
-      couponCode: coupon?.code,
-      returnUrl,
-      notes: form.notes || undefined,
-    };
+    if (!isPaymentsConfigured()) {
+      setSubmitError("Payments aren't configured yet. Please contact the store to complete this order.");
+      setSubmitting(false);
+      return;
+    }
 
     try {
-      const { data, error } = await supabase.functions.invoke("woo-checkout-url", { body: payload });
-      if (!error && typeof data?.url === "string") {
-        window.location.assign(data.url);
+      const { data, error } = await supabase.functions.invoke("create-pending-order", {
+        body: {
+          items: items.map((i) => ({
+            productId: i.productId,
+            variationId: i.variationId,
+            quantity: i.quantity,
+          })),
+          contact,
+          shipping,
+          fulfillment: method,
+          pickup,
+          delivery,
+          couponCode: coupon?.code,
+          deliveryFeeCents: !isPickup && quoteValid ? quote!.priceCents : 0,
+          notes: form.notes || undefined,
+        },
+      });
+      const orderId = Number((data as any)?.orderId);
+      if (error || !Number.isFinite(orderId) || (data as any)?.error) {
+        setSubmitError(
+          (data as any)?.error ?? "We couldn't start your order. Please try again or call the store.",
+        );
+        setSubmitting(false);
         return;
       }
-      setSubmitError("We couldn't open the payment page. Please try again or call the store to complete your order.");
+      setPayment({
+        orderId,
+        orderNumber: String((data as any).orderNumber ?? orderId),
+        customerEmail: form.email,
+        returnUrl: `${window.location.origin}/order-confirmation?ref=${encodeURIComponent(reference)}&woo=${orderId}`,
+        total: Number((data as any).total ?? total),
+      });
       setSubmitting(false);
-    } catch {
-      setSubmitError("We couldn't open the payment page. Please try again or call the store to complete your order.");
+    } catch (err) {
+      console.error("[checkout] create-pending-order failed", err);
+      setSubmitError("We couldn't start your order. Please try again or call the store.");
       setSubmitting(false);
     }
   };
@@ -485,8 +513,57 @@ const Checkout = () => {
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
       <Header />
+      {payment && <PaymentTestModeBanner />}
       <main>
         <div className="mx-auto w-full max-w-[1200px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-9 pb-16">
+          {payment ? (
+            <>
+              <Breadcrumbs
+                items={[
+                  { label: "Home", href: "/" },
+                  { label: "Cart", href: "/cart" },
+                  { label: "Checkout", href: "/checkout" },
+                  { label: "Payment" },
+                ]}
+              />
+              <h1 className="mt-3 text-[26px] sm:text-[30px] md:text-[36px] font-bold tracking-tight text-foreground">
+                Payment
+              </h1>
+              <p className="mt-1 flex items-center gap-1.5 text-[13px] text-foreground/65">
+                <Lock className="h-3.5 w-3.5" /> Order #{payment.orderNumber} · ${payment.total.toFixed(2)} · Secured by Stripe
+              </p>
+              <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+                <StripeEmbeddedCheckoutPanel
+                  orderId={payment.orderId}
+                  customerEmail={payment.customerEmail}
+                  returnUrl={payment.returnUrl}
+                />
+                <aside className="space-y-3">
+                  <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+                    <h2 className="text-[15px] font-bold text-foreground">Order #{payment.orderNumber}</h2>
+                    <dl className="mt-3 space-y-1.5 text-[13px]">
+                      <div className="flex justify-between"><dt className="text-foreground/70">Items</dt><dd className="tabular-nums">${subtotal.toFixed(2)}</dd></div>
+                      {discount > 0 && (<div className="flex justify-between"><dt className="text-foreground/70">Promo</dt><dd className="tabular-nums text-sage">-${discount.toFixed(2)}</dd></div>)}
+                      <div className="flex justify-between"><dt className="text-foreground/70">{isPickup ? "Pickup" : "Delivery"}</dt><dd className="tabular-nums">{isPickup || fee === 0 ? "Free" : `$${fee.toFixed(2)}`}</dd></div>
+                      <div className="mt-2 flex justify-between border-t border-header-border pt-2 text-[14px] font-bold"><dt>Total</dt><dd className="tabular-nums">${payment.total.toFixed(2)}</dd></div>
+                    </dl>
+                    <button
+                      type="button"
+                      onClick={() => setPayment(null)}
+                      className="mt-4 flex h-10 w-full items-center justify-center rounded-full border border-header-border text-[12.5px] font-semibold text-foreground/75 hover:bg-sage-soft"
+                    >
+                      Edit details
+                    </button>
+                  </div>
+                  <ul className="grid gap-1.5 px-1 text-[11.5px] text-foreground/60">
+                    <li className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-sage" /> Secure SSL checkout</li>
+                    <li className="flex items-center gap-1.5"><CreditCard className="h-3.5 w-3.5 text-sage" /> Card, Apple Pay & Google Pay accepted</li>
+                  </ul>
+                </aside>
+              </div>
+            </>
+          ) : (
+          <>
           <Breadcrumbs
             items={[{ label: "Home", href: "/" }, { label: "Cart", href: "/cart" }, { label: "Checkout" }]}
           />
@@ -863,6 +940,8 @@ const Checkout = () => {
                 </div>
               </aside>
             </form>
+          )}
+          </>
           )}
         </div>
       </main>
