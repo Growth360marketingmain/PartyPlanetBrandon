@@ -21,36 +21,31 @@ Deno.serve(async (req) => {
       return json({ error: "Enter a valid delivery address" }, 400);
     }
 
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const GOOGLE_MAPS_API_KEY = Deno.env.get("GOOGLE_MAPS_API_KEY");
-    if (!LOVABLE_API_KEY || !GOOGLE_MAPS_API_KEY) {
+    if (!GOOGLE_MAPS_API_KEY) {
       return json({ error: "Delivery quoting is not configured" }, 500);
     }
 
-    const url = new URL("https://connector-gateway.lovable.dev/google_maps/maps/api/distancematrix/json");
+    // Call Google Distance Matrix API directly.
+    const url = new URL("https://maps.googleapis.com/maps/api/distancematrix/json");
     url.searchParams.set("origins", STORE_ORIGIN);
     url.searchParams.set("destinations", address);
     url.searchParams.set("units", "imperial");
+    url.searchParams.set("key", GOOGLE_MAPS_API_KEY);
 
     let data: any;
-    let res = await fetch(url.toString(), {
-      headers: {
-        Authorization: `Bearer ${LOVABLE_API_KEY}`,
-        "X-Connection-Api-Key": GOOGLE_MAPS_API_KEY,
-      },
-    });
+    const res = await fetch(url.toString());
     if (res.ok) data = await res.json();
 
-    // Fallback to Routes API if legacy Distance Matrix is unavailable
+    // Fallback to Routes API if Distance Matrix is unavailable.
     if (!data || data?.status !== "OK") {
       const routesRes = await fetch(
-        "https://connector-gateway.lovable.dev/routes/distanceMatrix/v2:computeRouteMatrix",
+        "https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix",
         {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${LOVABLE_API_KEY}`,
-            "X-Connection-Api-Key": GOOGLE_MAPS_API_KEY,
             "Content-Type": "application/json",
+            "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
             "X-Goog-FieldMask": "originIndex,destinationIndex,duration,distanceMeters,condition",
           },
           body: JSON.stringify({
