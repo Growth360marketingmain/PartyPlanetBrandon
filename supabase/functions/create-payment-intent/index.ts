@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
     const intent = await stripe.paymentIntents.create({
       amount,
       currency,
-      automatic_payment_methods: { enabled: true },
+      payment_method_types: ["card"],
       description: `Party Planet order #${orderNumber}`,
       ...(customerEmail && { receipt_email: customerEmail }),
       metadata: {
