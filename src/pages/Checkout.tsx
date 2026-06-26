@@ -693,30 +693,44 @@ const Checkout = () => {
               noValidate
             >
               <div className="space-y-6">
-                {/* Fulfillment summary */}
+                {/* Fulfillment method selector */}
                 <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sage-soft text-sage">
-                        {isPickup ? <Store className="h-4 w-4" /> : <Truck className="h-4 w-4" />}
-                      </span>
-                      <div>
-                        <h2 className="text-[15px] font-bold text-foreground">
-                          {isPickup ? "In-store pickup" : "Local delivery"}
-                        </h2>
-                        <p className="text-[12.5px] text-foreground/65">
-                          {isPickup
-                            ? "Party Planet — Tampa, FL"
-                            : `Delivery to ${zip || "—"} · $${DELIVERY_FEE.toFixed(2)} flat fee`}
-                        </p>
-                      </div>
-                    </div>
-                    <Link
-                      to="/cart"
-                      className="text-[12px] font-medium text-foreground/60 underline-offset-2 hover:text-foreground hover:underline"
-                    >
-                      Change
-                    </Link>
+                  <h2 className="text-[15px] font-bold text-foreground">How do you want this?</h2>
+                  <p className="mt-1 text-[12.5px] text-foreground/60">
+                    Pickup is fastest. Local delivery is for balloon bouquets. Shipping uses live carrier rates.
+                  </p>
+                  <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                    {([
+                      { id: "pickup", label: "In-store pickup", sub: "Tampa, FL", Icon: Store },
+                      { id: "delivery", label: "Local delivery", sub: "Balloon bouquets", Icon: Truck },
+                      { id: "shipping", label: "Ship to me", sub: "Live carrier rates", Icon: Package },
+                    ] as const).map(({ id, label, sub, Icon }) => {
+                      const active = method === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => {
+                            setMethod(id);
+                            setSubmitError(null);
+                          }}
+                          className={cn(
+                            "flex items-start gap-2 rounded-md border p-3 text-left transition-colors",
+                            active
+                              ? "border-foreground bg-sage-soft/40 ring-1 ring-foreground"
+                              : "border-header-border bg-card hover:border-foreground/40",
+                          )}
+                        >
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage-soft text-sage">
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <span className="min-w-0">
+                            <p className="text-[13px] font-semibold text-foreground">{label}</p>
+                            <p className="text-[11.5px] text-foreground/60">{sub}</p>
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </section>
 
@@ -739,7 +753,7 @@ const Checkout = () => {
                   </div>
                 </section>
 
-                {/* Shipping or Pickup */}
+                {/* Address / Date sections per method */}
                 {isPickup ? (
                   <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                     <h2 className="flex items-center gap-2 text-[15px] font-bold text-foreground">
@@ -771,6 +785,59 @@ const Checkout = () => {
                       </Field>
                     </div>
                   </section>
+                ) : isShip ? (
+                  <>
+                    <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+                      <h2 className="text-[15px] font-bold text-foreground">Shipping address</h2>
+                      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                        <Field label="Address" error={errors.address1} name="address1" className="sm:col-span-2">
+                          <Input value={form.address1} onChange={(e) => set("address1", e.target.value)} autoComplete="address-line1" maxLength={120} />
+                        </Field>
+                        <Field label="Apt, suite (optional)" error={errors.address2} name="address2" className="sm:col-span-2">
+                          <Input value={form.address2} onChange={(e) => set("address2", e.target.value)} autoComplete="address-line2" maxLength={120} />
+                        </Field>
+                        <Field label="City" error={errors.city} name="city">
+                          <Input value={form.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" maxLength={60} />
+                        </Field>
+                        <Field label="State" error={errors.state} name="state">
+                          <Input
+                            value={form.state}
+                            onChange={(e) => set("state", e.target.value.toUpperCase().slice(0, 2))}
+                            autoComplete="address-level1"
+                            maxLength={2}
+                            placeholder="FL"
+                          />
+                        </Field>
+                        <Field label="ZIP" error={errors.postcode} name="postcode">
+                          <Input
+                            inputMode="numeric"
+                            value={form.postcode}
+                            onChange={(e) => set("postcode", e.target.value.replace(/\D/g, "").slice(0, 5))}
+                            autoComplete="postal-code"
+                            maxLength={5}
+                          />
+                        </Field>
+                      </div>
+                    </section>
+
+                    <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+                      <h2 className="flex items-center gap-2 text-[15px] font-bold text-foreground">
+                        <Truck className="h-4 w-4 text-sage" /> Shipping method
+                      </h2>
+                      <p className="mt-1 mb-3 text-[12.5px] text-foreground/60">
+                        Inflated balloons and bouquets can't be shipped — only flat mylars and bagged latex.
+                      </p>
+                      <ShippingRatesPicker
+                        rates={shippingRates}
+                        loading={shippingLoading}
+                        error={shippingError}
+                        selectedRateId={selectedRate?.rateId ?? null}
+                        onSelect={setSelectedRate}
+                        onFetch={fetchShippingRates}
+                        canFetch={canFetchShipping}
+                      />
+                    </section>
+                  </>
                 ) : (
                   <>
                     <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
