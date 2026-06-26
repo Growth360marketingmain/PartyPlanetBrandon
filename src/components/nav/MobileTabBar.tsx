@@ -1,4 +1,5 @@
-import { LayoutGrid, Phone, ShoppingBag, ShoppingCart } from "lucide-react";
+import { Phone, ShoppingBag, ShoppingCart } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { useCart } from "@/lib/woo";
 import MobileNav from "@/components/nav/MobileNav";

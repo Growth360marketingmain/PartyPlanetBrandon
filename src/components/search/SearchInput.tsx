@@ -1,5 +1,5 @@
 import { Search, X } from "lucide-react";
-import { forwardRef, useId } from "react";
+import { forwardRef, useId, type FormEvent } from "react";
 
 type SearchInputProps = {
   value: string;
@@ -42,7 +42,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
     const inputId = useId();
     const hasValue = value.trim().length > 0;
 
-    const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
 
       const cleaned = value.trim();

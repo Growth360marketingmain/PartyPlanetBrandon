@@ -1,5 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -400,7 +399,7 @@ function StudioButton({
 }: {
   to: string;
   label: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
   className: string;
 }) {
   return (
@@ -448,9 +447,7 @@ function HubPanel({
   const hiddenCount = hub ? Math.max(0, hub.children.length - children.length) : 0;
   const columns = chunkIntoColumns(children, CHILD_COLUMNS);
 
-  if (typeof document === "undefined") return null;
-
-  return createPortal(
+  return (
     <div
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
@@ -523,8 +520,7 @@ function HubPanel({
           </aside>
         </div>
       )}
-    </div>,
-    document.body
+    </div>
   );
 }
 

@@ -12,7 +12,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject, type TouchEvent } from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -216,7 +216,7 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
     searchInputRef.current?.focus();
   };
 
-  const handleTouchStart = (event: React.TouchEvent) => {
+  const handleTouchStart = (event: TouchEvent) => {
     const touch = event.touches[0];
 
     touchStart.current = {
@@ -228,7 +228,7 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
     swipeLocked.current = false;
   };
 
-  const handleTouchMove = (event: React.TouchEvent) => {
+  const handleTouchMove = (event: TouchEvent) => {
     const start = touchStart.current;
     if (!start || swipeLocked.current) return;
 
@@ -241,7 +241,7 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
     }
   };
 
-  const handleTouchEnd = (event: React.TouchEvent) => {
+  const handleTouchEnd = (event: TouchEvent) => {
     const start = touchStart.current;
 
     touchStart.current = null;
@@ -404,7 +404,7 @@ function MobileNavHeader({
   query: string;
   mode: CatalogMode;
   isSearching: boolean;
-  searchInputRef: React.RefObject<HTMLInputElement>;
+  searchInputRef: RefObject<HTMLInputElement>;
   onBack: () => void;
   onClose: () => void;
   onQueryChange: (value: string) => void;
