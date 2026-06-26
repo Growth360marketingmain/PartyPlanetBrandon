@@ -1,7 +1,7 @@
 export interface StoredOrder {
   reference: string;
   placedAt: string;
-  fulfillment: "pickup" | "delivery";
+  fulfillment: "pickup" | "delivery" | "shipping";
   contact: { firstName: string; lastName: string; email: string; phone: string };
   shipping?: { address1: string; address2?: string; city: string; state: string; postcode: string };
   pickup?: { date: string; time: string };
