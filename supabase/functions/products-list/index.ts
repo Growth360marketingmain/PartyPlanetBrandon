@@ -323,6 +323,19 @@ Deno.serve(async (req) => {
     // Category resolution → slug list
     let slugFilter: string[] | null = null;
     let resolvedCategory: { id: number; slug: string; name: string; product_count: number; descendant_product_count: number } | null = null;
+    // Phase 3: per-category sub drill-down overrides. When the URL slug
+    // maps to a row in `category_slug_overrides`, we apply its clean
+    // taxonomy filters on top of (or instead of) the Woo slug match.
+    let slugOverride: any = null;
+    if (category) {
+      const { data: ov } = await supabase
+        .from("category_slug_overrides")
+        .select("*")
+        .eq("url_slug", category)
+        .eq("enabled", true)
+        .maybeSingle();
+      if (ov) slugOverride = ov;
+    }
     if (categoriesList.length) {
       // Multi-category roll-up. Expand each to include descendants when requested.
       const set = new Set<string>(categoriesList);
@@ -369,6 +382,10 @@ Deno.serve(async (req) => {
         } else if (DEPARTMENT_MAP[category]) {
           // Department slug with no matching Woo category — fine, we'll
           // route via clean_primary_category below.
+          slugFilter = null;
+        } else if (slugOverride) {
+          // Phase 3: no Woo category, but we have an editorial override
+          // that targets clean taxonomy fields. Let it through.
           slugFilter = null;
         } else {
           const empty = { products: [], total: 0, page, per_page: perPage, elapsed_ms: Date.now() - t0, source: "db", category: null };
@@ -432,6 +449,41 @@ Deno.serve(async (req) => {
     if (departmentKey) {
       q = q.eq("clean_primary_category", departmentKey);
       slugFilter = null;
+    }
+
+    // Phase 3: apply override-driven clean taxonomy scoping.
+    if (slugOverride) {
+      if (slugOverride.parent_department) {
+        q = q.eq("clean_primary_category", slugOverride.parent_department);
+      }
+      if (slugOverride.clean_subcategory) {
+        q = q.eq("clean_subcategory", slugOverride.clean_subcategory);
+      }
+      const arrayCleanCols: Array<[string, string]> = [
+        ["clean_product_type", "clean_product_type"],
+        ["clean_color_family", "clean_color_family"],
+        ["clean_theme", "clean_theme"],
+        ["clean_occasion", "clean_occasion"],
+        ["clean_character", "clean_character"],
+        ["clean_holiday", "clean_holiday"],
+        ["clean_balloon_type", "clean_balloon_type"],
+        ["clean_balloon_size", "clean_balloon_size"],
+        ["clean_audience", "clean_audience"],
+      ];
+      const quote = (s: string) => `"${s.replace(/"/g, '\\"')}"`;
+      for (const [field, col] of arrayCleanCols) {
+        const vals: string[] = slugOverride[field] ?? [];
+        if (vals && vals.length) {
+          const inList = vals.map(quote).join(",");
+          q = q.in(col, vals);
+          void inList;
+        }
+      }
+      // 'replace' mode discards the Woo slug match; 'augment' keeps it
+      // so clean filters intersect with the Woo categorization.
+      if (slugOverride.match_mode === "replace") {
+        slugFilter = null;
+      }
     }
 
     if (slugFilter) {
