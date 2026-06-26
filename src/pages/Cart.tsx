@@ -31,9 +31,9 @@ const Cart = () => {
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
       <Header />
       <main>
-        <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-9 pb-12">
+        <div className="mx-auto w-full max-w-[1380px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-9 pb-12">
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Cart" }]} />
-          <h1 className="mt-3 text-[26px] sm:text-[30px] md:text-[36px] font-bold tracking-tight text-foreground">
+          <h1 className="mt-3 text-[22px] sm:text-[26px] md:text-[30px] font-bold tracking-tight text-foreground">
             Your cart
           </h1>
 
@@ -48,32 +48,32 @@ const Cart = () => {
               />
             </div>
           ) : (
-            <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
+            <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
               {/* Items */}
-              <section className="rounded-[12px] bg-card ring-1 ring-header-border">
-                <header className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-4 border-b border-header-border px-5 py-3 text-[12px] font-bold uppercase tracking-wide text-foreground/55">
+              <section className="min-w-0 rounded-[12px] bg-card ring-1 ring-header-border">
+                <header className="hidden sm:grid grid-cols-[minmax(0,1fr)_70px_104px_70px] items-center gap-3 border-b border-header-border px-4 py-3 text-[11.5px] font-bold uppercase tracking-wide text-foreground/55">
                   <span>Product</span>
-                  <span className="hidden sm:block w-24 text-center">Price</span>
-                  <span className="w-32 text-center">Quantity</span>
-                  <span className="w-20 text-right">Total</span>
+                  <span className="text-center">Price</span>
+                  <span className="text-center">Qty</span>
+                  <span className="text-right">Total</span>
                 </header>
                 <ul>
                   {items.map((item) => (
                     <li
                       key={`${item.productId}-${item.variantSummary ?? ""}`}
-                      className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-4 border-b border-header-border px-5 py-4 last:border-b-0"
+                      className="grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_70px_104px_70px] items-center gap-3 border-b border-header-border px-4 py-4 last:border-b-0"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <Link
                           to={`/product/${item.slug}`}
-                          className="h-16 w-16 shrink-0 overflow-hidden rounded-md bg-white ring-1 ring-header-border"
+                          className="h-14 w-14 shrink-0 overflow-hidden rounded-md bg-white ring-1 ring-header-border"
                         >
                           <img src={item.image} alt={item.name} className="h-full w-full object-contain p-1.5" />
                         </Link>
                         <div className="min-w-0">
                           <Link
                             to={`/product/${item.slug}`}
-                            className="font-product-title line-clamp-2 text-[15px] font-semibold tracking-[-0.01em] text-foreground hover:underline"
+                            className="font-product-title line-clamp-2 text-[14px] font-semibold tracking-[-0.01em] text-foreground hover:underline"
                           >
                             {item.name}
                           </Link>
@@ -111,20 +111,20 @@ const Cart = () => {
                           </button>
                         </div>
                       </div>
-                      <span className="hidden sm:block w-24 text-center text-[14px] font-medium tabular-nums text-foreground/80">
+                      <span className="hidden sm:block text-center text-[13.5px] font-medium tabular-nums text-foreground/80">
                         ${item.price.toFixed(2)}
                       </span>
-                      <div className="w-32 flex justify-center">
+                      <div className="flex justify-center sm:justify-self-center">
                         <div className="inline-flex h-9 items-center rounded-md border border-header-border bg-card">
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.productId, item.variantSummary, item.quantity - 1)}
-                            className="flex h-9 w-8 items-center justify-center rounded-l-md hover:bg-sage-soft"
+                            className="flex h-9 w-7 items-center justify-center rounded-l-md hover:bg-sage-soft"
                             aria-label="Decrease"
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="w-7 text-center text-[13px] font-semibold tabular-nums">
+                          <span className="w-6 text-center text-[13px] font-semibold tabular-nums">
                             {item.quantity}
                           </span>
                           <button
@@ -134,14 +134,14 @@ const Cart = () => {
                               const s = live[Number(item.productId)]?.stockQuantity ?? item.maxStock ?? null;
                               return typeof s === "number" && item.quantity >= s;
                             })()}
-                            className="flex h-9 w-8 items-center justify-center rounded-r-md hover:bg-sage-soft disabled:cursor-not-allowed disabled:opacity-40"
+                            className="flex h-9 w-7 items-center justify-center rounded-r-md hover:bg-sage-soft disabled:cursor-not-allowed disabled:opacity-40"
                             aria-label="Increase"
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </div>
-                      <span className="w-20 text-right text-[14px] font-bold tabular-nums text-foreground">
+                      <span className="col-start-2 sm:col-start-auto text-right text-[14px] font-bold tabular-nums text-foreground">
                         ${(item.price * item.quantity).toFixed(2)}
                       </span>
                     </li>
@@ -150,13 +150,13 @@ const Cart = () => {
               </section>
 
               {upsells.length > 0 && (
-                <section className="lg:col-start-1 lg:row-start-2">
+                <section className="min-w-0 xl:col-start-1 xl:row-start-2">
                   <CartUpsell products={upsells} title="Complete your order" />
                 </section>
               )}
 
               {/* Summary */}
-              <aside className="lg:sticky lg:top-28 lg:self-start">
+              <aside className="min-w-0 xl:sticky xl:top-28 xl:self-start xl:row-span-2">
                 <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                   <h2 className="text-[16px] font-bold text-foreground">Order summary</h2>
                   <div className="mt-4">
