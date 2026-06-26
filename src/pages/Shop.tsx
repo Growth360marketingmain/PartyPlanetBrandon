@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import MobileAnnouncementBar from "@/components/mobile/MobileAnnouncementBar";
+import MobileDepartmentChips from "@/components/mobile/MobileDepartmentChips";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import ProductGrid from "@/components/shop/ProductGrid";
 import NumberedPagination from "@/components/shop/NumberedPagination";
@@ -303,24 +305,27 @@ const Shop = () => {
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
+      <MobileAnnouncementBar />
       <Header />
       <main>
         {/* Compact category header — universal across every /shop/* page */}
         <section className="w-full border-b border-header-border/60 bg-card">
-          <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-5 md:pt-7 pb-4 md:pb-5">
+          <div className="mx-auto w-full max-w-[1450px] px-4 sm:px-4 md:px-6 pt-4 md:pt-7 pb-4 md:pb-5">
+            {/* Mobile dept chips — fast department switching at the top */}
+            <MobileDepartmentChips />
             <Breadcrumbs items={breadcrumbItems} />
             <div className="mt-3 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
               <div className="min-w-0">
-                <h1 className="font-display text-[26px] sm:text-[30px] md:text-[34px] font-semibold leading-[1.1] tracking-tight text-foreground">
+                <h1 className="font-display text-[22px] sm:text-[30px] md:text-[34px] font-semibold leading-[1.1] tracking-tight text-foreground">
                   {title}
                 </h1>
                 {intro && (
-                  <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-foreground/60">
+                  <p className="mt-1.5 line-clamp-2 max-w-2xl text-[13px] sm:text-[14px] leading-relaxed text-foreground/60">
                     {intro}
                   </p>
                 )}
               </div>
-              <p className="shrink-0 text-[13px] text-foreground/55 tabular-nums">
+              <p className="shrink-0 text-[12.5px] sm:text-[13px] text-foreground/55 tabular-nums">
                 {loading ? (
                   <span className="inline-block h-4 w-24 animate-pulse rounded bg-sage-soft/60 align-middle" />
                 ) : (
