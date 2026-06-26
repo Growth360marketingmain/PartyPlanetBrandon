@@ -172,6 +172,14 @@ const PromoBanners = () => {
             {/* Soft floor glow */}
             <div aria-hidden className="pointer-events-none absolute bottom-2 right-[5%] z-0 h-7 w-[44%] rounded-[50%] bg-foreground/25 blur-2xl" />
 
+            {/* Delivery guy character */}
+            <img
+              src="/balloon-delivery-guy.png"
+              alt="Delivery rider with balloons on a scooter"
+              className="pointer-events-none absolute bottom-2 right-3 sm:right-5 z-[2] h-auto max-h-[92%] w-auto max-w-[46%] object-contain object-bottom drop-shadow-lg"
+              loading="lazy"
+            />
+
             <Truck
               aria-hidden
               strokeWidth={1}
