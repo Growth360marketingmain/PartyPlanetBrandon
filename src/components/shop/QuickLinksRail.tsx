@@ -1,16 +1,22 @@
 import { Link, useLocation } from "react-router-dom";
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, LayoutGrid } from "lucide-react";
 import { categoryHref, type Category } from "@/config/catalog";
 import { useHydratedCatalog, findChainIn } from "@/lib/woo/useWooCategories";
 import { useDragScroll } from "@/hooks/useDragScroll";
 import { cn } from "@/lib/utils";
 
 /**
- * Horizontal chip rail of quick links for the current category context.
- * - Drag-to-scroll on desktop, native momentum on touch.
- * - Edge fades + floating arrows reveal only when there's overflow.
- * - Active chip auto-centers on mount / route change.
+ * Premium horizontal chip rail for sub-category navigation.
+ *
+ *  ┌◂─┐  ⌗ All Party Supplies  │  Beads  Buttons  Candles  …  ┌─▸┐
+ *  └──┘                                                         └──┘
+ *
+ *  - Drag-to-scroll on desktop, native momentum on touch.
+ *  - Hairline arrows that only appear when there's overflow (no edge blur).
+ *  - "All <Parent>" is rendered as a distinct anchor chip with a grid glyph
+ *    so it never gets lost in the line-up of look-alike pills.
+ *  - Active chip auto-centers on mount / route change.
  */
 export const QuickLinksRail = ({ activePath }: { activePath: string[] }) => {
   const { pathname } = useLocation();
@@ -86,30 +92,15 @@ export const QuickLinksRail = ({ activePath }: { activePath: string[] }) => {
   };
 
   return (
-    <div className="relative -mx-3 sm:mx-0 group/rail">
-      {/* Edge fades */}
-      <div
-        aria-hidden
-        className={cn(
-          "pointer-events-none absolute left-0 top-0 bottom-0 w-12 md:w-20 z-10 bg-gradient-to-r from-card via-card/85 to-transparent transition-opacity duration-300",
-          canLeft ? "opacity-100" : "opacity-0",
-        )}
-      />
-      <div
-        aria-hidden
-        className={cn(
-          "pointer-events-none absolute right-0 top-0 bottom-0 w-12 md:w-20 z-10 bg-gradient-to-l from-card via-card/85 to-transparent transition-opacity duration-300",
-          canRight ? "opacity-100" : "opacity-0",
-        )}
-      />
-
-      {/* Arrows (desktop) */}
+    <div className="relative">
+      {/* Desktop arrows — pinned outside the rail; only render when scrollable */}
       <button
         type="button"
         aria-label="Scroll categories left"
-        onClick={() => scrollBy(-320)}
+        onClick={() => scrollBy(-360)}
+        tabIndex={canLeft ? 0 : -1}
         className={cn(
-          "hidden md:flex absolute left-1 top-1/2 -translate-y-1/2 z-20 h-9 w-9 items-center justify-center rounded-full border border-header-border/70 bg-card/95 backdrop-blur text-foreground/70 shadow-[0_4px_14px_-4px_rgba(0,0,0,0.18)] transition-all duration-200 hover:text-foreground hover:border-sage hover:bg-card hover:scale-105 active:scale-95",
+          "hidden md:flex absolute -left-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 items-center justify-center rounded-full border border-header-border bg-card text-foreground/70 shadow-[0_6px_18px_-6px_rgba(15,30,25,0.22)] transition-all duration-200 hover:border-sage hover:text-sage hover:scale-105 active:scale-95",
           canLeft ? "opacity-100" : "opacity-0 pointer-events-none",
         )}
       >
@@ -118,9 +109,10 @@ export const QuickLinksRail = ({ activePath }: { activePath: string[] }) => {
       <button
         type="button"
         aria-label="Scroll categories right"
-        onClick={() => scrollBy(320)}
+        onClick={() => scrollBy(360)}
+        tabIndex={canRight ? 0 : -1}
         className={cn(
-          "hidden md:flex absolute right-1 top-1/2 -translate-y-1/2 z-20 h-9 w-9 items-center justify-center rounded-full border border-header-border/70 bg-card/95 backdrop-blur text-foreground/70 shadow-[0_4px_14px_-4px_rgba(0,0,0,0.18)] transition-all duration-200 hover:text-foreground hover:border-sage hover:bg-card hover:scale-105 active:scale-95",
+          "hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 items-center justify-center rounded-full border border-header-border bg-card text-foreground/70 shadow-[0_6px_18px_-6px_rgba(15,30,25,0.22)] transition-all duration-200 hover:border-sage hover:text-sage hover:scale-105 active:scale-95",
           canRight ? "opacity-100" : "opacity-0 pointer-events-none",
         )}
       >
@@ -130,9 +122,15 @@ export const QuickLinksRail = ({ activePath }: { activePath: string[] }) => {
       <div
         ref={scrollerRef}
         {...dragHandlers}
-        className="flex flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain px-4 sm:px-3 md:px-12 py-1.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity cursor-grab active:cursor-grabbing select-none"
+        className="flex flex-nowrap items-center gap-1.5 overflow-x-auto overscroll-x-contain px-1 py-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity cursor-grab active:cursor-grabbing select-none"
       >
-        <ChipLink href={allHref} active={pathname === allHref} label={allLabel} />
+        {/* Anchor chip — "All X" stays distinct from sibling categories */}
+        <AllChip
+          href={allHref}
+          active={pathname === allHref}
+          label={allLabel}
+        />
+        <span aria-hidden className="mx-1 h-5 w-px flex-none bg-header-border/70" />
         {chips.map((c) => {
           const href = categoryHref(...baseChain, c.slug);
           return (
@@ -149,6 +147,37 @@ export const QuickLinksRail = ({ activePath }: { activePath: string[] }) => {
   );
 };
 
+const AllChip = ({
+  href,
+  active,
+  label,
+}: {
+  href: string;
+  active: boolean;
+  label: string;
+}) => (
+  <Link
+    to={href}
+    data-active={active || undefined}
+    draggable={false}
+    className={cn(
+      "group flex-none snap-start inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] sm:text-[13px] font-semibold tracking-[0.005em] leading-none whitespace-nowrap transition-colors duration-200 ease-out outline-none focus-visible:ring-2 focus-visible:ring-sage/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+      active
+        ? "border-sage bg-sage text-sage-foreground shadow-[0_4px_14px_-4px_hsl(var(--sage)/0.55)]"
+        : "border-sage/35 bg-sage-soft/40 text-foreground hover:border-sage hover:bg-sage-soft/70",
+    )}
+  >
+    <LayoutGrid
+      className={cn(
+        "h-3.5 w-3.5 transition-colors",
+        active ? "text-sage-foreground" : "text-sage",
+      )}
+      strokeWidth={2.25}
+    />
+    {label}
+  </Link>
+);
+
 const ChipLink = ({
   href,
   active,
@@ -163,10 +192,10 @@ const ChipLink = ({
     data-active={active || undefined}
     draggable={false}
     className={cn(
-      "flex-none w-auto snap-start inline-flex items-center justify-center rounded-full border px-3.5 py-1.5 text-[12.5px] sm:text-[13px] font-semibold tracking-[0.005em] leading-none whitespace-nowrap transition-colors duration-200 ease-out outline-none focus-visible:ring-2 focus-visible:ring-sage/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+      "flex-none snap-start inline-flex items-center justify-center rounded-full border px-3.5 py-1.5 text-[12.5px] sm:text-[13px] font-medium tracking-[0.005em] leading-none whitespace-nowrap transition-all duration-200 ease-out outline-none focus-visible:ring-2 focus-visible:ring-sage/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card",
       active
-        ? "border-sage bg-sage text-sage-foreground shadow-[0_4px_14px_-4px_hsl(var(--sage)/0.55)]"
-        : "border-header-border/60 bg-card text-foreground/75 hover:border-sage/70 hover:text-foreground hover:bg-sage-soft/40",
+        ? "border-sage bg-sage text-sage-foreground font-semibold shadow-[0_4px_14px_-4px_hsl(var(--sage)/0.55)]"
+        : "border-header-border/70 bg-card text-foreground/70 hover:border-foreground/30 hover:text-foreground hover:-translate-y-px",
     )}
   >
     {label}
