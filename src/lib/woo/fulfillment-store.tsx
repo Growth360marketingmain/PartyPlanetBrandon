@@ -12,23 +12,18 @@ export type FulfillmentMethod = "delivery" | "pickup" | "shipping";
 
 const STORAGE_KEY = "pp-fulfillment-v1";
 
-// Tampa Bay area ZIPs that qualify for same-day delivery on staging.
-// Conservative list — easy to extend later.
-const DELIVERY_ZIPS = new Set<string>([
-  "33602", "33603", "33604", "33605", "33606", "33607", "33609", "33610",
-  "33611", "33612", "33613", "33614", "33615", "33616", "33617", "33618",
-  "33619", "33620", "33621", "33624", "33625", "33626", "33629", "33634",
-  "33635", "33637", "33647",
-  // St. Pete / Clearwater
-  "33701", "33702", "33703", "33704", "33705", "33706", "33707", "33708",
-  "33709", "33710", "33711", "33712", "33713", "33714", "33715", "33716",
-  "33755", "33756", "33759", "33760", "33761", "33762", "33763", "33764",
-  "33765", "33767", "33770", "33771", "33772", "33773", "33774", "33776",
-  "33777", "33778", "33781", "33782", "33785",
-]);
+// We deliver within ~50 miles of the Brandon store (33511). Final distance is
+// validated server-side by the delivery-quote edge function; this prefix check
+// is just a fast client-side gate so we don't reject valid Tampa Bay ZIPs.
+// Covered prefixes: Tampa/Brandon (335), Lakeland/Plant City (338), Pinellas
+// (337), Pasco/Hernando (346), Manatee/Sarasota north (342).
+const DELIVERY_ZIP_PREFIXES = ["335", "337", "338", "342", "346"];
 
-export const isDeliveryZip = (zip: string): boolean =>
-  DELIVERY_ZIPS.has(zip.trim().slice(0, 5));
+export const isDeliveryZip = (zip: string): boolean => {
+  const z = zip.trim().slice(0, 5);
+  if (z.length !== 5) return false;
+  return DELIVERY_ZIP_PREFIXES.some((p) => z.startsWith(p));
+};
 
 interface FulfillmentState {
   method: FulfillmentMethod;
