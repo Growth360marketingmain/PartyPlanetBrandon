@@ -174,7 +174,7 @@ const InnerForm = ({ returnUrl, amountDisplay }: { returnUrl: string; amountDisp
     <form onSubmit={onSubmit} className="space-y-4">
       <PaymentElement
         options={{
-          layout: { type: "accordion", defaultCollapsed: false, radios: true, spacedAccordionItems: false },
+          layout: "tabs",
           fields: { billingDetails: { address: { country: "never", postalCode: "auto" } } },
           wallets: { applePay: "never", googlePay: "never" },
         }}
