@@ -20,18 +20,19 @@ type UtilityLink = {
 
 const utilityLinks: UtilityLink[] = [
   { label: "Color Chart", href: "/color-chart", Icon: Palette },
-  { label: "Contact", href: "/contact", Icon: Phone },
-  { label: "FAQs", href: "/faqs", Icon: HelpCircle },
-  { label: "About", href: "/about", Icon: Info },
+  { label: "Contact",     href: "/contact",     Icon: Phone },
+  { label: "FAQs",        href: "/faqs",        Icon: HelpCircle },
+  { label: "About",       href: "/about",       Icon: Info },
 ];
 
-const STORE_PHONE_DISPLAY = "(813) 324-7325";
-const STORE_PHONE_HREF = "tel:8133247325";
-
+// Stable formatter — created once, not on every render.
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
 });
+
+const STORE_PHONE_DISPLAY = "(813) 324-7325";
+const STORE_PHONE_HREF = "tel:8133247325";
 
 function formatCurrency(value: number) {
   return currencyFormatter.format(value || 0);

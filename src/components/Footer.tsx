@@ -59,8 +59,11 @@ type SocialItem = {
 };
 const SOCIALS: SocialItem[] = [];
 
+// Computed once at module load — no need to re-derive on every render.
+const CURRENT_YEAR = new Date().getFullYear();
+
 const Footer = () => {
-  const year = new Date().getFullYear();
+  const year = CURRENT_YEAR;
 
   return (
     <footer className="relative w-full bg-[hsl(var(--background))] pt-10 pb-12 md:pt-14 md:pb-16">
@@ -243,7 +246,7 @@ const ContactTile = ({
 }) => (
   <a
     href={href}
-    className="group flex items-center gap-3.5 rounded-2xl border border-header-border/60 bg-background/60 px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-[0_14px_30px_-20px_rgba(15,23,42,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green"
+    className="group flex items-center gap-3.5 rounded-2xl border border-header-border/60 bg-background/60 px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-[0_14px_30px_-20px_rgba(15,23,42,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green focus-visible:ring-offset-2"
   >
     <span
       className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-background ring-1"

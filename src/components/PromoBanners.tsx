@@ -23,7 +23,7 @@ const PromoBanners = () => {
             {/* Floating decorative mini-balloons (SVG) */}
             <svg aria-hidden className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-90" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
               <defs>
-                <radialGradient id="bal-r" cx="0.35" cy="0.35"><stop offset="0%" stopColor="rgba(255,255,255,0.55)" /><stop offset="100%" stopColor="rgba(255,255,255,0)" /></radialGradient>
+                <radialGradient id="promo-bal-r" cx="0.35" cy="0.35"><stop offset="0%" stopColor="rgba(255,255,255,0.55)" /><stop offset="100%" stopColor="rgba(255,255,255,0)" /></radialGradient>
               </defs>
               {/* dotted constellation */}
               <g fill="rgba(255,255,255,0.35)">
@@ -35,7 +35,7 @@ const PromoBanners = () => {
               <g opacity="0.55" className="[&_ellipse]:drop-shadow-[0_2px_4px_rgba(0,0,0,0.15)]">
                 <g transform="translate(70,110)">
                   <ellipse cx="0" cy="0" rx="14" ry="17" fill="rgba(255,255,255,0.9)" />
-                  <ellipse cx="-3" cy="-5" rx="3" ry="5" fill="url(#bal-r)" />
+                  <ellipse cx="-3" cy="-5" rx="3" ry="5" fill="url(#promo-bal-r)" />
                   <path d="M0 17 L-1.5 21 L1.5 21 Z" fill="rgba(255,255,255,0.9)" />
                   <path d="M0 21 C-2 30, 2 38, 0 50" stroke="rgba(255,255,255,0.5)" strokeWidth="0.7" fill="none" />
                 </g>
