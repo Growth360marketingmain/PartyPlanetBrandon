@@ -365,75 +365,70 @@ const Shop = () => {
               <div className="min-w-0">
                 {/* Toolbar: filter · count · search · sort */}
                 <div className="sticky top-14 md:top-16 z-20 mb-4 md:mb-5 overflow-hidden rounded-xl border border-header-border/70 bg-card/95 backdrop-blur-md shadow-[0_1px_2px_rgba(20,20,30,0.04),0_10px_30px_-20px_rgba(20,20,30,0.18)]">
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
-                    <div className="flex items-center gap-2 sm:gap-3">
-                      <FilterDrawer
-                        value={filters}
-                        onChange={setFilters}
-                        onReset={reset}
-                        resultCount={total}
-                        activePath={activePath}
-                        facets={filteredFacetConfig}
-                        loading={facetsLoading}
-                      />
-                      <p className="hidden sm:block text-[13px] text-foreground/65">
-                        {loading ? (
-                          <span className="inline-block h-4 w-40 animate-pulse rounded bg-sage-soft/60 align-middle" />
-                        ) : total === 0 ? (
-                          <>No products</>
-                        ) : (
-                          <>
-                            Showing{" "}
-                            <strong className="font-semibold text-foreground tabular-nums">
+                  <div className="flex items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
+                    <FilterDrawer
+                      value={filters}
+                      onChange={setFilters}
+                      onReset={reset}
+                      resultCount={total}
+                      activePath={activePath}
+                      facets={filteredFacetConfig}
+                      loading={facetsLoading}
+                    />
+
+                    {/* Count — single source, responsive copy */}
+                    <p className="min-w-0 flex-1 truncate text-[12.5px] text-foreground/65 sm:text-[13px]">
+                      {loading ? (
+                        <span className="inline-block h-4 w-24 animate-pulse rounded bg-sage-soft/60 align-middle sm:w-40" />
+                      ) : total === 0 ? (
+                        <>No products</>
+                      ) : (
+                        <>
+                          <span className="hidden sm:inline">Showing </span>
+                          <strong className="font-semibold text-foreground tabular-nums">
+                            <span className="hidden sm:inline">
                               {((page - 1) * PER_PAGE + 1).toLocaleString()}–
                               {Math.min(page * PER_PAGE, total).toLocaleString()}
-                            </strong>{" "}
-                            of{" "}
-                            <strong className="font-semibold text-foreground tabular-nums">
-                              {total.toLocaleString()}
-                            </strong>{" "}
-                            {activeLeaf ? activeLeaf.name : total === 1 ? "product" : "products"}
-                          </>
-                        )}
-                        {searchQuery && (
-                          <> for &ldquo;<span className="font-medium text-foreground">{searchQuery}</span>&rdquo;</>
-                        )}
-                      </p>
-                      {/* Mobile: condensed count */}
-                      <p className="sm:hidden text-[12.5px] font-semibold text-foreground/75 tabular-nums">
-                        {loading ? (
-                          <span className="inline-block h-3.5 w-16 animate-pulse rounded bg-sage-soft/60 align-middle" />
-                        ) : (
-                          <>{total.toLocaleString()} {total === 1 ? "item" : "items"}</>
-                        )}
-                      </p>
+                              {" of "}
+                            </span>
+                            {total.toLocaleString()}
+                          </strong>{" "}
+                          <span className="text-foreground/65">
+                            {activeLeaf ? activeLeaf.name : total === 1 ? "item" : "items"}
+                          </span>
+                        </>
+                      )}
+                      {searchQuery && (
+                        <> · &ldquo;<span className="font-medium text-foreground">{searchQuery}</span>&rdquo;</>
+                      )}
+                    </p>
+
+                    {/* Compact in-category search — hidden on small screens */}
+                    <div className="relative hidden md:block">
+                      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/45" />
+                      <Input
+                        type="search"
+                        value={searchInput}
+                        onChange={(e) => setSearchInput(e.target.value)}
+                        placeholder={searchPlaceholder}
+                        className="h-10 w-[220px] rounded-full border-header-border/80 pl-8 pr-8 text-[13px]"
+                        aria-label="Search products in this category"
+                      />
+                      {searchInput && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setSearchInput("")}
+                          className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-foreground/55 hover:text-foreground"
+                          aria-label="Clear search"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
                     </div>
-                    <div className="flex flex-1 items-center justify-end gap-2 sm:flex-none">
-                      <div className="relative hidden sm:block">
-                        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/45" />
-                        <Input
-                          type="search"
-                          value={searchInput}
-                          onChange={(e) => setSearchInput(e.target.value)}
-                          placeholder={searchPlaceholder}
-                          className="h-10 w-[220px] rounded-full border-header-border/80 pl-8 pr-8 text-[13px]"
-                          aria-label="Search products in this category"
-                        />
-                        {searchInput && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => setSearchInput("")}
-                            className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-foreground/55 hover:text-foreground"
-                            aria-label="Clear search"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </Button>
-                        )}
-                      </div>
-                      <SortDropdown value={sort} onChange={setSort} />
-                    </div>
+
+                    <SortDropdown value={sort} onChange={setSort} />
                   </div>
 
                   {/* Active filter chips row (only when present) */}
