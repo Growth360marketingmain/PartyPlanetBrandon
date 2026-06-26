@@ -8,13 +8,13 @@ import { Sparkles, Truck, Clock } from "lucide-react";
 const PromoBanners = () => {
   return (
     <section aria-label="Promotions" className="w-full bg-background">
-      <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-8 sm:py-10 md:py-14">
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
+      <div className="mx-auto w-full max-w-[1450px] px-4 sm:px-6 lg:px-8 xl:px-12 py-8 sm:py-12 lg:py-16">
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 md:gap-6">
           {/* ============================================ */}
           {/* CARD 01 — BALLOON ATELIER                     */}
           {/* ============================================ */}
           <article
-            className="group relative overflow-hidden rounded-[28px] bg-sage text-sage-foreground min-h-[320px] sm:min-h-[360px] md:min-h-[400px] shadow-card ring-1 ring-foreground/5 transition-all duration-500 hover:shadow-card-hover hover:-translate-y-0.5"
+            className="group relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-sage text-sage-foreground min-h-[260px] sm:min-h-[340px] md:min-h-[400px] shadow-card ring-1 ring-foreground/5 transition-all duration-500 hover:shadow-card-hover hover:-translate-y-0.5"
           >
             {/* Layered atmosphere */}
             <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(120%_90%_at_-10%_-10%,rgba(255,255,255,0.45),transparent_55%)]" />
@@ -104,7 +104,7 @@ const PromoBanners = () => {
           {/* CARD 02 — EXPRESS DELIVERY                    */}
           {/* ============================================ */}
           <article
-            className="group relative overflow-hidden rounded-[28px] bg-cream-banner text-cream-banner-foreground min-h-[320px] sm:min-h-[360px] md:min-h-[400px] shadow-card ring-1 ring-foreground/5 transition-all duration-500 hover:shadow-card-hover hover:-translate-y-0.5"
+            className="group relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-cream-banner text-cream-banner-foreground min-h-[260px] sm:min-h-[340px] md:min-h-[400px] shadow-card ring-1 ring-foreground/5 transition-all duration-500 hover:shadow-card-hover hover:-translate-y-0.5"
           >
             {/* Atmospheric base */}
             <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(110%_80%_at_100%_0%,rgba(255,255,255,0.4),transparent_55%)]" />

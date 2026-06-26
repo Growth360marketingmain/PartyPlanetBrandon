@@ -494,6 +494,21 @@ All colors MUST be HSL.
            focus-visible:ring-2 focus-visible:ring-foreground/70
            focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
+
+  /* ─── Mobile-first responsive design tokens ───────────────────────────
+   * Use these on every page-level container and section so spacing scales
+   * intentionally per breakpoint instead of being hand-tuned per page.
+   *   page-x      → horizontal page padding   (16 / 24 / 32 / 48)
+   *   section-y   → vertical section rhythm   (32 / 48 / 64 / 96)
+   *   card-gap    → product/category card gap (12 / 16 / 20)
+   *   tap         → 44px minimum tap target (Apple HIG)
+   *   no-x-scroll → prevent accidental horizontal scrolling
+   */
+  .page-x      { @apply px-4 sm:px-6 lg:px-8 xl:px-12; }
+  .section-y   { @apply py-8 sm:py-12 lg:py-16 xl:py-24; }
+  .card-gap    { @apply gap-3 sm:gap-4 lg:gap-5; }
+  .tap         { @apply min-h-[44px] min-w-[44px]; }
+  .no-x-scroll { @apply overflow-x-hidden; }
 }
 
 @keyframes megaIn {
