@@ -27,54 +27,32 @@ Deno.serve(async (req) => {
       return json({ error: "Delivery quoting is not configured" }, 500);
     }
 
+    // Call Google Distance Matrix via the Lovable connector gateway.
     const url = new URL("https://connector-gateway.lovable.dev/google_maps/maps/api/distancematrix/json");
     url.searchParams.set("origins", STORE_ORIGIN);
     url.searchParams.set("destinations", address);
     url.searchParams.set("units", "imperial");
 
     let data: any;
-    let res = await fetch(url.toString(), {
+    const res = await fetch(url.toString(), {
       headers: {
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "X-Connection-Api-Key": GOOGLE_MAPS_API_KEY,
       },
     });
-    if (res.ok) data = await res.json();
+    const rawText = await res.text();
+    try { data = JSON.parse(rawText); } catch { data = null; }
 
-    // Fallback to Routes API if legacy Distance Matrix is unavailable
-    if (!data || data?.status !== "OK") {
-      const routesRes = await fetch(
-        "https://connector-gateway.lovable.dev/routes/distanceMatrix/v2:computeRouteMatrix",
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${LOVABLE_API_KEY}`,
-            "X-Connection-Api-Key": GOOGLE_MAPS_API_KEY,
-            "Content-Type": "application/json",
-            "X-Goog-FieldMask": "originIndex,destinationIndex,duration,distanceMeters,condition",
-          },
-          body: JSON.stringify({
-            origins: [{ waypoint: { address: STORE_ORIGIN } }],
-            destinations: [{ waypoint: { address } }],
-            travelMode: "DRIVE",
-          }),
-        },
+    if (!res.ok || !data || data.status !== "OK") {
+      console.error("delivery-quote upstream failure", {
+        status: res.status,
+        gStatus: data?.status,
+        body: rawText.slice(0, 300),
+      });
+      return json(
+        { error: "Could not calculate distance. Check the address.", detail: rawText.slice(0, 200) },
+        400,
       );
-      if (!routesRes.ok) {
-        const txt = await routesRes.text();
-        return json({ error: "Could not calculate distance. Check the address.", detail: txt.slice(0, 200) }, 400);
-      }
-      const routes = await routesRes.json();
-      const first = Array.isArray(routes) ? routes[0] : null;
-      if (!first || first.condition !== "ROUTE_EXISTS") {
-        return json({ error: "We can't find a driving route to that address." }, 400);
-      }
-      const miles = (first.distanceMeters ?? 0) / 1609.344;
-      const cents = priceForMiles(miles);
-      if (cents === null) {
-        return json({ error: `Sorry — that address is ${miles.toFixed(1)} mi away, beyond our ${MAX_MILES} mi delivery radius.`, miles, deliverable: false }, 200);
-      }
-      return json({ deliverable: true, miles: Number(miles.toFixed(2)), priceCents: cents, origin: STORE_ORIGIN });
     }
 
     const elem = data?.rows?.[0]?.elements?.[0];
