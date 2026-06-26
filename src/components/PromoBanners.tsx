@@ -86,6 +86,14 @@ const PromoBanners = () => {
             {/* Soft floor glow */}
             <div aria-hidden className="pointer-events-none absolute bottom-2 right-[6%] z-0 h-7 w-[40%] rounded-[50%] bg-foreground/25 blur-2xl" />
 
+            {/* Balloon guy character */}
+            <img
+              src={balloonGuy.url}
+              alt="Balloon specialist holding colorful balloons"
+              className="pointer-events-none absolute bottom-0 right-2 sm:right-4 z-[2] h-[105%] w-auto object-contain object-bottom drop-shadow-lg"
+              loading="lazy"
+            />
+
             <Sparkles
               aria-hidden
               strokeWidth={1}
