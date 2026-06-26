@@ -6,17 +6,28 @@ import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import EmptyState from "@/components/shop/EmptyState";
 import { readLastOrder, type StoredOrder } from "@/lib/woo/order-confirmation";
+import { useCart } from "@/lib/woo";
 
 const OrderConfirmation = () => {
   const [params] = useSearchParams();
   const [order, setOrder] = useState<StoredOrder | null>(null);
+  const { clear } = useCart();
 
   useEffect(() => {
     setOrder(readLastOrder());
+    // Clear cart once we land on the confirmation page (payment succeeded).
+    clear();
+    try {
+      window.localStorage.removeItem("pp-checkout-form-v1");
+    } catch {
+      /* ignore */
+    }
+    // Intentionally run once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const ref = params.get("ref") ?? order?.reference ?? "";
-  const wooOrderId = params.get("order_id") ?? params.get("order") ?? "";
+  const wooOrderId = params.get("woo") ?? params.get("order_id") ?? params.get("order") ?? "";
 
   const isPickup = order?.fulfillment === "pickup";
   const fulfillmentLine = useMemo(() => {

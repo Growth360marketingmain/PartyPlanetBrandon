@@ -1,0 +1,131 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { wooJson } from "../_shared/woo.ts";
+
+type Line = {
+  productId: string | number;
+  variationId?: string | number;
+  quantity: number;
+};
+
+type Body = {
+  items: Line[];
+  contact: { firstName: string; lastName: string; email: string; phone: string };
+  shipping?: { address1: string; address2?: string; city: string; state: string; postcode: string };
+  fulfillment: "pickup" | "delivery";
+  pickup?: { date: string; time: string };
+  delivery?: { date: string; time: string };
+  couponCode?: string;
+  deliveryFeeCents?: number;
+  notes?: string;
+};
+
+function json(payload: unknown, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  try {
+    const body = (await req.json()) as Body;
+    if (!body?.items?.length) return json({ error: "Cart is empty" }, 400);
+    if (!body.contact?.email) return json({ error: "Contact info required" }, 400);
+
+    // Validate stock for every line — pull each product and check stock_status / stock_quantity.
+    for (const line of body.items) {
+      const qty = Math.max(1, Math.floor(Number(line.quantity ?? 1)));
+      const id = line.variationId ? Number(line.variationId) : Number(line.productId);
+      if (!Number.isFinite(id)) return json({ error: "Invalid product id" }, 400);
+      try {
+        const path = line.variationId
+          ? `/products/${line.productId}/variations/${line.variationId}`
+          : `/products/${id}`;
+        const p = await wooJson<any>(path);
+        if (p.stock_status === "outofstock") {
+          return json({ error: `"${p.name ?? "An item"}" is out of stock.` }, 409);
+        }
+        if (p.manage_stock && typeof p.stock_quantity === "number" && p.stock_quantity < qty) {
+          return json({
+            error: `Only ${p.stock_quantity} of "${p.name ?? "an item"}" available.`,
+          }, 409);
+        }
+      } catch (e) {
+        // If the product fetch fails (deleted, gateway error), surface a friendly error rather than silently creating the order.
+        return json({ error: `Could not validate item ${id}.` }, 502);
+      }
+    }
+
+    const isPickup = body.fulfillment === "pickup";
+    const ship = body.shipping;
+    const billing = {
+      first_name: body.contact.firstName,
+      last_name: body.contact.lastName,
+      email: body.contact.email,
+      phone: body.contact.phone,
+      address_1: ship?.address1 ?? "",
+      address_2: ship?.address2 ?? "",
+      city: ship?.city ?? "",
+      state: ship?.state ?? "",
+      postcode: ship?.postcode ?? "",
+      country: "US",
+    };
+    const shippingAddr = isPickup ? billing : { ...billing };
+
+    const meta_data: Array<{ key: string; value: string }> = [
+      { key: "pp_fulfillment", value: body.fulfillment },
+    ];
+    if (body.pickup?.date) meta_data.push({ key: "pp_pickup_date", value: body.pickup.date });
+    if (body.pickup?.time) meta_data.push({ key: "pp_pickup_time", value: body.pickup.time });
+    if (body.delivery?.date) meta_data.push({ key: "pp_delivery_date", value: body.delivery.date });
+    if (body.delivery?.time) meta_data.push({ key: "pp_delivery_time", value: body.delivery.time });
+
+    const shipping_lines = !isPickup && body.deliveryFeeCents && body.deliveryFeeCents > 0
+      ? [{
+          method_id: "local_delivery",
+          method_title: `Local delivery${body.delivery?.time ? ` (${body.delivery.time})` : ""}`,
+          total: (body.deliveryFeeCents / 100).toFixed(2),
+        }]
+      : [];
+
+    const orderPayload = {
+      status: "pending",
+      payment_method: "stripe",
+      payment_method_title: "Credit Card (Stripe)",
+      set_paid: false,
+      billing,
+      shipping: shippingAddr,
+      customer_note: body.notes ?? "",
+      line_items: body.items.map((l) => ({
+        product_id: Number(l.productId),
+        ...(l.variationId ? { variation_id: Number(l.variationId) } : {}),
+        quantity: Math.max(1, Math.floor(Number(l.quantity ?? 1))),
+      })),
+      shipping_lines,
+      coupon_lines: body.couponCode ? [{ code: body.couponCode }] : [],
+      meta_data,
+    };
+
+    const order = await wooJson<any>("/orders", {
+      method: "POST",
+      body: JSON.stringify(orderPayload),
+    });
+
+    return json({
+      orderId: order.id,
+      orderNumber: order.number ?? String(order.id),
+      total: Number(order.total ?? 0),
+      currency: (order.currency ?? "USD").toLowerCase(),
+      subtotal: Number(order.subtotal ?? order.total ?? 0),
+      discountTotal: Number(order.discount_total ?? 0),
+      shippingTotal: Number(order.shipping_total ?? 0),
+      taxTotal: Number(order.total_tax ?? 0),
+    });
+  } catch (e) {
+    console.error("[create-pending-order]", e);
+    return json({ error: e instanceof Error ? e.message : "Could not create order" }, 500);
+  }
+});

@@ -1,10 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ShoppingBag, Trash2, Minus, Plus } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import EmptyState from "@/components/shop/EmptyState";
-import { useCart, useFulfillment, useLiveStock, useUpsellProducts, resolveWooCheckoutUrl } from "@/lib/woo";
+import { useCart, useFulfillment, useLiveStock, useUpsellProducts } from "@/lib/woo";
 import StockBadge from "@/components/shop/StockBadge";
 import FulfillmentPicker from "@/components/cart/FulfillmentPicker";
 import CartUpsell from "@/components/cart/CartUpsell";
@@ -12,6 +12,7 @@ import CartUpsell from "@/components/cart/CartUpsell";
 const DELIVERY_FEE = 12;
 
 const Cart = () => {
+  const navigate = useNavigate();
   const { items, subtotal, updateQuantity, removeItem, count } = useCart();
   const { method, zip, deliveryEligible } = useFulfillment();
   const live = useLiveStock(items.map((i) => Number(i.productId)).filter(Number.isFinite));
@@ -21,10 +22,9 @@ const Cart = () => {
   const canCheckout =
     items.length > 0 && (method === "pickup" || (method === "delivery" && deliveryEligible));
 
-  const goCheckout = async () => {
+  const goCheckout = () => {
     if (!canCheckout) return;
-    const url = await resolveWooCheckoutUrl(items, { fulfillment: method, zip });
-    window.location.href = url;
+    navigate("/checkout");
   };
 
   return (
