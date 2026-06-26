@@ -208,10 +208,18 @@ const Checkout = () => {
   });
   const shippingAllowed = items.length > 0 && !hasNonShippable;
 
+  // Delivery is only available when the cart contains a bouquet.
+  const hasBouquet = items.some((i) => i.eligibleForLocalDelivery === true);
+
   // If cart becomes non-shippable while "Ship to me" is selected, fall back to pickup.
   useEffect(() => {
     if (!shippingAllowed && method === "shipping") setMethod("pickup");
   }, [shippingAllowed, method, setMethod]);
+
+  // If the last bouquet is removed while "delivery" is selected, fall back to pickup.
+  useEffect(() => {
+    if (!hasBouquet && method === "delivery") setMethod("pickup");
+  }, [hasBouquet, method, setMethod]);
 
   const [form, setForm] = useState<FormState>(() => loadStoredForm(zip));
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
