@@ -962,47 +962,18 @@ const Checkout = () => {
                       </div>
                     </section>
 
-                    <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
-                      <h2 className="flex items-center gap-2 text-[15px] font-bold text-foreground">
-                        <CalendarDays className="h-4 w-4 text-sage" /> Delivery date & window
-                      </h2>
-                      <p className="mt-1 text-[12.5px] text-foreground/60">
-                        Local delivery is for balloon bouquets — pick a 2-hour window. Booked slots are disabled so we don't double-book.
-                      </p>
-                      {!quoteValid && (
-                        <p className="mt-2 text-[12px] font-medium text-foreground/70">
-                          Get a delivery quote above to unlock available windows.
-                        </p>
-                      )}
-                      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                        <Field label="Delivery date" error={errors.deliveryDate} name="deliveryDate">
-                          <Input
-                            type="date"
-                            min={minDate}
-                            value={form.deliveryDate}
-                            onChange={(e) => set("deliveryDate", e.target.value)}
-                            disabled={!quoteValid}
-                          />
-                        </Field>
-                        <Field label="Delivery window" error={errors.deliveryTime} name="deliveryTime">
-                          <select
-                            value={form.deliveryTime}
-                            onChange={(e) => set("deliveryTime", e.target.value)}
-                            disabled={!quoteValid || slotsLoading}
-                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            <option value="">
-                              {slotsLoading ? "Checking availability…" : "Select a window…"}
-                            </option>
-                            {slots.map((s) => (
-                              <option key={s.value} value={s.value} disabled={!s.available}>
-                                {s.label}{!s.available ? " — booked" : ""}
-                              </option>
-                            ))}
-                          </select>
-                        </Field>
-                      </div>
-                    </section>
+                    <DeliveryScheduleSection
+                      quoteValid={quoteValid}
+                      slotsLoading={slotsLoading}
+                      slots={slots}
+                      date={form.deliveryDate}
+                      time={form.deliveryTime}
+                      minDate={minDate}
+                      dateError={errors.deliveryDate}
+                      timeError={errors.deliveryTime}
+                      onDate={(v) => set("deliveryDate", v)}
+                      onTime={(v) => set("deliveryTime", v)}
+                    />
                   </>
                 )}
 
@@ -1186,5 +1157,223 @@ const Field = ({
     {error && <p className="mt-1 text-[11.5px] font-medium text-badge-red">{error}</p>}
   </div>
 );
+
+type DeliverySlotItem = { value: string; label: string; available: boolean };
+
+const formatDayLabel = (iso: string): { day: string; date: string; weekday: string } => {
+  // Parse as local date (avoid UTC shift from new Date("YYYY-MM-DD"))
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(y, (m ?? 1) - 1, d ?? 1);
+  return {
+    weekday: dt.toLocaleDateString(undefined, { weekday: "short" }),
+    day: String(dt.getDate()),
+    date: dt.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+  };
+};
+
+const buildDateChips = (minIso: string, count = 5): string[] => {
+  const [y, m, d] = minIso.split("-").map(Number);
+  const start = new Date(y, (m ?? 1) - 1, d ?? 1);
+  return Array.from({ length: count }, (_, i) => {
+    const dt = new Date(start);
+    dt.setDate(start.getDate() + i);
+    const yy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getDate()).padStart(2, "0");
+    return `${yy}-${mm}-${dd}`;
+  });
+};
+
+const DeliveryScheduleSection = ({
+  quoteValid,
+  slotsLoading,
+  slots,
+  date,
+  time,
+  minDate,
+  dateError,
+  timeError,
+  onDate,
+  onTime,
+}: {
+  quoteValid: boolean;
+  slotsLoading: boolean;
+  slots: DeliverySlotItem[];
+  date: string;
+  time: string;
+  minDate: string;
+  dateError?: string;
+  timeError?: string;
+  onDate: (v: string) => void;
+  onTime: (v: string) => void;
+}) => {
+  const dateChips = useMemo(() => buildDateChips(minDate, 5), [minDate]);
+  const disabled = !quoteValid;
+
+  return (
+    <section
+      className={cn(
+        "relative overflow-hidden rounded-[16px] bg-card p-5 sm:p-6 ring-1 ring-header-border transition",
+        disabled && "opacity-70",
+      )}
+    >
+      {/* soft top accent */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sage/40 to-transparent" />
+
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="flex items-center gap-2 text-[15px] font-bold tracking-tight text-foreground">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-sage-soft text-sage ring-1 ring-sage/30">
+              <CalendarDays className="h-3.5 w-3.5" />
+            </span>
+            Schedule your delivery
+          </h2>
+          <p className="mt-1 text-[12.5px] leading-snug text-foreground/60">
+            Choose a date and a 2-hour window. Booked windows are dimmed so we never double-book.
+          </p>
+        </div>
+        {quoteValid && date && time && (
+          <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-sage-soft px-2.5 py-1 text-[11px] font-semibold text-sage ring-1 ring-sage/30">
+            <CheckCircle2 className="h-3 w-3" /> Scheduled
+          </span>
+        )}
+      </div>
+
+      {disabled && (
+        <div className="mt-4 rounded-[10px] border border-dashed border-header-border bg-muted/40 px-3 py-2 text-[12px] font-medium text-foreground/65">
+          Enter your delivery address above to unlock available dates and windows.
+        </div>
+      )}
+
+      {/* Date chips */}
+      <div className="mt-5">
+        <div className="flex items-baseline justify-between">
+          <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/55">
+            Delivery date
+          </Label>
+          <label className="text-[11px] font-semibold text-foreground/60 hover:text-foreground">
+            <span className="cursor-pointer underline-offset-2 hover:underline">Custom date</span>
+            <input
+              type="date"
+              min={minDate}
+              value={date}
+              disabled={disabled}
+              onChange={(e) => onDate(e.target.value)}
+              className="sr-only"
+            />
+          </label>
+        </div>
+        <div
+          role="radiogroup"
+          aria-label="Delivery date"
+          className="mt-2 -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {dateChips.map((iso, i) => {
+            const { weekday, day, date: long } = formatDayLabel(iso);
+            const active = date === iso;
+            const headline = i === 0 ? "Today" : i === 1 ? "Tomorrow" : weekday;
+            return (
+              <button
+                key={iso}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                aria-label={long}
+                disabled={disabled}
+                onClick={() => onDate(iso)}
+                className={cn(
+                  "group relative flex w-[78px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[12px] border bg-background py-2.5 text-center transition",
+                  "hover:border-foreground/30 hover:shadow-sm",
+                  active
+                    ? "border-foreground bg-foreground text-background shadow-md ring-2 ring-foreground/10"
+                    : "border-header-border text-foreground",
+                  disabled && "cursor-not-allowed opacity-50 hover:border-header-border hover:shadow-none",
+                )}
+              >
+                <span
+                  className={cn(
+                    "text-[10px] font-bold uppercase tracking-[0.06em]",
+                    active ? "text-background/70" : "text-foreground/55",
+                  )}
+                >
+                  {headline}
+                </span>
+                <span className="text-[20px] font-extrabold leading-none tabular-nums">{day}</span>
+                <span
+                  className={cn(
+                    "text-[10.5px] font-medium",
+                    active ? "text-background/70" : "text-foreground/55",
+                  )}
+                >
+                  {long.split(" ")[0]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {dateError && <p className="mt-1.5 text-[11.5px] font-medium text-badge-red">{dateError}</p>}
+      </div>
+
+      {/* Windows */}
+      <div className="mt-5" data-field="deliveryTime">
+        <div className="flex items-center justify-between">
+          <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/55">
+            2-hour window
+          </Label>
+          {slotsLoading && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-foreground/60">
+              <Loader2 className="h-3 w-3 animate-spin" /> Checking availability
+            </span>
+          )}
+        </div>
+
+        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {slots.map((s) => {
+            const active = time === s.value;
+            const booked = !s.available;
+            return (
+              <button
+                key={s.value}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                disabled={disabled || booked || slotsLoading}
+                onClick={() => onTime(s.value)}
+                className={cn(
+                  "group relative flex flex-col items-start gap-1 rounded-[12px] border bg-background px-3 py-2.5 text-left transition",
+                  "hover:border-foreground/30 hover:shadow-sm",
+                  active && "border-foreground bg-foreground text-background shadow-md ring-2 ring-foreground/10 hover:border-foreground",
+                  booked && "cursor-not-allowed bg-muted/40 opacity-60 hover:border-header-border hover:shadow-none",
+                  !active && !booked && "border-header-border text-foreground",
+                )}
+              >
+                <span
+                  className={cn(
+                    "text-[11px] font-bold uppercase tracking-[0.06em]",
+                    active ? "text-background/70" : booked ? "text-foreground/45" : "text-sage",
+                  )}
+                >
+                  {booked ? "Booked" : "Available"}
+                </span>
+                <span className="text-[13px] font-bold leading-tight tabular-nums">
+                  {s.label}
+                </span>
+                {active && (
+                  <CheckCircle2 className="absolute right-2 top-2 h-3.5 w-3.5 text-background" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+        {!slots.length && !slotsLoading && quoteValid && (
+          <p className="mt-2 text-[12px] text-foreground/60">
+            Pick a delivery date to see available windows.
+          </p>
+        )}
+        {timeError && <p className="mt-1.5 text-[11.5px] font-medium text-badge-red">{timeError}</p>}
+      </div>
+    </section>
+  );
+};
 
 export default Checkout;
