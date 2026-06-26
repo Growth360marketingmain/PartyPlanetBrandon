@@ -399,6 +399,103 @@ export type Database = {
         }
         Relationships: []
       }
+      category_aliases: {
+        Row: {
+          alias_term: string
+          category_id: number
+          confidence_weight: number
+          created_at: string
+          id: string
+          match_type: string
+          updated_at: string
+        }
+        Insert: {
+          alias_term: string
+          category_id: number
+          confidence_weight?: number
+          created_at?: string
+          id?: string
+          match_type?: string
+          updated_at?: string
+        }
+        Update: {
+          alias_term?: string
+          category_id?: number
+          confidence_weight?: number
+          created_at?: string
+          id?: string
+          match_type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "category_aliases_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "woo_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      category_coverage: {
+        Row: {
+          category_id: number
+          category_name: string
+          category_path: string
+          created_at: string
+          force_hidden: boolean
+          force_visible: boolean
+          last_checked_at: string
+          minimum_products_required: number
+          product_count: number
+          status: string
+          updated_at: string
+          visible_in_main_nav: boolean
+          visible_in_mega_menu: boolean
+          visible_on_frontend: boolean
+        }
+        Insert: {
+          category_id: number
+          category_name?: string
+          category_path?: string
+          created_at?: string
+          force_hidden?: boolean
+          force_visible?: boolean
+          last_checked_at?: string
+          minimum_products_required?: number
+          product_count?: number
+          status?: string
+          updated_at?: string
+          visible_in_main_nav?: boolean
+          visible_in_mega_menu?: boolean
+          visible_on_frontend?: boolean
+        }
+        Update: {
+          category_id?: number
+          category_name?: string
+          category_path?: string
+          created_at?: string
+          force_hidden?: boolean
+          force_visible?: boolean
+          last_checked_at?: string
+          minimum_products_required?: number
+          product_count?: number
+          status?: string
+          updated_at?: string
+          visible_in_main_nav?: boolean
+          visible_in_mega_menu?: boolean
+          visible_on_frontend?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "category_coverage_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: true
+            referencedRelation: "woo_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       category_filter_config: {
         Row: {
           applies_to_root: string | null
@@ -1165,6 +1262,59 @@ export type Database = {
           resolved?: boolean | null
         }
         Relationships: []
+      }
+      product_category_assignments: {
+        Row: {
+          approved: boolean
+          assignment_source: string
+          assignment_type: string
+          category_id: number
+          confidence_score: number
+          created_at: string
+          id: string
+          manual_override: boolean
+          needs_review: boolean
+          review_reason: string | null
+          updated_at: string
+          woo_product_id: number
+        }
+        Insert: {
+          approved?: boolean
+          assignment_source?: string
+          assignment_type?: string
+          category_id: number
+          confidence_score?: number
+          created_at?: string
+          id?: string
+          manual_override?: boolean
+          needs_review?: boolean
+          review_reason?: string | null
+          updated_at?: string
+          woo_product_id: number
+        }
+        Update: {
+          approved?: boolean
+          assignment_source?: string
+          assignment_type?: string
+          category_id?: number
+          confidence_score?: number
+          created_at?: string
+          id?: string
+          manual_override?: boolean
+          needs_review?: boolean
+          review_reason?: string | null
+          updated_at?: string
+          woo_product_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_category_assignments_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "woo_categories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       product_filter_overrides: {
         Row: {
@@ -2745,8 +2895,18 @@ export type Database = {
         Returns: string
       }
       recompute_category_counts: { Args: never; Returns: undefined }
+      refresh_category_coverage: { Args: never; Returns: number }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      suggest_products_for_category: {
+        Args: { _category_id: number; _limit?: number }
+        Returns: {
+          matched_terms: string[]
+          name: string
+          score: number
+          woo_product_id: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
