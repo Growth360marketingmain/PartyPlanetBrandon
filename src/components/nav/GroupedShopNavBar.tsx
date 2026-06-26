@@ -523,7 +523,8 @@ function HubPanel({
           </aside>
         </div>
       )}
-    </div>
+    </div>,
+    document.body
   );
 }
 
