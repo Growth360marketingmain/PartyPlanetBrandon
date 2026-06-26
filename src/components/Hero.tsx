@@ -34,45 +34,6 @@ const mediaMotion =
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-function useAutoplayVideo() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-    video.setAttribute("muted", "");
-    video.setAttribute("playsinline", "");
-    video.setAttribute("webkit-playsinline", "");
-
-    const tryPlay = () => {
-      video.muted = true;
-      video.play().catch(() => {
-        // Autoplay can be blocked on some browsers. Poster image remains visible.
-      });
-    };
-
-    tryPlay();
-
-    video.addEventListener("canplay", tryPlay);
-
-    const retryOnInteraction = () => tryPlay();
-    window.addEventListener("pointerdown", retryOnInteraction, {
-      once: true,
-      passive: true,
-    });
-
-    return () => {
-      video.removeEventListener("canplay", tryPlay);
-      window.removeEventListener("pointerdown", retryOnInteraction);
-    };
-  }, []);
-
-  return videoRef;
-}
 
 function HeroCta({ children, variant = "light" }: HeroCtaProps) {
   const styles = {
