@@ -366,6 +366,10 @@ Deno.serve(async (req) => {
         // or tier), let it through and filter against derived_category_slugs.
         if (TIER_SLUGS.has(category) || DERIVED_LEAF_SLUGS.has(category)) {
           slugFilter = [category];
+        } else if (DEPARTMENT_MAP[category]) {
+          // Department slug with no matching Woo category — fine, we'll
+          // route via clean_primary_category below.
+          slugFilter = null;
         } else {
           const empty = { products: [], total: 0, page, per_page: perPage, elapsed_ms: Date.now() - t0, source: "db", category: null };
           CACHE.set(cacheKey2, { at: Date.now(), payload: empty });
