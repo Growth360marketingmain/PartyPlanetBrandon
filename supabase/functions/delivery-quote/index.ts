@@ -27,27 +27,31 @@ Deno.serve(async (req) => {
       return json({ error: "Delivery quoting is not configured" }, 500);
     }
 
-    // Call Google Distance Matrix via the Lovable connector gateway.
-    const url = new URL("https://connector-gateway.lovable.dev/google_maps/maps/api/distancematrix/json");
-    url.searchParams.set("origins", STORE_ORIGIN);
-    url.searchParams.set("destinations", address);
-    url.searchParams.set("units", "imperial");
-
-    let data: any;
-    const res = await fetch(url.toString(), {
+    // Use Routes API (replaces deprecated Distance Matrix API)
+    const url = "https://connector-gateway.lovable.dev/google_maps/routes/distanceMatrix/v2:computeRouteMatrix";
+    const res = await fetch(url, {
+      method: "POST",
       headers: {
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "X-Connection-Api-Key": GOOGLE_MAPS_API_KEY,
+        "Content-Type": "application/json",
+        "X-Goog-FieldMask": "originIndex,destinationIndex,duration,distanceMeters,status,condition",
       },
+      body: JSON.stringify({
+        origins: [{ waypoint: { address: STORE_ORIGIN } }],
+        destinations: [{ waypoint: { address } }],
+        travelMode: "DRIVE",
+      }),
     });
+
     const rawText = await res.text();
+    let data: any;
     try { data = JSON.parse(rawText); } catch { data = null; }
 
-    if (!res.ok || !data || data.status !== "OK") {
+    if (!res.ok || !Array.isArray(data)) {
       console.error("delivery-quote upstream failure", {
         status: res.status,
-        gStatus: data?.status,
-        body: rawText.slice(0, 300),
+        body: rawText.slice(0, 500),
       });
       return json(
         { error: "Could not calculate distance. Check the address.", detail: rawText.slice(0, 200) },
@@ -55,11 +59,11 @@ Deno.serve(async (req) => {
       );
     }
 
-    const elem = data?.rows?.[0]?.elements?.[0];
-    if (!elem || elem.status !== "OK") {
+    const elem = data[0];
+    if (!elem || elem.condition !== "ROUTE_EXISTS" || !elem.distanceMeters) {
       return json({ error: "We can't find that address. Please double-check it." }, 400);
     }
-    const meters = elem.distance?.value ?? 0;
+    const meters = elem.distanceMeters ?? 0;
     const miles = meters / 1609.344;
     const cents = priceForMiles(miles);
     if (cents === null) {
