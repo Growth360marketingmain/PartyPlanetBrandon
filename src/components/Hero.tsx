@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Sparkles } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
