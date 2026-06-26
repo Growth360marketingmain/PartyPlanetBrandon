@@ -87,9 +87,9 @@ const PromoBanners = () => {
 
             {/* Balloon guy character */}
             <img
-              src={balloonGuy.url}
+              src="/balloon-guy.png"
               alt="Balloon specialist holding colorful balloons"
-              className="pointer-events-none absolute bottom-0 right-2 sm:right-4 z-[2] h-[105%] w-auto object-contain object-bottom drop-shadow-lg"
+              className="pointer-events-none absolute bottom-2 right-3 sm:right-5 z-[2] h-auto max-h-[88%] w-auto max-w-[42%] object-contain object-bottom drop-shadow-lg"
               loading="lazy"
             />
 
