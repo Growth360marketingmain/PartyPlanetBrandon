@@ -33,6 +33,33 @@ const EDITORIAL_TO_ROOT: Record<string, string> = {
   sale: "sale",
 };
 
+// Phase 2: department slug → normalized primary category (products_clean).
+const DEPARTMENT_MAP: Record<string, string> = {
+  balloons: "Balloons",
+  costumes: "Costumes",
+  tableware: "Tableware",
+  "themes-occasions": "Themes & Occasions",
+  seasonal: "Seasonal & Holiday",
+  "seasonal-holiday": "Seasonal & Holiday",
+  holidays: "Seasonal & Holiday",
+  "party-supplies": "Party Supplies",
+};
+
+// Map of legacy facet key → its scalar clean column on the view. When
+// counting facet buckets we union the legacy + clean values per row so
+// products only tagged by the classifier still contribute to counts.
+const FACET_CLEAN_COLUMN: Record<string, string> = {
+  color_family: "clean_color_family",
+  theme: "clean_theme",
+  occasion: "clean_occasion",
+  holiday: "clean_holiday",
+  character_name: "clean_character",
+  balloon_type: "clean_balloon_type",
+  age_group: "clean_audience",
+  size_group: "clean_balloon_size",
+  product_type_norm: "clean_product_type",
+};
+
 const ARRAY_FACETS = new Set([
   "color_family", "color_exact", "size_norm", "material", "theme",
   "character_name", "license", "occasion", "holiday", "tags_norm",
@@ -159,14 +186,27 @@ Deno.serve(async (req) => {
     ])).join(",");
     void extraCols;
 
+    const extraCleanCols = Array.from(new Set(
+      facetCols.map((k) => FACET_CLEAN_COLUMN[k]).filter(Boolean),
+    ));
+    const colsWithClean = Array.from(new Set([
+      ...cols.split(","),
+      ...extraCleanCols,
+      "clean_primary_category",
+    ])).join(",");
+
+    const departmentKey = categorySlug && DEPARTMENT_MAP[categorySlug];
     let q = supabase
-      .from("products")
-      .select(cols)
+      .from("v_storefront_products")
+      .select(colsWithClean)
       .eq("status", "publish")
       .in("catalog_visibility", ["visible", "catalog"])
       .neq("stock_status", "outofstock")
+      .not("hidden_from_filters", "is", true)
       .limit(5000);
-    if (slugFilter) {
+    if (departmentKey) {
+      q = q.eq("clean_primary_category", departmentKey);
+    } else if (slugFilter) {
       const TIER_SLUGS = new Set(["standard", "super-shape", "jumbo", "jumbo-plus", "airloonz-airwalker"]);
       const tierFilters = slugFilter.filter((s) => TIER_SLUGS.has(s));
       const otherFilters = slugFilter.filter((s) => !TIER_SLUGS.has(s));
@@ -214,6 +254,14 @@ Deno.serve(async (req) => {
       const v = row[key];
       if (Array.isArray(v)) collect.push(...v.map(String));
       else if (v != null) collect.push(String(v));
+      // Phase 2: union the normalized clean column value into the
+      // matchable set so cleaner data still counts.
+      const cleanCol = FACET_CLEAN_COLUMN[key];
+      if (cleanCol) {
+        const cv = row[cleanCol];
+        if (Array.isArray(cv)) collect.push(...cv.map(String));
+        else if (cv != null) collect.push(String(cv));
+      }
       // Variation-aware size matching
       if (key === "size_norm") {
         const vs = row["variation_sizes"];
@@ -273,6 +321,13 @@ Deno.serve(async (req) => {
         const v = row[key];
         if (Array.isArray(v)) v.forEach(pushVal);
         else pushVal(v);
+        // Phase 2: also count the normalized clean column value
+        const cleanCol = FACET_CLEAN_COLUMN[key];
+        if (cleanCol) {
+          const cv = row[cleanCol];
+          if (Array.isArray(cv)) cv.forEach(pushVal);
+          else pushVal(cv);
+        }
         if (key === "size_norm") {
           const vs = row["variation_sizes"];
           if (Array.isArray(vs)) vs.forEach(pushVal);
