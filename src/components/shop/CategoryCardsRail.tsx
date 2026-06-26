@@ -100,13 +100,6 @@ export const CategoryCardsRail = ({ activeSlug }: { activeSlug?: string }) => {
       />
 
       {/* Arrows (desktop) */}
-      <button
-        type="button"
-        aria-label="Scroll categories left"
-        onClick={() => scrollBy(360)}
-        // Note: left arrow scrolls negative; keep handlers consistent
-        className="sr-only"
-      />
       <ArrowButton
         direction="left"
         show={canLeft}
