@@ -32,7 +32,7 @@ export const FilterDrawer = ({
       <SheetTrigger asChild>
         <button
           type="button"
-          className="relative inline-flex h-10 items-center gap-2 rounded-full border border-header-border bg-card px-4 text-[13px] font-semibold text-foreground shadow-sm transition-all hover:border-sage hover:bg-sage-soft/60 lg:hidden"
+          className="relative inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-header-border bg-card px-4 text-[13px] font-semibold text-foreground shadow-sm transition-all hover:border-sage hover:bg-sage-soft/60 lg:hidden"
         >
           <SlidersHorizontal className="h-4 w-4" />
           Filter & Sort
