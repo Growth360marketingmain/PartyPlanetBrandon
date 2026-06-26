@@ -821,36 +821,23 @@ const Checkout = () => {
 
                 {/* Address / Date sections per method */}
                 {isPickup ? (
-                  <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
-                    <h2 className="flex items-center gap-2 text-[15px] font-bold text-foreground">
-                      <CalendarDays className="h-4 w-4 text-sage" /> Pickup date & time
-                    </h2>
-                    <p className="mt-1 text-[12.5px] text-foreground/60">
-                      We'll have your order ready at the selected time.
-                    </p>
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                      <Field label="Pickup date" error={errors.pickupDate} name="pickupDate">
-                        <Input
-                          type="date"
-                          min={minDate}
-                          value={form.pickupDate}
-                          onChange={(e) => set("pickupDate", e.target.value)}
-                        />
-                      </Field>
-                      <Field label="Pickup time" error={errors.pickupTime} name="pickupTime">
-                        <select
-                          value={form.pickupTime}
-                          onChange={(e) => set("pickupTime", e.target.value)}
-                          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          <option value="">Select a time…</option>
-                          {PICKUP_TIMES.map((t) => (
-                            <option key={t} value={t}>{t}</option>
-                          ))}
-                        </select>
-                      </Field>
-                    </div>
-                  </section>
+                  <DeliveryScheduleSection
+                    title="Schedule your pickup"
+                    subtitle="Choose a date and a pickup time at our Tampa store."
+                    dateLabel="Pickup date"
+                    timeLabel="Pickup time"
+                    scheduledLabel="Pickup set"
+                    forceEnabled
+                    quoteValid
+                    slots={PICKUP_TIMES.map((t) => ({ value: t, label: t, available: true }))}
+                    date={form.pickupDate}
+                    time={form.pickupTime}
+                    minDate={minDate}
+                    dateError={errors.pickupDate}
+                    timeError={errors.pickupTime}
+                    onDate={(v) => set("pickupDate", v)}
+                    onTime={(v) => set("pickupTime", v)}
+                  />
                 ) : isShip ? (
                   <>
                     <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
@@ -903,6 +890,20 @@ const Checkout = () => {
                         canFetch={canFetchShipping}
                       />
                     </section>
+
+                    <DeliveryScheduleSection
+                      title="Preferred ship date"
+                      subtitle="Optional — pick the date you'd like us to send it out. Transit time depends on the carrier."
+                      dateLabel="Ship date"
+                      scheduledLabel="Date set"
+                      disabledHint=""
+                      forceEnabled
+                      showTime={false}
+                      quoteValid
+                      date={form.pickupDate}
+                      minDate={minDate}
+                      onDate={(v) => set("pickupDate", v)}
+                    />
                   </>
                 ) : (
                   <>
