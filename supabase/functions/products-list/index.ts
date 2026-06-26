@@ -24,7 +24,40 @@ const CACHE = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 60_000;
 
 const SELECT_FIELDS =
-  "id,woo_id,name,slug,product_type,stock_status,stock_quantity,manage_stock,backorders,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,variation_sizes,color_family,color_exact,balloon_type";
+  "id,woo_id,name,slug,product_type,stock_status,stock_quantity,manage_stock,backorders,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,variation_sizes,color_family,color_exact,balloon_type,clean_primary_category,clean_subcategory,clean_product_type,clean_color_family,clean_theme,clean_occasion,clean_character,clean_holiday,clean_balloon_type,clean_balloon_size,clean_audience,clean_pack_size";
+
+// Phase 2: top-level shop URL slug → normalized primary department.
+// When the URL maps to a department, we filter on `clean_primary_category`
+// (normalized taxonomy from products_clean) instead of trusting Woo's
+// often-messy category assignments.
+const DEPARTMENT_MAP: Record<string, string> = {
+  balloons: "Balloons",
+  costumes: "Costumes",
+  tableware: "Tableware",
+  "themes-occasions": "Themes & Occasions",
+  seasonal: "Seasonal & Holiday",
+  "seasonal-holiday": "Seasonal & Holiday",
+  holidays: "Seasonal & Holiday",
+  "party-supplies": "Party Supplies",
+};
+
+// Mapping from the existing `f_*` array facet keys to their normalized
+// scalar column on the storefront view. When a shopper picks a value we
+// match EITHER the legacy array column OR the clean column so coverage
+// is maximised while we phase out Woo-only metadata.
+const FACET_CLEAN_COLUMN: Record<string, string> = {
+  color_family: "clean_color_family",
+  theme: "clean_theme",
+  occasion: "clean_occasion",
+  holiday: "clean_holiday",
+  character_name: "clean_character",
+};
+const SCALAR_FACET_CLEAN_COLUMN: Record<string, string> = {
+  balloon_type: "clean_balloon_type",
+  age_group: "clean_audience",
+  size_group: "clean_balloon_size",
+  product_type_norm: "clean_product_type",
+};
 
 // Categories whose products are *only* used inside the bouquet builder. They
 // must never surface in storefront menus, category pages, search, or grids.
@@ -333,6 +366,10 @@ Deno.serve(async (req) => {
         // or tier), let it through and filter against derived_category_slugs.
         if (TIER_SLUGS.has(category) || DERIVED_LEAF_SLUGS.has(category)) {
           slugFilter = [category];
+        } else if (DEPARTMENT_MAP[category]) {
+          // Department slug with no matching Woo category — fine, we'll
+          // route via clean_primary_category below.
+          slugFilter = null;
         } else {
           const empty = { products: [], total: 0, page, per_page: perPage, elapsed_ms: Date.now() - t0, source: "db", category: null };
           CACHE.set(cacheKey2, { at: Date.now(), payload: empty });
@@ -379,12 +416,23 @@ Deno.serve(async (req) => {
       console.warn("[products-list] virtual group lookup failed", e);
     }
 
+    const departmentKey = category && DEPARTMENT_MAP[category];
     let q = supabase
-      .from("products")
+      .from("v_storefront_products")
       .select(SELECT_FIELDS, countMode ? { count: countMode } : undefined)
       .eq("status", "publish")
       .in("catalog_visibility", ["visible", "catalog"])
-      .neq("stock_status", "outofstock");
+      .neq("stock_status", "outofstock")
+      // Phase 2: respect admin overrides — hidden products never appear.
+      .not("hidden_from_filters", "is", true);
+
+    // Department cutover: when the URL is a top-level department, scope
+    // by the normalized primary category from products_clean and skip the
+    // legacy Woo slug filter entirely (Woo categorization is unreliable).
+    if (departmentKey) {
+      q = q.eq("clean_primary_category", departmentKey);
+      slugFilter = null;
+    }
 
     if (slugFilter) {
       // Tier slugs (standard / super-shape / jumbo / jumbo-plus / airloonz-airwalker)
@@ -450,11 +498,21 @@ Deno.serve(async (req) => {
           q = q.or(
             `size_norm.ov.{${list}},variation_sizes.ov.{${list}}`,
           );
+        } else if (FACET_CLEAN_COLUMN[key]) {
+          // Match the legacy array column OR the normalized clean column.
+          const list = vals.map((v) => `"${v.replace(/"/g, '\\"')}"`).join(",");
+          const cleanCol = FACET_CLEAN_COLUMN[key];
+          const inList = vals.map((v) => `"${v.replace(/"/g, '\\"')}"`).join(",");
+          q = q.or(`${key}.ov.{${list}},${cleanCol}.in.(${inList})`);
         } else {
           q = q.overlaps(key, vals);
         }
       } else if (key === "pack_count") {
         q = q.in(key, vals.map((v) => Number(v)).filter((n) => !Number.isNaN(n)));
+      } else if (SCALAR_FACET_CLEAN_COLUMN[key]) {
+        const cleanCol = SCALAR_FACET_CLEAN_COLUMN[key];
+        const inList = vals.map((v) => `"${v.replace(/"/g, '\\"')}"`).join(",");
+        q = q.or(`${key}.in.(${inList}),${cleanCol}.in.(${inList})`);
       } else {
         q = q.in(key, vals);
       }
@@ -557,17 +615,21 @@ Deno.serve(async (req) => {
     let total = count ?? 0;
     if (!hasExtraFilters) {
       let hq = supabase
-        .from("products")
+        .from("v_storefront_products")
         .select("id", { count: "exact", head: true })
         .eq("status", "publish")
         .in("catalog_visibility", ["visible", "catalog"])
         .neq("stock_status", "outofstock")
+        .not("hidden_from_filters", "is", true)
         .not("category_slugs", "eq", "{}")
         .not("category_slugs", "ov", "{uncategorized,Uncategorized}");
+      if (departmentKey) {
+        hq = hq.eq("clean_primary_category", departmentKey);
+      }
       if (!browsingRealCategory) {
         hq = hq.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
       }
-      if (slugFilter) {
+      if (slugFilter && !departmentKey) {
         const tierFilters = slugFilter.filter((s) => TIER_SLUGS.has(s));
         const otherFilters = slugFilter.filter((s) => !TIER_SLUGS.has(s));
         const quote = (s: string) => `"${s.replace(/"/g, '\\"')}"`;

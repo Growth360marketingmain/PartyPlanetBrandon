@@ -1208,6 +1208,13 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "product_variations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_storefront_products"
+            referencedColumns: ["id"]
+          },
         ]
       }
       products: {
@@ -2537,6 +2544,106 @@ export type Database = {
           delivery_date?: string | null
           window_end?: string | null
           window_start?: string | null
+        }
+        Relationships: []
+      }
+      v_storefront_products: {
+        Row: {
+          age_group: string | null
+          attribute_sources: Json | null
+          audience_gender: string | null
+          backorders: string | null
+          balloon_type: string | null
+          best_seller: boolean | null
+          brand: string | null
+          catalog_visibility: string | null
+          category_ids: number[] | null
+          category_names: string[] | null
+          category_paths: string[] | null
+          category_slugs: string[] | null
+          character_name: string[] | null
+          clean_audience: string | null
+          clean_availability_status: string | null
+          clean_balloon_size: string | null
+          clean_balloon_type: string | null
+          clean_brand: string | null
+          clean_category_path: string | null
+          clean_character: string | null
+          clean_color_family: string | null
+          clean_color_secondary: string[] | null
+          clean_delivery_eligible: boolean | null
+          clean_holiday: string | null
+          clean_inflation_eligible: boolean | null
+          clean_material: string | null
+          clean_occasion: string | null
+          clean_pack_size: string | null
+          clean_pickup_eligible: boolean | null
+          clean_price_range: string | null
+          clean_primary_category: string | null
+          clean_product_type: string | null
+          clean_search_keywords: string | null
+          clean_shipping_eligible: boolean | null
+          clean_size: string | null
+          clean_subcategory: string | null
+          clean_theme: string | null
+          color_exact: string[] | null
+          color_family: string[] | null
+          confidence_score: number | null
+          created_at: string | null
+          date_created: string | null
+          date_modified: string | null
+          decade: string | null
+          delivery_available: boolean | null
+          derived_category_slugs: string[] | null
+          dietary: string[] | null
+          featured: boolean | null
+          finish: string | null
+          flavor: string[] | null
+          full_payload: Json | null
+          hidden_from_filters: boolean | null
+          holiday: string[] | null
+          id: string | null
+          indoor_outdoor: string | null
+          inflation_type: string | null
+          is_approved: boolean | null
+          license: string[] | null
+          local_pickup_available: boolean | null
+          main_image_alt: string | null
+          main_image_url: string | null
+          manage_stock: boolean | null
+          material: string[] | null
+          name: string | null
+          needs_category_review: boolean | null
+          needs_review: boolean | null
+          occasion: string[] | null
+          on_sale: boolean | null
+          pack_count: number | null
+          placement: string | null
+          price: number | null
+          primary_category_id: number | null
+          primary_category_slug: string | null
+          product_type: string | null
+          product_type_norm: string | null
+          regular_price: number | null
+          reusable_disposable: string | null
+          sale_price: number | null
+          search_text: unknown
+          season: string | null
+          shape: string | null
+          short_description: string | null
+          size_group: string | null
+          size_norm: string[] | null
+          sku: string | null
+          slug: string | null
+          status: string | null
+          stock_quantity: number | null
+          stock_status: string | null
+          tags_norm: string[] | null
+          theme: string[] | null
+          total_sales: number | null
+          updated_at: string | null
+          variation_sizes: string[] | null
+          woo_id: number | null
         }
         Relationships: []
       }
