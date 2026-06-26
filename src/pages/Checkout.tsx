@@ -962,47 +962,18 @@ const Checkout = () => {
                       </div>
                     </section>
 
-                    <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
-                      <h2 className="flex items-center gap-2 text-[15px] font-bold text-foreground">
-                        <CalendarDays className="h-4 w-4 text-sage" /> Delivery date & window
-                      </h2>
-                      <p className="mt-1 text-[12.5px] text-foreground/60">
-                        Local delivery is for balloon bouquets — pick a 2-hour window. Booked slots are disabled so we don't double-book.
-                      </p>
-                      {!quoteValid && (
-                        <p className="mt-2 text-[12px] font-medium text-foreground/70">
-                          Get a delivery quote above to unlock available windows.
-                        </p>
-                      )}
-                      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                        <Field label="Delivery date" error={errors.deliveryDate} name="deliveryDate">
-                          <Input
-                            type="date"
-                            min={minDate}
-                            value={form.deliveryDate}
-                            onChange={(e) => set("deliveryDate", e.target.value)}
-                            disabled={!quoteValid}
-                          />
-                        </Field>
-                        <Field label="Delivery window" error={errors.deliveryTime} name="deliveryTime">
-                          <select
-                            value={form.deliveryTime}
-                            onChange={(e) => set("deliveryTime", e.target.value)}
-                            disabled={!quoteValid || slotsLoading}
-                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            <option value="">
-                              {slotsLoading ? "Checking availability…" : "Select a window…"}
-                            </option>
-                            {slots.map((s) => (
-                              <option key={s.value} value={s.value} disabled={!s.available}>
-                                {s.label}{!s.available ? " — booked" : ""}
-                              </option>
-                            ))}
-                          </select>
-                        </Field>
-                      </div>
-                    </section>
+                    <DeliveryScheduleSection
+                      quoteValid={quoteValid}
+                      slotsLoading={slotsLoading}
+                      slots={slots}
+                      date={form.deliveryDate}
+                      time={form.deliveryTime}
+                      minDate={minDate}
+                      dateError={errors.deliveryDate}
+                      timeError={errors.deliveryTime}
+                      onDate={(v) => set("deliveryDate", v)}
+                      onTime={(v) => set("deliveryTime", v)}
+                    />
                   </>
                 )}
 
