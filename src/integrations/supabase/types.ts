@@ -2542,6 +2542,9 @@ export type Database = {
       }
     }
     Functions: {
+      apply_product_overrides: { Args: { _woo_id: number }; Returns: undefined }
+      classify_all_products: { Args: never; Returns: number }
+      classify_product: { Args: { _woo_id: number }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -2557,6 +2560,10 @@ export type Database = {
           _raw: string
         }
         Returns: undefined
+      }
+      normalize_to_taxonomy: {
+        Args: { _group: string; _raw: string }
+        Returns: string
       }
       recompute_category_counts: { Args: never; Returns: undefined }
       show_limit: { Args: never; Returns: number }
