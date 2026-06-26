@@ -1,83 +1,99 @@
-# Mobile Shop Experience Rebuild
+# Category Coverage System
 
-Rebuild the mobile shopping flow as a dedicated mobile-first layout (not a shrunk desktop). Desktop stays untouched.
+Make every customer-facing category either *populated* or *hidden* — without touching WooCommerce. Products can live in many frontend categories at once via a clean assignments layer.
 
-## Scope
+## Goals
+1. No empty category ever shown to a shopper (nav, mega menu, mobile, footer, homepage rails, category cards).
+2. Products can appear in multiple frontend categories (primary + secondaries) driven by rules/aliases, not Woo.
+3. An admin dashboard at `/admin/category-coverage` to see gaps, accept suggestions, and force show/hide.
+4. Manual overrides always win and survive Woo sync.
 
-All `/shop/*` routes: department landing, category, subcategory, search, Shop by Color, theme, seasonal. Frontend only — no Woo/data changes.
+---
 
-## What ships
+## Phase 1 — Data layer (Supabase)
 
-### 1. Mobile chrome (Header + announcement)
-- New `MobileAnnouncementBar`: "Need it today? Shop online and pick up in store."
-- Compact sticky mobile header: menu • centered logo • search icon • cart icon.
-- Header collapses on scroll-down, reappears on scroll-up.
+New tables (all with grants + RLS, admin-only writes via `has_role(uid,'admin')`):
 
-### 2. Sticky search + department chips
-- Full-width search input under header, opens `LiveSearch` overlay on focus.
-- Horizontal pill rail of departments (Balloons, Party Supplies, Tableware, Costumes, Seasonal, Themes, Shop by Color). Active chip highlighted, swipe-scroll, snap.
+**`category_aliases`**
+- `category_id` (fk → `woo_categories.id`)
+- `alias_term` (text, lowercased, unique per category)
+- `match_type` (`exact` | `contains` | `regex` | `tag`)
+- `confidence_weight` (numeric 0–1, default 0.7)
 
-### 3. Category page header (mobile)
-- Title, 1-line description, product count, then `QuickLinksRail` of subcategories. Compact, no hero image on small screens.
+**`product_category_assignments`**
+- `woo_product_id` (fk → `products.woo_id`)
+- `category_id` (fk → `woo_categories.id`)
+- `assignment_type` (`primary` | `secondary` | `seasonal` | `theme` | `color` | `product_type`)
+- `assignment_source` (`manual` | `rule` | `alias` | `raw_woo` | `ai_assisted`)
+- `confidence_score` (numeric)
+- `approved` (bool, default false), `needs_review` (bool), `manual_override` (bool)
+- `review_reason` (text), `updated_at`
+- Unique on (`woo_product_id`, `category_id`)
 
-### 4. Toolbar + Filter drawer
-- Replace mobile sidebar entirely. Sticky toolbar: product count • Sort button • Filter button (badge with active count).
-- Filter button opens a bottom sheet (`Drawer` from vaul/shadcn) with category-specific groups, sticky footer: `Clear all` / `Show N products`.
-- Active filter chips row above grid, each removable, with `Clear all`.
+**`category_coverage`**
+- `category_id` (pk, fk → `woo_categories.id`)
+- `category_name`, `category_path`
+- `product_count` (int)
+- `visible_on_frontend` (bool)
+- `force_visible` (bool, manual override → always show)
+- `force_hidden` (bool, manual override → always hide)
+- `minimum_products_required` (int, default 1)
+- `status` (`good` | `low_coverage` | `empty` | `hidden` | `needs_review`)
+- `last_checked_at`
 
-### 5. Product grid + cards
-- Strict 2-column grid on mobile, `gap-3`, `px-4` page padding.
-- New `MobileProductCard`: 1:1 image, name max 2 lines, price, optional stock note ("In stock" / "Only N left"), full-width button — "Add" for simple, "Choose options" for variable/inflation-required.
-- Drop empty star ratings, drop category chips, drop long descriptions on mobile.
-- Skeleton cards while loading.
+**Extend `products_clean`**
+- `clean_secondary_categories text[]` (slugs, derived during classify)
 
-### 6. Add-to-cart feedback
-- Replace silent add with a slide-up `MiniCartToast` (sonner custom component): "Added to cart — {name}" with `View cart` / `Checkout`.
-- Persistent sticky cart pill when cart has items and user is on shop pages: `Cart · N items · $X.XX` → opens cart drawer.
+## Phase 2 — Coverage + assignment engine (SQL functions)
 
-### 7. Sticky bottom navigation
-- New `MobileBottomNav`: Home • Shop • Search • Cart (badge) • More.
-- Hidden on checkout. Account for safe-area inset. Body padding-bottom adjusted.
+1. **`refresh_category_coverage()`** — recomputes `product_count`, `status`, and `visible_on_frontend` per the thresholds below. Honors `force_visible`/`force_hidden`. Runs after every Woo sync and nightly.
+2. **`suggest_products_for_category(category_id)`** — returns ranked candidates by matching against `products_clean.clean_search_keywords`, raw title/tags/categories, and `category_aliases`. Stores results into `product_category_assignments` with `approved=false, needs_review=true`.
+3. **`apply_approved_assignments()`** — fans approved assignments into `products_clean.clean_secondary_categories` so storefront queries see them.
+4. Extend `classify_product()` to write derived secondary categories (color, theme, occasion, character → matching category slugs) when confidence ≥ 0.6.
 
-### 8. Spacing + visual polish
-- Page padding 16px, section gap 24px, card gap 12px, radius 16px, tap targets ≥44px.
-- Consistent image aspect, soft shadows, smooth transitions.
+**Default visibility thresholds**
+- 0 products → hidden everywhere on frontend
+- 1–2 → category page only (hidden from nav/mega menu)
+- 3–4 → category page + mega menu (hidden from main nav)
+- 5+ → visible everywhere
 
-## Files
+`force_visible`/`force_hidden` bypass all thresholds.
 
-**New**
-- `src/components/mobile/MobileAnnouncementBar.tsx`
-- `src/components/mobile/MobileShopHeader.tsx`
-- `src/components/mobile/MobileDepartmentChips.tsx`
-- `src/components/mobile/MobileShopToolbar.tsx`
-- `src/components/mobile/MobileFilterDrawer.tsx` (wraps existing facet logic)
-- `src/components/mobile/ActiveFilterChips.tsx`
-- `src/components/mobile/MobileProductCard.tsx`
-- `src/components/mobile/MobileBottomNav.tsx`
-- `src/components/mobile/MiniCartToast.tsx`
-- `src/components/mobile/StickyCartPill.tsx`
+## Phase 3 — Storefront wiring
 
-**Modified**
-- `src/pages/Shop.tsx` — branch on `useIsMobile()` to render mobile layout.
-- `src/components/Header.tsx` — swap to `MobileShopHeader` on mobile.
-- `src/App.tsx` (or layout root) — mount `MobileBottomNav`, body padding.
-- `src/lib/woo/cart-store.tsx` — fire `MiniCartToast` on add.
-- `src/components/shop/ProductImage.tsx` — already lazy, confirm 1:1 on mobile cards.
+- `useHydratedCatalog` filters categories using `category_coverage.visible_on_frontend` at each menu tier (nav vs mega vs mobile vs footer vs homepage rails) instead of raw `product_count`.
+- `products-list` edge function: when querying a category, match products where the category appears in `category_ids` **OR** in `clean_secondary_categories` (after `apply_approved_assignments` has fanned them out).
+- Direct-URL category pages still render even if hidden from nav (graceful — render products if any, else show a friendly "coming soon" with related suggestions).
+
+## Phase 4 — Admin dashboard `/admin/category-coverage`
+
+Single page protected by `RequireAdmin`:
+- Table of every category: name, path, product count, status badge, visibility (nav/mega/page), force toggles.
+- Filter chips: Empty · Low coverage · Hidden · Needs review · Good.
+- Row expand → "Suggested products" panel (calls `suggest_products_for_category`), with **Approve all** and per-row Approve / Reject.
+- Inline edit minimum threshold per category.
+- Aliases manager (add/remove alias terms per category) with a "Re-suggest" button that re-runs matching.
+- "Recompute coverage" button → invokes `refresh_category_coverage()`.
+
+## Phase 5 — Sync hardening
+
+- Woo sync runner calls `refresh_category_coverage()` at the end of every batch.
+- Sync never deletes rows in `product_category_assignments` where `manual_override = true` or `approved = true`.
+- Priority order when resolving a product's effective categories: manual override → approved assignment → rule/alias → raw Woo fallback.
+
+---
+
+## Rollout order (so you see value fast)
+1. Migration: tables + grants + RLS + extended `products_clean` column.
+2. SQL: `refresh_category_coverage` + storefront filter wired into `useHydratedCatalog` → **empty categories disappear from nav today**.
+3. Edge function update: `products-list` honors `clean_secondary_categories`.
+4. SQL: `suggest_products_for_category` + seed `category_aliases` for the worst offenders (Fourth of July, Football, Wigs, Table Covers, Foil Balloons).
+5. Admin page `/admin/category-coverage` with suggestions + approve flow.
+6. Hook coverage refresh into the Woo sync runner.
 
 ## Technical notes
+- All new tables: `GRANT SELECT` to `authenticated` only where admin policies allow; writes restricted to `has_role(uid,'admin')`; `service_role` full access for edge functions.
+- `category_coverage` is fully derived — safe to truncate and rebuild.
+- No WooCommerce writes anywhere. Woo stays the source of truth for product data; this layer only decides *where* products appear on the storefront.
 
-- Reuse existing `useIsMobile`, `useHydratedCatalog`, `category-facets` edge function, `useDbProducts` — no new endpoints.
-- Filter drawer uses shadcn `Drawer` (vaul) for native bottom-sheet feel.
-- Sticky elements use `position: sticky` with proper `top`/`bottom` offsets to stack: announcement → header → search → chips → toolbar.
-- Bottom nav uses `env(safe-area-inset-bottom)`.
-- All new components are mobile-only (`md:hidden`); desktop continues to render the current layout unchanged.
-- No business-logic changes: bouquet fulfillment rules, inflation selector, latex rules, delivery ZIP — all preserved.
-
-## Out of scope
-- Desktop layout changes.
-- New filters or taxonomy work.
-- Checkout/payment changes.
-- PDP redesign (only the card on grid is touched).
-
-## Rollout
-Ship in one pass since components are isolated behind `md:hidden`. Verify with Playwright at 390×844 across: dept landing, subcategory, search, filter drawer open, add-to-cart toast.
+Want me to start with Phase 1 + 2 (the migration and the immediate "hide empty categories" win), or build all phases in order?
