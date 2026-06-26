@@ -1071,9 +1071,9 @@ const Checkout = () => {
                       </div>
                     )}
                     <div className="flex justify-between">
-                      <dt className="text-foreground/70">{isPickup ? "Pickup" : "Delivery"}</dt>
+                      <dt className="text-foreground/70">{isPickup ? "Pickup" : isShip ? "Shipping" : "Delivery"}</dt>
                       <dd className="tabular-nums text-foreground/80">
-                        {isPickup || fee === 0 ? "Free" : `$${fee.toFixed(2)}`}
+                        {isPickup ? "Free" : fee === 0 ? (isShip ? "—" : "Free") : `$${fee.toFixed(2)}`}
                       </dd>
                     </div>
                   </dl>
