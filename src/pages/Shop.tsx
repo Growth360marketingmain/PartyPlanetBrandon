@@ -376,25 +376,25 @@ const Shop = () => {
                       loading={facetsLoading}
                     />
 
-                    {/* Count — single source, responsive copy */}
-                    <p className="min-w-0 flex-1 truncate text-[12.5px] text-foreground/65 sm:text-[13px]">
+                    {/* Count — hidden on phones (category header already shows total) */}
+                    <p className="hidden min-w-0 flex-1 truncate text-[13px] text-foreground/65 sm:block">
                       {loading ? (
-                        <span className="inline-block h-4 w-24 animate-pulse rounded bg-sage-soft/60 align-middle sm:w-40" />
+                        <span className="inline-block h-4 w-40 animate-pulse rounded bg-sage-soft/60 align-middle" />
                       ) : total === 0 ? (
                         <>No products</>
                       ) : (
                         <>
-                          <span className="hidden sm:inline">Showing </span>
+                          Showing{" "}
                           <strong className="font-semibold text-foreground tabular-nums">
-                            <span className="hidden sm:inline">
-                              {((page - 1) * PER_PAGE + 1).toLocaleString()}–
-                              {Math.min(page * PER_PAGE, total).toLocaleString()}
-                              {" of "}
-                            </span>
+                            {((page - 1) * PER_PAGE + 1).toLocaleString()}–
+                            {Math.min(page * PER_PAGE, total).toLocaleString()}
+                          </strong>{" "}
+                          of{" "}
+                          <strong className="font-semibold text-foreground tabular-nums">
                             {total.toLocaleString()}
                           </strong>{" "}
                           <span className="text-foreground/65">
-                            {activeLeaf ? activeLeaf.name : total === 1 ? "item" : "items"}
+                            {activeLeaf ? activeLeaf.name : total === 1 ? "product" : "products"}
                           </span>
                         </>
                       )}
@@ -402,6 +402,9 @@ const Shop = () => {
                         <> · &ldquo;<span className="font-medium text-foreground">{searchQuery}</span>&rdquo;</>
                       )}
                     </p>
+
+                    {/* Phone spacer */}
+                    <div className="flex-1 sm:hidden" />
 
                     {/* Compact in-category search — hidden on small screens */}
                     <div className="relative hidden md:block">
