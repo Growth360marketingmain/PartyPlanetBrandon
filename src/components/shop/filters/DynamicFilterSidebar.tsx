@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ChevronDown, Search, X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ChevronDown, Search } from "lucide-react";
 import { COLOR_FILTERS } from "@/config/catalog";
 import type { FacetConfig } from "@/lib/woo/useCategoryFacets";
 
@@ -155,7 +155,7 @@ const FacetSearch = ({ value, onChange, placeholder }: { value: string; onChange
 );
 
 export const DynamicFilterSidebar = ({
-  facets, value, onChange, onReset, loading,
+  facets, value, onChange, onReset: _onReset, loading,
 }: {
   facets: FacetConfig[];
   value: DynamicFiltersState;
@@ -185,40 +185,8 @@ export const DynamicFilterSidebar = ({
     onChange({ ...value, facets: next });
   };
 
-  const totalActive = useMemo(() => {
-    let n = 0;
-    if (value.onSaleOnly) n++;
-    if (value.minPrice != null) n++;
-    if (value.maxPrice != null) n++;
-    for (const arr of Object.values(value.facets)) n += arr.length;
-    return n;
-  }, [value]);
-
   return (
     <div className="flex flex-col">
-      <div className="flex items-end justify-between pb-3">
-        <div className="flex items-center gap-2">
-          <span className="font-display text-[22px] font-medium leading-none tracking-tight text-foreground">
-            Filters
-          </span>
-          {totalActive > 0 && (
-            <span className="inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-sage px-1.5 text-[11px] font-semibold text-sage-foreground">
-              {totalActive}
-            </span>
-          )}
-        </div>
-        {totalActive > 0 && (
-          <button
-            type="button"
-            onClick={onReset}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/55 transition-colors hover:text-sage"
-          >
-            Clear
-            <X className="h-3 w-3" />
-          </button>
-        )}
-      </div>
-
       {loading && facets.length === 0 ? (
         <div className="space-y-3 pt-2">
           {[...Array(4)].map((_, i) => (
