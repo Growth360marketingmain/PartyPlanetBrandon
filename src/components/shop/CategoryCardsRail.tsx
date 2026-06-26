@@ -1,142 +1,125 @@
-import { useRef, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
+import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { categoryHref } from "@/config/catalog";
 import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
 import { prefetchCategoryProducts } from "@/lib/woo";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
 import { iconForHub } from "@/lib/nav/hubIcons";
+import { useDragScroll } from "@/hooks/useDragScroll";
+import { cn } from "@/lib/utils";
+import pirateAsset from "@/assets/pirate.png.asset.json";
+import balloonsAsset from "@/assets/balloons.png.asset.json";
+import cakeAsset from "@/assets/cake.png.asset.json";
+import rugbyAsset from "@/assets/rugby-ball.png.asset.json";
 
 /**
- * Vibrant editorial rail of featured top-level categories.
- * Tall full-bleed tiles, color-blocked surface, name dominates,
- * shop CTA reveals on hover.
- * Horizontal scroll with optional drag on all screen sizes.
+ * Editorial rail of featured top-level categories.
+ * - Drag-to-scroll (shared hook), native momentum on touch
+ * - Lightweight hover (color + ring, no layout-shifting translate/shadow)
+ * - Optional hero illustration per hub; falls back to outline icon
+ * - Edge fades + reveal-on-overflow arrows
  */
 
-type TileStyle = {
-  /** Card fallback color shown until image loads. */
-  base: string;
-  /** Bottom gradient color used for legibility behind the title. */
-  shadow: string;
-  /** Small accent tone used for the reveal CTA. */
-  accent: string;
+type Tone = { from: string; to: string; accent: string };
+
+const TONE: Record<string, Tone> = {
+  balloons:           { from: "hsl(330 80% 55%)", to: "hsl(345 70% 38%)", accent: "hsl(46 96% 70%)" },
+  "balloon-bouquets": { from: "hsl(330 80% 55%)", to: "hsl(345 70% 38%)", accent: "hsl(46 96% 70%)" },
+  birthdays:          { from: "hsl(20 90% 60%)",  to: "hsl(345 75% 42%)", accent: "hsl(46 96% 74%)" },
+  birthday:           { from: "hsl(20 90% 60%)",  to: "hsl(345 75% 42%)", accent: "hsl(46 96% 74%)" },
+  graduation:         { from: "hsl(222 60% 32%)", to: "hsl(222 70% 14%)", accent: "hsl(46 96% 66%)" },
+  seasonal:           { from: "hsl(162 55% 32%)", to: "hsl(162 70% 14%)", accent: "hsl(38 95% 68%)" },
+  "seasonal-holiday": { from: "hsl(162 55% 32%)", to: "hsl(162 70% 14%)", accent: "hsl(38 95% 68%)" },
+  costumes:           { from: "hsl(268 55% 38%)", to: "hsl(268 65% 16%)", accent: "hsl(320 82% 74%)" },
+  "party-supplies":   { from: "hsl(38 90% 55%)",  to: "hsl(28 75% 30%)",  accent: "hsl(46 96% 76%)" },
+  "themes-occasions": { from: "hsl(335 72% 44%)", to: "hsl(335 70% 18%)", accent: "hsl(46 96% 72%)" },
+  "shop-by-color":    { from: "hsl(0 85% 58%)",   to: "hsl(280 70% 40%)", accent: "hsl(0 0% 100%)" },
 };
 
-const TILE_STYLE: Record<string, TileStyle> = {
-  balloons:           { base: "hsl(330 78% 52%)", shadow: "hsl(330 70% 14%)", accent: "hsl(46 96% 68%)" },
-  "balloon-bouquets": { base: "hsl(330 78% 52%)", shadow: "hsl(330 70% 14%)", accent: "hsl(46 96% 70%)" },
-  birthdays:          { base: "hsl(345 78% 60%)", shadow: "hsl(345 60% 16%)", accent: "hsl(46 96% 72%)" },
-  birthday:           { base: "hsl(345 78% 60%)", shadow: "hsl(345 60% 16%)", accent: "hsl(46 96% 72%)" },
-  graduation:         { base: "hsl(220 60% 16%)", shadow: "hsl(220 70% 6%)",  accent: "hsl(46 96% 64%)" },
-  seasonal:           { base: "hsl(160 55% 16%)", shadow: "hsl(160 65% 6%)",  accent: "hsl(38 95% 68%)" },
-  "seasonal-holiday": { base: "hsl(160 55% 16%)", shadow: "hsl(160 65% 6%)",  accent: "hsl(38 95% 68%)" },
-  costumes:           { base: "hsl(265 55% 22%)", shadow: "hsl(265 60% 8%)",  accent: "hsl(320 82% 72%)" },
-  "party-supplies":   { base: "hsl(38 78% 48%)",  shadow: "hsl(28 70% 14%)",  accent: "hsl(46 96% 64%)" },
-  "themes-occasions": { base: "hsl(335 70% 28%)", shadow: "hsl(335 70% 10%)", accent: "hsl(46 96% 70%)" },
-  "shop-by-color":    { base: "hsl(0 0% 0%)",      shadow: "hsl(0 0% 0%)",     accent: "hsl(0 0% 100%)" },
+const FALLBACK_TONE: Tone = { from: "hsl(265 55% 36%)", to: "hsl(265 60% 14%)", accent: "hsl(46 96% 68%)" };
+
+const HERO_IMAGE: Record<string, string> = {
+  costumes: pirateAsset.url,
+  balloons: balloonsAsset.url,
+  "balloon-bouquets": balloonsAsset.url,
+  birthdays: cakeAsset.url,
+  birthday: cakeAsset.url,
+  "themes-occasions": rugbyAsset.url,
 };
 
-const FALLBACK: TileStyle = { base: "hsl(265 55% 22%)", shadow: "hsl(265 60% 8%)", accent: "hsl(46 96% 64%)" };
-
-function useDragScroll() {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const isDown = useRef(false);
-  const startX = useRef(0);
-  const scrollLeft = useRef(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const dragStarted = useRef(false);
-
-  const onMouseDown = useCallback((e: React.MouseEvent) => {
-    if (!ref.current) return;
-    isDown.current = true;
-    dragStarted.current = false;
-    startX.current = e.pageX - ref.current.offsetLeft;
-    scrollLeft.current = ref.current.scrollLeft;
-  }, []);
-
-  const onMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!isDown.current || !ref.current) return;
-    const x = e.pageX - ref.current.offsetLeft;
-    const walk = (x - startX.current) * 1.2;
-    if (Math.abs(walk) > 3) {
-      dragStarted.current = true;
-      setIsDragging(true);
-    }
-    ref.current.scrollLeft = scrollLeft.current - walk;
-  }, []);
-
-  const onMouseUpOrLeave = useCallback(() => {
-    isDown.current = false;
-    setIsDragging(false);
-  }, []);
-
-  const onTouchStart = useCallback((e: React.TouchEvent) => {
-    if (!ref.current) return;
-    isDown.current = true;
-    dragStarted.current = false;
-    startX.current = e.touches[0].pageX - ref.current.offsetLeft;
-    scrollLeft.current = ref.current.scrollLeft;
-  }, []);
-
-  const onTouchMove = useCallback((e: React.TouchEvent) => {
-    if (!isDown.current || !ref.current) return;
-    const x = e.touches[0].pageX - ref.current.offsetLeft;
-    const walk = (x - startX.current) * 1.2;
-    if (Math.abs(walk) > 3) {
-      dragStarted.current = true;
-      setIsDragging(true);
-    }
-    ref.current.scrollLeft = scrollLeft.current - walk;
-  }, []);
-
-  const onTouchEnd = useCallback(() => {
-    isDown.current = false;
-    setIsDragging(false);
-  }, []);
-
-  const handleClick = useCallback((e: React.MouseEvent) => {
-    if (dragStarted.current) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  }, []);
-
-  return {
-    ref,
-    isDragging,
-    handlers: {
-      onMouseDown,
-      onMouseMove,
-      onMouseUp: onMouseUpOrLeave,
-      onMouseLeave: onMouseUpOrLeave,
-      onTouchStart,
-      onTouchMove,
-      onTouchEnd,
-      handleClick,
-    },
-  };
-}
-
-export const CategoryCardsRail = ({
-  activeSlug,
-}: {
-  activeSlug?: string;
-}) => {
+export const CategoryCardsRail = ({ activeSlug }: { activeSlug?: string }) => {
   const { catalog } = useHydratedCatalog();
   const featured = catalog.filter((c) => c.featured);
-  const { ref, handlers, isDragging } = useDragScroll();
+  const { scrollerRef, dragHandlers } = useDragScroll();
+  const [canLeft, setCanLeft] = useState(false);
+  const [canRight, setCanRight] = useState(false);
+
+  const updateBounds = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setCanLeft(el.scrollLeft > 4);
+    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, [scrollerRef]);
+
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    updateBounds();
+    el.addEventListener("scroll", updateBounds, { passive: true });
+    const ro = new ResizeObserver(updateBounds);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", updateBounds);
+      ro.disconnect();
+    };
+  }, [scrollerRef, updateBounds, featured.length]);
+
+  if (!featured.length) return null;
+
+  const scrollBy = (dx: number) => {
+    scrollerRef.current?.scrollBy({ left: dx, behavior: "smooth" });
+  };
 
   return (
-    <div className="-mx-3 sm:-mx-4 md:-mx-6">
+    <div className="relative -mx-3 sm:-mx-4 md:-mx-6 group/rail">
+      {/* Edge fades */}
       <div
-        ref={ref}
-        {...handlers}
-        className="rail-scroll grid auto-cols-[minmax(220px,1fr)] grid-flow-col gap-4 overflow-x-auto px-3 sm:px-4 md:px-6 pb-3 sm:gap-5 md:gap-6 select-none
-                   sm:auto-cols-[minmax(240px,1fr)]
-                   md:auto-cols-[minmax(260px,1fr)]"
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute left-0 top-0 bottom-0 w-10 md:w-20 z-10 bg-gradient-to-r from-card via-card/80 to-transparent transition-opacity duration-300",
+          canLeft ? "opacity-100" : "opacity-0",
+        )}
+      />
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute right-0 top-0 bottom-0 w-10 md:w-20 z-10 bg-gradient-to-l from-card via-card/80 to-transparent transition-opacity duration-300",
+          canRight ? "opacity-100" : "opacity-0",
+        )}
+      />
+
+      {/* Arrows (desktop) */}
+      <ArrowButton
+        direction="left"
+        show={canLeft}
+        onClick={() => scrollBy(-360)}
+      />
+      <ArrowButton
+        direction="right"
+        show={canRight}
+        onClick={() => scrollBy(360)}
+      />
+
+      <div
+        ref={scrollerRef}
+        {...dragHandlers}
+        className="flex gap-4 sm:gap-5 md:gap-6 overflow-x-auto overscroll-x-contain px-3 sm:px-4 md:px-6 pb-3 scroll-smooth snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing select-none"
       >
         {featured.map((cat) => {
-          const style = TILE_STYLE[cat.slug] ?? FALLBACK;
+          const tone = TONE[cat.slug] ?? FALLBACK_TONE;
+          const heroSrc = HERO_IMAGE[cat.slug];
+          const Icon = iconForHub(cat.slug);
           const active = activeSlug === cat.slug;
           const isColorTile = cat.slug === "shop-by-color";
           const warm = () => {
@@ -147,6 +130,7 @@ export const CategoryCardsRail = ({
               prefetchCategoryProducts({ category: cat.slug, includeChildren: true });
             }
           };
+
           return (
             <Link
               key={cat.slug}
@@ -154,87 +138,68 @@ export const CategoryCardsRail = ({
               onMouseEnter={warm}
               onFocus={warm}
               onTouchStart={warm}
-              onClick={handlers.handleClick}
               draggable={false}
               aria-label={`Shop ${cat.name}`}
-              className={`group relative isolate aspect-[4/5] overflow-hidden rounded-[2rem] shadow-[0_18px_40px_-22px_rgba(15,23,42,0.45)] transition-all duration-500
-                          hover:-translate-y-2 hover:shadow-[0_36px_60px_-22px_rgba(15,23,42,0.55)]
-                          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2
-                          ${active ? "ring-2 ring-foreground/60 ring-offset-2" : ""}
-                          ${isDragging ? "pointer-events-none" : ""}`}
+              className={cn(
+                "group relative isolate shrink-0 snap-start overflow-hidden rounded-3xl",
+                "w-[240px] sm:w-[260px] md:w-[280px] aspect-[4/5]",
+                "shadow-[0_10px_30px_-18px_rgba(15,23,42,0.5)] ring-1 ring-black/5",
+                "transition-[transform,box-shadow] duration-300 ease-out will-change-transform",
+                "hover:shadow-[0_22px_40px_-22px_rgba(15,23,42,0.55)] hover:ring-black/10",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2",
+                active && "ring-2 ring-foreground/60",
+              )}
               style={{
-                background: isColorTile
-                  ? "linear-gradient(135deg, hsl(0 85% 58%) 0%, hsl(330 82% 60%) 35%, hsl(280 70% 58%) 65%, hsl(46 96% 60%) 100%)"
-                  : style.base,
+                background: `linear-gradient(155deg, ${tone.from} 0%, ${tone.to} 100%)`,
               }}
             >
-              {/* Decorative ring for Shop by Color */}
-              {isColorTile && (
+              {/* Hero image or large outline icon */}
+              {heroSrc ? (
+                <img
+                  src={heroSrc}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  className="pointer-events-none absolute -right-4 -bottom-4 h-[78%] w-auto object-contain opacity-95 drop-shadow-[0_18px_30px_rgba(0,0,0,0.35)] transition-transform duration-500 ease-out group-hover:scale-[1.06] group-hover:-rotate-2"
+                />
+              ) : isColorTile ? (
                 <>
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-[18%] rounded-full border border-white/30 rotate-12 transition-transform duration-700 group-hover:rotate-0"
-                  />
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute inset-[28%] rounded-full border border-white/40 -rotate-6 transition-transform duration-700 group-hover:rotate-0"
-                  />
+                  <span aria-hidden className="pointer-events-none absolute inset-[18%] rounded-full border border-white/30 rotate-12 transition-transform duration-700 group-hover:rotate-0" />
+                  <span aria-hidden className="pointer-events-none absolute inset-[28%] rounded-full border border-white/40 -rotate-6 transition-transform duration-700 group-hover:rotate-0" />
                 </>
+              ) : (
+                <Icon
+                  aria-hidden
+                  strokeWidth={1.25}
+                  className="pointer-events-none absolute -right-6 -bottom-6 h-[68%] w-[68%] text-white/15 transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-rotate-3"
+                />
               )}
 
-              {/* Big decorative hub icon */}
-              {!isColorTile && (() => {
-                const Icon = iconForHub(cat.slug);
-                return (
-                  <Icon
-                    aria-hidden
-                    strokeWidth={1.25}
-                    className="pointer-events-none absolute -right-6 -bottom-6 h-[68%] w-[68%] text-white/15 transition-transform duration-[900ms] ease-out group-hover:scale-110 group-hover:-rotate-6"
-                  />
-                );
-              })()}
-
-              {/* Bottom gradient for legibility */}
+              {/* Bottom legibility gradient */}
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background: `linear-gradient(180deg, transparent 30%, ${isColorTile ? "hsl(0 0% 0% / 0.7)" : style.shadow} 100%)`,
-                  opacity: 0.92,
-                }}
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3"
+                style={{ background: `linear-gradient(180deg, transparent 0%, ${tone.to} 95%)`, opacity: 0.85 }}
               />
-
-              {/* Top vignette for depth */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 h-1/2 opacity-40"
-                style={{
-                  background: "linear-gradient(180deg, hsl(0 0% 0% / 0.35), transparent)",
-                }}
-              />
-
-              {/* Inner ring for premium edge */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 rounded-[2rem] ring-1 ring-inset ring-white/10"
-              />
+              {/* Subtle inner ring */}
+              <span aria-hidden className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/10" />
 
               {/* Content */}
-              <div className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-6 md:p-7">
-                <span
-                  className="self-start rounded-full bg-white/15 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.24em] text-white backdrop-blur-md ring-1 ring-white/20"
-                >
+              <div className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-6">
+                <span className="self-start rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-white backdrop-blur-md ring-1 ring-white/20">
                   Shop
                 </span>
                 <div>
-                  <h3 className="font-display text-[24px] sm:text-[28px] md:text-[30px] font-bold uppercase leading-[0.95] tracking-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:-translate-y-1">
+                  <h3 className="font-display text-[22px] sm:text-[26px] md:text-[28px] font-bold uppercase leading-[0.95] tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
                     {cat.name}
                   </h3>
                   <span
-                    className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.24em] opacity-90 transition-all duration-300 group-hover:translate-x-1"
-                    style={{ color: style.accent }}
+                    className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.22em] transition-transform duration-300 group-hover:translate-x-1"
+                    style={{ color: tone.accent }}
                   >
-                    Shop Now <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                    Shop Now
+                    <ArrowRight aria-hidden className="h-3.5 w-3.5" strokeWidth={2.5} />
                   </span>
                 </div>
               </div>
@@ -245,5 +210,32 @@ export const CategoryCardsRail = ({
     </div>
   );
 };
+
+const ArrowButton = ({
+  direction,
+  show,
+  onClick,
+}: {
+  direction: "left" | "right";
+  show: boolean;
+  onClick: () => void;
+}) => (
+  <button
+    type="button"
+    aria-label={`Scroll categories ${direction}`}
+    onClick={onClick}
+    className={cn(
+      "hidden md:flex absolute top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full border border-header-border/70 bg-card/95 backdrop-blur text-foreground/75 shadow-[0_6px_18px_-6px_rgba(0,0,0,0.25)] transition-all duration-200 hover:text-foreground hover:border-sage hover:bg-card hover:scale-105 active:scale-95",
+      direction === "left" ? "left-2" : "right-2",
+      show ? "opacity-100" : "opacity-0 pointer-events-none",
+    )}
+  >
+    {direction === "left" ? (
+      <ChevronLeft className="h-4 w-4" strokeWidth={2.5} />
+    ) : (
+      <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
+    )}
+  </button>
+);
 
 export default CategoryCardsRail;
