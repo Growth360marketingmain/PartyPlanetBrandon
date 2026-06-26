@@ -136,7 +136,6 @@ function TrustStrip() {
 
 const Hero = () => {
   const headingId = useId();
-  const videoRef = useAutoplayVideo();
 
   return (
     <section
