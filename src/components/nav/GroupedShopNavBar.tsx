@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import {
@@ -400,7 +400,7 @@ function StudioButton({
 }: {
   to: string;
   label: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
   className: string;
 }) {
   return (
@@ -449,7 +449,6 @@ function HubPanel({
   const columns = chunkIntoColumns(children, CHILD_COLUMNS);
 
   if (typeof document === "undefined") return null;
-
   return createPortal(
     <div
       onMouseEnter={onMouseEnter}
@@ -524,7 +523,7 @@ function HubPanel({
         </div>
       )}
     </div>,
-    document.body
+    document.body,
   );
 }
 
