@@ -1,4 +1,4 @@
-import { SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import {
   Sheet,
   SheetClose,
@@ -66,8 +66,8 @@ export const FilterDrawer = ({
           <span aria-hidden className="h-1.5 w-10 rounded-full bg-foreground/15" />
         </div>
 
-        {/* Header */}
-        <header className="flex flex-none items-center justify-between gap-3 px-5 pb-3 pt-2.5">
+        {/* Header — the built-in × close button is rendered by SheetContent */}
+        <header className="flex flex-none items-center justify-between gap-3 px-5 pb-3 pt-2.5 pr-12">
           <SheetTitle className="font-display text-[18px] font-semibold tracking-tight text-foreground">
             Filter Products
             {activeCount > 0 && (
@@ -76,10 +76,6 @@ export const FilterDrawer = ({
               </span>
             )}
           </SheetTitle>
-          <SheetClose className="grid h-9 w-9 place-items-center rounded-full text-foreground/55 transition-colors hover:bg-sage-soft/60 hover:text-foreground">
-            <X className="h-4 w-4" />
-            <span className="sr-only">Close filters</span>
-          </SheetClose>
         </header>
 
         {/* Scrollable body */}
