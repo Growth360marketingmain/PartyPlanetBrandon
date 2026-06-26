@@ -1,70 +1,122 @@
-## Goal
+# Shop Page Redesign Plan
 
-Replace the current single-page checkout with a clean multi-step flow that calculates live Shippo shipping rates before payment, then collects the card via Stripe's `PaymentElement` (fully styled, inline — no iframe redirect, no Stripe-hosted form).
+Goal: one reusable category-page template that cleanly separates **browsing** (move around the store) from **refining** (narrow this page), works the same across Costumes, Balloons, Party Supplies, Tableware, Seasonal, Themes, and Shop by Color, and feels great on mobile.
 
-## The 4 steps
+---
+
+## 1. New page structure (desktop)
 
 ```text
-1. Contact      → email, phone
-2. Shipping     → address + fulfillment choice (pickup / local delivery / ship)
-3. Delivery     → if "ship": live Shippo rates list (USPS/UPS/FedEx) — pick one
-                  if "delivery": existing 2-hr delivery slot picker (unchanged)
-                  if "pickup":  skip
-4. Payment      → Stripe PaymentElement, inline, branded
+Breadcrumbs
+─────────────────────────────────────────────
+CATEGORY HERO
+  Title  ·  short description  ·  product count
+  Popular quick links (chips: subcategories of THIS dept)
+─────────────────────────────────────────────
+STICKY SHOP TOOLBAR
+  Showing 1–16 of N    [Search this category]    [Sort ▾]
+─────────────────────────────────────────────
+[ LEFT SIDEBAR ]                       [ PRODUCT GRID ]
+  Shop by Category                       Active filter chips row
+    Costumes                             4 / 3 / 2 / 2 columns
+    Balloons                             Consistent card height
+    Party Supplies                       "Choose Options" when variants
+    Shop by Color                        "Quick Add" when simple
+    Themes & Occasions
+    Seasonal & Holiday
+
+  Current Dept Subcategories
+    (only the dept you're in)
+
+  Refine Results
+    Category-specific filters only
+    (availability, price, color, size, etc.)
 ```
 
-Each step validates before unlocking the next. Progress persists in `localStorage` (already wired). Cart sidebar stays visible on desktop with live total (subtotal + shipping + tax).
+## 2. New page structure (mobile)
 
-## Shippo integration
+```text
+Breadcrumbs
+Category title + short desc
+Horizontal scroll chips (subcategories)
+Sticky toolbar: [Search] [Filter] [Sort]
+Active filter chips
+Product grid (2 col)
+Bottom-drawer filter sheet:
+  Category · Availability · Color · Size · Price · Theme · Type
+  [Clear All]            [Show N Products]
+```
 
-**Why Shippo as a custom secret, not a connector:** Shippo isn't on Lovable's standard-connector list, so I'll add `SHIPPO_API_KEY` via `add_secret` after you confirm. You generate the key in Shippo dashboard → Settings → API.
+No visible sidebar on mobile. Filters live in a bottom sheet.
 
-New edge function `shipping-rates`:
-- Input: cart items (weights/dims from Woo), destination address, origin (store address)
-- Filters out non-shippable items (inflated balloons, bouquets) — only flat mylars + bagged latex are eligible
-- Calls Shippo `POST /shipments` → returns parcel rates
-- Returns array of `{ carrier, service, amount, estimated_days, rate_id }` to the client
-- Caches the chosen `rate_id` server-side keyed to the cart hash so the price can't be tampered with
+---
 
-Cart store gets a `shippingRate` field that flows into the order total.
+## 3. Sidebar: kill the Browse/Refine tab toggle
 
-## Stripe Elements (inline payment)
+Replace the tab switcher with two always-visible sections:
 
-Replace `StripeEmbeddedCheckout.tsx` (iframe) with a new `StripePaymentForm.tsx` using `<PaymentElement />`:
-- New edge function `create-payment-intent` returns a `client_secret` for a PaymentIntent
-- Amount = subtotal + selected Shippo rate + tax (Stripe Tax stays on)
-- Theme the Elements appearance to match the site (brand colors, font, radius)
-- Submit handler calls `stripe.confirmPayment` with `redirect: 'if_required'`, then routes to `/order-confirmation`
-- Existing `payments-webhook` handles the rest (updates Woo order, decrements stock, fires Woo emails)
+- **Shop by Category** — top-level departments only, plus current dept's subcategories expanded underneath.
+- **Refine Results** — filters scoped to the current department (see §5).
 
-`create-pending-order` is updated to accept the chosen shipping `rate_id` + amount and write them onto the Woo order's `shipping_lines`.
+## 4. Category hero with quick links
 
-## Files
+Per-department title, description, and chip set. Examples already specified by the user (Costumes / Balloons / Party Supplies / Tableware / Seasonal / Themes / Shop by Color). Driven by a small config map keyed by category slug, with sensible default for any uncategorized hub.
 
-**New**
-- `supabase/functions/shipping-rates/index.ts`
-- `supabase/functions/create-payment-intent/index.ts`
-- `src/components/checkout/StripePaymentForm.tsx`
-- `src/components/checkout/steps/ContactStep.tsx`
-- `src/components/checkout/steps/ShippingStep.tsx`
-- `src/components/checkout/steps/DeliveryStep.tsx`
-- `src/components/checkout/steps/PaymentStep.tsx`
-- `src/components/checkout/CheckoutStepper.tsx`
-- `src/components/checkout/OrderSummarySidebar.tsx`
-- `src/lib/woo/shippo.ts` (client helper)
+## 5. Category-specific filters
 
-**Updated**
-- `src/pages/Checkout.tsx` — rebuilt as a stepper host
-- `supabase/functions/create-pending-order/index.ts` — accept shipping selection
-- `src/lib/woo/cart-store.tsx` — add `shippingRate` state
+Filter list comes from a per-department config so customers only see what matters:
 
-**Removed**
-- `src/components/StripeEmbeddedCheckout.tsx`
+- **Balloons:** Type, Color, Size, Occasion, Inflation, Availability, Price
+- **Party Supplies:** Type, Color, Theme, Occasion, Material, Pack Size, Price
+- **Costumes:** Audience, Size, Type, Theme, Character, Price
+- **Shop by Color:** Type, Color, Material, Pack Size, Price
+- **Seasonal:** Holiday, Type, Color, Theme, Price
 
-## What I need from you before I start
+## 6. Sticky toolbar
 
-1. **Shippo API key** — generate in Shippo dashboard, then paste when I prompt for `SHIPPO_API_KEY`.
-2. **Store origin address** — full street/city/state/zip for the warehouse rates ship from. I'll hardcode in the edge function (or pull from a settings table — your call).
-3. **Default parcel** — for items missing weight/dimensions in Woo, what fallback box should I use? (e.g. 12×9×3 in, 1 lb)
+Slim sticky row: count · search · sort (desktop) / search + filter + sort (mobile). Search placeholder changes per page ("Search in Costumes…", "Search balloons…", etc.).
 
-Once you confirm + send those, I'll build everything in one pass and verify with a tsc build.
+## 7. Active filter chips
+
+Row directly above the grid showing each active filter as a removable chip, plus **Clear All**.
+
+## 8. Product card polish
+
+- Uniform image aspect ratio (square), `object-cover`
+- Name clamped to 2 lines
+- Remove empty star ratings
+- Stock badge inline near price
+- Button: **Quick Add** for simple products, **Choose Options** for variable products
+- Grid: 4 / 3 / 2 / 2 columns at lg / md / sm / xs
+
+---
+
+## Technical notes (for the dev side)
+
+Files to edit / add:
+
+- `src/pages/Shop.tsx` — orchestrate hero, toolbar, sidebar, grid; use new components.
+- `src/components/shop/CategoryHero.tsx` *(new)* — title, desc, quick-link chips, count.
+- `src/components/shop/ShopToolbar.tsx` *(new)* — sticky search + sort + (mobile) filter button.
+- `src/components/shop/ShopSidebar.tsx` — drop tab toggle; render `<CategorySidebarSection />` + `<RefineSidebarSection />` stacked.
+- `src/components/shop/ActiveFilterChips.tsx` *(new)* — render active filters from URL state.
+- `src/components/shop/MobileFilterDrawer.tsx` *(new or refactor)* — bottom-sheet via shadcn `Sheet side="bottom"`.
+- `src/components/shop/ProductCard.tsx` — uniform image, clamp name, kill empty stars, Quick Add vs Choose Options.
+- `src/lib/shop/category-config.ts` *(new)* — single source of truth keyed by slug:
+  ```ts
+  { title, description, quickLinks: [...], filters: [...], searchPlaceholder }
+  ```
+
+State stays in URL params (already in place) so the toolbar, chips, sidebar, and drawer all read/write the same source.
+
+No backend or WooCommerce changes. Business logic (fulfillment, bouquet rules, inflation) untouched.
+
+---
+
+## Rollout
+
+1. Add `category-config.ts` + `CategoryHero` + `ShopToolbar` + `ActiveFilterChips`.
+2. Refactor `ShopSidebar` (remove tab toggle, split into two sections, scope subcategories to current dept).
+3. Build `MobileFilterDrawer` and wire toolbar buttons.
+4. Polish `ProductCard` (uniform images, kill empty stars, Quick Add vs Choose Options).
+5. Verify on Shop root, a department (Balloons), a subcategory (Latex), and mobile viewport via Playwright screenshots.
