@@ -483,6 +483,78 @@ export type Database = {
         }
         Relationships: []
       }
+      category_slug_overrides: {
+        Row: {
+          clean_audience: string[]
+          clean_balloon_size: string[]
+          clean_balloon_type: string[]
+          clean_character: string[]
+          clean_color_family: string[]
+          clean_holiday: string[]
+          clean_occasion: string[]
+          clean_product_type: string[]
+          clean_subcategory: string | null
+          clean_theme: string[]
+          created_at: string
+          description: string | null
+          display_name: string | null
+          enabled: boolean
+          id: string
+          match_mode: string
+          notes: string | null
+          parent_department: string | null
+          position: number
+          updated_at: string
+          url_slug: string
+        }
+        Insert: {
+          clean_audience?: string[]
+          clean_balloon_size?: string[]
+          clean_balloon_type?: string[]
+          clean_character?: string[]
+          clean_color_family?: string[]
+          clean_holiday?: string[]
+          clean_occasion?: string[]
+          clean_product_type?: string[]
+          clean_subcategory?: string | null
+          clean_theme?: string[]
+          created_at?: string
+          description?: string | null
+          display_name?: string | null
+          enabled?: boolean
+          id?: string
+          match_mode?: string
+          notes?: string | null
+          parent_department?: string | null
+          position?: number
+          updated_at?: string
+          url_slug: string
+        }
+        Update: {
+          clean_audience?: string[]
+          clean_balloon_size?: string[]
+          clean_balloon_type?: string[]
+          clean_character?: string[]
+          clean_color_family?: string[]
+          clean_holiday?: string[]
+          clean_occasion?: string[]
+          clean_product_type?: string[]
+          clean_subcategory?: string | null
+          clean_theme?: string[]
+          created_at?: string
+          description?: string | null
+          display_name?: string | null
+          enabled?: boolean
+          id?: string
+          match_mode?: string
+          notes?: string | null
+          parent_department?: string | null
+          position?: number
+          updated_at?: string
+          url_slug?: string
+        }
+        Relationships: []
+      }
       classification_audit: {
         Row: {
           ai_used: boolean
