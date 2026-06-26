@@ -2,8 +2,6 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Sparkles } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
-import heroAmerica250 from "@/assets/hero-america-250.jpg";
-import heroAmerica250Video from "@/assets/hero-america-250.mp4.asset.json";
 
 type HeroCardProps = {
   href: string;
