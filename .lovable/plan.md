@@ -1,49 +1,70 @@
 ## Goal
 
-The custom bouquet builder should pull live products from real Woo categories so counts stay accurate, hide all per-item prices (bouquet is flat-priced), and let latex be a color-only choice with no quantity.
+Replace the current single-page checkout with a clean multi-step flow that calculates live Shippo shipping rates before payment, then collects the card via Stripe's `PaymentElement` (fully styled, inline — no iframe redirect, no Stripe-hosted form).
 
-## Rule storage (per bouquet)
+## The 4 steps
 
-Replace the curated `*_woo_ids` arrays with category slug arrays. Each rule says *which Woo categories to source from* for each slot type.
+```text
+1. Contact      → email, phone
+2. Shipping     → address + fulfillment choice (pickup / local delivery / ship)
+3. Delivery     → if "ship": live Shippo rates list (USPS/UPS/FedEx) — pick one
+                  if "delivery": existing 2-hr delivery slot picker (unchanged)
+                  if "pickup":  skip
+4. Payment      → Stripe PaymentElement, inline, branded
+```
 
-New columns on `bouquet_rules`:
-- `topper_category_slugs text[]`
-- `star_category_slugs text[]`
-- `weight_category_slugs text[]`
-- `latex_color_families text[]` — the allowed color choices for latex (e.g. `red, pink, blue, ...`)
+Each step validates before unlocking the next. Progress persists in `localStorage` (already wired). Cart sidebar stays visible on desktop with live total (subtotal + shipping + tax).
 
-Drop usage of `topper_woo_ids / star_woo_ids / weight_woo_ids / latex_woo_ids` in the storefront (columns kept for backwards compat, ignored). `latex_count / max_latex_colors` become unused in the UI but stay on the table.
+## Shippo integration
 
-Seed the four bouquets:
+**Why Shippo as a custom secret, not a connector:** Shippo isn't on Lovable's standard-connector list, so I'll add `SHIPPO_API_KEY` via `add_secret` after you confirm. You generate the key in Shippo dashboard → Settings → API.
 
-| # | Topper categories | Star categories | Weight categories | Latex colors |
-|---|---|---|---|---|
-| 1 Standard | `balloon-shapes-bouquet` | — | `balloon-weights-bouquet` | full palette |
-| 2 Deluxe | `super-shape-bouquet-toppers`, `balloon-numbers-toppers` | — | `balloon-weights-bouquet` | full palette |
-| 3 Special Occasion | `super-shape-bouquet-toppers`, `balloon-numbers-toppers` | — | `balloon-weights-bouquet` | full palette |
-| 5 Milestone | `balloon-numbers-toppers` | `star` (cat 1851) | `balloon-weights-bouquet` | full palette |
+New edge function `shipping-rates`:
+- Input: cart items (weights/dims from Woo), destination address, origin (store address)
+- Filters out non-shippable items (inflated balloons, bouquets) — only flat mylars + bagged latex are eligible
+- Calls Shippo `POST /shipments` → returns parcel rates
+- Returns array of `{ carrier, service, amount, estimated_days, rate_id }` to the client
+- Caches the chosen `rate_id` server-side keyed to the cart hash so the price can't be tampered with
 
-## Storefront builder changes (`SteppedBouquetBuilder.tsx`)
+Cart store gets a `shippingRate` field that flows into the order total.
 
-1. **Live category fetch** — `fetchProducts` now takes `categorySlugs[]` only and queries `products` filtered by `category_slugs` overlap + `status='publish'`. No curated-id branch.
-2. **Hide prices everywhere** — remove price from slot cards, picker modal, treatment block, bag block, review summary. Keep only the treatment line item as an upcharge.
-3. **Drop bag/treatment dollar amounts from cards** — show "Included" for bag; treatment shows "+$X.XX" (only upcharge).
-4. **Latex step rebuild** — instead of a product picker with quantities and a target count, render a grid of color swatches from `latex_color_families`. Multi-select, no count, no totals. Selection stored as `latex: { colors: string[] }` (selection shape change).
-5. **Selection shape** — change `latex: SlotItem[]` to `latex: { colors: string[] }`. Update `isSteppedSelectionComplete` (at least 1 color), `steppedExtras` (only treatment is an upcharge), `steppedSelectionToCartMeta` (emit `Latex colors: red, blue`), and the review summary.
-6. **Treatment surcharge** — keep `rule.treatment_flat_price + rule.treatment_per_balloon_price * (some latex count)`. Since there's no latex count anymore, use a sensible derived count: fall back to `rule.latex_count` from the rule for the per-balloon multiplier.
+## Stripe Elements (inline payment)
 
-## Files touched
+Replace `StripeEmbeddedCheckout.tsx` (iframe) with a new `StripePaymentForm.tsx` using `<PaymentElement />`:
+- New edge function `create-payment-intent` returns a `client_secret` for a PaymentIntent
+- Amount = subtotal + selected Shippo rate + tax (Stripe Tax stays on)
+- Theme the Elements appearance to match the site (brand colors, font, radius)
+- Submit handler calls `stripe.confirmPayment` with `redirect: 'if_required'`, then routes to `/order-confirmation`
+- Existing `payments-webhook` handles the rest (updates Woo order, decrements stock, fires Woo emails)
 
-- migration: add the 4 new columns
-- data seed: populate the 4 bouquet rows with category slugs + latex color list
-- `src/lib/bouquet-rules.ts` — type additions
-- `src/components/shop/pdp/SteppedBouquetBuilder.tsx` — fetch, latex step, prices, selection shape, cart meta
-- `src/components/shop/pdp/SlotPickerModal.tsx` — strip price chip from cards
-- `src/pages/Product.tsx` — pass new selection shape (`emptySteppedSelection` change is enough)
-- `src/pages/admin/Bouquets.tsx` — leave for a later pass (form still works, just shows empty curated arrays); not in scope here
+`create-pending-order` is updated to accept the chosen shipping `rate_id` + amount and write them onto the Woo order's `shipping_lines`.
 
-## Out of scope
+## Files
 
-- Admin UI for picking category slugs / latex colors (next pass)
-- WooCommerce REST live counts on the storefront (we already read from the synced `products` table, which mirrors Woo and stays in sync via the sync job)
-- Bag, treatment, weight UX overhauls
+**New**
+- `supabase/functions/shipping-rates/index.ts`
+- `supabase/functions/create-payment-intent/index.ts`
+- `src/components/checkout/StripePaymentForm.tsx`
+- `src/components/checkout/steps/ContactStep.tsx`
+- `src/components/checkout/steps/ShippingStep.tsx`
+- `src/components/checkout/steps/DeliveryStep.tsx`
+- `src/components/checkout/steps/PaymentStep.tsx`
+- `src/components/checkout/CheckoutStepper.tsx`
+- `src/components/checkout/OrderSummarySidebar.tsx`
+- `src/lib/woo/shippo.ts` (client helper)
+
+**Updated**
+- `src/pages/Checkout.tsx` — rebuilt as a stepper host
+- `supabase/functions/create-pending-order/index.ts` — accept shipping selection
+- `src/lib/woo/cart-store.tsx` — add `shippingRate` state
+
+**Removed**
+- `src/components/StripeEmbeddedCheckout.tsx`
+
+## What I need from you before I start
+
+1. **Shippo API key** — generate in Shippo dashboard, then paste when I prompt for `SHIPPO_API_KEY`.
+2. **Store origin address** — full street/city/state/zip for the warehouse rates ship from. I'll hardcode in the edge function (or pull from a settings table — your call).
+3. **Default parcel** — for items missing weight/dimensions in Woo, what fallback box should I use? (e.g. 12×9×3 in, 1 lb)
+
+Once you confirm + send those, I'll build everything in one pass and verify with a tsc build.
