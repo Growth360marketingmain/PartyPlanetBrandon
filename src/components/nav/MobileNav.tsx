@@ -2,11 +2,13 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  Clock3,
   Heart,
   LayoutGrid,
   MapPin,
   Phone,
   Search,
+  Sparkles,
   User,
   X,
 } from "lucide-react";
@@ -46,6 +48,7 @@ type CatMeta = {
   eyebrow: string;
   title: string;
   imageAlt: string;
+  accent: string;
 };
 
 type Trigger = "hamburger" | "pill" | "tab";
@@ -54,54 +57,71 @@ type MobileNavProps = {
   trigger?: Trigger;
 };
 
+const STORE_PHONE_DISPLAY = "(813) 324-7325";
+const STORE_PHONE_HREF = "tel:8133247325";
+
 const CATEGORY_META: Record<string, CatMeta> = {
   balloons: {
     image: balloonsImg,
     eyebrow: "Featured",
     title: "Custom balloon bouquets",
     imageAlt: "Colorful custom balloon bouquet arrangement",
+    accent: "from-rose-400/40 to-amber-300/40",
   },
   birthdays: {
     image: birthdaysImg,
     eyebrow: "Bestseller",
     title: "Themed birthday kits",
     imageAlt: "Birthday party supplies and themed decorations",
+    accent: "from-pink-400/40 to-purple-400/40",
   },
   costumes: {
     image: costumesImg,
     eyebrow: "Trending",
     title: "Halloween & dress-up",
     imageAlt: "Costumes and dress-up party accessories",
+    accent: "from-orange-400/40 to-red-400/40",
   },
   seasonal: {
     image: seasonalImg,
     eyebrow: "In season",
     title: "Holiday decor & supplies",
     imageAlt: "Seasonal holiday party decorations",
+    accent: "from-amber-300/40 to-emerald-300/40",
   },
   "party-supplies": {
     image: partyImg,
     eyebrow: "Essentials",
     title: "Tableware, favors & decor",
     imageAlt: "Party tableware, favors, and event decorations",
+    accent: "from-sky-300/40 to-violet-300/40",
   },
   "themes-occasions": {
     image: themesImg,
     eyebrow: "Plan ahead",
     title: "Showers, sports & more",
     imageAlt: "Party supplies organized by theme and occasion",
+    accent: "from-emerald-300/40 to-teal-300/40",
   },
   "custom-printing": {
     image: customImg,
     eyebrow: "Made for you",
     title: "Personalized signs & banners",
     imageAlt: "Custom printed party signs and banners",
+    accent: "from-indigo-300/40 to-fuchsia-300/40",
   },
 };
 
 const modeOptions: Array<{ value: CatalogMode; label: string }> = [
   { value: "type", label: "By Type" },
   { value: "occasion", label: "By Occasion" },
+];
+
+const quickLinks = [
+  { label: "Balloon Book", to: "/balloon-book", icon: Sparkles },
+  { label: "Balloon Menu", to: "/balloon-menu", icon: Clock3 },
+  { label: "Color Chart", to: "/color-chart", icon: Heart },
+  { label: "Store Info", to: "/contact", icon: MapPin },
 ];
 
 function getLevelKey(stack: Category[], isSearching: boolean) {
@@ -120,6 +140,7 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollPositions = useRef<Record<string, number>>({});
   const previousLevelKey = useRef("root");
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const touchStart = useRef<{ x: number; y: number; time: number } | null>(null);
   const swipeLocked = useRef(false);
@@ -138,8 +159,14 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
     if (!isSearching) return [];
 
     return flattenIn(catalog)
-      .filter(({ node }) => node.name.toLowerCase().includes(trimmedQuery))
-      .slice(0, 30);
+      .map(({ chain, node }) => {
+        const name = node.name.toLowerCase();
+        const score = name === trimmedQuery ? 5 : name.startsWith(trimmedQuery) ? 4 : name.includes(trimmedQuery) ? 3 : 0;
+        return { chain, node, score };
+      })
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score || a.chain.length - b.chain.length)
+      .slice(0, 32);
   }, [catalog, isSearching, trimmedQuery]);
 
   useEffect(() => {
@@ -151,7 +178,7 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
       setMode("type");
       scrollPositions.current = {};
       previousLevelKey.current = "root";
-    }, 250);
+    }, 220);
 
     return () => window.clearTimeout(timeout);
   }, [open]);
@@ -173,10 +200,7 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
   }, [levelKey]);
 
   const closeMenu = () => setOpen(false);
-
-  const handlePick = () => {
-    closeMenu();
-  };
+  const handlePick = () => closeMenu();
 
   const drillIn = (category: Category) => {
     setStack((current) => [...current, category]);
@@ -189,6 +213,7 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
 
   const clearSearch = () => {
     setQuery("");
+    searchInputRef.current?.focus();
   };
 
   const handleTouchStart = (event: React.TouchEvent) => {
@@ -229,7 +254,7 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
     const elapsed = Date.now() - start.time;
 
     const isIntentionalLeftSwipe =
-      deltaX < -80 && Math.abs(deltaY) < 45 && elapsed < 450;
+      deltaX < -92 && Math.abs(deltaY) < 44 && elapsed < 430;
 
     if (isIntentionalLeftSwipe) {
       closeMenu();
@@ -245,7 +270,7 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
       <SheetContent
         side="left"
         aria-modal="true"
-        className="flex w-screen flex-col gap-0 overflow-hidden bg-white p-0 sm:max-w-[440px] md:max-w-[520px] [&>button]:hidden"
+        className="flex w-screen flex-col gap-0 overflow-hidden border-r-0 bg-[linear-gradient(180deg,#ffffff_0%,#fbfcff_45%,#f7faf9_100%)] p-0 shadow-[24px_0_70px_-35px_rgba(15,23,42,0.45)] sm:max-w-[450px] md:max-w-[540px] [&>button]:hidden"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -263,6 +288,7 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
           query={query}
           mode={mode}
           isSearching={isSearching}
+          searchInputRef={searchInputRef}
           onBack={goBack}
           onClose={closeMenu}
           onQueryChange={setQuery}
@@ -304,11 +330,13 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
             @keyframes mn-slide-in {
               from {
                 opacity: 0;
-                transform: translateX(14px);
+                transform: translateX(16px);
+                filter: blur(2px);
               }
               to {
                 opacity: 1;
                 transform: translateX(0);
+                filter: blur(0);
               }
             }
           `}</style>
@@ -324,10 +352,12 @@ function MobileNavTrigger({ trigger }: { trigger: Trigger }) {
       <button
         type="button"
         aria-label="Browse categories"
-        className="flex h-full w-full flex-col items-center justify-center gap-1 text-foreground/75 transition-colors active:text-party-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="group relative flex h-full w-full flex-col items-center justify-center gap-1 rounded-2xl px-2 text-[11px] font-semibold tracking-tight text-foreground/70 transition-all duration-200 hover:bg-foreground/[0.035] hover:text-foreground active:scale-[0.98] active:text-party-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        <LayoutGrid className="h-[22px] w-[22px]" strokeWidth={2.1} aria-hidden="true" />
-        <span className="text-[10.5px] font-semibold tracking-tight">Browse</span>
+        <span className="relative grid h-7 w-7 place-items-center">
+          <LayoutGrid className="h-[22px] w-[22px]" strokeWidth={2.1} aria-hidden="true" />
+        </span>
+        <span>Browse</span>
       </button>
     );
   }
@@ -362,6 +392,7 @@ function MobileNavHeader({
   query,
   mode,
   isSearching,
+  searchInputRef,
   onBack,
   onClose,
   onQueryChange,
@@ -373,6 +404,7 @@ function MobileNavHeader({
   query: string;
   mode: CatalogMode;
   isSearching: boolean;
+  searchInputRef: React.RefObject<HTMLInputElement>;
   onBack: () => void;
   onClose: () => void;
   onQueryChange: (value: string) => void;
@@ -384,7 +416,7 @@ function MobileNavHeader({
 
   return (
     <div
-      className="relative z-10 border-b border-stone-100 bg-white"
+      className="relative z-10 border-b border-stone-100/80 bg-white/90 backdrop-blur-xl"
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
       <div className="flex h-16 items-center justify-between px-5">
@@ -393,7 +425,7 @@ function MobileNavHeader({
             type="button"
             onClick={onBack}
             aria-label={`Go back to ${previousLabel}`}
-            className="-ml-2 flex h-11 min-w-0 items-center gap-1 rounded-full px-2 text-[13px] font-normal text-foreground/60 transition-colors hover:bg-stone-50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="-ml-2 flex h-11 min-w-0 items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-foreground/60 transition-colors hover:bg-stone-50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="max-w-[140px] truncate">{previousLabel}</span>
@@ -402,7 +434,7 @@ function MobileNavHeader({
           <Link
             to="/"
             onClick={onClose}
-            className="rounded-md text-[22px] italic text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="rounded-md text-[23px] italic tracking-[-0.02em] text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
           >
             Party Planet
@@ -429,65 +461,92 @@ function MobileNavHeader({
       </div>
 
       {!hasStack && (
-        <div className="space-y-5 px-5 pb-5 pt-1">
-          <label className="relative block">
-            <span className="sr-only">Search categories</span>
+        <div className="space-y-4 px-5 pb-5 pt-1">
+          <div className="rounded-[26px] border border-stone-200 bg-white p-2 shadow-[0_16px_36px_-28px_rgba(15,23,42,0.45)]">
+            <label className="relative block">
+              <span className="sr-only">Search categories</span>
 
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => onQueryChange(event.target.value)}
-              placeholder="Search balloons, rentals, themes..."
-              className="h-11 w-full border-0 border-b border-stone-300 bg-transparent pl-0 pr-10 text-[14px] text-foreground transition-colors placeholder:text-foreground/40 focus:border-party-green focus:outline-none focus:ring-0"
-            />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={query}
+                onChange={(event) => onQueryChange(event.target.value)}
+                placeholder="Search balloons, rentals, themes..."
+                className="h-11 w-full rounded-full border-0 bg-stone-50 pl-11 pr-10 text-[14px] text-foreground transition-colors placeholder:text-foreground/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-party-green/25"
+              />
 
-            <Search
-              className="pointer-events-none absolute right-7 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40"
-              aria-hidden="true"
-            />
+              <Search
+                className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40"
+                aria-hidden="true"
+              />
 
-            {query && (
-              <button
-                type="button"
-                onClick={onClearSearch}
-                aria-label="Clear search"
-                className="absolute right-0 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-foreground/40 transition-colors hover:bg-stone-100 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
-          </label>
+              {query && (
+                <button
+                  type="button"
+                  onClick={onClearSearch}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-2 text-foreground/40 transition-colors hover:bg-stone-100 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </label>
+          </div>
 
           {!isSearching && (
-            <div
-              role="tablist"
-              aria-label="Browse categories"
-              className="grid grid-cols-2 gap-1 rounded-full bg-stone-100 p-1"
-            >
-              {modeOptions.map((option) => {
-                const active = option.value === mode;
+            <>
+              <div
+                role="tablist"
+                aria-label="Browse categories"
+                className="grid grid-cols-2 gap-1 rounded-full bg-stone-100 p-1"
+              >
+                {modeOptions.map((option) => {
+                  const active = option.value === mode;
 
-                return (
-                  <button
-                    key={option.value}
-                    role="tab"
-                    aria-selected={active}
-                    type="button"
-                    onClick={() => onModeChange(option.value)}
-                    className={`rounded-full px-3 py-2 text-[11px] font-medium uppercase tracking-[0.18em] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                      active
-                        ? "bg-white text-foreground shadow-sm"
-                        : "text-foreground/50 hover:text-foreground/80"
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
-            </div>
+                  return (
+                    <button
+                      key={option.value}
+                      role="tab"
+                      aria-selected={active}
+                      type="button"
+                      onClick={() => onModeChange(option.value)}
+                      className={`rounded-full px-3 py-2 text-[11px] font-bold uppercase tracking-[0.16em] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        active
+                          ? "bg-white text-foreground shadow-sm"
+                          : "text-foreground/50 hover:text-foreground/80"
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <QuickLinks onPick={onClose} />
+            </>
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+function QuickLinks({ onPick }: { onPick: () => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {quickLinks.map(({ label, to, icon: Icon }) => (
+        <Link
+          key={label}
+          to={to}
+          onClick={onPick}
+          className="group flex min-h-12 items-center gap-2 rounded-2xl border border-stone-200 bg-white px-3 text-[12.5px] font-semibold text-foreground/75 shadow-sm transition-all hover:-translate-y-0.5 hover:border-sage/30 hover:text-party-green hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green/30"
+        >
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-party-green/10 text-party-green transition-colors group-hover:bg-party-green group-hover:text-white">
+            <Icon className="h-4 w-4" aria-hidden="true" />
+          </span>
+          {label}
+        </Link>
+      ))}
     </div>
   );
 }
@@ -503,8 +562,8 @@ function RootLevel({
 }) {
   return (
     <div className="flex min-h-full flex-col">
-      <nav className="px-5 py-2" aria-label="Main categories">
-        <ul>
+      <nav className="px-5 py-3" aria-label="Main categories">
+        <ul className="overflow-hidden rounded-[26px] border border-stone-200 bg-white shadow-[0_18px_45px_-35px_rgba(15,23,42,0.45)]">
           {categories.map((category, index) => {
             const hasChildren = Boolean(category.children?.length);
             const isLast = index === categories.length - 1;
@@ -561,7 +620,7 @@ function CategoryLevel({
       )}
 
       {children.length > 0 ? (
-        <ul className="mt-2 px-5">
+        <ul className="mx-5 mt-3 overflow-hidden rounded-[24px] border border-stone-200 bg-white shadow-[0_18px_45px_-35px_rgba(15,23,42,0.45)]">
           {children.map((child, index) => {
             const childChain = [...chain, child.slug];
             const hasChildren = Boolean(child.children?.length);
@@ -619,25 +678,27 @@ function CategoryRow({
   onPick: () => void;
   size?: "base" | "sm";
 }) {
-  const textSize = size === "base" ? "text-[18px]" : "text-[16px]";
+  const textSize = size === "base" ? "text-[17px]" : "text-[15.5px]";
 
   const content = (
     <div
-      className={`group flex items-center justify-between py-4 transition-all duration-200 active:scale-[0.99] ${
+      className={`group flex min-h-[58px] items-center justify-between px-4 transition-all duration-200 active:scale-[0.995] ${
         !isLast ? "border-b border-stone-100" : ""
       }`}
     >
       <span
-        className={`${textSize} font-light text-foreground/85 transition-colors group-hover:text-party-green`}
+        className={`${textSize} font-semibold tracking-[-0.01em] text-foreground/85 transition-colors group-hover:text-party-green`}
       >
         {category.name}
       </span>
 
-      <ChevronRight
-        className="h-4 w-4 shrink-0 text-stone-300 transition-colors group-hover:text-[hsl(var(--gold))]"
-        strokeWidth={2}
-        aria-hidden="true"
-      />
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-stone-50 text-stone-300 transition-all group-hover:bg-party-green/10 group-hover:text-party-green">
+        <ChevronRight
+          className="h-4 w-4 shrink-0"
+          strokeWidth={2.25}
+          aria-hidden="true"
+        />
+      </span>
     </div>
   );
 
@@ -647,7 +708,7 @@ function CategoryRow({
         type="button"
         onClick={onClick}
         aria-label={`View ${category.name} categories`}
-        className="block w-full rounded-md text-left transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="block w-full text-left transition-colors hover:bg-stone-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         {content}
       </button>
@@ -658,7 +719,7 @@ function CategoryRow({
     <Link
       to={href}
       onClick={onPick}
-      className="block rounded-md transition-colors hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="block transition-colors hover:bg-stone-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       {content}
     </Link>
@@ -681,7 +742,7 @@ function FeaturedCategoryCard({
       <Link
         to={categoryHref(...chain)}
         onClick={onPick}
-        className="group relative flex aspect-[21/9] flex-col justify-end overflow-hidden rounded-2xl ring-1 ring-foreground/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="group relative flex aspect-[21/10] flex-col justify-end overflow-hidden rounded-[28px] bg-stone-200 ring-1 ring-foreground/5 shadow-[0_18px_42px_-28px_rgba(15,23,42,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         aria-label={`Shop all ${categoryName}`}
       >
         <img
@@ -690,29 +751,34 @@ function FeaturedCategoryCard({
           loading="eager"
           decoding="async"
           fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
         />
 
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-foreground/90 via-foreground/40 to-transparent"
+          className={`absolute inset-0 bg-gradient-to-br ${meta.accent}`}
         />
 
-        <div className="relative p-4 text-background">
-          <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-background/75">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent"
+        />
+
+        <div className="relative p-5 text-white">
+          <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-white/80 backdrop-blur">
             {meta.eyebrow}
           </span>
 
           <p
-            className="mt-1 text-[20px] italic leading-[1.15]"
+            className="mt-2 text-[24px] italic leading-[1.1] tracking-[-0.02em]"
             style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
           >
             {meta.title}
           </p>
 
-          <span className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.18em]">
+          <span className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.16em]">
             Shop all
-            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </span>
         </div>
       </Link>
@@ -733,42 +799,63 @@ function ShopAllLink({
     <Link
       to={categoryHref(...chain)}
       onClick={onPick}
-      className="mx-5 mt-4 flex items-center justify-between border-b border-stone-200 px-0 py-3 text-[12px] font-medium uppercase tracking-[0.18em] text-foreground/60 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="mx-5 mt-4 flex items-center justify-between rounded-2xl border border-stone-200 bg-white px-4 py-3 text-[12px] font-black uppercase tracking-[0.16em] text-foreground/60 shadow-sm transition-all hover:-translate-y-0.5 hover:text-party-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       Shop all {categoryName}
-      <ArrowRight className="h-3.5 w-3.5 text-[hsl(var(--gold))]" aria-hidden="true" />
+      <ArrowRight className="h-3.5 w-3.5 text-party-green" aria-hidden="true" />
     </Link>
   );
 }
 
 function MobileNavUtilityFooter() {
   return (
-    <div className="mt-auto space-y-6 bg-stone-50 px-5 py-6">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-3.5">
-        <UtilityLink
-          to="/auth"
-          icon={<User className="h-[18px] w-[18px]" strokeWidth={1.5} />}
-          label="Account"
-        />
-        <UtilityLink
-          to="/cart"
-          icon={<Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />}
-          label="Cart"
-        />
-        <UtilityLink
-          to="/contact"
-          icon={<MapPin className="h-[18px] w-[18px]" strokeWidth={1.5} />}
-          label="Store Locator"
-        />
-        <UtilityLink
-          href="tel:8133247325"
-          icon={<Phone className="h-[18px] w-[18px]" strokeWidth={1.5} />}
-          label="Contact Us"
-        />
+    <div className="mt-auto space-y-5 bg-[linear-gradient(180deg,#f8fafc_0%,#f3f8f6_100%)] px-5 py-6">
+      <div className="rounded-[26px] border border-stone-200 bg-white p-4 shadow-[0_16px_40px_-30px_rgba(15,23,42,0.45)]">
+        <p className="mb-3 text-[11px] font-black uppercase tracking-[0.16em] text-foreground/45">
+          Need help?
+        </p>
+
+        <div className="grid grid-cols-2 gap-2">
+          <UtilityLink
+            to="/auth"
+            icon={<User className="h-[17px] w-[17px]" strokeWidth={1.8} />}
+            label="Account"
+          />
+          <UtilityLink
+            to="/cart"
+            icon={<Heart className="h-[17px] w-[17px]" strokeWidth={1.8} />}
+            label="Cart"
+          />
+          <UtilityLink
+            to="/contact"
+            icon={<MapPin className="h-[17px] w-[17px]" strokeWidth={1.8} />}
+            label="Store Info"
+          />
+          <UtilityLink
+            href={STORE_PHONE_HREF}
+            icon={<Phone className="h-[17px] w-[17px]" strokeWidth={1.8} />}
+            label="Call Us"
+          />
+        </div>
       </div>
 
+      <a
+        href={STORE_PHONE_HREF}
+        className="flex items-center justify-between rounded-[24px] bg-[linear-gradient(135deg,hsl(var(--sage)),hsl(var(--party-green-deep)))] px-5 py-4 text-white shadow-[0_18px_36px_-24px_rgba(15,23,42,0.6)]"
+      >
+        <span>
+          <span className="block text-[11px] font-black uppercase tracking-[0.18em] text-white/70">
+            Local help
+          </span>
+          <span className="mt-0.5 block text-[15px] font-black">
+            {STORE_PHONE_DISPLAY}
+          </span>
+        </span>
+        <Phone className="h-5 w-5" aria-hidden="true" />
+      </a>
+
       <div
-        className="flex flex-wrap gap-x-4 gap-y-2 border-t border-stone-200 pt-4 text-[10px] font-medium uppercase tracking-[0.18em] text-foreground/40"
+        className="flex flex-wrap gap-x-4 gap-y-2 border-t border-stone-200 pt-4 text-[10px] font-bold uppercase tracking-[0.18em] text-foreground/40"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <FooterLink to="/about">About</FooterLink>
@@ -792,7 +879,7 @@ function UtilityLink({
   label: string;
 }) {
   const className =
-    "flex items-center gap-3 rounded-md text-[13px] font-light text-foreground/70 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+    "flex min-h-11 items-center gap-2 rounded-2xl bg-stone-50 px-3 text-[12.5px] font-semibold text-foreground/70 transition-all hover:bg-party-green/10 hover:text-party-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
   const content = (
     <>
@@ -834,7 +921,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, start)}
-      <mark className="rounded-sm bg-[hsl(var(--gold))]/20 px-0.5 text-foreground">
+      <mark className="rounded-sm bg-[hsl(var(--gold))]/25 px-0.5 text-foreground">
         {text.slice(start, start + query.length)}
       </mark>
       {text.slice(start + query.length)}
@@ -849,7 +936,7 @@ function SearchResults({
   onPick,
   onClearSearch,
 }: {
-  results: Array<{ chain: string[]; node: Category }>;
+  results: Array<{ chain: string[]; node: Category; score: number }>;
   query: string;
   rawQuery: string;
   onPick: () => void;
@@ -857,24 +944,24 @@ function SearchResults({
 }) {
   if (results.length === 0) {
     return (
-      <div className="px-6 py-12 text-center">
-        <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-stone-100 text-foreground/40">
-          <Search className="h-5 w-5" aria-hidden="true" />
+      <div className="px-6 py-14 text-center">
+        <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-stone-100 text-foreground/40">
+          <Search className="h-6 w-6" aria-hidden="true" />
         </div>
 
-        <p className="mt-4 text-sm font-medium text-foreground">
+        <p className="mt-4 text-sm font-bold text-foreground">
           No categories found
         </p>
 
-        <p className="mx-auto mt-1 max-w-[260px] text-[13px] leading-5 text-foreground/55">
-          We could not find a match for "{rawQuery}". Try a different product,
-          theme, color, or occasion.
+        <p className="mx-auto mt-1 max-w-[270px] text-[13px] leading-5 text-foreground/55">
+          We could not find a match for "{rawQuery}". Try a product type, theme,
+          character, color, or occasion.
         </p>
 
         <button
           type="button"
           onClick={onClearSearch}
-          className="mt-5 inline-flex items-center justify-center rounded-full border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="mt-5 inline-flex items-center justify-center rounded-full border border-stone-200 bg-white px-5 py-2.5 text-sm font-semibold text-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           Clear search
         </button>
@@ -883,35 +970,48 @@ function SearchResults({
   }
 
   return (
-    <ul className="divide-y divide-stone-100 px-2 py-2">
-      {results.map(({ chain, node }) => {
-        const breadcrumb = chain.slice(0, -1).join(" > ");
+    <div className="px-5 py-3">
+      <p className="mb-2 px-1 text-[11px] font-black uppercase tracking-[0.16em] text-foreground/45">
+        Matching categories
+      </p>
 
-        return (
-          <li key={chain.join("/")}>
-            <Link
-              to={categoryHref(...chain)}
-              onClick={onPick}
-              className="flex min-h-14 items-center gap-3 rounded-md px-3 py-3 transition-colors hover:bg-stone-50 active:bg-party-green/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="text-[14.5px] font-medium text-foreground">
-                  <Highlight text={node.name} query={query} />
+      <ul className="overflow-hidden rounded-[24px] border border-stone-200 bg-white shadow-[0_18px_45px_-35px_rgba(15,23,42,0.45)]">
+        {results.map(({ chain, node }, index) => {
+          const breadcrumb = chain.slice(0, -1).join(" > ");
+          const isLast = index === results.length - 1;
+
+          return (
+            <li key={chain.join("/")}>
+              <Link
+                to={categoryHref(...chain)}
+                onClick={onPick}
+                className={`flex min-h-[58px] items-center gap-3 px-4 transition-colors hover:bg-stone-50 active:bg-party-green/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                  !isLast ? "border-b border-stone-100" : ""
+                }`}
+              >
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-party-green/10 text-party-green">
+                  <Search className="h-4 w-4" aria-hidden="true" />
                 </div>
 
-                {breadcrumb && (
-                  <div className="mt-0.5 truncate text-[11.5px] text-foreground/50">
-                    {breadcrumb}
+                <div className="min-w-0 flex-1">
+                  <div className="text-[14.5px] font-semibold text-foreground">
+                    <Highlight text={node.name} query={query} />
                   </div>
-                )}
-              </div>
 
-              <ArrowRight className="h-4 w-4 shrink-0 text-foreground/30" aria-hidden="true" />
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+                  {breadcrumb && (
+                    <div className="mt-0.5 truncate text-[11.5px] text-foreground/50">
+                      {breadcrumb}
+                    </div>
+                  )}
+                </div>
+
+                <ArrowRight className="h-4 w-4 shrink-0 text-foreground/30" aria-hidden="true" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
