@@ -10,6 +10,12 @@ export type LiveWooCategory = {
   menu_order: number;
   product_count: number;
   descendant_product_count: number;
+  /** From category_coverage. Defaults to true when no coverage row exists. */
+  visible_on_frontend?: boolean;
+  visible_in_main_nav?: boolean;
+  visible_in_mega_menu?: boolean;
+  force_visible?: boolean;
+  force_hidden?: boolean;
 };
 
 export type LiveWooNode = LiveWooCategory & { children: LiveWooNode[] };
@@ -48,17 +54,50 @@ export function useLiveWooCategories(): State {
     let cancelled = false;
     (async () => {
       try {
-        const { data, error } = await supabase
-          .from("woo_categories")
-          .select(
-            "id, name, slug, parent_id, menu_order, product_count, descendant_product_count",
-          )
-          .order("menu_order", { ascending: true })
-          .order("name", { ascending: true });
+        const [catRes, covRes] = await Promise.all([
+          supabase
+            .from("woo_categories")
+            .select(
+              "id, name, slug, parent_id, menu_order, product_count, descendant_product_count",
+            )
+            .order("menu_order", { ascending: true })
+            .order("name", { ascending: true }),
+          supabase
+            .from("category_coverage")
+            .select(
+              "category_id, visible_on_frontend, visible_in_main_nav, visible_in_mega_menu, force_visible, force_hidden",
+            ),
+        ]);
         if (cancelled) return;
-        if (error) throw error;
+        if (catRes.error) throw catRes.error;
 
-        const rows = (data ?? []) as LiveWooCategory[];
+        const coverageById = new Map<number, {
+          visible_on_frontend: boolean;
+          visible_in_main_nav: boolean;
+          visible_in_mega_menu: boolean;
+          force_visible: boolean;
+          force_hidden: boolean;
+        }>();
+        for (const c of covRes.data ?? []) {
+          coverageById.set(c.category_id as number, {
+            visible_on_frontend: c.visible_on_frontend ?? true,
+            visible_in_main_nav: c.visible_in_main_nav ?? true,
+            visible_in_mega_menu: c.visible_in_mega_menu ?? true,
+            force_visible: c.force_visible ?? false,
+            force_hidden: c.force_hidden ?? false,
+          });
+        }
+
+        const rows = ((catRes.data ?? []) as LiveWooCategory[]).map((r) => ({
+          ...r,
+          ...(coverageById.get(r.id) ?? {
+            visible_on_frontend: true,
+            visible_in_main_nav: true,
+            visible_in_mega_menu: true,
+            force_visible: false,
+            force_hidden: false,
+          }),
+        }));
         const byId = new Map<number, LiveWooNode>();
         const bySlug = new Map<string, LiveWooNode>();
         for (const r of rows) {

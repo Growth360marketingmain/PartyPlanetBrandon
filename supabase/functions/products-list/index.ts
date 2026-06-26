@@ -395,6 +395,30 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Approved cross-category assignments. When the shopper opens a single
+    // resolved Woo category, also include products that have been approved
+    // for it via product_category_assignments (the cleanup layer's way of
+    // filling sparse categories without touching Woo).
+    let assignedWooIds: number[] = [];
+    if (resolvedCategory) {
+      const catIds = [resolvedCategory.id];
+      if (includeChildren) {
+        const { data: descIds } = await supabase
+          .from("woo_categories")
+          .select("id")
+          .contains("ancestor_ids", [resolvedCategory.id]);
+        for (const d of descIds ?? []) catIds.push(d.id as number);
+      }
+      const { data: assigns } = await supabase
+        .from("product_category_assignments")
+        .select("woo_product_id")
+        .in("category_id", catIds)
+        .eq("approved", true);
+      if (assigns?.length) {
+        assignedWooIds = Array.from(new Set(assigns.map((a) => Number(a.woo_product_id))));
+      }
+    }
+
     // If the requested category itself is a hidden builder category, return
     // empty — these only exist for the bouquet builder pool.
     if (slugFilter && slugFilter.every((s) => HIDDEN_BUILDER_SLUGS.includes(s))) {
@@ -494,18 +518,25 @@ Deno.serve(async (req) => {
       const tierFilters = slugFilter.filter((s) => TIER_SLUGS.has(s));
       const otherFilters = slugFilter.filter((s) => !TIER_SLUGS.has(s));
       const quote = (s: string) => `"${s.replace(/"/g, '\\"')}"`;
+      const assignedClause = assignedWooIds.length
+        ? `,woo_id.in.(${assignedWooIds.join(",")})`
+        : "";
       if (tierFilters.length && otherFilters.length) {
         const tList = tierFilters.map(quote).join(",");
         const oList = otherFilters.map(quote).join(",");
         q = q
           .filter("derived_category_slugs", "ov", `{${tList}}`)
-          .or(`category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`);
+          .or(`category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}${assignedClause}`);
       } else if (tierFilters.length) {
         const tList = tierFilters.map(quote).join(",");
-        q = q.filter("derived_category_slugs", "ov", `{${tList}}`);
+        if (assignedClause) {
+          q = q.or(`derived_category_slugs.ov.{${tList}}${assignedClause}`);
+        } else {
+          q = q.filter("derived_category_slugs", "ov", `{${tList}}`);
+        }
       } else {
         const oList = otherFilters.map(quote).join(",");
-        q = q.or(`category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`);
+        q = q.or(`category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}${assignedClause}`);
       }
     }
     // Hide builder-only products from storefront grids/search — but only

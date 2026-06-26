@@ -175,6 +175,7 @@ function convertLiveNode(node: LiveWooNode, depth: number): Category {
   const meta = slugMetaMap.get(node.slug.toLowerCase()) ?? {};
   const kids = node.children
     .filter((c) => !HIDDEN_TOP_SLUGS.has(c.slug))
+    .filter((c) => isNodeVisible(c))
     .map((c) => convertLiveNode(c, depth + 1));
   const out: Category = {
     slug: node.slug,
@@ -195,7 +196,20 @@ function convertLiveNode(node: LiveWooNode, depth: number): Category {
 function convertLiveTree(tree: LiveWooNode[]): Category[] {
   return tree
     .filter((n) => !HIDDEN_TOP_SLUGS.has(n.slug))
+    .filter((n) => isNodeVisible(n))
     .map((n) => convertLiveNode(n, 0));
+}
+
+/**
+ * A node is shown if force_visible OR (not force_hidden AND
+ * (its own coverage says visible OR any descendant is visible)).
+ * Defaults to true when no coverage row is present (graceful fallback).
+ */
+function isNodeVisible(node: LiveWooNode): boolean {
+  if (node.force_hidden) return false;
+  if (node.force_visible) return true;
+  if (node.visible_on_frontend !== false) return true;
+  return node.children.some((c) => isNodeVisible(c));
 }
 
 /** Walk a slug path against a live-aware catalog and return the matched chain. */
