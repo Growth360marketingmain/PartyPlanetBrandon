@@ -13,6 +13,7 @@ import {
   Loader2,
   X,
   CheckCircle2,
+  Package,
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -28,9 +29,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { saveLastOrder } from "@/lib/woo/order-confirmation";
-import StripeEmbeddedCheckoutPanel from "@/components/checkout/StripeEmbeddedCheckout";
+import StripePaymentForm from "@/components/checkout/StripePaymentForm";
+import ShippingRatesPicker, { type ShippoRate } from "@/components/checkout/ShippingRatesPicker";
 import PaymentTestModeBanner from "@/components/PaymentTestModeBanner";
 import { isPaymentsConfigured } from "@/lib/stripe";
+import { cn } from "@/lib/utils";
 
 const DELIVERY_FEE = 12;
 const FORM_STORAGE_KEY = "pp-checkout-form-v1";
@@ -98,6 +101,19 @@ const shippingSchema = baseContact.extend({
 const pickupSchema = baseContact.extend({
   pickupDate: z.string().min(1, "Pick a date"),
   pickupTime: z.string().min(1, "Pick a time"),
+});
+
+// Ship-to-home: address required, but no delivery date/window.
+const shipSchema = baseContact.extend({
+  address1: z.string().trim().min(1, "Address required").max(120),
+  address2: z.string().trim().max(120).optional().or(z.literal("")),
+  city: z.string().trim().min(1, "City required").max(60),
+  state: z
+    .string()
+    .trim()
+    .transform((v) => v.toUpperCase())
+    .refine((v) => US_STATES.has(v), "Use 2-letter state (e.g. FL)"),
+  postcode: z.string().trim().regex(/^\d{5}$/, "5-digit ZIP"),
 });
 
 type FormState = {
@@ -177,9 +193,11 @@ type PaymentState = {
 
 const Checkout = () => {
   const { items, subtotal, count } = useCart();
-  const { method, zip, deliveryEligible } = useFulfillment();
+  const { method, setMethod, zip, deliveryEligible } = useFulfillment();
   const upsells = useUpsellProducts(items, 6);
   const isPickup = method === "pickup";
+  const isShip = method === "shipping";
+  const isDelivery = method === "delivery";
 
   const [form, setForm] = useState<FormState>(() => loadStoredForm(zip));
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
@@ -202,8 +220,22 @@ const Checkout = () => {
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [payment, setPayment] = useState<PaymentState | null>(null);
 
+  // Live shipping rates (Shippo)
+  const [shippingRates, setShippingRates] = useState<ShippoRate[]>([]);
+  const [shippingLoading, setShippingLoading] = useState(false);
+  const [shippingError, setShippingError] = useState<string | null>(null);
+  const [selectedRate, setSelectedRate] = useState<ShippoRate | null>(null);
+  const [shippingAddressKey, setShippingAddressKey] = useState<string>("");
+
   const addressKey = `${form.address1}|${form.address2}|${form.city}|${form.state}|${form.postcode}`;
   const quoteValid = quote && quote.addressKey === addressKey;
+  // Invalidate selected shipping rate if address changes
+  useEffect(() => {
+    if (isShip && shippingAddressKey && shippingAddressKey !== addressKey) {
+      setSelectedRate(null);
+      setShippingRates([]);
+    }
+  }, [addressKey, isShip, shippingAddressKey]);
 
   // Persist form to localStorage on change
   useEffect(() => {
@@ -230,11 +262,13 @@ const Checkout = () => {
   }, [subtotal]);
 
   const fee =
-    method === "delivery" && deliveryEligible
+    isDelivery && deliveryEligible
       ? quoteValid
         ? quote!.priceCents / 100
         : DELIVERY_FEE
-      : 0;
+      : isShip && selectedRate
+        ? selectedRate.amount
+        : 0;
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
   const total = Math.max(0, subtotal - discount + fee);
 
@@ -242,6 +276,56 @@ const Checkout = () => {
     setForm((f) => ({ ...f, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
     setSubmitError(null);
+  };
+
+  const canFetchShipping =
+    !!form.address1.trim() &&
+    !!form.city.trim() &&
+    US_STATES.has(form.state.toUpperCase()) &&
+    /^\d{5}$/.test(form.postcode);
+
+  const fetchShippingRates = async () => {
+    if (!canFetchShipping) {
+      setShippingError("Enter your full address first.");
+      return;
+    }
+    setShippingLoading(true);
+    setShippingError(null);
+    setShippingRates([]);
+    setSelectedRate(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("shipping-rates", {
+        body: {
+          items: items.map((i) => ({
+            productId: i.productId,
+            quantity: i.quantity,
+          })),
+          to: {
+            name: `${form.firstName} ${form.lastName}`.trim() || "Customer",
+            street1: form.address1,
+            street2: form.address2 || undefined,
+            city: form.city,
+            state: form.state.toUpperCase(),
+            zip: form.postcode,
+            country: "US",
+            phone: form.phone,
+            email: form.email,
+          },
+        },
+      });
+      if (error) {
+        setShippingError(error.message || "Could not retrieve shipping rates.");
+        return;
+      }
+      const rates: ShippoRate[] = Array.isArray(data?.rates) ? data.rates : [];
+      setShippingRates(rates);
+      setShippingAddressKey(addressKey);
+      if (data?.error && rates.length === 0) setShippingError(data.error);
+    } catch (e) {
+      setShippingError(e instanceof Error ? e.message : "Could not retrieve shipping rates.");
+    } finally {
+      setShippingLoading(false);
+    }
   };
 
   const getQuote = async () => {
@@ -358,7 +442,7 @@ const Checkout = () => {
     e.preventDefault();
     if (items.length === 0) return;
     setSubmitError(null);
-    const schema = isPickup ? pickupSchema : shippingSchema;
+    const schema = isPickup ? pickupSchema : isShip ? shipSchema : shippingSchema;
     const result = schema.safeParse(form);
     if (!result.success) {
       const next: Partial<Record<keyof FormState, string>> = {};
@@ -378,8 +462,16 @@ const Checkout = () => {
       });
       return;
     }
-    if (!isPickup && !quoteValid) {
+    if (isDelivery && !quoteValid) {
       setSubmitError("Please get a delivery quote for your address first.");
+      return;
+    }
+    if (isShip && !selectedRate) {
+      setSubmitError("Pick a shipping method to continue.");
+      return;
+    }
+    if (isShip && shippingAddressKey !== addressKey) {
+      setSubmitError("Your address changed — please get new shipping rates.");
       return;
     }
     setSubmitting(true);
@@ -390,9 +482,10 @@ const Checkout = () => {
       email: form.email,
       phone: form.phone,
     };
-    const shipping = isPickup
-      ? undefined
-      : {
+    const shipping =
+      isPickup
+        ? undefined
+        : {
           address1: form.address1,
           address2: form.address2 || undefined,
           city: form.city,
@@ -401,11 +494,11 @@ const Checkout = () => {
         };
     const pickup = isPickup ? { date: form.pickupDate, time: form.pickupTime } : undefined;
     const windowLabel = DELIVERY_WINDOWS.find((w) => w.value === form.deliveryTime)?.label ?? form.deliveryTime;
-    const delivery = isPickup ? undefined : { date: form.deliveryDate, time: windowLabel };
+    const delivery = isDelivery ? { date: form.deliveryDate, time: windowLabel } : undefined;
     const returnUrl = `${window.location.origin}/order-confirmation?ref=${encodeURIComponent(reference)}`;
 
-    // Reserve the delivery slot first so we don't double-book.
-    if (!isPickup) {
+    // Reserve the local-delivery slot first so we don't double-book.
+    if (isDelivery) {
       const { data: reserveData, error: reserveError } = await supabase.functions.invoke(
         "delivery-reserve",
         {
@@ -481,7 +574,15 @@ const Checkout = () => {
           pickup,
           delivery,
           couponCode: coupon?.code,
-          deliveryFeeCents: !isPickup && quoteValid ? quote!.priceCents : 0,
+          deliveryFeeCents: isDelivery && quoteValid ? quote!.priceCents : 0,
+          shippingRate: isShip && selectedRate
+            ? {
+                rateId: selectedRate.rateId,
+                carrier: selectedRate.carrier,
+                service: selectedRate.service,
+                amountCents: Math.round(selectedRate.amount * 100),
+              }
+            : undefined,
           notes: form.notes || undefined,
         },
       });
@@ -533,10 +634,11 @@ const Checkout = () => {
                 <Lock className="h-3.5 w-3.5" /> Order #{payment.orderNumber} · ${payment.total.toFixed(2)} · Secured by Stripe
               </p>
               <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
-                <StripeEmbeddedCheckoutPanel
+                <StripePaymentForm
                   orderId={payment.orderId}
                   customerEmail={payment.customerEmail}
                   returnUrl={payment.returnUrl}
+                  amountDisplay={`$${payment.total.toFixed(2)}`}
                 />
                 <aside className="space-y-3">
                   <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
@@ -544,7 +646,7 @@ const Checkout = () => {
                     <dl className="mt-3 space-y-1.5 text-[13px]">
                       <div className="flex justify-between"><dt className="text-foreground/70">Items</dt><dd className="tabular-nums">${subtotal.toFixed(2)}</dd></div>
                       {discount > 0 && (<div className="flex justify-between"><dt className="text-foreground/70">Promo</dt><dd className="tabular-nums text-sage">-${discount.toFixed(2)}</dd></div>)}
-                      <div className="flex justify-between"><dt className="text-foreground/70">{isPickup ? "Pickup" : "Delivery"}</dt><dd className="tabular-nums">{isPickup || fee === 0 ? "Free" : `$${fee.toFixed(2)}`}</dd></div>
+                      <div className="flex justify-between"><dt className="text-foreground/70">{isPickup ? "Pickup" : isShip ? "Shipping" : "Delivery"}</dt><dd className="tabular-nums">{fee === 0 ? "—" : `$${fee.toFixed(2)}`}</dd></div>
                       <div className="mt-2 flex justify-between border-t border-header-border pt-2 text-[14px] font-bold"><dt>Total</dt><dd className="tabular-nums">${payment.total.toFixed(2)}</dd></div>
                     </dl>
                     <button
