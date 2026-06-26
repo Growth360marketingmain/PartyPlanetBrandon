@@ -34,6 +34,9 @@ import ShippingRatesPicker, { type ShippoRate } from "@/components/checkout/Ship
 import PaymentTestModeBanner from "@/components/PaymentTestModeBanner";
 import { isPaymentsConfigured } from "@/lib/stripe";
 import { cn } from "@/lib/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format, parseISO } from "date-fns";
 
 const DELIVERY_FEE = 12;
 const FORM_STORAGE_KEY = "pp-checkout-form-v1";
@@ -1265,17 +1268,43 @@ const DeliveryScheduleSection = ({
           <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/55">
             Delivery date
           </Label>
-          <label className="text-[11px] font-semibold text-foreground/60 hover:text-foreground">
-            <span className="cursor-pointer underline-offset-2 hover:underline">Custom date</span>
-            <input
-              type="date"
-              min={minDate}
-              value={date}
-              disabled={disabled}
-              onChange={(e) => onDate(e.target.value)}
-              className="sr-only"
-            />
-          </label>
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                disabled={disabled}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border border-header-border bg-background px-3 py-1 text-[11px] font-semibold text-foreground/75 transition",
+                  "hover:border-foreground/40 hover:text-foreground hover:shadow-sm",
+                  disabled && "cursor-not-allowed opacity-50",
+                )}
+              >
+                <CalendarDays className="h-3 w-3" />
+                {date ? format(parseISO(date), "MMM d, yyyy") : "Pick custom date"}
+              </button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0 pointer-events-auto" align="end">
+              <Calendar
+                mode="single"
+                selected={date ? parseISO(date) : undefined}
+                onSelect={(d) => {
+                  if (!d) return;
+                  const yy = d.getFullYear();
+                  const mm = String(d.getMonth() + 1).padStart(2, "0");
+                  const dd = String(d.getDate()).padStart(2, "0");
+                  onDate(`${yy}-${mm}-${dd}`);
+                }}
+                disabled={(d) => {
+                  const [y, m, day] = minDate.split("-").map(Number);
+                  const min = new Date(y, (m ?? 1) - 1, day ?? 1);
+                  min.setHours(0, 0, 0, 0);
+                  return d < min;
+                }}
+                initialFocus
+                className={cn("p-3 pointer-events-auto")}
+              />
+            </PopoverContent>
+          </Popover>
         </div>
         <div
           role="radiogroup"
