@@ -199,6 +199,20 @@ const Checkout = () => {
   const isShip = method === "shipping";
   const isDelivery = method === "delivery";
 
+  // Items that cannot ship: balloon bouquets (local only) and any inflated balloons.
+  const hasNonShippable = items.some((i) => {
+    if (i.eligibleForLocalDelivery === true) return true;
+    return (i.customizations ?? []).some(
+      (c) => c.key === "inflation" && /inflated/i.test(c.value) && !/non-?inflated/i.test(c.value),
+    );
+  });
+  const shippingAllowed = items.length > 0 && !hasNonShippable;
+
+  // If cart becomes non-shippable while "Ship to me" is selected, fall back to pickup.
+  useEffect(() => {
+    if (!shippingAllowed && method === "shipping") setMethod("pickup");
+  }, [shippingAllowed, method, setMethod]);
+
   const [form, setForm] = useState<FormState>(() => loadStoredForm(zip));
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitting, setSubmitting] = useState(false);
