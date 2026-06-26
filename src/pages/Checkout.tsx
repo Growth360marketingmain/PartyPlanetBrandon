@@ -208,10 +208,18 @@ const Checkout = () => {
   });
   const shippingAllowed = items.length > 0 && !hasNonShippable;
 
+  // Delivery is only available when the cart contains a bouquet.
+  const hasBouquet = items.some((i) => i.eligibleForLocalDelivery === true);
+
   // If cart becomes non-shippable while "Ship to me" is selected, fall back to pickup.
   useEffect(() => {
     if (!shippingAllowed && method === "shipping") setMethod("pickup");
   }, [shippingAllowed, method, setMethod]);
+
+  // If the last bouquet is removed while "delivery" is selected, fall back to pickup.
+  useEffect(() => {
+    if (!hasBouquet && method === "delivery") setMethod("pickup");
+  }, [hasBouquet, method, setMethod]);
 
   const [form, setForm] = useState<FormState>(() => loadStoredForm(zip));
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
@@ -743,12 +751,18 @@ const Checkout = () => {
                   <p className="mt-1 text-[12.5px] text-foreground/60">
                     Pickup is fastest. Local delivery is for balloon bouquets. Shipping uses live carrier rates.
                   </p>
-                  <div className={cn("mt-4 grid gap-2", shippingAllowed ? "sm:grid-cols-3" : "sm:grid-cols-2") }>
+                  <div className={cn("mt-4 grid gap-2",
+                    shippingAllowed && hasBouquet ? "sm:grid-cols-3" :
+                    shippingAllowed || hasBouquet ? "sm:grid-cols-2" : "sm:grid-cols-1"
+                  )}>
                     {(([
                       { id: "pickup", label: "In-store pickup", sub: "Tampa, FL", Icon: Store },
                       { id: "delivery", label: "Local delivery", sub: "Balloon bouquets", Icon: Truck },
                       { id: "shipping", label: "Ship to me", sub: "Live carrier rates", Icon: Package },
-                    ] as const).filter((o) => o.id !== "shipping" || shippingAllowed)).map(({ id, label, sub, Icon }) => {
+                    ] as const).filter((o) =>
+                      (o.id !== "shipping" || shippingAllowed) &&
+                      (o.id !== "delivery" || hasBouquet)
+                    )).map(({ id, label, sub, Icon }) => {
                       const active = method === id;
                       return (
                         <button
