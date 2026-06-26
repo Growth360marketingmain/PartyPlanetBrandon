@@ -726,12 +726,12 @@ const Checkout = () => {
                   <p className="mt-1 text-[12.5px] text-foreground/60">
                     Pickup is fastest. Local delivery is for balloon bouquets. Shipping uses live carrier rates.
                   </p>
-                  <div className="mt-4 grid gap-2 sm:grid-cols-3">
-                    {([
+                  <div className={cn("mt-4 grid gap-2", shippingAllowed ? "sm:grid-cols-3" : "sm:grid-cols-2") }>
+                    {(([
                       { id: "pickup", label: "In-store pickup", sub: "Tampa, FL", Icon: Store },
                       { id: "delivery", label: "Local delivery", sub: "Balloon bouquets", Icon: Truck },
                       { id: "shipping", label: "Ship to me", sub: "Live carrier rates", Icon: Package },
-                    ] as const).map(({ id, label, sub, Icon }) => {
+                    ] as const).filter((o) => o.id !== "shipping" || shippingAllowed)).map(({ id, label, sub, Icon }) => {
                       const active = method === id;
                       return (
                         <button
@@ -759,6 +759,11 @@ const Checkout = () => {
                       );
                     })}
                   </div>
+                  {!shippingAllowed && (
+                    <p className="mt-3 text-[12px] leading-snug text-foreground/65">
+                      Your cart includes balloon bouquets or inflated balloons — these are <span className="font-semibold text-foreground">local pickup or delivery only</span> and can't be shipped.
+                    </p>
+                  )}
                 </section>
 
                 {/* Contact */}
