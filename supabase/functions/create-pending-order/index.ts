@@ -11,11 +11,17 @@ type Body = {
   items: Line[];
   contact: { firstName: string; lastName: string; email: string; phone: string };
   shipping?: { address1: string; address2?: string; city: string; state: string; postcode: string };
-  fulfillment: "pickup" | "delivery";
+  fulfillment: "pickup" | "delivery" | "shipping";
   pickup?: { date: string; time: string };
   delivery?: { date: string; time: string };
   couponCode?: string;
   deliveryFeeCents?: number;
+  shippingRate?: {
+    rateId: string;
+    carrier: string;
+    service: string;
+    amountCents: number;
+  };
   notes?: string;
 };
 
@@ -82,14 +88,27 @@ Deno.serve(async (req) => {
     if (body.pickup?.time) meta_data.push({ key: "pp_pickup_time", value: body.pickup.time });
     if (body.delivery?.date) meta_data.push({ key: "pp_delivery_date", value: body.delivery.date });
     if (body.delivery?.time) meta_data.push({ key: "pp_delivery_time", value: body.delivery.time });
+    if (body.shippingRate?.rateId) {
+      meta_data.push({ key: "pp_shippo_rate_id", value: body.shippingRate.rateId });
+      meta_data.push({ key: "pp_shipping_carrier", value: body.shippingRate.carrier });
+      meta_data.push({ key: "pp_shipping_service", value: body.shippingRate.service });
+    }
 
-    const shipping_lines = !isPickup && body.deliveryFeeCents && body.deliveryFeeCents > 0
-      ? [{
-          method_id: "local_delivery",
-          method_title: `Local delivery${body.delivery?.time ? ` (${body.delivery.time})` : ""}`,
-          total: (body.deliveryFeeCents / 100).toFixed(2),
-        }]
-      : [];
+    const shipping_lines: Array<{ method_id: string; method_title: string; total: string }> = [];
+    if (body.fulfillment === "delivery" && body.deliveryFeeCents && body.deliveryFeeCents > 0) {
+      shipping_lines.push({
+        method_id: "local_delivery",
+        method_title: `Local delivery${body.delivery?.time ? ` (${body.delivery.time})` : ""}`,
+        total: (body.deliveryFeeCents / 100).toFixed(2),
+      });
+    }
+    if (body.fulfillment === "shipping" && body.shippingRate?.amountCents && body.shippingRate.amountCents > 0) {
+      shipping_lines.push({
+        method_id: "shippo",
+        method_title: `${body.shippingRate.carrier} ${body.shippingRate.service}`.trim(),
+        total: (body.shippingRate.amountCents / 100).toFixed(2),
+      });
+    }
 
     const orderPayload = {
       status: "pending",

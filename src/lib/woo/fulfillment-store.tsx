@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-export type FulfillmentMethod = "delivery" | "pickup";
+export type FulfillmentMethod = "delivery" | "pickup" | "shipping";
 
 const STORAGE_KEY = "pp-fulfillment-v1";
 
@@ -45,7 +45,9 @@ export const FulfillmentProvider = ({ children }: { children: ReactNode }) => {
     if (typeof window === "undefined") return "pickup";
     try {
       const raw = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}");
-      return raw.method === "delivery" ? "delivery" : "pickup";
+      if (raw.method === "delivery") return "delivery";
+      if (raw.method === "shipping") return "shipping";
+      return "pickup";
     } catch {
       return "pickup";
     }
