@@ -10,7 +10,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { forwardRef, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -318,13 +318,18 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
   );
 };
 
-function MobileNavTrigger({ trigger }: { trigger: Trigger }) {
+const MobileNavTrigger = forwardRef<
+  HTMLButtonElement,
+  { trigger: Trigger } & React.ButtonHTMLAttributes<HTMLButtonElement>
+>(({ trigger, ...props }, ref) => {
   if (trigger === "tab") {
     return (
       <button
+        ref={ref}
         type="button"
         aria-label="More — browse categories"
-        className="flex h-full w-full flex-col items-center justify-center gap-1 text-foreground/75 transition-colors active:text-party-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        {...props}
+        className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-foreground/65 transition-colors active:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <LayoutGrid className="h-[20px] w-[20px]" strokeWidth={2.1} aria-hidden="true" />
         <span className="text-[10px] font-semibold tracking-tight">More</span>
@@ -335,8 +340,10 @@ function MobileNavTrigger({ trigger }: { trigger: Trigger }) {
   if (trigger === "pill") {
     return (
       <button
+        ref={ref}
         type="button"
         aria-label="Browse categories"
+        {...props}
         className="inline-flex h-11 items-center gap-2 rounded-full bg-sage px-4 text-[13px] font-bold uppercase tracking-[0.1em] text-sage-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:bg-sage/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <LayoutGrid className="h-4 w-4" aria-hidden="true" />
@@ -347,14 +354,17 @@ function MobileNavTrigger({ trigger }: { trigger: Trigger }) {
 
   return (
     <button
+      ref={ref}
       type="button"
       aria-label="Open menu"
+      {...props}
       className="-ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:bg-sage-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 lg:hidden"
     >
       <LayoutGrid className="h-6 w-6" aria-hidden="true" />
     </button>
   );
-}
+});
+MobileNavTrigger.displayName = "MobileNavTrigger";
 
 function MobileNavHeader({
   stack,
