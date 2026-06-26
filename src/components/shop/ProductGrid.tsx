@@ -2,6 +2,8 @@ import type { Product } from "@/lib/woo";
 import { useLiveStock } from "@/lib/woo";
 import { cn } from "@/lib/utils";
 import ProductCard from "./ProductCard";
+import MobileProductCard from "@/components/mobile/MobileProductCard";
+import { useIsMobile } from "@/hooks/use-mobile";
 import EmptyState from "./EmptyState";
 
 interface ProductGridProps {
@@ -33,7 +35,8 @@ const gridClassByColumns = {
   4: "grid-cols-2 md:grid-cols-3 lg:grid-cols-4",
 } as const;
 
-const GRID_CLASS = "grid gap-x-5 gap-y-10 lg:gap-x-6";
+// Tighter gap on mobile (12px) — matches the mobile product card padding.
+const GRID_CLASS = "grid gap-x-3 gap-y-5 sm:gap-x-5 sm:gap-y-10 lg:gap-x-6";
 
 export const ProductGrid = ({
   products,
@@ -45,6 +48,7 @@ export const ProductGrid = ({
   className,
 }: ProductGridProps) => {
   const gridClass = gridClassByColumns[columns];
+  const isMobile = useIsMobile();
 
   const wooIds = products
     .map((p) => Number(p.id))
@@ -75,17 +79,27 @@ export const ProductGrid = ({
 
   return (
     <div className={cn(GRID_CLASS, gridClass, className)}>
-      {products.map((p, i) => (
-        <ProductCard
-          key={p.id}
-          product={p}
-          showCategory={showCategory}
-          priority={i < 4}
-          index={i}
-          liveStockQuantity={live[Number(p.id)]?.stockQuantity}
-          liveStockStatus={live[Number(p.id)]?.stockStatus}
-        />
-      ))}
+      {products.map((p, i) =>
+        isMobile ? (
+          <MobileProductCard
+            key={p.id}
+            product={p}
+            priority={i < 4}
+            liveStockQuantity={live[Number(p.id)]?.stockQuantity}
+            liveStockStatus={live[Number(p.id)]?.stockStatus}
+          />
+        ) : (
+          <ProductCard
+            key={p.id}
+            product={p}
+            showCategory={showCategory}
+            priority={i < 4}
+            index={i}
+            liveStockQuantity={live[Number(p.id)]?.stockQuantity}
+            liveStockStatus={live[Number(p.id)]?.stockStatus}
+          />
+        ),
+      )}
     </div>
   );
 };
