@@ -355,6 +355,23 @@ const Checkout = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isShip, canFetchShipping, addressKey]);
 
+  // Auto-fetch delivery quote when address is complete + delivery method selected.
+  const canQuoteDelivery =
+    isDelivery &&
+    form.address1.trim().length > 0 &&
+    form.city.trim().length > 0 &&
+    /^[A-Za-z]{2}$/.test(form.state.trim()) &&
+    /^\d{5}$/.test(form.postcode);
+  useEffect(() => {
+    if (!canQuoteDelivery) return;
+    if (quote && quote.addressKey === addressKey) return;
+    const handle = window.setTimeout(() => {
+      getQuote();
+    }, 600);
+    return () => window.clearTimeout(handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canQuoteDelivery, addressKey]);
+
   const getQuote = async () => {
     setQuoteError(null);
     const street = form.address1.trim();
@@ -928,16 +945,15 @@ const Checkout = () => {
                         ) : (
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="text-[12.5px] text-foreground/70">
-                              Calculate your delivery price based on distance from our Tampa store.
+                              {quoteLoading
+                                ? "Calculating delivery price…"
+                                : canQuoteDelivery
+                                  ? "Calculating delivery price…"
+                                  : "Enter your full address to see the delivery price."}
                             </p>
-                            <button
-                              type="button"
-                              onClick={getQuote}
-                              disabled={quoteLoading}
-                              className="flex h-9 items-center gap-1.5 rounded-md bg-foreground px-3 text-[12.5px] font-semibold text-background disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                              {quoteLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Get delivery quote"}
-                            </button>
+                            {(quoteLoading || canQuoteDelivery) && (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin text-foreground/60" />
+                            )}
                           </div>
                         )}
                         {quoteError && (
