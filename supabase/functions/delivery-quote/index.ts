@@ -21,7 +21,8 @@ Deno.serve(async (req) => {
       return json({ error: "Enter a valid delivery address" }, 400);
     }
 
-    const GOOGLE_MAPS_API_KEY = Deno.env.get("GOOGLE_MAPS_API_KEY");
+    const GOOGLE_MAPS_API_KEY =
+      Deno.env.get("GOOGLE_MAPS_BROWSER_KEY") || Deno.env.get("GOOGLE_MAPS_API_KEY");
     if (!GOOGLE_MAPS_API_KEY) {
       return json({ error: "Delivery quoting is not configured" }, 500);
     }
