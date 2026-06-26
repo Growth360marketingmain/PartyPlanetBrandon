@@ -155,7 +155,7 @@ const FacetSearch = ({ value, onChange, placeholder }: { value: string; onChange
 );
 
 export const DynamicFilterSidebar = ({
-  facets, value, onChange, onReset, loading,
+  facets, value, onChange, onReset: _onReset, loading,
 }: {
   facets: FacetConfig[];
   value: DynamicFiltersState;
