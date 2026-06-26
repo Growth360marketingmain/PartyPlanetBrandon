@@ -169,39 +169,7 @@ const Hero = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:h-[510px] lg:grid-cols-2 lg:[grid-template-columns:1.45fr_1fr]">
-          <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
-            <HeroCard
-              href="/shop/themes-occasions/patriotic"
-              label="Shop 4th of July and patriotic collection"
-              eyebrow="Limited season"
-              title={
-                <>
-                  America
-                  <br />
-                  250
-                </>
-              }
-              description="Red, white, and blue party supplies, decorations, balloons, and patriotic celebration essentials."
-              cta="Shop 4th of July"
-              secondaryCta="Patriotic collection"
-              backgroundClass="bg-[#0a1330]"
-            >
-              <video
-                ref={videoRef}
-                src={heroAmerica250Video.url}
-                poster={heroAmerica250}
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="metadata"
-                aria-label="America 250 and patriotic party collection"
-                className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
-              />
-            </HeroCard>
-          </div>
-
+        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:h-[510px]">
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
               href="/balloon-book"
