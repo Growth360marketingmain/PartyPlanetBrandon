@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight, Palette } from "lucide-react";
 import { categoryHref } from "@/config/catalog";
 import { useHydratedCatalog } from "@/lib/woo/useWooCategories";
 import { prefetchCategoryProducts } from "@/lib/woo";
@@ -16,9 +16,9 @@ import rugbyAsset from "@/assets/rugby-ball.png.asset.json";
 /**
  * Editorial rail of featured top-level categories.
  * - Drag-to-scroll (shared hook), native momentum on touch
- * - Lightweight hover (color + ring, no layout-shifting translate/shadow)
- * - Optional hero illustration per hub; falls back to outline icon
- * - Edge fades + reveal-on-overflow arrows
+ * - Consistent visual treatment: every card has a large background motif
+ *   (hero illustration where we have one, else a bold outline icon)
+ * - Reveal-on-overflow arrows pinned just outside the rail (no edge blur)
  */
 
 type Tone = { from: string; to: string; accent: string };
@@ -82,24 +82,8 @@ export const CategoryCardsRail = ({ activeSlug }: { activeSlug?: string }) => {
   };
 
   return (
-    <div className="relative -mx-3 sm:-mx-4 md:-mx-6 group/rail">
-      {/* Edge fades */}
-      <div
-        aria-hidden
-        className={cn(
-          "pointer-events-none absolute left-0 top-0 bottom-0 w-10 md:w-20 z-10 bg-gradient-to-r from-card via-card/80 to-transparent transition-opacity duration-300",
-          canLeft ? "opacity-100" : "opacity-0",
-        )}
-      />
-      <div
-        aria-hidden
-        className={cn(
-          "pointer-events-none absolute right-0 top-0 bottom-0 w-10 md:w-20 z-10 bg-gradient-to-l from-card via-card/80 to-transparent transition-opacity duration-300",
-          canRight ? "opacity-100" : "opacity-0",
-        )}
-      />
-
-      {/* Arrows (desktop) */}
+    <div className="relative group/rail">
+      {/* Arrows pinned just outside the rail (desktop) */}
       <ArrowButton
         direction="left"
         show={canLeft}
@@ -114,14 +98,13 @@ export const CategoryCardsRail = ({ activeSlug }: { activeSlug?: string }) => {
       <div
         ref={scrollerRef}
         {...dragHandlers}
-        className="flex gap-4 sm:gap-5 md:gap-6 overflow-x-auto overscroll-x-contain px-3 sm:px-4 md:px-6 pb-3 scroll-smooth snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing select-none"
+        className="flex gap-4 sm:gap-5 md:gap-6 overflow-x-auto overscroll-x-contain pb-3 scroll-smooth snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing select-none"
       >
         {featured.map((cat) => {
           const tone = TONE[cat.slug] ?? FALLBACK_TONE;
           const heroSrc = HERO_IMAGE[cat.slug];
-          const Icon = iconForHub(cat.slug);
+          const Icon = cat.slug === "shop-by-color" ? Palette : iconForHub(cat.slug);
           const active = activeSlug === cat.slug;
-          const isColorTile = cat.slug === "shop-by-color";
           const warm = () => {
             const editorial = EDITORIAL_TO_WOO[cat.slug as EditorialSlug];
             if (editorial) {
@@ -163,16 +146,11 @@ export const CategoryCardsRail = ({ activeSlug }: { activeSlug?: string }) => {
                   draggable={false}
                   className="pointer-events-none absolute -right-4 -bottom-4 h-[78%] w-auto object-contain opacity-95 drop-shadow-[0_18px_30px_rgba(0,0,0,0.35)] transition-transform duration-500 ease-out group-hover:scale-[1.06] group-hover:-rotate-2"
                 />
-              ) : isColorTile ? (
-                <>
-                  <span aria-hidden className="pointer-events-none absolute inset-[18%] rounded-full border border-white/30 rotate-12 transition-transform duration-700 group-hover:rotate-0" />
-                  <span aria-hidden className="pointer-events-none absolute inset-[28%] rounded-full border border-white/40 -rotate-6 transition-transform duration-700 group-hover:rotate-0" />
-                </>
               ) : (
                 <Icon
                   aria-hidden
-                  strokeWidth={1.25}
-                  className="pointer-events-none absolute -right-6 -bottom-6 h-[68%] w-[68%] text-white/15 transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-rotate-3"
+                  strokeWidth={1.5}
+                  className="pointer-events-none absolute -right-5 -bottom-5 h-[72%] w-[72%] text-white/40 drop-shadow-[0_14px_24px_rgba(0,0,0,0.28)] transition-transform duration-500 ease-out group-hover:scale-[1.06] group-hover:-rotate-2"
                 />
               )}
 
@@ -185,23 +163,18 @@ export const CategoryCardsRail = ({ activeSlug }: { activeSlug?: string }) => {
               {/* Subtle inner ring */}
               <span aria-hidden className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/10" />
 
-              {/* Content */}
-              <div className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-6">
-                <span className="self-start rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-white backdrop-blur-md ring-1 ring-white/20">
-                  Shop
+              {/* Content — pinned to the bottom of every card for a uniform line */}
+              <div className="relative z-10 flex h-full flex-col justify-end p-5 sm:p-6">
+                <h3 className="font-display text-[22px] sm:text-[26px] md:text-[28px] font-bold uppercase leading-[0.95] tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]">
+                  {cat.name}
+                </h3>
+                <span
+                  className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.22em] transition-transform duration-300 group-hover:translate-x-1"
+                  style={{ color: tone.accent }}
+                >
+                  Shop Now
+                  <ArrowRight aria-hidden className="h-3.5 w-3.5" strokeWidth={2.5} />
                 </span>
-                <div>
-                  <h3 className="font-display text-[22px] sm:text-[26px] md:text-[28px] font-bold uppercase leading-[0.95] tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
-                    {cat.name}
-                  </h3>
-                  <span
-                    className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.22em] transition-transform duration-300 group-hover:translate-x-1"
-                    style={{ color: tone.accent }}
-                  >
-                    Shop Now
-                    <ArrowRight aria-hidden className="h-3.5 w-3.5" strokeWidth={2.5} />
-                  </span>
-                </div>
               </div>
             </Link>
           );
@@ -224,9 +197,10 @@ const ArrowButton = ({
     type="button"
     aria-label={`Scroll categories ${direction}`}
     onClick={onClick}
+    tabIndex={show ? 0 : -1}
     className={cn(
-      "hidden md:flex absolute top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full border border-header-border/70 bg-card/95 backdrop-blur text-foreground/75 shadow-[0_6px_18px_-6px_rgba(0,0,0,0.25)] transition-all duration-200 hover:text-foreground hover:border-sage hover:bg-card hover:scale-105 active:scale-95",
-      direction === "left" ? "left-2" : "right-2",
+      "hidden md:flex absolute top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full border border-header-border bg-card text-foreground/75 shadow-[0_8px_22px_-8px_rgba(15,30,25,0.28)] transition-all duration-200 hover:text-sage hover:border-sage hover:scale-105 active:scale-95",
+      direction === "left" ? "-left-4" : "-right-4",
       show ? "opacity-100" : "opacity-0 pointer-events-none",
     )}
   >
