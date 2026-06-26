@@ -1371,6 +1371,12 @@ const DeliveryScheduleSection = ({
           })}
         </div>
         {dateError && <p className="mt-1.5 text-[11.5px] font-medium text-badge-red">{dateError}</p>}
+        {!disabled && (
+          <p className="mt-2.5 flex items-center gap-1.5 text-[12px] font-medium text-foreground/60">
+            <CalendarDays className="h-3.5 w-3.5 text-sage" />
+            Need a different date? Tap <span className="font-bold text-foreground/80">"Pick custom date"</span> above to choose any available day.
+          </p>
+        )}
       </div>
 
       {showTime && onTime && (
