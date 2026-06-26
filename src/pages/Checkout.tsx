@@ -328,6 +328,19 @@ const Checkout = () => {
     }
   };
 
+  // Auto-fetch shipping rates when the address is complete (debounced),
+  // so users don't have to click a button.
+  useEffect(() => {
+    if (!isShip) return;
+    if (!canFetchShipping) return;
+    if (shippingAddressKey === addressKey && shippingRates.length > 0) return;
+    const handle = window.setTimeout(() => {
+      fetchShippingRates();
+    }, 600);
+    return () => window.clearTimeout(handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isShip, canFetchShipping, addressKey]);
+
   const getQuote = async () => {
     setQuoteError(null);
     const street = form.address1.trim();

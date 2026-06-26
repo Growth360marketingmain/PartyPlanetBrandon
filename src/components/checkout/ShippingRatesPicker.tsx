@@ -29,24 +29,25 @@ export const ShippingRatesPicker = ({
     return (
       <div className="rounded-md bg-sage-soft/40 p-3 ring-1 ring-sage/20">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[12.5px] text-foreground/70">
-            We'll quote live carrier rates from USPS, UPS and FedEx for your address.
+          <p className="flex items-center gap-2 text-[12.5px] text-foreground/70">
+            {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-sage" />}
+            {loading
+              ? "Fetching live USPS, UPS & FedEx rates…"
+              : !canFetch
+                ? "Enter your shipping address above — rates will load automatically."
+                : "We'll quote live carrier rates from USPS, UPS and FedEx for your address."}
           </p>
-          <button
-            type="button"
-            onClick={onFetch}
-            disabled={loading || !canFetch}
-            className="flex h-9 items-center gap-1.5 rounded-md bg-foreground px-3 text-[12.5px] font-semibold text-background disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Get shipping rates"}
-          </button>
+          {canFetch && !loading && (
+            <button
+              type="button"
+              onClick={onFetch}
+              className="text-[11.5px] font-semibold text-foreground/70 underline-offset-2 hover:text-foreground hover:underline"
+            >
+              Retry
+            </button>
+          )}
         </div>
         {error && <p className="mt-2 text-[11.5px] font-medium text-badge-red">{error}</p>}
-        {!canFetch && (
-          <p className="mt-2 text-[11.5px] text-foreground/55">
-            Enter your address above first.
-          </p>
-        )}
       </div>
     );
   }
