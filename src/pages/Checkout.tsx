@@ -1202,6 +1202,14 @@ const buildDateChips = (minIso: string, count = 5): string[] => {
 };
 
 const DeliveryScheduleSection = ({
+  title = "Schedule your delivery",
+  subtitle = "Choose a date and a 2-hour window. Booked windows are dimmed so we never double-book.",
+  dateLabel = "Delivery date",
+  timeLabel = "2-hour window",
+  scheduledLabel = "Scheduled",
+  disabledHint = "Enter your delivery address above to unlock available dates and windows.",
+  forceEnabled = false,
+  showTime = true,
   quoteValid,
   slotsLoading,
   slots,
@@ -1213,19 +1221,28 @@ const DeliveryScheduleSection = ({
   onDate,
   onTime,
 }: {
+  title?: string;
+  subtitle?: string;
+  dateLabel?: string;
+  timeLabel?: string;
+  scheduledLabel?: string;
+  disabledHint?: string;
+  forceEnabled?: boolean;
+  showTime?: boolean;
   quoteValid: boolean;
-  slotsLoading: boolean;
-  slots: DeliverySlotItem[];
+  slotsLoading?: boolean;
+  slots?: DeliverySlotItem[];
   date: string;
-  time: string;
+  time?: string;
   minDate: string;
   dateError?: string;
   timeError?: string;
   onDate: (v: string) => void;
-  onTime: (v: string) => void;
+  onTime?: (v: string) => void;
 }) => {
   const dateChips = useMemo(() => buildDateChips(minDate, 5), [minDate]);
-  const disabled = !quoteValid;
+  const disabled = !forceEnabled && !quoteValid;
+  const slotList = slots ?? [];
 
   return (
     <section
@@ -1243,22 +1260,20 @@ const DeliveryScheduleSection = ({
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-sage-soft text-sage ring-1 ring-sage/30">
               <CalendarDays className="h-3.5 w-3.5" />
             </span>
-            Schedule your delivery
+            {title}
           </h2>
-          <p className="mt-1 text-[12.5px] leading-snug text-foreground/60">
-            Choose a date and a 2-hour window. Booked windows are dimmed so we never double-book.
-          </p>
+          <p className="mt-1 text-[12.5px] leading-snug text-foreground/60">{subtitle}</p>
         </div>
-        {quoteValid && date && time && (
+        {!disabled && date && (!showTime || time) && (
           <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-sage-soft px-2.5 py-1 text-[11px] font-semibold text-sage ring-1 ring-sage/30">
-            <CheckCircle2 className="h-3 w-3" /> Scheduled
+            <CheckCircle2 className="h-3 w-3" /> {scheduledLabel}
           </span>
         )}
       </div>
 
       {disabled && (
         <div className="mt-4 rounded-[10px] border border-dashed border-header-border bg-muted/40 px-3 py-2 text-[12px] font-medium text-foreground/65">
-          Enter your delivery address above to unlock available dates and windows.
+          {disabledHint}
         </div>
       )}
 
@@ -1266,7 +1281,7 @@ const DeliveryScheduleSection = ({
       <div className="mt-5">
         <div className="flex items-baseline justify-between">
           <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/55">
-            Delivery date
+            {dateLabel}
           </Label>
           <Popover>
             <PopoverTrigger asChild>
@@ -1308,7 +1323,7 @@ const DeliveryScheduleSection = ({
         </div>
         <div
           role="radiogroup"
-          aria-label="Delivery date"
+          aria-label={dateLabel}
           className="mt-2 -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {dateChips.map((iso, i) => {
@@ -1357,11 +1372,11 @@ const DeliveryScheduleSection = ({
         {dateError && <p className="mt-1.5 text-[11.5px] font-medium text-badge-red">{dateError}</p>}
       </div>
 
-      {/* Windows */}
+      {showTime && onTime && (
       <div className="mt-5" data-field="deliveryTime">
         <div className="flex items-center justify-between">
           <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/55">
-            2-hour window
+            {timeLabel}
           </Label>
           {slotsLoading && (
             <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-foreground/60">
@@ -1371,7 +1386,7 @@ const DeliveryScheduleSection = ({
         </div>
 
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {slots.map((s) => {
+          {slotList.map((s) => {
             const active = time === s.value;
             const booked = !s.available;
             return (
@@ -1381,7 +1396,7 @@ const DeliveryScheduleSection = ({
                 role="radio"
                 aria-checked={active}
                 disabled={disabled || booked || slotsLoading}
-                onClick={() => onTime(s.value)}
+                onClick={() => onTime?.(s.value)}
                 className={cn(
                   "group relative flex flex-col items-start gap-1 rounded-[12px] border bg-background px-3 py-2.5 text-left transition",
                   "hover:border-foreground/30 hover:shadow-sm",
@@ -1408,13 +1423,14 @@ const DeliveryScheduleSection = ({
             );
           })}
         </div>
-        {!slots.length && !slotsLoading && quoteValid && (
+        {!slotList.length && !slotsLoading && !disabled && (
           <p className="mt-2 text-[12px] text-foreground/60">
-            Pick a delivery date to see available windows.
+            Pick a date to see available windows.
           </p>
         )}
         {timeError && <p className="mt-1.5 text-[11.5px] font-medium text-badge-red">{timeError}</p>}
       </div>
+      )}
     </section>
   );
 };
