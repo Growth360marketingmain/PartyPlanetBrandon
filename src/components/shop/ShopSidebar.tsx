@@ -12,7 +12,7 @@ import type { FacetConfig } from "@/lib/woo/useCategoryFacets";
  *  ┌──────────────────────────────────┐
  *  │ ▸ Browse Categories      [open]  │   header is a tap target
  *  │ ─────────────────────────────────│
- *  │   tree (max ~38vh, own scroll)   │   collapses to recover space
+ *  │   tree (max ~38vh, own scroll)   │   collapses SMOOTHLY now
  *  ├──────────────────────────────────┤
  *  │  Filters    [3]      Clear all × │   sticky header (counts + reset)
  *  │ ─────────────────────────────────│
@@ -21,9 +21,20 @@ import type { FacetConfig } from "@/lib/woo/useCategoryFacets";
  *  │  ▾ Price                         │   remaining viewport height
  *  └──────────────────────────────────┘
  *
- * Why this fixes the clipping: each pane has its OWN scroll container with a
- * hard max-height. The browse tree can never push filters off-screen, and
- * filters can never lose their sticky header.
+ * Each pane still has its OWN scroll container with a hard max-height, so the
+ * browse tree can never push filters off-screen.
+ *
+ * FEEL PASS (what changed vs. the previous version):
+ *  - Browse Categories now animates open/closed via the grid-template-rows
+ *    0fr↔1fr trick instead of mounting/unmounting. You can't transition
+ *    height:auto, so this is the correct way to glide to an unknown content
+ *    height. Motion is disabled for prefers-reduced-motion.
+ *  - The toggle is wired up for a11y (aria-controls + region), and the panel
+ *    goes `inert` when collapsed so hidden category links leave the tab order
+ *    and the screen-reader tree.
+ *  - The divider sits on the clipping layer so it collapses with the content
+ *    (no stray hairline under the header when closed).
+ *  - Subtle active/press state on the header for responsive touch feedback.
  */
 export const ShopSidebar = ({
   activePath,
@@ -58,7 +69,8 @@ export const ShopSidebar = ({
         type="button"
         onClick={() => setBrowseOpen((v) => !v)}
         aria-expanded={browseOpen}
-        className="group flex flex-none items-center justify-between gap-2 border-b border-header-border/50 bg-gradient-to-b from-sage-soft/30 to-card px-5 py-3 text-left transition-colors hover:from-sage-soft/50"
+        aria-controls="shop-sidebar-browse"
+        className="group flex flex-none items-center justify-between gap-2 border-b border-header-border/50 bg-gradient-to-b from-sage-soft/30 to-card px-5 py-3 text-left transition-colors hover:from-sage-soft/50 active:from-sage-soft/60"
       >
         <span className="flex items-center gap-2">
           <span className="grid h-7 w-7 flex-none place-items-center rounded-md bg-sage-soft/70 text-sage">
@@ -69,18 +81,35 @@ export const ShopSidebar = ({
           </span>
         </span>
         <ChevronDown
-          className={`h-4 w-4 text-foreground/55 transition-transform duration-200 ${browseOpen ? "rotate-180" : ""}`}
+          className={`h-4 w-4 text-foreground/55 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+            browseOpen ? "rotate-180" : ""
+          }`}
         />
       </button>
 
-      {browseOpen && (
-        <div
-          className="flex-none overflow-y-auto border-b border-header-border/50 px-4 py-3 sm:px-5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/10 hover:[&::-webkit-scrollbar-thumb]:bg-foreground/20"
-          style={{ maxHeight: "38vh" }}
-        >
-          <CategorySidebar activePath={activePath} />
+      {/* Collapsible region: grid-rows 0fr↔1fr animates to the content's
+          natural height. The middle layer clips + carries the divider so the
+          border collapses too. `inert` removes hidden links from tab/AT order. */}
+      <div
+        id="shop-sidebar-browse"
+        role="region"
+        aria-label="Browse categories"
+        className={`grid flex-none transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${
+          browseOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        }`}
+        {...(!browseOpen ? { inert: "" } : {})}
+      >
+        <div className="min-h-0 overflow-hidden border-b border-header-border/50">
+          <div
+            className={`overflow-y-auto px-4 py-3 transition-opacity duration-200 motion-reduce:transition-none sm:px-5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/10 hover:[&::-webkit-scrollbar-thumb]:bg-foreground/20 ${
+              browseOpen ? "opacity-100" : "opacity-0"
+            }`}
+            style={{ maxHeight: "38vh" }}
+          >
+            <CategorySidebar activePath={activePath} />
+          </div>
         </div>
-      )}
+      </div>
 
       {/* ── Filters ───────────────────────────────────────────── */}
       <div className="flex flex-none items-center justify-between gap-2 bg-gradient-to-b from-sage-soft/30 to-card px-5 py-3">
@@ -92,7 +121,7 @@ export const ShopSidebar = ({
             Filters
           </p>
           {activeFilterCount > 0 && (
-            <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-sage px-1.5 text-[10.5px] font-bold text-sage-foreground">
+            <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-sage px-1.5 text-[10.5px] font-bold text-sage-foreground duration-200 animate-in fade-in zoom-in-75">
               {activeFilterCount}
             </span>
           )}
