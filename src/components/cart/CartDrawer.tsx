@@ -1,19 +1,20 @@
 import { ShoppingBag, X, Truck } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { useCart, useUpsellProducts, useLiveStock, resolveWooCheckoutUrl } from "@/lib/woo";
+import { useCart, useUpsellProducts, useLiveStock } from "@/lib/woo";
 import CartLineItem from "./CartLineItem";
 import CartUpsell from "./CartUpsell";
 
 export const CartDrawer = () => {
+  const navigate = useNavigate();
   const { isOpen, close, items, subtotal, count } = useCart();
   // Subscribe to realtime stock for every product currently in the cart.
   const live = useLiveStock(items.map((i) => Number(i.productId)).filter(Number.isFinite));
   const upsells = useUpsellProducts(items, 6);
 
-  const handleCheckout = async () => {
-    const url = await resolveWooCheckoutUrl(items);
-    window.location.href = url;
+  const handleCheckout = () => {
+    close();
+    navigate("/checkout");
   };
 
   return (
