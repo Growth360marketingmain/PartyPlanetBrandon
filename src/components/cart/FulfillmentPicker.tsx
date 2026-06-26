@@ -26,8 +26,8 @@ const FulfillmentPicker = ({ deliveryFee }: { deliveryFee: number }) => {
   }, [deliveryAllowed, method, setMethod]);
 
   return (
-    <div className="rounded-[10px] border border-header-border bg-card p-4">
-      <h3 className="text-[13px] font-bold uppercase tracking-wide text-foreground/65">
+    <div className="rounded-[10px] border border-header-border bg-card p-3.5">
+      <h3 className="text-[12px] font-bold uppercase tracking-wide text-foreground/65">
         Delivery or pickup?
       </h3>
       <div className="mt-3 grid grid-cols-2 gap-2">
@@ -43,26 +43,26 @@ const FulfillmentPicker = ({ deliveryFee }: { deliveryFee: number }) => {
                 ? "Local delivery is only available for balloon bouquets"
                 : undefined
           }
-          className={`flex items-center gap-2 rounded-md border px-3 py-2.5 text-left text-[13px] font-semibold transition-colors ${
+          className={`flex items-center gap-1.5 rounded-md border px-2.5 py-2 text-left text-[12.5px] font-semibold leading-tight transition-colors ${
             method === "delivery"
               ? "border-sage bg-sage-soft/60 text-foreground"
               : "border-header-border bg-background text-foreground/70 hover:border-foreground/30"
           } ${!deliveryAllowed ? "cursor-not-allowed opacity-50" : ""}`}
         >
-          <Truck className="h-4 w-4 text-sage" />
-          Same-day delivery
+          <Truck className="h-3.5 w-3.5 shrink-0 text-sage" />
+          Delivery
         </button>
         <button
           type="button"
           onClick={() => setMethod("pickup")}
-          className={`flex items-center gap-2 rounded-md border px-3 py-2.5 text-left text-[13px] font-semibold transition-colors ${
+          className={`flex items-center gap-1.5 rounded-md border px-2.5 py-2 text-left text-[12.5px] font-semibold leading-tight transition-colors ${
             method === "pickup"
               ? "border-sage bg-sage-soft/60 text-foreground"
               : "border-header-border bg-background text-foreground/70 hover:border-foreground/30"
           }`}
         >
-          <Store className="h-4 w-4 text-sage" />
-          In-store pickup
+          <Store className="h-3.5 w-3.5 shrink-0 text-sage" />
+          Pickup
         </button>
       </div>
 
