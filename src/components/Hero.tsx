@@ -1,7 +1,9 @@
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, CheckCircle2, Sparkles } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
+import heroAmerica250 from "@/assets/hero-america-250.jpg";
+import heroAmerica250Video from "@/assets/hero-america-250.mp4.asset.json";
 
 type HeroCardProps = {
   href: string;
@@ -34,6 +36,45 @@ const mediaMotion =
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-party-green/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
+function useAutoplayVideo() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+
+    const tryPlay = () => {
+      video.muted = true;
+      video.play().catch(() => {
+        // Autoplay can be blocked on some browsers. Poster image remains visible.
+      });
+    };
+
+    tryPlay();
+
+    video.addEventListener("canplay", tryPlay);
+
+    const retryOnInteraction = () => tryPlay();
+    window.addEventListener("pointerdown", retryOnInteraction, {
+      once: true,
+      passive: true,
+    });
+
+    return () => {
+      video.removeEventListener("canplay", tryPlay);
+      window.removeEventListener("pointerdown", retryOnInteraction);
+    };
+  }, []);
+
+  return videoRef;
+}
 
 function HeroCta({ children, variant = "light" }: HeroCtaProps) {
   const styles = {
@@ -136,6 +177,7 @@ function TrustStrip() {
 
 const Hero = () => {
   const headingId = useId();
+  const videoRef = useAutoplayVideo();
 
   return (
     <section
@@ -169,7 +211,39 @@ const Hero = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:h-[510px]">
+        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:h-[510px] lg:grid-cols-2 lg:[grid-template-columns:1.45fr_1fr]">
+          <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
+            <HeroCard
+              href="/shop/themes-occasions/patriotic"
+              label="Shop 4th of July and patriotic collection"
+              eyebrow="Limited season"
+              title={
+                <>
+                  America
+                  <br />
+                  250
+                </>
+              }
+              description="Red, white, and blue party supplies, decorations, balloons, and patriotic celebration essentials."
+              cta="Shop 4th of July"
+              secondaryCta="Patriotic collection"
+              backgroundClass="bg-[#0a1330]"
+            >
+              <video
+                ref={videoRef}
+                src={heroAmerica250Video.url}
+                poster={heroAmerica250}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                aria-label="America 250 and patriotic party collection"
+                className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
+              />
+            </HeroCard>
+          </div>
+
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
               href="/balloon-book"
