@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 import ProductCategorySection, {
   type CategoryProduct,
 } from "@/components/ProductCategorySection";
-import { useDbProducts, type DbProductSort } from "@/lib/woo/useDbProducts";
+import { useDbProducts, type DbQueryOpts } from "@/lib/woo/useDbProducts";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -18,7 +18,7 @@ type Props = {
   /** Number of products to fetch from the DB (default 10). */
   perPage?: number;
   /** Sort order passed to useDbProducts (default "featured"). */
-  sort?: DbProductSort;
+  sort?: DbQueryOpts["sort"];
   /** Shuffle the loaded products client-side before display. */
   shuffle?: boolean;
   /** Number of cards to render (defaults to perPage). */
@@ -42,9 +42,9 @@ function shuffleArray<T>(arr: T[]): T[] {
 
 /** Resolves the best display price from a raw WooCommerce product row. */
 function resolveDisplayPrice(p: {
-  sale_price?: string | null;
-  regular_price?: string | null;
-  price?: string | null;
+  sale_price?: string | number | null;
+  regular_price?: string | number | null;
+  price?: string | number | null;
 }): string {
   const sale = p.sale_price && Number(p.sale_price) > 0 ? Number(p.sale_price) : null;
   const reg = Number(p.regular_price ?? 0) || Number(p.price ?? 0) || 0;
