@@ -11,6 +11,9 @@ export const Stars = ({
   showNumber?: boolean;
   count?: number;
 }) => {
+  // Don't render empty star skeletons for unrated products — most of our
+  // catalog has no reviews yet, and ghost stars on every card look broken.
+  if (!rating || rating <= 0) return null;
   const rounded = Math.round(rating);
   return (
     <div className="flex items-center gap-1.5" aria-label={`Rated ${rating} out of 5`}>

@@ -9,7 +9,9 @@ import EmptyState from "@/components/shop/EmptyState";
 import CategoryCardsRail from "@/components/shop/CategoryCardsRail";
 import CategorySidebar from "@/components/shop/CategorySidebar";
 import DynamicFilterSidebar, { type DynamicFiltersState } from "@/components/shop/filters/DynamicFilterSidebar";
-import SidebarTabs from "@/components/shop/SidebarTabs";
+import ShopSidebar from "@/components/shop/ShopSidebar";
+import QuickLinksRail from "@/components/shop/QuickLinksRail";
+import { shopPageMetaFor } from "@/lib/shop/category-config";
 import FilterDrawer from "@/components/shop/filters/FilterDrawer";
 import SortDropdown, { type SortValue } from "@/components/shop/filters/SortDropdown";
 import ActiveFilterChips from "@/components/shop/filters/ActiveFilterChips";
@@ -274,10 +276,15 @@ const Shop = () => {
   };
 
   const isRoot = activePath.length === 0;
-  const title = activeLeaf ? activeLeaf.name : "Shop all products";
-  const intro = activeLeaf?.hint
-    ? activeLeaf.hint
-    : "Hand-picked party essentials, shipped fast. Filter by color, price, and offers to find exactly what you need for the moment.";
+  const pageMeta = useMemo(() => shopPageMetaFor(activePath), [activePath]);
+  const title = pageMeta.title ?? (activeLeaf ? activeLeaf.name : "Shop all products");
+  const intro =
+    activeLeaf?.hint ??
+    pageMeta.description ??
+    "Hand-picked party essentials, shipped fast. Filter by color, price, and offers to find exactly what you need for the moment.";
+  const searchPlaceholder =
+    pageMeta.searchPlaceholder ??
+    (activeLeaf ? `Search in ${activeLeaf.name}…` : "Search products or SKU…");
 
   const breadcrumbItems = [
     { label: "Home", href: "/" },
@@ -326,6 +333,11 @@ const Shop = () => {
                 <CategoryCardsRail activeSlug={activePath[0]} />
               </div>
             )}
+            {!isRoot && (
+              <div className="mt-5">
+                <QuickLinksRail activePath={activePath} />
+              </div>
+            )}
           </div>
         </section>
 
@@ -334,7 +346,7 @@ const Shop = () => {
             <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:gap-8">
               {/* Desktop sidebar */}
               <aside className="hidden lg:block">
-                <SidebarTabs
+                <ShopSidebar
                   activePath={activePath}
                   filters={filters}
                   setFilters={setFilters}
@@ -347,7 +359,7 @@ const Shop = () => {
               {/* Main column */}
               <div className="min-w-0">
                 {/* Toolbar: filter · count · search · sort */}
-                <div className="mb-5 overflow-hidden rounded-xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(20,20,30,0.04)]">
+                <div className="sticky top-16 z-20 mb-5 overflow-hidden rounded-xl border border-header-border/70 bg-card/95 backdrop-blur-md shadow-[0_1px_2px_rgba(20,20,30,0.04),0_10px_30px_-20px_rgba(20,20,30,0.18)]">
                   <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
                     <div className="flex items-center gap-3">
                       <FilterDrawer
@@ -390,11 +402,7 @@ const Shop = () => {
                           type="search"
                           value={searchInput}
                           onChange={(e) => setSearchInput(e.target.value)}
-                          placeholder={
-                            activeLeaf
-                              ? `Search in ${activeLeaf.name}…`
-                              : "Search products or SKU…"
-                          }
+                          placeholder={searchPlaceholder}
                           className="h-10 w-[220px] rounded-full border-header-border/80 pl-8 pr-8 text-[13px]"
                           aria-label="Search products in this category"
                         />
