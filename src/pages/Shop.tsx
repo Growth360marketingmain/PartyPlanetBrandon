@@ -364,9 +364,9 @@ const Shop = () => {
               {/* Main column */}
               <div className="min-w-0">
                 {/* Toolbar: filter · count · search · sort */}
-                <div className="sticky top-16 z-20 mb-5 overflow-hidden rounded-xl border border-header-border/70 bg-card/95 backdrop-blur-md shadow-[0_1px_2px_rgba(20,20,30,0.04),0_10px_30px_-20px_rgba(20,20,30,0.18)]">
-                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
-                    <div className="flex items-center gap-3">
+                <div className="sticky top-14 md:top-16 z-20 mb-4 md:mb-5 overflow-hidden rounded-xl border border-header-border/70 bg-card/95 backdrop-blur-md shadow-[0_1px_2px_rgba(20,20,30,0.04),0_10px_30px_-20px_rgba(20,20,30,0.18)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
+                    <div className="flex items-center gap-2 sm:gap-3">
                       <FilterDrawer
                         value={filters}
                         onChange={setFilters}
@@ -376,7 +376,7 @@ const Shop = () => {
                         facets={filteredFacetConfig}
                         loading={facetsLoading}
                       />
-                      <p className="text-[13px] text-foreground/65">
+                      <p className="hidden sm:block text-[13px] text-foreground/65">
                         {loading ? (
                           <span className="inline-block h-4 w-40 animate-pulse rounded bg-sage-soft/60 align-middle" />
                         ) : total === 0 ? (
@@ -397,6 +397,14 @@ const Shop = () => {
                         )}
                         {searchQuery && (
                           <> for &ldquo;<span className="font-medium text-foreground">{searchQuery}</span>&rdquo;</>
+                        )}
+                      </p>
+                      {/* Mobile: condensed count */}
+                      <p className="sm:hidden text-[12.5px] font-semibold text-foreground/75 tabular-nums">
+                        {loading ? (
+                          <span className="inline-block h-3.5 w-16 animate-pulse rounded bg-sage-soft/60 align-middle" />
+                        ) : (
+                          <>{total.toLocaleString()} {total === 1 ? "item" : "items"}</>
                         )}
                       </p>
                     </div>
