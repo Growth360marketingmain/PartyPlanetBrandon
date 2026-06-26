@@ -1,12 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
   BookOpen,
   ChevronDown,
   ClipboardList,
-  Sparkles,
 } from "lucide-react";
 
 import { iconForHub } from "@/lib/nav/hubIcons";
@@ -29,73 +27,56 @@ import costumeMask from "@/assets/costume-mask.png.asset.json";
 import partyPopper from "@/assets/party-popper.png.asset.json";
 
 /**
- * Premium desktop shop navigation driven live from Woo categories.
+ * Desktop shop navigation driven live from the Woo category tree.
  *
- * Improvements:
- * - More polished nav pill surface.
- * - Smoother menu open/close behavior.
- * - Better mega-menu layout and CTA card.
- * - Better focus states and safer viewport positioning.
- * - Cleaner category filtering and component structure.
+ * Goals:
+ * - Top-level hubs stay clean and scannable.
+ * - Mega menu opens smoothly on hover, focus, and click.
+ * - Dropdown is viewport-aware.
+ * - Hidden/internal Woo categories stay out of the public navigation.
  */
 
-const OPEN_DELAY = 45;
-const CLOSE_DELAY = 160;
-const PANEL_MAX_WIDTH = 1200;
-const VIEWPORT_PAD = 18;
+const OPEN_DELAY = 60;
+const CLOSE_DELAY = 140;
+const PANEL_MAX_WIDTH = 1180;
+const VIEWPORT_PAD = 16;
 const CHILD_COLUMNS = 3;
-const MAX_CHILDREN = 24;
+const MAX_CHILDREN = 21;
 const MAX_TOP_HUBS = 8;
 
 type FeaturedBackground = {
   url: string;
   bgColor: string;
-  headline?: string;
-  description?: string;
 };
 
 const FEATURED_BACKGROUNDS: Record<string, FeaturedBackground> = {
   "themes-occasions": {
     url: themesOccasionsBg.url,
     bgColor: "hsl(150, 30%, 95%)",
-    headline: "Shop by celebration",
-    description: "Find matching looks for showers, sports parties, graduations, and more.",
   },
   birthdays: {
     url: birthdaysBg.url,
     bgColor: "hsl(160, 15%, 94%)",
-    headline: "Build the perfect birthday",
-    description: "Themes, tableware, balloons, candles, and decorations in one place.",
   },
   "shop-by-color": {
     url: shopByColorBg.url,
     bgColor: "hsl(165, 15%, 93%)",
-    headline: "Match every detail",
-    description: "Shop plates, cups, napkins, decorations, and balloons by color.",
   },
   balloons: {
     url: balloonsBg.url,
     bgColor: "hsl(160, 18%, 94%)",
-    headline: "Balloon moments made easy",
-    description: "Custom bouquets, mylar balloons, latex colors, and balloon accessories.",
   },
   seasonal: {
     url: seasonalBg.url,
     bgColor: "hsl(210, 15%, 96%)",
-    headline: "Seasonal party favorites",
-    description: "Holiday supplies and decorations for what everyone is shopping now.",
   },
   "party-supplies": {
     url: partySuppliesBg.url,
     bgColor: "hsl(155, 18%, 94%)",
-    headline: "Every party essential",
-    description: "Tableware, favors, candles, bags, decorations, and hosting basics.",
   },
   costumes: {
     url: costumesBg.url,
     bgColor: "hsl(155, 10%, 96%)",
-    headline: "Costumes, wigs, masks & more",
-    description: "Find complete looks for Halloween, dress-up, events, and themed parties.",
   },
 };
 
@@ -126,6 +107,7 @@ function cleanName(value: string) {
 
 function chunkIntoColumns<T>(items: T[], columnCount: number) {
   const perColumn = Math.ceil(items.length / columnCount) || 1;
+
   return Array.from({ length: columnCount }, (_, index) =>
     items.slice(index * perColumn, (index + 1) * perColumn)
   );
@@ -175,7 +157,7 @@ export const GroupedShopNavBar = () => {
       viewportWidth - VIEWPORT_PAD * 2
     );
 
-    let left = rect.left + rect.width / 2 - panelWidth / 2;
+    let left = rect.left;
 
     if (left + panelWidth > viewportWidth - VIEWPORT_PAD) {
       left = viewportWidth - VIEWPORT_PAD - panelWidth;
@@ -196,12 +178,18 @@ export const GroupedShopNavBar = () => {
 
   const scheduleOpen = (slug: string) => {
     clearTimers();
-    openTimer.current = window.setTimeout(() => openMenu(slug), OPEN_DELAY);
+
+    openTimer.current = window.setTimeout(() => {
+      openMenu(slug);
+    }, OPEN_DELAY);
   };
 
   const scheduleClose = () => {
     clearTimers();
-    closeTimer.current = window.setTimeout(() => setOpenSlug(null), CLOSE_DELAY);
+
+    closeTimer.current = window.setTimeout(() => {
+      setOpenSlug(null);
+    }, CLOSE_DELAY);
   };
 
   useEffect(() => {
@@ -216,30 +204,31 @@ export const GroupedShopNavBar = () => {
     };
 
     window.addEventListener("keydown", handleKeyDown);
+
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   useEffect(() => {
     if (!openSlug) return;
 
-    const handleViewportChange = () => positionFor(openSlug);
+    const handleResize = () => positionFor(openSlug);
 
-    window.addEventListener("resize", handleViewportChange);
-    window.addEventListener("scroll", handleViewportChange, { passive: true });
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("scroll", handleResize, { passive: true });
 
     return () => {
-      window.removeEventListener("resize", handleViewportChange);
-      window.removeEventListener("scroll", handleViewportChange);
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("scroll", handleResize);
     };
   }, [openSlug]);
 
   return (
     <nav
       aria-label="Shop"
-      className="relative flex w-full items-center justify-between gap-2 rounded-full border border-[hsl(var(--nav-border))] bg-white/82 px-2 py-1.5 font-rounded shadow-[0_14px_34px_-22px_rgba(15,30,60,0.35),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur supports-[backdrop-filter]:bg-white/72"
+      className="flex w-full items-center justify-between gap-2 rounded-full border border-[hsl(var(--nav-border))] bg-[hsl(var(--nav-surface))] px-2 py-1.5 font-rounded shadow-[0_10px_30px_-14px_rgba(15,30,60,0.14),inset_0_1px_1px_rgba(255,255,255,0.6)]"
       onMouseLeave={scheduleClose}
     >
-      <ul className="flex min-w-0 items-center gap-0.5">
+      <ul className="flex min-w-0 items-center gap-0">
         {loading && hubs.length === 0 && (
           <NavStatusItem label="Loading catalog..." />
         )}
@@ -323,10 +312,10 @@ function HubTrigger({
         aria-expanded={isOpen}
         aria-haspopup={hasChildren ? "menu" : undefined}
         aria-label={`Open ${decodedName} menu`}
-        className={`group/trigger relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[12.5px] font-black tracking-[-0.01em] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/50 ${
+        className={`group/trigger relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[12.5px] font-extrabold tracking-[-0.005em] transition-[background-color,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/50 ${
           isOpen
-            ? "bg-[hsl(214,88%,52%)]/[0.11] text-[hsl(220,60%,12%)] shadow-[inset_0_0_0_1px_rgba(37,99,235,0.08)]"
-            : "text-[hsl(220,55%,18%)] hover:-translate-y-0.5 hover:bg-[hsl(var(--nav-surface-hover))] hover:text-[hsl(220,60%,12%)]"
+            ? "bg-[hsl(214,88%,52%)]/[0.10] text-[hsl(220,60%,12%)]"
+            : "text-[hsl(220,55%,18%)] hover:bg-[hsl(var(--nav-surface-hover))] hover:text-[hsl(220,60%,12%)]"
         }`}
       >
         {usesImageIcon ? (
@@ -335,18 +324,18 @@ function HubTrigger({
             alt=""
             aria-hidden="true"
             className={`h-[18px] w-[18px] object-contain transition-transform duration-200 ease-out ${
-              isOpen ? "scale-110" : "group-hover/trigger:scale-110"
+              isOpen ? "scale-105" : "group-hover/trigger:scale-105"
             }`}
           />
         ) : (
           <Icon
             className={`h-[15px] w-[15px] transition-[color,transform] duration-200 ease-out ${
               isOpen
-                ? "scale-110 text-sage"
-                : "text-[hsl(214,75%,45%)] group-hover/trigger:scale-110 group-hover/trigger:text-sage"
+                ? "scale-105 text-sage"
+                : "text-[hsl(214,75%,45%)] group-hover/trigger:scale-105 group-hover/trigger:text-sage"
             }`}
             aria-hidden="true"
-            strokeWidth={2.35}
+            strokeWidth={2.25}
           />
         )}
 
@@ -363,8 +352,8 @@ function HubTrigger({
 
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute -bottom-0.5 left-1/2 h-1 w-5 -translate-x-1/2 rounded-full bg-sage transition-all duration-200 ${
-            isOpen ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+          className={`pointer-events-none absolute -bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-sage transition-opacity duration-200 ${
+            isOpen ? "opacity-100" : "opacity-0"
           }`}
         />
       </button>
@@ -375,44 +364,30 @@ function HubTrigger({
 function StudioLinks() {
   return (
     <div className="flex shrink-0 items-center gap-2">
-      <StudioButton
+      <Link
         to="/balloon-book"
-        label="Balloon Book"
-        icon={<BookOpen className="h-[13px] w-[13px]" aria-hidden="true" strokeWidth={2.5} />}
-        className="bg-[linear-gradient(135deg,hsl(var(--primary)),hsl(var(--gold)))] shadow-[0_4px_14px_-3px_hsl(214,88%,52%/0.45)] hover:shadow-[0_8px_22px_-5px_hsl(214,88%,52%/0.55)]"
-      />
+        className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(135deg,hsl(var(--primary)),hsl(var(--gold)))] px-3.5 text-[11px] font-black uppercase tracking-[0.08em] text-white shadow-[0_4px_14px_-3px_hsl(214,88%,52%/0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_22px_-5px_hsl(214,88%,52%/0.55)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/60"
+      >
+        <BookOpen
+          className="h-[13px] w-[13px] transition-transform duration-200 group-hover:rotate-[-6deg]"
+          aria-hidden="true"
+          strokeWidth={2.5}
+        />
+        Balloon Book
+      </Link>
 
-      <StudioButton
+      <Link
         to="/balloon-menu"
-        label="Balloon Menu"
-        icon={<ClipboardList className="h-[13px] w-[13px]" aria-hidden="true" strokeWidth={2.5} />}
-        className="bg-[linear-gradient(135deg,hsl(var(--sage)),hsl(var(--party-green-deep)))] shadow-[0_4px_14px_-3px_hsl(158,58%,32%/0.45)] hover:shadow-[0_8px_22px_-5px_hsl(158,58%,32%/0.55)]"
-      />
+        className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(135deg,hsl(var(--sage)),hsl(var(--party-green-deep)))] px-3.5 text-[11px] font-black uppercase tracking-[0.08em] text-white shadow-[0_4px_14px_-3px_hsl(158,58%,32%/0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_22px_-5px_hsl(158,58%,32%/0.55)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/60"
+      >
+        <ClipboardList
+          className="h-[13px] w-[13px] transition-transform duration-200 group-hover:rotate-[6deg]"
+          aria-hidden="true"
+          strokeWidth={2.5}
+        />
+        Balloon Menu
+      </Link>
     </div>
-  );
-}
-
-function StudioButton({
-  to,
-  label,
-  icon,
-  className,
-}: {
-  to: string;
-  label: string;
-  icon: ReactNode;
-  className: string;
-}) {
-  return (
-    <Link
-      to={to}
-      className={`group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[11px] font-black uppercase tracking-[0.08em] text-white transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${className}`}
-    >
-      <span className="transition-transform duration-200 group-hover:rotate-[-5deg]">
-        {icon}
-      </span>
-      {label}
-    </Link>
   );
 }
 
@@ -440,7 +415,7 @@ function HubPanel({
     const rect = header?.getBoundingClientRect();
 
     if (rect) {
-      setTopPx(rect.bottom + 8);
+      setTopPx(rect.bottom + 6);
     }
   }, [isOpen, anchorLeft, hub?.slug]);
 
@@ -448,8 +423,7 @@ function HubPanel({
   const hiddenCount = hub ? Math.max(0, hub.children.length - children.length) : 0;
   const columns = chunkIntoColumns(children, CHILD_COLUMNS);
 
-  if (typeof document === "undefined") return null;
-  return createPortal(
+  return (
     <div
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
@@ -460,17 +434,16 @@ function HubPanel({
         top: topPx,
         left: anchorLeft,
         width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
-        transitionProperty: "opacity, transform, filter",
-        transitionDuration: isOpen ? "260ms" : "150ms",
+        transitionProperty: "opacity, transform",
+        transitionDuration: isOpen ? "240ms" : "160ms",
         transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
-        transformOrigin: "top center",
+        transformOrigin: "top left",
         opacity: isOpen ? 1 : 0,
-        transform: isOpen ? "translateY(0) scale(1)" : "translateY(-8px) scale(0.985)",
-        filter: isOpen ? "blur(0)" : "blur(2px)",
+        transform: isOpen ? "translateY(0) scale(1)" : "translateY(-4px) scale(0.99)",
         pointerEvents: isOpen ? "auto" : "none",
-        willChange: "opacity, transform, filter",
+        willChange: "opacity, transform",
       }}
-      className="fixed z-50 overflow-hidden rounded-[28px] border border-[rgba(6,37,74,0.07)] bg-white/95 text-foreground shadow-[0_34px_90px_-24px_rgba(3,26,54,0.28),0_8px_26px_-14px_rgba(3,26,54,0.14)] backdrop-blur-2xl supports-[backdrop-filter]:bg-white/88"
+      className="fixed z-50 overflow-hidden rounded-[22px] border border-[rgba(6,37,74,0.06)] bg-white/95 text-foreground shadow-[0_30px_80px_-20px_rgba(3,26,54,0.22),0_8px_24px_-12px_rgba(3,26,54,0.10)] backdrop-blur-xl supports-[backdrop-filter]:bg-white/85"
     >
       {hub && (
         <div className="grid grid-cols-12 gap-0 bg-white">
@@ -479,7 +452,7 @@ function HubPanel({
 
             {children.length > 0 ? (
               <div
-                className="grid gap-x-9 pt-5"
+                className="grid gap-x-10 pt-5"
                 style={{
                   gridTemplateColumns: `repeat(${CHILD_COLUMNS}, minmax(0, 1fr))`,
                 }}
@@ -500,7 +473,7 @@ function HubPanel({
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl bg-stone-50 p-5 text-sm text-foreground/55">
+              <div className="pt-6 text-sm text-foreground/55">
                 Browse all products in this category.
               </div>
             )}
@@ -509,7 +482,7 @@ function HubPanel({
               <Link
                 to={categoryHref(hub.slug)}
                 onClick={onClose}
-                className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-party-green/10 px-4 py-2 text-[12px] font-black uppercase tracking-[0.14em] text-party-green transition-all hover:-translate-y-0.5 hover:bg-party-green hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
+                className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-black uppercase tracking-[0.14em] text-[hsl(155,42%,38%)] transition-colors hover:text-[hsl(155,48%,28%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
               >
                 View {hiddenCount} more
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -522,8 +495,7 @@ function HubPanel({
           </aside>
         </div>
       )}
-    </div>,
-    document.body,
+    </div>
   );
 }
 
@@ -537,8 +509,7 @@ function HubPanelHeader({
   return (
     <div className="flex items-end justify-between gap-6 border-b border-[rgba(7,25,47,0.10)] pb-4">
       <div>
-        <p className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.26em] text-[hsl(155,42%,38%)]">
-          <Sparkles className="h-3 w-3" aria-hidden="true" />
+        <p className="text-[11px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
           Shop
         </p>
         <h4 className="mt-2 font-display text-[34px] font-black leading-[1.02] tracking-[-0.028em] text-[#07192f]">
@@ -549,7 +520,7 @@ function HubPanelHeader({
       <Link
         to={categoryHref(hub.slug)}
         onClick={onClose}
-        className="group/all inline-flex items-center gap-1.5 rounded-full bg-stone-50 px-4 py-2 text-[12px] font-black uppercase tracking-[0.14em] text-[hsl(155,42%,38%)] transition-all hover:-translate-y-0.5 hover:bg-party-green hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
+        className="group/all inline-flex items-center gap-1.5 border-b-2 border-[hsl(155,42%,38%)] pb-1 text-[12px] font-black uppercase tracking-[0.16em] text-[hsl(155,42%,38%)] transition-colors hover:text-[hsl(155,48%,28%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
       >
         View all
         <ArrowRight
@@ -578,19 +549,19 @@ function HubChildLink({
       <Link
         to={categoryHref(hub.slug, child.slug)}
         onClick={onClose}
-        className="group/link -mx-1 flex min-h-[42px] items-center gap-3 rounded-xl px-2 text-[14px] font-semibold text-[#07192f] transition-all duration-150 ease-out hover:bg-[hsl(155,42%,38%)]/[0.07] hover:text-[hsl(155,48%,28%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40"
+        className="group/link -mx-1 flex min-h-10 items-center gap-3 rounded-lg px-2 text-[14px] font-semibold text-[#07192f] transition-all duration-150 ease-out hover:bg-[hsl(155,42%,38%)]/[0.06] hover:text-[hsl(155,48%,28%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40"
       >
         <span
           aria-hidden="true"
-          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[hsl(155,42%,38%)]/[0.08] text-[hsl(155,42%,38%)] transition-all duration-150 group-hover/link:bg-[hsl(155,42%,38%)] group-hover/link:text-white"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-[hsl(155,42%,38%)]/70 transition-colors duration-150 group-hover/link:text-[hsl(155,48%,28%)]"
         >
-          <Icon className="h-[16px] w-[16px]" strokeWidth={2} />
+          <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
         </span>
 
         <span className="flex-1 truncate">{cleanName(child.name)}</span>
 
         {productCount > 0 && (
-          <span className="shrink-0 rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-bold tabular-nums text-[#7d8896] transition-colors group-hover/link:bg-white group-hover/link:text-[hsl(155,48%,28%)]">
+          <span className="shrink-0 text-[11.5px] font-semibold tabular-nums text-[#97a2af] transition-colors group-hover/link:text-[hsl(155,48%,28%)]/80">
             {productCount}
           </span>
         )}
@@ -608,13 +579,11 @@ function FeaturedCard({
 }) {
   const featured = getFeaturedBackground(hub.slug);
   const hubName = cleanName(hub.name);
-  const headline = featured.headline ?? `Everything you need for ${hubName.toLowerCase()}`;
-  const description =
-    featured.description ?? `Hand-picked ${hubName.toLowerCase()}, ready to shop online or pick up locally.`;
+  const hubNameLower = hubName.toLowerCase();
 
   return (
     <div
-      className="relative flex h-full min-h-[350px] flex-col justify-between overflow-hidden rounded-[24px] p-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]"
+      className="relative flex h-full min-h-[340px] flex-col justify-between overflow-hidden rounded-[18px] p-7"
       style={{
         backgroundColor: featured.bgColor,
         backgroundImage: `url(${featured.url})`,
@@ -625,7 +594,7 @@ function FeaturedCard({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.90)_0%,rgba(255,255,255,0.64)_34%,rgba(255,255,255,0.05)_62%,rgba(7,25,47,0.22)_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.85)_0%,rgba(255,255,255,0.55)_32%,rgba(255,255,255,0)_55%,rgba(7,25,47,0.18)_100%)]"
       />
 
       <div className="relative z-10">
@@ -633,19 +602,19 @@ function FeaturedCard({
           Featured
         </p>
 
-        <h3 className="mt-2 font-display text-[24px] font-black leading-[1.15] tracking-[-0.025em] text-[#07192f]">
-          {headline}
+        <h3 className="mt-2 font-display text-[22px] font-black leading-[1.2] tracking-[-0.02em] text-[#07192f]">
+          Everything you need for {hubNameLower}
         </h3>
 
-        <p className="mt-3 max-w-[260px] text-[13px] leading-[1.55] text-[#5d6b7c]">
-          {description}
+        <p className="mt-3 text-[13px] leading-[1.55] text-[#5d6b7c]">
+          Hand-picked {hubNameLower}, ready to shop online or pick up locally.
         </p>
       </div>
 
       <Link
         to={categoryHref(hub.slug)}
         onClick={onClose}
-        className="group/cta relative z-10 mt-8 inline-flex h-12 w-full items-center justify-between gap-2 rounded-full bg-[linear-gradient(135deg,hsl(158,48%,18%),hsl(158,52%,12%))] px-5 text-[12px] font-black uppercase tracking-[0.14em] text-white shadow-[0_12px_26px_hsl(158_50%_15%/0.30)] transition-all hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/60"
+        className="group/cta relative z-10 mt-8 inline-flex h-12 w-full items-center justify-between gap-2 rounded-full bg-[linear-gradient(135deg,hsl(158,48%,18%),hsl(158,52%,12%))] px-5 text-[12px] font-black uppercase tracking-[0.14em] text-white shadow-[0_10px_24px_hsl(158_50%_15%/0.28)] transition-all hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/60"
       >
         Shop {hubName}
         <ArrowRight

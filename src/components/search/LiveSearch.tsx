@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -67,7 +67,7 @@ function useOnOutsidePress({
   onOutsidePress,
 }: {
   enabled: boolean;
-  ref: RefObject<HTMLElement>;
+  ref: React.RefObject<HTMLElement>;
   onOutsidePress: () => void;
 }) {
   useEffect(() => {
@@ -180,7 +180,7 @@ export const LiveSearch = ({
     setRecent(pushRecent(cleaned));
   };
 
-  const submitSearch = (event?: FormEvent) => {
+  const submitSearch = (event?: React.FormEvent) => {
     event?.preventDefault();
 
     const cleaned = trimmedQuery;
@@ -203,7 +203,7 @@ export const LiveSearch = ({
     close();
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Escape") {
       close();
       inputRef.current?.blur();
@@ -630,7 +630,7 @@ function Dropdown({
   children,
   id,
 }: {
-  children: ReactNode;
+  children: React.ReactNode;
   id?: string;
 }) {
   return (
