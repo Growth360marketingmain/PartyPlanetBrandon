@@ -1,33 +1,32 @@
 import { Link, useLocation } from "react-router-dom";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { categoryHref, type Category } from "@/config/catalog";
 import { useHydratedCatalog, findChainIn } from "@/lib/woo/useWooCategories";
+import { useDragScroll } from "@/hooks/useDragScroll";
 import { cn } from "@/lib/utils";
 
 /**
  * Horizontal chip rail of quick links for the current category context.
- *
- *  - On a top-level dept (/shop/balloons)     → that dept's child slugs
- *  - On a subcategory (/shop/balloons/latex)  → sibling slugs of the leaf
- *  - Always prepended with an "All <dept>" chip pointing at the top page
- *
- * Renders nothing when there are no chips to show (e.g. site root /shop or
- * a single-child branch).
+ * - Drag-to-scroll on desktop, native momentum on touch.
+ * - Edge fades + floating arrows reveal only when there's overflow.
+ * - Active chip auto-centers on mount / route change.
  */
 export const QuickLinksRail = ({ activePath }: { activePath: string[] }) => {
   const { pathname } = useLocation();
   const { catalog } = useHydratedCatalog();
-  const scrollerRef = useRef<HTMLDivElement>(null);
+  const { scrollerRef, dragHandlers } = useDragScroll();
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);
 
-  const { chips, allHref, allLabel } = useMemo(() => {
-    if (!activePath.length) return { chips: [] as Category[], allHref: "", allLabel: "" };
+  const { chips, allHref, allLabel, baseChain } = useMemo(() => {
+    if (!activePath.length) {
+      return { chips: [] as Category[], allHref: "", allLabel: "", baseChain: [] as string[] };
+    }
     const chain = findChainIn(catalog, activePath);
-    if (!chain.length) return { chips: [] as Category[], allHref: "", allLabel: "" };
-
-    // If the current node has children, show them. Otherwise show siblings.
+    if (!chain.length) {
+      return { chips: [] as Category[], allHref: "", allLabel: "", baseChain: [] as string[] };
+    }
     const leaf = chain[chain.length - 1];
     const parent = chain[chain.length - 2];
     let parentChain: string[];
@@ -39,74 +38,48 @@ export const QuickLinksRail = ({ activePath }: { activePath: string[] }) => {
       parentChain = activePath.slice(0, -1);
       children = parent.children;
     } else {
-      return { chips: [] as Category[], allHref: "", allLabel: "" };
+      return { chips: [] as Category[], allHref: "", allLabel: "", baseChain: [] as string[] };
     }
-
     return {
       chips: children,
       allHref: categoryHref(...parentChain),
       allLabel: `All ${(leaf.children?.length ? leaf : parent!).name}`,
+      baseChain: parentChain,
     };
-    // Re-compute when the catalog or path changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [catalog, activePath.join("/")]);
 
-  if (chips.length < 2) return null;
+  const updateBounds = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setCanLeft(el.scrollLeft > 4);
+    setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, [scrollerRef]);
 
-  const baseChain = leafHasChildren(chips, activePath, catalog)
-    ? activePath
-    : activePath.slice(0, -1);
-
-  return (
-    <RailShell scrollerRef={scrollerRef} canLeft={canLeft} canRight={canRight} setCanLeft={setCanLeft} setCanRight={setCanRight}>
-      <ChipLink href={allHref} active={pathname === allHref} label={allLabel} />
-      {chips.map((c) => {
-        const href = categoryHref(...baseChain, c.slug);
-        return (
-          <ChipLink
-            key={c.slug}
-            href={href}
-            active={pathname === href}
-            label={c.name}
-          />
-        );
-      })}
-    </RailShell>
-  );
-};
-
-function RailShell({
-  children,
-  scrollerRef,
-  canLeft,
-  canRight,
-  setCanLeft,
-  setCanRight,
-}: {
-  children: React.ReactNode;
-  scrollerRef: React.RefObject<HTMLDivElement>;
-  canLeft: boolean;
-  canRight: boolean;
-  setCanLeft: (v: boolean) => void;
-  setCanRight: (v: boolean) => void;
-}) {
-  // Track scroll bounds so fade masks + arrows reflect reality.
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
-    const update = () => {
-      setCanLeft(el.scrollLeft > 4);
-      setCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-    };
-    update();
-    el.addEventListener("scroll", update, { passive: true });
-    const ro = new ResizeObserver(update);
+    updateBounds();
+    el.addEventListener("scroll", updateBounds, { passive: true });
+    const ro = new ResizeObserver(updateBounds);
     ro.observe(el);
     return () => {
-      el.removeEventListener("scroll", update);
+      el.removeEventListener("scroll", updateBounds);
       ro.disconnect();
     };
-  }, [scrollerRef, setCanLeft, setCanRight]);
+  }, [scrollerRef, updateBounds, chips.length]);
+
+  // Center the active chip on route change.
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const active = el.querySelector<HTMLElement>("[data-active='true']");
+    if (!active) return;
+    const target = active.offsetLeft - (el.clientWidth - active.clientWidth) / 2;
+    el.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
+  }, [pathname, scrollerRef, chips.length]);
+
+  if (chips.length < 2) return null;
 
   const scrollBy = (dx: number) => {
     scrollerRef.current?.scrollBy({ left: dx, behavior: "smooth" });
@@ -114,29 +87,29 @@ function RailShell({
 
   return (
     <div className="relative -mx-3 sm:mx-0 group/rail">
-      {/* Left fade */}
+      {/* Edge fades */}
       <div
         aria-hidden
         className={cn(
-          "pointer-events-none absolute left-0 top-0 bottom-0 w-16 z-10 bg-gradient-to-r from-card via-card/80 to-transparent transition-opacity duration-300",
+          "pointer-events-none absolute left-0 top-0 bottom-0 w-12 md:w-20 z-10 bg-gradient-to-r from-card via-card/85 to-transparent transition-opacity duration-300",
           canLeft ? "opacity-100" : "opacity-0",
         )}
       />
-      {/* Right fade */}
       <div
         aria-hidden
         className={cn(
-          "pointer-events-none absolute right-0 top-0 bottom-0 w-16 z-10 bg-gradient-to-l from-card via-card/80 to-transparent transition-opacity duration-300",
+          "pointer-events-none absolute right-0 top-0 bottom-0 w-12 md:w-20 z-10 bg-gradient-to-l from-card via-card/85 to-transparent transition-opacity duration-300",
           canRight ? "opacity-100" : "opacity-0",
         )}
       />
-      {/* Arrows (desktop only) */}
+
+      {/* Arrows (desktop) */}
       <button
         type="button"
         aria-label="Scroll categories left"
-        onClick={() => scrollBy(-280)}
+        onClick={() => scrollBy(-320)}
         className={cn(
-          "hidden md:flex absolute left-2 top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full border border-header-border/60 bg-card/90 backdrop-blur-md text-foreground/70 shadow-[0_4px_18px_-6px_rgba(0,0,0,0.15)] transition-all duration-300 hover:text-foreground hover:border-sage/70 hover:bg-card hover:scale-110 hover:shadow-[0_8px_24px_-8px_hsl(var(--sage)/0.35)] active:scale-95",
+          "hidden md:flex absolute left-1 top-1/2 -translate-y-1/2 z-20 h-9 w-9 items-center justify-center rounded-full border border-header-border/70 bg-card/95 backdrop-blur text-foreground/70 shadow-[0_4px_14px_-4px_rgba(0,0,0,0.18)] transition-all duration-200 hover:text-foreground hover:border-sage hover:bg-card hover:scale-105 active:scale-95",
           canLeft ? "opacity-100" : "opacity-0 pointer-events-none",
         )}
       >
@@ -145,23 +118,36 @@ function RailShell({
       <button
         type="button"
         aria-label="Scroll categories right"
-        onClick={() => scrollBy(280)}
+        onClick={() => scrollBy(320)}
         className={cn(
-          "hidden md:flex absolute right-2 top-1/2 -translate-y-1/2 z-20 h-10 w-10 items-center justify-center rounded-full border border-header-border/60 bg-card/90 backdrop-blur-md text-foreground/70 shadow-[0_4px_18px_-6px_rgba(0,0,0,0.15)] transition-all duration-300 hover:text-foreground hover:border-sage/70 hover:bg-card hover:scale-110 hover:shadow-[0_8px_24px_-8px_hsl(var(--sage)/0.35)] active:scale-95",
+          "hidden md:flex absolute right-1 top-1/2 -translate-y-1/2 z-20 h-9 w-9 items-center justify-center rounded-full border border-header-border/70 bg-card/95 backdrop-blur text-foreground/70 shadow-[0_4px_14px_-4px_rgba(0,0,0,0.18)] transition-all duration-200 hover:text-foreground hover:border-sage hover:bg-card hover:scale-105 active:scale-95",
           canRight ? "opacity-100" : "opacity-0 pointer-events-none",
         )}
       >
         <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
       </button>
+
       <div
         ref={scrollerRef}
-        className="flex gap-2.5 overflow-x-auto px-4 sm:px-2 md:px-14 py-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden scroll-smooth snap-x snap-proximity"
+        {...dragHandlers}
+        className="flex flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain px-4 sm:px-3 md:px-12 py-1.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden snap-x snap-proximity cursor-grab active:cursor-grabbing select-none"
       >
-        {children}
+        <ChipLink href={allHref} active={pathname === allHref} label={allLabel} />
+        {chips.map((c) => {
+          const href = categoryHref(...baseChain, c.slug);
+          return (
+            <ChipLink
+              key={c.slug}
+              href={href}
+              active={pathname === href}
+              label={c.name}
+            />
+          );
+        })}
       </div>
     </div>
   );
-}
+};
 
 const ChipLink = ({
   href,
@@ -174,25 +160,17 @@ const ChipLink = ({
 }) => (
   <Link
     to={href}
+    data-active={active || undefined}
+    draggable={false}
     className={cn(
-      "shrink-0 snap-start inline-flex items-center rounded-full border px-4 py-2 text-[13px] font-semibold tracking-[0.01em] whitespace-nowrap transition-all duration-300 ease-out",
+      "flex-none w-auto snap-start inline-flex items-center justify-center rounded-full border px-3.5 py-1.5 text-[12.5px] sm:text-[13px] font-semibold tracking-[0.005em] leading-none whitespace-nowrap transition-colors duration-200 ease-out outline-none focus-visible:ring-2 focus-visible:ring-sage/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card",
       active
-        ? "border-sage bg-gradient-to-b from-sage to-sage/90 text-sage-foreground shadow-[0_8px_20px_-8px_hsl(var(--sage)/0.6),inset_0_1px_0_0_rgba(255,255,255,0.18)] -translate-y-0.5"
-        : "border-header-border/60 bg-card text-foreground/75 hover:border-sage/60 hover:text-foreground hover:bg-sage-soft/50 hover:-translate-y-0.5 hover:shadow-[0_6px_16px_-8px_hsl(var(--sage)/0.4)] active:translate-y-0",
+        ? "border-sage bg-sage text-sage-foreground shadow-[0_4px_14px_-4px_hsl(var(--sage)/0.55)]"
+        : "border-header-border/60 bg-card text-foreground/75 hover:border-sage/70 hover:text-foreground hover:bg-sage-soft/40",
     )}
   >
     {label}
   </Link>
 );
-
-function leafHasChildren(
-  chips: Category[],
-  activePath: string[],
-  catalog: Category[],
-): boolean {
-  const chain = findChainIn(catalog, activePath);
-  const leaf = chain[chain.length - 1];
-  return !!leaf?.children?.length && leaf.children === chips;
-}
 
 export default QuickLinksRail;
