@@ -1,4 +1,5 @@
 import { Sparkles, Truck, Clock } from "lucide-react";
+import balloonGuy from "@/assets/balloon-guy.png.asset.json";
 
 /**
  * Two editorial promo cards — distinct personalities, no CTAs.
