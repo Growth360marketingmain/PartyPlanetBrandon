@@ -39,24 +39,23 @@ export const ShopSidebar = ({
   }, [filters]);
 
   return (
-    <div className="sticky top-24 flex flex-col gap-4">
-      {/* Section 1 — Shop by Category. Bounded so a long tree never buries filters. */}
-      <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(20,20,30,0.04),0_18px_40px_-22px_rgba(20,20,30,0.12)]">
+    <div
+      className="sticky top-24 flex max-h-[calc(100vh-7rem)] flex-col gap-4 overflow-y-auto pr-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/10 hover:[&::-webkit-scrollbar-thumb]:bg-foreground/20"
+    >
+      {/* Section 1 — Shop by Category */}
+      <section className="overflow-hidden rounded-2xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(20,20,30,0.04),0_18px_40px_-22px_rgba(20,20,30,0.12)]">
         <SectionHeader
           icon={<LayoutGrid className="h-3.5 w-3.5" />}
           label="Shop by Category"
           hint="Browse the store"
         />
-        <div
-          className="min-h-0 overflow-y-auto px-4 py-4 sm:px-5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/15 hover:[&::-webkit-scrollbar-thumb]:bg-foreground/25"
-          style={{ maxHeight: "min(48vh, 520px)" }}
-        >
+        <div className="px-4 py-4 sm:px-5">
           <CategorySidebar activePath={activePath} />
         </div>
       </section>
 
       {/* Section 2 — Refine Results */}
-      <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(20,20,30,0.04),0_18px_40px_-22px_rgba(20,20,30,0.12)]">
+      <section className="overflow-hidden rounded-2xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(20,20,30,0.04),0_18px_40px_-22px_rgba(20,20,30,0.12)]">
         <SectionHeader
           icon={<SlidersHorizontal className="h-3.5 w-3.5" />}
           label="Refine Results"
@@ -75,10 +74,7 @@ export const ShopSidebar = ({
             </button>
           </div>
         )}
-        <div
-          className="min-h-0 overflow-y-auto px-4 py-4 sm:px-5 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/15 hover:[&::-webkit-scrollbar-thumb]:bg-foreground/25"
-          style={{ maxHeight: "min(60vh, 720px)" }}
-        >
+        <div className="px-4 py-4 sm:px-5">
           <DynamicFilterSidebar
             facets={facets}
             value={filters}
