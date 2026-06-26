@@ -355,6 +355,23 @@ const Checkout = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isShip, canFetchShipping, addressKey]);
 
+  // Auto-fetch delivery quote when address is complete + delivery method selected.
+  const canQuoteDelivery =
+    isDelivery &&
+    form.address1.trim().length > 0 &&
+    form.city.trim().length > 0 &&
+    /^[A-Za-z]{2}$/.test(form.state.trim()) &&
+    /^\d{5}$/.test(form.postcode);
+  useEffect(() => {
+    if (!canQuoteDelivery) return;
+    if (quote && quote.addressKey === addressKey) return;
+    const handle = window.setTimeout(() => {
+      getQuote();
+    }, 600);
+    return () => window.clearTimeout(handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canQuoteDelivery, addressKey]);
+
   const getQuote = async () => {
     setQuoteError(null);
     const street = form.address1.trim();
