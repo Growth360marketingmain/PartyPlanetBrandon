@@ -9,6 +9,7 @@ import {
 } from "react";
 import { CART_STORAGE_KEY } from "./config";
 import type { CartItem } from "./types";
+import { toast } from "sonner";
 
 interface CartContextValue {
   items: CartItem[];
@@ -108,7 +109,24 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       if (startQty <= 0) return prev;
       return [...prev, { ...incoming, quantity: startQty }];
     });
-    setIsOpen(true);
+    // Mobile-first feedback: show a lightweight mini-cart toast instead of
+    // auto-opening the full cart drawer (which is jarring on phones).
+    // Desktop users still get a quick toast and can click "View cart".
+    const isCoarsePointer =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(pointer: coarse)").matches;
+    toast.success(`Added to cart — ${incoming.name}`, {
+      description: `$${incoming.price.toFixed(2)}`,
+      duration: 3200,
+      action: {
+        label: "View cart",
+        onClick: () => setIsOpen(true),
+      },
+    });
+    if (!isCoarsePointer) {
+      // Keep legacy desktop UX: open the drawer for fast checkout.
+      setIsOpen(true);
+    }
   }, []);
 
   const updateQuantity: CartContextValue["updateQuantity"] = useCallback(
