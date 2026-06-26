@@ -1,122 +1,89 @@
-# Shop Page Redesign Plan
+# Site-Wide Product Normalization Layer
 
-Goal: one reusable category-page template that cleanly separates **browsing** (move around the store) from **refining** (narrow this page), works the same across Costumes, Balloons, Party Supplies, Tableware, Seasonal, Themes, and Shop by Color, and feels great on mobile.
+Build a clean shopping data layer in Supabase that sits between messy WooCommerce data and the customer-facing site. Woo stays untouched. Every filter, category page, search, and "Shop by X" page reads from clean, approved fields only.
 
----
-
-## 1. New page structure (desktop)
+## Architecture
 
 ```text
-Breadcrumbs
-─────────────────────────────────────────────
-CATEGORY HERO
-  Title  ·  short description  ·  product count
-  Popular quick links (chips: subcategories of THIS dept)
-─────────────────────────────────────────────
-STICKY SHOP TOOLBAR
-  Showing 1–16 of N    [Search this category]    [Sort ▾]
-─────────────────────────────────────────────
-[ LEFT SIDEBAR ]                       [ PRODUCT GRID ]
-  Shop by Category                       Active filter chips row
-    Costumes                             4 / 3 / 2 / 2 columns
-    Balloons                             Consistent card height
-    Party Supplies                       "Choose Options" when variants
-    Shop by Color                        "Quick Add" when simple
-    Themes & Occasions
-    Seasonal & Holiday
-
-  Current Dept Subcategories
-    (only the dept you're in)
-
-  Refine Results
-    Category-specific filters only
-    (availability, price, color, size, etc.)
+WooCommerce (raw, messy)
+        │
+        ▼
+products (existing raw mirror)  ──►  classify-product engine  ──►  products_clean
+                                              ▲                          │
+                              filter_taxonomy ┤                          ▼
+                       product_filter_overrides┘             Frontend (Shop, Search,
+                                                              Filters, Shop by Color)
 ```
 
-## 2. New page structure (mobile)
+Priority order for every clean field:
+1. Manual override (`product_filter_overrides`)
+2. Approved cleaned data (locked rows)
+3. Rule engine result
+4. Raw Woo fallback (only if nothing else matches)
 
-```text
-Breadcrumbs
-Category title + short desc
-Horizontal scroll chips (subcategories)
-Sticky toolbar: [Search] [Filter] [Sort]
-Active filter chips
-Product grid (2 col)
-Bottom-drawer filter sheet:
-  Category · Availability · Color · Size · Price · Theme · Type
-  [Clear All]            [Show N Products]
-```
+## Phased rollout
 
-No visible sidebar on mobile. Filters live in a bottom sheet.
+This is too large for one turn. Shipping in 4 phases so each is testable.
 
----
+### Phase 1 — Foundation (this build)
+Schema, taxonomy seed, rules engine, override system, sync hook. No frontend changes — site looks identical. You verify cleaned data via SQL spot checks.
 
-## 3. Sidebar: kill the Browse/Refine tab toggle
+### Phase 2 — Frontend cutover
+Shop/category/search/Shop-by-Color/filter sidebar all switch to `products_clean` + `filter_taxonomy`. Old raw-tag filter code removed.
 
-Replace the tab switcher with two always-visible sections:
+### Phase 3 — Admin dashboard `/admin/product-cleanup`
+All tabs (Needs Review, Missing Color, Wrong Category Suspected, Conflicting Filters, Low Confidence, Approved, etc.). Approve / Edit / Ignore / Hide actions wired to `product_filter_overrides`.
 
-- **Shop by Category** — top-level departments only, plus current dept's subcategories expanded underneath.
-- **Refine Results** — filters scoped to the current department (see §5).
-
-## 4. Category hero with quick links
-
-Per-department title, description, and chip set. Examples already specified by the user (Costumes / Balloons / Party Supplies / Tableware / Seasonal / Themes / Shop by Color). Driven by a small config map keyed by category slug, with sensible default for any uncategorized hub.
-
-## 5. Category-specific filters
-
-Filter list comes from a per-department config so customers only see what matters:
-
-- **Balloons:** Type, Color, Size, Occasion, Inflation, Availability, Price
-- **Party Supplies:** Type, Color, Theme, Occasion, Material, Pack Size, Price
-- **Costumes:** Audience, Size, Type, Theme, Character, Price
-- **Shop by Color:** Type, Color, Material, Pack Size, Price
-- **Seasonal:** Holiday, Type, Color, Theme, Price
-
-## 6. Sticky toolbar
-
-Slim sticky row: count · search · sort (desktop) / search + filter + sort (mobile). Search placeholder changes per page ("Search in Costumes…", "Search balloons…", etc.).
-
-## 7. Active filter chips
-
-Row directly above the grid showing each active filter as a removable chip, plus **Clear All**.
-
-## 8. Product card polish
-
-- Uniform image aspect ratio (square), `object-cover`
-- Name clamped to 2 lines
-- Remove empty star ratings
-- Stock badge inline near price
-- Button: **Quick Add** for simple products, **Choose Options** for variable products
-- Grid: 4 / 3 / 2 / 2 columns at lg / md / sm / xs
+### Phase 4 — AI assist + category-specific filter configs
+Lovable AI fallback for low-confidence products. Per-category filter visibility (Balloons → balloon_type/size, Costumes → audience/size, etc.).
 
 ---
 
-## Technical notes (for the dev side)
+## Phase 1 details (what gets built now)
 
-Files to edit / add:
+### Tables
 
-- `src/pages/Shop.tsx` — orchestrate hero, toolbar, sidebar, grid; use new components.
-- `src/components/shop/CategoryHero.tsx` *(new)* — title, desc, quick-link chips, count.
-- `src/components/shop/ShopToolbar.tsx` *(new)* — sticky search + sort + (mobile) filter button.
-- `src/components/shop/ShopSidebar.tsx` — drop tab toggle; render `<CategorySidebarSection />` + `<RefineSidebarSection />` stacked.
-- `src/components/shop/ActiveFilterChips.tsx` *(new)* — render active filters from URL state.
-- `src/components/shop/MobileFilterDrawer.tsx` *(new or refactor)* — bottom-sheet via shadcn `Sheet side="bottom"`.
-- `src/components/shop/ProductCard.tsx` — uniform image, clamp name, kill empty stars, Quick Add vs Choose Options.
-- `src/lib/shop/category-config.ts` *(new)* — single source of truth keyed by slug:
-  ```ts
-  { title, description, quickLinks: [...], filters: [...], searchPlaceholder }
-  ```
+**`products_clean`** — one row per Woo product. Every `clean_*` field from your spec: primary_category, subcategory, category_path, secondary_categories, product_type, color_family, theme, occasion, character, audience, size, material, pack_size, shape, brand, holiday, sport, team, balloon_type, balloon_size, inflation_eligible, pickup_eligible, shipping_eligible, delivery_eligible, price_range, availability_status, search_keywords, confidence_score, needs_review, review_reason, is_approved, hidden_from_filters, last_cleaned_at.
 
-State stays in URL params (already in place) so the toolbar, chips, sidebar, and drawer all read/write the same source.
+**`filter_taxonomy`** — locked approved values per filter group. Seeded exactly from your spec: 8 categories, 27 product types, 21 colors, 13 occasions, 18 themes, 11 audiences, 13 sizes, 10 materials, 14 pack sizes, 12 balloon types, 10 balloon sizes. Frontend only renders values present here.
 
-No backend or WooCommerce changes. Business logic (fulfillment, bouquet rules, inflation) untouched.
+**`product_filter_overrides`** — `(woo_product_id, field_name, override_value, note)`. Survives every Woo resync.
+
+**`classification_rules`** — pattern → field → value → priority → confidence_weight. Tunable without code changes.
+
+Skipping a separate `products_raw` — the existing `products` table already mirrors Woo. `products_clean` joins on `woo_product_id`.
+
+### Rules engine (`supabase/functions/classify-product`)
+
+Per product:
+1. Load overrides → fill those fields first, mark locked.
+2. Run rules against title → short_description → woo attributes → woo categories → woo tags (priority order).
+3. Normalize matches against `filter_taxonomy`. Unknown values discarded, never invented.
+4. Score confidence per field. Conflicting signals → `needs_review = true` with `review_reason`.
+5. Compute fulfillment eligibility from existing rules (inflated mylar = pickup only, bagged latex = ship/pickup no delivery, bouquets = pickup/delivery only).
+6. Compute `price_range` bucket + `availability_status` from stock.
+7. Build `search_keywords` from clean fields + character + theme + occasion.
+
+Color detection priority: title → Woo color attribute → tags → categories. ≥3 distinct color signals → `Multicolor`. 2 conflicting → flag review.
+
+### Sync integration
+- `woo-sync-runner` triggers classification per product after upsert.
+- Backfill function reclassifies the entire catalog on demand.
+- Override-protected fields never overwritten.
 
 ---
 
-## Rollout
+## What you see after Phase 1
+- Tables populated for all ~8,600 products.
+- SQL spot-check report of 20 sample products so you can confirm the classifier.
+- Zero customer-visible changes.
 
-1. Add `category-config.ts` + `CategoryHero` + `ShopToolbar` + `ActiveFilterChips`.
-2. Refactor `ShopSidebar` (remove tab toggle, split into two sections, scope subcategories to current dept).
-3. Build `MobileFilterDrawer` and wire toolbar buttons.
-4. Polish `ProductCard` (uniform images, kill empty stars, Quick Add vs Choose Options).
-5. Verify on Shop root, a department (Balloons), a subcategory (Latex), and mobile viewport via Playwright screenshots.
+Then we move to Phase 2 cutover.
+
+## Out of scope for Phase 1
+- Admin dashboard UI (Phase 3).
+- AI fallback (Phase 4).
+- Removing existing filter code (Phase 2).
+- Category-specific filter configs (Phase 4).
+
+Approve this and I ship Phase 1.

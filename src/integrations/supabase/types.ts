@@ -731,6 +731,48 @@ export type Database = {
         }
         Relationships: []
       }
+      classification_rules: {
+        Row: {
+          confidence_weight: number | null
+          created_at: string | null
+          field_name: string
+          id: string
+          is_active: boolean | null
+          match_value: string
+          notes: string | null
+          pattern: string
+          priority: number | null
+          source_field: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          confidence_weight?: number | null
+          created_at?: string | null
+          field_name: string
+          id?: string
+          is_active?: boolean | null
+          match_value: string
+          notes?: string | null
+          pattern: string
+          priority?: number | null
+          source_field?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          confidence_weight?: number | null
+          created_at?: string | null
+          field_name?: string
+          id?: string
+          is_active?: boolean | null
+          match_value?: string
+          notes?: string | null
+          pattern?: string
+          priority?: number | null
+          source_field?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       classification_runs: {
         Row: {
           created_at: string
@@ -851,6 +893,48 @@ export type Database = {
           window_end?: string
           window_start?: string
           woo_order_id?: string | null
+        }
+        Relationships: []
+      }
+      filter_taxonomy: {
+        Row: {
+          applies_to_category: string[] | null
+          created_at: string | null
+          display_label: string
+          filter_group: string
+          filter_value: string
+          id: string
+          is_active: boolean | null
+          parent_value: string | null
+          slug: string
+          sort_order: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          applies_to_category?: string[] | null
+          created_at?: string | null
+          display_label: string
+          filter_group: string
+          filter_value: string
+          id?: string
+          is_active?: boolean | null
+          parent_value?: string | null
+          slug: string
+          sort_order?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          applies_to_category?: string[] | null
+          created_at?: string | null
+          display_label?: string
+          filter_group?: string
+          filter_value?: string
+          id?: string
+          is_active?: boolean | null
+          parent_value?: string | null
+          slug?: string
+          sort_order?: number | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -1007,6 +1091,42 @@ export type Database = {
           occurrences?: number | null
           raw_value?: string | null
           resolved?: boolean | null
+        }
+        Relationships: []
+      }
+      product_filter_overrides: {
+        Row: {
+          created_at: string | null
+          created_by: string | null
+          field_name: string
+          id: string
+          note: string | null
+          override_array: string[] | null
+          override_value: string | null
+          updated_at: string | null
+          woo_product_id: number
+        }
+        Insert: {
+          created_at?: string | null
+          created_by?: string | null
+          field_name: string
+          id?: string
+          note?: string | null
+          override_array?: string[] | null
+          override_value?: string | null
+          updated_at?: string | null
+          woo_product_id: number
+        }
+        Update: {
+          created_at?: string | null
+          created_by?: string | null
+          field_name?: string
+          id?: string
+          note?: string | null
+          override_array?: string[] | null
+          override_value?: string | null
+          updated_at?: string | null
+          woo_product_id?: number
         }
         Relationships: []
       }
@@ -1498,6 +1618,135 @@ export type Database = {
           updated_at?: string | null
           variation_sizes?: string[] | null
           woo_id?: number | null
+        }
+        Relationships: []
+      }
+      products_clean: {
+        Row: {
+          clean_audience: string | null
+          clean_availability_status: string | null
+          clean_balloon_size: string | null
+          clean_balloon_type: string | null
+          clean_brand: string | null
+          clean_category_path: string | null
+          clean_character: string | null
+          clean_color_family: string | null
+          clean_color_secondary: string[] | null
+          clean_delivery_eligible: boolean | null
+          clean_holiday: string | null
+          clean_inflation_eligible: boolean | null
+          clean_material: string | null
+          clean_occasion: string | null
+          clean_pack_size: string | null
+          clean_pickup_eligible: boolean | null
+          clean_price_range: string | null
+          clean_primary_category: string | null
+          clean_product_type: string | null
+          clean_search_keywords: string | null
+          clean_secondary_categories: string[] | null
+          clean_shape: string | null
+          clean_shipping_eligible: boolean | null
+          clean_size: string | null
+          clean_sport: string | null
+          clean_subcategory: string | null
+          clean_team: string | null
+          clean_theme: string | null
+          clean_title: string | null
+          confidence_score: number | null
+          created_at: string | null
+          hidden_from_filters: boolean | null
+          is_approved: boolean | null
+          last_cleaned_at: string | null
+          needs_review: boolean | null
+          raw_name: string | null
+          review_reason: string | null
+          sku: string | null
+          updated_at: string | null
+          woo_product_id: number
+        }
+        Insert: {
+          clean_audience?: string | null
+          clean_availability_status?: string | null
+          clean_balloon_size?: string | null
+          clean_balloon_type?: string | null
+          clean_brand?: string | null
+          clean_category_path?: string | null
+          clean_character?: string | null
+          clean_color_family?: string | null
+          clean_color_secondary?: string[] | null
+          clean_delivery_eligible?: boolean | null
+          clean_holiday?: string | null
+          clean_inflation_eligible?: boolean | null
+          clean_material?: string | null
+          clean_occasion?: string | null
+          clean_pack_size?: string | null
+          clean_pickup_eligible?: boolean | null
+          clean_price_range?: string | null
+          clean_primary_category?: string | null
+          clean_product_type?: string | null
+          clean_search_keywords?: string | null
+          clean_secondary_categories?: string[] | null
+          clean_shape?: string | null
+          clean_shipping_eligible?: boolean | null
+          clean_size?: string | null
+          clean_sport?: string | null
+          clean_subcategory?: string | null
+          clean_team?: string | null
+          clean_theme?: string | null
+          clean_title?: string | null
+          confidence_score?: number | null
+          created_at?: string | null
+          hidden_from_filters?: boolean | null
+          is_approved?: boolean | null
+          last_cleaned_at?: string | null
+          needs_review?: boolean | null
+          raw_name?: string | null
+          review_reason?: string | null
+          sku?: string | null
+          updated_at?: string | null
+          woo_product_id: number
+        }
+        Update: {
+          clean_audience?: string | null
+          clean_availability_status?: string | null
+          clean_balloon_size?: string | null
+          clean_balloon_type?: string | null
+          clean_brand?: string | null
+          clean_category_path?: string | null
+          clean_character?: string | null
+          clean_color_family?: string | null
+          clean_color_secondary?: string[] | null
+          clean_delivery_eligible?: boolean | null
+          clean_holiday?: string | null
+          clean_inflation_eligible?: boolean | null
+          clean_material?: string | null
+          clean_occasion?: string | null
+          clean_pack_size?: string | null
+          clean_pickup_eligible?: boolean | null
+          clean_price_range?: string | null
+          clean_primary_category?: string | null
+          clean_product_type?: string | null
+          clean_search_keywords?: string | null
+          clean_secondary_categories?: string[] | null
+          clean_shape?: string | null
+          clean_shipping_eligible?: boolean | null
+          clean_size?: string | null
+          clean_sport?: string | null
+          clean_subcategory?: string | null
+          clean_team?: string | null
+          clean_theme?: string | null
+          clean_title?: string | null
+          confidence_score?: number | null
+          created_at?: string | null
+          hidden_from_filters?: boolean | null
+          is_approved?: boolean | null
+          last_cleaned_at?: string | null
+          needs_review?: boolean | null
+          raw_name?: string | null
+          review_reason?: string | null
+          sku?: string | null
+          updated_at?: string | null
+          woo_product_id?: number
         }
         Relationships: []
       }
@@ -2293,6 +2542,9 @@ export type Database = {
       }
     }
     Functions: {
+      apply_product_overrides: { Args: { _woo_id: number }; Returns: undefined }
+      classify_all_products: { Args: never; Returns: number }
+      classify_product: { Args: { _woo_id: number }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -2308,6 +2560,10 @@ export type Database = {
           _raw: string
         }
         Returns: undefined
+      }
+      normalize_to_taxonomy: {
+        Args: { _group: string; _raw: string }
+        Returns: string
       }
       recompute_category_counts: { Args: never; Returns: undefined }
       show_limit: { Args: never; Returns: number }
