@@ -4,7 +4,10 @@ import {
   ArrowRight,
   BookOpen,
   ChevronDown,
+  ChevronRight,
   ClipboardList,
+  Search as SearchIcon,
+  X,
 } from "lucide-react";
 
 import { iconForHub } from "@/lib/nav/hubIcons";
@@ -38,10 +41,8 @@ import partyPopper from "@/assets/party-popper.png.asset.json";
 
 const OPEN_DELAY = 60;
 const CLOSE_DELAY = 140;
-const PANEL_MAX_WIDTH = 1180;
+const PANEL_MAX_WIDTH = 1240;
 const VIEWPORT_PAD = 16;
-const CHILD_COLUMNS = 3;
-const MAX_CHILDREN = 21;
 const MAX_TOP_HUBS = 8;
 
 type FeaturedBackground = {
