@@ -78,16 +78,16 @@ const BalloonMenu = () => (
 
     {/* Hero */}
     <section className="relative overflow-hidden border-b border-header-border/50 bg-sage-soft/40">
-      <div className="mx-auto w-full max-w-[1100px] px-4 md:px-6 py-16 md:py-20 text-center">
+      <div className="mx-auto w-full max-w-[1100px] px-4 md:px-6 py-14 md:py-20 text-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-foreground/10 bg-card px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.22em] text-foreground/70">
           <ClipboardList className="h-3.5 w-3.5 text-party-green" aria-hidden />
           The Balloon Menu
         </div>
         <h1 className="mt-5 font-display text-4xl md:text-6xl font-semibold leading-[1.05] tracking-tight">
-          Ready-to-order balloons, bouquets & builds.
+          It's not a party without balloons.
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-base md:text-lg leading-relaxed text-foreground/70">
-          A curated price list of our most-ordered designs. Walk-in, call, or order ahead for same-day pickup across Tampa Bay.
+          Our full balloon menu — bouquets, towers, centerpieces and bundles, inflated and ready for pickup or local delivery across Tampa Bay.
         </p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <a
@@ -95,21 +95,34 @@ const BalloonMenu = () => (
             className="inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-[12px] font-bold uppercase tracking-[0.16em] text-background transition-all hover:-translate-y-0.5"
           >
             <Phone className="h-3.5 w-3.5" aria-hidden />
-            Order by phone
+            Call to order
           </a>
           <Link
-            to="/shop/balloons"
+            to="/shop/balloons/bouquets"
             className="inline-flex items-center gap-2 rounded-full border border-foreground/20 px-6 py-3 text-[12px] font-bold uppercase tracking-[0.16em] text-foreground transition-colors hover:border-foreground"
           >
-            Shop balloons
+            Shop bouquets
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11.5px] text-foreground/60">
+          <span className="inline-flex items-center gap-1.5">
+            <Sparkles className="h-3.5 w-3.5 text-party-green" aria-hidden />
+            Add High-Float to extend latex lifespan
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Truck className="h-3.5 w-3.5 text-party-green" aria-hidden />
+            Ask about balloon delivery
+          </span>
+        </div>
+        <p className="mt-3 text-[11px] uppercase tracking-[0.18em] text-foreground/45">
+          Prices subject to change based on adjustments
+        </p>
       </div>
     </section>
 
     {/* Menu sections */}
-    <section className="mx-auto w-full max-w-[1100px] px-4 md:px-6 py-16 md:py-20 space-y-16">
+    <section className="mx-auto w-full max-w-[1100px] px-4 md:px-6 py-14 md:py-20 space-y-14 md:space-y-16">
       {SECTIONS.map((sec) => (
         <div key={sec.heading}>
           <div className="flex items-end justify-between gap-6 border-b border-header-border/60 pb-4">
@@ -120,7 +133,10 @@ const BalloonMenu = () => (
           </div>
           <ul className="mt-6 divide-y divide-header-border/50">
             {sec.items.map((item) => (
-              <li key={item.name} className="flex items-baseline gap-4 py-5">
+              <li key={item.no} className="flex items-baseline gap-4 py-5">
+                <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-foreground/[0.06] text-[11px] font-bold tabular-nums text-foreground/70">
+                  {item.no}
+                </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-3">
                     <span className="font-display text-[17px] font-semibold tracking-tight">{item.name}</span>
@@ -128,7 +144,16 @@ const BalloonMenu = () => (
                   </div>
                   <p className="mt-1 text-[13.5px] leading-relaxed text-foreground/65">{item.desc}</p>
                 </div>
-                <span className="font-display text-[17px] font-semibold tabular-nums text-party-green">{item.price}</span>
+                <div className="flex flex-col items-end">
+                  <span className="font-display text-[17px] font-semibold tabular-nums text-party-green whitespace-nowrap">
+                    {item.price}
+                  </span>
+                  {item.priceNote && (
+                    <span className="mt-0.5 text-[10px] uppercase tracking-[0.16em] text-foreground/45">
+                      {item.priceNote}
+                    </span>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -136,7 +161,7 @@ const BalloonMenu = () => (
       ))}
 
       <p className="text-center text-[12.5px] text-foreground/55">
-        Pricing varies by color, size, and customization. Custom designs available — <Link to="/contact" className="underline underline-offset-4 hover:text-party-green">request a quote</Link>.
+        Custom designs available — <Link to="/contact" className="underline underline-offset-4 hover:text-party-green">request a quote</Link> or call <a href="tel:8133247325" className="underline underline-offset-4 hover:text-party-green">(813) 324-7325</a>.
       </p>
     </section>
 
