@@ -4,7 +4,10 @@ import {
   ArrowRight,
   BookOpen,
   ChevronDown,
+  ChevronRight,
   ClipboardList,
+  Search as SearchIcon,
+  X,
 } from "lucide-react";
 
 import { iconForHub } from "@/lib/nav/hubIcons";
@@ -38,10 +41,8 @@ import partyPopper from "@/assets/party-popper.png.asset.json";
 
 const OPEN_DELAY = 60;
 const CLOSE_DELAY = 140;
-const PANEL_MAX_WIDTH = 1180;
+const PANEL_MAX_WIDTH = 1240;
 const VIEWPORT_PAD = 16;
-const CHILD_COLUMNS = 3;
-const MAX_CHILDREN = 21;
 const MAX_TOP_HUBS = 8;
 
 type FeaturedBackground = {
@@ -103,14 +104,6 @@ function getFeaturedBackground(slug: string) {
 
 function cleanName(value: string) {
   return decodeEntities(value);
-}
-
-function chunkIntoColumns<T>(items: T[], columnCount: number) {
-  const perColumn = Math.ceil(items.length / columnCount) || 1;
-
-  return Array.from({ length: columnCount }, (_, index) =>
-    items.slice(index * perColumn, (index + 1) * perColumn)
-  );
 }
 
 function isPublicHub(hub: LiveWooNode) {
@@ -419,10 +412,6 @@ function HubPanel({
     }
   }, [isOpen, anchorLeft, hub?.slug]);
 
-  const children = hub ? hub.children.slice(0, MAX_CHILDREN) : [];
-  const hiddenCount = hub ? Math.max(0, hub.children.length - children.length) : 0;
-  const columns = chunkIntoColumns(children, CHILD_COLUMNS);
-
   return (
     <div
       onMouseEnter={onMouseEnter}
@@ -443,58 +432,9 @@ function HubPanel({
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
-      className="fixed z-50 overflow-hidden rounded-[22px] border border-[rgba(6,37,74,0.06)] bg-white/95 text-foreground shadow-[0_30px_80px_-20px_rgba(3,26,54,0.22),0_8px_24px_-12px_rgba(3,26,54,0.10)] backdrop-blur-xl supports-[backdrop-filter]:bg-white/85"
+      className="fixed z-50 overflow-hidden rounded-[24px] border border-[rgba(6,37,74,0.06)] bg-white text-foreground shadow-[0_30px_80px_-20px_rgba(3,26,54,0.22),0_8px_24px_-12px_rgba(3,26,54,0.10)]"
     >
-      {hub && (
-        <div className="grid grid-cols-12 gap-0 bg-white">
-          <div className="col-span-12 p-6 md:col-span-8 md:p-8">
-            <HubPanelHeader hub={hub} onClose={onClose} />
-
-            {children.length > 0 ? (
-              <div
-                className="grid gap-x-10 pt-5"
-                style={{
-                  gridTemplateColumns: `repeat(${CHILD_COLUMNS}, minmax(0, 1fr))`,
-                }}
-              >
-                {columns.map((column, columnIndex) => (
-                  <div key={columnIndex} className="min-w-0">
-                    <ul className="space-y-1">
-                      {column.map((child) => (
-                        <HubChildLink
-                          key={child.slug}
-                          hub={hub}
-                          child={child}
-                          onClose={onClose}
-                        />
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="pt-6 text-sm text-foreground/55">
-                Browse all products in this category.
-              </div>
-            )}
-
-            {hiddenCount > 0 && (
-              <Link
-                to={categoryHref(hub.slug)}
-                onClick={onClose}
-                className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-black uppercase tracking-[0.14em] text-[hsl(155,42%,38%)] transition-colors hover:text-[hsl(155,48%,28%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
-              >
-                View {hiddenCount} more
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            )}
-          </div>
-
-          <aside className="col-span-12 p-6 md:col-span-4 md:p-6 md:pl-3">
-            <FeaturedCard hub={hub} onClose={onClose} />
-          </aside>
-        </div>
-      )}
+      {hub && <HubPanelBody hub={hub} onClose={onClose} />}
     </div>
   );
 }
@@ -507,66 +447,241 @@ function HubPanelHeader({
   onClose: () => void;
 }) {
   return (
-    <div className="flex items-end justify-between gap-6 border-b border-[rgba(7,25,47,0.10)] pb-4">
-      <div>
-        <p className="text-[11px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
-          Shop
-        </p>
-        <h4 className="mt-2 font-display text-[34px] font-black leading-[1.02] tracking-[-0.028em] text-[#07192f]">
+    <div className="flex items-center justify-between gap-6 border-b border-[rgba(7,25,47,0.08)] px-7 py-4">
+      <div className="flex items-baseline gap-3 min-w-0">
+        <h4 className="font-display text-[20px] font-black leading-none tracking-[-0.018em] text-[#07192f] truncate">
           {cleanName(hub.name)}
         </h4>
+        {hub.descendant_product_count > 0 && (
+          <span className="text-[12px] font-semibold tabular-nums text-foreground/45">
+            {hub.descendant_product_count.toLocaleString()} items
+          </span>
+        )}
       </div>
-
-      <Link
-        to={categoryHref(hub.slug)}
-        onClick={onClose}
-        className="group/all inline-flex items-center gap-1.5 border-b-2 border-[hsl(155,42%,38%)] pb-1 text-[12px] font-black uppercase tracking-[0.16em] text-[hsl(155,42%,38%)] transition-colors hover:text-[hsl(155,48%,28%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
-      >
-        View all
-        <ArrowRight
-          className="h-3.5 w-3.5 transition-transform duration-200 group-hover/all:translate-x-0.5"
-          aria-hidden="true"
-        />
-      </Link>
+      <div className="flex items-center gap-2">
+        <Link
+          to={categoryHref(hub.slug)}
+          onClick={onClose}
+          className="group/all inline-flex items-center gap-1.5 rounded-full bg-[hsl(155,42%,38%)]/[0.08] px-3.5 py-1.5 text-[11.5px] font-black uppercase tracking-[0.14em] text-[hsl(155,48%,28%)] transition-all hover:bg-[hsl(155,42%,38%)]/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
+        >
+          Shop all
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/all:translate-x-0.5" aria-hidden="true" />
+        </Link>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close menu"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-foreground/55 transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }
 
-function HubChildLink({
+function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void }) {
+  const sections = useMemo(
+    () => hub.children.filter((c) => !HIDDEN_SLUGS.has(c.slug.toLowerCase())),
+    [hub],
+  );
+  const hasSubSections = sections.some((s) => s.children.length > 0);
+  const [activeSlug, setActiveSlug] = useState<string | null>(sections[0]?.slug ?? null);
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    setActiveSlug(sections[0]?.slug ?? null);
+    setQuery("");
+  }, [hub.slug, sections]);
+
+  const activeSection = sections.find((s) => s.slug === activeSlug) ?? sections[0] ?? null;
+
+  // Tiles shown in the middle pane.
+  const tiles = useMemo(() => {
+    let pool: LiveWooNode[] = [];
+    if (hasSubSections && activeSection) {
+      pool = activeSection.children.filter((c) => !HIDDEN_SLUGS.has(c.slug.toLowerCase()));
+    } else {
+      pool = sections;
+    }
+    if (!query.trim()) return pool;
+    const q = query.trim().toLowerCase();
+    return pool.filter((c) => cleanName(c.name).toLowerCase().includes(q));
+  }, [hasSubSections, activeSection, sections, query]);
+
+  return (
+    <div className="flex flex-col">
+      <HubPanelHeader hub={hub} onClose={onClose} />
+      <div className="flex">
+        {hasSubSections && (
+          <SectionRail
+            hub={hub}
+            sections={sections}
+            activeSlug={activeSection?.slug ?? null}
+            onActivate={setActiveSlug}
+            onClose={onClose}
+          />
+        )}
+        <CategoryGrid
+          hub={hub}
+          activeSection={hasSubSections ? activeSection : null}
+          tiles={tiles}
+          query={query}
+          onQueryChange={setQuery}
+          onClose={onClose}
+        />
+        <aside className="hidden w-[260px] shrink-0 p-4 lg:block">
+          <FeaturedCard hub={hub} onClose={onClose} />
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function SectionRail({
   hub,
-  child,
+  sections,
+  activeSlug,
+  onActivate,
   onClose,
 }: {
   hub: LiveWooNode;
-  child: LiveWooNode;
+  sections: LiveWooNode[];
+  activeSlug: string | null;
+  onActivate: (slug: string) => void;
   onClose: () => void;
 }) {
-  const Icon = subcategoryIcon(hub.slug, child.slug);
-  const productCount = child.descendant_product_count;
+  return (
+    <nav
+      aria-label={`${cleanName(hub.name)} sections`}
+      className="w-[220px] shrink-0 border-r border-[rgba(7,25,47,0.06)] py-3"
+    >
+      <ul className="max-h-[62vh] overflow-y-auto px-2">
+        {sections.map((section) => {
+          const Icon = subcategoryIcon(hub.slug, section.slug);
+          const isActive = section.slug === activeSlug;
+          return (
+            <li key={section.slug}>
+              <button
+                type="button"
+                onMouseEnter={() => onActivate(section.slug)}
+                onFocus={() => onActivate(section.slug)}
+                onClick={() => {
+                  onActivate(section.slug);
+                }}
+                className={`group/rail flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40 ${
+                  isActive
+                    ? "bg-[hsl(155,42%,38%)]/[0.08] text-[hsl(155,48%,22%)]"
+                    : "text-[#1a2940] hover:bg-foreground/[0.04]"
+                }`}
+                aria-current={isActive ? "true" : undefined}
+              >
+                <Icon
+                  className={`h-[16px] w-[16px] shrink-0 ${
+                    isActive ? "text-[hsl(155,48%,28%)]" : "text-foreground/55"
+                  }`}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+                <span className="flex-1 truncate">{cleanName(section.name)}</span>
+                <ChevronRight
+                  className={`h-3.5 w-3.5 transition-opacity ${
+                    isActive ? "opacity-100 text-[hsl(155,48%,28%)]" : "opacity-0 group-hover/rail:opacity-60"
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+function CategoryGrid({
+  hub,
+  activeSection,
+  tiles,
+  query,
+  onQueryChange,
+  onClose,
+}: {
+  hub: LiveWooNode;
+  activeSection: LiveWooNode | null;
+  tiles: LiveWooNode[];
+  query: string;
+  onQueryChange: (q: string) => void;
+  onClose: () => void;
+}) {
+  const heading = activeSection ? cleanName(activeSection.name) : cleanName(hub.name);
+  const allHref = activeSection
+    ? categoryHref(hub.slug, activeSection.slug)
+    : categoryHref(hub.slug);
 
   return (
-    <li>
-      <Link
-        to={categoryHref(hub.slug, child.slug)}
-        onClick={onClose}
-        className="group/link -mx-1 flex min-h-10 items-center gap-3 rounded-lg px-2 text-[14px] font-semibold text-[#07192f] transition-all duration-150 ease-out hover:bg-[hsl(155,42%,38%)]/[0.06] hover:text-[hsl(155,48%,28%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40"
-      >
-        <span
-          aria-hidden="true"
-          className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-[hsl(155,42%,38%)]/70 transition-colors duration-150 group-hover/link:text-[hsl(155,48%,28%)]"
-        >
-          <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
-        </span>
+    <div className="flex min-w-0 flex-1 flex-col p-5">
+      <div className="flex items-center justify-between gap-4 pb-3">
+        <div className="flex items-baseline gap-2 min-w-0">
+          <h5 className="font-display text-[15px] font-black tracking-[-0.01em] text-[#07192f] truncate">
+            {heading}
+          </h5>
+          <Link
+            to={allHref}
+            onClick={onClose}
+            className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[hsl(155,42%,38%)] hover:text-[hsl(155,48%,28%)]"
+          >
+            View all
+          </Link>
+        </div>
+        <div className="relative w-[200px] max-w-[40%]">
+          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-foreground/40" aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+            placeholder="Filter categories"
+            className="h-8 w-full rounded-full border border-foreground/10 bg-foreground/[0.03] pl-7 pr-3 text-[12.5px] font-medium text-foreground placeholder:text-foreground/40 focus:border-sage/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/20"
+          />
+        </div>
+      </div>
 
-        <span className="flex-1 truncate">{cleanName(child.name)}</span>
-
-        {productCount > 0 && (
-          <span className="shrink-0 text-[11.5px] font-semibold tabular-nums text-[#97a2af] transition-colors group-hover/link:text-[hsl(155,48%,28%)]/80">
-            {productCount}
-          </span>
-        )}
-      </Link>
-    </li>
+      {tiles.length > 0 ? (
+        <ul className="grid max-h-[58vh] auto-rows-min grid-cols-2 gap-1.5 overflow-y-auto pr-1 lg:grid-cols-3">
+          {tiles.map((tile) => {
+            const Icon = subcategoryIcon(hub.slug, tile.slug);
+            const href = activeSection
+              ? categoryHref(hub.slug, activeSection.slug, tile.slug)
+              : categoryHref(hub.slug, tile.slug);
+            return (
+              <li key={tile.slug}>
+                <Link
+                  to={href}
+                  onClick={onClose}
+                  className="group/tile flex h-full items-center gap-2.5 rounded-xl border border-transparent px-3 py-2.5 text-left transition-all hover:-translate-y-px hover:border-[hsl(155,42%,38%)]/20 hover:bg-[hsl(155,42%,38%)]/[0.05] hover:shadow-[0_2px_8px_-2px_rgba(7,25,47,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40"
+                >
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-foreground/[0.04] text-[hsl(155,42%,38%)] group-hover/tile:bg-[hsl(155,42%,38%)]/[0.12]">
+                    <Icon className="h-[14px] w-[14px]" strokeWidth={2} aria-hidden="true" />
+                  </span>
+                  <span className="flex-1 min-w-0 truncate text-[13px] font-semibold text-[#07192f]">
+                    {cleanName(tile.name)}
+                  </span>
+                  {tile.descendant_product_count > 0 && (
+                    <span className="shrink-0 rounded-full bg-foreground/[0.05] px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-foreground/55">
+                      {tile.descendant_product_count}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div className="flex flex-1 items-center justify-center py-10 text-sm text-foreground/55">
+          {query ? `No categories match "${query}".` : "Browse all products in this section."}
+        </div>
+      )}
+    </div>
   );
 }
 
