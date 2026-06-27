@@ -395,13 +395,17 @@ function HubPanelHeader({
   onClose: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-6 border-b border-[rgba(7,25,47,0.08)] px-7 py-4">
-      <div className="flex items-baseline gap-3 min-w-0">
-        <h4 className="font-display text-[20px] font-black leading-none tracking-[-0.018em] text-[#07192f] truncate">
+    <div className="flex items-center justify-between gap-6 border-b border-[rgba(7,25,47,0.06)] bg-[linear-gradient(90deg,rgba(214,88,52,0.00)_0%,rgba(7,25,47,0.02)_100%)] px-7 py-4">
+      <div className="flex items-center gap-3 min-w-0">
+        <span
+          aria-hidden="true"
+          className="inline-flex h-7 w-1.5 rounded-full bg-[linear-gradient(180deg,hsl(var(--primary)),hsl(var(--gold)))]"
+        />
+        <h4 className="font-display text-[22px] font-black leading-none tracking-[-0.02em] text-[#07192f] truncate">
           {cleanName(hub.name)}
         </h4>
         {hub.descendant_product_count > 0 && (
-          <span className="text-[12px] font-semibold tabular-nums text-foreground/45">
+          <span className="rounded-full bg-[hsl(220,40%,96%)] px-2.5 py-1 text-[11px] font-bold tabular-nums text-[#3a4b66]">
             {hub.descendant_product_count.toLocaleString()} items
           </span>
         )}
@@ -410,7 +414,7 @@ function HubPanelHeader({
         <Link
           to={categoryHref(hub.slug)}
           onClick={onClose}
-          className="group/all inline-flex items-center gap-1.5 rounded-full bg-[hsl(155,42%,38%)]/[0.08] px-3.5 py-1.5 text-[11.5px] font-black uppercase tracking-[0.14em] text-[hsl(155,48%,28%)] transition-all hover:bg-[hsl(155,42%,38%)]/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
+          className="group/all inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#07192f,#1a3358)] px-4 py-2 text-[11px] font-black uppercase tracking-[0.14em] text-white shadow-[0_6px_18px_-6px_rgba(7,25,47,0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_22px_-6px_rgba(7,25,47,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/60"
         >
           Shop all
           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/all:translate-x-0.5" aria-hidden="true" />
@@ -419,7 +423,7 @@ function HubPanelHeader({
           type="button"
           onClick={onClose}
           aria-label="Close menu"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-foreground/55 transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-foreground/10 bg-white text-foreground/55 transition-all hover:border-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/20"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
