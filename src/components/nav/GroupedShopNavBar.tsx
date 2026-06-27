@@ -7,6 +7,7 @@ import {
   ChevronRight,
   ClipboardList,
   Search as SearchIcon,
+  Sparkles,
   X,
 } from "lucide-react";
 
@@ -18,15 +19,6 @@ import {
   type LiveWooNode,
 } from "@/lib/woo/useLiveWooCategories";
 import { supabase } from "@/integrations/supabase/client";
-
-import featuredBg from "@/assets/featured-party-bg.png.asset.json";
-import themesOccasionsBg from "@/assets/themes-occasions-featured.png.asset.json";
-import birthdaysBg from "@/assets/birthdays-featured.png.asset.json";
-import shopByColorBg from "@/assets/shop-by-color-featured.png.asset.json";
-import balloonsBg from "@/assets/balloons-featured.png.asset.json";
-import seasonalBg from "@/assets/seasonal-featured.png.asset.json";
-import partySuppliesBg from "@/assets/party-supplies-featured.png.asset.json";
-import costumesBg from "@/assets/costumes-featured.png.asset.json";
 import costumeMask from "@/assets/costume-mask.png.asset.json";
 import partyPopper from "@/assets/party-popper.png.asset.json";
 
@@ -45,47 +37,6 @@ const CLOSE_DELAY = 140;
 const PANEL_MAX_WIDTH = 1240;
 const VIEWPORT_PAD = 16;
 const MAX_TOP_HUBS = 8;
-
-type FeaturedBackground = {
-  url: string;
-  bgColor: string;
-};
-
-const FEATURED_BACKGROUNDS: Record<string, FeaturedBackground> = {
-  "themes-occasions": {
-    url: themesOccasionsBg.url,
-    bgColor: "hsl(150, 30%, 95%)",
-  },
-  birthdays: {
-    url: birthdaysBg.url,
-    bgColor: "hsl(160, 15%, 94%)",
-  },
-  "shop-by-color": {
-    url: shopByColorBg.url,
-    bgColor: "hsl(165, 15%, 93%)",
-  },
-  balloons: {
-    url: balloonsBg.url,
-    bgColor: "hsl(160, 18%, 94%)",
-  },
-  seasonal: {
-    url: seasonalBg.url,
-    bgColor: "hsl(210, 15%, 96%)",
-  },
-  "party-supplies": {
-    url: partySuppliesBg.url,
-    bgColor: "hsl(155, 18%, 94%)",
-  },
-  costumes: {
-    url: costumesBg.url,
-    bgColor: "hsl(155, 10%, 96%)",
-  },
-};
-
-const DEFAULT_FEATURED_BACKGROUND: FeaturedBackground = {
-  url: featuredBg.url,
-  bgColor: "hsl(150, 30%, 95%)",
-};
 
 const HIDDEN_SLUGS = new Set([
   "uncategorized",
