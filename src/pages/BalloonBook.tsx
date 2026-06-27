@@ -374,10 +374,6 @@ const BalloonBook = () => {
                   loading="lazy"
                   decoding="async"
                 />
-                <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-black uppercase tracking-widest text-stone-900 shadow-md">
-                  <span className="text-sm leading-none">{s.emoji}</span>
-                  {s.eyebrow}
-                </span>
               </button>
 
               {/* Body */}
