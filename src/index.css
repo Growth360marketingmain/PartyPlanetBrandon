@@ -57,6 +57,10 @@ All colors MUST be HSL.
     --cream-banner: 210 70% 92%;
     --cream-banner-foreground: 220 50% 15%;
 
+    /* Footer — light earthy blue surface */
+    --footer-surface: 200 28% 91%;
+    --footer-surface-foreground: 218 35% 12%;
+
     /* Playful logo letter colors — punchier */
     --logo-red: 358 90% 52%;
     --logo-orange: 22 100% 52%;
