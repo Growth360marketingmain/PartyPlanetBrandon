@@ -7,6 +7,7 @@ import {
   ChevronRight,
   ClipboardList,
   Search as SearchIcon,
+  Sparkles,
   X,
 } from "lucide-react";
 
@@ -18,15 +19,6 @@ import {
   type LiveWooNode,
 } from "@/lib/woo/useLiveWooCategories";
 import { supabase } from "@/integrations/supabase/client";
-
-import featuredBg from "@/assets/featured-party-bg.png.asset.json";
-import themesOccasionsBg from "@/assets/themes-occasions-featured.png.asset.json";
-import birthdaysBg from "@/assets/birthdays-featured.png.asset.json";
-import shopByColorBg from "@/assets/shop-by-color-featured.png.asset.json";
-import balloonsBg from "@/assets/balloons-featured.png.asset.json";
-import seasonalBg from "@/assets/seasonal-featured.png.asset.json";
-import partySuppliesBg from "@/assets/party-supplies-featured.png.asset.json";
-import costumesBg from "@/assets/costumes-featured.png.asset.json";
 import costumeMask from "@/assets/costume-mask.png.asset.json";
 import partyPopper from "@/assets/party-popper.png.asset.json";
 
@@ -46,47 +38,6 @@ const PANEL_MAX_WIDTH = 1240;
 const VIEWPORT_PAD = 16;
 const MAX_TOP_HUBS = 8;
 
-type FeaturedBackground = {
-  url: string;
-  bgColor: string;
-};
-
-const FEATURED_BACKGROUNDS: Record<string, FeaturedBackground> = {
-  "themes-occasions": {
-    url: themesOccasionsBg.url,
-    bgColor: "hsl(150, 30%, 95%)",
-  },
-  birthdays: {
-    url: birthdaysBg.url,
-    bgColor: "hsl(160, 15%, 94%)",
-  },
-  "shop-by-color": {
-    url: shopByColorBg.url,
-    bgColor: "hsl(165, 15%, 93%)",
-  },
-  balloons: {
-    url: balloonsBg.url,
-    bgColor: "hsl(160, 18%, 94%)",
-  },
-  seasonal: {
-    url: seasonalBg.url,
-    bgColor: "hsl(210, 15%, 96%)",
-  },
-  "party-supplies": {
-    url: partySuppliesBg.url,
-    bgColor: "hsl(155, 18%, 94%)",
-  },
-  costumes: {
-    url: costumesBg.url,
-    bgColor: "hsl(155, 10%, 96%)",
-  },
-};
-
-const DEFAULT_FEATURED_BACKGROUND: FeaturedBackground = {
-  url: featuredBg.url,
-  bgColor: "hsl(150, 30%, 95%)",
-};
-
 const HIDDEN_SLUGS = new Set([
   "uncategorized",
   "latex-balloons-builder",
@@ -98,10 +49,6 @@ const HIDDEN_SLUGS = new Set([
 ]);
 
 const categoryHref = (...slugs: string[]) => `/shop/${slugs.join("/")}`;
-
-function getFeaturedBackground(slug: string) {
-  return FEATURED_BACKGROUNDS[slug] ?? DEFAULT_FEATURED_BACKGROUND;
-}
 
 function cleanName(value: string) {
   return decodeEntities(value);
@@ -325,8 +272,8 @@ function HubTrigger({
           <Icon
             className={`h-[15px] w-[15px] transition-[color,transform] duration-200 ease-out ${
               isOpen
-                ? "scale-105 text-sage"
-                : "text-[hsl(214,75%,45%)] group-hover/trigger:scale-105 group-hover/trigger:text-sage"
+                ? "scale-110 text-[hsl(var(--gold))]"
+                : "text-[hsl(214,75%,45%)] group-hover/trigger:scale-110 group-hover/trigger:text-[hsl(var(--gold))]"
             }`}
             aria-hidden="true"
             strokeWidth={2.25}
@@ -346,7 +293,7 @@ function HubTrigger({
 
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute -bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-sage transition-opacity duration-200 ${
+          className={`pointer-events-none absolute -bottom-0.5 left-1/2 h-1 w-6 -translate-x-1/2 rounded-full bg-[linear-gradient(90deg,hsl(var(--primary)),hsl(var(--gold)))] transition-all duration-200 ${
             isOpen ? "opacity-100" : "opacity-0"
           }`}
         />
@@ -433,7 +380,7 @@ function HubPanel({
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
-      className="fixed z-50 overflow-hidden rounded-[24px] border border-[rgba(6,37,74,0.06)] bg-white text-foreground shadow-[0_30px_80px_-20px_rgba(3,26,54,0.22),0_8px_24px_-12px_rgba(3,26,54,0.10)]"
+      className="fixed z-50 overflow-hidden rounded-[28px] border border-[rgba(6,37,74,0.08)] bg-[linear-gradient(180deg,#ffffff_0%,#fbfbfd_100%)] text-foreground shadow-[0_40px_100px_-30px_rgba(3,26,54,0.30),0_10px_30px_-12px_rgba(3,26,54,0.12)] backdrop-blur-xl"
     >
       {hub && <HubPanelBody hub={hub} onClose={onClose} />}
     </div>
@@ -448,13 +395,17 @@ function HubPanelHeader({
   onClose: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-6 border-b border-[rgba(7,25,47,0.08)] px-7 py-4">
-      <div className="flex items-baseline gap-3 min-w-0">
-        <h4 className="font-display text-[20px] font-black leading-none tracking-[-0.018em] text-[#07192f] truncate">
+    <div className="flex items-center justify-between gap-6 border-b border-[rgba(7,25,47,0.06)] bg-[linear-gradient(90deg,rgba(214,88,52,0.00)_0%,rgba(7,25,47,0.02)_100%)] px-7 py-4">
+      <div className="flex items-center gap-3 min-w-0">
+        <span
+          aria-hidden="true"
+          className="inline-flex h-7 w-1.5 rounded-full bg-[linear-gradient(180deg,hsl(var(--primary)),hsl(var(--gold)))]"
+        />
+        <h4 className="font-display text-[22px] font-black leading-none tracking-[-0.02em] text-[#07192f] truncate">
           {cleanName(hub.name)}
         </h4>
         {hub.descendant_product_count > 0 && (
-          <span className="text-[12px] font-semibold tabular-nums text-foreground/45">
+          <span className="rounded-full bg-[hsl(220,40%,96%)] px-2.5 py-1 text-[11px] font-bold tabular-nums text-[#3a4b66]">
             {hub.descendant_product_count.toLocaleString()} items
           </span>
         )}
@@ -463,7 +414,7 @@ function HubPanelHeader({
         <Link
           to={categoryHref(hub.slug)}
           onClick={onClose}
-          className="group/all inline-flex items-center gap-1.5 rounded-full bg-[hsl(155,42%,38%)]/[0.08] px-3.5 py-1.5 text-[11.5px] font-black uppercase tracking-[0.14em] text-[hsl(155,48%,28%)] transition-all hover:bg-[hsl(155,42%,38%)]/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
+          className="group/all inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#07192f,#1a3358)] px-4 py-2 text-[11px] font-black uppercase tracking-[0.14em] text-white shadow-[0_6px_18px_-6px_rgba(7,25,47,0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_22px_-6px_rgba(7,25,47,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/60"
         >
           Shop all
           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/all:translate-x-0.5" aria-hidden="true" />
@@ -472,7 +423,7 @@ function HubPanelHeader({
           type="button"
           onClick={onClose}
           aria-label="Close menu"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full text-foreground/55 transition-colors hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-foreground/10 bg-white text-foreground/55 transition-all hover:border-foreground/20 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/20"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -531,9 +482,6 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
           onQueryChange={setQuery}
           onClose={onClose}
         />
-        <aside className="hidden w-[260px] shrink-0 p-4 lg:block">
-          <FeaturedCard hub={hub} onClose={onClose} />
-        </aside>
       </div>
     </div>
   );
@@ -555,9 +503,9 @@ function SectionRail({
   return (
     <nav
       aria-label={`${cleanName(hub.name)} sections`}
-      className="w-[220px] shrink-0 border-r border-[rgba(7,25,47,0.06)] py-3"
+      className="w-[240px] shrink-0 border-r border-[rgba(7,25,47,0.06)] bg-[linear-gradient(180deg,rgba(7,25,47,0.015),rgba(7,25,47,0))] py-3"
     >
-      <ul className="max-h-[62vh] overflow-y-auto px-2">
+      <ul className="max-h-[62vh] space-y-0.5 overflow-y-auto px-2">
         {sections.map((section) => {
           const Icon = subcategoryIcon(hub.slug, section.slug);
           const isActive = section.slug === activeSlug;
@@ -570,24 +518,26 @@ function SectionRail({
                 onClick={() => {
                   onActivate(section.slug);
                 }}
-                className={`group/rail flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40 ${
+                className={`group/rail relative flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left text-[13.5px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/40 ${
                   isActive
-                    ? "bg-[hsl(155,42%,38%)]/[0.08] text-[hsl(155,48%,22%)]"
+                    ? "bg-[linear-gradient(135deg,#07192f,#1a3358)] text-white shadow-[0_8px_20px_-10px_rgba(7,25,47,0.5)]"
                     : "text-[#1a2940] hover:bg-foreground/[0.04]"
                 }`}
                 aria-current={isActive ? "true" : undefined}
               >
-                <Icon
-                  className={`h-[16px] w-[16px] shrink-0 ${
-                    isActive ? "text-[hsl(155,48%,28%)]" : "text-foreground/55"
+                <span
+                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] transition-all ${
+                    isActive
+                      ? "bg-white/15 text-[hsl(var(--gold))] ring-1 ring-white/10"
+                      : "bg-[hsl(220,40%,96%)] text-[#3a4b66] group-hover/rail:bg-[hsl(220,40%,93%)] group-hover/rail:text-[#07192f]"
                   }`}
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
+                >
+                  <Icon className="h-[15px] w-[15px]" strokeWidth={2.2} aria-hidden="true" />
+                </span>
                 <span className="flex-1 truncate">{cleanName(section.name)}</span>
                 <ChevronRight
-                  className={`h-3.5 w-3.5 transition-opacity ${
-                    isActive ? "opacity-100 text-[hsl(155,48%,28%)]" : "opacity-0 group-hover/rail:opacity-60"
+                  className={`h-3.5 w-3.5 transition-all ${
+                    isActive ? "translate-x-0 opacity-100 text-[hsl(var(--gold))]" : "-translate-x-1 opacity-0 group-hover/rail:translate-x-0 group-hover/rail:opacity-60"
                   }`}
                   aria-hidden="true"
                 />
@@ -634,34 +584,35 @@ function CategoryGrid({
     : categoryHref(hub.slug);
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col p-5">
-      <div className="flex items-center justify-between gap-4 pb-3">
-        <div className="flex items-baseline gap-2 min-w-0">
-          <h5 className="font-display text-[15px] font-black tracking-[-0.01em] text-[#07192f] truncate">
+    <div className="flex min-w-0 flex-1 flex-col p-6">
+      <div className="flex items-center justify-between gap-4 pb-4">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Sparkles className="h-3.5 w-3.5 shrink-0 text-[hsl(var(--gold))]" aria-hidden="true" />
+          <h5 className="font-display text-[16px] font-black tracking-[-0.012em] text-[#07192f] truncate">
             {heading}
           </h5>
           <Link
             to={allHref}
             onClick={onClose}
-            className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[hsl(155,42%,38%)] hover:text-[hsl(155,48%,28%)]"
+            className="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-black uppercase tracking-[0.14em] text-[#3a4b66] transition-colors hover:bg-foreground/[0.05] hover:text-[#07192f]"
           >
             View all
           </Link>
         </div>
-        <div className="relative w-[200px] max-w-[40%]">
-          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-foreground/40" aria-hidden="true" />
+        <div className="relative w-[220px] max-w-[45%]">
+          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-foreground/40" aria-hidden="true" />
           <input
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Filter categories"
-            className="h-8 w-full rounded-full border border-foreground/10 bg-foreground/[0.03] pl-7 pr-3 text-[12.5px] font-medium text-foreground placeholder:text-foreground/40 focus:border-sage/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/20"
+            className="h-9 w-full rounded-full border border-foreground/10 bg-white pl-8 pr-3 text-[12.5px] font-medium text-foreground placeholder:text-foreground/40 transition-all focus:border-[#07192f]/30 focus:outline-none focus:ring-2 focus:ring-[#07192f]/10"
           />
         </div>
       </div>
 
       {tiles.length > 0 ? (
-        <ul className="grid max-h-[58vh] auto-rows-min grid-cols-2 gap-1.5 overflow-y-auto pr-1 lg:grid-cols-3">
+        <ul className="grid max-h-[58vh] auto-rows-min grid-cols-2 gap-2 overflow-y-auto pr-1 lg:grid-cols-3">
           {tiles.map((tile) => {
             const Icon = subcategoryIcon(hub.slug, tile.slug);
             const href = activeSection
@@ -672,16 +623,20 @@ function CategoryGrid({
                 <Link
                   to={href}
                   onClick={onClose}
-                  className="group/tile flex h-full items-center gap-2.5 rounded-xl border border-transparent px-3 py-2.5 text-left transition-all hover:-translate-y-px hover:border-[hsl(155,42%,38%)]/20 hover:bg-[hsl(155,42%,38%)]/[0.05] hover:shadow-[0_2px_8px_-2px_rgba(7,25,47,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40"
+                  className="group/tile relative flex h-full items-center gap-3 overflow-hidden rounded-2xl border border-[rgba(7,25,47,0.06)] bg-white px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#07192f]/15 hover:shadow-[0_10px_24px_-12px_rgba(7,25,47,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/40"
                 >
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-foreground/[0.04] text-[hsl(155,42%,38%)] group-hover/tile:bg-[hsl(155,42%,38%)]/[0.12]">
-                    <Icon className="h-[14px] w-[14px]" strokeWidth={2} aria-hidden="true" />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[linear-gradient(90deg,hsl(var(--primary)),hsl(var(--gold)))] transition-transform duration-300 group-hover/tile:scale-x-100"
+                  />
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(135deg,hsl(220,40%,97%),hsl(220,40%,93%))] text-[#07192f] ring-1 ring-[rgba(7,25,47,0.04)] transition-all duration-200 group-hover/tile:bg-[linear-gradient(135deg,#07192f,#1a3358)] group-hover/tile:text-[hsl(var(--gold))] group-hover/tile:ring-transparent">
+                    <Icon className="h-[16px] w-[16px]" strokeWidth={2.2} aria-hidden="true" />
                   </span>
-                  <span className="flex-1 min-w-0 truncate text-[13px] font-semibold text-[#07192f]">
+                  <span className="flex-1 min-w-0 truncate text-[13px] font-bold text-[#07192f]">
                     {cleanName(tile.name)}
                   </span>
                   {tile.descendant_product_count > 0 && (
-                    <span className="shrink-0 rounded-full bg-foreground/[0.05] px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-foreground/55">
+                    <span className="shrink-0 rounded-full bg-[hsl(220,40%,96%)] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#5d6b7c] transition-colors group-hover/tile:bg-[hsl(220,40%,93%)]">
                       {tile.descendant_product_count}
                     </span>
                   )}
@@ -764,15 +719,16 @@ function MenuProductPreview({
   return (
     <div className="mt-5 border-t border-[rgba(7,25,47,0.06)] pt-4">
       <div className="mb-2.5 flex items-center justify-between">
-        <p className="text-[10.5px] font-black uppercase tracking-[0.18em] text-foreground/45">
+        <p className="inline-flex items-center gap-1.5 text-[10.5px] font-black uppercase tracking-[0.18em] text-[#07192f]">
+          <Sparkles className="h-3 w-3 text-[hsl(var(--gold))]" aria-hidden="true" />
           Top picks
         </p>
         <Link
           to={href}
           onClick={onNavigate}
-          className="text-[11px] font-bold uppercase tracking-[0.12em] text-[hsl(155,42%,38%)] hover:text-[hsl(155,48%,28%)]"
+          className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#3a4b66] transition-colors hover:text-[#07192f]"
         >
-          Shop all
+          Shop all →
         </Link>
       </div>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -781,7 +737,7 @@ function MenuProductPreview({
             <Link
               to={`/product/${p.slug}`}
               onClick={onNavigate}
-              className="group/prod block overflow-hidden rounded-xl border border-foreground/[0.06] bg-white transition-all hover:-translate-y-px hover:border-[hsl(155,42%,38%)]/25 hover:shadow-[0_6px_18px_-6px_rgba(7,25,47,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40"
+              className="group/prod block overflow-hidden rounded-xl border border-foreground/[0.06] bg-white transition-all hover:-translate-y-0.5 hover:border-[#07192f]/20 hover:shadow-[0_10px_22px_-8px_rgba(7,25,47,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/40"
             >
               <div className="relative aspect-square overflow-hidden bg-foreground/[0.03]">
                 {p.main_image_url ? (
@@ -799,7 +755,7 @@ function MenuProductPreview({
                   {decodeEntities(p.name)}
                 </p>
                 {p.price != null && (
-                  <p className="mt-0.5 text-[11px] font-bold tabular-nums text-[hsl(155,48%,28%)]">
+                  <p className="mt-0.5 text-[11px] font-bold tabular-nums text-[#07192f]">
                     ${Number(p.price).toFixed(2)}
                   </p>
                 )}
@@ -808,62 +764,6 @@ function MenuProductPreview({
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-function FeaturedCard({
-  hub,
-  onClose,
-}: {
-  hub: LiveWooNode;
-  onClose: () => void;
-}) {
-  const featured = getFeaturedBackground(hub.slug);
-  const hubName = cleanName(hub.name);
-  const hubNameLower = hubName.toLowerCase();
-
-  return (
-    <div
-      className="relative flex h-full min-h-[340px] flex-col justify-between overflow-hidden rounded-[18px] p-7"
-      style={{
-        backgroundColor: featured.bgColor,
-        backgroundImage: `url(${featured.url})`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      }}
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.85)_0%,rgba(255,255,255,0.55)_32%,rgba(255,255,255,0)_55%,rgba(7,25,47,0.18)_100%)]"
-      />
-
-      <div className="relative z-10">
-        <p className="text-[11px] font-black uppercase tracking-[0.28em] text-[hsl(155,42%,38%)]">
-          Featured
-        </p>
-
-        <h3 className="mt-2 font-display text-[22px] font-black leading-[1.2] tracking-[-0.02em] text-[#07192f]">
-          Everything you need for {hubNameLower}
-        </h3>
-
-        <p className="mt-3 text-[13px] leading-[1.55] text-[#5d6b7c]">
-          Hand-picked {hubNameLower}, ready to shop online or pick up locally.
-        </p>
-      </div>
-
-      <Link
-        to={categoryHref(hub.slug)}
-        onClick={onClose}
-        className="group/cta relative z-10 mt-8 inline-flex h-12 w-full items-center justify-between gap-2 rounded-full bg-[linear-gradient(135deg,hsl(158,48%,18%),hsl(158,52%,12%))] px-5 text-[12px] font-black uppercase tracking-[0.14em] text-white shadow-[0_10px_24px_hsl(158_50%_15%/0.28)] transition-all hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/60"
-      >
-        Shop {hubName}
-        <ArrowRight
-          className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1"
-          aria-hidden="true"
-        />
-      </Link>
     </div>
   );
 }
