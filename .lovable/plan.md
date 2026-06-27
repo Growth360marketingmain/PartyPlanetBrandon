@@ -1,43 +1,70 @@
-# Redesign: Main Nav + Dropdown Menu
+# Redesign Shop Category Header Section
 
-A complete look-and-feel overhaul of the desktop shop nav and its mega menu. Style: **soft modern card** (Apple/Stripe feel), monochrome palette, tile-grid dropdown, no featured panel, no product preview clutter.
+Rebuild the top section of every `/shop/*` page (the band that holds breadcrumbs, title, product count, and subcategory navigation) into a sharper, editorial mono layout with a wrapped subcategory tile grid.
 
-## Front face (nav bar)
+## Scope
 
-- Strip the current green/blue/gold accents. Switch to pure mono: `#0a0a0a` ink, `#3a3a3a` mid, `#e5e5e5` rule, `#ffffff` surface.
-- Hub triggers become quiet rounded chips with a subtle 1px hairline border on hover and a soft shadow only when active. No colored icons — small mono line icons (15px) using `currentColor` so they inherit ink color.
-- Active hub: solid `#0a0a0a` chip with white text + white icon. Inactive: transparent chip with `#3a3a3a` text. Hover: light gray `#f5f5f5` fill.
-- Remove the gradient underline dot. Replace with a single thin 2px black bar under active hub.
-- Studio links (Balloon Book / Balloon Menu) keep their dual-button shape but reskin: one solid black, one outlined black — no gradients.
+Only the section in `src/pages/Shop.tsx` between lines 312–347 and the rail component it renders. No changes to filters, toolbar, product grid, or mobile bottom nav.
 
-## Dropdown panel
+## Visual Direction
 
-- Single floating card, generous padding, large radius (`28px`), soft shadow, white background, hairline border `#ececec`. No backdrop blur, no gradient bg.
-- **Remove the left section rail entirely.** Remove the search input. Remove the "Top picks" product preview.
-- New layout = simple **3–4 column tile grid** of all sub-categories for the hub. Tiles are flat rectangles with:
-  - 9x9 icon square, light gray fill `#f5f5f5`, mono icon inside
-  - Category name in bold ink
-  - Product count as a small mid-gray number to the right
-  - Hover: tile lifts 1px, border darkens to `#0a0a0a`, icon square inverts to black with white icon
-- Header bar inside the panel: hub name in large display weight (left), small "Shop all →" text link (right), close X. No item-count badge, no gradient bar.
-- If a hub has nested sub-sections (e.g. Themes & Occasions), render them as **section headings stacked vertically**, each with its own tile sub-grid underneath — instead of the click-to-switch rail. Simpler, everything visible at once.
+- Palette: ink `#0A0A0A`, paper `#FFFFFF`, stone `#F4F4F2`, mute `#9A9A9A`. No color accents in this section.
+- Type: large display title (existing font-display) at 36/40px desktop, tight tracking. Eyebrow label above title in 11px uppercase letter-spaced mute.
+- Borders: 1px hairline `#E8E8E6`, no shadows, no gradients.
+- Background: paper white for the band; remove current `bg-card` tint.
 
-## Motion
+## New Layout
 
-- Panel: 180ms ease-out fade + 4px translateY on open.
-- Tiles: 150ms ease-out for hover lift/invert.
-- No bouncy springs. No staggered entry.
+```text
+┌───────────────────────────────────────────────────────────┐
+│ Home · Shop · Birthdays                                    │  breadcrumbs (smaller, mute)
+│                                                            │
+│ BIRTHDAYS — 898 PRODUCTS                                   │  eyebrow row
+│ Birthdays                                                  │  H1 display
+│ Milestones · Characters · Themes                           │  subtitle in mute
+│                                                            │
+│ ─────────────────────────────────────────────────────────  │  hairline
+│                                                            │
+│ [All] [Avengers] [Baby Shark] [Barbie] [Batman] [Bluey]    │  wrapped tile grid
+│ [Building Blocks] [Cars] [Coco Melon] [Construction] …     │  all visible, no scroll
+└───────────────────────────────────────────────────────────┘
+```
 
-## Technical notes
+### Header block
+- Move product count into the eyebrow line (`BIRTHDAYS · 898 PRODUCTS`) so the right-side count column is removed.
+- Title left-aligned, full width. Subtitle below the title (one short line).
+- Drop the long marketing intro paragraph from this band — it pushes the chips down. Keep `pageMeta.description` rendering elsewhere (or omit for now).
 
-- Edit only `src/components/nav/GroupedShopNavBar.tsx`.
-- Delete: `SectionRail`, `MenuProductPreview`, the Supabase preview query, `previewCache`, the search input state, the `costumeMask` / `partyPopper` image icons (use Lucide mono icons consistently for every hub via `iconForHub`).
-- Keep: `useLiveWooCategories`, `HIDDEN_SLUGS` filter, `decodeEntities`, viewport-aware positioning logic.
-- Keep using existing CSS tokens; add no new tokens. All colors inline as hex since they're explicitly mono.
-- Verify with `tsgo --noEmit` after edit.
+### Subcategory tile grid (replaces `QuickLinksRail`)
+- Build a new `SubcategoryTileGrid` component that renders all child categories as a wrapped flex/grid of tiles.
+- Tile spec:
+  - Auto-fit, min 140px, gap 8px, wraps to as many rows as needed (no horizontal scroll, no "see all").
+  - Height 44px, horizontal padding 14px, radius 10px.
+  - Default: `bg-stone (#F4F4F2)`, `text-ink`, 1px transparent border.
+  - Hover: `bg-white`, `border-ink/15`.
+  - Active: `bg-ink (#0A0A0A)`, `text-white`.
+  - Single line, truncate with ellipsis, 13.5px medium weight.
+- First tile is always "All {Category}" pointing to the parent path.
+- Data source identical to current `QuickLinksRail` (children of current node from the category tree); reuse existing path/href helpers.
+- For root `/shop` (`isRoot`): keep using `CategoryCardsRail` as today — no change.
+
+### Removed
+- Right-aligned product count column (now in eyebrow).
+- `QuickLinksRail` usage in this band (component file can stay for other call sites if any; check usages and delete if unreferenced after swap).
+- Card tint / soft shadows on this section.
+
+## Files to change
+
+- `src/pages/Shop.tsx` — restructure the header band (lines 312–347), inline the eyebrow + title + subtitle, swap `QuickLinksRail` for `SubcategoryTileGrid`.
+- `src/components/shop/SubcategoryTileGrid.tsx` — new component, mono tile grid, reuses the same data hook/utilities as `QuickLinksRail`.
+- `src/components/shop/QuickLinksRail.tsx` — check for other usages with ripgrep; delete if unused after the swap.
+
+## Responsive
+
+- Mobile (<640px): tiles min 120px, height 40px, 12.5px text. Still wraps, still no horizontal scroll.
+- Keep `MobileDepartmentChips` and `Breadcrumbs` exactly as they are.
 
 ## Out of scope
 
-- Mobile nav (separate component).
-- Header logo, search bar, cart icon.
-- Category icon library itself — reuse `iconForHub` / `subcategoryIcon`.
+- Filters sidebar, product toolbar, product card design, footer, header nav.
+- Color tokens elsewhere in the app.
