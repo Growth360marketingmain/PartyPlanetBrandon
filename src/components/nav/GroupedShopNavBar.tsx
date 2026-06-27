@@ -50,10 +50,6 @@ const HIDDEN_SLUGS = new Set([
 
 const categoryHref = (...slugs: string[]) => `/shop/${slugs.join("/")}`;
 
-function getFeaturedBackground(slug: string) {
-  return FEATURED_BACKGROUNDS[slug] ?? DEFAULT_FEATURED_BACKGROUND;
-}
-
 function cleanName(value: string) {
   return decodeEntities(value);
 }
