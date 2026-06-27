@@ -719,15 +719,16 @@ function MenuProductPreview({
   return (
     <div className="mt-5 border-t border-[rgba(7,25,47,0.06)] pt-4">
       <div className="mb-2.5 flex items-center justify-between">
-        <p className="text-[10.5px] font-black uppercase tracking-[0.18em] text-foreground/45">
+        <p className="inline-flex items-center gap-1.5 text-[10.5px] font-black uppercase tracking-[0.18em] text-[#07192f]">
+          <Sparkles className="h-3 w-3 text-[hsl(var(--gold))]" aria-hidden="true" />
           Top picks
         </p>
         <Link
           to={href}
           onClick={onNavigate}
-          className="text-[11px] font-bold uppercase tracking-[0.12em] text-[hsl(155,42%,38%)] hover:text-[hsl(155,48%,28%)]"
+          className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#3a4b66] transition-colors hover:text-[#07192f]"
         >
-          Shop all
+          Shop all →
         </Link>
       </div>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -736,7 +737,7 @@ function MenuProductPreview({
             <Link
               to={`/product/${p.slug}`}
               onClick={onNavigate}
-              className="group/prod block overflow-hidden rounded-xl border border-foreground/[0.06] bg-white transition-all hover:-translate-y-px hover:border-[hsl(155,42%,38%)]/25 hover:shadow-[0_6px_18px_-6px_rgba(7,25,47,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40"
+              className="group/prod block overflow-hidden rounded-xl border border-foreground/[0.06] bg-white transition-all hover:-translate-y-0.5 hover:border-[#07192f]/20 hover:shadow-[0_10px_22px_-8px_rgba(7,25,47,0.22)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/40"
             >
               <div className="relative aspect-square overflow-hidden bg-foreground/[0.03]">
                 {p.main_image_url ? (
@@ -754,7 +755,7 @@ function MenuProductPreview({
                   {decodeEntities(p.name)}
                 </p>
                 {p.price != null && (
-                  <p className="mt-0.5 text-[11px] font-bold tabular-nums text-[hsl(155,48%,28%)]">
+                  <p className="mt-0.5 text-[11px] font-bold tabular-nums text-[#07192f]">
                     ${Number(p.price).toFixed(2)}
                   </p>
                 )}
