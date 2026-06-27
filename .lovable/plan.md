@@ -1,70 +1,83 @@
-# Redesign Shop Category Header Section
+# Redesign Mobile Menu — Shopify-Quality Drawer
 
-Rebuild the top section of every `/shop/*` page (the band that holds breadcrumbs, title, product count, and subcategory navigation) into a sharper, editorial mono layout with a wrapped subcategory tile grid.
+Rebuild `src/components/nav/MobileNav.tsx` from scratch so the mobile drawer feels like a premium Shopify-quality store, matches the rest of the site (typography, ink/stone palette, hairline borders), and uses the real `<BrandLogo />` in the header instead of the placeholder italic "Party Planet" text.
 
 ## Scope
 
-Only the section in `src/pages/Shop.tsx` between lines 312–347 and the rail component it renders. No changes to filters, toolbar, product grid, or mobile bottom nav.
+Only the mobile menu drawer (the sheet that slides in when the hamburger is tapped). No changes to the desktop nav, `MobileTabBar`, header search, or cart drawer.
 
-## Visual Direction
+## Problems with the current drawer
 
-- Palette: ink `#0A0A0A`, paper `#FFFFFF`, stone `#F4F4F2`, mute `#9A9A9A`. No color accents in this section.
-- Type: large display title (existing font-display) at 36/40px desktop, tight tracking. Eyebrow label above title in 11px uppercase letter-spaced mute.
-- Borders: 1px hairline `#E8E8E6`, no shadows, no gradients.
-- Background: paper white for the band; remove current `bg-card` tint.
+- Header uses a hand-typed italic "Party Planet" string with a missing serif font — does not match the site logo.
+- Two competing controls in the header (`Browse` / `By Type | By Occasion` pill tabs + search) make the top heavy and confusing.
+- Root level is a flat list of top categories with no visual hierarchy, no icons or imagery, no quick links.
+- Sub-levels look identical to root — hard to know where you are.
+- Sage-green hover/focus colors don't match the new ink + stone palette used elsewhere.
+- No footer with account / store info / phone — every Shopify mobile drawer has this.
 
-## New Layout
+## New Structure
 
 ```text
-┌───────────────────────────────────────────────────────────┐
-│ Home · Shop · Birthdays                                    │  breadcrumbs (smaller, mute)
-│                                                            │
-│ BIRTHDAYS — 898 PRODUCTS                                   │  eyebrow row
-│ Birthdays                                                  │  H1 display
-│ Milestones · Characters · Themes                           │  subtitle in mute
-│                                                            │
-│ ─────────────────────────────────────────────────────────  │  hairline
-│                                                            │
-│ [All] [Avengers] [Baby Shark] [Barbie] [Batman] [Bluey]    │  wrapped tile grid
-│ [Building Blocks] [Cars] [Coco Melon] [Construction] …     │  all visible, no scroll
-└───────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────┐
+│ [LOGO]                              [×] │  ← real BrandLogo
+├─────────────────────────────────────────┤
+│ 🔎  Search products…                    │  ← stone-filled pill
+├─────────────────────────────────────────┤
+│ SHOP                                    │  ← eyebrow
+│  Balloons                          ›    │
+│  Party Supplies                    ›    │
+│  Costumes                          ›    │
+│  Birthdays                         ›    │
+│  Seasonal                          ›    │
+│  Themes & Occasions                ›    │
+│  Custom Printing                   ›    │
+│                                         │
+│ QUICK LINKS                             │
+│  Custom Balloon Bouquets                │
+│  Shop by Color                          │
+│  All Products                           │
+│                                         │
+├─────────────────────────────────────────┤
+│ 👤 Account     ❤ Wishlist               │
+│ 📍 Store info  📞 (xxx) xxx-xxxx        │
+└─────────────────────────────────────────┘
 ```
 
-### Header block
-- Move product count into the eyebrow line (`BIRTHDAYS · 898 PRODUCTS`) so the right-side count column is removed.
-- Title left-aligned, full width. Subtitle below the title (one short line).
-- Drop the long marketing intro paragraph from this band — it pushes the chips down. Keep `pageMeta.description` rendering elsewhere (or omit for now).
+When a category is tapped, the panel slides in to the second level with the same structure: back row at top, parent name as title, child list below. "View all in {Category}" pinned at the top of every drilled level so people can jump straight to the listing.
 
-### Subcategory tile grid (replaces `QuickLinksRail`)
-- Build a new `SubcategoryTileGrid` component that renders all child categories as a wrapped flex/grid of tiles.
-- Tile spec:
-  - Auto-fit, min 140px, gap 8px, wraps to as many rows as needed (no horizontal scroll, no "see all").
-  - Height 44px, horizontal padding 14px, radius 10px.
-  - Default: `bg-stone (#F4F4F2)`, `text-ink`, 1px transparent border.
-  - Hover: `bg-white`, `border-ink/15`.
-  - Active: `bg-ink (#0A0A0A)`, `text-white`.
-  - Single line, truncate with ellipsis, 13.5px medium weight.
-- First tile is always "All {Category}" pointing to the parent path.
-- Data source identical to current `QuickLinksRail` (children of current node from the category tree); reuse existing path/href helpers.
-- For root `/shop` (`isRoot`): keep using `CategoryCardsRail` as today — no change.
+## Visual System
 
-### Removed
-- Right-aligned product count column (now in eyebrow).
-- `QuickLinksRail` usage in this band (component file can stay for other call sites if any; check usages and delete if unreferenced after swap).
-- Card tint / soft shadows on this section.
+- Background: white. Panel width: full-screen on phones, 420px on tablet.
+- Eyebrow labels: 11px, uppercase, `tracking-[0.16em]`, `text-foreground/50`.
+- Row: 56px tall, full-width, hairline divider `border-foreground/8`, 16px horizontal padding, `text-[15px]` medium weight ink, `›` chevron right in `text-foreground/35`.
+- Tap state: `active:bg-foreground/[0.04]` (no hover effect needed on touch).
+- Active route: leading 2px ink bar + bold weight.
+- All sage-green colors removed; replaced with ink (`foreground`) + stone (`#F4F4F2`).
+- Search input: 44px, stone-filled rounded-xl with leading search icon, ink placeholder at 50% opacity.
+- Footer (sticky bottom): two-row grid with icon + label rows for Account, Wishlist, Store Locator, Phone. Background `#FAFAF8`, top hairline border.
+
+## Header
+
+- Replace the italic "Party Planet" string with `<BrandLogo size="default" />` (already imported in `Header.tsx`).
+- Drill levels show a back button with chevron + previous label on the left, current category name centered (still using the site's font-display, not a missing serif).
+- Close `×` button stays right-aligned with a 40px touch target.
+
+## Removed
+
+- `By Type | By Occasion` pill tab switcher — mode is collapsed to a single hierarchy (the existing `type` mode order).
+- The placeholder `"Playfair Display"` inline style references (font isn't loaded).
+- The whole `RootLevel` image/card grid block (we want a clean list, not image cards).
+- Top-of-drawer search-results overlay state — keep search but route Enter to `/shop?q=…` instead of in-drawer flatten results, matching Shopify behavior. Live results stay as a small list under the input as today, but visually styled as 56px rows.
 
 ## Files to change
 
-- `src/pages/Shop.tsx` — restructure the header band (lines 312–347), inline the eyebrow + title + subtitle, swap `QuickLinksRail` for `SubcategoryTileGrid`.
-- `src/components/shop/SubcategoryTileGrid.tsx` — new component, mono tile grid, reuses the same data hook/utilities as `QuickLinksRail`.
-- `src/components/shop/QuickLinksRail.tsx` — check for other usages with ripgrep; delete if unused after the swap.
-
-## Responsive
-
-- Mobile (<640px): tiles min 120px, height 40px, 12.5px text. Still wraps, still no horizontal scroll.
-- Keep `MobileDepartmentChips` and `Breadcrumbs` exactly as they are.
+- `src/components/nav/MobileNav.tsx` — full rewrite of `MobileNav`, `MobileNavHeader`, `RootLevel`, `CategoryLevel`, `SearchResults`. Keep the exported `MobileNav` API and `trigger` prop signature unchanged so `Header.tsx` and the mobile tab bar keep working.
+- No changes outside this file (logo, palette tokens, fonts already exist).
 
 ## Out of scope
 
-- Filters sidebar, product toolbar, product card design, footer, header nav.
-- Color tokens elsewhere in the app.
+- Desktop mega menu
+- `MobileTabBar` bottom navigation
+- Cart drawer
+- Search backend / suggestions logic (we'll reuse the existing `flattenIn` filter)
+- Adding new routes
