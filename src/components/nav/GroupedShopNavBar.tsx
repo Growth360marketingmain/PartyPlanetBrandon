@@ -741,7 +741,7 @@ function MenuProductPreview({
     setItems(null);
     (async () => {
       const { data, error } = await supabase
-        .from("products_clean")
+        .from("products")
         .select("id, woo_id, name, slug, main_image_url, price")
         .contains("category_slugs", [slug])
         .eq("stock_status", "instock")
@@ -750,7 +750,7 @@ function MenuProductPreview({
         .order("date_created", { ascending: false })
         .limit(4);
       if (cancelled || error) return;
-      const rows = (data ?? []) as PreviewProduct[];
+      const rows = (data ?? []) as unknown as PreviewProduct[];
       previewCache.set(slug, rows);
       setItems(rows);
     })();
