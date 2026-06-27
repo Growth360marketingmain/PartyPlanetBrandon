@@ -1,87 +1,106 @@
 
-## Goal
+# Premium Shop: Sidebar + Toolbar + Mega Nav
 
-Treat the current filter sidebar as broken. Rebuild it so it is category-aware, never cuts off, stays sticky on desktop, becomes a true bottom drawer on mobile/tablet, and looks premium across the entire shop.
+Three coordinated rebuilds wired to one URL-param state machine. All work is frontend/presentation — no schema or edge function changes. Existing data hooks (`useCategoryFacets`, `useDbProducts`, `useLiveWooCategories`) stay; we just rewire the UI on top of them.
 
-## What changes
+---
 
-### 1. Category-aware filter sourcing (data layer)
+## PART 1 — ShopSidebar (filters only)
 
-Move the source of truth from raw Woo attributes to the cleaned product fields in `products_clean`. The `category-facets` edge function already reads `v_storefront_products`; expand it to:
+### What changes
+- Strip the `Browse Categories` block out of `ShopSidebar.tsx` entirely. Sidebar becomes filters-only.
+- Active filter chips row pinned to the top (above accordions), with per-chip remove + "Clear all".
+- Facet accordions: priority facets default-open; per-section open state persists in `localStorage`.
+- Color → swatch grid, Price → dual-thumb shadcn `Slider` + numeric min/max inputs, On Sale / In Stock → toggle rows, Rating → "4★ & up" rows. Checkbox/chip lists already exist — keep but polish counts, hide zero-count values (config flag `HIDE_EMPTY_VALUES = true`).
+- Sticky below header, internal scroll, thin scrollbar, skeleton loaders that reserve height (no CLS).
+- Framer Motion accordion content (height + opacity, ~280ms, cubic-bezier(0.32,0.72,0,1)). Respect `prefers-reduced-motion`.
 
-- Build every facet from `clean_*` columns first: `clean_product_type`, `clean_color_family`, `clean_theme`, `clean_occasion`, `clean_character`, `clean_audience`, `clean_size`, `clean_material`, `clean_pack_size`, `clean_balloon_type`, `clean_balloon_size`, `clean_holiday`, `clean_price_range`, `clean_availability_status`.
-- For each candidate facet, run a real count against the current category's products and drop the facet entirely if zero products have a value.
-- For each value inside a facet, drop the value if its count is zero (no "Pink (0)" leaks).
-- Replace the static `categoryFilterRules.ts` allowlist with a smaller per-department spec (Balloons / Tableware / Costumes / Seasonal / Shop by Color / Themes / Birthdays) that lists which clean fields are eligible — the data still decides whether each one is actually shown.
+### Category-aware facet set
+- Source of truth is `useCategoryFacets` (already returns DB-driven facets filtered by `categoryFilterRules`). Keep that and add a small `categoryFacetConfig` overlay that:
+  - Reorders facets per top-level hub (balloons: Color → Size → Material → Shape → Theme; costumes: Size → Character → Age → Gender; tableware: Color → Theme → Piece Count → Material).
+  - Adds a `universal` set (Price, On Sale, In Stock, Rating) appended at the bottom for every category.
+- Facets and values with zero counts are dropped (toggleable later).
 
-Result: a category only shows filters with at least one matching product, and never shows filter values that return zero products.
+### Mobile
+- Sidebar hidden; `FilterDrawer` (already a bottom sheet) gets the same new chip header, drag handle, sticky footer with "Clear all" + "Show N products" (already present — polish + wire chip header).
 
-### 2. Desktop sidebar rebuild
+---
 
-Replace `ShopSidebar.tsx` + `DynamicFilterSidebar.tsx` with a new premium sidebar:
+## PART 2 — Sticky Product Toolbar
 
-- White card, rounded-2xl, light border, soft shadow, generous padding.
-- Header: "Filters" title + active-count chip + "Clear all" (only when filters are active).
-- Each filter group is an accordion with smooth open/close, clear label, product count per option, color swatches for color filters, inline search when >8 values.
-- Selected state: filled chip / checked row with sage accent. Hover state distinct from selected state.
-- Sidebar container: `sticky top-24`, `max-h: calc(100vh - 7rem)`, internal `overflow-y-auto` with a thin custom scrollbar. Accordion content lives inside that scroll container, so opening a long group never clips behind the footer or header.
-- Z-index audited so the sticky page toolbar never overlaps the sidebar.
+New component `src/components/shop/ProductToolbar.tsx` replacing the current inline toolbar block in `Shop.tsx`.
 
-### 3. Mobile + tablet drawer rebuild
-
-No sidebar under `lg`. Replace `FilterDrawer.tsx` with a premium bottom-sheet drawer:
-
-- Triggered from the sticky toolbar's Filter button.
-- Slides up from the bottom, rounded top corners, drag handle, "Filter Products" title, close button.
-- Body: same accordion filter groups as desktop, fully scrollable, max-height `90vh`.
-- Sticky footer with two large 44px+ buttons: "Clear all" (ghost) and "Show N products" (primary). Count updates live as filters change.
-- Sort lives in a separate compact menu in the toolbar, not inside the drawer.
-
-### 4. Active filter chips + empty state
-
-- Above the product grid (desktop + mobile), render a chip row of every active filter with an × per chip and a final "Clear all".
-- When filters return zero products: render `EmptyState` with "No products match these filters", "Clear filters" and "Back to category" CTAs.
-
-### 5. Sort + product count
-
-- Keep the existing `SortDropdown` in the toolbar (Featured, Newest, Price ↑/↓, In Stock first, Name A–Z). Never bury it inside the filter drawer.
-- Toolbar shows "Showing X of Y" on desktop; mobile drawer button shows "Show N products".
-
-### 6. Performance
-
-- Debounce filter state → URL → fetch (already in place, keep at 200 ms).
-- Memoize the facet → component map so the sidebar doesn't re-render on unrelated state changes.
-- Edge function continues to cache per-cache-key for 120 s.
-
-### 7. Site-wide reach
-
-The new sidebar/drawer applies to every `/shop/*` route: shop root, departments, leaves, search, Shop by Color, themes, seasonal — all already use `Shop.tsx`, so changes propagate automatically.
-
-## Technical layout
-
+### Layout
 ```text
-src/components/shop/
-  ShopSidebar.tsx            (rewrite — premium card + sticky behavior)
-  filters/
-    DynamicFilterSidebar.tsx (rewrite — accordion groups + value rendering)
-    FilterDrawer.tsx         (rewrite — bottom sheet with sticky footer)
-    ActiveFilterChips.tsx    (polish styling)
-    SortDropdown.tsx         (no change)
-src/config/
-  categoryFilterRules.ts     (slim per-department spec; data decides actual visibility)
-supabase/functions/
-  category-facets/index.ts   (prefer clean_* columns, drop zero-count facets + values)
+[ Home / Balloons / Latex ]                         [ Filters (mobile) ]
+[ H1 Latex Balloons ]  Showing 1–16 of 312    [ All Categories ▾ ] [ Sort: Featured ▾ ]
 ```
 
-No DB migration required — `products_clean` and `v_storefront_products` already exist.
+### Controls
+- **SortDropdown** — keep existing component, expand options: Featured, Best Selling, Newest, Price ↑, Price ↓, Name A–Z, Top Rated. Selected label reflected in the trigger; writes `?sort=`.
+- **CategoryCommandMenu** (new) — shadcn `Popover` + `Command` (Combobox pattern):
+  - Search input fuzzy-filters all ~185 categories.
+  - `CommandGroup` per top hub, children grouped under parent, scrollable max-h.
+  - Each row: category name + product count badge.
+  - Current category highlighted with a check.
+  - Selection → `navigate(categoryHref(...path))`, clears filters.
+  - On mobile (`useIsMobile`) opens as `Sheet` instead of Popover.
+- Mobile-only `FilterDrawer` trigger with active-count badge (already exists, move into toolbar).
 
-## Out of scope
+### Sticky condense behavior
+- New hook `useStickyCondense(thresholdPx)` returns `condensed: boolean` once user scrolls past the grid top.
+- Toolbar animates padding + adds backdrop blur/shadow when `condensed` is true (~180ms).
 
-- WooCommerce changes.
-- Product card layout.
-- Bouquet builder.
-- Checkout.
+---
 
-## Verification
+## PART 3 — Mega Navigation
 
-After implementation I will load `/shop/balloons/latex`, `/shop/costumes`, `/shop/tableware`, `/shop/seasonal-holiday`, and `/shop/shop-by-color` in Playwright at 390 px and 1440 px to confirm: (a) only category-appropriate filters appear, (b) no zero-count values render, (c) desktop sidebar stays sticky and scrolls internally, (d) mobile drawer opens, scrolls, and the footer buttons stay pinned.
+Refactor `GroupedShopNavBar.tsx` on top of shadcn `NavigationMenu` while keeping the live Woo category tree.
+
+### Desktop
+- shadcn `NavigationMenu` for proper ARIA, roving tabindex, and Escape handling out of the box.
+- Custom intent-aware hover: keep current open/close delays but add a "safe triangle" hover bridge (`useSafeTriangle` hook) so diagonal cursor travel to the panel doesn't close it.
+- Mega panel: 3–4 column grid (existing) + entrance animation (fade + 4px translateY, 200ms). Active hub gets sage underline indicator.
+- Featured tile on the right column with promo image + "Shop the [Hub] Collection" CTA (already partly there — promote into a reusable `<MegaFeaturedTile>`).
+
+### Mobile
+- New `MobileNavDrawer.tsx` using shadcn `Sheet` + nested `Accordion`. Tapping a parent expands children inline. Includes search, account, cart inside drawer. Locks body scroll; closes on route change. Replaces current `MobileNav.tsx` hook-up in Header for the hamburger surface.
+
+### Sticky header condense
+- Header gets `useStickyCondense` too: reduce vertical padding + add bottom shadow once scrolled.
+
+---
+
+## Shared infrastructure
+
+New hooks under `src/hooks/`:
+- `useFilterState()` — single owner of filter/sort/search/page URL serialization. Replaces the inline `useState` + multiple effects in `Shop.tsx`. Debounces writes (~250ms for sliders/search). Back/forward restores exact state.
+- `useStickyCondense(thresholdPx)` — IntersectionObserver-based.
+- `useSafeTriangle()` — pointer geometry for mega menu hover bridge.
+- `useMediaQuery(query)` — light wrapper (use the existing `useIsMobile` where it fits).
+
+New components:
+- `src/components/shop/ProductToolbar.tsx`
+- `src/components/shop/filters/CategoryCommandMenu.tsx`
+- `src/components/shop/filters/ActiveFilterChips.tsx` — already exists; enhance with framer-motion `layout` + per-chip remove animation.
+- `src/components/nav/MobileNavDrawer.tsx`
+- `src/components/nav/MegaFeaturedTile.tsx`
+
+Updated:
+- `src/components/shop/ShopSidebar.tsx` — strip category browser, mount `ActiveFilterChips` at top.
+- `src/components/shop/filters/DynamicFilterSidebar.tsx` — framer-motion accordion content, swatch/slider/toggle/rating renderers.
+- `src/components/shop/filters/FilterDrawer.tsx` — chip header, lock body scroll.
+- `src/components/nav/GroupedShopNavBar.tsx` — port to `NavigationMenu` + safe triangle.
+- `src/components/Header.tsx` — sticky condense + hamburger wiring.
+- `src/pages/Shop.tsx` — replace inline toolbar with `<ProductToolbar />`, replace inline filter/url effects with `useFilterState()`.
+
+Animation tokens (new `src/lib/motion.ts`): `EASE = [0.32, 0.72, 0, 1]`, `DUR_FAST = 0.18`, `DUR_BASE = 0.28`. Used across accordions, chips, mega menu, condense.
+
+Install `framer-motion` (already a peer of many shadcn examples; verify in `package.json` and add if missing).
+
+---
+
+## What's NOT in scope
+- No backend / RLS / edge function changes.
+- No changes to product data shape, cart, checkout, bouquet rules, or fulfillment logic.
+- Existing memorized rules (latex bag-only, mylar inflation selector, no free shipping, bouquets local-only) are untouched.
