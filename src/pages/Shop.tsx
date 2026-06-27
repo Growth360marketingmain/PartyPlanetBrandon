@@ -12,7 +12,7 @@ import CategoryCardsRail from "@/components/shop/CategoryCardsRail";
 import CategorySidebar from "@/components/shop/CategorySidebar";
 import DynamicFilterSidebar, { type DynamicFiltersState } from "@/components/shop/filters/DynamicFilterSidebar";
 import ShopSidebar from "@/components/shop/ShopSidebar";
-import QuickLinksRail from "@/components/shop/QuickLinksRail";
+import SubcategoryTileGrid from "@/components/shop/SubcategoryTileGrid";
 import { shopPageMetaFor } from "@/lib/shop/category-config";
 import FilterDrawer from "@/components/shop/filters/FilterDrawer";
 import SortDropdown, { type SortValue } from "@/components/shop/filters/SortDropdown";
@@ -309,29 +309,29 @@ const Shop = () => {
       <Header />
       <main>
         {/* Compact category header — universal across every /shop/* page */}
-        <section className="w-full border-b border-header-border/60 bg-card">
-          <div className="mx-auto w-full max-w-[1450px] px-4 sm:px-4 md:px-6 pt-4 md:pt-7 pb-4 md:pb-5">
+        <section className="w-full border-b border-foreground/10 bg-background">
+          <div className="mx-auto w-full max-w-[1450px] px-4 sm:px-4 md:px-6 pt-4 md:pt-8 pb-5 md:pb-7">
             {/* Mobile dept chips — fast department switching at the top */}
             <MobileDepartmentChips />
             <Breadcrumbs items={breadcrumbItems} />
-            <div className="mt-3 flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
-              <div className="min-w-0">
-                <h1 className="font-display text-[22px] sm:text-[30px] md:text-[34px] font-semibold leading-[1.1] tracking-tight text-foreground">
-                  {title}
-                </h1>
-                {intro && (
-                  <p className="mt-1.5 line-clamp-2 max-w-2xl text-[13px] sm:text-[14px] leading-relaxed text-foreground/60">
-                    {intro}
-                  </p>
-                )}
-              </div>
-              <p className="shrink-0 text-[12.5px] sm:text-[13px] text-foreground/55 tabular-nums">
+            <div className="mt-4 min-w-0">
+              <p className="text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/50 tabular-nums">
+                <span className="truncate">{(activeLeaf?.name ?? "All Products")}</span>
+                <span aria-hidden className="mx-2 text-foreground/25">·</span>
                 {loading ? (
-                  <span className="inline-block h-4 w-24 animate-pulse rounded bg-sage-soft/60 align-middle" />
+                  <span className="inline-block h-2.5 w-16 animate-pulse rounded bg-foreground/10 align-middle" />
                 ) : (
-                  <>{total.toLocaleString()} {total === 1 ? "product" : "products"}</>
+                  <span>{total.toLocaleString()} {total === 1 ? "Product" : "Products"}</span>
                 )}
               </p>
+              <h1 className="mt-1.5 font-display text-[26px] sm:text-[34px] md:text-[40px] font-semibold leading-[1.05] tracking-tight text-foreground">
+                {title}
+              </h1>
+              {intro ? (
+                <p className="mt-2 max-w-2xl text-[13px] sm:text-[14px] leading-snug text-foreground/55 line-clamp-2">
+                  {intro}
+                </p>
+              ) : null}
             </div>
             {isRoot && (
               <div className="mt-6">
@@ -339,8 +339,8 @@ const Shop = () => {
               </div>
             )}
             {!isRoot && (
-              <div className="mt-5">
-                <QuickLinksRail activePath={activePath} />
+              <div className="mt-5 md:mt-6 border-t border-foreground/10 pt-5 md:pt-6">
+                <SubcategoryTileGrid activePath={activePath} />
               </div>
             )}
           </div>
