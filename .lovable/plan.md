@@ -1,64 +1,43 @@
-## Goal
-The dropdown currently caps at 21 child categories per hub (`MAX_CHILDREN = 21`, 3 columns) with a "View N more" link that just dumps users on the hub page. For hubs like Themes & Occasions or Birthdays, dozens of subcategories never appear in the menu, so people can't find sections without leaving the menu. Redesign the mega menu into a simpler, higher-quality, two-pane browser that surfaces **every** category.
+# Redesign: Main Nav + Dropdown Menu
 
-## New Mega Menu Design
+A complete look-and-feel overhaul of the desktop shop nav and its mega menu. Style: **soft modern card** (Apple/Stripe feel), monochrome palette, tile-grid dropdown, no featured panel, no product preview clutter.
 
-### Layout (desktop)
-A single wide panel split into three regions:
+## Front face (nav bar)
 
-```text
-┌─────────────────────────────────────────────────────────────┐
-│  Themes & Occasions                          [Shop all →]   │  header strip
-├──────────────┬──────────────────────────────┬───────────────┤
-│ SECTIONS     │  CATEGORIES IN "BIRTHDAYS"   │  FEATURED     │
-│ (left rail)  │  (right grid, scrollable)    │  (image card) │
-│              │                              │               │
-│ • Birthdays  │  ┌────┐ ┌────┐ ┌────┐        │  ┌─────────┐  │
-│ • Holidays   │  │ A  │ │ B  │ │ C  │        │  │  hero   │  │
-│ • Seasons    │  └────┘ └────┘ └────┘        │  │  image  │  │
-│ • Milestones │  ┌────┐ ┌────┐ ┌────┐        │  └─────────┘  │
-│   …          │  │ D  │ │ E  │ │ F  │        │  Shop now →   │
-│              │  ...all children, no cap...  │               │
-└──────────────┴──────────────────────────────┴───────────────┘
-```
+- Strip the current green/blue/gold accents. Switch to pure mono: `#0a0a0a` ink, `#3a3a3a` mid, `#e5e5e5` rule, `#ffffff` surface.
+- Hub triggers become quiet rounded chips with a subtle 1px hairline border on hover and a soft shadow only when active. No colored icons — small mono line icons (15px) using `currentColor` so they inherit ink color.
+- Active hub: solid `#0a0a0a` chip with white text + white icon. Inactive: transparent chip with `#3a3a3a` text. Hover: light gray `#f5f5f5` fill.
+- Remove the gradient underline dot. Replace with a single thin 2px black bar under active hub.
+- Studio links (Balloon Book / Balloon Menu) keep their dual-button shape but reskin: one solid black, one outlined black — no gradients.
 
-- **Left rail (≈200px):** the hub's top-level sub-sections. Hovering/focusing a row swaps the middle pane. First row is auto-selected on open. For hubs with no grandchildren, the rail collapses and the middle pane shows the hub's direct children.
-- **Middle pane:** every category in the selected section as compact tiles (icon + name + product count). Grid is 3 cols, scrolls internally (`max-h-[60vh]`) when long. No more `MAX_CHILDREN` cap — all categories visible.
-- **Right featured card (≈260px):** existing hub artwork + "Shop all <hub>" CTA. Hidden under ~1100px to give the grid room.
-- Header strip has hub name, total product count, "Shop all" link, and an "X" close button.
+## Dropdown panel
 
-### Interaction
-- Hover-intent open/close stays the same (60ms open, 140ms close).
-- Left-rail row activates on hover **and** keyboard arrow keys (Up/Down rail, Right jumps into grid, Left returns to rail, Esc closes). Full ARIA roles: `menu` / `menuitem`.
-- Click on any tile or rail row navigates to that category and closes the menu.
-- Search-as-you-type input pinned at top of middle pane filters tiles within the current hub (instant client-side filter on the already-loaded category tree).
+- Single floating card, generous padding, large radius (`28px`), soft shadow, white background, hairline border `#ececec`. No backdrop blur, no gradient bg.
+- **Remove the left section rail entirely.** Remove the search input. Remove the "Top picks" product preview.
+- New layout = simple **3–4 column tile grid** of all sub-categories for the hub. Tiles are flat rectangles with:
+  - 9x9 icon square, light gray fill `#f5f5f5`, mono icon inside
+  - Category name in bold ink
+  - Product count as a small mid-gray number to the right
+  - Hover: tile lifts 1px, border darkens to `#0a0a0a`, icon square inverts to black with white icon
+- Header bar inside the panel: hub name in large display weight (left), small "Shop all →" text link (right), close X. No item-count badge, no gradient bar.
+- If a hub has nested sub-sections (e.g. Themes & Occasions), render them as **section headings stacked vertically**, each with its own tile sub-grid underneath — instead of the click-to-switch rail. Simpler, everything visible at once.
 
-### Visual polish
-- Cleaner header: 1 line, smaller chevron, no decorative duplicates.
-- Tile = rounded card, hover lifts with sage ring, count rendered as muted pill.
-- Subtle divider between rail and grid; no heavy borders.
-- Reduced shadow weight, increased corner radius (24px), denser typography.
-- Empty section state ("Browse all in this category") preserved.
+## Motion
 
-### Mobile / narrow viewports
-The existing `MobileNav` drawer handles mobile. Update the desktop panel breakpoint so on ≤900px width it falls back to a single scrollable column (no left rail, no featured image).
+- Panel: 180ms ease-out fade + 4px translateY on open.
+- Tiles: 150ms ease-out for hover lift/invert.
+- No bouncy springs. No staggered entry.
 
-## Files to change
-- `src/components/nav/GroupedShopNavBar.tsx`
-  - Remove `MAX_CHILDREN` cap and "View N more" link.
-  - Replace `HubPanel` body with new 3-region layout: `<SectionRail>`, `<CategoryGrid>` (with internal search + scroll), `<FeaturedCard>` (existing).
-  - Add keyboard navigation handler and `activeSectionSlug` state local to `HubPanel`.
-  - Add tile component `<CategoryTile>` (icon via `subcategoryIcon`, name, count).
-- No data layer changes — already have full tree from `useLiveWooCategories`.
-- No router/route changes.
+## Technical notes
+
+- Edit only `src/components/nav/GroupedShopNavBar.tsx`.
+- Delete: `SectionRail`, `MenuProductPreview`, the Supabase preview query, `previewCache`, the search input state, the `costumeMask` / `partyPopper` image icons (use Lucide mono icons consistently for every hub via `iconForHub`).
+- Keep: `useLiveWooCategories`, `HIDDEN_SLUGS` filter, `decodeEntities`, viewport-aware positioning logic.
+- Keep using existing CSS tokens; add no new tokens. All colors inline as hex since they're explicitly mono.
+- Verify with `tsgo --noEmit` after edit.
 
 ## Out of scope
-- Mobile nav redesign (separate component, not the user's complaint).
-- Category coverage / hidden-slug rules — keep current `HIDDEN_SLUGS` filter.
-- Backend, Woo sync, product data.
 
-## Verification
-1. Open each hub in preview, confirm all children render (compare count to sidebar tree).
-2. Keyboard test: Tab to hub trigger, Enter, Arrow keys through rail and grid, Esc closes.
-3. Resize to 900px and 1280px to confirm responsive collapse.
-4. Playwright screenshot of Themes & Occasions mega menu showing >21 categories.
+- Mobile nav (separate component).
+- Header logo, search bar, cart icon.
+- Category icon library itself — reuse `iconForHub` / `subcategoryIcon`.
