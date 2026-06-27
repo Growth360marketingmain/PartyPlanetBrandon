@@ -685,44 +685,6 @@ function CategoryGrid({
   );
 }
 
-function HubChildLink({
-  hub,
-  child,
-  onClose,
-}: {
-  hub: LiveWooNode;
-  child: LiveWooNode;
-  onClose: () => void;
-}) {
-  const Icon = subcategoryIcon(hub.slug, child.slug);
-  const productCount = child.descendant_product_count;
-
-  return (
-    <li>
-      <Link
-        to={categoryHref(hub.slug, child.slug)}
-        onClick={onClose}
-        className="group/link -mx-1 flex min-h-10 items-center gap-3 rounded-lg px-2 text-[14px] font-semibold text-[#07192f] transition-all duration-150 ease-out hover:bg-[hsl(155,42%,38%)]/[0.06] hover:text-[hsl(155,48%,28%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40"
-      >
-        <span
-          aria-hidden="true"
-          className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-[hsl(155,42%,38%)]/70 transition-colors duration-150 group-hover/link:text-[hsl(155,48%,28%)]"
-        >
-          <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
-        </span>
-
-        <span className="flex-1 truncate">{cleanName(child.name)}</span>
-
-        {productCount > 0 && (
-          <span className="shrink-0 text-[11.5px] font-semibold tabular-nums text-[#97a2af] transition-colors group-hover/link:text-[hsl(155,48%,28%)]/80">
-            {productCount}
-          </span>
-        )}
-      </Link>
-    </li>
-  );
-}
-
 function FeaturedCard({
   hub,
   onClose,
