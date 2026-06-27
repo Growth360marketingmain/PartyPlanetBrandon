@@ -272,8 +272,8 @@ function HubTrigger({
           <Icon
             className={`h-[15px] w-[15px] transition-[color,transform] duration-200 ease-out ${
               isOpen
-                ? "scale-105 text-sage"
-                : "text-[hsl(214,75%,45%)] group-hover/trigger:scale-105 group-hover/trigger:text-sage"
+                ? "scale-110 text-[hsl(var(--gold))]"
+                : "text-[hsl(214,75%,45%)] group-hover/trigger:scale-110 group-hover/trigger:text-[hsl(var(--gold))]"
             }`}
             aria-hidden="true"
             strokeWidth={2.25}
@@ -293,7 +293,7 @@ function HubTrigger({
 
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute -bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-sage transition-opacity duration-200 ${
+          className={`pointer-events-none absolute -bottom-0.5 left-1/2 h-1 w-6 -translate-x-1/2 rounded-full bg-[linear-gradient(90deg,hsl(var(--primary)),hsl(var(--gold)))] transition-all duration-200 ${
             isOpen ? "opacity-100" : "opacity-0"
           }`}
         />
