@@ -1,40 +1,73 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, ClipboardList, Phone } from "lucide-react";
+import { ArrowRight, ClipboardList, Phone, Truck, Sparkles } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
-type MenuItem = { name: string; desc: string; price: string };
+type MenuItem = {
+  no: number;
+  name: string;
+  desc: string;
+  price: string;
+  priceNote?: string;
+};
 type MenuSection = { heading: string; tagline: string; items: MenuItem[] };
 
 const SECTIONS: MenuSection[] = [
   {
-    heading: "Bouquets",
-    tagline: "Tabletop & handheld",
+    heading: "Signature Bouquets",
+    tagline: "Our most-ordered designs",
     items: [
-      { name: "Classic Bouquet", desc: "5 latex + 1 mylar, ribbon & weight", price: "$24" },
-      { name: "Deluxe Bouquet", desc: "9 latex + 2 mylar, custom palette", price: "$38" },
-      { name: "Jumbo Centerpiece", desc: "Mixed shapes, weighted base", price: "$58" },
-      { name: "Number / Age Bouquet", desc: "Jumbo number + coordinated cluster", price: "$48" },
+      { no: 1, name: "Standard Bouquet", desc: '18" printed mylar + 5 12" latex balloons + 1 balloon weight', price: "$16.99" },
+      { no: 2, name: "Deluxe Occasion Bouquet", desc: '1 super shape mylar + 8 12" latex balloons + 1 balloon weight', price: "$26.99" },
+      { no: 3, name: "Special Occasion Bouquet", desc: '2 super shape mylars + 8 12" latex balloons + 1 balloon weight', price: "$44.99" },
+      { no: 4, name: "Picture Balloon Bouquet", desc: '22" photo balloon + 8 12" latex balloons + 1 balloon weight', price: "$50.00" },
+      { no: 5, name: "Milestone Bouquet", desc: '2 × 34" number balloons + 8 latex + 2 × 18" mylars', price: "$56.99" },
+      { no: 6, name: "Golden Age Bouquet", desc: '2 × 34" number balloons + 4 mylars + 4 Happy Birthday mylars', price: "$59.99" },
     ],
   },
   {
-    heading: "Installations",
-    tagline: "On-site builds, delivered & installed",
+    heading: "Towers, Packages & Centerpieces",
+    tagline: "Statement builds for tables and entryways",
     items: [
-      { name: "Organic Garland — 6 ft", desc: "Custom palette, photo-ready", price: "from $185" },
-      { name: "Organic Arch — 8 ft", desc: "Free-standing, indoor or outdoor", price: "from $385" },
-      { name: "Balloon Wall — 8×8", desc: "Backdrop with optional signage", price: "from $625" },
-      { name: "Ceiling Install", desc: "Helium ceiling per 100 sq ft", price: "from $275" },
+      { no: 7, name: "Deluxe Mini Tower", desc: '34" number balloon + 2 balloon quads + 12" latex', price: "$55" },
+      { no: 8, name: "Deluxe Birthday Package", desc: '1 Airzonz + 55 mylar + 18" mylars', price: "$54.99" },
+      { no: 9, name: "Supreme Birthday Package", desc: '1 Airzonz + 55 number balloons + 18" mylar', price: "$59.99" },
+      { no: 10, name: "Celebrate Love Bouquet", desc: 'Airzonz + 4 12" latex + bubble + 2 18" heart mylars + weight', price: "$74.99" },
+      { no: 11, name: "Deluxe Balloon Centerpiece", desc: "Small phrase or small 18-number centerpiece", price: "$55" },
+      { no: 12, name: "Standard Centerpiece", desc: "1 super shape + 2 balloon quads", price: "$35" },
+      { no: 13, name: "Balloon Hoop", desc: "Decorative balloon ring", price: "$89.99" },
+      { no: 14, name: "Gender Reveal Balloon", desc: '36" tinted pre-filled with confetti latex + quads + weight', price: "from $55" },
     ],
   },
   {
-    heading: "Singles & Add-Ons",
-    tagline: "Pickup-ready, inflated in store",
+    heading: "Latex Bouquets",
+    tagline: "Two prices shown: plain latex / premium latex",
     items: [
-      { name: "Standard Mylar — Inflated", desc: "18\" foil, helium & ribbon", price: "$8.50" },
-      { name: "Super Shape — Inflated", desc: "Character & licensed shapes", price: "$14.50" },
-      { name: "Jumbo Number — Inflated", desc: "34\" mylar number, weighted", price: "$18" },
-      { name: "Latex Bag (50ct)", desc: "Solid color, sold by the bag", price: "$18" },
+      { no: 15, name: "Bouquet A", desc: "3 latex balloons + 1 weight", price: "$7.99 / $9.99", priceNote: "Plain / Premium" },
+      { no: 16, name: "Bouquet B", desc: "4 latex balloons + 1 weight", price: "$9.99 / $11.99", priceNote: "Plain / Premium" },
+      { no: 17, name: "Bouquet C", desc: "5 latex balloons + 1 weight", price: "$10.99 / $13.99", priceNote: "Plain / Premium" },
+      { no: 18, name: "Bouquet D", desc: "6 latex balloons + 1 weight", price: "$13.99 / $16.99", priceNote: "Plain / Premium" },
+      { no: 19, name: "Bouquet E", desc: "7 latex balloons + 1 weight", price: "$15.99 / $19.99", priceNote: "Plain / Premium" },
+      { no: 20, name: "Bouquet F", desc: "10 latex balloons + 1 weight", price: "$19.99 / $24.99", priceNote: "Plain / Premium" },
+      { no: 21, name: "Bouquet G", desc: "11 latex balloons + 1 weight", price: "$20.99 / $26.99", priceNote: "Plain / Premium" },
+    ],
+  },
+  {
+    heading: "Deals & Bundles",
+    tagline: "Volume value for parties and events",
+    items: [
+      { no: 22, name: "Standard Half or Dozen Deal", desc: '12 × 12" plain latex OR 6 × 12" plain latex', price: "$8.99 / $14.99", priceNote: "Half / Dozen" },
+      { no: 23, name: "Premium Half or Dozen Deal", desc: '12 × 12" premium latex OR 6 × 12" premium latex', price: "$23.99 / $39.99", priceNote: "Half / Dozen" },
+      { no: 24, name: "Big Day Latex Bundle", desc: '25 × 12" plain latex + 2 balloon weights', price: "$55" },
+      { no: 25, name: "Big Day Mylar Bundle", desc: '25 × 18" mylars (hearts, stars, or rounds) + 2 balloon weights', price: "$87.99" },
+    ],
+  },
+  {
+    heading: "Singles",
+    tagline: "Add-ons & one-offs",
+    items: [
+      { no: 26, name: "Single Latex", desc: '1 × 11" latex balloon', price: "$1.99" },
+      { no: 27, name: "Solid Mylar Balloon", desc: "1 solid mylar", price: "$3.50" },
     ],
   },
 ];
