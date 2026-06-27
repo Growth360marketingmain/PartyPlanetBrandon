@@ -478,9 +478,6 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
           onQueryChange={setQuery}
           onClose={onClose}
         />
-        <aside className="hidden w-[260px] shrink-0 p-4 lg:block">
-          <FeaturedCard hub={hub} onClose={onClose} />
-        </aside>
       </div>
     </div>
   );
