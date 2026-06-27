@@ -380,7 +380,7 @@ function HubPanel({
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
-      className="fixed z-50 overflow-hidden rounded-[24px] border border-[rgba(6,37,74,0.06)] bg-white text-foreground shadow-[0_30px_80px_-20px_rgba(3,26,54,0.22),0_8px_24px_-12px_rgba(3,26,54,0.10)]"
+      className="fixed z-50 overflow-hidden rounded-[28px] border border-[rgba(6,37,74,0.08)] bg-[linear-gradient(180deg,#ffffff_0%,#fbfbfd_100%)] text-foreground shadow-[0_40px_100px_-30px_rgba(3,26,54,0.30),0_10px_30px_-12px_rgba(3,26,54,0.12)] backdrop-blur-xl"
     >
       {hub && <HubPanelBody hub={hub} onClose={onClose} />}
     </div>
