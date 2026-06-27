@@ -584,34 +584,35 @@ function CategoryGrid({
     : categoryHref(hub.slug);
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col p-5">
-      <div className="flex items-center justify-between gap-4 pb-3">
-        <div className="flex items-baseline gap-2 min-w-0">
-          <h5 className="font-display text-[15px] font-black tracking-[-0.01em] text-[#07192f] truncate">
+    <div className="flex min-w-0 flex-1 flex-col p-6">
+      <div className="flex items-center justify-between gap-4 pb-4">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Sparkles className="h-3.5 w-3.5 shrink-0 text-[hsl(var(--gold))]" aria-hidden="true" />
+          <h5 className="font-display text-[16px] font-black tracking-[-0.012em] text-[#07192f] truncate">
             {heading}
           </h5>
           <Link
             to={allHref}
             onClick={onClose}
-            className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[hsl(155,42%,38%)] hover:text-[hsl(155,48%,28%)]"
+            className="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-black uppercase tracking-[0.14em] text-[#3a4b66] transition-colors hover:bg-foreground/[0.05] hover:text-[#07192f]"
           >
             View all
           </Link>
         </div>
-        <div className="relative w-[200px] max-w-[40%]">
-          <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-foreground/40" aria-hidden="true" />
+        <div className="relative w-[220px] max-w-[45%]">
+          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-foreground/40" aria-hidden="true" />
           <input
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Filter categories"
-            className="h-8 w-full rounded-full border border-foreground/10 bg-foreground/[0.03] pl-7 pr-3 text-[12.5px] font-medium text-foreground placeholder:text-foreground/40 focus:border-sage/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/20"
+            className="h-9 w-full rounded-full border border-foreground/10 bg-white pl-8 pr-3 text-[12.5px] font-medium text-foreground placeholder:text-foreground/40 transition-all focus:border-[#07192f]/30 focus:outline-none focus:ring-2 focus:ring-[#07192f]/10"
           />
         </div>
       </div>
 
       {tiles.length > 0 ? (
-        <ul className="grid max-h-[58vh] auto-rows-min grid-cols-2 gap-1.5 overflow-y-auto pr-1 lg:grid-cols-3">
+        <ul className="grid max-h-[58vh] auto-rows-min grid-cols-2 gap-2 overflow-y-auto pr-1 lg:grid-cols-3">
           {tiles.map((tile) => {
             const Icon = subcategoryIcon(hub.slug, tile.slug);
             const href = activeSection
@@ -622,16 +623,20 @@ function CategoryGrid({
                 <Link
                   to={href}
                   onClick={onClose}
-                  className="group/tile flex h-full items-center gap-2.5 rounded-xl border border-transparent px-3 py-2.5 text-left transition-all hover:-translate-y-px hover:border-[hsl(155,42%,38%)]/20 hover:bg-[hsl(155,42%,38%)]/[0.05] hover:shadow-[0_2px_8px_-2px_rgba(7,25,47,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40"
+                  className="group/tile relative flex h-full items-center gap-3 overflow-hidden rounded-2xl border border-[rgba(7,25,47,0.06)] bg-white px-3 py-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#07192f]/15 hover:shadow-[0_10px_24px_-12px_rgba(7,25,47,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/40"
                 >
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-foreground/[0.04] text-[hsl(155,42%,38%)] group-hover/tile:bg-[hsl(155,42%,38%)]/[0.12]">
-                    <Icon className="h-[14px] w-[14px]" strokeWidth={2} aria-hidden="true" />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[linear-gradient(90deg,hsl(var(--primary)),hsl(var(--gold)))] transition-transform duration-300 group-hover/tile:scale-x-100"
+                  />
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[linear-gradient(135deg,hsl(220,40%,97%),hsl(220,40%,93%))] text-[#07192f] ring-1 ring-[rgba(7,25,47,0.04)] transition-all duration-200 group-hover/tile:bg-[linear-gradient(135deg,#07192f,#1a3358)] group-hover/tile:text-[hsl(var(--gold))] group-hover/tile:ring-transparent">
+                    <Icon className="h-[16px] w-[16px]" strokeWidth={2.2} aria-hidden="true" />
                   </span>
-                  <span className="flex-1 min-w-0 truncate text-[13px] font-semibold text-[#07192f]">
+                  <span className="flex-1 min-w-0 truncate text-[13px] font-bold text-[#07192f]">
                     {cleanName(tile.name)}
                   </span>
                   {tile.descendant_product_count > 0 && (
-                    <span className="shrink-0 rounded-full bg-foreground/[0.05] px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-foreground/55">
+                    <span className="shrink-0 rounded-full bg-[hsl(220,40%,96%)] px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-[#5d6b7c] transition-colors group-hover/tile:bg-[hsl(220,40%,93%)]">
                       {tile.descendant_product_count}
                     </span>
                   )}
