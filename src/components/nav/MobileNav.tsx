@@ -1,0 +1,633 @@
+import {
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  LayoutGrid,
+  MapPin,
+  Menu,
+  Phone,
+  Search,
+  User,
+  X,
+} from "lucide-react";
+import {
+  forwardRef,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { Link, useNavigate } from "react-router-dom";
+
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+import BrandLogo from "@/components/brand/BrandLogo";
+
+import { type Category, categoryHref } from "@/config/catalog";
+import {
+  flattenIn,
+  topsByModeIn,
+  useHydratedCatalog,
+} from "@/lib/woo/useWooCategories";
+
+type Trigger = "hamburger" | "pill" | "tab";
+
+type MobileNavProps = {
+  trigger?: Trigger;
+};
+
+const QUICK_LINKS: Array<{ label: string; href: string }> = [
+  { label: "Custom Balloon Bouquets", href: "/balloon-bouquet-builder" },
+  { label: "Shop by Color", href: "/color-chart" },
+  { label: "All Products", href: "/shop" },
+];
+
+function getLevelKey(stack: Category[], isSearching: boolean) {
+  if (isSearching) return "search";
+  return stack.map((item) => item.slug).join("/") || "root";
+}
+
+export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
+  const { catalog } = useHydratedCatalog();
+  const navigate = useNavigate();
+
+  const [open, setOpen] = useState(false);
+  const [stack, setStack] = useState<Category[]>([]);
+  const [query, setQuery] = useState("");
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollPositions = useRef<Record<string, number>>({});
+  const previousLevelKey = useRef("root");
+
+  const trimmedQuery = query.trim().toLowerCase();
+  const currentCategory = stack[stack.length - 1];
+  const isSearching = trimmedQuery.length > 0 && stack.length === 0;
+  const levelKey = getLevelKey(stack, isSearching);
+
+  const topCategories = useMemo(
+    () => topsByModeIn(catalog, "type"),
+    [catalog],
+  );
+
+  const searchResults = useMemo(() => {
+    if (!isSearching) return [];
+    return flattenIn(catalog)
+      .filter(({ node }) => node.name.toLowerCase().includes(trimmedQuery))
+      .slice(0, 24);
+  }, [catalog, isSearching, trimmedQuery]);
+
+  useEffect(() => {
+    if (open) return;
+    const timeout = window.setTimeout(() => {
+      setStack([]);
+      setQuery("");
+      scrollPositions.current = {};
+      previousLevelKey.current = "root";
+    }, 250);
+    return () => window.clearTimeout(timeout);
+  }, [open]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    scrollPositions.current[previousLevelKey.current] = el.scrollTop;
+    window.requestAnimationFrame(() => {
+      el.scrollTo({
+        top: scrollPositions.current[levelKey] ?? 0,
+        behavior: "instant" as ScrollBehavior,
+      });
+    });
+    previousLevelKey.current = levelKey;
+  }, [levelKey]);
+
+  const closeMenu = () => setOpen(false);
+  const drillIn = (category: Category) => {
+    setStack((s) => [...s, category]);
+    setQuery("");
+  };
+  const goBack = () => setStack((s) => s.slice(0, -1));
+  const clearSearch = () => setQuery("");
+  const submitSearch = () => {
+    const q = query.trim();
+    if (!q) return;
+    closeMenu();
+    navigate(`/shop?q=${encodeURIComponent(q)}`);
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <MobileNavTrigger trigger={trigger} />
+      </SheetTrigger>
+
+      <SheetContent
+        side="left"
+        aria-modal="true"
+        className="flex w-screen flex-col gap-0 overflow-hidden bg-white p-0 sm:max-w-[420px] [&>button]:hidden"
+      >
+        <VisuallyHidden>
+          <SheetTitle>Browse Party Planet</SheetTitle>
+          <SheetDescription>
+            Search products and navigate categories.
+          </SheetDescription>
+        </VisuallyHidden>
+
+        <MobileNavHeader
+          stack={stack}
+          currentCategory={currentCategory}
+          query={query}
+          isSearching={isSearching}
+          onBack={goBack}
+          onClose={closeMenu}
+          onQueryChange={setQuery}
+          onClearSearch={clearSearch}
+          onSubmitSearch={submitSearch}
+        />
+
+        <div
+          ref={scrollRef}
+          className="flex-1 overflow-y-auto overscroll-contain"
+        >
+          <div
+            key={levelKey}
+            className="motion-safe:animate-[mn-slide-in_220ms_cubic-bezier(0.22,1,0.36,1)_both]"
+          >
+            {isSearching ? (
+              <SearchResults
+                results={searchResults}
+                rawQuery={query}
+                onPick={closeMenu}
+                onClearSearch={clearSearch}
+              />
+            ) : stack.length === 0 ? (
+              <RootLevel
+                categories={topCategories}
+                onDrillIn={drillIn}
+                onPick={closeMenu}
+              />
+            ) : (
+              <CategoryLevel
+                chain={stack.map((item) => item.slug)}
+                category={currentCategory}
+                onDrillIn={drillIn}
+                onPick={closeMenu}
+              />
+            )}
+          </div>
+
+          <style>{`
+            @keyframes mn-slide-in {
+              from { opacity: 0; transform: translateX(10px); }
+              to { opacity: 1; transform: translateX(0); }
+            }
+          `}</style>
+        </div>
+
+        <MobileNavFooter onPick={closeMenu} />
+      </SheetContent>
+    </Sheet>
+  );
+};
+
+const MobileNavTrigger = forwardRef<
+  HTMLButtonElement,
+  { trigger: Trigger } & React.ButtonHTMLAttributes<HTMLButtonElement>
+>(({ trigger, ...props }, ref) => {
+  if (trigger === "tab") {
+    return (
+      <button
+        ref={ref}
+        type="button"
+        aria-label="More — browse categories"
+        {...props}
+        className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-foreground/65 transition-colors active:text-foreground focus-visible:outline-none"
+      >
+        <LayoutGrid className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
+        <span className="text-[10px] font-semibold tracking-tight">More</span>
+      </button>
+    );
+  }
+
+  if (trigger === "pill") {
+    return (
+      <button
+        ref={ref}
+        type="button"
+        aria-label="Browse categories"
+        {...props}
+        className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-4 text-[13px] font-bold uppercase tracking-[0.1em] text-background transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2"
+      >
+        <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+        Browse
+      </button>
+    );
+  }
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      aria-label="Open menu"
+      {...props}
+      className="-ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground transition-colors active:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2 lg:hidden"
+    >
+      <Menu className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
+    </button>
+  );
+});
+MobileNavTrigger.displayName = "MobileNavTrigger";
+
+function MobileNavHeader({
+  stack,
+  currentCategory,
+  query,
+  isSearching,
+  onBack,
+  onClose,
+  onQueryChange,
+  onClearSearch,
+  onSubmitSearch,
+}: {
+  stack: Category[];
+  currentCategory?: Category;
+  query: string;
+  isSearching: boolean;
+  onBack: () => void;
+  onClose: () => void;
+  onQueryChange: (value: string) => void;
+  onClearSearch: () => void;
+  onSubmitSearch: () => void;
+}) {
+  const hasStack = stack.length > 0;
+  const previousLabel =
+    stack.length > 1 ? stack[stack.length - 2].name : "Back";
+
+  return (
+    <div
+      className="relative z-10 border-b border-foreground/8 bg-white"
+      style={{ paddingTop: "env(safe-area-inset-top)" }}
+    >
+      <div className="flex h-16 items-center justify-between gap-2 px-4">
+        {hasStack ? (
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label={`Back to ${previousLabel}`}
+            className="-ml-2 flex h-10 min-w-0 items-center gap-1 rounded-full px-2 text-[13px] font-medium text-foreground/70 transition-colors active:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2"
+          >
+            <ChevronLeft className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="max-w-[140px] truncate">{previousLabel}</span>
+          </button>
+        ) : (
+          <Link
+            to="/"
+            onClick={onClose}
+            aria-label="Party Planet home"
+            className="-my-2 flex h-12 min-w-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2"
+          >
+            <BrandLogo size="sm" asLink={false} />
+          </Link>
+        )}
+
+        {hasStack && currentCategory && (
+          <span className="absolute left-1/2 max-w-[55%] -translate-x-1/2 truncate text-center font-display text-[16px] font-semibold tracking-tight text-foreground">
+            {currentCategory.name}
+          </span>
+        )}
+
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close menu"
+          className="-mr-1 flex h-10 w-10 items-center justify-center rounded-full text-foreground/60 transition-colors active:bg-foreground/[0.05] active:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2"
+        >
+          <X className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+        </button>
+      </div>
+
+      {!hasStack && (
+        <div className="px-4 pb-4 pt-1">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSubmitSearch();
+            }}
+            className="relative"
+          >
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/45"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => onQueryChange(e.target.value)}
+              placeholder="Search products, themes, colors…"
+              className="h-11 w-full rounded-xl bg-[#F4F4F2] pl-10 pr-10 text-[14px] text-foreground placeholder:text-foreground/45 focus:outline-none focus:ring-2 focus:ring-foreground/30"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={onClearSearch}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-foreground/45 active:bg-foreground/[0.08] active:text-foreground"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SectionLabel({ children }: { children: ReactNode }) {
+  return (
+    <div className="px-5 pb-2 pt-5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/50">
+      {children}
+    </div>
+  );
+}
+
+function ListRow({
+  label,
+  href,
+  onClick,
+  onPick,
+  trailing,
+  emphasis = false,
+}: {
+  label: ReactNode;
+  href?: string;
+  onClick?: () => void;
+  onPick?: () => void;
+  trailing?: ReactNode;
+  emphasis?: boolean;
+}) {
+  const base =
+    "flex h-14 w-full items-center justify-between gap-3 px-5 text-left transition-colors active:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30";
+  const text = emphasis
+    ? "text-[15px] font-semibold text-foreground"
+    : "text-[15px] font-medium text-foreground";
+
+  const inner = (
+    <>
+      <span className={`min-w-0 truncate ${text}`}>{label}</span>
+      <span className="shrink-0 text-foreground/35">
+        {trailing ?? <ChevronRight className="h-4 w-4" aria-hidden="true" />}
+      </span>
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link to={href} onClick={onPick} className={base}>
+        {inner}
+      </Link>
+    );
+  }
+  return (
+    <button type="button" onClick={onClick} className={base}>
+      {inner}
+    </button>
+  );
+}
+
+function RootLevel({
+  categories,
+  onDrillIn,
+  onPick,
+}: {
+  categories: Category[];
+  onDrillIn: (category: Category) => void;
+  onPick: () => void;
+}) {
+  return (
+    <nav aria-label="Browse" className="pb-4">
+      <SectionLabel>Shop</SectionLabel>
+      <ul className="divide-y divide-foreground/[0.06] border-y border-foreground/[0.06]">
+        {categories.map((cat) => {
+          const hasChildren = Boolean(cat.children?.length);
+          return (
+            <li key={cat.slug}>
+              <ListRow
+                label={cat.name}
+                href={hasChildren ? undefined : categoryHref(cat.slug)}
+                onClick={hasChildren ? () => onDrillIn(cat) : undefined}
+                onPick={onPick}
+              />
+            </li>
+          );
+        })}
+      </ul>
+
+      <SectionLabel>Quick links</SectionLabel>
+      <ul className="divide-y divide-foreground/[0.06] border-y border-foreground/[0.06]">
+        {QUICK_LINKS.map((q) => (
+          <li key={q.href}>
+            <ListRow label={q.label} href={q.href} onPick={onPick} emphasis />
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function CategoryLevel({
+  chain,
+  category,
+  onDrillIn,
+  onPick,
+}: {
+  chain: string[];
+  category: Category;
+  onDrillIn: (category: Category) => void;
+  onPick: () => void;
+}) {
+  const children = category.children ?? [];
+
+  return (
+    <nav aria-label={category.name} className="pb-6">
+      <ul className="border-b border-foreground/[0.06]">
+        <li>
+          <ListRow
+            label={`View all in ${category.name}`}
+            href={categoryHref(...chain)}
+            onPick={onPick}
+            emphasis
+          />
+        </li>
+      </ul>
+
+      {children.length > 0 ? (
+        <>
+          <SectionLabel>Categories</SectionLabel>
+          <ul className="divide-y divide-foreground/[0.06] border-y border-foreground/[0.06]">
+            {children.map((child) => {
+              const childChain = [...chain, child.slug];
+              const hasChildren = Boolean(child.children?.length);
+              return (
+                <li key={child.slug}>
+                  <ListRow
+                    label={child.name}
+                    href={hasChildren ? undefined : categoryHref(...childChain)}
+                    onClick={hasChildren ? () => onDrillIn(child) : undefined}
+                    onPick={onPick}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : (
+        <p className="px-5 py-8 text-center text-[13.5px] text-foreground/55">
+          No subcategories — tap above to view all products.
+        </p>
+      )}
+    </nav>
+  );
+}
+
+function SearchResults({
+  results,
+  rawQuery,
+  onPick,
+  onClearSearch,
+}: {
+  results: Array<{ chain: string[]; node: Category }>;
+  rawQuery: string;
+  onPick: () => void;
+  onClearSearch: () => void;
+}) {
+  if (results.length === 0) {
+    return (
+      <div className="px-6 py-14 text-center">
+        <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#F4F4F2] text-foreground/45">
+          <Search className="h-5 w-5" aria-hidden="true" />
+        </div>
+        <p className="mt-4 text-[14px] font-semibold text-foreground">
+          No matches
+        </p>
+        <p className="mx-auto mt-1 max-w-[260px] text-[13px] leading-5 text-foreground/55">
+          We couldn't find a category for "{rawQuery}".
+        </p>
+        <button
+          type="button"
+          onClick={onClearSearch}
+          className="mt-5 inline-flex items-center justify-center rounded-full border border-foreground/15 bg-white px-4 py-2 text-[13px] font-medium text-foreground active:bg-foreground/[0.04]"
+        >
+          Clear search
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <ul className="divide-y divide-foreground/[0.06] border-b border-foreground/[0.06]">
+      {results.map(({ chain, node }) => {
+        const breadcrumb = chain.slice(0, -1).join(" › ");
+        return (
+          <li key={chain.join("/")}>
+            <Link
+              to={categoryHref(...chain)}
+              onClick={onPick}
+              className="flex min-h-14 items-center gap-3 px-5 py-3 transition-colors active:bg-foreground/[0.04]"
+            >
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[14.5px] font-medium text-foreground">
+                  {node.name}
+                </div>
+                {breadcrumb && (
+                  <div className="mt-0.5 truncate text-[11.5px] text-foreground/50">
+                    {breadcrumb}
+                  </div>
+                )}
+              </div>
+              <ChevronRight
+                className="h-4 w-4 shrink-0 text-foreground/30"
+                aria-hidden="true"
+              />
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function MobileNavFooter({ onPick }: { onPick: () => void }) {
+  return (
+    <div
+      className="border-t border-foreground/[0.08] bg-[#FAFAF8]"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <div className="grid grid-cols-2 gap-px bg-foreground/[0.06]">
+        <FooterTile
+          to="/auth"
+          icon={<User className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+          label="Account"
+          onPick={onPick}
+        />
+        <FooterTile
+          to="/cart"
+          icon={<Heart className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+          label="Wishlist"
+          onPick={onPick}
+        />
+        <FooterTile
+          to="/contact"
+          icon={<MapPin className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+          label="Store Info"
+          onPick={onPick}
+        />
+        <FooterTile
+          href="tel:8133247325"
+          icon={<Phone className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+          label="(813) 324-7325"
+        />
+      </div>
+    </div>
+  );
+}
+
+function FooterTile({
+  to,
+  href,
+  icon,
+  label,
+  onPick,
+}: {
+  to?: string;
+  href?: string;
+  icon: ReactNode;
+  label: string;
+  onPick?: () => void;
+}) {
+  const cls =
+    "flex h-14 items-center justify-center gap-2 bg-[#FAFAF8] text-[12.5px] font-medium text-foreground/80 transition-colors active:bg-foreground/[0.04]";
+
+  if (to) {
+    return (
+      <Link to={to} onClick={onPick} className={cls}>
+        <span className="text-foreground/55">{icon}</span>
+        <span className="truncate">{label}</span>
+      </Link>
+    );
+  }
+  return (
+    <a href={href} className={cls}>
+      <span className="text-foreground/55">{icon}</span>
+      <span className="truncate">{label}</span>
+    </a>
+  );
+}
+
+export default MobileNav;
