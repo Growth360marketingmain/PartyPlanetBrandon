@@ -17,6 +17,7 @@ import {
   useLiveWooCategories,
   type LiveWooNode,
 } from "@/lib/woo/useLiveWooCategories";
+import { supabase } from "@/integrations/supabase/client";
 
 import featuredBg from "@/assets/featured-party-bg.png.asset.json";
 import themesOccasionsBg from "@/assets/themes-occasions-featured.png.asset.json";
@@ -619,6 +620,19 @@ function CategoryGrid({
     ? categoryHref(hub.slug, activeSection.slug)
     : categoryHref(hub.slug);
 
+  // Show a product preview when:
+  // - the active section is a leaf (no further drill-down), OR
+  // - the hub has no sub-sections at all.
+  const previewSlug =
+    activeSection && activeSection.children.length === 0
+      ? activeSection.slug
+      : !activeSection
+        ? hub.slug
+        : null;
+  const previewHref = activeSection
+    ? categoryHref(hub.slug, activeSection.slug)
+    : categoryHref(hub.slug);
+
   return (
     <div className="flex min-w-0 flex-1 flex-col p-5">
       <div className="flex items-center justify-between gap-4 pb-3">
@@ -681,6 +695,119 @@ function CategoryGrid({
           {query ? `No categories match "${query}".` : "Browse all products in this section."}
         </div>
       )}
+
+      {previewSlug && !query && (
+        <MenuProductPreview
+          slug={previewSlug}
+          href={previewHref}
+          onNavigate={onClose}
+        />
+      )}
+    </div>
+  );
+}
+
+type PreviewProduct = {
+  id: string;
+  woo_id: number;
+  name: string;
+  slug: string;
+  main_image_url: string | null;
+  price: number | null;
+};
+
+const previewCache = new Map<string, PreviewProduct[]>();
+
+function MenuProductPreview({
+  slug,
+  href,
+  onNavigate,
+}: {
+  slug: string;
+  href: string;
+  onNavigate: () => void;
+}) {
+  const [items, setItems] = useState<PreviewProduct[] | null>(
+    () => previewCache.get(slug) ?? null,
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    const cached = previewCache.get(slug);
+    if (cached) {
+      setItems(cached);
+      return;
+    }
+    setItems(null);
+    (async () => {
+      const { data, error } = await supabase
+        .from("products_clean")
+        .select("id, woo_id, name, slug, main_image_url, price")
+        .contains("category_slugs", [slug])
+        .eq("stock_status", "instock")
+        .not("main_image_url", "is", null)
+        .order("featured", { ascending: false })
+        .order("date_created", { ascending: false })
+        .limit(4);
+      if (cancelled || error) return;
+      const rows = (data ?? []) as PreviewProduct[];
+      previewCache.set(slug, rows);
+      setItems(rows);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  if (!items || items.length === 0) return null;
+
+  return (
+    <div className="mt-5 border-t border-[rgba(7,25,47,0.06)] pt-4">
+      <div className="mb-2.5 flex items-center justify-between">
+        <p className="text-[10.5px] font-black uppercase tracking-[0.18em] text-foreground/45">
+          Top picks
+        </p>
+        <Link
+          to={href}
+          onClick={onNavigate}
+          className="text-[11px] font-bold uppercase tracking-[0.12em] text-[hsl(155,42%,38%)] hover:text-[hsl(155,48%,28%)]"
+        >
+          Shop all
+        </Link>
+      </div>
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {items.map((p) => (
+          <li key={p.id}>
+            <Link
+              to={`/product/${p.slug}`}
+              onClick={onNavigate}
+              className="group/prod block overflow-hidden rounded-xl border border-foreground/[0.06] bg-white transition-all hover:-translate-y-px hover:border-[hsl(155,42%,38%)]/25 hover:shadow-[0_6px_18px_-6px_rgba(7,25,47,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40"
+            >
+              <div className="relative aspect-square overflow-hidden bg-foreground/[0.03]">
+                {p.main_image_url ? (
+                  <img
+                    src={p.main_image_url}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover/prod:scale-[1.04]"
+                  />
+                ) : null}
+              </div>
+              <div className="px-2 pb-2 pt-1.5">
+                <p className="line-clamp-2 text-[11.5px] font-semibold leading-snug text-[#07192f]">
+                  {decodeEntities(p.name)}
+                </p>
+                {p.price != null && (
+                  <p className="mt-0.5 text-[11px] font-bold tabular-nums text-[hsl(155,48%,28%)]">
+                    ${Number(p.price).toFixed(2)}
+                  </p>
+                )}
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
