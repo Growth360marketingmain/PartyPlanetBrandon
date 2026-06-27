@@ -503,9 +503,9 @@ function SectionRail({
   return (
     <nav
       aria-label={`${cleanName(hub.name)} sections`}
-      className="w-[220px] shrink-0 border-r border-[rgba(7,25,47,0.06)] py-3"
+      className="w-[240px] shrink-0 border-r border-[rgba(7,25,47,0.06)] bg-[linear-gradient(180deg,rgba(7,25,47,0.015),rgba(7,25,47,0))] py-3"
     >
-      <ul className="max-h-[62vh] overflow-y-auto px-2">
+      <ul className="max-h-[62vh] space-y-0.5 overflow-y-auto px-2">
         {sections.map((section) => {
           const Icon = subcategoryIcon(hub.slug, section.slug);
           const isActive = section.slug === activeSlug;
@@ -518,24 +518,26 @@ function SectionRail({
                 onClick={() => {
                   onActivate(section.slug);
                 }}
-                className={`group/rail flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/40 ${
+                className={`group/rail relative flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left text-[13.5px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--gold))]/40 ${
                   isActive
-                    ? "bg-[hsl(155,42%,38%)]/[0.08] text-[hsl(155,48%,22%)]"
+                    ? "bg-[linear-gradient(135deg,#07192f,#1a3358)] text-white shadow-[0_8px_20px_-10px_rgba(7,25,47,0.5)]"
                     : "text-[#1a2940] hover:bg-foreground/[0.04]"
                 }`}
                 aria-current={isActive ? "true" : undefined}
               >
-                <Icon
-                  className={`h-[16px] w-[16px] shrink-0 ${
-                    isActive ? "text-[hsl(155,48%,28%)]" : "text-foreground/55"
+                <span
+                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] transition-all ${
+                    isActive
+                      ? "bg-white/15 text-[hsl(var(--gold))] ring-1 ring-white/10"
+                      : "bg-[hsl(220,40%,96%)] text-[#3a4b66] group-hover/rail:bg-[hsl(220,40%,93%)] group-hover/rail:text-[#07192f]"
                   }`}
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
+                >
+                  <Icon className="h-[15px] w-[15px]" strokeWidth={2.2} aria-hidden="true" />
+                </span>
                 <span className="flex-1 truncate">{cleanName(section.name)}</span>
                 <ChevronRight
-                  className={`h-3.5 w-3.5 transition-opacity ${
-                    isActive ? "opacity-100 text-[hsl(155,48%,28%)]" : "opacity-0 group-hover/rail:opacity-60"
+                  className={`h-3.5 w-3.5 transition-all ${
+                    isActive ? "translate-x-0 opacity-100 text-[hsl(var(--gold))]" : "-translate-x-1 opacity-0 group-hover/rail:translate-x-0 group-hover/rail:opacity-60"
                   }`}
                   aria-hidden="true"
                 />
