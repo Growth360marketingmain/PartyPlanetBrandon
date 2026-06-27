@@ -355,62 +355,78 @@ const BalloonBook = () => {
           {visible.map((s, idx) => (
             <article
               key={s.n}
-              className="group relative flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+              className="group relative flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-2xl hover:border-stone-300"
               style={{ animation: `fade-in 0.5s ease-out both`, animationDelay: `${idx * 40}ms` }}
             >
+              {/* Colored top accent bar */}
+              <div className={`h-1.5 w-full bg-gradient-to-r ${s.accent}`} />
+
               {/* Image */}
               <button
                 onClick={() => setLightbox(s)}
                 className="relative block aspect-[4/5] w-full overflow-hidden bg-stone-100"
                 aria-label={`View ${s.title}`}
               >
-                <div
-                  className={`absolute inset-0 bg-gradient-to-br ${s.accent} opacity-0 mix-blend-multiply transition group-hover:opacity-30`}
-                />
                 <img
                   src={s.image.url}
                   alt={s.title}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
                   loading="lazy"
                   decoding="async"
                 />
-                <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-stone-900 shadow">
-                  <span>{s.emoji}</span> {s.eyebrow}
+                <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-black uppercase tracking-widest text-stone-900 shadow-md">
+                  <span className="text-sm leading-none">{s.emoji}</span>
+                  {s.eyebrow}
                 </span>
-                {s.starts && (
-                  <span className="absolute bottom-3 right-3 rounded-full bg-stone-900/90 px-2.5 py-1 text-[11px] font-bold text-white shadow backdrop-blur">
-                    {s.starts}
-                  </span>
-                )}
               </button>
 
               {/* Body */}
               <div className="flex flex-1 flex-col p-5">
-                <h2 className="text-lg font-black tracking-tight text-stone-900">
-                  {s.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-stone-600 line-clamp-3">
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="text-xl font-black leading-tight tracking-tight text-stone-900">
+                    {s.title}
+                  </h2>
+                  {s.starts && (
+                    <span
+                      className={`shrink-0 rounded-lg bg-gradient-to-br ${s.accent} px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-stone-900 shadow-sm`}
+                    >
+                      {s.starts}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-stone-600 line-clamp-3">
                   {s.body}
                 </p>
+
                 {s.tiers && (
-                  <ul className="mt-4 space-y-1.5">
-                    {s.tiers.map((t) => (
-                      <li
-                        key={t.label}
-                        className="flex items-center justify-between rounded-lg bg-stone-50 px-3 py-2 text-xs"
-                      >
-                        <span className="font-medium text-stone-600">{t.label}</span>
-                        <span className="font-bold text-stone-900">{t.price}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="mt-4 rounded-xl border border-stone-200 bg-stone-50/60 p-1.5">
+                    <ul className="divide-y divide-stone-200">
+                      {s.tiers.map((t) => (
+                        <li
+                          key={t.label}
+                          className="flex items-center justify-between px-3 py-2.5"
+                        >
+                          <span className="text-[13px] font-medium text-stone-700">
+                            {t.label}
+                          </span>
+                          <span className="text-sm font-black tabular-nums text-stone-900">
+                            {t.price}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
-                <a
-                  href={`tel:${PHONE.replace(/[^\d]/g, "")}`}
-                  className="mt-5 inline-flex items-center justify-center gap-1.5 rounded-full border border-stone-900 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-stone-900 transition hover:bg-stone-900 hover:text-white"
-                >
-                  Book this build <ArrowRight className="h-3.5 w-3.5" />
-                </a>
+
+                <div className="mt-auto pt-5">
+                  <a
+                    href={`tel:${PHONE.replace(/[^\d]/g, "")}`}
+                    className="group/btn inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-stone-900 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-stone-800"
+                  >
+                    Book this build
+                    <ArrowRight className="h-3.5 w-3.5 transition group-hover/btn:translate-x-0.5" />
+                  </a>
+                </div>
               </div>
             </article>
           ))}
