@@ -41,21 +41,21 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 const Footer = () => {
   return (
-    <footer className="w-full bg-[hsl(var(--footer-surface))] pt-16 pb-10 md:pt-20">
+    <footer className="w-full bg-[hsl(var(--footer-surface))] pt-12 pb-24 sm:pb-10 md:pt-16 lg:pt-20">
       <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
-        {/* ── Top grid ── */}
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-10">
+        {/* ── Top section ── */}
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Brand + newsletter */}
-          <div className="md:col-span-6 lg:col-span-5">
+          <div className="sm:col-span-2 lg:col-span-5">
             <Link to="/" aria-label="Party Planet — home" className="inline-flex">
               <BrandLogo size="default" />
             </Link>
-            <p className="mt-6 max-w-[44ch] text-[14px] leading-relaxed text-foreground/70">
+            <p className="mt-5 max-w-[44ch] text-[14px] leading-relaxed text-foreground/70">
               Join our newsletter to stay up to date on new arrivals and party inspiration.
             </p>
 
             <form
-              className="mt-5 flex w-full max-w-md items-stretch gap-2"
+              className="mt-4 flex w-full max-w-md flex-col gap-2 sm:flex-row sm:items-stretch"
               onSubmit={(e) => e.preventDefault()}
             >
               <input
@@ -73,7 +73,7 @@ const Footer = () => {
               </button>
             </form>
 
-            <p className="mt-4 max-w-md text-[12px] leading-relaxed text-foreground/55">
+            <p className="mt-3 max-w-md text-[12px] leading-relaxed text-foreground/55">
               By subscribing you agree to our{" "}
               <Link to="/contact" className="underline underline-offset-2 hover:text-foreground">
                 Privacy Policy
@@ -83,9 +83,9 @@ const Footer = () => {
           </div>
 
           {/* Shop */}
-          <nav aria-label="Shop" className="md:col-span-2">
+          <nav aria-label="Shop" className="lg:col-span-2">
             <h3 className="text-[14px] font-bold text-foreground">Shop</h3>
-            <ul className="mt-5 space-y-3 text-[14px]">
+            <ul className="mt-4 space-y-2.5 text-[14px]">
               {SHOP.map((item) => (
                 <li key={item.label}>
                   <Link to={item.href} className="text-foreground/75 transition-colors hover:text-foreground hover:underline underline-offset-4">
@@ -97,9 +97,9 @@ const Footer = () => {
           </nav>
 
           {/* Help */}
-          <nav aria-label="Help" className="md:col-span-2">
+          <nav aria-label="Help" className="lg:col-span-2">
             <h3 className="text-[14px] font-bold text-foreground">Help</h3>
-            <ul className="mt-5 space-y-3 text-[14px]">
+            <ul className="mt-4 space-y-2.5 text-[14px]">
               {HELP.map((item) => (
                 <li key={item.label}>
                   <Link to={item.href} className="text-foreground/75 transition-colors hover:text-foreground hover:underline underline-offset-4">
@@ -111,17 +111,17 @@ const Footer = () => {
           </nav>
 
           {/* Follow us */}
-          <div className="md:col-span-2 lg:col-span-3">
+          <div className="lg:col-span-3">
             <h3 className="text-[14px] font-bold text-foreground">Follow us</h3>
-            <ul className="mt-5 space-y-3 text-[14px]">
+            <ul className="mt-4 flex flex-wrap gap-3 sm:flex-col sm:gap-2.5">
               {SOCIALS.map(({ Icon, label, href }) => (
                 <li key={label}>
                   <a
                     href={href}
                     aria-label={label}
-                    className="group inline-flex items-center gap-3 text-foreground/85 transition-colors hover:text-foreground"
+                    className="group inline-flex items-center gap-3 rounded-full border border-foreground/15 bg-background/60 px-3.5 py-2 text-[13px] text-foreground/85 transition-colors hover:border-foreground/30 hover:text-foreground sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0"
                   >
-                    <span className="grid h-6 w-6 place-items-center text-foreground">
+                    <span className="grid h-5 w-5 place-items-center">
                       <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
                     </span>
                     <span className="hover:underline underline-offset-4">{label}</span>
@@ -133,12 +133,12 @@ const Footer = () => {
         </div>
 
         {/* ── Bottom bar ── */}
-        <div className="mt-16 border-t border-foreground/15 pt-6 md:mt-20">
-          <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-            <p className="text-[13px] text-foreground/70">
+        <div className="mt-12 border-t border-foreground/15 pt-6 md:mt-16">
+          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row sm:items-center">
+            <p className="text-center text-[13px] text-foreground/70 sm:text-left">
               © {CURRENT_YEAR} Party Planet. All rights reserved.
             </p>
-            <ul className="flex flex-wrap items-center gap-x-7 gap-y-2 text-[13px]">
+            <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] sm:justify-end">
               <li>
                 <Link to="/contact" className="text-foreground underline underline-offset-4 hover:opacity-70">
                   Privacy Policy
