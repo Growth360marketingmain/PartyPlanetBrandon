@@ -106,14 +106,6 @@ function cleanName(value: string) {
   return decodeEntities(value);
 }
 
-function chunkIntoColumns<T>(items: T[], columnCount: number) {
-  const perColumn = Math.ceil(items.length / columnCount) || 1;
-
-  return Array.from({ length: columnCount }, (_, index) =>
-    items.slice(index * perColumn, (index + 1) * perColumn)
-  );
-}
-
 function isPublicHub(hub: LiveWooNode) {
   return (
     !HIDDEN_SLUGS.has(hub.slug.toLowerCase()) &&
@@ -420,10 +412,6 @@ function HubPanel({
     }
   }, [isOpen, anchorLeft, hub?.slug]);
 
-  const children = hub ? hub.children.slice(0, MAX_CHILDREN) : [];
-  const hiddenCount = hub ? Math.max(0, hub.children.length - children.length) : 0;
-  const columns = chunkIntoColumns(children, CHILD_COLUMNS);
-
   return (
     <div
       onMouseEnter={onMouseEnter}
@@ -444,58 +432,9 @@ function HubPanel({
         pointerEvents: isOpen ? "auto" : "none",
         willChange: "opacity, transform",
       }}
-      className="fixed z-50 overflow-hidden rounded-[22px] border border-[rgba(6,37,74,0.06)] bg-white/95 text-foreground shadow-[0_30px_80px_-20px_rgba(3,26,54,0.22),0_8px_24px_-12px_rgba(3,26,54,0.10)] backdrop-blur-xl supports-[backdrop-filter]:bg-white/85"
+      className="fixed z-50 overflow-hidden rounded-[24px] border border-[rgba(6,37,74,0.06)] bg-white text-foreground shadow-[0_30px_80px_-20px_rgba(3,26,54,0.22),0_8px_24px_-12px_rgba(3,26,54,0.10)]"
     >
-      {hub && (
-        <div className="grid grid-cols-12 gap-0 bg-white">
-          <div className="col-span-12 p-6 md:col-span-8 md:p-8">
-            <HubPanelHeader hub={hub} onClose={onClose} />
-
-            {children.length > 0 ? (
-              <div
-                className="grid gap-x-10 pt-5"
-                style={{
-                  gridTemplateColumns: `repeat(${CHILD_COLUMNS}, minmax(0, 1fr))`,
-                }}
-              >
-                {columns.map((column, columnIndex) => (
-                  <div key={columnIndex} className="min-w-0">
-                    <ul className="space-y-1">
-                      {column.map((child) => (
-                        <HubChildLink
-                          key={child.slug}
-                          hub={hub}
-                          child={child}
-                          onClose={onClose}
-                        />
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="pt-6 text-sm text-foreground/55">
-                Browse all products in this category.
-              </div>
-            )}
-
-            {hiddenCount > 0 && (
-              <Link
-                to={categoryHref(hub.slug)}
-                onClick={onClose}
-                className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-black uppercase tracking-[0.14em] text-[hsl(155,42%,38%)] transition-colors hover:text-[hsl(155,48%,28%)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50"
-              >
-                View {hiddenCount} more
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            )}
-          </div>
-
-          <aside className="col-span-12 p-6 md:col-span-4 md:p-6 md:pl-3">
-            <FeaturedCard hub={hub} onClose={onClose} />
-          </aside>
-        </div>
-      )}
+      {hub && <HubPanelBody hub={hub} onClose={onClose} />}
     </div>
   );
 }
