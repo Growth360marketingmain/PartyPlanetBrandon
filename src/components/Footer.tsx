@@ -41,7 +41,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 const Footer = () => {
   return (
-    <footer className="w-full bg-background pt-16 pb-10 md:pt-20">
+    <footer className="w-full bg-[hsl(var(--footer-surface))] pt-16 pb-10 md:pt-20">
       <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {/* ── Top grid ── */}
         <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-10">
