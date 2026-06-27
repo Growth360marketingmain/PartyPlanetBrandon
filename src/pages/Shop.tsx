@@ -327,9 +327,9 @@ const Shop = () => {
               <h1 className="mt-1.5 font-display text-[26px] sm:text-[34px] md:text-[40px] font-semibold leading-[1.05] tracking-tight text-foreground">
                 {title}
               </h1>
-              {pageMeta.subtitle ? (
-                <p className="mt-1 text-[13px] sm:text-[14px] leading-snug text-foreground/55">
-                  {pageMeta.subtitle}
+              {intro ? (
+                <p className="mt-2 max-w-2xl text-[13px] sm:text-[14px] leading-snug text-foreground/55 line-clamp-2">
+                  {intro}
                 </p>
               ) : null}
             </div>
