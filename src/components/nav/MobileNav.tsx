@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
   Heart,
@@ -11,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { forwardRef, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import {
   Sheet,
@@ -21,88 +20,20 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+import BrandLogo from "@/components/brand/BrandLogo";
 
-import {
-  type Category,
-  type CatalogMode,
-  categoryHref,
-} from "@/config/catalog";
+import { type Category, categoryHref } from "@/config/catalog";
 import {
   flattenIn,
   topsByModeIn,
   useHydratedCatalog,
 } from "@/lib/woo/useWooCategories";
 
-import balloonsImg from "@/assets/mega-menu/v2/balloons.webp";
-import birthdaysImg from "@/assets/mega-menu/v2/birthdays.webp";
-import costumesImg from "@/assets/mega-menu/v2/costumes.webp";
-import seasonalImg from "@/assets/mega-menu/v2/seasonal.webp";
-import partyImg from "@/assets/mega-menu/v2/party-supplies.webp";
-import themesImg from "@/assets/mega-menu/v2/themes-occasions.webp";
-import customImg from "@/assets/mega-menu/v2/custom-printing.webp";
-
-type CatMeta = {
-  image: string;
-  eyebrow: string;
-  title: string;
-  imageAlt: string;
-};
-
 type Trigger = "hamburger" | "pill" | "tab";
 
 type MobileNavProps = {
   trigger?: Trigger;
 };
-
-const CATEGORY_META: Record<string, CatMeta> = {
-  balloons: {
-    image: balloonsImg,
-    eyebrow: "Featured",
-    title: "Custom balloon bouquets",
-    imageAlt: "Colorful custom balloon bouquet arrangement",
-  },
-  birthdays: {
-    image: birthdaysImg,
-    eyebrow: "Bestseller",
-    title: "Themed birthday kits",
-    imageAlt: "Birthday party supplies and themed decorations",
-  },
-  costumes: {
-    image: costumesImg,
-    eyebrow: "Trending",
-    title: "Halloween & dress-up",
-    imageAlt: "Costumes and dress-up party accessories",
-  },
-  seasonal: {
-    image: seasonalImg,
-    eyebrow: "In season",
-    title: "Holiday decor & supplies",
-    imageAlt: "Seasonal holiday party decorations",
-  },
-  "party-supplies": {
-    image: partyImg,
-    eyebrow: "Essentials",
-    title: "Tableware, favors & decor",
-    imageAlt: "Party tableware, favors, and event decorations",
-  },
-  "themes-occasions": {
-    image: themesImg,
-    eyebrow: "Plan ahead",
-    title: "Showers, sports & more",
-    imageAlt: "Party supplies organized by theme and occasion",
-  },
-  "custom-printing": {
-    image: customImg,
-    eyebrow: "Made for you",
-    title: "Personalized signs & banners",
-    imageAlt: "Custom printed party signs and banners",
-  },
-};
-
-const modeOptions: Array<{ value: CatalogMode; label: string }> = [
-  { value: "type", label: "By Type" },
-  { value: "occasion", label: "By Occasion" },
-];
 
 function getLevelKey(stack: Category[], isSearching: boolean) {
   if (isSearching) return "search";
@@ -114,8 +45,8 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
 
   const [open, setOpen] = useState(false);
   const [stack, setStack] = useState<Category[]>([]);
-  const [mode, setMode] = useState<CatalogMode>("type");
   const [query, setQuery] = useState("");
+  const navigate = useNavigate();
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollPositions = useRef<Record<string, number>>({});
@@ -128,11 +59,10 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
   const currentCategory = stack[stack.length - 1];
   const isSearching = trimmedQuery.length > 0 && stack.length === 0;
   const levelKey = getLevelKey(stack, isSearching);
-  const rootSlug = stack[0]?.slug;
 
   const visibleTopCategories = useMemo(() => {
-    return topsByModeIn(catalog, mode);
-  }, [catalog, mode]);
+    return topsByModeIn(catalog, "type");
+  }, [catalog]);
 
   const searchResults = useMemo(() => {
     if (!isSearching) return [];
@@ -148,7 +78,6 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
     const timeout = window.setTimeout(() => {
       setStack([]);
       setQuery("");
-      setMode("type");
       scrollPositions.current = {};
       previousLevelKey.current = "root";
     }, 250);
@@ -189,6 +118,13 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
 
   const clearSearch = () => {
     setQuery("");
+  };
+
+  const submitSearch = () => {
+    const q = query.trim();
+    if (!q) return;
+    closeMenu();
+    navigate(`/shop?q=${encodeURIComponent(q)}`);
   };
 
   const handleTouchStart = (event: React.TouchEvent) => {
@@ -261,13 +197,12 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
           stack={stack}
           currentCategory={currentCategory}
           query={query}
-          mode={mode}
           isSearching={isSearching}
           onBack={goBack}
           onClose={closeMenu}
           onQueryChange={setQuery}
           onClearSearch={clearSearch}
-          onModeChange={setMode}
+          onSubmitSearch={submitSearch}
         />
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain">
@@ -293,7 +228,6 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
               <CategoryLevel
                 chain={stack.map((item) => item.slug)}
                 category={currentCategory}
-                rootSlug={rootSlug ?? currentCategory.slug}
                 onDrillIn={drillIn}
                 onPick={handlePick}
               />
