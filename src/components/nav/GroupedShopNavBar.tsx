@@ -150,10 +150,10 @@ export const GroupedShopNavBar = () => {
   return (
     <nav
       aria-label="Shop"
-      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#ececec] bg-white px-3 py-2 font-sans"
+      className="flex w-full items-center justify-between gap-2"
       onMouseLeave={scheduleClose}
     >
-      <ul className="flex min-w-0 items-center gap-1">
+      <ul className="flex min-w-0 items-center gap-0.5">
         {loading && hubs.length === 0 && (
           <NavStatusItem label="Loading catalog..." />
         )}
@@ -183,6 +183,8 @@ export const GroupedShopNavBar = () => {
           />
         ))}
       </ul>
+
+      <div className="h-5 w-px bg-black/[0.08]" />
 
       <StudioLinks />
 
@@ -236,13 +238,13 @@ function HubTrigger({
         aria-expanded={isOpen}
         aria-haspopup={hasChildren ? "menu" : undefined}
         aria-label={`Open ${decodedName} menu`}
-        className={`relative inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-[13px] font-semibold tracking-[-0.005em] transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a]/15 ${
+        className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-medium tracking-[-0.01em] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10 ${
           isOpen
-            ? "bg-[#0a0a0a] text-white shadow-[0_6px_18px_-8px_rgba(10,10,10,0.45)]"
-            : "text-[#3a3a3a] hover:bg-[#f5f5f5] hover:text-[#0a0a0a]"
+            ? "bg-black text-white shadow-[0_4px_14px_-4px_rgba(0,0,0,0.35)]"
+            : "text-[#4a4a4a] hover:bg-[#f4f4f5] hover:text-black"
         }`}
       >
-        <Icon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden="true" />
+        <Icon className="h-3.5 w-3.5 opacity-60" strokeWidth={2} aria-hidden="true" />
         <span>{decodedName}</span>
       </button>
     </li>
@@ -251,19 +253,19 @@ function HubTrigger({
 
 function StudioLinks() {
   return (
-    <div className="flex shrink-0 items-center gap-2">
+    <div className="flex shrink-0 items-center gap-2 pl-1">
       <Link
         to="/balloon-book"
-        className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0a0a0a] px-3.5 text-[12px] font-semibold text-white transition-all duration-150 hover:bg-[#1a1a1a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a]/20"
+        className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-black px-4 text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#1a1a1a] hover:shadow-[0_4px_12px_-4px_rgba(0,0,0,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20"
       >
-        <BookOpen className="h-[14px] w-[14px]" aria-hidden="true" strokeWidth={2} />
+        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={2} />
         Balloon Book
       </Link>
       <Link
         to="/balloon-menu"
-        className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#0a0a0a] bg-white px-3.5 text-[12px] font-semibold text-[#0a0a0a] transition-all duration-150 hover:bg-[#f5f5f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a]/20"
+        className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/[0.12] bg-white px-4 text-[13px] font-semibold text-[#1a1a1a] transition-all duration-200 hover:-translate-y-px hover:border-black/25 hover:bg-[#fafafa] hover:shadow-[0_2px_8px_-4px_rgba(0,0,0,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10"
       >
-        <ClipboardList className="h-[14px] w-[14px]" aria-hidden="true" strokeWidth={2} />
+        <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={2} />
         Balloon Menu
       </Link>
     </div>
