@@ -244,7 +244,7 @@ export const GroupedShopNavBar = () => {
         ))}
       </ul>
 
-      <div className="hidden h-7 w-px bg-black/[0.06] lg:block" aria-hidden="true" />
+      <div className="mx-1 hidden h-6 w-px bg-black/[0.06] lg:block" aria-hidden="true" />
 
       <StudioLinks />
 
@@ -342,10 +342,10 @@ function HubTrigger({
 
 function StudioLinks() {
   return (
-    <div className="hidden shrink-0 items-center gap-2 lg:flex">
+    <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
       <Link
         to="/balloon-book"
-        className="group inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-foreground px-4 text-[13px] font-semibold text-white shadow-[0_8px_18px_-12px_rgba(15,23,42,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-foreground/92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-foreground px-3.5 text-[12.5px] font-semibold text-white shadow-[0_8px_18px_-12px_rgba(15,23,42,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-foreground/92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <BookOpen className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={2.25} />
         Balloon Book
@@ -353,7 +353,7 @@ function StudioLinks() {
 
       <Link
         to="/balloon-menu"
-        className="group inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/[0.08] bg-white px-4 text-[13px] font-semibold text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-sage/30 hover:bg-sage-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/[0.08] bg-white px-3.5 text-[12.5px] font-semibold text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-sage/30 hover:bg-sage-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <ClipboardList className="h-3.5 w-3.5 text-sage" aria-hidden="true" strokeWidth={2.25} />
         Balloon Menu
