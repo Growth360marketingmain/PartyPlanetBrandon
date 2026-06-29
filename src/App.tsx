@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import ScrollToTop from "@/components/ScrollToTop";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -12,7 +12,6 @@ import CartDrawer from "@/components/cart/CartDrawer";
 import MobileTabBar from "@/components/nav/MobileTabBar";
 import Index from "./pages/Index.tsx";
 import Shop from "./pages/Shop.tsx";
-import ShopV2 from "./pages/ShopV2.tsx";
 import Product from "./pages/Product.tsx";
 import Search from "./pages/Search.tsx";
 import Cart from "./pages/Cart.tsx";
@@ -68,9 +67,9 @@ const App = () => (
           <ScrollToTop />
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/shop" element={<ShopV2 />} />
+            <Route path="/shop" element={<Shop />} />
             <Route path="/shop/*" element={<Shop />} />
-            <Route path="/shop-v2" element={<ShopV2 />} />
+            <Route path="/shop-v2" element={<Navigate to="/shop" replace />} />
             <Route path="/product/:slug" element={<Product />} />
             <Route path="/search" element={<Search />} />
             <Route path="/cart" element={<Cart />} />

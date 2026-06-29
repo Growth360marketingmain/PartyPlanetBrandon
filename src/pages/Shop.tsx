@@ -5,55 +5,93 @@ import Footer from "@/components/Footer";
 import MobileAnnouncementBar from "@/components/mobile/MobileAnnouncementBar";
 import MobileDepartmentChips from "@/components/mobile/MobileDepartmentChips";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
-import ProductGrid from "@/components/shop/ProductGrid";
 import NumberedPagination from "@/components/shop/NumberedPagination";
 import EmptyState from "@/components/shop/EmptyState";
-import CategoryCardsRail from "@/components/shop/CategoryCardsRail";
-import CategorySidebar from "@/components/shop/CategorySidebar";
-import DynamicFilterSidebar, { type DynamicFiltersState } from "@/components/shop/filters/DynamicFilterSidebar";
-import ShopSidebar from "@/components/shop/ShopSidebar";
-import SubcategoryTileGrid from "@/components/shop/SubcategoryTileGrid";
-import { shopPageMetaFor } from "@/lib/shop/category-config";
+import DynamicFilterSidebar, {
+  type DynamicFiltersState,
+} from "@/components/shop/filters/DynamicFilterSidebar";
 import FilterDrawer from "@/components/shop/filters/FilterDrawer";
-import SortDropdown, { type SortValue } from "@/components/shop/filters/SortDropdown";
-import ActiveFilterChips from "@/components/shop/filters/ActiveFilterChips";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Search, X } from "lucide-react";
+import { type SortValue } from "@/components/shop/filters/SortDropdown";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
 import { useCategoryFacets } from "@/lib/woo/useCategoryFacets";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
 import { allowedFacetKeys, allowedFacetValues } from "@/config/categoryFilterRules";
 import { rewriteCategoryPath } from "@/config/categoryRedirects";
-import {
-  categoryHref,
-  type Category,
-} from "@/config/catalog";
+import { categoryHref, type Category } from "@/config/catalog";
 import { useHydratedCatalog, findChainIn } from "@/lib/woo/useWooCategories";
+import { shopPageMetaFor } from "@/lib/shop/category-config";
+import SubcategoryTileGrid from "@/components/shop/SubcategoryTileGrid";
+import TopCategoryGrid from "@/components/shop/v2/TopCategoryGrid";
+import ProductToolbarV2, {
+  type PerPage,
+  type ViewMode,
+  PER_PAGE_OPTIONS,
+} from "@/components/shop/v2/ProductToolbarV2";
+import ProductCardV2 from "@/components/shop/v2/ProductCardV2";
+import TrustStrip from "@/components/shop/v2/TrustStrip";
+
+const VIEW_STORAGE_KEY = "pp-shop-v2-view";
+
+const sortMap: Record<SortValue, NonNullable<Parameters<typeof useDbProducts>[0]["sort"]>> = {
+  featured: "featured",
+  "best-sellers": "best_sellers",
+  newest: "newest",
+  "price-asc": "price_asc",
+  "price-desc": "price_desc",
+  "name-asc": "name_asc",
+  "name-desc": "name_desc",
+  "in-stock": "in_stock",
+  "on-sale": "on_sale",
+  updated: "updated",
+  rating: "popular",
+};
 
 const Shop = () => {
   const { pathname } = useLocation();
   const [params, setParams] = useSearchParams();
 
   // Parse /shop/:a/:b/:c -> ["a","b","c"]
-  const activePath = useMemo(() => {
-    const segs = pathname.replace(/^\/shop\/?/, "").split("/").filter(Boolean);
-    return segs;
-  }, [pathname]);
-
-  // Legacy slug redirects — rewrite any old slug segments and bounce.
-  // Compute first; render the redirect at the bottom so hook order stays stable.
+  const activePath = useMemo(
+    () => pathname.replace(/^\/shop\/?/, "").split("/").filter(Boolean),
+    [pathname],
+  );
+  const isRoot = activePath.length === 0;
   const rewritten = useMemo(() => rewriteCategoryPath(activePath), [activePath]);
 
-  // Live Woo taxonomy → breadcrumbs + page title. Falls back to the static
-  // CATALOG while the live tree is loading so the initial paint isn't blank.
   const { catalog: liveCatalog } = useHydratedCatalog();
-  const chain = useMemo(
-    () => findChainIn(liveCatalog, activePath),
-    [liveCatalog, activePath],
-  );
+  const chain = useMemo(() => findChainIn(liveCatalog, activePath), [liveCatalog, activePath]);
   const activeLeaf: Category | undefined = chain[chain.length - 1];
 
+  const topSlug = activePath[0];
+  const leafSlug = activePath[activePath.length - 1];
+  const isLeafQuery = activePath.length >= 2;
+  const editorialSlug: EditorialSlug | undefined =
+    !isLeafQuery && topSlug && topSlug in EDITORIAL_TO_WOO
+      ? (topSlug as EditorialSlug)
+      : undefined;
+  const isSaleHub = topSlug === "sale";
+  const isLiveTopHub = !isLeafQuery && !!topSlug && !isSaleHub && !editorialSlug;
+  const isBouquetsLeaf = leafSlug === "bouquets";
+
+  const [sort, setSort] = useState<SortValue>(
+    (params.get("sort") as SortValue) || "featured",
+  );
+  const [perPage, setPerPage] = useState<PerPage>(() => {
+    const n = Number(params.get("per_page") || 16);
+    return (PER_PAGE_OPTIONS as readonly number[]).includes(n) ? (n as PerPage) : 16;
+  });
+  const [page, setPage] = useState(() =>
+    Math.max(1, parseInt(params.get("page") || "1", 10)),
+  );
+  const [view, setView] = useState<ViewMode>(() => {
+    const fromUrl = params.get("view");
+    if (fromUrl === "list" || fromUrl === "grid") return fromUrl;
+    if (typeof window !== "undefined") {
+      const stored = window.localStorage.getItem(VIEW_STORAGE_KEY);
+      if (stored === "list" || stored === "grid") return stored;
+    }
+    return "grid";
+  });
   const [filters, setFilters] = useState<DynamicFiltersState>(() => {
     const facets: Record<string, string[]> = {};
     for (const [k, v] of params.entries()) {
@@ -66,27 +104,8 @@ const Shop = () => {
       facets,
     };
   });
-  const [sort, setSort] = useState<SortValue>((params.get("sort") as SortValue) || "featured");
 
-  // Pagination — numbered pages, fixed 16 per page (4×4 desktop grid).
-  // Bouquets is a small, hand-curated collection that needs a custom display
-  // order (Table → Floor → #1, #2, …). Fetch them all in one page so the
-  // client-side reorder isn't fighting Postgres pagination.
-  const isBouquetsLeaf = activePath[activePath.length - 1] === "bouquets";
-  const PER_PAGE = isBouquetsLeaf ? 60 : 16;
-  const [page, setPage] = useState(() => Math.max(1, parseInt(params.get("page") || "1", 10)));
-
-  // In-page search box (debounced) — scoped to the current category.
-  const [searchInput, setSearchInput] = useState<string>(params.get("q") ?? "");
-  const [searchQuery, setSearchQuery] = useState<string>(params.get("q") ?? "");
-  useEffect(() => {
-    const t = setTimeout(() => setSearchQuery(searchInput.trim()), 250);
-    return () => clearTimeout(t);
-  }, [searchInput]);
-
-  // When the category path changes (e.g. the user clicks a tile in the rail),
-  // reset transient filters so stale chips like "audience=kids" don't leak
-  // across categories. Skip the very first render so initial URL params load.
+  // Reset transient state when the category path changes.
   const isFirstPathRender = useRef(true);
   useEffect(() => {
     if (isFirstPathRender.current) {
@@ -95,83 +114,40 @@ const Shop = () => {
     }
     setFilters({ facets: {} });
     setSort("featured");
-    setSearchInput("");
-    setSearchQuery("");
     setPage(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
-  // Reset to page 1 whenever filters/sort/search change
+  // Reset to page 1 when filters/sort/perPage change.
   const isFirstResetRender = useRef(true);
   useEffect(() => {
     if (isFirstResetRender.current) { isFirstResetRender.current = false; return; }
     setPage(1);
-  }, [filters, sort, searchQuery]);
+  }, [filters, sort, perPage]);
 
-  // Debounced filter state — fed to data fetches AND to the URL so back/forward works.
-  const [debouncedFilters, setDebouncedFilters] = useState(filters);
+  // Persist view choice.
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedFilters(filters), 200);
-    return () => clearTimeout(t);
-  }, [filters]);
+    try {
+      window.localStorage.setItem(VIEW_STORAGE_KEY, view);
+    } catch {}
+  }, [view]);
 
-  // Sync URL <-> debounced state. Use `push` so the back button restores prior filter
-  // sets; only collapse the very first hydration into a replace.
-  const isFirstUrlSync = useRef(true);
+  // Sync state -> URL.
   useEffect(() => {
     const next = new URLSearchParams();
-    if (debouncedFilters.onSaleOnly) next.set("sale", "1");
-    if (debouncedFilters.minPrice != null) next.set("min", String(debouncedFilters.minPrice));
-    if (debouncedFilters.maxPrice != null) next.set("max", String(debouncedFilters.maxPrice));
-    for (const [k, vals] of Object.entries(debouncedFilters.facets)) {
+    if (sort !== "featured") next.set("sort", sort);
+    if (perPage !== 16) next.set("per_page", String(perPage));
+    if (view !== "grid") next.set("view", view);
+    if (page > 1) next.set("page", String(page));
+    if (filters.onSaleOnly) next.set("sale", "1");
+    if (filters.minPrice != null) next.set("min", String(filters.minPrice));
+    if (filters.maxPrice != null) next.set("max", String(filters.maxPrice));
+    for (const [k, vals] of Object.entries(filters.facets)) {
       if (vals.length) next.set(`f_${k}`, vals.join(","));
     }
-    if (sort !== "featured") next.set("sort", sort);
-    if (searchQuery) next.set("q", searchQuery);
-    if (page > 1) next.set("page", String(page));
-    const replace = isFirstUrlSync.current;
-    isFirstUrlSync.current = false;
-    setParams(next, { replace });
-  }, [debouncedFilters, sort, searchQuery, page, setParams]);
+    setParams(next, { replace: true });
+  }, [sort, perPage, view, page, filters, setParams]);
 
-  // Routing strategy:
-  //  - /shop                       -> latest products
-  //  - /shop/:top                  -> editorial fan-out (rolls up many Woo cats)
-  //  - /shop/:top/:sub[/...]       -> filter by deepest slug, include children
-  const topSlug = activePath[0];
-  const leafSlug = activePath[activePath.length - 1];
-  const isLeafQuery = activePath.length >= 2;
-  const editorialSlug: EditorialSlug | undefined =
-    !isLeafQuery && topSlug && topSlug in EDITORIAL_TO_WOO
-      ? (topSlug as EditorialSlug)
-      : undefined;
-
-  // Sale hub: no Woo category aliases, just all discounted products.
-  const isSaleHub = topSlug === "sale";
-
-  // Single-segment hub whose slug isn't in the editorial map (e.g. live Woo
-  // hubs like `seasonal`, `birthdays`, `shop-by-color`). Treat it as a real
-  // Woo category and include all descendants so /shop/<hub> is scoped to
-  // that hub instead of falling through to the unfiltered global catalog.
-  const isLiveTopHub =
-    !isLeafQuery && !!topSlug && !isSaleHub && !editorialSlug;
-
-  const sortMap: Record<SortValue, NonNullable<Parameters<typeof useDbProducts>[0]["sort"]>> = {
-    featured: "featured",
-    "best-sellers": "best_sellers",
-    newest: "newest",
-    "price-asc": "price_asc",
-    "price-desc": "price_desc",
-    "name-asc": "name_asc",
-    "name-desc": "name_desc",
-    "in-stock": "in_stock",
-    "on-sale": "on_sale",
-    updated: "updated",
-    rating: "popular",
-  };
-
-  // Editorial top-level (e.g. /shop/balloons) → multi-slug roll-up.
-  // Deep paths (e.g. /shop/balloons/latex) → single slug + descendants.
   const queryCategory = isSaleHub
     ? undefined
     : isLeafQuery
@@ -179,35 +155,32 @@ const Shop = () => {
       : isLiveTopHub
         ? topSlug
         : undefined;
-  const queryCategories =
-    isSaleHub
-      ? undefined
-      : editorialSlug
-        ? EDITORIAL_TO_WOO[editorialSlug]
-        : undefined;
+  const queryCategories = isSaleHub
+    ? undefined
+    : editorialSlug
+      ? EDITORIAL_TO_WOO[editorialSlug]
+      : undefined;
+
   const { rows, total, loading } = useDbProducts({
     category: queryCategory,
     categories: queryCategories,
     includeChildren: isLeafQuery || !!editorialSlug || isLiveTopHub,
-    onSale: isSaleHub ? true : debouncedFilters.onSaleOnly,
-    search: searchQuery || undefined,
+    onSale: isSaleHub ? true : filters.onSaleOnly,
     sort: sortMap[sort] ?? "featured",
     page,
-    perPage: PER_PAGE,
-    minPrice: debouncedFilters.minPrice,
-    maxPrice: debouncedFilters.maxPrice,
-    facets: debouncedFilters.facets,
+    perPage,
+    minPrice: filters.minPrice,
+    maxPrice: filters.maxPrice,
+    facets: filters.facets,
   });
-  // Size emphasis can come from either an explicit facet filter OR from the
-  // current category slug being a size leaf (e.g. /shop/balloons/latex/5-inch).
+
+  // Size facet emphasis (from facet OR route like /balloons/latex/5-inch).
   const slugToSize = (slug?: string): string | undefined => {
     if (!slug) return undefined;
     const m = slug.match(/^(\d+)-inch$/i);
     return m ? `${m[1]} inch` : undefined;
   };
-  const facetSize = debouncedFilters.facets?.size_norm?.[0];
-  const routeSize = slugToSize(leafSlug);
-  const activeSizeFilter = facetSize ?? routeSize;
+  const activeSizeFilter = filters.facets?.size_norm?.[0] ?? slugToSize(leafSlug);
   const products = useMemo(
     () =>
       rows.map((r) => {
@@ -220,10 +193,7 @@ const Shop = () => {
     [rows, activeSizeFilter],
   );
 
-  // Custom display order for the Bouquets collection:
-  // Table Bouquets → Floor Bouquets → #1, #2, #3 … (numeric, ascending).
-  // Applies whenever the active path ends at "bouquets" and the user hasn't
-  // overridden sort beyond the default.
+  // Bouquets custom display order: Table → Floor → #1, #2, …
   const orderedProducts = useMemo(() => {
     if (!isBouquetsLeaf || sort !== "featured") return products;
     const rank = (name: string): number => {
@@ -232,13 +202,11 @@ const Shop = () => {
       if (n.startsWith("floor ")) return -1_000_000;
       const m = n.match(/^#\s*(\d+)/);
       if (m) return parseInt(m[1], 10);
-      return Number.MAX_SAFE_INTEGER; // anything else, alpha last
+      return Number.MAX_SAFE_INTEGER;
     };
     return [...products].sort((a, b) => {
-      const ra = rank(a.name);
-      const rb = rank(b.name);
-      if (ra !== rb) return ra - rb;
-      return a.name.localeCompare(b.name);
+      const ra = rank(a.name), rb = rank(b.name);
+      return ra !== rb ? ra - rb : a.name.localeCompare(b.name);
     });
   }, [products, isBouquetsLeaf, sort]);
 
@@ -246,16 +214,13 @@ const Shop = () => {
     category: queryCategory,
     editorial: editorialSlug,
     includeChildren: isLeafQuery || isLiveTopHub,
-    selected: debouncedFilters.facets,
-    onSale: debouncedFilters.onSaleOnly,
-    minPrice: debouncedFilters.minPrice,
-    maxPrice: debouncedFilters.maxPrice,
-    search: searchQuery || undefined,
+    selected: filters.facets,
+    onSale: filters.onSaleOnly,
+    minPrice: filters.minPrice,
+    maxPrice: filters.maxPrice,
   });
 
-  // Strict per-category allowlist — hides any facets that drift in from the DB
-  // config (e.g. theme/character on /shop/balloons/latex). Price/on_sale always
-  // pass through if allowed.
+  // Strict per-category facet allowlist.
   const allowed = useMemo(() => allowedFacetKeys(activePath), [activePath]);
   const filteredFacetConfig = useMemo(
     () =>
@@ -272,25 +237,21 @@ const Shop = () => {
   const reset = () => {
     setFilters({ facets: {} });
     setSort("featured");
-    setSearchInput("");
-    setSearchQuery("");
     setPage(1);
   };
 
-  const isRoot = activePath.length === 0;
   const pageMeta = useMemo(() => shopPageMetaFor(activePath), [activePath]);
   const title = pageMeta.title ?? (activeLeaf ? activeLeaf.name : "Shop all products");
   const intro =
     activeLeaf?.hint ??
     pageMeta.description ??
-    "Hand-picked party essentials, shipped fast. Filter by color, price, and offers to find exactly what you need for the moment.";
-  const searchPlaceholder =
-    pageMeta.searchPlaceholder ??
-    (activeLeaf ? `Search in ${activeLeaf.name}…` : "Search products or SKU…");
+    "Hand-picked party essentials, shipped fast. Filter by color, price, and offers to find exactly what you need.";
 
-  const breadcrumbItems = [
+  const breadcrumbs = [
     { label: "Home", href: "/" },
-    { label: "Shop", href: "/shop" },
+    isRoot
+      ? { label: "Shop" }
+      : { label: "Shop", href: "/shop" },
     ...chain.map((node, i) => {
       const isLast = i === chain.length - 1;
       const href = categoryHref(...activePath.slice(0, i + 1));
@@ -299,7 +260,7 @@ const Shop = () => {
   ];
 
   if (rewritten) {
-    const search = window.location.search || "";
+    const search = typeof window !== "undefined" ? window.location.search : "";
     return <Navigate to={`/shop/${rewritten.join("/")}${search}`} replace />;
   }
 
@@ -308,37 +269,35 @@ const Shop = () => {
       <MobileAnnouncementBar />
       <Header />
       <main>
-        {/* Compact category header — universal across every /shop/* page */}
+        {/* Header: title + breadcrumb + top category grid */}
         <section className="w-full border-b border-foreground/10 bg-background">
-          <div className="mx-auto w-full max-w-[1450px] px-4 sm:px-4 md:px-6 pt-4 md:pt-8 pb-5 md:pb-7">
-            {/* Mobile dept chips — fast department switching at the top */}
+          <div className="mx-auto w-full max-w-[1450px] px-4 pt-4 pb-6 md:px-6 md:pt-8 md:pb-8">
             <MobileDepartmentChips />
-            <Breadcrumbs items={breadcrumbItems} />
-            <div className="mt-4 min-w-0">
-              <p className="text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/50 tabular-nums">
-                <span className="truncate">{(activeLeaf?.name ?? "All Products")}</span>
-                <span aria-hidden className="mx-2 text-foreground/25">·</span>
+            <Breadcrumbs items={breadcrumbs} />
+            <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h1 className="font-display text-[28px] font-semibold leading-[1.05] tracking-tight text-foreground sm:text-[36px] md:text-[44px]">
+                  {title}
+                </h1>
+                {intro ? (
+                  <p className="mt-1.5 max-w-2xl text-[13px] leading-snug text-foreground/55 sm:text-[14px] line-clamp-2">
+                    {intro}
+                  </p>
+                ) : null}
+              </div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/50 tabular-nums">
                 {loading ? (
-                  <span className="inline-block h-2.5 w-16 animate-pulse rounded bg-foreground/10 align-middle" />
+                  <span className="inline-block h-2.5 w-20 animate-pulse rounded bg-foreground/10 align-middle" />
                 ) : (
-                  <span>{total.toLocaleString()} {total === 1 ? "Product" : "Products"}</span>
+                  <>{total.toLocaleString()} products</>
                 )}
               </p>
-              <h1 className="mt-1.5 font-display text-[26px] sm:text-[34px] md:text-[40px] font-semibold leading-[1.05] tracking-tight text-foreground">
-                {title}
-              </h1>
-              {intro ? (
-                <p className="mt-2 max-w-2xl text-[13px] sm:text-[14px] leading-snug text-foreground/55 line-clamp-2">
-                  {intro}
-                </p>
-              ) : null}
             </div>
-            {isRoot && (
-              <div className="mt-6">
-                <CategoryCardsRail activeSlug={activePath[0]} />
+            {isRoot ? (
+              <div className="mt-6 md:mt-8">
+                <TopCategoryGrid />
               </div>
-            )}
-            {!isRoot && (
+            ) : (
               <div className="mt-5 md:mt-6 border-t border-foreground/10 pt-5 md:pt-6">
                 <SubcategoryTileGrid activePath={activePath} />
               </div>
@@ -346,26 +305,34 @@ const Shop = () => {
           </div>
         </section>
 
+        {/* Body: filters + product list */}
         <section className="w-full bg-background">
-          <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-6 md:pt-8 pb-14 md:pb-20">
+          <div className="mx-auto w-full max-w-[1450px] px-3 pb-14 pt-6 sm:px-4 md:px-6 md:pb-20 md:pt-8">
             <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:gap-8">
-              {/* Desktop sidebar */}
               <aside className="hidden lg:block">
-                <ShopSidebar
-                  activePath={activePath}
-                  filters={filters}
-                  setFilters={setFilters}
-                  reset={reset}
-                  facets={filteredFacetConfig}
-                  facetsLoading={facetsLoading}
-                />
+                <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl border border-header-border/70 bg-card p-4 shadow-soft">
+                  <DynamicFilterSidebar
+                    value={filters}
+                    onChange={setFilters}
+                    onReset={reset}
+                    facets={filteredFacetConfig}
+                    loading={facetsLoading}
+                  />
+                </div>
               </aside>
 
-              {/* Main column */}
               <div className="min-w-0">
-                {/* Toolbar: filter · count · search · sort */}
-                <div className="sticky top-14 md:top-16 z-20 mb-4 md:mb-5 overflow-hidden rounded-xl border border-header-border/70 bg-card/95 backdrop-blur-md shadow-[0_1px_2px_rgba(20,20,30,0.04),0_10px_30px_-20px_rgba(20,20,30,0.18)]">
-                  <div className="flex items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
+                <ProductToolbarV2
+                  total={total}
+                  page={page}
+                  perPage={perPage}
+                  setPerPage={setPerPage}
+                  view={view}
+                  setView={setView}
+                  sort={sort}
+                  setSort={setSort}
+                  loading={loading}
+                  filterSlot={
                     <FilterDrawer
                       value={filters}
                       onChange={setFilters}
@@ -375,98 +342,66 @@ const Shop = () => {
                       facets={filteredFacetConfig}
                       loading={facetsLoading}
                     />
+                  }
+                />
 
-                    {/* Count — hidden on phones (category header already shows total) */}
-                    <p className="hidden min-w-0 flex-1 truncate text-[13px] text-foreground/65 sm:block">
-                      {loading ? (
-                        <span className="inline-block h-4 w-40 animate-pulse rounded bg-sage-soft/60 align-middle" />
-                      ) : total === 0 ? (
-                        <>No products</>
-                      ) : (
-                        <>
-                          Showing{" "}
-                          <strong className="font-semibold text-foreground tabular-nums">
-                            {((page - 1) * PER_PAGE + 1).toLocaleString()}–
-                            {Math.min(page * PER_PAGE, total).toLocaleString()}
-                          </strong>{" "}
-                          of{" "}
-                          <strong className="font-semibold text-foreground tabular-nums">
-                            {total.toLocaleString()}
-                          </strong>{" "}
-                          <span className="text-foreground/65">
-                            {activeLeaf ? activeLeaf.name : total === 1 ? "product" : "products"}
-                          </span>
-                        </>
-                      )}
-                      {searchQuery && (
-                        <> · &ldquo;<span className="font-medium text-foreground">{searchQuery}</span>&rdquo;</>
-                      )}
-                    </p>
-
-                    {/* Phone spacer */}
-                    <div className="flex-1 sm:hidden" />
-
-                    {/* Compact in-category search — hidden on small screens */}
-                    <div className="relative hidden md:block">
-                      <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/45" />
-                      <Input
-                        type="search"
-                        value={searchInput}
-                        onChange={(e) => setSearchInput(e.target.value)}
-                        placeholder={searchPlaceholder}
-                        className="h-10 w-[220px] rounded-full border-header-border/80 pl-8 pr-8 text-[13px]"
-                        aria-label="Search products in this category"
+                {loading && products.length === 0 ? (
+                  <div
+                    className={
+                      view === "grid"
+                        ? "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4"
+                        : "flex flex-col gap-4"
+                    }
+                  >
+                    {Array.from({ length: perPage }).map((_, i) => (
+                      <div
+                        key={i}
+                        className={
+                          view === "grid"
+                            ? "aspect-[3/4] animate-pulse rounded-2xl bg-foreground/5"
+                            : "h-40 animate-pulse rounded-2xl bg-foreground/5"
+                        }
                       />
-                      {searchInput && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setSearchInput("")}
-                          className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-foreground/55 hover:text-foreground"
-                          aria-label="Clear search"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </Button>
-                      )}
-                    </div>
-
-                    <SortDropdown value={sort} onChange={setSort} />
+                    ))}
                   </div>
-
-                  {/* Active filter chips row (only when present) */}
-                  <div className="empty:hidden border-t border-header-border/60 bg-sage-soft/20 px-4 py-3 sm:px-5">
-                    <ActiveFilterChips value={filters} onChange={setFilters} facets={filteredFacetConfig} />
-                  </div>
-                </div>
-
-                {loading ? (
-                  <ProductGrid products={[]} isLoading columns={4} />
                 ) : products.length === 0 ? (
                   <EmptyState
                     title="No products match your filters"
-                    description="Try clearing a filter or browse all products."
-                    ctaLabel="Reset filters"
+                    description="Try clearing a filter or two to see more results."
+                    ctaLabel="Clear filters"
                     ctaHref="/shop"
                   />
+                ) : view === "grid" ? (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4">
+                    {orderedProducts.map((p, i) => (
+                      <ProductCardV2 key={p.id} product={p} priority={i < 4} />
+                    ))}
+                  </div>
                 ) : (
-                  <>
-                    <ProductGrid products={orderedProducts} columns={4} />
-                    <NumberedPagination
-                      page={page}
-                      pageSize={PER_PAGE}
-                      total={total}
-                      onChange={(p) => {
-                        setPage(p);
-                        if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
-                      }}
-                    />
-                  </>
+                  <div className="flex flex-col gap-4">
+                    {orderedProducts.map((p, i) => (
+                      <ProductCardV2
+                        key={p.id}
+                        product={p}
+                        variant="list"
+                        priority={i < 2}
+                      />
+                    ))}
+                  </div>
                 )}
+
+                <NumberedPagination
+                  page={page}
+                  pageSize={perPage}
+                  total={total}
+                  onChange={setPage}
+                />
               </div>
             </div>
           </div>
         </section>
+
+        <TrustStrip />
       </main>
       <Footer />
     </div>
