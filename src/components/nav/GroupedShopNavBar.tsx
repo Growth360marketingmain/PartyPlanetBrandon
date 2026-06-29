@@ -32,7 +32,7 @@ import {
 
 const OPEN_DELAY = 70;
 const CLOSE_DELAY = 220;
-const PANEL_MAX_WIDTH = 1280;
+const PANEL_MAX_WIDTH = 1320;
 const VIEWPORT_PAD = 18;
 const MAX_TOP_HUBS = 8;
 
