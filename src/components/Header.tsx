@@ -353,11 +353,11 @@ const Header = () => {
         />
       </div>
 
-      {/* Desktop shop navigation — desktop only (>= lg). Mobile uses the hamburger drawer. */}
-      <div className="relative z-40 hidden overflow-visible bg-white lg:block">
-        <div className="mx-auto w-full max-w-[1450px] px-4 py-2 md:px-6">
-          <div className="relative overflow-visible rounded-2xl border border-black/[0.06] bg-white shadow-[0_12px_40px_-24px_rgba(15,23,42,0.18)]">
-            <div className="px-2 py-2">
+      {/* Desktop shop navigation — full-width bar (footer color) with a white pill inside */}
+      <div className="relative z-40 hidden overflow-visible bg-[hsl(var(--footer-surface))] lg:block">
+        <div className="w-full px-4 py-2.5 md:px-6">
+          <div className="relative overflow-visible rounded-full border border-black/[0.05] bg-white shadow-[0_10px_30px_-20px_rgba(15,23,42,0.22)]">
+            <div className="px-3 py-1.5">
               <GroupedShopNavBar />
             </div>
           </div>
