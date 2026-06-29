@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
 import {
@@ -48,9 +49,33 @@ export const TopCategoryGrid = ({ className }: { className?: string }) => {
     .filter((n) => (n.descendant_product_count ?? n.product_count ?? 0) > 0)
     .filter((n) => !/uncategorized/i.test(n.name));
 
-  const [emblaRef, emblaApi] = useEmblaCarousel(
-    { loop: true, align: "start", dragFree: false, skipSnaps: false },
-  );
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    loop: false,
+    align: "start",
+    dragFree: true,
+    containScroll: "trimSnaps",
+    skipSnaps: false,
+  });
+
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setCanPrev(emblaApi.canScrollPrev());
+    setCanNext(emblaApi.canScrollNext());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on("select", onSelect);
+    emblaApi.on("reInit", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect);
+      emblaApi.off("reInit", onSelect);
+    };
+  }, [emblaApi, onSelect]);
 
   if (loading) {
     return (
@@ -96,12 +121,13 @@ export const TopCategoryGrid = ({ className }: { className?: string }) => {
         </div>
       </div>
 
-      {/* Arrows (desktop) — always enabled because loop is infinite */}
+      {/* Arrows (desktop) — disabled at ends so no visible jump */}
       <button
         type="button"
         aria-label="Previous categories"
         onClick={() => emblaApi?.scrollPrev()}
-        className="absolute -left-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-header-border bg-card text-foreground/70 shadow-md transition hover:text-foreground md:flex"
+        disabled={!canPrev}
+        className="absolute -left-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-header-border bg-card text-foreground/70 shadow-md transition hover:text-foreground disabled:pointer-events-none disabled:opacity-0 md:flex"
       >
         <ChevronLeft className="h-4 w-4" />
       </button>
@@ -109,7 +135,8 @@ export const TopCategoryGrid = ({ className }: { className?: string }) => {
         type="button"
         aria-label="Next categories"
         onClick={() => emblaApi?.scrollNext()}
-        className="absolute -right-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-header-border bg-card text-foreground/70 shadow-md transition hover:text-foreground md:flex"
+        disabled={!canNext}
+        className="absolute -right-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-header-border bg-card text-foreground/70 shadow-md transition hover:text-foreground disabled:pointer-events-none disabled:opacity-0 md:flex"
       >
         <ChevronRight className="h-4 w-4" />
       </button>
