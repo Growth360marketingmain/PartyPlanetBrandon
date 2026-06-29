@@ -11,6 +11,13 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  /* Hide browser-native search clear button so our custom one is the only X */
+  input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
 }
 
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
