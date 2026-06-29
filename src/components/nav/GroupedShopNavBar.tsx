@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -6,6 +6,7 @@ import {
   BookOpen,
   ChevronDown,
   ClipboardList,
+  Search,
   Sparkles,
   X,
 } from "lucide-react";
@@ -74,6 +75,7 @@ export const GroupedShopNavBar = () => {
   const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
   const triggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const panelId = useId();
 
   const hubs = useMemo(() => {
     return tree.filter(isPublicHub).slice(0, MAX_TOP_HUBS);
@@ -129,18 +131,47 @@ export const GroupedShopNavBar = () => {
     closeTimer.current = window.setTimeout(() => setOpenSlug(null), CLOSE_DELAY);
   };
 
+  const focusHub = (slug: string) => {
+    triggerRefs.current.get(slug)?.focus();
+  };
+
+  const handleTriggerKey = (event: React.KeyboardEvent, slug: string) => {
+    const index = hubs.findIndex((h) => h.slug === slug);
+    if (index === -1) return;
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      focusHub(hubs[(index + 1) % hubs.length].slug);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      focusHub(hubs[(index - 1 + hubs.length) % hubs.length].slug);
+    } else if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openMenu(slug);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      focusHub(hubs[0].slug);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      focusHub(hubs[hubs.length - 1].slug);
+    }
+  };
+
   useEffect(() => {
     return () => clearTimers();
   }, []);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenSlug(null);
+      if (event.key === "Escape" && openSlug) {
+        const slug = openSlug;
+        setOpenSlug(null);
+        window.setTimeout(() => focusHub(slug), 0);
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [openSlug]);
 
   useEffect(() => {
     if (!openSlug) return;
@@ -163,7 +194,11 @@ export const GroupedShopNavBar = () => {
       onMouseEnter={clearTimers}
       onMouseLeave={scheduleClose}
     >
-      <ul className="flex min-w-0 flex-1 flex-wrap items-center gap-0.5">
+      <ul
+        role="menubar"
+        aria-label="Shop categories"
+        className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scroll-smooth snap-x snap-mandatory px-0.5 py-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:overflow-visible lg:snap-none lg:gap-0.5"
+      >
         {loading && hubs.length === 0 && <NavStatusItem label="Loading catalog..." />}
 
         {!loading && hubs.length === 0 && (
@@ -176,12 +211,14 @@ export const GroupedShopNavBar = () => {
             hub={hub}
             index={hubs.indexOf(hub)}
             isOpen={openSlug === hub.slug}
+            panelId={panelId}
             setRef={(element) => {
               if (element) triggerRefs.current.set(hub.slug, element);
               else triggerRefs.current.delete(hub.slug);
             }}
             onMouseEnter={() => scheduleOpen(hub.slug)}
             onFocus={() => scheduleOpen(hub.slug)}
+            onKeyDown={(e) => handleTriggerKey(e, hub.slug)}
             onClick={() => {
               if (openSlug === hub.slug) setOpenSlug(null);
               else openMenu(hub.slug);
@@ -196,6 +233,7 @@ export const GroupedShopNavBar = () => {
         hub={openHub}
         isOpen={Boolean(openHub)}
         anchorLeft={anchorLeft}
+        panelId={panelId}
         onMouseEnter={clearTimers}
         onMouseLeave={scheduleClose}
         onClose={() => setOpenSlug(null)}
@@ -216,17 +254,21 @@ function HubTrigger({
   hub,
   isOpen,
   index,
+  panelId,
   setRef,
   onMouseEnter,
   onFocus,
+  onKeyDown,
   onClick,
 }: {
   hub: LiveWooNode;
   isOpen: boolean;
   index: number;
+  panelId: string;
   setRef: (element: HTMLButtonElement | null) => void;
   onMouseEnter: () => void;
   onFocus: () => void;
+  onKeyDown: (e: React.KeyboardEvent) => void;
   onClick: () => void;
 }) {
   const hasChildren = hub.children.some(isPublicNode);
@@ -235,15 +277,18 @@ function HubTrigger({
   const accent: HubAccent = accentForHub(hub.slug, index);
 
   return (
-    <li className="flex shrink-0">
+    <li className="flex shrink-0 snap-start" role="none">
       <button
         ref={setRef}
         type="button"
+        role="menuitem"
         onMouseEnter={onMouseEnter}
         onFocus={onFocus}
+        onKeyDown={onKeyDown}
         onClick={onClick}
         aria-expanded={isOpen}
         aria-haspopup={hasChildren ? "menu" : undefined}
+        aria-controls={hasChildren ? panelId : undefined}
         aria-label={`Open ${decodedName} menu`}
         style={{
           backgroundColor: isOpen ? accent.tint : undefined,
@@ -301,6 +346,7 @@ function HubPanel({
   hub,
   isOpen,
   anchorLeft,
+  panelId,
   onMouseEnter,
   onMouseLeave,
   onClose,
@@ -308,6 +354,7 @@ function HubPanel({
   hub: LiveWooNode | null;
   isOpen: boolean;
   anchorLeft: number;
+  panelId: string;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onClose: () => void;
@@ -325,6 +372,7 @@ function HubPanel({
 
   return (
     <div
+      id={panelId}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       role="region"
@@ -335,11 +383,13 @@ function HubPanel({
         left: anchorLeft,
         width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
         transitionProperty: "opacity, transform, visibility",
-        transitionDuration: isOpen ? "190ms" : "120ms",
-        transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
+        transitionDuration: isOpen ? "240ms" : "160ms",
+        transitionTimingFunction: isOpen
+          ? "cubic-bezier(0.22, 1.4, 0.36, 1)"
+          : "cubic-bezier(0.4, 0, 0.2, 1)",
         transformOrigin: "top left",
         opacity: isOpen ? 1 : 0,
-        transform: isOpen ? "translateY(0) scale(1)" : "translateY(-6px) scale(0.985)",
+        transform: isOpen ? "translateY(0) scale(1)" : "translateY(-8px) scale(0.975)",
         pointerEvents: isOpen ? "auto" : "none",
         visibility: isOpen ? "visible" : "hidden",
         willChange: "opacity, transform",
@@ -352,17 +402,39 @@ function HubPanel({
 }
 
 function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void }) {
+  const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setQuery("");
+    const t = window.setTimeout(() => searchRef.current?.focus(), 80);
+    return () => window.clearTimeout(t);
+  }, [hub.slug]);
+
+  const q = query.trim().toLowerCase();
+  const matches = (name: string) => !q || cleanName(name).toLowerCase().includes(q);
+
   const sections = useMemo(() => {
     return hub.children.filter(isPublicNode);
   }, [hub]);
 
-  const grouped = sections.filter((section) => section.children.filter(isPublicNode).length > 0);
-  const flat = sections.filter((section) => section.children.filter(isPublicNode).length === 0);
-  const featured = [...flat, ...grouped].slice(0, 5);
+  const groupedAll = sections.filter((section) => section.children.filter(isPublicNode).length > 0);
+  const flatAll = sections.filter((section) => section.children.filter(isPublicNode).length === 0);
+
+  const flat = flatAll.filter((t) => matches(t.name));
+  const grouped = groupedAll
+    .map((section) => ({
+      section,
+      children: section.children.filter((c) => isPublicNode(c) && matches(c.name)),
+    }))
+    .filter(({ section, children }) => matches(section.name) || children.length > 0);
+
+  const featured = [...flatAll, ...groupedAll].slice(0, 5);
+  const nothingMatches = q.length > 0 && flat.length === 0 && grouped.length === 0;
 
   return (
-    <div className="grid max-h-[min(82vh,780px)] grid-cols-[300px_minmax(0,1fr)] overflow-hidden bg-white">
-      <aside className="relative border-r border-black/[0.06] bg-gradient-to-b from-sage-soft/30 via-white to-white px-7 py-7">
+    <div className="grid max-h-[min(82vh,780px)] grid-cols-1 overflow-hidden bg-white md:grid-cols-[280px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
+      <aside className="relative hidden border-r border-black/[0.06] bg-gradient-to-b from-sage-soft/30 via-white to-white px-7 py-7 md:block">
         <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-sage/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 -right-12 h-44 w-44 rounded-full bg-gold/10 blur-3xl" />
 
@@ -421,8 +493,8 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
         </div>
       </aside>
 
-      <div className="min-w-0 overflow-y-auto px-7 py-7 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/10">
-        <div className="mb-5 flex items-center justify-between gap-4">
+      <div className="min-w-0 overflow-y-auto px-5 py-5 md:px-7 md:py-7 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/10">
+        <div className="mb-4 flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-foreground/38">
               Browse
@@ -442,14 +514,46 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
           </button>
         </div>
 
+        {/* Quick search */}
+        <div className="mb-5">
+          <label htmlFor={`hub-search-${hub.slug}`} className="sr-only">
+            Search {cleanName(hub.name)}
+          </label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" aria-hidden="true" />
+            <input
+              ref={searchRef}
+              id={`hub-search-${hub.slug}`}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && query) {
+                  e.preventDefault();
+                  setQuery("");
+                }
+              }}
+              placeholder={`Search ${cleanName(hub.name)}…`}
+              aria-label={`Search inside ${cleanName(hub.name)}`}
+              autoComplete="off"
+              className="h-10 w-full rounded-2xl border border-black/[0.06] bg-white pl-10 pr-3 text-[13px] font-semibold text-foreground placeholder:text-foreground/40 shadow-sm transition-all duration-200 focus:border-sage/40 focus:outline-none focus:ring-2 focus:ring-sage/20"
+            />
+          </div>
+        </div>
+
+        {nothingMatches && (
+          <div className="rounded-2xl border border-dashed border-black/[0.08] bg-black/[0.015] px-4 py-6 text-center text-[13px] font-semibold text-foreground/55">
+            No matches for &ldquo;{query}&rdquo;.
+          </div>
+        )}
+
         {flat.length > 0 && (
           <div className="mb-7">
             <TileGrid hub={hub} parentSlug={null} tiles={flat} onClose={onClose} />
           </div>
         )}
 
-        {grouped.map((section, index) => {
-          const children = section.children.filter(isPublicNode);
+        {grouped.map(({ section, children }, index) => {
           const count = formatCount(section.descendant_product_count);
 
           return (
