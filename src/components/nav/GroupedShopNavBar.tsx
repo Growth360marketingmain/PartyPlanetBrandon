@@ -322,7 +322,7 @@ function HubTrigger({
 
 function StudioLinks() {
   return (
-    <div className="hidden shrink-0 items-center gap-1.5 2xl:flex">
+    <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
       <Link
         to="/balloon-book"
         className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-foreground px-3 text-[11.5px] font-extrabold text-white shadow-[0_10px_22px_-16px_rgba(15,23,42,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-foreground/92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
