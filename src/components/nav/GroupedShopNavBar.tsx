@@ -32,7 +32,7 @@ import {
 
 const OPEN_DELAY = 70;
 const CLOSE_DELAY = 220;
-const PANEL_MAX_WIDTH = 1120;
+const PANEL_MAX_WIDTH = 1280;
 const VIEWPORT_PAD = 18;
 const MAX_TOP_HUBS = 8;
 
@@ -394,7 +394,7 @@ function HubPanel({
         visibility: isOpen ? "visible" : "hidden",
         willChange: "opacity, transform",
       }}
-      className="fixed z-[90] overflow-hidden rounded-[2rem] border border-black/[0.06] bg-white shadow-[0_34px_90px_-36px_rgba(15,23,42,0.38),0_10px_30px_-18px_rgba(15,23,42,0.16)] ring-1 ring-black/[0.025]"
+      className="fixed z-[9999] overflow-visible rounded-[2rem] border border-black/[0.06] bg-white shadow-[0_34px_90px_-36px_rgba(15,23,42,0.38),0_10px_30px_-18px_rgba(15,23,42,0.16)] ring-1 ring-black/[0.025]"
     >
       {hub && <HubPanelBody hub={hub} onClose={onClose} />}
     </div>
@@ -433,7 +433,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
   const nothingMatches = q.length > 0 && flat.length === 0 && grouped.length === 0;
 
   return (
-    <div className="grid max-h-[min(82vh,780px)] grid-cols-1 overflow-hidden bg-white md:grid-cols-[280px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 overflow-visible rounded-[2rem] bg-white md:grid-cols-[280px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
       <aside className="relative hidden border-r border-black/[0.06] bg-gradient-to-b from-sage-soft/30 via-white to-white px-7 py-7 md:block">
         <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-sage/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 -right-12 h-44 w-44 rounded-full bg-gold/10 blur-3xl" />
@@ -493,7 +493,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
         </div>
       </aside>
 
-      <div className="min-w-0 overflow-y-auto px-5 py-5 md:px-7 md:py-7 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/10">
+      <div className="min-w-0 px-5 py-5 md:px-7 md:py-7">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-foreground/38">
@@ -606,7 +606,7 @@ function TileGrid({
   const accent = accentForHub(hub.slug);
 
   return (
-    <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 xl:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       {publicTiles.map((tile) => {
         const Icon = subcategoryIcon(parentSlug ?? hub.slug, tile.slug);
         const href = parentSlug
