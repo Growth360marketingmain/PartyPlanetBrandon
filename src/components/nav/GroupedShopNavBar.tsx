@@ -231,7 +231,7 @@ export const GroupedShopNavBar = () => {
       <HubPanel
         hub={openHub}
         isOpen={Boolean(openHub)}
-        anchorLeft={anchorLeft}
+        position={panelPosition}
         panelId={panelId}
         onMouseEnter={clearTimers}
         onMouseLeave={scheduleClose}
@@ -344,7 +344,7 @@ function StudioLinks() {
 function HubPanel({
   hub,
   isOpen,
-  anchorLeft,
+  position,
   panelId,
   onMouseEnter,
   onMouseLeave,
@@ -352,23 +352,12 @@ function HubPanel({
 }: {
   hub: LiveWooNode | null;
   isOpen: boolean;
-  anchorLeft: number;
+  position: { left: number; top: number };
   panelId: string;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onClose: () => void;
 }) {
-  const [topPx, setTopPx] = useState(0);
-
-  useLayoutEffect(() => {
-    if (!isOpen) return;
-
-    const header = document.querySelector("header");
-    const rect = header?.getBoundingClientRect();
-
-    if (rect) setTopPx(rect.bottom + 8);
-  }, [isOpen, anchorLeft, hub?.slug]);
-
   return (
     <div
       id={panelId}
@@ -378,8 +367,8 @@ function HubPanel({
       aria-hidden={!isOpen}
       aria-label={hub ? cleanName(hub.name) : undefined}
       style={{
-        top: topPx,
-        left: anchorLeft,
+        top: position.top,
+        left: position.left,
         width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
         transitionProperty: "opacity, transform, visibility",
         transitionDuration: isOpen ? "240ms" : "160ms",
