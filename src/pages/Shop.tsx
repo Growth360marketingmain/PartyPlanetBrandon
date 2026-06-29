@@ -10,6 +10,7 @@ import EmptyState from "@/components/shop/EmptyState";
 import DynamicFilterSidebar, {
   type DynamicFiltersState,
 } from "@/components/shop/filters/DynamicFilterSidebar";
+import ShopSidebar from "@/components/shop/ShopSidebar";
 import FilterDrawer from "@/components/shop/filters/FilterDrawer";
 import { type SortValue } from "@/components/shop/filters/SortDropdown";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
