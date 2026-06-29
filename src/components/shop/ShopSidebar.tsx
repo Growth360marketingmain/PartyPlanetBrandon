@@ -130,15 +130,7 @@ export const ShopSidebar = ({
 
       {/* Body */}
       <div
-        className="
-          min-h-0 flex-1 overflow-y-auto px-5 py-4
-          [scrollbar-width:thin]
-          [&::-webkit-scrollbar]:w-1.5
-          [&::-webkit-scrollbar-track]:bg-transparent
-          [&::-webkit-scrollbar-thumb]:rounded-full
-          [&::-webkit-scrollbar-thumb]:bg-foreground/10
-          hover:[&::-webkit-scrollbar-thumb]:bg-foreground/20
-        "
+        className="flex-1 px-5 py-4"
       >
         {facetsLoading ? (
           <FilterLoadingState />
