@@ -315,7 +315,7 @@ function HubTrigger({
           color: isOpen ? accent.ink : undefined,
           boxShadow: isOpen ? `inset 0 0 0 1px ${accent.ring}` : undefined,
         }}
-        className={`group relative inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold tracking-[-0.005em] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+        className={`group relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12.5px] font-semibold tracking-[-0.005em] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
           isOpen ? "" : "text-foreground/75 hover:-translate-y-0.5 hover:text-foreground"
         }`}
       >
