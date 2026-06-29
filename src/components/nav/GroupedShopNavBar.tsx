@@ -159,11 +159,11 @@ export const GroupedShopNavBar = () => {
   return (
     <nav
       aria-label="Shop categories"
-      className="relative flex w-full items-center justify-between gap-3 rounded-[1.15rem] border border-black/[0.06] bg-white px-2.5 py-2 font-sans shadow-[0_10px_28px_-24px_rgba(15,23,42,0.45)] ring-1 ring-black/[0.025]"
+      className="relative flex w-full items-center justify-between gap-2 rounded-[1.15rem] bg-white px-1.5 py-1.5 font-sans"
       onMouseEnter={clearTimers}
       onMouseLeave={scheduleClose}
     >
-      <ul className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pr-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ul className="flex min-w-0 flex-1 flex-wrap items-center gap-0.5">
         {loading && hubs.length === 0 && <NavStatusItem label="Loading catalog..." />}
 
         {!loading && hubs.length === 0 && (
@@ -250,22 +250,22 @@ function HubTrigger({
           color: isOpen ? accent.ink : undefined,
           boxShadow: isOpen ? `inset 0 0 0 1px ${accent.ring}` : undefined,
         }}
-        className={`group relative inline-flex items-center gap-2 whitespace-nowrap rounded-2xl px-3.5 py-2.5 text-[13px] font-extrabold tracking-[-0.01em] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+        className={`group relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-[12.5px] font-extrabold tracking-[-0.01em] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
           isOpen ? "" : "text-foreground/75 hover:-translate-y-0.5 hover:text-foreground"
         }`}
       >
         <span
           style={{ backgroundColor: accent.dot, color: "#ffffff" }}
-          className="grid h-7 w-7 place-items-center rounded-xl shadow-[0_4px_10px_-4px_rgba(15,23,42,0.35)] transition-transform duration-200 group-hover:scale-110"
+          className="grid h-6 w-6 place-items-center rounded-lg shadow-[0_3px_8px_-3px_rgba(15,23,42,0.35)] transition-transform duration-200 group-hover:scale-110"
         >
-          <Icon className="h-[15px] w-[15px]" strokeWidth={2.2} aria-hidden="true" />
+          <Icon className="h-[13px] w-[13px]" strokeWidth={2.3} aria-hidden="true" />
         </span>
 
         <span>{decodedName}</span>
 
         {hasChildren && (
           <ChevronDown
-            className={`h-3.5 w-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+            className={`h-3 w-3 opacity-50 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
             strokeWidth={2.4}
             aria-hidden="true"
           />
@@ -277,21 +277,20 @@ function HubTrigger({
 
 function StudioLinks() {
   return (
-    <div className="hidden shrink-0 items-center gap-2 xl:flex">
+    <div className="hidden shrink-0 items-center gap-1.5 2xl:flex">
       <Link
         to="/balloon-book"
-        className="group inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-2xl bg-foreground px-4 text-[12px] font-extrabold text-white shadow-[0_12px_26px_-18px_rgba(15,23,42,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-foreground/92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-foreground px-3 text-[11.5px] font-extrabold text-white shadow-[0_10px_22px_-16px_rgba(15,23,42,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-foreground/92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
-        <BookOpen className="h-[15px] w-[15px]" aria-hidden="true" strokeWidth={2.25} />
+        <BookOpen className="h-[13px] w-[13px]" aria-hidden="true" strokeWidth={2.25} />
         Balloon Book
-        <ArrowUpRight className="h-3.5 w-3.5 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
       </Link>
 
       <Link
         to="/balloon-menu"
-        className="group inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-2xl border border-black/[0.06] bg-white px-4 text-[12px] font-extrabold text-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-sage/25 hover:bg-sage-soft/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="group inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border border-black/[0.08] bg-white px-3 text-[11.5px] font-extrabold text-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-sage/25 hover:bg-sage-soft/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
-        <ClipboardList className="h-[15px] w-[15px] text-sage" aria-hidden="true" strokeWidth={2.25} />
+        <ClipboardList className="h-[13px] w-[13px] text-sage" aria-hidden="true" strokeWidth={2.25} />
         Balloon Menu
       </Link>
     </div>
