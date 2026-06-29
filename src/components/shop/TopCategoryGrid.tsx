@@ -21,6 +21,13 @@ import {
 import { useLiveWooCategories } from "@/lib/woo/useLiveWooCategories";
 import { cn } from "@/lib/utils";
 
+export type TopCategoryItem = {
+  id: string | number;
+  name: string;
+  slug: string;
+  href: string;
+};
+
 const pickIcon = (name: string, slug: string): LucideIcon => {
   const k = `${name} ${slug}`.toLowerCase();
   if (k.includes("balloon")) return Sparkles;
@@ -41,13 +48,25 @@ const pickIcon = (name: string, slug: string): LucideIcon => {
  * Manual looping carousel of top-level Woo categories.
  * Landscape cards (icon left, label right), draggable + clickable + arrows.
  */
-export const TopCategoryGrid = ({ className }: { className?: string }) => {
-  const { tree, loading } = useLiveWooCategories();
+export const TopCategoryGrid = ({
+  className,
+  items,
+}: {
+  className?: string;
+  /** When provided, render these items instead of top-level Woo categories. */
+  items?: TopCategoryItem[];
+}) => {
+  const { tree, loading: liveLoading } = useLiveWooCategories();
 
-  const tops = tree
-    .filter((n) => !n.force_hidden && (n.visible_on_frontend ?? true))
-    .filter((n) => (n.descendant_product_count ?? n.product_count ?? 0) > 0)
-    .filter((n) => !/uncategorized/i.test(n.name));
+  const tops: TopCategoryItem[] =
+    items ??
+    tree
+      .filter((n) => !n.force_hidden && (n.visible_on_frontend ?? true))
+      .filter((n) => (n.descendant_product_count ?? n.product_count ?? 0) > 0)
+      .filter((n) => !/uncategorized/i.test(n.name))
+      .map((n) => ({ id: n.id, name: n.name, slug: n.slug, href: `/shop/${n.slug}` }));
+
+  const loading = items ? false : liveLoading;
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: false,
@@ -101,7 +120,7 @@ export const TopCategoryGrid = ({ className }: { className?: string }) => {
             return (
               <Link
                 key={cat.id}
-                to={`/shop/${cat.slug}`}
+                to={cat.href}
                 className="group flex h-[88px] w-[78%] shrink-0 items-center gap-4 rounded-2xl border border-header-border/70 bg-card px-4 shadow-[0_1px_2px_rgba(15,30,25,0.04),0_10px_24px_-18px_rgba(15,30,25,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:border-sage/40 hover:shadow-[0_4px_10px_-4px_rgba(15,30,25,0.08),0_20px_40px_-20px_rgba(15,30,25,0.25)] sm:w-[300px] md:w-[280px]"
               >
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-sage-soft/60 text-sage transition-colors group-hover:bg-sage/15">
