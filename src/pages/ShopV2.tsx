@@ -222,7 +222,12 @@ const ShopV2 = () => {
                     ))}
                   </div>
                 ) : products.length === 0 ? (
-                  <EmptyState onReset={reset} />
+                  <EmptyState
+                    title="No products match your filters"
+                    description="Try clearing a filter or two to see more results."
+                    ctaLabel="Clear filters"
+                    ctaHref="/shop-v2"
+                  />
                 ) : view === "grid" ? (
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4">
                     {products.map((p, i) => (
