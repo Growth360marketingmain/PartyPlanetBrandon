@@ -421,8 +421,8 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
         </div>
       </aside>
 
-      <div className="min-w-0 overflow-y-auto px-7 py-7 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/10">
-        <div className="mb-5 flex items-center justify-between gap-4">
+      <div className="min-w-0 overflow-y-auto px-5 py-5 md:px-7 md:py-7 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/10">
+        <div className="mb-4 flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-foreground/38">
               Browse
@@ -442,14 +442,46 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
           </button>
         </div>
 
+        {/* Quick search */}
+        <div className="mb-5">
+          <label htmlFor={`hub-search-${hub.slug}`} className="sr-only">
+            Search {cleanName(hub.name)}
+          </label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" aria-hidden="true" />
+            <input
+              ref={searchRef}
+              id={`hub-search-${hub.slug}`}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && query) {
+                  e.preventDefault();
+                  setQuery("");
+                }
+              }}
+              placeholder={`Search ${cleanName(hub.name)}…`}
+              aria-label={`Search inside ${cleanName(hub.name)}`}
+              autoComplete="off"
+              className="h-10 w-full rounded-2xl border border-black/[0.06] bg-white pl-10 pr-3 text-[13px] font-semibold text-foreground placeholder:text-foreground/40 shadow-sm transition-all duration-200 focus:border-sage/40 focus:outline-none focus:ring-2 focus:ring-sage/20"
+            />
+          </div>
+        </div>
+
+        {nothingMatches && (
+          <div className="rounded-2xl border border-dashed border-black/[0.08] bg-black/[0.015] px-4 py-6 text-center text-[13px] font-semibold text-foreground/55">
+            No matches for &ldquo;{query}&rdquo;.
+          </div>
+        )}
+
         {flat.length > 0 && (
           <div className="mb-7">
             <TileGrid hub={hub} parentSlug={null} tiles={flat} onClose={onClose} />
           </div>
         )}
 
-        {grouped.map((section, index) => {
-          const children = section.children.filter(isPublicNode);
+        {grouped.map(({ section, children }, index) => {
           const count = formatCount(section.descendant_product_count);
 
           return (
