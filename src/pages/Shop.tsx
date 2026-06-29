@@ -21,16 +21,16 @@ import { categoryHref, type Category } from "@/config/catalog";
 import { useHydratedCatalog, findChainIn } from "@/lib/woo/useWooCategories";
 import { shopPageMetaFor } from "@/lib/shop/category-config";
 import SubcategoryTileGrid from "@/components/shop/SubcategoryTileGrid";
-import TopCategoryGrid from "@/components/shop/v2/TopCategoryGrid";
-import ProductToolbarV2, {
+import TopCategoryGrid from "@/components/shop/TopCategoryGrid";
+import ShopToolbar, {
   type PerPage,
   type ViewMode,
   PER_PAGE_OPTIONS,
-} from "@/components/shop/v2/ProductToolbarV2";
-import ProductCardV2 from "@/components/shop/v2/ProductCardV2";
-import TrustStrip from "@/components/shop/v2/TrustStrip";
+} from "@/components/shop/ShopToolbar";
+import ShopProductCard from "@/components/shop/ShopProductCard";
+import TrustStrip from "@/components/shop/TrustStrip";
 
-const VIEW_STORAGE_KEY = "pp-shop-v2-view";
+const VIEW_STORAGE_KEY = "pp-shop-view";
 
 const sortMap: Record<SortValue, NonNullable<Parameters<typeof useDbProducts>[0]["sort"]>> = {
   featured: "featured",
@@ -322,7 +322,7 @@ const Shop = () => {
               </aside>
 
               <div className="min-w-0">
-                <ProductToolbarV2
+                <ShopToolbar
                   total={total}
                   page={page}
                   perPage={perPage}
@@ -374,13 +374,13 @@ const Shop = () => {
                 ) : view === "grid" ? (
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4">
                     {orderedProducts.map((p, i) => (
-                      <ProductCardV2 key={p.id} product={p} priority={i < 4} />
+                      <ShopProductCard key={p.id} product={p} priority={i < 4} />
                     ))}
                   </div>
                 ) : (
                   <div className="flex flex-col gap-4">
                     {orderedProducts.map((p, i) => (
-                      <ProductCardV2
+                      <ShopProductCard
                         key={p.id}
                         product={p}
                         variant="list"

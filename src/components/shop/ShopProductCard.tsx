@@ -20,7 +20,7 @@ type Props = {
 };
 
 /** Card + row product tile for the v2 shop page. */
-export const ProductCardV2 = ({ product, variant = "grid", priority }: Props) => {
+export const ShopProductCard = ({ product, variant = "grid", priority }: Props) => {
   const { addItem } = useCart();
   const [qty, setQty] = useState(1);
   const [wished, setWished] = useState(false);
@@ -247,4 +247,4 @@ export const ProductCardV2 = ({ product, variant = "grid", priority }: Props) =>
   );
 };
 
-export default ProductCardV2;
+export default ShopProductCard;
