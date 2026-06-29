@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -70,7 +70,7 @@ export const GroupedShopNavBar = () => {
   const { tree, loading, error } = useLiveWooCategories();
 
   const [openSlug, setOpenSlug] = useState<string | null>(null);
-  const [anchorLeft, setAnchorLeft] = useState(0);
+  const [panelPosition, setPanelPosition] = useState({ left: 16, top: 0 });
 
   const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
@@ -101,8 +101,7 @@ export const GroupedShopNavBar = () => {
     const viewportWidth = window.innerWidth;
     const panelWidth = Math.min(PANEL_MAX_WIDTH, viewportWidth - VIEWPORT_PAD * 2);
 
-    // Start near the active trigger, then clamp inside the viewport.
-    let left = rect.left - 18;
+    let left = rect.left;
 
     if (left + panelWidth > viewportWidth - VIEWPORT_PAD) {
       left = viewportWidth - VIEWPORT_PAD - panelWidth;
@@ -112,7 +111,7 @@ export const GroupedShopNavBar = () => {
       left = VIEWPORT_PAD;
     }
 
-    setAnchorLeft(left);
+    setPanelPosition({ left, top: rect.bottom + 12 });
   };
 
   const openMenu = (slug: string) => {
@@ -232,7 +231,7 @@ export const GroupedShopNavBar = () => {
       <HubPanel
         hub={openHub}
         isOpen={Boolean(openHub)}
-        anchorLeft={anchorLeft}
+        position={panelPosition}
         panelId={panelId}
         onMouseEnter={clearTimers}
         onMouseLeave={scheduleClose}
@@ -345,7 +344,7 @@ function StudioLinks() {
 function HubPanel({
   hub,
   isOpen,
-  anchorLeft,
+  position,
   panelId,
   onMouseEnter,
   onMouseLeave,
@@ -353,23 +352,12 @@ function HubPanel({
 }: {
   hub: LiveWooNode | null;
   isOpen: boolean;
-  anchorLeft: number;
+  position: { left: number; top: number };
   panelId: string;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onClose: () => void;
 }) {
-  const [topPx, setTopPx] = useState(0);
-
-  useLayoutEffect(() => {
-    if (!isOpen) return;
-
-    const header = document.querySelector("header");
-    const rect = header?.getBoundingClientRect();
-
-    if (rect) setTopPx(rect.bottom + 8);
-  }, [isOpen, anchorLeft, hub?.slug]);
-
   return (
     <div
       id={panelId}
@@ -379,8 +367,8 @@ function HubPanel({
       aria-hidden={!isOpen}
       aria-label={hub ? cleanName(hub.name) : undefined}
       style={{
-        top: topPx,
-        left: anchorLeft,
+        top: position.top,
+        left: position.left,
         width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
         transitionProperty: "opacity, transform, visibility",
         transitionDuration: isOpen ? "240ms" : "160ms",
