@@ -251,6 +251,7 @@ export const GroupedShopNavBar = () => {
         isOpen={Boolean(openHub)}
         position={panelPosition}
         panelId={panelId}
+        panelRef={panelRef}
         onMouseEnter={clearTimers}
         onMouseLeave={scheduleClose}
         onClose={() => setOpenSlug(null)}
@@ -364,6 +365,7 @@ function HubPanel({
   isOpen,
   position,
   panelId,
+  panelRef,
   onMouseEnter,
   onMouseLeave,
   onClose,
@@ -372,12 +374,14 @@ function HubPanel({
   isOpen: boolean;
   position: { left: number; top: number };
   panelId: string;
+  panelRef: React.MutableRefObject<HTMLDivElement | null>;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onClose: () => void;
 }) {
   return (
     <div
+      ref={panelRef}
       id={panelId}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
