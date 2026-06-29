@@ -150,10 +150,10 @@ export const GroupedShopNavBar = () => {
   return (
     <nav
       aria-label="Shop"
-      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#ececec] bg-white px-3 py-2 font-sans"
+      className="flex w-full items-center justify-between gap-2"
       onMouseLeave={scheduleClose}
     >
-      <ul className="flex min-w-0 items-center gap-1">
+      <ul className="flex min-w-0 items-center gap-0.5">
         {loading && hubs.length === 0 && (
           <NavStatusItem label="Loading catalog..." />
         )}
@@ -183,6 +183,8 @@ export const GroupedShopNavBar = () => {
           />
         ))}
       </ul>
+
+      <div className="h-5 w-px bg-black/[0.08]" />
 
       <StudioLinks />
 
