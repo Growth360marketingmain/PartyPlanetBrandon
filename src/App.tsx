@@ -12,6 +12,7 @@ import CartDrawer from "@/components/cart/CartDrawer";
 import MobileTabBar from "@/components/nav/MobileTabBar";
 import Index from "./pages/Index.tsx";
 import Shop from "./pages/Shop.tsx";
+import ShopV2 from "./pages/ShopV2.tsx";
 import Product from "./pages/Product.tsx";
 import Search from "./pages/Search.tsx";
 import Cart from "./pages/Cart.tsx";
@@ -69,6 +70,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/shop" element={<Shop />} />
             <Route path="/shop/*" element={<Shop />} />
+            <Route path="/shop-v2" element={<ShopV2 />} />
             <Route path="/product/:slug" element={<Product />} />
             <Route path="/search" element={<Search />} />
             <Route path="/cart" element={<Cart />} />
