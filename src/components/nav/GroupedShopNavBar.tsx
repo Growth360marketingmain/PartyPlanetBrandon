@@ -207,7 +207,7 @@ export const GroupedShopNavBar = () => {
     <nav
       ref={navRef}
       aria-label="Shop categories"
-      className="relative hidden w-full items-center justify-between gap-3 rounded-[1.15rem] bg-white px-2 py-2 font-sans lg:flex"
+      className="relative hidden w-full items-center justify-between gap-3 bg-transparent px-0 py-1 font-sans lg:flex"
       onMouseEnter={clearTimers}
       onMouseLeave={scheduleClose}
     >

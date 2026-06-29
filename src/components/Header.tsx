@@ -353,14 +353,10 @@ const Header = () => {
         />
       </div>
 
-      {/* Desktop shop navigation — full-width bar (footer color) with a white pill inside */}
-      <div className="relative z-40 hidden overflow-visible bg-[hsl(var(--footer-surface))] lg:block">
-        <div className="w-full px-4 py-2.5 md:px-6">
-          <div className="relative overflow-visible rounded-full border border-black/[0.05] bg-white shadow-[0_10px_30px_-20px_rgba(15,23,42,0.22)]">
-            <div className="px-3 py-1.5">
-              <GroupedShopNavBar />
-            </div>
-          </div>
+      {/* Desktop shop navigation — single full-width bar, no inner pill */}
+      <div className="relative z-40 hidden overflow-visible border-t border-black/[0.05] bg-[hsl(var(--footer-surface))] lg:block">
+        <div className="w-full px-4 py-1.5 md:px-6">
+          <GroupedShopNavBar />
         </div>
       </div>
     </header>
