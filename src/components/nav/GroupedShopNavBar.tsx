@@ -342,37 +342,67 @@ function HubTrigger({
 
 function StudioLinks() {
   return (
-    <div className="hidden shrink-0 items-center gap-2 lg:flex">
-      <Link
+    <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
+      <StudioCta
         to="/balloon-book"
-        aria-label="Open the Balloon Book catalog"
-        className="group relative inline-flex h-10 items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full pl-1 pr-5 text-[13px] font-bold uppercase tracking-tight text-white shadow-[0_4px_15px_rgba(255,46,99,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(255,46,99,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [background-image:linear-gradient(135deg,#FF2E63_0%,#FF6B6B_100%)]"
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full [background-image:linear-gradient(to_top,transparent,rgba(255,255,255,0.10)_55%,rgba(255,255,255,0.22))]"
-        />
-        <span className="relative z-10 grid h-8 w-8 place-items-center rounded-full bg-white/95 shadow-sm transition-transform duration-300 group-hover:scale-105">
-          <BookOpen className="h-4 w-4" aria-hidden="true" strokeWidth={2.5} style={{ color: "#FF2E63" }} />
-        </span>
-        <span className="relative z-10">Balloon Book</span>
-      </Link>
-
-      <Link
+        label="Balloon Book"
+        Icon={BookOpen}
+        gradient="linear-gradient(135deg,#FF2E63 0%,#FF6B6B 100%)"
+        shadow="0_3px_12px_-2px_rgba(255,46,99,0.45)"
+        shadowHover="0_5px_16px_-2px_rgba(255,46,99,0.55)"
+      />
+      <StudioCta
         to="/balloon-menu"
-        aria-label="View the Balloon Menu"
-        className="group relative inline-flex h-10 items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full pl-1 pr-5 text-[13px] font-bold uppercase tracking-tight text-white shadow-[0_4px_15px_rgba(99,102,241,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(99,102,241,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [background-image:linear-gradient(135deg,#6366F1_0%,#A855F7_100%)]"
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full [background-image:linear-gradient(to_top,transparent,rgba(255,255,255,0.10)_55%,rgba(255,255,255,0.22))]"
-        />
-        <span className="relative z-10 grid h-8 w-8 place-items-center rounded-full bg-white/95 shadow-sm transition-transform duration-300 group-hover:scale-105">
-          <ClipboardList className="h-4 w-4" aria-hidden="true" strokeWidth={2.5} style={{ color: "#6366F1" }} />
-        </span>
-        <span className="relative z-10">Balloon Menu</span>
-      </Link>
+        label="Balloon Menu"
+        Icon={ClipboardList}
+        gradient="linear-gradient(135deg,#6366F1 0%,#A855F7 100%)"
+        shadow="0_3px_12px_-2px_rgba(99,102,241,0.45)"
+        shadowHover="0_5px_16px_-2px_rgba(99,102,241,0.55)"
+      />
     </div>
+  );
+}
+
+function StudioCta({
+  to,
+  label,
+  Icon,
+  gradient,
+  shadow,
+  shadowHover,
+}: {
+  to: string;
+  label: string;
+  Icon: typeof BookOpen;
+  gradient: string;
+  shadow: string;
+  shadowHover: string;
+}) {
+  return (
+    <Link
+      to={to}
+      aria-label={label}
+      style={{
+        backgroundImage: gradient,
+        boxShadow: `0 ${shadow.replace(/_/g, " ")}`,
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.boxShadow = `0 ${shadowHover.replace(/_/g, " ")}`;
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.boxShadow = `0 ${shadow.replace(/_/g, " ")}`;
+      }}
+      className="group relative inline-flex h-9 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full pl-1 pr-3.5 text-[12.5px] font-bold tracking-[-0.005em] text-white transition-all duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-full [background-image:linear-gradient(to_top,transparent,rgba(255,255,255,0.08)_55%,rgba(255,255,255,0.18))]"
+      />
+      <span className="relative z-10 grid h-7 w-7 place-items-center rounded-full bg-white/95 shadow-sm transition-transform duration-200 group-hover:scale-105">
+        <Icon className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={2.5} style={{ color: gradient.match(/#[0-9A-F]{6}/i)?.[0] }} />
+      </span>
+      <span className="relative z-10">{label}</span>
+    </Link>
   );
 }
 
