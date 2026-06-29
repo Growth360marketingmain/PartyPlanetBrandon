@@ -57,12 +57,6 @@ const titleCase = (s: string) =>
 
 const STORAGE_KEY = "pp:filter-sections:v2";
 
-/** Filters that should default to OPEN — most useful for shoppers. */
-const PRIORITY_OPEN = new Set([
-  "color_family", "color_exact", "size_norm", "size_group", "price",
-  "occasion", "theme", "audience_gender", "balloon_type", "product_type_norm",
-]);
-
 const Chip = ({
   active, onClick, children,
 }: { active?: boolean; onClick: () => void; children: ReactNode }) => (
@@ -154,17 +148,6 @@ export const DynamicFilterSidebar = ({
   onReset: () => void;
   loading?: boolean;
 }) => {
-  // Default-open ids: priority facets + any facet with an active selection.
-  const defaultOpenIds = useMemo(() => {
-    const ids = new Set<string>();
-    for (const f of facets) {
-      if (PRIORITY_OPEN.has(f.facet_key)) ids.add(f.facet_key);
-      if ((value.facets[f.facet_key]?.length ?? 0) > 0) ids.add(f.facet_key);
-    }
-    if (value.minPrice != null || value.maxPrice != null) ids.add("price");
-    return Array.from(ids);
-  }, [facets, value]);
-
   const [openIds, setOpenIds] = useState<string[]>(() => {
     if (typeof window === "undefined") return [];
     try {
@@ -173,16 +156,6 @@ export const DynamicFilterSidebar = ({
     } catch { /* ignore */ }
     return [];
   });
-
-  // Merge in defaults for any newly visible priority facet.
-  useEffect(() => {
-    setOpenIds((prev) => {
-      const set = new Set(prev);
-      for (const id of defaultOpenIds) set.add(id);
-      return Array.from(set);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defaultOpenIds.join("|")]);
 
   useEffect(() => {
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(openIds)); } catch { /* ignore */ }
