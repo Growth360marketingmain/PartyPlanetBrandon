@@ -26,8 +26,8 @@ import ShopToolbar, {
   type PerPage,
   type ViewMode,
   PER_PAGE_OPTIONS,
-} from "@/components/shop/v2/ShopToolbar";
-import ShopProductCard from "@/components/shop/v2/ShopProductCard";
+} from "@/components/shop/ShopToolbar";
+import ShopProductCard from "@/components/shop/ShopProductCard";
 import TrustStrip from "@/components/shop/TrustStrip";
 
 const VIEW_STORAGE_KEY = "pp-shop-view";
