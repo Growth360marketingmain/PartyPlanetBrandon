@@ -20,8 +20,7 @@ import { rewriteCategoryPath } from "@/config/categoryRedirects";
 import { categoryHref, type Category } from "@/config/catalog";
 import { useHydratedCatalog, findChainIn } from "@/lib/woo/useWooCategories";
 import { shopPageMetaFor } from "@/lib/shop/category-config";
-import SubcategoryTileGrid from "@/components/shop/SubcategoryTileGrid";
-import TopCategoryGrid from "@/components/shop/TopCategoryGrid";
+import TopCategoryGrid, { type TopCategoryItem } from "@/components/shop/TopCategoryGrid";
 import ShopToolbar, {
   type PerPage,
   type ViewMode,
@@ -241,6 +240,30 @@ const Shop = () => {
   };
 
   const pageMeta = useMemo(() => shopPageMetaFor(activePath), [activePath]);
+
+  // Subcategory items for the carousel on non-root pages.
+  const subcategoryItems = useMemo<TopCategoryItem[]>(() => {
+    if (isRoot) return [];
+    const leaf = chain[chain.length - 1];
+    const parent = chain[chain.length - 2];
+    let baseChain: string[];
+    let children: Category[] | undefined;
+    if (leaf?.children?.length) {
+      baseChain = activePath;
+      children = leaf.children;
+    } else if (parent?.children?.length) {
+      baseChain = activePath.slice(0, -1);
+      children = parent.children;
+    } else {
+      return [];
+    }
+    return children.map((c) => ({
+      id: c.slug,
+      name: c.name,
+      slug: c.slug,
+      href: categoryHref(...baseChain, c.slug),
+    }));
+  }, [isRoot, chain, activePath]);
   const title = pageMeta.title ?? (activeLeaf ? activeLeaf.name : "Shop all products");
   const intro =
     activeLeaf?.hint ??
@@ -297,11 +320,11 @@ const Shop = () => {
               <div className="mt-6 md:mt-8">
                 <TopCategoryGrid />
               </div>
-            ) : (
+            ) : subcategoryItems.length > 0 ? (
               <div className="mt-5 md:mt-6 border-t border-foreground/10 pt-5 md:pt-6">
-                <SubcategoryTileGrid activePath={activePath} />
+                <TopCategoryGrid items={subcategoryItems} />
               </div>
-            )}
+            ) : null}
           </div>
         </section>
 
