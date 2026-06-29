@@ -67,7 +67,6 @@ const App = () => (
           <ScrollToTop />
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/shop" element={<Shop />} />
             <Route path="/shop/*" element={<Shop />} />
             <Route path="/product/:slug" element={<Product />} />
             <Route path="/search" element={<Search />} />
