@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useState, useMemo } from "react";
+import { useSearchParams, Link } from "react-router-dom";
+import { ArrowUpDown, Sparkles } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SearchInput from "@/components/search/SearchInput";
@@ -7,52 +8,97 @@ import SuggestedCategories from "@/components/search/SuggestedCategories";
 import ProductGrid from "@/components/shop/ProductGrid";
 import EmptyState from "@/components/shop/EmptyState";
 import { useProducts } from "@/lib/woo";
+import { suggestCorrection } from "@/lib/search/search-utils";
+import { cn } from "@/lib/utils";
+
+const SORT_OPTIONS: { label: string; value: NonNullable<Parameters<typeof useProducts>[0]["sort"]> }[] = [
+  { label: "Relevance", value: "featured" },
+  { label: "Price: Low to High", value: "price-asc" },
+  { label: "Price: High to Low", value: "price-desc" },
+  { label: "Newest", value: "newest" },
+  { label: "Popular", value: "rating" },
+];
 
 const Search = () => {
   const [params, setParams] = useSearchParams();
   const initialQ = params.get("q") ?? "";
+  const initialSort = (params.get("sort") as any) ?? "featured";
   const [query, setQuery] = useState(initialQ);
+  const [sort, setSort] = useState<typeof SORT_OPTIONS[number]["value"]>(
+    SORT_OPTIONS.some((s) => s.value === initialSort) ? initialSort : "featured"
+  );
 
   // Debounce URL sync
   useEffect(() => {
     const t = setTimeout(() => {
       const next = new URLSearchParams();
       if (query.trim()) next.set("q", query.trim());
+      if (sort && sort !== "featured") next.set("sort", sort);
       setParams(next, { replace: true });
     }, 200);
     return () => clearTimeout(t);
-  }, [query, setParams]);
+  }, [query, sort, setParams]);
 
   const trimmed = query.trim();
-  const { products, total } = useProducts({ search: trimmed, perPage: 48 });
+  const { products, total } = useProducts({
+    search: trimmed,
+    sort,
+    perPage: 48,
+  });
   const popular = useProducts({ sort: "rating", perPage: 8 }).products;
+
+  const suggestion = useMemo(
+    () => (trimmed ? suggestCorrection(trimmed) : undefined),
+    [trimmed]
+  );
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
       <Header />
       <main>
         <section className="w-full bg-background">
-          <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-6 sm:pt-8 md:pt-12">
-            <h1 className="mb-4 text-[24px] sm:text-[28px] md:text-[34px] font-bold tracking-tight text-foreground">
+          <div className="mx-auto w-full max-w-[1450px] px-3 pt-6 sm:px-4 sm:pt-8 md:px-6 md:pt-12">
+            <h1 className="mb-4 text-[24px] font-bold tracking-tight text-foreground sm:text-[28px] md:text-[34px]">
               {trimmed ? `Results for “${trimmed}”` : "Search the shop"}
             </h1>
             <SearchInput value={query} onChange={setQuery} autoFocus />
             {trimmed && (
-              <p className="mt-3 text-[13px] text-foreground/65">
-                <strong className="text-foreground">{total}</strong>{" "}
-                {total === 1 ? "result" : "results"}
-              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <p className="text-[13px] text-foreground/65">
+                  <strong className="text-foreground">{total}</strong>{" "}
+                  {total === 1 ? "result" : "results"}
+                </p>
+                {total > 1 && (
+                  <div className="relative">
+                    <select
+                      value={sort}
+                      onChange={(e) => setSort(e.target.value as any)}
+                      aria-label="Sort results"
+                      className={cn(
+                        "appearance-none rounded-full border border-header-border bg-white pl-3.5 pr-9 py-1.5 text-[12px] font-semibold text-foreground shadow-sm transition-all hover:border-sage/40 focus:outline-none focus:ring-2 focus:ring-sage/20"
+                      )}
+                    >
+                      {SORT_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ArrowUpDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-foreground/40" />
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </section>
 
         <section className="w-full bg-background">
-          <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-6 sm:py-8 md:py-10">
+          <div className="mx-auto w-full max-w-[1450px] px-3 py-6 sm:px-4 sm:py-8 md:px-6 md:py-10">
             {!trimmed ? (
               <div className="flex flex-col gap-10">
                 <SuggestedCategories />
                 <div>
-                  <h2 className="mb-5 text-[20px] sm:text-[22px] md:text-[26px] font-bold tracking-tight text-foreground">
+                  <h2 className="mb-5 text-[20px] font-bold tracking-tight text-foreground sm:text-[22px] md:text-[26px]">
                     Popular right now
                   </h2>
                   <ProductGrid products={popular} />
@@ -60,6 +106,20 @@ const Search = () => {
               </div>
             ) : products.length === 0 ? (
               <div className="flex flex-col gap-8">
+                {suggestion && (
+                  <div className="rounded-2xl border border-sage/20 bg-sage-soft/40 px-5 py-4">
+                    <p className="text-[14px] text-foreground/80">
+                      Did you mean{" "}
+                      <Link
+                        to={`/search?q=${encodeURIComponent(suggestion)}`}
+                        className="font-bold text-sage underline underline-offset-2 transition-colors hover:text-party-green"
+                      >
+                        {suggestion}
+                      </Link>
+                      ?
+                    </p>
+                  </div>
+                )}
                 <EmptyState
                   emoji="🔍"
                   title="No results found"
@@ -69,14 +129,30 @@ const Search = () => {
                 />
                 <SuggestedCategories heading="Try one of these" />
                 <div>
-                  <h2 className="mb-5 text-[20px] sm:text-[22px] md:text-[26px] font-bold tracking-tight text-foreground">
+                  <h2 className="mb-5 text-[20px] font-bold tracking-tight text-foreground sm:text-[22px] md:text-[26px]">
                     You might like
                   </h2>
                   <ProductGrid products={popular} />
                 </div>
               </div>
             ) : (
-              <ProductGrid products={products} />
+              <>
+                {suggestion && suggestion.toLowerCase() !== trimmed.toLowerCase() && (
+                  <div className="mb-6 rounded-2xl border border-sage/20 bg-sage-soft/40 px-5 py-4">
+                    <p className="text-[14px] text-foreground/80">
+                      Did you mean{" "}
+                      <Link
+                        to={`/search?q=${encodeURIComponent(suggestion)}`}
+                        className="font-bold text-sage underline underline-offset-2 transition-colors hover:text-party-green"
+                      >
+                        {suggestion}
+                      </Link>
+                      ?
+                    </p>
+                  </div>
+                )}
+                <ProductGrid products={products} />
+              </>
             )}
           </div>
         </section>
