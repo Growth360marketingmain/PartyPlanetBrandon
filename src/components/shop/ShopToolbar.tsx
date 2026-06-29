@@ -26,7 +26,7 @@ type Props = {
   filterSlot?: React.ReactNode;
 };
 
-export const ProductToolbarV2 = ({
+export const ShopToolbar = ({
   total,
   page,
   perPage,
@@ -121,4 +121,4 @@ export const ProductToolbarV2 = ({
   );
 };
 
-export default ProductToolbarV2;
+export default ShopToolbar;
