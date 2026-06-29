@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Check as CheckIcon, Search } from "lucide-react";
 import {
   Accordion,
@@ -54,8 +54,6 @@ const resolveColorHex = (raw: string): string | undefined => {
 
 const titleCase = (s: string) =>
   s.replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-
-const STORAGE_KEY = "pp:filter-sections:v2";
 
 const Chip = ({
   active, onClick, children,
@@ -148,18 +146,7 @@ export const DynamicFilterSidebar = ({
   onReset: () => void;
   loading?: boolean;
 }) => {
-  const [openIds, setOpenIds] = useState<string[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
-      if (Array.isArray(saved)) return saved as string[];
-    } catch { /* ignore */ }
-    return [];
-  });
-
-  useEffect(() => {
-    try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(openIds)); } catch { /* ignore */ }
-  }, [openIds]);
+  const [openIds, setOpenIds] = useState<string[]>([]);
 
   // Per-facet inline search query (Theme, Character, Brand…)
   const [queries, setQueries] = useState<Record<string, string>>({});
