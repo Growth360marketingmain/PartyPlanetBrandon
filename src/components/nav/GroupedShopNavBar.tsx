@@ -606,7 +606,7 @@ function TileGrid({
   const accent = accentForHub(hub.slug);
 
   return (
-    <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 xl:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       {publicTiles.map((tile) => {
         const Icon = subcategoryIcon(parentSlug ?? hub.slug, tile.slug);
         const href = parentSlug
