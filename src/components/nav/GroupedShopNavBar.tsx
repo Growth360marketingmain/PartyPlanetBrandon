@@ -346,14 +346,14 @@ function StudioLinks() {
       <Link
         to="/balloon-book"
         aria-label="Open the Balloon Book catalog"
-        className="group relative inline-flex h-10 items-center gap-2 overflow-hidden whitespace-nowrap rounded-full pl-1.5 pr-4 text-[12.5px] font-semibold tracking-[-0.005em] text-white shadow-[0_10px_24px_-14px_rgba(217,70,160,0.7)] ring-1 ring-white/15 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-12px_rgba(217,70,160,0.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [background-image:linear-gradient(135deg,hsl(var(--primary))_0%,#d946a0_55%,hsl(var(--gold))_100%)]"
+        className="group relative inline-flex h-10 items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full pl-1 pr-5 text-[13px] font-bold uppercase tracking-tight text-white shadow-[0_4px_15px_rgba(255,46,99,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(255,46,99,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [background-image:linear-gradient(135deg,#FF2E63_0%,#FF6B6B_100%)]"
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [background-image:radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.35),transparent_55%)]"
+          className="pointer-events-none absolute inset-0 rounded-full [background-image:linear-gradient(to_top,transparent,rgba(255,255,255,0.10)_55%,rgba(255,255,255,0.22))]"
         />
-        <span className="relative z-10 grid h-7 w-7 place-items-center rounded-full bg-white/20 ring-1 ring-white/30 backdrop-blur-sm transition-transform duration-200 group-hover:rotate-[-4deg] group-hover:scale-105">
-          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={2.4} />
+        <span className="relative z-10 grid h-8 w-8 place-items-center rounded-full bg-white/95 shadow-sm transition-transform duration-300 group-hover:scale-105">
+          <BookOpen className="h-4 w-4" aria-hidden="true" strokeWidth={2.5} style={{ color: "#FF2E63" }} />
         </span>
         <span className="relative z-10">Balloon Book</span>
       </Link>
@@ -361,14 +361,14 @@ function StudioLinks() {
       <Link
         to="/balloon-menu"
         aria-label="View the Balloon Menu"
-        className="group relative inline-flex h-10 items-center gap-2 overflow-hidden whitespace-nowrap rounded-full pl-1.5 pr-4 text-[12.5px] font-semibold tracking-[-0.005em] text-foreground shadow-[0_8px_20px_-14px_rgba(15,23,42,0.45)] ring-1 ring-black/[0.06] transition-all duration-200 hover:-translate-y-0.5 hover:ring-black/[0.1] hover:shadow-[0_12px_26px_-12px_rgba(15,23,42,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [background-image:linear-gradient(135deg,#ffffff_0%,hsl(var(--sage-soft)/0.55)_100%)]"
+        className="group relative inline-flex h-10 items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full pl-1 pr-5 text-[13px] font-bold uppercase tracking-tight text-white shadow-[0_4px_15px_rgba(99,102,241,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(99,102,241,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 [background-image:linear-gradient(135deg,#6366F1_0%,#A855F7_100%)]"
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [background-image:radial-gradient(circle_at_30%_20%,hsl(var(--sage)/0.18),transparent_55%)]"
+          className="pointer-events-none absolute inset-0 rounded-full [background-image:linear-gradient(to_top,transparent,rgba(255,255,255,0.10)_55%,rgba(255,255,255,0.22))]"
         />
-        <span className="relative z-10 grid h-7 w-7 place-items-center rounded-full text-white shadow-[0_4px_10px_-4px_rgba(45,90,61,0.55)] transition-transform duration-200 group-hover:rotate-[4deg] group-hover:scale-105 [background-image:linear-gradient(135deg,hsl(var(--sage))_0%,hsl(var(--party-green-deep,var(--sage)))_100%)]">
-          <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={2.4} />
+        <span className="relative z-10 grid h-8 w-8 place-items-center rounded-full bg-white/95 shadow-sm transition-transform duration-300 group-hover:scale-105">
+          <ClipboardList className="h-4 w-4" aria-hidden="true" strokeWidth={2.5} style={{ color: "#6366F1" }} />
         </span>
         <span className="relative z-10">Balloon Menu</span>
       </Link>
