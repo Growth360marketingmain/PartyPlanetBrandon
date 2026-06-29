@@ -1,7 +1,5 @@
-import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import useEmblaCarousel from "embla-carousel-react";
-import Autoplay from "embla-carousel-autoplay";
 import {
   ChevronLeft,
   ChevronRight,
@@ -39,7 +37,7 @@ const pickIcon = (name: string, slug: string): LucideIcon => {
 };
 
 /**
- * Auto-rotating horizontal carousel of top-level Woo categories.
+ * Manual looping carousel of top-level Woo categories.
  * Landscape cards (icon left, label right), draggable + clickable + arrows.
  */
 export const TopCategoryGrid = ({ className }: { className?: string }) => {
@@ -50,31 +48,9 @@ export const TopCategoryGrid = ({ className }: { className?: string }) => {
     .filter((n) => (n.descendant_product_count ?? n.product_count ?? 0) > 0)
     .filter((n) => !/uncategorized/i.test(n.name));
 
-  const autoplay = useRef(
-    Autoplay({
-      delay: 2600,
-      stopOnInteraction: false,
-      stopOnMouseEnter: true,
-      stopOnFocusIn: false,
-    }),
-  );
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { loop: true, align: "start", dragFree: false, skipSnaps: false },
-    [autoplay.current],
   );
-
-  useEffect(() => {
-    if (!emblaApi) return;
-    const ap = autoplay.current;
-    // Keep autoplay running after manual interaction
-    const resume = () => ap.play();
-    emblaApi.on("pointerUp", resume);
-    emblaApi.on("select", resume);
-    return () => {
-      emblaApi.off("pointerUp", resume);
-      emblaApi.off("select", resume);
-    };
-  }, [emblaApi]);
 
   if (loading) {
     return (
