@@ -50,8 +50,8 @@ export const ShopSidebar = ({
     <aside
       aria-label="Product filters"
       className="
-        sticky top-24 hidden max-h-[calc(100vh-7rem)] min-h-0 overflow-hidden
-        rounded-[1.35rem] border border-black/5 bg-white shadow-[0_18px_60px_-42px_rgba(15,23,42,0.45)]
+        sticky top-24 hidden self-start rounded-[1.35rem]
+        border border-black/5 bg-white shadow-[0_18px_60px_-42px_rgba(15,23,42,0.45)]
         ring-1 ring-black/[0.025] lg:flex lg:flex-col
       "
     >
@@ -130,15 +130,7 @@ export const ShopSidebar = ({
 
       {/* Body */}
       <div
-        className="
-          min-h-0 flex-1 overflow-y-auto px-5 py-4
-          [scrollbar-width:thin]
-          [&::-webkit-scrollbar]:w-1.5
-          [&::-webkit-scrollbar-track]:bg-transparent
-          [&::-webkit-scrollbar-thumb]:rounded-full
-          [&::-webkit-scrollbar-thumb]:bg-foreground/10
-          hover:[&::-webkit-scrollbar-thumb]:bg-foreground/20
-        "
+        className="flex-1 px-5 py-4"
       >
         {facetsLoading ? (
           <FilterLoadingState />
