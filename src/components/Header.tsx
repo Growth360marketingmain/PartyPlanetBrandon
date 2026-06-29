@@ -353,11 +353,11 @@ const Header = () => {
         />
       </div>
 
-      {/* Shop navigation — swipeable pills on mobile, full nav on desktop */}
-      <div className="relative block bg-white">
-        <div className="mx-auto w-full max-w-[1450px] px-2 sm:px-4 md:px-6">
-          <div className="rounded-2xl border border-black/[0.06] bg-white shadow-[0_12px_40px_-24px_rgba(15,23,42,0.18)]">
-            <div className="px-1.5 py-1.5 sm:px-2 sm:py-2">
+      {/* Desktop shop navigation — desktop only (>= lg). Mobile uses the hamburger drawer. */}
+      <div className="relative z-40 hidden overflow-visible bg-white lg:block">
+        <div className="mx-auto w-full max-w-[1450px] px-4 py-2 md:px-6">
+          <div className="relative overflow-visible rounded-2xl border border-black/[0.06] bg-white shadow-[0_12px_40px_-24px_rgba(15,23,42,0.18)]">
+            <div className="px-2 py-2">
               <GroupedShopNavBar />
             </div>
           </div>
