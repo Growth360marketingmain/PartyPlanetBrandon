@@ -75,6 +75,8 @@ export const GroupedShopNavBar = () => {
   const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
   const triggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const navRef = useRef<HTMLElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const panelId = useId();
 
   const hubs = useMemo(() => {
@@ -186,8 +188,24 @@ export const GroupedShopNavBar = () => {
     };
   }, [openSlug]);
 
+  useEffect(() => {
+    if (!openSlug) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (navRef.current?.contains(target)) return;
+      if (panelRef.current?.contains(target)) return;
+      setOpenSlug(null);
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    return () => window.removeEventListener("pointerdown", handlePointerDown);
+  }, [openSlug]);
+
   return (
     <nav
+      ref={navRef}
       aria-label="Shop categories"
       className="relative flex w-full items-center justify-between gap-2 rounded-[1.15rem] bg-white px-1.5 py-1.5 font-sans"
       onMouseEnter={clearTimers}
