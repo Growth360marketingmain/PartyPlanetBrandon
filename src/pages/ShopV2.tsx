@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileAnnouncementBar from "@/components/mobile/MobileAnnouncementBar";
+import MobileDepartmentChips from "@/components/mobile/MobileDepartmentChips";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import NumberedPagination from "@/components/shop/NumberedPagination";
 import EmptyState from "@/components/shop/EmptyState";
@@ -13,6 +14,13 @@ import FilterDrawer from "@/components/shop/filters/FilterDrawer";
 import { type SortValue } from "@/components/shop/filters/SortDropdown";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
 import { useCategoryFacets } from "@/lib/woo/useCategoryFacets";
+import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
+import { allowedFacetKeys, allowedFacetValues } from "@/config/categoryFilterRules";
+import { rewriteCategoryPath } from "@/config/categoryRedirects";
+import { categoryHref, type Category } from "@/config/catalog";
+import { useHydratedCatalog, findChainIn } from "@/lib/woo/useWooCategories";
+import { shopPageMetaFor } from "@/lib/shop/category-config";
+import SubcategoryTileGrid from "@/components/shop/SubcategoryTileGrid";
 import TopCategoryGrid from "@/components/shop/v2/TopCategoryGrid";
 import ProductToolbarV2, {
   type PerPage,
@@ -39,7 +47,31 @@ const sortMap: Record<SortValue, NonNullable<Parameters<typeof useDbProducts>[0]
 };
 
 const ShopV2 = () => {
+  const { pathname } = useLocation();
   const [params, setParams] = useSearchParams();
+
+  // Parse /shop/:a/:b/:c -> ["a","b","c"]
+  const activePath = useMemo(
+    () => pathname.replace(/^\/shop\/?/, "").split("/").filter(Boolean),
+    [pathname],
+  );
+  const isRoot = activePath.length === 0;
+  const rewritten = useMemo(() => rewriteCategoryPath(activePath), [activePath]);
+
+  const { catalog: liveCatalog } = useHydratedCatalog();
+  const chain = useMemo(() => findChainIn(liveCatalog, activePath), [liveCatalog, activePath]);
+  const activeLeaf: Category | undefined = chain[chain.length - 1];
+
+  const topSlug = activePath[0];
+  const leafSlug = activePath[activePath.length - 1];
+  const isLeafQuery = activePath.length >= 2;
+  const editorialSlug: EditorialSlug | undefined =
+    !isLeafQuery && topSlug && topSlug in EDITORIAL_TO_WOO
+      ? (topSlug as EditorialSlug)
+      : undefined;
+  const isSaleHub = topSlug === "sale";
+  const isLiveTopHub = !isLeafQuery && !!topSlug && !isSaleHub && !editorialSlug;
+  const isBouquetsLeaf = leafSlug === "bouquets";
 
   const [sort, setSort] = useState<SortValue>(
     (params.get("sort") as SortValue) || "featured",
@@ -73,8 +105,23 @@ const ShopV2 = () => {
     };
   });
 
-  // Reset to page 1 when filters/sort/perPage change.
+  // Reset transient state when the category path changes.
+  const isFirstPathRender = useRef(true);
   useEffect(() => {
+    if (isFirstPathRender.current) {
+      isFirstPathRender.current = false;
+      return;
+    }
+    setFilters({ facets: {} });
+    setSort("featured");
+    setPage(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
+  // Reset to page 1 when filters/sort/perPage change.
+  const isFirstResetRender = useRef(true);
+  useEffect(() => {
+    if (isFirstResetRender.current) { isFirstResetRender.current = false; return; }
     setPage(1);
   }, [filters, sort, perPage]);
 
@@ -101,24 +148,91 @@ const ShopV2 = () => {
     setParams(next, { replace: true });
   }, [sort, perPage, view, page, filters, setParams]);
 
+  const queryCategory = isSaleHub
+    ? undefined
+    : isLeafQuery
+      ? leafSlug
+      : isLiveTopHub
+        ? topSlug
+        : undefined;
+  const queryCategories = isSaleHub
+    ? undefined
+    : editorialSlug
+      ? EDITORIAL_TO_WOO[editorialSlug]
+      : undefined;
+
   const { rows, total, loading } = useDbProducts({
+    category: queryCategory,
+    categories: queryCategories,
+    includeChildren: isLeafQuery || !!editorialSlug || isLiveTopHub,
+    onSale: isSaleHub ? true : filters.onSaleOnly,
     sort: sortMap[sort] ?? "featured",
     page,
     perPage,
-    onSale: filters.onSaleOnly,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
     facets: filters.facets,
   });
 
-  const products = useMemo(() => rows.map((r) => dbRowToProduct(r)), [rows]);
+  // Size facet emphasis (from facet OR route like /balloons/latex/5-inch).
+  const slugToSize = (slug?: string): string | undefined => {
+    if (!slug) return undefined;
+    const m = slug.match(/^(\d+)-inch$/i);
+    return m ? `${m[1]} inch` : undefined;
+  };
+  const activeSizeFilter = filters.facets?.size_norm?.[0] ?? slugToSize(leafSlug);
+  const products = useMemo(
+    () =>
+      rows.map((r) => {
+        const matched =
+          activeSizeFilter && Array.isArray(r.size_norm) && r.size_norm.includes(activeSizeFilter)
+            ? activeSizeFilter
+            : undefined;
+        return dbRowToProduct(r, { matchedSize: matched });
+      }),
+    [rows, activeSizeFilter],
+  );
+
+  // Bouquets custom display order: Table → Floor → #1, #2, …
+  const orderedProducts = useMemo(() => {
+    if (!isBouquetsLeaf || sort !== "featured") return products;
+    const rank = (name: string): number => {
+      const n = name.trim().toLowerCase();
+      if (n.startsWith("table ")) return -2_000_000;
+      if (n.startsWith("floor ")) return -1_000_000;
+      const m = n.match(/^#\s*(\d+)/);
+      if (m) return parseInt(m[1], 10);
+      return Number.MAX_SAFE_INTEGER;
+    };
+    return [...products].sort((a, b) => {
+      const ra = rank(a.name), rb = rank(b.name);
+      return ra !== rb ? ra - rb : a.name.localeCompare(b.name);
+    });
+  }, [products, isBouquetsLeaf, sort]);
 
   const { facets: facetConfig, loading: facetsLoading } = useCategoryFacets({
+    category: queryCategory,
+    editorial: editorialSlug,
+    includeChildren: isLeafQuery || isLiveTopHub,
     selected: filters.facets,
     onSale: filters.onSaleOnly,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
   });
+
+  // Strict per-category facet allowlist.
+  const allowed = useMemo(() => allowedFacetKeys(activePath), [activePath]);
+  const filteredFacetConfig = useMemo(
+    () =>
+      facetConfig
+        .filter((f) => allowed.has(f.facet_key))
+        .map((f) => {
+          const valueAllow = allowedFacetValues(activePath, f.facet_key);
+          if (!valueAllow || !("values" in f) || !Array.isArray(f.values)) return f;
+          return { ...f, values: f.values.filter((v) => valueAllow.has(v.value)) };
+        }),
+    [facetConfig, allowed, activePath],
+  );
 
   const reset = () => {
     setFilters({ facets: {} });
@@ -126,10 +240,29 @@ const ShopV2 = () => {
     setPage(1);
   };
 
+  const pageMeta = useMemo(() => shopPageMetaFor(activePath), [activePath]);
+  const title = pageMeta.title ?? (activeLeaf ? activeLeaf.name : "Shop all products");
+  const intro =
+    activeLeaf?.hint ??
+    pageMeta.description ??
+    "Hand-picked party essentials, shipped fast. Filter by color, price, and offers to find exactly what you need.";
+
   const breadcrumbs = [
     { label: "Home", href: "/" },
-    { label: "Shop" },
+    isRoot
+      ? { label: "Shop" }
+      : { label: "Shop", href: "/shop" },
+    ...chain.map((node, i) => {
+      const isLast = i === chain.length - 1;
+      const href = categoryHref(...activePath.slice(0, i + 1));
+      return isLast ? { label: node.name } : { label: node.name, href };
+    }),
   ];
+
+  if (rewritten) {
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    return <Navigate to={`/shop/${rewritten.join("/")}${search}`} replace />;
+  }
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
@@ -139,15 +272,18 @@ const ShopV2 = () => {
         {/* Header: title + breadcrumb + top category grid */}
         <section className="w-full border-b border-foreground/10 bg-background">
           <div className="mx-auto w-full max-w-[1450px] px-4 pt-4 pb-6 md:px-6 md:pt-8 md:pb-8">
+            <MobileDepartmentChips />
             <Breadcrumbs items={breadcrumbs} />
             <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h1 className="font-display text-[28px] font-semibold leading-[1.05] tracking-tight text-foreground sm:text-[36px] md:text-[44px]">
-                  Shop
+                  {title}
                 </h1>
-                <p className="mt-1.5 max-w-2xl text-[13px] leading-snug text-foreground/55 sm:text-[14px]">
-                  Every party essential — balloons, costumes, decor, and more. Browse the full catalog or filter by what you're planning.
-                </p>
+                {intro ? (
+                  <p className="mt-1.5 max-w-2xl text-[13px] leading-snug text-foreground/55 sm:text-[14px] line-clamp-2">
+                    {intro}
+                  </p>
+                ) : null}
               </div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/50 tabular-nums">
                 {loading ? (
@@ -157,9 +293,15 @@ const ShopV2 = () => {
                 )}
               </p>
             </div>
-            <div className="mt-6 md:mt-8">
-              <TopCategoryGrid />
-            </div>
+            {isRoot ? (
+              <div className="mt-6 md:mt-8">
+                <TopCategoryGrid />
+              </div>
+            ) : (
+              <div className="mt-5 md:mt-6 border-t border-foreground/10 pt-5 md:pt-6">
+                <SubcategoryTileGrid activePath={activePath} />
+              </div>
+            )}
           </div>
         </section>
 
@@ -173,7 +315,7 @@ const ShopV2 = () => {
                     value={filters}
                     onChange={setFilters}
                     onReset={reset}
-                    facets={facetConfig}
+                    facets={filteredFacetConfig}
                     loading={facetsLoading}
                   />
                 </div>
@@ -196,7 +338,8 @@ const ShopV2 = () => {
                       onChange={setFilters}
                       onReset={reset}
                       resultCount={total}
-                      facets={facetConfig}
+                      activePath={activePath}
+                      facets={filteredFacetConfig}
                       loading={facetsLoading}
                     />
                   }
@@ -226,17 +369,17 @@ const ShopV2 = () => {
                     title="No products match your filters"
                     description="Try clearing a filter or two to see more results."
                     ctaLabel="Clear filters"
-                    ctaHref="/shop-v2"
+                    ctaHref="/shop"
                   />
                 ) : view === "grid" ? (
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4">
-                    {products.map((p, i) => (
+                    {orderedProducts.map((p, i) => (
                       <ProductCardV2 key={p.id} product={p} priority={i < 4} />
                     ))}
                   </div>
                 ) : (
                   <div className="flex flex-col gap-4">
-                    {products.map((p, i) => (
+                    {orderedProducts.map((p, i) => (
                       <ProductCardV2
                         key={p.id}
                         product={p}
