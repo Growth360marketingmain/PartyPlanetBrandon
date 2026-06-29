@@ -333,17 +333,13 @@ const Shop = () => {
         <section className="w-full bg-background">
           <div className="mx-auto w-full max-w-[1450px] px-3 pb-14 pt-6 sm:px-4 md:px-6 md:pb-20 md:pt-8">
             <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:gap-8">
-              <aside className="hidden lg:block">
-                <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl border border-header-border/70 bg-card p-4 shadow-soft">
-                  <DynamicFilterSidebar
-                    value={filters}
-                    onChange={setFilters}
-                    onReset={reset}
-                    facets={filteredFacetConfig}
-                    loading={facetsLoading}
-                  />
-                </div>
-              </aside>
+              <ShopSidebar
+                filters={filters}
+                setFilters={setFilters}
+                reset={reset}
+                facets={filteredFacetConfig}
+                facetsLoading={facetsLoading}
+              />
 
               <div className="min-w-0">
                 <ShopToolbar
