@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, BookOpen, ClipboardList, X } from "lucide-react";
 
-import { iconForHub } from "@/lib/nav/hubIcons";
+import { iconForHub, accentForHub, type HubAccent } from "@/lib/nav/hubIcons";
 import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import { decodeEntities } from "@/lib/woo/decodeEntities";
 import {
@@ -166,6 +166,7 @@ export const GroupedShopNavBar = () => {
           <HubTrigger
             key={hub.slug}
             hub={hub}
+            index={hubs.indexOf(hub)}
             isOpen={openSlug === hub.slug}
             setRef={(element) => {
               if (element) triggerRefs.current.set(hub.slug, element);
@@ -211,6 +212,7 @@ function NavStatusItem({ label }: { label: string }) {
 function HubTrigger({
   hub,
   isOpen,
+  index,
   setRef,
   onMouseEnter,
   onFocus,
@@ -218,6 +220,7 @@ function HubTrigger({
 }: {
   hub: LiveWooNode;
   isOpen: boolean;
+  index: number;
   setRef: (element: HTMLButtonElement | null) => void;
   onMouseEnter: () => void;
   onFocus: () => void;
@@ -226,6 +229,7 @@ function HubTrigger({
   const hasChildren = hub.children.length > 0;
   const Icon = iconForHub(hub.slug);
   const decodedName = cleanName(hub.name);
+  const accent: HubAccent = accentForHub(hub.slug, index);
 
   return (
     <li className="flex">
@@ -238,13 +242,29 @@ function HubTrigger({
         aria-expanded={isOpen}
         aria-haspopup={hasChildren ? "menu" : undefined}
         aria-label={`Open ${decodedName} menu`}
-        className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-medium tracking-[-0.01em] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10 ${
-          isOpen
-            ? "bg-black text-white shadow-[0_4px_14px_-4px_rgba(0,0,0,0.35)]"
-            : "text-[#4a4a4a] hover:bg-[#f4f4f5] hover:text-black"
-        }`}
+        style={{
+          backgroundColor: isOpen ? accent.tint : "transparent",
+          color: isOpen ? accent.ink : "#1f1f1f",
+          boxShadow: isOpen ? `inset 0 0 0 1px ${accent.ring}` : undefined,
+        }}
+        className="group relative inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] font-semibold tracking-[-0.01em] transition-all duration-200 ease-out hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10"
+        onMouseOver={(e) => {
+          if (isOpen) return;
+          (e.currentTarget as HTMLButtonElement).style.backgroundColor = accent.tint;
+          (e.currentTarget as HTMLButtonElement).style.color = accent.ink;
+        }}
+        onMouseOut={(e) => {
+          if (isOpen) return;
+          (e.currentTarget as HTMLButtonElement).style.backgroundColor = "transparent";
+          (e.currentTarget as HTMLButtonElement).style.color = "#1f1f1f";
+        }}
       >
-        <Icon className="h-3.5 w-3.5 opacity-60" strokeWidth={2} aria-hidden="true" />
+        <span
+          className="inline-flex h-6 w-6 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-110"
+          style={{ backgroundColor: accent.dot, color: "#ffffff" }}
+        >
+          <Icon className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" />
+        </span>
         <span>{decodedName}</span>
       </button>
     </li>
@@ -256,14 +276,16 @@ function StudioLinks() {
     <div className="flex shrink-0 items-center gap-2 pl-1">
       <Link
         to="/balloon-book"
-        className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-black px-4 text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:bg-[#1a1a1a] hover:shadow-[0_4px_12px_-4px_rgba(0,0,0,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20"
+        className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:shadow-[0_8px_20px_-8px_rgba(236,72,153,0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300"
+        style={{ background: "linear-gradient(135deg,#F43F5E 0%,#EC4899 55%,#A855F7 100%)" }}
       >
         <BookOpen className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={2} />
         Balloon Book
       </Link>
       <Link
         to="/balloon-menu"
-        className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/[0.12] bg-white px-4 text-[13px] font-semibold text-[#1a1a1a] transition-all duration-200 hover:-translate-y-px hover:border-black/25 hover:bg-[#fafafa] hover:shadow-[0_2px_8px_-4px_rgba(0,0,0,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10"
+        className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:shadow-[0_8px_20px_-8px_rgba(59,130,246,0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+        style={{ background: "linear-gradient(135deg,#06B6D4 0%,#3B82F6 60%,#6366F1 100%)" }}
       >
         <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={2} />
         Balloon Menu
