@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 
-import { iconForHub } from "@/lib/nav/hubIcons";
+import { iconForHub, accentForHub, type HubAccent } from "@/lib/nav/hubIcons";
 import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import { decodeEntities } from "@/lib/woo/decodeEntities";
 import {
@@ -174,6 +174,7 @@ export const GroupedShopNavBar = () => {
           <HubTrigger
             key={hub.slug}
             hub={hub}
+            index={hubs.indexOf(hub)}
             isOpen={openSlug === hub.slug}
             setRef={(element) => {
               if (element) triggerRefs.current.set(hub.slug, element);
@@ -214,6 +215,7 @@ function NavStatusItem({ label }: { label: string }) {
 function HubTrigger({
   hub,
   isOpen,
+  index,
   setRef,
   onMouseEnter,
   onFocus,
@@ -221,6 +223,7 @@ function HubTrigger({
 }: {
   hub: LiveWooNode;
   isOpen: boolean;
+  index: number;
   setRef: (element: HTMLButtonElement | null) => void;
   onMouseEnter: () => void;
   onFocus: () => void;
@@ -229,6 +232,7 @@ function HubTrigger({
   const hasChildren = hub.children.some(isPublicNode);
   const Icon = iconForHub(hub.slug);
   const decodedName = cleanName(hub.name);
+  const accent: HubAccent = accentForHub(hub.slug, index);
 
   return (
     <li className="flex shrink-0">
@@ -241,18 +245,18 @@ function HubTrigger({
         aria-expanded={isOpen}
         aria-haspopup={hasChildren ? "menu" : undefined}
         aria-label={`Open ${decodedName} menu`}
+        style={{
+          backgroundColor: isOpen ? accent.tint : undefined,
+          color: isOpen ? accent.ink : undefined,
+          boxShadow: isOpen ? `inset 0 0 0 1px ${accent.ring}` : undefined,
+        }}
         className={`group relative inline-flex items-center gap-2 whitespace-nowrap rounded-2xl px-3.5 py-2.5 text-[13px] font-extrabold tracking-[-0.01em] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-          isOpen
-            ? "bg-foreground text-white shadow-[0_12px_26px_-16px_rgba(15,23,42,0.65)]"
-            : "text-foreground/72 hover:-translate-y-0.5 hover:bg-sage-soft/45 hover:text-foreground"
+          isOpen ? "" : "text-foreground/75 hover:-translate-y-0.5 hover:text-foreground"
         }`}
       >
         <span
-          className={`grid h-7 w-7 place-items-center rounded-xl transition-all duration-200 ${
-            isOpen
-              ? "bg-white/14 text-white"
-              : "bg-black/[0.035] text-foreground/70 group-hover:bg-white group-hover:text-sage group-hover:shadow-sm"
-          }`}
+          style={{ backgroundColor: accent.dot, color: "#ffffff" }}
+          className="grid h-7 w-7 place-items-center rounded-xl shadow-[0_4px_10px_-4px_rgba(15,23,42,0.35)] transition-transform duration-200 group-hover:scale-110"
         >
           <Icon className="h-[15px] w-[15px]" strokeWidth={2.2} aria-hidden="true" />
         </span>
@@ -358,7 +362,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
   const featured = [...flat, ...grouped].slice(0, 5);
 
   return (
-    <div className="grid max-h-[min(74vh,720px)] grid-cols-[300px_minmax(0,1fr)] overflow-hidden bg-white">
+    <div className="grid max-h-[min(82vh,780px)] grid-cols-[300px_minmax(0,1fr)] overflow-hidden bg-white">
       <aside className="relative border-r border-black/[0.06] bg-gradient-to-b from-sage-soft/30 via-white to-white px-7 py-7">
         <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-sage/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 -right-12 h-44 w-44 rounded-full bg-gold/10 blur-3xl" />
@@ -496,9 +500,10 @@ function TileGrid({
   const publicTiles = tiles.filter(isPublicNode);
 
   if (publicTiles.length === 0) return null;
+  const accent = accentForHub(hub.slug);
 
   return (
-    <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 xl:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 xl:grid-cols-3">
       {publicTiles.map((tile) => {
         const Icon = subcategoryIcon(parentSlug ?? hub.slug, tile.slug);
         const href = parentSlug
@@ -511,14 +516,21 @@ function TileGrid({
             <Link
               to={href}
               onClick={onClose}
-              className="group/tile flex min-h-[4.25rem] items-center gap-3 rounded-2xl border border-black/[0.045] bg-white px-3 py-3 shadow-[0_8px_20px_-18px_rgba(15,23,42,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-sage/25 hover:bg-sage-soft/20 hover:shadow-[0_16px_30px_-24px_rgba(15,23,42,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              style={{
+                ["--accent-tint" as any]: accent.tint,
+                ["--accent-ring" as any]: accent.ring,
+              }}
+              className="group/tile flex min-h-[4.25rem] items-center gap-3 rounded-2xl border border-black/[0.045] bg-white px-3 py-3 shadow-[0_8px_20px_-18px_rgba(15,23,42,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-ring)] hover:bg-[var(--accent-tint)] hover:shadow-[0_16px_30px_-24px_rgba(15,23,42,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-black/[0.035] text-foreground/72 transition-all duration-200 group-hover/tile:bg-sage group-hover/tile:text-white group-hover/tile:shadow-sm">
+              <span
+                style={{ backgroundColor: accent.tint, color: accent.ink }}
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl transition-all duration-200 group-hover/tile:scale-105 group-hover/tile:shadow-sm"
+              >
                 <Icon className="h-[17px] w-[17px]" strokeWidth={2.2} aria-hidden="true" />
               </span>
 
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-extrabold leading-4 tracking-[-0.01em] text-foreground">
+                <span className="block text-[13px] font-extrabold leading-4 tracking-[-0.01em] text-foreground line-clamp-2">
                   {cleanName(tile.name)}
                 </span>
                 {count && (
