@@ -191,7 +191,7 @@ const Header = () => {
       <div
         className="
           hidden border-b border-black/[0.05]
-          bg-gradient-to-r from-sage-soft/35 via-white to-sage-soft/25
+          bg-[hsl(var(--footer-surface))]
           lg:block
         "
       >
