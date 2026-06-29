@@ -278,19 +278,26 @@ const Header = () => {
       </div>
 
       {/* Desktop shop navigation */}
-      <div className="relative hidden overflow-hidden bg-[linear-gradient(180deg,hsl(210_72%_96%)_0%,hsl(212_68%_94%)_100%)] font-rounded lg:block">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(circle_at_15%_50%,hsl(214_88%_52%/0.12)_0%,transparent_35%),radial-gradient(circle_at_85%_50%,hsl(214_88%_52%/0.08)_0%,transparent_40%)]"
-        />
-
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,hsl(var(--nav-border)),transparent)]"
-        />
-
-        <div className="relative mx-auto w-full max-w-[1450px] px-4 py-3 md:px-6">
-          <GroupedShopNavBar />
+      <div className="hidden border-t border-black/[0.04] bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 lg:block">
+        <div className="relative z-40 mx-auto w-full max-w-[1450px] px-4 py-3 md:px-6">
+          <div
+            className="
+              group relative rounded-[1.15rem] border border-black/[0.06]
+              bg-white shadow-[0_14px_45px_-34px_rgba(15,23,42,0.6)]
+              ring-1 ring-black/[0.025]
+              transition-all duration-300
+            "
+          >
+            <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-sage/20 to-transparent" />
+            <div
+              className="
+                rounded-[1.15rem] bg-gradient-to-b from-white via-white to-sage-soft/15
+                px-3 py-2
+              "
+            >
+              <GroupedShopNavBar />
+            </div>
+          </div>
         </div>
       </div>
     </header>
