@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import ScrollToTop from "@/components/ScrollToTop";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -69,7 +69,6 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/shop" element={<Shop />} />
             <Route path="/shop/*" element={<Shop />} />
-            <Route path="/shop-v2" element={<Navigate to="/shop" replace />} />
             <Route path="/product/:slug" element={<Product />} />
             <Route path="/search" element={<Search />} />
             <Route path="/cart" element={<Cart />} />
