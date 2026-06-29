@@ -46,7 +46,7 @@ const sortMap: Record<SortValue, NonNullable<Parameters<typeof useDbProducts>[0]
   rating: "popular",
 };
 
-const ShopV2 = () => {
+const Shop = () => {
   const { pathname } = useLocation();
   const [params, setParams] = useSearchParams();
 
@@ -408,4 +408,4 @@ const ShopV2 = () => {
   );
 };
 
-export default ShopV2;
+export default Shop;
