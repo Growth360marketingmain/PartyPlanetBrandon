@@ -1,8 +1,16 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, BookOpen, ClipboardList, X } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  ChevronDown,
+  ClipboardList,
+  Sparkles,
+  X,
+} from "lucide-react";
 
-import { iconForHub, accentForHub, type HubAccent } from "@/lib/nav/hubIcons";
+import { iconForHub } from "@/lib/nav/hubIcons";
 import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import { decodeEntities } from "@/lib/woo/decodeEntities";
 import {
@@ -11,15 +19,20 @@ import {
 } from "@/lib/woo/useLiveWooCategories";
 
 /**
- * Desktop shop nav — mono "soft card" redesign.
- * Layout: single floating card. Sub-sections render as stacked headings with
- * tile sub-grids underneath. No rail, no search, no product preview.
+ * Premium desktop shop navigation.
+ *
+ * Goals:
+ * - Smooth hover/click mega-menu behavior
+ * - Better spacing and visual hierarchy
+ * - Premium category tiles with icons and count badges
+ * - Fixed dropdown positioning so parent wrappers do not clip it
+ * - No cheap/default WooCommerce dropdown styling
  */
 
-const OPEN_DELAY = 60;
-const CLOSE_DELAY = 140;
-const PANEL_MAX_WIDTH = 1080;
-const VIEWPORT_PAD = 16;
+const OPEN_DELAY = 70;
+const CLOSE_DELAY = 220;
+const PANEL_MAX_WIDTH = 1120;
+const VIEWPORT_PAD = 18;
 const MAX_TOP_HUBS = 8;
 
 const HIDDEN_SLUGS = new Set([
@@ -38,11 +51,18 @@ function cleanName(value: string) {
   return decodeEntities(value);
 }
 
+function isPublicNode(node: LiveWooNode) {
+  return !HIDDEN_SLUGS.has(node.slug.toLowerCase());
+}
+
 function isPublicHub(hub: LiveWooNode) {
-  return (
-    !HIDDEN_SLUGS.has(hub.slug.toLowerCase()) &&
-    (hub.descendant_product_count > 0 || hub.children.length > 0)
-  );
+  return isPublicNode(hub) && (hub.descendant_product_count > 0 || hub.children.length > 0);
+}
+
+function formatCount(count: number) {
+  if (!count || count <= 0) return null;
+  if (count > 999) return "999+";
+  return String(count);
 }
 
 export const GroupedShopNavBar = () => {
@@ -77,12 +97,10 @@ export const GroupedShopNavBar = () => {
 
     const rect = element.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
-    const panelWidth = Math.min(
-      PANEL_MAX_WIDTH,
-      viewportWidth - VIEWPORT_PAD * 2
-    );
+    const panelWidth = Math.min(PANEL_MAX_WIDTH, viewportWidth - VIEWPORT_PAD * 2);
 
-    let left = rect.left;
+    // Start near the active trigger, then clamp inside the viewport.
+    let left = rect.left - 18;
 
     if (left + panelWidth > viewportWidth - VIEWPORT_PAD) {
       left = viewportWidth - VIEWPORT_PAD - panelWidth;
@@ -103,18 +121,12 @@ export const GroupedShopNavBar = () => {
 
   const scheduleOpen = (slug: string) => {
     clearTimers();
-
-    openTimer.current = window.setTimeout(() => {
-      openMenu(slug);
-    }, OPEN_DELAY);
+    openTimer.current = window.setTimeout(() => openMenu(slug), OPEN_DELAY);
   };
 
   const scheduleClose = () => {
     clearTimers();
-
-    closeTimer.current = window.setTimeout(() => {
-      setOpenSlug(null);
-    }, CLOSE_DELAY);
+    closeTimer.current = window.setTimeout(() => setOpenSlug(null), CLOSE_DELAY);
   };
 
   useEffect(() => {
@@ -123,40 +135,36 @@ export const GroupedShopNavBar = () => {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpenSlug(null);
-      }
+      if (event.key === "Escape") setOpenSlug(null);
     };
 
     window.addEventListener("keydown", handleKeyDown);
-
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   useEffect(() => {
     if (!openSlug) return;
 
-    const handleResize = () => positionFor(openSlug);
+    const handleReposition = () => positionFor(openSlug);
 
-    window.addEventListener("resize", handleResize);
-    window.addEventListener("scroll", handleResize, { passive: true });
+    window.addEventListener("resize", handleReposition);
+    window.addEventListener("scroll", handleReposition, { passive: true });
 
     return () => {
-      window.removeEventListener("resize", handleResize);
-      window.removeEventListener("scroll", handleResize);
+      window.removeEventListener("resize", handleReposition);
+      window.removeEventListener("scroll", handleReposition);
     };
   }, [openSlug]);
 
   return (
     <nav
-      aria-label="Shop"
-      className="flex w-full items-center justify-between gap-2"
+      aria-label="Shop categories"
+      className="relative flex w-full items-center justify-between gap-3 rounded-[1.15rem] border border-black/[0.06] bg-white px-2.5 py-2 font-sans shadow-[0_10px_28px_-24px_rgba(15,23,42,0.45)] ring-1 ring-black/[0.025]"
+      onMouseEnter={clearTimers}
       onMouseLeave={scheduleClose}
     >
-      <ul className="flex min-w-0 items-center gap-0.5">
-        {loading && hubs.length === 0 && (
-          <NavStatusItem label="Loading catalog..." />
-        )}
+      <ul className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pr-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {loading && hubs.length === 0 && <NavStatusItem label="Loading catalog..." />}
 
         {!loading && hubs.length === 0 && (
           <NavStatusItem label={error ?? "Catalog coming soon"} />
@@ -166,7 +174,6 @@ export const GroupedShopNavBar = () => {
           <HubTrigger
             key={hub.slug}
             hub={hub}
-            index={hubs.indexOf(hub)}
             isOpen={openSlug === hub.slug}
             setRef={(element) => {
               if (element) triggerRefs.current.set(hub.slug, element);
@@ -175,17 +182,12 @@ export const GroupedShopNavBar = () => {
             onMouseEnter={() => scheduleOpen(hub.slug)}
             onFocus={() => scheduleOpen(hub.slug)}
             onClick={() => {
-              if (openSlug === hub.slug) {
-                setOpenSlug(null);
-              } else {
-                openMenu(hub.slug);
-              }
+              if (openSlug === hub.slug) setOpenSlug(null);
+              else openMenu(hub.slug);
             }}
           />
         ))}
       </ul>
-
-      <div className="h-5 w-px bg-black/[0.08]" />
 
       <StudioLinks />
 
@@ -203,7 +205,7 @@ export const GroupedShopNavBar = () => {
 
 function NavStatusItem({ label }: { label: string }) {
   return (
-    <li className="flex items-center px-4 text-[13px] text-[#3a3a3a]">
+    <li className="flex items-center rounded-full bg-black/[0.025] px-4 py-2 text-[13px] font-semibold text-foreground/55">
       {label}
     </li>
   );
@@ -212,7 +214,6 @@ function NavStatusItem({ label }: { label: string }) {
 function HubTrigger({
   hub,
   isOpen,
-  index,
   setRef,
   onMouseEnter,
   onFocus,
@@ -220,19 +221,17 @@ function HubTrigger({
 }: {
   hub: LiveWooNode;
   isOpen: boolean;
-  index: number;
   setRef: (element: HTMLButtonElement | null) => void;
   onMouseEnter: () => void;
   onFocus: () => void;
   onClick: () => void;
 }) {
-  const hasChildren = hub.children.length > 0;
+  const hasChildren = hub.children.some(isPublicNode);
   const Icon = iconForHub(hub.slug);
   const decodedName = cleanName(hub.name);
-  const accent: HubAccent = accentForHub(hub.slug, index);
 
   return (
-    <li className="flex">
+    <li className="flex shrink-0">
       <button
         ref={setRef}
         type="button"
@@ -242,30 +241,31 @@ function HubTrigger({
         aria-expanded={isOpen}
         aria-haspopup={hasChildren ? "menu" : undefined}
         aria-label={`Open ${decodedName} menu`}
-        style={{
-          backgroundColor: isOpen ? accent.tint : "transparent",
-          color: isOpen ? accent.ink : "#1f1f1f",
-          boxShadow: isOpen ? `inset 0 0 0 1px ${accent.ring}` : undefined,
-        }}
-        className="group relative inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-[13.5px] font-semibold tracking-[-0.01em] transition-all duration-200 ease-out hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/10"
-        onMouseOver={(e) => {
-          if (isOpen) return;
-          (e.currentTarget as HTMLButtonElement).style.backgroundColor = accent.tint;
-          (e.currentTarget as HTMLButtonElement).style.color = accent.ink;
-        }}
-        onMouseOut={(e) => {
-          if (isOpen) return;
-          (e.currentTarget as HTMLButtonElement).style.backgroundColor = "transparent";
-          (e.currentTarget as HTMLButtonElement).style.color = "#1f1f1f";
-        }}
+        className={`group relative inline-flex items-center gap-2 whitespace-nowrap rounded-2xl px-3.5 py-2.5 text-[13px] font-extrabold tracking-[-0.01em] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+          isOpen
+            ? "bg-foreground text-white shadow-[0_12px_26px_-16px_rgba(15,23,42,0.65)]"
+            : "text-foreground/72 hover:-translate-y-0.5 hover:bg-sage-soft/45 hover:text-foreground"
+        }`}
       >
         <span
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-110"
-          style={{ backgroundColor: accent.dot, color: "#ffffff" }}
+          className={`grid h-7 w-7 place-items-center rounded-xl transition-all duration-200 ${
+            isOpen
+              ? "bg-white/14 text-white"
+              : "bg-black/[0.035] text-foreground/70 group-hover:bg-white group-hover:text-sage group-hover:shadow-sm"
+          }`}
         >
-          <Icon className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" />
+          <Icon className="h-[15px] w-[15px]" strokeWidth={2.2} aria-hidden="true" />
         </span>
+
         <span>{decodedName}</span>
+
+        {hasChildren && (
+          <ChevronDown
+            className={`h-3.5 w-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+            strokeWidth={2.4}
+            aria-hidden="true"
+          />
+        )}
       </button>
     </li>
   );
@@ -273,21 +273,21 @@ function HubTrigger({
 
 function StudioLinks() {
   return (
-    <div className="flex shrink-0 items-center gap-2 pl-1">
+    <div className="hidden shrink-0 items-center gap-2 xl:flex">
       <Link
         to="/balloon-book"
-        className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:shadow-[0_8px_20px_-8px_rgba(236,72,153,0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300"
-        style={{ background: "linear-gradient(135deg,#F43F5E 0%,#EC4899 55%,#A855F7 100%)" }}
+        className="group inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-2xl bg-foreground px-4 text-[12px] font-extrabold text-white shadow-[0_12px_26px_-18px_rgba(15,23,42,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-foreground/92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
-        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={2} />
+        <BookOpen className="h-[15px] w-[15px]" aria-hidden="true" strokeWidth={2.25} />
         Balloon Book
+        <ArrowUpRight className="h-3.5 w-3.5 opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
       </Link>
+
       <Link
         to="/balloon-menu"
-        className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold text-white transition-all duration-200 hover:-translate-y-px hover:shadow-[0_8px_20px_-8px_rgba(59,130,246,0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
-        style={{ background: "linear-gradient(135deg,#06B6D4 0%,#3B82F6 60%,#6366F1 100%)" }}
+        className="group inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-2xl border border-black/[0.06] bg-white px-4 text-[12px] font-extrabold text-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-sage/25 hover:bg-sage-soft/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
-        <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={2} />
+        <ClipboardList className="h-[15px] w-[15px] text-sage" aria-hidden="true" strokeWidth={2.25} />
         Balloon Menu
       </Link>
     </div>
@@ -317,9 +317,7 @@ function HubPanel({
     const header = document.querySelector("header");
     const rect = header?.getBoundingClientRect();
 
-    if (rect) {
-      setTopPx(rect.bottom + 10);
-    }
+    if (rect) setTopPx(rect.bottom + 8);
   }, [isOpen, anchorLeft, hub?.slug]);
 
   return (
@@ -333,16 +331,17 @@ function HubPanel({
         top: topPx,
         left: anchorLeft,
         width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
-        transitionProperty: "opacity, transform",
-        transitionDuration: isOpen ? "180ms" : "120ms",
+        transitionProperty: "opacity, transform, visibility",
+        transitionDuration: isOpen ? "190ms" : "120ms",
         transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
         transformOrigin: "top left",
         opacity: isOpen ? 1 : 0,
-        transform: isOpen ? "translateY(0)" : "translateY(-4px)",
+        transform: isOpen ? "translateY(0) scale(1)" : "translateY(-6px) scale(0.985)",
         pointerEvents: isOpen ? "auto" : "none",
+        visibility: isOpen ? "visible" : "hidden",
         willChange: "opacity, transform",
       }}
-      className="fixed z-50 overflow-hidden rounded-[28px] border border-[#ececec] bg-white shadow-[0_30px_80px_-30px_rgba(10,10,10,0.25),0_8px_24px_-12px_rgba(10,10,10,0.10)]"
+      className="fixed z-[90] overflow-hidden rounded-[2rem] border border-black/[0.06] bg-white shadow-[0_34px_90px_-36px_rgba(15,23,42,0.38),0_10px_30px_-18px_rgba(15,23,42,0.16)] ring-1 ring-black/[0.025]"
     >
       {hub && <HubPanelBody hub={hub} onClose={onClose} />}
     </div>
@@ -350,75 +349,134 @@ function HubPanel({
 }
 
 function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void }) {
-  const sections = useMemo(
-    () => hub.children.filter((c) => !HIDDEN_SLUGS.has(c.slug.toLowerCase())),
-    [hub],
-  );
+  const sections = useMemo(() => {
+    return hub.children.filter(isPublicNode);
+  }, [hub]);
 
-  // Sub-sections that have their own children → render as grouped sections.
-  // Sub-sections without children → render as plain tiles in a single grid.
-  const grouped = sections.filter((s) => s.children.length > 0);
-  const flat = sections.filter((s) => s.children.length === 0);
+  const grouped = sections.filter((section) => section.children.filter(isPublicNode).length > 0);
+  const flat = sections.filter((section) => section.children.filter(isPublicNode).length === 0);
+  const featured = [...flat, ...grouped].slice(0, 5);
 
   return (
-    <div className="flex flex-col">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-6 px-8 pt-7 pb-5">
-        <h4 className="text-[24px] font-semibold tracking-[-0.02em] text-[#0a0a0a]">
-          {cleanName(hub.name)}
-        </h4>
-        <div className="flex items-center gap-3">
+    <div className="grid max-h-[min(74vh,720px)] grid-cols-[300px_minmax(0,1fr)] overflow-hidden bg-white">
+      <aside className="relative border-r border-black/[0.06] bg-gradient-to-b from-sage-soft/30 via-white to-white px-7 py-7">
+        <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-sage/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 -right-12 h-44 w-44 rounded-full bg-gold/10 blur-3xl" />
+
+        <div className="relative">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-black/[0.06] bg-white px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-foreground/50 shadow-sm">
+            <Sparkles className="h-3.5 w-3.5 text-sage" aria-hidden="true" />
+            Shop by category
+          </div>
+
+          <h4 className="text-[28px] font-black leading-none tracking-[-0.045em] text-foreground">
+            {cleanName(hub.name)}
+          </h4>
+
+          <p className="mt-3 text-[13px] leading-5 text-foreground/58">
+            Find the right products faster with clean categories and quick links.
+          </p>
+
           <Link
             to={categoryHref(hub.slug)}
             onClick={onClose}
-            className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#0a0a0a] hover:text-[#3a3a3a] transition-colors"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-[12px] font-extrabold text-white shadow-[0_12px_26px_-18px_rgba(15,23,42,0.7)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-foreground/92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            Shop all
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={2.25} />
+            Shop all {cleanName(hub.name)}
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" />
           </Link>
+
+          {featured.length > 0 && (
+            <div className="mt-7 space-y-2">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-foreground/42">
+                Popular sections
+              </p>
+
+              <div className="space-y-1.5">
+                {featured.map((item) => {
+                  const Icon = subcategoryIcon(hub.slug, item.slug);
+                  const count = formatCount(item.descendant_product_count);
+
+                  return (
+                    <Link
+                      key={item.slug}
+                      to={categoryHref(hub.slug, item.slug)}
+                      onClick={onClose}
+                      className="group flex items-center gap-2.5 rounded-2xl border border-transparent bg-white/70 px-3 py-2.5 text-[12.5px] font-bold text-foreground/72 shadow-sm transition-all duration-200 hover:border-sage/15 hover:bg-white hover:text-foreground hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-sage-soft/65 text-sage transition-colors duration-200 group-hover:bg-sage group-hover:text-white">
+                        <Icon className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">{cleanName(item.name)}</span>
+                      {count && <span className="text-[11px] text-foreground/38 tabular-nums">{count}</span>}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </aside>
+
+      <div className="min-w-0 overflow-y-auto px-7 py-7 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/10">
+        <div className="mb-5 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-foreground/38">
+              Browse
+            </p>
+            <h5 className="mt-1 text-[15px] font-black tracking-[-0.02em] text-foreground">
+              Categories and subcategories
+            </h5>
+          </div>
+
           <button
             type="button"
             onClick={onClose}
             aria-label="Close menu"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#3a3a3a] transition-colors hover:bg-[#f5f5f5] hover:text-[#0a0a0a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a]/15"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.06] bg-white text-foreground/55 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-black/[0.035] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-      </div>
 
-      <div className="max-h-[70vh] overflow-y-auto px-8 pb-8">
-        {/* Flat tiles (no nested sub-sections) */}
         {flat.length > 0 && (
-          <TileGrid hub={hub} parentSlug={null} tiles={flat} onClose={onClose} />
+          <div className="mb-7">
+            <TileGrid hub={hub} parentSlug={null} tiles={flat} onClose={onClose} />
+          </div>
         )}
 
-        {/* Grouped sections with their own sub-grids */}
-        {grouped.map((section, idx) => (
-          <div
-            key={section.slug}
-            className={idx === 0 && flat.length === 0 ? "" : "mt-8"}
-          >
-            <div className="mb-3 flex items-baseline justify-between gap-4">
-              <h5 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#3a3a3a]">
-                {cleanName(section.name)}
-              </h5>
-              <Link
-                to={categoryHref(hub.slug, section.slug)}
-                onClick={onClose}
-                className="text-[11px] font-semibold text-[#0a0a0a] hover:text-[#3a3a3a] transition-colors"
-              >
-                View all →
-              </Link>
-            </div>
-            <TileGrid
-              hub={hub}
-              parentSlug={section.slug}
-              tiles={section.children.filter((c) => !HIDDEN_SLUGS.has(c.slug.toLowerCase()))}
-              onClose={onClose}
-            />
-          </div>
-        ))}
+        {grouped.map((section, index) => {
+          const children = section.children.filter(isPublicNode);
+          const count = formatCount(section.descendant_product_count);
+
+          return (
+            <section key={section.slug} className={index === 0 && flat.length === 0 ? "" : "mt-7"}>
+              <div className="mb-3 flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <h6 className="truncate text-[12px] font-black uppercase tracking-[0.14em] text-foreground/52">
+                    {cleanName(section.name)}
+                  </h6>
+                  {count && (
+                    <p className="mt-0.5 text-[11.5px] font-semibold text-foreground/35">
+                      {count} products
+                    </p>
+                  )}
+                </div>
+
+                <Link
+                  to={categoryHref(hub.slug, section.slug)}
+                  onClick={onClose}
+                  className="group inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-extrabold text-foreground/58 transition-all duration-200 hover:bg-sage-soft/45 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  View all
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <TileGrid hub={hub} parentSlug={section.slug} tiles={children} onClose={onClose} />
+            </section>
+          );
+        })}
       </div>
     </div>
   );
@@ -435,32 +493,40 @@ function TileGrid({
   tiles: LiveWooNode[];
   onClose: () => void;
 }) {
-  if (tiles.length === 0) return null;
+  const publicTiles = tiles.filter(isPublicNode);
+
+  if (publicTiles.length === 0) return null;
+
   return (
-    <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
-      {tiles.map((tile) => {
+    <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 xl:grid-cols-4">
+      {publicTiles.map((tile) => {
         const Icon = subcategoryIcon(parentSlug ?? hub.slug, tile.slug);
         const href = parentSlug
           ? categoryHref(hub.slug, parentSlug, tile.slug)
           : categoryHref(hub.slug, tile.slug);
+        const count = formatCount(tile.descendant_product_count);
+
         return (
           <li key={tile.slug}>
             <Link
               to={href}
               onClick={onClose}
-              className="group/tile flex h-full items-center gap-3 rounded-2xl border border-transparent bg-white px-3 py-3 transition-all duration-150 hover:-translate-y-px hover:border-[#0a0a0a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a]/15"
+              className="group/tile flex min-h-[4.25rem] items-center gap-3 rounded-2xl border border-black/[0.045] bg-white px-3 py-3 shadow-[0_8px_20px_-18px_rgba(15,23,42,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-sage/25 hover:bg-sage-soft/20 hover:shadow-[0_16px_30px_-24px_rgba(15,23,42,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f5f5f5] text-[#0a0a0a] transition-colors duration-150 group-hover/tile:bg-[#0a0a0a] group-hover/tile:text-white">
-                <Icon className="h-[15px] w-[15px]" strokeWidth={2} aria-hidden="true" />
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-black/[0.035] text-foreground/72 transition-all duration-200 group-hover/tile:bg-sage group-hover/tile:text-white group-hover/tile:shadow-sm">
+                <Icon className="h-[17px] w-[17px]" strokeWidth={2.2} aria-hidden="true" />
               </span>
-              <span className="flex-1 min-w-0 truncate text-[13px] font-semibold text-[#0a0a0a]">
-                {cleanName(tile.name)}
-              </span>
-              {tile.descendant_product_count > 0 && (
-                <span className="shrink-0 text-[11px] font-medium tabular-nums text-[#3a3a3a]">
-                  {tile.descendant_product_count}
+
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-extrabold leading-4 tracking-[-0.01em] text-foreground">
+                  {cleanName(tile.name)}
                 </span>
-              )}
+                {count && (
+                  <span className="mt-1 block text-[11.5px] font-semibold text-foreground/38 tabular-nums">
+                    {count} items
+                  </span>
+                )}
+              </span>
             </Link>
           </li>
         );
