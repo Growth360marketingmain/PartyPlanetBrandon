@@ -13,7 +13,7 @@ const json = (status: number, body: unknown, extra?: Record<string, string>) =>
       ...corsHeaders,
       "Content-Type": "application/json",
       // Browser + CDN caching for fast repeat category clicks
-      "Cache-Control": "public, max-age=30, s-maxage=120, stale-while-revalidate=600",
+      "Cache-Control": "public, max-age=60, s-maxage=600, stale-while-revalidate=3600",
       ...(extra ?? {}),
     },
   });
@@ -21,7 +21,15 @@ const json = (status: number, body: unknown, extra?: Record<string, string>) =>
 // Memory cache (per edge instance) for hot category queries
 type CacheEntry = { at: number; payload: unknown };
 const CACHE = new Map<string, CacheEntry>();
-const CACHE_TTL_MS = 60_000;
+const CACHE_TTL_MS = 5 * 60_000;
+
+// Approved virtual groups change rarely — cache the full list per edge instance.
+let VG_CACHE: { at: number; rows: any[] } | null = null;
+const VG_TTL_MS = 5 * 60_000;
+
+// Head-count cache keyed by scope signature (category filters + dept).
+const HEAD_COUNT_CACHE = new Map<string, { at: number; count: number }>();
+const HEAD_TTL_MS = 5 * 60_000;
 
 const SELECT_FIELDS =
   "id,woo_id,name,slug,product_type,stock_status,stock_quantity,manage_stock,backorders,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,variation_sizes,color_family,color_exact,balloon_type,clean_primary_category,clean_subcategory,clean_product_type,clean_color_family,clean_theme,clean_occasion,clean_character,clean_holiday,clean_balloon_type,clean_balloon_size,clean_audience,clean_pack_size";
@@ -84,16 +92,22 @@ async function fetchApprovedVirtualGroups(
   supabase: any,
   slugFilter: string[] | null,
 ): Promise<any[]> {
-  let q = supabase
-    .from("virtual_product_groups")
-    .select("id, display_name, slug, image_url, primary_category_slugs, effective_category_slugs, product_type, grouping_type, virtual_product_options(*)")
-    .eq("approved", true)
-    .order("display_name", { ascending: true });
-  const { data, error } = await q;
-  if (error) throw error;
-  if (!slugFilter) return data ?? [];
+  let all: any[];
+  if (VG_CACHE && Date.now() - VG_CACHE.at < VG_TTL_MS) {
+    all = VG_CACHE.rows;
+  } else {
+    const { data, error } = await supabase
+      .from("virtual_product_groups")
+      .select("id, display_name, slug, image_url, primary_category_slugs, effective_category_slugs, product_type, grouping_type, virtual_product_options(*)")
+      .eq("approved", true)
+      .order("display_name", { ascending: true });
+    if (error) throw error;
+    all = data ?? [];
+    VG_CACHE = { at: Date.now(), rows: all };
+  }
+  if (!slugFilter) return all;
   const want = new Set(slugFilter.map((s) => s.toLowerCase()));
-  return (data ?? []).filter((g: any) => {
+  return all.filter((g: any) => {
     const cats = [
       ...(g.primary_category_slugs ?? []),
       ...(g.effective_category_slugs ?? []),
@@ -348,10 +362,9 @@ Deno.serve(async (req) => {
         if (ids.length) {
           const { data: descs } = await supabase
             .from("woo_categories")
-            .select("slug,ancestor_ids");
-          for (const d of descs ?? []) {
-            if ((d.ancestor_ids ?? []).some((aid: number) => ids.includes(aid))) set.add(d.slug);
-          }
+            .select("slug")
+            .overlaps("ancestor_ids", ids);
+          for (const d of descs ?? []) set.add(d.slug);
         }
       }
       slugFilter = Array.from(set);
@@ -697,6 +710,16 @@ Deno.serve(async (req) => {
     // hidden builder products (toppers, weights, latex, etc.).
     let total = count ?? 0;
     if (!hasExtraFilters) {
+      const headKey = JSON.stringify({
+        slugFilter,
+        departmentKey,
+        browsingRealCategory,
+        hiddenWooIds: hiddenWooIds.length,
+      });
+      const hcHit = HEAD_COUNT_CACHE.get(headKey);
+      if (hcHit && Date.now() - hcHit.at < HEAD_TTL_MS) {
+        total = hcHit.count;
+      } else {
       let hq = supabase
         .from("v_storefront_products")
         .select("id", { count: "exact", head: true })
@@ -733,6 +756,8 @@ Deno.serve(async (req) => {
       if (hiddenWooIds.length) hq = hq.not("woo_id", "in", `(${hiddenWooIds.join(",")})`);
       const { count: headCount } = await hq;
       total = headCount ?? 0;
+      HEAD_COUNT_CACHE.set(headKey, { at: Date.now(), count: total });
+      }
     }
 
     // Total combines virtual rows + real products (real total already
