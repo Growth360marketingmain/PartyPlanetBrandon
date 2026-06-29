@@ -50,8 +50,8 @@ export const ShopSidebar = ({
     <aside
       aria-label="Product filters"
       className="
-        sticky top-24 hidden max-h-[calc(100vh-7rem)] min-h-0 overflow-hidden
-        rounded-[1.35rem] border border-black/5 bg-white shadow-[0_18px_60px_-42px_rgba(15,23,42,0.45)]
+        sticky top-24 hidden self-start rounded-[1.35rem]
+        border border-black/5 bg-white shadow-[0_18px_60px_-42px_rgba(15,23,42,0.45)]
         ring-1 ring-black/[0.025] lg:flex lg:flex-col
       "
     >
