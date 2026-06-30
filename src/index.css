@@ -64,9 +64,9 @@ All colors MUST be HSL.
     --cream-banner: 210 70% 92%;
     --cream-banner-foreground: 220 50% 15%;
 
-    /* Footer — Carolina blue surface */
-    --footer-surface: 204 60% 82%;
-    --footer-surface-foreground: 0 0% 100%;
+    /* Footer — sky blue (matched to summer banner sky) */
+    --footer-surface: 205 82% 85%;
+    --footer-surface-foreground: 218 55% 18%;
 
     /* Playful logo letter colors — punchier */
     --logo-red: 358 90% 52%;
