@@ -1,4 +1,5 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
 import { wooJson } from "../_shared/woo.ts";
 
 type Line = {
@@ -23,6 +24,10 @@ type Body = {
     amountCents: number;
   };
   notes?: string;
+  payment?: {
+    environment: StripeEnv;
+    returnUrl: string;
+  };
 };
 
 function json(payload: unknown, status = 200) {
@@ -30,6 +35,15 @@ function json(payload: unknown, status = 200) {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
+}
+
+function dollarsToCents(v: unknown): number {
+  const n = typeof v === "string" ? parseFloat(v) : Number(v ?? 0);
+  return Number.isFinite(n) ? Math.round(n * 100) : 0;
+}
+
+function appendParam(url: string, key: string, value: string) {
+  return `${url}${url.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}`;
 }
 
 Deno.serve(async (req) => {
@@ -133,6 +147,48 @@ Deno.serve(async (req) => {
       body: JSON.stringify(orderPayload),
     });
 
+    let paymentClientSecret: string | null = null;
+    let paymentReturnUrl: string | null = null;
+
+    if (body.payment) {
+      if (body.payment.environment !== "sandbox" && body.payment.environment !== "live") {
+        return json({ error: "Invalid payment environment" }, 400);
+      }
+      if (!body.payment.returnUrl || !/^https?:\/\//.test(body.payment.returnUrl)) {
+        return json({ error: "Invalid payment return URL" }, 400);
+      }
+
+      const orderNumber = String(order.number ?? order.id);
+      const amount = dollarsToCents(order.total);
+      if (amount < 50) return json({ error: "Order total too low for payment" }, 400);
+
+      const returnUrlWithOrder = appendParam(body.payment.returnUrl, "woo", String(order.id));
+      const sessionReturnUrl = appendParam(returnUrlWithOrder, "session_id", "{CHECKOUT_SESSION_ID}");
+      const stripe = createStripeClient(body.payment.environment);
+      const session = await stripe.checkout.sessions.create({
+        line_items: [{
+          price_data: {
+            currency: String(order.currency ?? "USD").toLowerCase(),
+            product_data: { name: `Party Planet order #${orderNumber}` },
+            unit_amount: amount,
+          },
+          quantity: 1,
+        }],
+        mode: "payment",
+        ui_mode: "embedded_page",
+        return_url: sessionReturnUrl,
+        ...(body.contact.email && { customer_email: body.contact.email }),
+        payment_intent_data: {
+          description: `Party Planet order #${orderNumber}`,
+          metadata: { woo_order_id: String(order.id), order_number: orderNumber },
+        },
+        metadata: { woo_order_id: String(order.id), order_number: orderNumber },
+      });
+
+      paymentClientSecret = session.client_secret ?? null;
+      paymentReturnUrl = returnUrlWithOrder;
+    }
+
     return json({
       orderId: order.id,
       orderNumber: order.number ?? String(order.id),
@@ -142,6 +198,8 @@ Deno.serve(async (req) => {
       discountTotal: Number(order.discount_total ?? 0),
       shippingTotal: Number(order.shipping_total ?? 0),
       taxTotal: Number(order.total_tax ?? 0),
+      clientSecret: paymentClientSecret,
+      returnUrl: paymentReturnUrl,
     });
   } catch (e) {
     console.error("[create-pending-order]", e);
