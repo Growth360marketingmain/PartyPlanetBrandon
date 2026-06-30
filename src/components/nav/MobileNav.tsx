@@ -7,7 +7,6 @@ import {
   Menu,
   Phone,
   Search,
-  User,
   X,
 } from "lucide-react";
 import {
@@ -657,13 +656,7 @@ function MobileNavFooter({ onPick }: { onPick: () => void }) {
       className="border-t border-black/[0.06] bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/55"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="grid grid-cols-4 gap-2 p-3">
-        <FooterTile
-          to="/auth"
-          icon={<User className="h-[18px] w-[18px]" strokeWidth={2} />}
-          label="Account"
-          onPick={onPick}
-        />
+      <div className="grid grid-cols-3 gap-2 p-3">
         <FooterTile
           to="/cart"
           icon={<Heart className="h-[18px] w-[18px]" strokeWidth={2} />}
