@@ -752,32 +752,32 @@ function SearchResults({
 function MobileNavFooter({ onPick }: { onPick: () => void }) {
   return (
     <div
-      className="border-t border-foreground/[0.08] bg-[#FAFAF8]"
+      className="border-t border-black/[0.06] bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/55"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="grid grid-cols-2 gap-px bg-foreground/[0.06]">
+      <div className="grid grid-cols-4 gap-2 p-3">
         <FooterTile
           to="/auth"
-          icon={<User className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+          icon={<User className="h-[18px] w-[18px]" strokeWidth={2} />}
           label="Account"
           onPick={onPick}
         />
         <FooterTile
           to="/cart"
-          icon={<Heart className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+          icon={<Heart className="h-[18px] w-[18px]" strokeWidth={2} />}
           label="Wishlist"
           onPick={onPick}
         />
         <FooterTile
           to="/contact"
-          icon={<MapPin className="h-[18px] w-[18px]" strokeWidth={1.75} />}
-          label="Store Info"
+          icon={<MapPin className="h-[18px] w-[18px]" strokeWidth={2} />}
+          label="Store"
           onPick={onPick}
         />
         <FooterTile
           href="tel:8133247325"
-          icon={<Phone className="h-[18px] w-[18px]" strokeWidth={1.75} />}
-          label="(813) 324-7325"
+          icon={<Phone className="h-[18px] w-[18px]" strokeWidth={2} />}
+          label="Call"
         />
       </div>
     </div>
@@ -798,19 +798,19 @@ function FooterTile({
   onPick?: () => void;
 }) {
   const cls =
-    "flex h-14 items-center justify-center gap-2 bg-[#FAFAF8] text-[12.5px] font-medium text-foreground/80 transition-colors active:bg-foreground/[0.04]";
+    "flex h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-black/[0.05] bg-white text-[11px] font-semibold text-foreground/75 shadow-[0_6px_16px_-14px_rgba(15,23,42,0.5)] transition-all active:scale-[0.96] active:bg-foreground/[0.04]";
 
   if (to) {
     return (
       <Link to={to} onClick={onPick} className={cls}>
-        <span className="text-foreground/55">{icon}</span>
+        <span className="text-sage">{icon}</span>
         <span className="truncate">{label}</span>
       </Link>
     );
   }
   return (
     <a href={href} className={cls}>
-      <span className="text-foreground/55">{icon}</span>
+      <span className="text-sage">{icon}</span>
       <span className="truncate">{label}</span>
     </a>
   );
