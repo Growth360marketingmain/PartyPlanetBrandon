@@ -119,7 +119,9 @@ export const TopCategoryGrid = ({
       <div ref={emblaRef} className="overflow-hidden">
         <div className="flex gap-3 md:gap-4">
           {tops.map((cat) => {
-            const Icon = pickIcon(cat.name, cat.slug);
+            const iconVal = pickIcon(cat.name, cat.slug);
+            const isImage = typeof iconVal === "object" && "src" in iconVal;
+            const LucideIconComp = isImage ? undefined : (iconVal as LucideIcon);
             return (
               <Link
                 key={cat.id}
@@ -127,7 +129,18 @@ export const TopCategoryGrid = ({
                 className="group flex h-[88px] w-[78%] shrink-0 items-center gap-4 rounded-2xl border border-header-border/70 bg-card px-4 shadow-[0_1px_2px_rgba(15,30,25,0.04),0_10px_24px_-18px_rgba(15,30,25,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:border-sage/40 hover:shadow-[0_4px_10px_-4px_rgba(15,30,25,0.08),0_20px_40px_-20px_rgba(15,30,25,0.25)] sm:w-[300px] md:w-[280px]"
               >
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-sage-soft/60 text-sage transition-colors group-hover:bg-sage/15">
-                  <Icon className="h-7 w-7" strokeWidth={1.75} />
+                  {isImage ? (
+                    <img
+                      src={(iconVal as { src: string }).src}
+                      alt={(iconVal as { alt: string }).alt}
+                      className="h-10 w-10 object-contain"
+                      loading="lazy"
+                    />
+                  ) : (
+                    LucideIconComp && (
+                      <LucideIconComp className="h-7 w-7" strokeWidth={1.75} />
+                    )
+                  )}
                 </span>
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-[15px] font-semibold text-foreground">
