@@ -31,7 +31,7 @@ import {
  */
 
 const OPEN_DELAY = 70;
-const CLOSE_DELAY = 220;
+const CLOSE_DELAY = 180;
 const PANEL_MAX_WIDTH = 1320;
 const VIEWPORT_PAD = 18;
 const MAX_TOP_HUBS = 8;
@@ -70,7 +70,7 @@ export const GroupedShopNavBar = () => {
   const { tree, loading, error } = useLiveWooCategories();
 
   const [openSlug, setOpenSlug] = useState<string | null>(null);
-  const [panelPosition, setPanelPosition] = useState({ left: 16, top: 0 });
+  const [panelPosition, setPanelPosition] = useState({ left: 16, top: 0, caret: 32 });
 
   const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
@@ -113,7 +113,9 @@ export const GroupedShopNavBar = () => {
       left = VIEWPORT_PAD;
     }
 
-    setPanelPosition({ left, top: rect.bottom + 12 });
+    const triggerCenter = rect.left + rect.width / 2;
+    const caret = Math.min(Math.max(triggerCenter - left, 28), panelWidth - 28);
+    setPanelPosition({ left, top: rect.bottom + 14, caret });
   };
 
   const openMenu = (slug: string) => {
@@ -211,6 +213,18 @@ export const GroupedShopNavBar = () => {
       onMouseEnter={clearTimers}
       onMouseLeave={scheduleClose}
     >
+      {/* Premium scrim that fades in behind the panel */}
+      <div
+        aria-hidden="true"
+        onMouseEnter={scheduleClose}
+        style={{
+          opacity: openSlug ? 1 : 0,
+          pointerEvents: openSlug ? "auto" : "none",
+          transition: "opacity 220ms cubic-bezier(0.4, 0, 0.2, 1)",
+        }}
+        className="fixed inset-x-0 bottom-0 top-[var(--header-height,140px)] z-[9990] bg-foreground/[0.18] backdrop-blur-[2px]"
+      />
+
       <ul
         role="menubar"
         aria-label="Shop categories"
