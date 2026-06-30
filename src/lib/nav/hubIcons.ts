@@ -11,6 +11,7 @@ import {
   Stars,
   type LucideIcon,
 } from "lucide-react";
+import foodAsset from "@/assets/food.png.asset.json";
 import jesterAsset from "@/assets/jester.png.asset.json";
 import partyPopperAsset from "@/assets/party-popper.png.asset.json";
 import pumpkinAsset from "@/assets/pumpkin.png.asset.json";
@@ -21,6 +22,7 @@ export const HUB_NAV_IMAGES: Record<string, string> = {
   costumes: jesterAsset.url,
   "party-supplies": partyPopperAsset.url,
   seasonal: pumpkinAsset.url,
+  "shop-by-color": foodAsset.url,
 };
 
 export const HUB_ICONS: Record<string, LucideIcon> = {
