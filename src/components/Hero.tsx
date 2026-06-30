@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
 import heroBackToSchool from "@/assets/hero-back-to-school-static.jpg";
+import heroBackToSchoolVideo from "@/assets/hero-back-to-school-v2.mp4.asset.json";
 
 type HeroCardProps = {
   href: string;
@@ -86,12 +87,14 @@ const Hero = () => {
               cta="Shop Back to School"
               backgroundClass="bg-[#0d3b2e]"
             >
-              <img
-                src={heroBackToSchool}
-                alt="Back to School — party supplies and balloons"
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
+              <video
+                src={heroBackToSchoolVideo.url}
+                poster={heroBackToSchool}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
                 className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
             </HeroCard>
