@@ -1,9 +1,8 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
-import heroBackToSchool from "@/assets/hero-back-to-school.jpg";
-import heroBackToSchoolVideo from "@/assets/hero-back-to-school.mp4.asset.json";
+import heroBackToSchool from "@/assets/hero-back-to-school-static.jpg";
 
 type HeroCardProps = {
   href: string;
@@ -22,32 +21,6 @@ const mediaMotion =
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-function useAutoplayVideo() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = true;
-    v.defaultMuted = true;
-    v.playsInline = true;
-    v.setAttribute("muted", "");
-    v.setAttribute("playsinline", "");
-    v.setAttribute("webkit-playsinline", "");
-    const tryPlay = () => {
-      v.muted = true;
-      v.play().catch(() => {});
-    };
-    tryPlay();
-    v.addEventListener("canplay", tryPlay);
-    const onInter = () => tryPlay();
-    window.addEventListener("pointerdown", onInter, { once: true, passive: true });
-    return () => {
-      v.removeEventListener("canplay", tryPlay);
-      window.removeEventListener("pointerdown", onInter);
-    };
-  }, []);
-  return videoRef;
-}
 
 function HeroCta({
   children,
@@ -96,7 +69,6 @@ function HeroCard({
 
 const Hero = () => {
   const headingId = useId();
-  const videoRef = useAutoplayVideo();
 
   return (
     <section aria-labelledby={headingId} className="w-full bg-background">
@@ -106,7 +78,7 @@ const Hero = () => {
 
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
         <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]">
-          {/* Left: 4th of July · America 250 patriotic card */}
+          {/* Left: Back to School card */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
               href="/shop/themes-occasions"
@@ -114,16 +86,12 @@ const Hero = () => {
               cta="Shop Back to School"
               backgroundClass="bg-[#0d3b2e]"
             >
-              <video
-                ref={videoRef}
-                src={heroBackToSchoolVideo.url}
-                poster={heroBackToSchool}
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="auto"
-                aria-label="Back to School — party supplies and balloons"
+              <img
+                src={heroBackToSchool}
+                alt="Back to School — party supplies and balloons"
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
             </HeroCard>
