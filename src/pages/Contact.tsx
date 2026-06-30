@@ -4,6 +4,7 @@ import { z } from "zod";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { toast } from "@/components/ui/sonner";
+import StoreMap, { STORE_LOCATION, STORE_DIRECTIONS_URL } from "@/components/StoreMap";
 
 const HOURS = [
   { day: "Monday – Friday", time: "10:00 AM – 7:00 PM" },
@@ -11,11 +12,9 @@ const HOURS = [
   { day: "Sunday", time: "11:00 AM – 4:00 PM" },
 ];
 
-const ADDRESS_LINE_1 = "123 W Brandon Blvd";
-const ADDRESS_LINE_2 = "Brandon, FL 33511";
-const MAPS_QUERY = encodeURIComponent(`${ADDRESS_LINE_1}, ${ADDRESS_LINE_2}`);
-const MAPS_EMBED = `https://www.google.com/maps?q=${MAPS_QUERY}&output=embed`;
-const MAPS_DIRECTIONS = `https://www.google.com/maps/dir/?api=1&destination=${MAPS_QUERY}`;
+const ADDRESS_LINE_1 = STORE_LOCATION.addressLine1;
+const ADDRESS_LINE_2 = STORE_LOCATION.addressLine2;
+const MAPS_DIRECTIONS = STORE_DIRECTIONS_URL;
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Please enter your name").max(100),
@@ -234,14 +233,7 @@ const Contact = () => {
           </div>
 
           <div className="overflow-hidden rounded-3xl border border-foreground/10 shadow-sm">
-            <iframe
-              title="Party Planet location map"
-              src={MAPS_EMBED}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="h-[360px] w-full sm:h-[460px]"
-              allowFullScreen
-            />
+            <StoreMap className="h-[360px] w-full sm:h-[460px]" />
           </div>
         </section>
       </main>
