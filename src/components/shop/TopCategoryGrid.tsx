@@ -29,11 +29,13 @@ export type TopCategoryItem = {
   href: string;
 };
 
-const pickIcon = (name: string, slug: string): LucideIcon => {
+type IconValue = LucideIcon | { src: string; alt: string };
+
+const pickIcon = (name: string, slug: string): IconValue => {
   const k = `${name} ${slug}`.toLowerCase();
   if (k.includes("balloon")) return Sparkles;
   if (k.includes("birthday")) return Cake;
-  if (k.includes("costume")) return Ghost;
+  if (k.includes("costume")) return { src: pirateIcon, alt: "Costumes" };
   if (k.includes("season") || k.includes("holiday") || k.includes("christmas")) return Snowflake;
   if (k.includes("color")) return Palette;
   if (k.includes("theme") || k.includes("occasion")) return PartyPopper;
