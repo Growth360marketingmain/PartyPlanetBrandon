@@ -349,43 +349,29 @@ const BalloonBook = () => {
         </div>
       </div>
 
-      {/* Editorial gallery — large, image-forward layout */}
+      {/* Editorial gallery — show full images, never crop */}
       <main className="mx-auto w-full max-w-[1400px] px-4 md:px-8 py-12 md:py-20">
-        <div className="grid gap-8 md:gap-10 md:grid-cols-2 md:[grid-auto-flow:dense]">
+        <div className="grid gap-8 md:gap-10 md:grid-cols-2">
           {visible.map((s, idx) => {
-            // First card spans full width as a hero showcase
-            const isHero = idx === 0;
             return (
               <article
                 key={s.n}
-                className={`group relative flex flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-2xl hover:border-stone-300 ${
-                  isHero ? "md:col-span-2" : ""
-                }`}
+                className="group relative flex flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:border-stone-300"
                 style={{ animation: `fade-in 0.5s ease-out both`, animationDelay: `${idx * 40}ms` }}
               >
                 {/* Colored top accent bar */}
                 <div className={`h-1.5 w-full bg-gradient-to-r ${s.accent}`} />
 
-                <div className={isHero ? "grid md:grid-cols-[1.4fr_1fr]" : "flex flex-col"}>
-                  {/* Image — much larger, dominant focal point */}
-                  <button
-                    onClick={() => setLightbox(s)}
-                    className={`relative block w-full overflow-hidden bg-stone-100 ${
-                      isHero ? "aspect-[4/3] md:aspect-auto md:min-h-[520px]" : "aspect-[4/3]"
-                    }`}
-                    aria-label={`View ${s.title}`}
-                  >
+                <div className="flex flex-col">
+                  {/* Image — full bleed, no cropping */}
+                  <div className="relative block w-full bg-gradient-to-br from-stone-50 to-stone-100">
                     <img
                       src={s.image.url}
                       alt={s.title}
-                      className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.05]"
-                      loading={isHero ? "eager" : "lazy"}
+                      className="block h-auto w-full object-contain"
+                      loading={idx < 2 ? "eager" : "lazy"}
                       decoding="async"
                     />
-                    {/* Hover hint */}
-                    <span className="pointer-events-none absolute bottom-4 right-4 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-900 opacity-0 shadow-lg transition group-hover:opacity-100">
-                      Tap to enlarge
-                    </span>
                     {s.starts && (
                       <span
                         className={`absolute left-4 top-4 rounded-full bg-gradient-to-br ${s.accent} px-3 py-1.5 text-[11px] font-black uppercase tracking-wide text-stone-900 shadow-lg`}
@@ -393,21 +379,17 @@ const BalloonBook = () => {
                         {s.starts}
                       </span>
                     )}
-                  </button>
+                  </div>
 
                   {/* Body */}
-                  <div className={`flex flex-1 flex-col p-6 md:p-8 ${isHero ? "md:justify-center" : ""}`}>
+                  <div className="flex flex-1 flex-col p-6 md:p-8">
                     <div className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-stone-500">
                       {s.emoji} {s.eyebrow}
                     </div>
-                    <h2 className={`mt-2 font-black leading-[1.05] tracking-tight text-stone-900 ${
-                      isHero ? "text-3xl md:text-4xl" : "text-2xl"
-                    }`}>
+                    <h2 className="mt-2 text-2xl md:text-3xl font-black leading-[1.05] tracking-tight text-stone-900">
                       {s.title}
                     </h2>
-                    <p className={`mt-3 leading-relaxed text-stone-600 ${
-                      isHero ? "text-base md:text-lg" : "text-[14.5px]"
-                    }`}>
+                    <p className="mt-3 text-[14.5px] md:text-base leading-relaxed text-stone-600">
                       {s.body}
                     </p>
 
