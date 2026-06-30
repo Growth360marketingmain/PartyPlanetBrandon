@@ -182,11 +182,25 @@ export const GroupedShopNavBar = () => {
     const handleReposition = () => positionFor(openSlug);
 
     window.addEventListener("resize", handleReposition);
-    window.addEventListener("scroll", handleReposition, { passive: true });
 
     return () => {
       window.removeEventListener("resize", handleReposition);
-      window.removeEventListener("scroll", handleReposition);
+    };
+  }, [openSlug]);
+
+  // Lock page scroll while the mega menu is open so scrolling inside the
+  // panel does not shift the page underneath.
+  useEffect(() => {
+    if (!openSlug) return;
+    const { body } = document;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const prevOverflow = body.style.overflow;
+    const prevPaddingRight = body.style.paddingRight;
+    body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) body.style.paddingRight = `${scrollbarWidth}px`;
+    return () => {
+      body.style.overflow = prevOverflow;
+      body.style.paddingRight = prevPaddingRight;
     };
   }, [openSlug]);
 
@@ -464,6 +478,7 @@ function HubPanel({
         top: position.top,
         left: position.left,
         width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
+        maxHeight: `calc(100vh - ${position.top + 24}px)`,
         transitionProperty: "opacity, transform, visibility",
         transitionDuration: isOpen ? "320ms" : "180ms",
         transitionTimingFunction: isOpen
@@ -476,7 +491,7 @@ function HubPanel({
         visibility: isOpen ? "visible" : "hidden",
         willChange: "opacity, transform",
       }}
-      className="fixed z-[9999] overflow-visible rounded-[2rem] border border-black/[0.06] bg-white shadow-[0_34px_90px_-36px_rgba(15,23,42,0.38),0_10px_30px_-18px_rgba(15,23,42,0.16)] ring-1 ring-black/[0.025]"
+      className="fixed z-[9999] flex flex-col overflow-hidden rounded-[2rem] border border-black/[0.06] bg-white shadow-[0_34px_90px_-36px_rgba(15,23,42,0.38),0_10px_30px_-18px_rgba(15,23,42,0.16)] ring-1 ring-black/[0.025]"
     >
       {/* Caret pointing to active trigger */}
       <span
@@ -484,7 +499,11 @@ function HubPanel({
         style={{ left: position.caret }}
         className="pointer-events-none absolute -top-[7px] -ml-[7px] h-3.5 w-3.5 rotate-45 rounded-[3px] border-l border-t border-black/[0.06] bg-white"
       />
-      {hub && <HubPanelBody hub={hub} onClose={onClose} />}
+      {hub && (
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+          <HubPanelBody hub={hub} onClose={onClose} />
+        </div>
+      )}
     </div>
   );
 }
