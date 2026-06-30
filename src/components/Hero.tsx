@@ -2,8 +2,8 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
-import heroAmerica250 from "@/assets/hero-america-250.jpg";
-import heroAmerica250Video from "@/assets/hero-america-250.mp4.asset.json";
+import heroBackToSchool from "@/assets/hero-back-to-school.jpg";
+import heroBackToSchoolVideo from "@/assets/hero-back-to-school.mp4.asset.json";
 
 type HeroCardProps = {
   href: string;
@@ -109,21 +109,21 @@ const Hero = () => {
           {/* Left: 4th of July · America 250 patriotic card */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
-              href="/shop/themes-occasions/patriotic"
-              label="Shop 4th of July · Patriotic collection"
-              cta="Shop 4th of July"
-              backgroundClass="bg-[#0a1330]"
+              href="/shop/themes-occasions"
+              label="Shop Back to School party supplies and balloons"
+              cta="Shop Back to School"
+              backgroundClass="bg-[#0d3b2e]"
             >
               <video
                 ref={videoRef}
-                src={heroAmerica250Video.url}
-                poster={heroAmerica250}
+                src={heroBackToSchoolVideo.url}
+                poster={heroBackToSchool}
                 autoPlay
                 loop
                 muted
                 playsInline
                 preload="auto"
-                aria-label="America 250 — 4th of July · Patriotic collection"
+                aria-label="Back to School — party supplies and balloons"
                 className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
             </HeroCard>
