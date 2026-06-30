@@ -58,10 +58,10 @@ const BalloonMenu = () => {
               Call (813) 324-7325
             </a>
             <Link
-              to="/balloon-book"
+              to="/shop/balloons/bouquets"
               className="inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-white/80 px-6 py-3 text-[12px] font-bold uppercase tracking-[0.16em] text-foreground backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:bg-white"
             >
-              Build a Custom Bouquet
+              Shop Bouquets
             </Link>
           </div>
         </div>
