@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   EmbeddedCheckoutProvider,
   EmbeddedCheckout,
 } from "@stripe/react-stripe-js";
-import { Loader2, Lock, CreditCard } from "lucide-react";
+import { Loader2, CreditCard } from "lucide-react";
 import { getStripe } from "@/lib/stripe";
 
 interface Props {
@@ -12,19 +12,9 @@ interface Props {
 }
 
 export const StripePaymentForm = ({ clientSecret, amountDisplay }: Props) => {
-  const [error, setError] = useState<string | null>(null);
-
   const options = useMemo(() => {
     return { fetchClientSecret: async () => clientSecret };
   }, [clientSecret]);
-
-  if (error) {
-    return (
-      <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
-        <p className="text-[13px] font-medium text-badge-red">{error}</p>
-      </div>
-    );
-  }
 
   if (!clientSecret) {
     return (
