@@ -694,7 +694,7 @@ function TileGrid({
   const accent = accentForHub(hub.slug);
 
   return (
-    <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       {publicTiles.map((tile) => {
         const Icon = subcategoryIcon(parentSlug ?? hub.slug, tile.slug);
         const href = parentSlug
@@ -703,7 +703,11 @@ function TileGrid({
         const count = formatCount(tile.descendant_product_count);
 
         return (
-          <li key={tile.slug}>
+          <li
+            key={tile.slug}
+            className="animate-fade-in opacity-0 [animation-fill-mode:forwards]"
+            style={{ animationDelay: `${Math.min(publicTiles.indexOf(tile), 12) * 22}ms` }}
+          >
             <Link
               to={href}
               onClick={onClose}
@@ -711,16 +715,20 @@ function TileGrid({
                 ["--accent-tint" as any]: accent.tint,
                 ["--accent-ring" as any]: accent.ring,
               }}
-              className="group/tile flex min-h-[4.25rem] items-center gap-3 rounded-2xl border border-black/[0.045] bg-white px-3 py-3 shadow-[0_8px_20px_-18px_rgba(15,23,42,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-ring)] hover:bg-[var(--accent-tint)] hover:shadow-[0_16px_30px_-24px_rgba(15,23,42,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group/tile relative flex min-h-[4.25rem] items-center gap-3 overflow-hidden rounded-2xl border border-black/[0.045] bg-white px-3 py-3 shadow-[0_8px_20px_-18px_rgba(15,23,42,0.45)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[var(--accent-ring)] hover:bg-[var(--accent-tint)] hover:shadow-[0_18px_34px_-22px_rgba(15,23,42,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/60 to-transparent opacity-0 transition-all duration-700 ease-out group-hover/tile:left-[120%] group-hover/tile:opacity-100"
+              />
+              <span
                 style={{ backgroundColor: accent.tint, color: accent.ink }}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl transition-all duration-200 group-hover/tile:scale-105 group-hover/tile:shadow-sm"
+                className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl transition-all duration-300 group-hover/tile:scale-110 group-hover/tile:rotate-[-4deg] group-hover/tile:shadow-md"
               >
                 <Icon className="h-[17px] w-[17px]" strokeWidth={2.2} aria-hidden="true" />
               </span>
 
-              <span className="min-w-0 flex-1">
+              <span className="relative min-w-0 flex-1">
                 <span className="block text-[13px] font-extrabold leading-4 tracking-[-0.01em] text-foreground line-clamp-2">
                   {cleanName(tile.name)}
                 </span>
