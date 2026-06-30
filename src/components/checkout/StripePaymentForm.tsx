@@ -1,5 +1,5 @@
 import { type FormEvent, useMemo, useState } from "react";
-import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
+import { CardElement, Elements, useElements, useStripe } from "@stripe/react-stripe-js";
 import { Loader2, CreditCard, AlertCircle } from "lucide-react";
 import { getStripe } from "@/lib/stripe";
 
@@ -9,7 +9,15 @@ interface Props {
   returnUrl: string;
 }
 
-const StripeCardForm = ({ amountDisplay, returnUrl }: { amountDisplay: string; returnUrl: string }) => {
+const StripeCardForm = ({
+  clientSecret,
+  amountDisplay,
+  returnUrl,
+}: {
+  clientSecret: string;
+  amountDisplay: string;
+  returnUrl: string;
+}) => {
   const stripe = useStripe();
   const elements = useElements();
   const [processing, setProcessing] = useState(false);
@@ -22,20 +30,14 @@ const StripeCardForm = ({ amountDisplay, returnUrl }: { amountDisplay: string; r
     setProcessing(true);
     setError(null);
 
-    const { error: submitError } = await elements.submit();
-    if (submitError) {
-      setError(submitError.message ?? "Please check your payment details.");
-      setProcessing(false);
-      return;
-    }
+    const card = elements.getElement(CardElement);
+    if (!card) return;
 
-    const { error: confirmError } = await stripe.confirmPayment({
-      elements,
-      confirmParams: { return_url: returnUrl },
-      redirect: "if_required",
+    const { error: confirmError, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+      payment_method: { card },
     });
 
-    if (confirmError) {
+    if (confirmError || paymentIntent?.status !== "succeeded") {
       setError(confirmError.message ?? "Payment failed. Please try another card.");
       setProcessing(false);
       return;
@@ -46,7 +48,22 @@ const StripeCardForm = ({ amountDisplay, returnUrl }: { amountDisplay: string; r
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <PaymentElement />
+      <div className="rounded-xl border border-header-border bg-white px-4 py-4 shadow-sm">
+        <CardElement
+          options={{
+            hidePostalCode: false,
+            style: {
+              base: {
+                fontSize: "16px",
+                color: "#1f2937",
+                fontFamily: "Inter, system-ui, sans-serif",
+                "::placeholder": { color: "#9ca3af" },
+              },
+              invalid: { color: "#dc2626" },
+            },
+          }}
+        />
+      </div>
       {error && (
         <div className="flex gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-700">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -72,13 +89,6 @@ export const StripePaymentForm = ({ clientSecret, amountDisplay, returnUrl }: Pr
   const options = useMemo(() => {
     return {
       clientSecret,
-      appearance: {
-        theme: "stripe" as const,
-        variables: {
-          borderRadius: "12px",
-          fontFamily: "Inter, system-ui, sans-serif",
-        },
-      },
     };
   }, [clientSecret]);
 
@@ -105,7 +115,7 @@ export const StripePaymentForm = ({ clientSecret, amountDisplay, returnUrl }: Pr
       </div>
       <div className="px-5 py-5">
         <Elements stripe={getStripe()} options={options}>
-          <StripeCardForm amountDisplay={amountDisplay} returnUrl={returnUrl} />
+          <StripeCardForm clientSecret={clientSecret} amountDisplay={amountDisplay} returnUrl={returnUrl} />
         </Elements>
       </div>
     </div>
