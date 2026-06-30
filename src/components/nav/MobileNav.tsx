@@ -653,7 +653,9 @@ function CategoryLevel({
 
       {children.length > 0 ? (
         <>
-          <SectionLabel>Categories</SectionLabel>
+          <div className="px-4">
+            <SectionLabel>Categories</SectionLabel>
+          </div>
           <ul className="divide-y divide-foreground/[0.06] border-y border-foreground/[0.06]">
             {children.map((child) => {
               const childChain = [...chain, child.slug];
