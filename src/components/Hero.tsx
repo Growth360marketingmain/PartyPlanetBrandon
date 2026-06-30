@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
 import heroBackToSchool from "@/assets/hero-back-to-school-static.jpg";
+import heroBackToSchoolVideo from "@/assets/hero-back-to-school-v2.mp4.asset.json";
 
 type HeroCardProps = {
   href: string;
