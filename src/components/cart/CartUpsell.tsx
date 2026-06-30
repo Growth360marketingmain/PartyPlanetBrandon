@@ -1,7 +1,7 @@
-import { Plus } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Plus, Settings2 } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import type { Product } from "@/lib/woo";
-import { useCart } from "@/lib/woo";
+import { useCart, isBouquetProduct } from "@/lib/woo";
 
 interface CartUpsellProps {
   products: Product[];
@@ -10,6 +10,7 @@ interface CartUpsellProps {
 
 export const CartUpsell = ({ products, title = "Frequently added with your order" }: CartUpsellProps) => {
   const { addItem } = useCart();
+  const navigate = useNavigate();
   if (!products.length) return null;
   return (
     <div className="rounded-[12px] bg-white p-3 ring-1 ring-black/[0.06]">
@@ -19,6 +20,7 @@ export const CartUpsell = ({ products, title = "Frequently added with your order
       <div className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
         {products.map((product) => {
           const price = product.salePrice ?? product.price;
+          const isBouquet = isBouquetProduct(product);
           return (
             <div
               key={product.id}
@@ -48,24 +50,37 @@ export const CartUpsell = ({ products, title = "Frequently added with your order
                 <span className="text-[13px] font-bold text-sage tabular-nums">
                   ${price.toFixed(2)}
                 </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    addItem({
-                      productId: product.id,
-                      slug: product.slug,
-                      name: product.name,
-                      image: product.images[0],
-                      price,
-                      category: product.category,
-                      categorySlugs: product.categorySlugs,
-                    })
-                  }
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-colors hover:bg-foreground/90"
-                  aria-label={`Add ${product.name} to cart`}
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
+                {isBouquet ? (
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/product/${product.slug}`)}
+                    className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-foreground px-2.5 text-[11px] font-semibold text-background transition-colors hover:bg-foreground/90"
+                    aria-label={`Customize ${product.name}`}
+                    title="Bouquets must be customized before adding"
+                  >
+                    <Settings2 className="h-3 w-3" />
+                    Customize
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addItem({
+                        productId: product.id,
+                        slug: product.slug,
+                        name: product.name,
+                        image: product.images[0],
+                        price,
+                        category: product.category,
+                        categorySlugs: product.categorySlugs,
+                      })
+                    }
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-colors hover:bg-foreground/90"
+                    aria-label={`Add ${product.name} to cart`}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
             </div>
           );
