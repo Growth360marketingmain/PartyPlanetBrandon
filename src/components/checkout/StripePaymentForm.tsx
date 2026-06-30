@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { Loader2, CreditCard, AlertCircle } from "lucide-react";
 import { getStripe } from "@/lib/stripe";
@@ -15,7 +15,7 @@ const StripeCardForm = ({ amountDisplay, returnUrl }: { amountDisplay: string; r
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!stripe || !elements || processing) return;
 
