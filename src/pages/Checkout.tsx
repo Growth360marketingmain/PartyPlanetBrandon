@@ -23,6 +23,7 @@ import {
   useCart,
   useFulfillment,
   useUpsellProducts,
+  bouquetNeedsCustomization,
 } from "@/lib/woo";
 import CartUpsell from "@/components/cart/CartUpsell";
 import { Input } from "@/components/ui/input";
