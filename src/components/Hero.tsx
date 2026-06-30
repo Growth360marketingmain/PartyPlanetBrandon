@@ -87,12 +87,14 @@ const Hero = () => {
               cta="Shop Back to School"
               backgroundClass="bg-[#0d3b2e]"
             >
-              <img
-                src={heroBackToSchool}
-                alt="Back to School — party supplies and balloons"
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
+              <video
+                src={heroBackToSchoolVideo.url}
+                poster={heroBackToSchool}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
                 className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
             </HeroCard>
