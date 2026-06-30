@@ -90,8 +90,12 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
   const isSearching = trimmedQuery.length > 0 && stack.length === 0;
   const levelKey = getLevelKey(stack, isSearching);
 
+  // Show ALL top-level hubs (type + occasion) so every category is reachable.
   const topCategories = useMemo(
-    () => topsByModeIn(catalog, "type"),
+    () => [
+      ...topsByModeIn(catalog, "type"),
+      ...topsByModeIn(catalog, "occasion"),
+    ],
     [catalog],
   );
 
