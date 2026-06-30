@@ -187,6 +187,16 @@ type DeliveryQuote = {
 
 type DeliverySlot = { value: string; label: string; available: boolean };
 
+type Reservation = {
+  id: string;
+  windowLabel: string;
+  deliveryDate: string;
+  windowStart: string;
+  addressKey: string;
+  priceCents: number;
+  miles: number;
+};
+
 type PaymentState = {
   orderId: number;
   orderNumber: string;
@@ -245,6 +255,7 @@ const Checkout = () => {
   );
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [payment, setPayment] = useState<PaymentState | null>(null);
+  const [reservation, setReservation] = useState<Reservation | null>(null);
 
   // Live shipping rates (Shippo)
   const [shippingRates, setShippingRates] = useState<ShippoRate[]>([]);
@@ -262,6 +273,19 @@ const Checkout = () => {
       setShippingRates([]);
     }
   }, [addressKey, isShip, shippingAddressKey]);
+
+  // Invalidate the delivery reservation if any of its inputs changed.
+  useEffect(() => {
+    if (!reservation) return;
+    if (
+      reservation.addressKey !== addressKey ||
+      reservation.deliveryDate !== form.deliveryDate ||
+      reservation.windowStart !== form.deliveryTime ||
+      !isDelivery
+    ) {
+      setReservation(null);
+    }
+  }, [reservation, addressKey, form.deliveryDate, form.deliveryTime, isDelivery]);
 
   // Persist form to localStorage on change
   useEffect(() => {
@@ -563,7 +587,7 @@ const Checkout = () => {
     const returnUrl = `${window.location.origin}/order-confirmation?ref=${encodeURIComponent(reference)}`;
 
     // Reserve the local-delivery slot first so we don't double-book.
-    if (isDelivery) {
+    if (isDelivery && !reservation) {
       const { data: reserveData, error: reserveError } = await supabase.functions.invoke(
         "delivery-reserve",
         {
@@ -594,6 +618,25 @@ const Checkout = () => {
         setSubmitting(false);
         return;
       }
+      // Successful reservation — show confirmation step before payment.
+      const id = String((reserveData as any)?.id ?? "");
+      const label = String((reserveData as any)?.windowLabel ?? windowLabel);
+      setReservation({
+        id,
+        windowLabel: label,
+        deliveryDate: form.deliveryDate,
+        windowStart: form.deliveryTime,
+        addressKey,
+        priceCents: quote!.priceCents,
+        miles: quote!.miles,
+      });
+      setSubmitting(false);
+      requestAnimationFrame(() => {
+        document
+          .querySelector('[data-section="reservation-confirm"]')
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      return;
     }
 
     saveLastOrder({
