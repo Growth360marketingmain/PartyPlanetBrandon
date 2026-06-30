@@ -30,6 +30,8 @@ import cakeAsset from "@/assets/birthday-cake.png.asset.json";
 const cakeIcon = cakeAsset.url;
 import discoAsset from "@/assets/disco-ball.png.asset.json";
 const discoIcon = discoAsset.url;
+import balloonsAsset from "@/assets/balloons.png.asset.json";
+const balloonsIcon = balloonsAsset.url;
 import { useLiveWooCategories } from "@/lib/woo/useLiveWooCategories";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +46,7 @@ type IconValue = LucideIcon | { src: string; alt: string };
 
 const pickIcon = (name: string, slug: string): IconValue => {
   const k = `${name} ${slug}`.toLowerCase();
-  if (k.includes("balloon")) return Sparkles;
+  if (k.includes("balloon")) return { src: balloonsIcon, alt: "Balloons" };
   if (k.includes("birthday")) return { src: cakeIcon, alt: "Birthdays" };
   if (k.includes("costume")) return { src: pirateIcon, alt: "Costumes" };
   if (k.includes("party supply") || k.includes("party-supplies") || k.includes("supplies")) return { src: partyIcon, alt: "Party Supplies" };
