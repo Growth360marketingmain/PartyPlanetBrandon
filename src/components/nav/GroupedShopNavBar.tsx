@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 
-import { iconForHub, accentForHub, type HubAccent } from "@/lib/nav/hubIcons";
+import { iconForHub, accentForHub, HUB_NAV_IMAGES, type HubAccent } from "@/lib/nav/hubIcons";
 import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import { decodeEntities } from "@/lib/woo/decodeEntities";
 import {
@@ -293,6 +293,7 @@ function HubTrigger({
 }) {
   const hasChildren = hub.children.some(isPublicNode);
   const Icon = iconForHub(hub.slug);
+  const imageOverride = HUB_NAV_IMAGES[hub.slug.toLowerCase()];
   const decodedName = cleanName(hub.name);
   const accent: HubAccent = accentForHub(hub.slug, index);
 
@@ -320,10 +321,21 @@ function HubTrigger({
         }`}
       >
         <span
-          style={{ backgroundColor: accent.dot, color: "#ffffff" }}
-          className="grid h-5 w-5 place-items-center rounded-full shadow-[0_2px_6px_-2px_rgba(15,23,42,0.35)] transition-transform duration-200 group-hover:scale-110"
+          style={{ backgroundColor: imageOverride ? "transparent" : accent.dot, color: "#ffffff" }}
+          className={`grid h-5 w-5 place-items-center rounded-full transition-transform duration-200 group-hover:scale-110 ${
+            imageOverride ? "" : "shadow-[0_2px_6px_-2px_rgba(15,23,42,0.35)]"
+          }`}
         >
-          <Icon className="h-3 w-3" strokeWidth={2.4} aria-hidden="true" />
+          {imageOverride ? (
+            <img
+              src={imageOverride}
+              alt=""
+              aria-hidden="true"
+              className="h-5 w-5 object-contain"
+            />
+          ) : (
+            <Icon className="h-3 w-3" strokeWidth={2.4} aria-hidden="true" />
+          )}
         </span>
 
         <span>{decodedName}</span>
