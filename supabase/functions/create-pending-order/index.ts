@@ -163,29 +163,24 @@ Deno.serve(async (req) => {
       if (amount < 50) return json({ error: "Order total too low for payment" }, 400);
 
       const returnUrlWithOrder = appendParam(body.payment.returnUrl, "woo", String(order.id));
-      const sessionReturnUrl = `${returnUrlWithOrder}${returnUrlWithOrder.includes("?") ? "&" : "?"}session_id={CHECKOUT_SESSION_ID}`;
       const stripe = createStripeClient(body.payment.environment);
-      const session = await stripe.checkout.sessions.create({
-        line_items: [{
-          price_data: {
-            currency: String(order.currency ?? "USD").toLowerCase(),
-            product_data: { name: `Party Planet order #${orderNumber}` },
-            unit_amount: amount,
-          },
-          quantity: 1,
-        }],
-        mode: "payment",
-        ui_mode: "embedded_page",
-        return_url: sessionReturnUrl,
-        ...(body.contact.email && { customer_email: body.contact.email }),
-        payment_intent_data: {
-          description: `Party Planet order #${orderNumber}`,
-          metadata: { woo_order_id: String(order.id), order_number: orderNumber },
+      const intent = await stripe.paymentIntents.create({
+        amount,
+        currency: String(order.currency ?? "USD").toLowerCase(),
+        ...(body.contact.email && { receipt_email: body.contact.email }),
+        description: `Party Planet order #${orderNumber}`,
+        automatic_payment_methods: {
+          enabled: true,
+          allow_redirects: "never",
         },
-        metadata: { woo_order_id: String(order.id), order_number: orderNumber },
+        metadata: {
+          woo_order_id: String(order.id),
+          order_number: orderNumber,
+          fulfillment: body.fulfillment,
+        },
       });
 
-      paymentClientSecret = session.client_secret ?? null;
+      paymentClientSecret = intent.client_secret ?? null;
       paymentReturnUrl = returnUrlWithOrder;
     }
 
