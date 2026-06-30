@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import balloonAsset from "@/assets/balloon.png.asset.json";
+import cakeAsset from "@/assets/cake.png.asset.json";
 import discoBallAsset from "@/assets/disco-ball.png.asset.json";
 import foodAsset from "@/assets/food.png.asset.json";
 import jesterAsset from "@/assets/jester.png.asset.json";
@@ -22,6 +23,7 @@ import pumpkinAsset from "@/assets/pumpkin.png.asset.json";
  *  rendered instead of the lucide icon for that hub. */
 export const HUB_NAV_IMAGES: Record<string, string> = {
   balloons: balloonAsset.url,
+  birthdays: cakeAsset.url,
   costumes: jesterAsset.url,
   "party-supplies": partyPopperAsset.url,
   seasonal: pumpkinAsset.url,
