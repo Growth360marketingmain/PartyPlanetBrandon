@@ -163,7 +163,7 @@ Deno.serve(async (req) => {
       if (amount < 50) return json({ error: "Order total too low for payment" }, 400);
 
       const returnUrlWithOrder = appendParam(body.payment.returnUrl, "woo", String(order.id));
-      const sessionReturnUrl = appendParam(returnUrlWithOrder, "session_id", "{CHECKOUT_SESSION_ID}");
+      const sessionReturnUrl = `${returnUrlWithOrder}${returnUrlWithOrder.includes("?") ? "&" : "?"}session_id={CHECKOUT_SESSION_ID}`;
       const stripe = createStripeClient(body.payment.environment);
       const session = await stripe.checkout.sessions.create({
         line_items: [{
