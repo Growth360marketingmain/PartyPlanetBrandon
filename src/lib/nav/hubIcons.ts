@@ -23,6 +23,7 @@ import pumpkinAsset from "@/assets/pumpkin.png.asset.json";
  *  rendered instead of the lucide icon for that hub. */
 export const HUB_NAV_IMAGES: Record<string, string> = {
   balloons: balloonAsset.url,
+  birthdays: cakeAsset.url,
   costumes: jesterAsset.url,
   "party-supplies": partyPopperAsset.url,
   seasonal: pumpkinAsset.url,
