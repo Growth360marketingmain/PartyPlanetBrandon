@@ -11,6 +11,7 @@ import {
   Stars,
   type LucideIcon,
 } from "lucide-react";
+import balloonAsset from "@/assets/balloon.png.asset.json";
 import discoBallAsset from "@/assets/disco-ball.png.asset.json";
 import foodAsset from "@/assets/food.png.asset.json";
 import jesterAsset from "@/assets/jester.png.asset.json";
@@ -20,6 +21,7 @@ import pumpkinAsset from "@/assets/pumpkin.png.asset.json";
 /** Optional image overrides for hub nav icons. When set, this image is
  *  rendered instead of the lucide icon for that hub. */
 export const HUB_NAV_IMAGES: Record<string, string> = {
+  balloons: balloonAsset.url,
   costumes: jesterAsset.url,
   "party-supplies": partyPopperAsset.url,
   seasonal: pumpkinAsset.url,
