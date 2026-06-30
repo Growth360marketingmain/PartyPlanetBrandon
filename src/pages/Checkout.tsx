@@ -1049,6 +1049,61 @@ const Checkout = () => {
                       onDate={(v) => set("deliveryDate", v)}
                       onTime={(v) => set("deliveryTime", v)}
                     />
+
+                    {reservation && (
+                      <section
+                        data-section="reservation-confirm"
+                        className="relative overflow-hidden rounded-[16px] bg-sage-soft/40 p-5 sm:p-6 ring-1 ring-sage/30"
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-sage-foreground">
+                            <CheckCircle2 className="h-4.5 w-4.5" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <h2 className="text-[15px] font-bold text-foreground">
+                              Delivery window reserved
+                            </h2>
+                            <p className="mt-0.5 text-[12.5px] text-foreground/70">
+                              We're holding this window for you. Complete payment next to confirm the order.
+                            </p>
+                            <dl className="mt-3 grid gap-1.5 text-[12.5px]">
+                              <div className="flex justify-between gap-3">
+                                <dt className="text-foreground/60">Date</dt>
+                                <dd className="font-semibold text-foreground">
+                                  {format(parseISO(reservation.deliveryDate), "EEE, MMM d, yyyy")}
+                                </dd>
+                              </div>
+                              <div className="flex justify-between gap-3">
+                                <dt className="text-foreground/60">Window</dt>
+                                <dd className="font-semibold text-foreground">{reservation.windowLabel}</dd>
+                              </div>
+                              <div className="flex justify-between gap-3">
+                                <dt className="text-foreground/60">Distance</dt>
+                                <dd className="font-semibold text-foreground">{reservation.miles.toFixed(1)} mi</dd>
+                              </div>
+                              <div className="flex justify-between gap-3">
+                                <dt className="text-foreground/60">Delivery fee</dt>
+                                <dd className="font-semibold text-foreground tabular-nums">
+                                  ${(reservation.priceCents / 100).toFixed(2)}
+                                </dd>
+                              </div>
+                            </dl>
+                            <ul className="mt-3 grid gap-1 text-[11.5px] text-foreground/65">
+                              <li>1. Continue to secure payment to confirm the order.</li>
+                              <li>2. You'll get an email confirmation with your delivery details.</li>
+                              <li>3. Our team will text you the morning of delivery with an ETA.</li>
+                            </ul>
+                            <button
+                              type="button"
+                              onClick={() => setReservation(null)}
+                              className="mt-3 text-[12px] font-semibold text-foreground/70 underline-offset-2 hover:text-foreground hover:underline"
+                            >
+                              Change date or window
+                            </button>
+                          </div>
+                        </div>
+                      </section>
+                    )}
                   </>
                 )}
 
@@ -1181,7 +1236,11 @@ const Checkout = () => {
                     disabled={submitting}
                     className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {submitting ? "Redirecting…" : "Continue to payment"}
+                    {submitting
+                      ? "Working…"
+                      : isDelivery && !reservation
+                        ? "Reserve delivery window"
+                        : "Continue to payment"}
                     <ArrowRight className="h-4 w-4" />
                   </button>
                   {submitError && (
