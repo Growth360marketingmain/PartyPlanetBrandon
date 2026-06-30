@@ -24,6 +24,8 @@ import partyAsset from "@/assets/party.png.asset.json";
 const partyIcon = partyAsset.url;
 import wreathAsset from "@/assets/wreath.png.asset.json";
 const wreathIcon = wreathAsset.url;
+import cutleryAsset from "@/assets/cutlery.png.asset.json";
+const cutleryIcon = cutleryAsset.url;
 import { useLiveWooCategories } from "@/lib/woo/useLiveWooCategories";
 import { cn } from "@/lib/utils";
 
@@ -44,7 +46,7 @@ const pickIcon = (name: string, slug: string): IconValue => {
   if (k.includes("party supply") || k.includes("party-supplies") || k.includes("supplies")) return { src: partyIcon, alt: "Party Supplies" };
   if (k.includes("season") || k.includes("holiday") || k.includes("christmas")) return { src: wreathIcon, alt: "Seasonal" };
   if (k.includes("color")) return Palette;
-  if (k.includes("theme") || k.includes("occasion")) return PartyPopper;
+  if (k.includes("theme") || k.includes("occasion")) return { src: cutleryIcon, alt: "Themes & Occasions" };
   if (k.includes("kid") || k.includes("baby")) return Baby;
   if (k.includes("women") || k.includes("men") || k.includes("apparel")) return Shirt;
   if (k.includes("gift")) return Gift;
