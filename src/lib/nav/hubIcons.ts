@@ -9,7 +9,6 @@ import {
   Sparkles,
   Wand2,
   Stars,
-  VenetianMask,
   type LucideIcon,
 } from "lucide-react";
 
