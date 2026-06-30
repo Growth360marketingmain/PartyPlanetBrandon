@@ -190,8 +190,6 @@ type DeliverySlot = { value: string; label: string; available: boolean };
 type PaymentState = {
   orderId: number;
   orderNumber: string;
-  customerEmail: string;
-  returnUrl: string;
   clientSecret: string;
   total: number;
 };
@@ -668,8 +666,6 @@ const Checkout = () => {
       setPayment({
         orderId,
         orderNumber: String((data as any).orderNumber ?? orderId),
-        customerEmail: form.email,
-        returnUrl: String((data as any).returnUrl ?? `${returnUrl}&woo=${orderId}`),
         clientSecret,
         total: Number((data as any).total ?? total),
       });
