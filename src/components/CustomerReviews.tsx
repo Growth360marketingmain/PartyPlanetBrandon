@@ -1,7 +1,6 @@
 import { ArrowUpRight, Star } from "lucide-react";
-
-import { reviews, reviewsAggregate } from "@/data/reviews";
 import { useDragScroll } from "@/hooks/useDragScroll";
+import { useGoogleReviews } from "@/hooks/useGoogleReviews";
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -31,6 +30,7 @@ const StarsRow = ({ value }: { value: number }) => (
 
 export function CustomerReviews() {
   const { scrollerRef, dragHandlers } = useDragScroll();
+  const { aggregate: reviewsAggregate, reviews } = useGoogleReviews();
 
   return (
     <section
