@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 export const HUB_ICONS: Record<string, LucideIcon> = {
-  costumes: VenetianMask,
+  costumes: Drama,
   "party-supplies": PartyPopper,
   seasonal: CalendarHeart,
   "shop-by-color": Palette,
