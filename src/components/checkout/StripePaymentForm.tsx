@@ -1,19 +1,85 @@
-import { useMemo } from "react";
-import {
-  EmbeddedCheckoutProvider,
-  EmbeddedCheckout,
-} from "@stripe/react-stripe-js";
-import { Loader2, CreditCard } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
+import { Loader2, CreditCard, AlertCircle } from "lucide-react";
 import { getStripe } from "@/lib/stripe";
 
 interface Props {
   clientSecret: string;
   amountDisplay: string;
+  returnUrl: string;
 }
 
-export const StripePaymentForm = ({ clientSecret, amountDisplay }: Props) => {
+const StripeCardForm = ({ amountDisplay, returnUrl }: { amountDisplay: string; returnUrl: string }) => {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!stripe || !elements || processing) return;
+
+    setProcessing(true);
+    setError(null);
+
+    const { error: submitError } = await elements.submit();
+    if (submitError) {
+      setError(submitError.message ?? "Please check your payment details.");
+      setProcessing(false);
+      return;
+    }
+
+    const { error: confirmError } = await stripe.confirmPayment({
+      elements,
+      confirmParams: { return_url: returnUrl },
+      redirect: "if_required",
+    });
+
+    if (confirmError) {
+      setError(confirmError.message ?? "Payment failed. Please try another card.");
+      setProcessing(false);
+      return;
+    }
+
+    window.location.assign(returnUrl);
+  };
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      <PaymentElement />
+      {error && (
+        <div className="flex gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-700">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+      <button
+        type="submit"
+        disabled={!stripe || !elements || processing}
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-[14px] font-bold text-background shadow-sm transition hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+        {processing ? "Processing payment…" : `Pay ${amountDisplay}`}
+      </button>
+      <p className="text-center text-[11.5px] text-foreground/55">
+        Test mode: use 4242 4242 4242 4242, any future date, and any CVC.
+      </p>
+    </form>
+  );
+};
+
+export const StripePaymentForm = ({ clientSecret, amountDisplay, returnUrl }: Props) => {
   const options = useMemo(() => {
-    return { fetchClientSecret: async () => clientSecret };
+    return {
+      clientSecret,
+      appearance: {
+        theme: "stripe" as const,
+        variables: {
+          borderRadius: "12px",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      },
+    };
   }, [clientSecret]);
 
   if (!clientSecret) {
@@ -38,9 +104,9 @@ export const StripePaymentForm = ({ clientSecret, amountDisplay }: Props) => {
         </span>
       </div>
       <div className="px-5 py-5">
-        <EmbeddedCheckoutProvider stripe={getStripe()} options={options}>
-          <EmbeddedCheckout />
-        </EmbeddedCheckoutProvider>
+        <Elements stripe={getStripe()} options={options}>
+          <StripeCardForm amountDisplay={amountDisplay} returnUrl={returnUrl} />
+        </Elements>
       </div>
     </div>
   );
