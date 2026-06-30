@@ -18,6 +18,7 @@ import {
   Wand2,
   type LucideIcon,
 } from "lucide-react";
+import pirateIcon from "@/assets/pirate.png";
 import { useLiveWooCategories } from "@/lib/woo/useLiveWooCategories";
 import { cn } from "@/lib/utils";
 
