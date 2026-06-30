@@ -182,11 +182,25 @@ export const GroupedShopNavBar = () => {
     const handleReposition = () => positionFor(openSlug);
 
     window.addEventListener("resize", handleReposition);
-    window.addEventListener("scroll", handleReposition, { passive: true });
 
     return () => {
       window.removeEventListener("resize", handleReposition);
-      window.removeEventListener("scroll", handleReposition);
+    };
+  }, [openSlug]);
+
+  // Lock page scroll while the mega menu is open so scrolling inside the
+  // panel does not shift the page underneath.
+  useEffect(() => {
+    if (!openSlug) return;
+    const { body } = document;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const prevOverflow = body.style.overflow;
+    const prevPaddingRight = body.style.paddingRight;
+    body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) body.style.paddingRight = `${scrollbarWidth}px`;
+    return () => {
+      body.style.overflow = prevOverflow;
+      body.style.paddingRight = prevPaddingRight;
     };
   }, [openSlug]);
 
