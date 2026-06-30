@@ -21,32 +21,6 @@ const mediaMotion =
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-function useAutoplayVideo() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = true;
-    v.defaultMuted = true;
-    v.playsInline = true;
-    v.setAttribute("muted", "");
-    v.setAttribute("playsinline", "");
-    v.setAttribute("webkit-playsinline", "");
-    const tryPlay = () => {
-      v.muted = true;
-      v.play().catch(() => {});
-    };
-    tryPlay();
-    v.addEventListener("canplay", tryPlay);
-    const onInter = () => tryPlay();
-    window.addEventListener("pointerdown", onInter, { once: true, passive: true });
-    return () => {
-      v.removeEventListener("canplay", tryPlay);
-      window.removeEventListener("pointerdown", onInter);
-    };
-  }, []);
-  return videoRef;
-}
 
 function HeroCta({
   children,
