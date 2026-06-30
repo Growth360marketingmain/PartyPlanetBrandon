@@ -370,7 +370,7 @@ function MobileNavHeader({
 
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <div className="px-5 pb-2 pt-5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/50">
+    <div className="px-1 pb-2 pt-6 text-[10.5px] font-bold uppercase tracking-[0.18em] text-foreground/55">
       {children}
     </div>
   );
