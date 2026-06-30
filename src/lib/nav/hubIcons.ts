@@ -11,6 +11,13 @@ import {
   Stars,
   type LucideIcon,
 } from "lucide-react";
+import jesterAsset from "@/assets/jester.png.asset.json";
+
+/** Optional image overrides for hub nav icons. When set, this image is
+ *  rendered instead of the lucide icon for that hub. */
+export const HUB_NAV_IMAGES: Record<string, string> = {
+  costumes: jesterAsset.url,
+};
 
 export const HUB_ICONS: Record<string, LucideIcon> = {
   costumes: Drama,
