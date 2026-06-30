@@ -290,7 +290,7 @@ function MobileNavHeader({
 
   return (
     <div
-      className="relative z-10 border-b border-foreground/8 bg-white"
+      className="relative z-10 border-b border-black/[0.05] bg-white/85 backdrop-blur supports-[backdrop-filter]:bg-white/75"
       style={{ paddingTop: "env(safe-area-inset-top)" }}
     >
       <div className="flex h-16 items-center justify-between gap-2 px-4">
@@ -299,7 +299,7 @@ function MobileNavHeader({
             type="button"
             onClick={onBack}
             aria-label={`Back to ${previousLabel}`}
-            className="-ml-2 flex h-10 min-w-0 items-center gap-1 rounded-full px-2 text-[13px] font-medium text-foreground/70 transition-colors active:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2"
+            className="-ml-1 inline-flex h-10 min-w-0 items-center gap-1 rounded-full border border-black/[0.06] bg-white px-3 text-[13px] font-semibold text-foreground/75 shadow-[0_4px_14px_-10px_rgba(15,23,42,0.45)] transition-all active:scale-[0.98] active:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2"
           >
             <ChevronLeft className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span className="max-w-[140px] truncate">{previousLabel}</span>
@@ -316,7 +316,7 @@ function MobileNavHeader({
         )}
 
         {hasStack && currentCategory && (
-          <span className="absolute left-1/2 max-w-[55%] -translate-x-1/2 truncate text-center font-display text-[16px] font-semibold tracking-tight text-foreground">
+          <span className="absolute left-1/2 max-w-[55%] -translate-x-1/2 truncate text-center font-display text-[17px] font-bold tracking-tight text-foreground">
             {currentCategory.name}
           </span>
         )}
@@ -325,14 +325,14 @@ function MobileNavHeader({
           type="button"
           onClick={onClose}
           aria-label="Close menu"
-          className="-mr-1 flex h-10 w-10 items-center justify-center rounded-full text-foreground/60 transition-colors active:bg-foreground/[0.05] active:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2"
+          className="-mr-1 grid h-10 w-10 place-items-center rounded-full border border-black/[0.06] bg-white text-foreground/65 shadow-[0_4px_14px_-10px_rgba(15,23,42,0.45)] transition-all active:scale-[0.95] active:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2"
         >
           <X className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
 
       {!hasStack && (
-        <div className="px-4 pb-4 pt-1">
+        <div className="px-4 pb-4 pt-0">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -342,21 +342,21 @@ function MobileNavHeader({
           >
             <Search
               aria-hidden
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/45"
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-sage"
             />
             <input
               type="search"
               value={query}
               onChange={(e) => onQueryChange(e.target.value)}
-              placeholder="Search products, themes, colors…"
-              className="h-11 w-full rounded-xl bg-[#F4F4F2] pl-10 pr-10 text-[14px] text-foreground placeholder:text-foreground/45 focus:outline-none focus:ring-2 focus:ring-foreground/30"
+              placeholder="Search balloons, themes, colors…"
+              className="h-12 w-full rounded-full border border-black/[0.06] bg-white pl-11 pr-11 text-[14px] font-medium text-foreground shadow-[0_6px_18px_-14px_rgba(15,23,42,0.55)] placeholder:text-foreground/45 focus:border-sage/40 focus:outline-none focus:ring-2 focus:ring-sage/20"
             />
             {query && (
               <button
                 type="button"
                 onClick={onClearSearch}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-foreground/45 active:bg-foreground/[0.08] active:text-foreground"
+                className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-foreground/[0.06] text-foreground/55 active:bg-foreground/[0.12] active:text-foreground"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
