@@ -18,7 +18,6 @@ import Cart from "./pages/Cart.tsx";
 import Checkout from "./pages/Checkout.tsx";
 import OrderConfirmation from "./pages/OrderConfirmation.tsx";
 import NotFound from "./pages/NotFound.tsx";
-import Auth from "./pages/Auth.tsx";
 import About from "./pages/About.tsx";
 import ColorChart from "./pages/ColorChart.tsx";
 import Contact from "./pages/Contact.tsx";
@@ -73,7 +72,6 @@ const App = () => (
             <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/order-confirmation" element={<OrderConfirmation />} />
-            <Route path="/auth" element={<Auth />} />
             <Route path="/about" element={<About />} />
             <Route path="/color-chart" element={<ColorChart />} />
             <Route path="/contact" element={<Contact />} />
