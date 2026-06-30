@@ -23,6 +23,7 @@ import {
   useCart,
   useFulfillment,
   useUpsellProducts,
+  bouquetNeedsCustomization,
 } from "@/lib/woo";
 import CartUpsell from "@/components/cart/CartUpsell";
 import { Input } from "@/components/ui/input";
@@ -497,6 +498,15 @@ const Checkout = () => {
     e.preventDefault();
     if (items.length === 0) return;
     setSubmitError(null);
+    const unconfigured = items.filter(bouquetNeedsCustomization);
+    if (unconfigured.length > 0) {
+      setSubmitError(
+        `Please customize your bouquet${unconfigured.length > 1 ? "s" : ""} before placing the order: ${unconfigured
+          .map((i) => `"${i.name}"`)
+          .join(", ")}`,
+      );
+      return;
+    }
     const schema = isPickup ? pickupSchema : isShip ? shipSchema : shippingSchema;
     const result = schema.safeParse(form);
     if (!result.success) {

@@ -1,7 +1,12 @@
-import { ShoppingBag, X, Truck } from "lucide-react";
+import { ShoppingBag, X, Truck, AlertCircle, Settings2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { useCart, useUpsellProducts, useLiveStock } from "@/lib/woo";
+import {
+  useCart,
+  useUpsellProducts,
+  useLiveStock,
+  bouquetNeedsCustomization,
+} from "@/lib/woo";
 import CartLineItem from "./CartLineItem";
 import CartUpsell from "./CartUpsell";
 
@@ -11,8 +16,11 @@ export const CartDrawer = () => {
   // Subscribe to realtime stock for every product currently in the cart.
   const live = useLiveStock(items.map((i) => Number(i.productId)).filter(Number.isFinite));
   const upsells = useUpsellProducts(items, 6);
+  const unconfiguredBouquets = items.filter(bouquetNeedsCustomization);
+  const hasUnconfigured = unconfiguredBouquets.length > 0;
 
   const handleCheckout = () => {
+    if (hasUnconfigured) return;
     close();
     navigate("/checkout");
   };
@@ -89,10 +97,32 @@ export const CartDrawer = () => {
               <p className="mb-3 text-[12px] text-foreground/60">
                 Shipping & taxes calculated at checkout.
               </p>
+              {hasUnconfigured && (
+                <div className="mb-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-[12.5px] text-amber-900">
+                  <p className="flex items-start gap-2 font-semibold">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    Customize your bouquet before checkout
+                  </p>
+                  <ul className="mt-2 space-y-1.5">
+                    {unconfiguredBouquets.map((it) => (
+                      <li key={`${it.productId}-${it.variantSummary ?? ""}`}>
+                        <Link
+                          to={`/product/${it.slug}`}
+                          onClick={close}
+                          className="inline-flex items-center gap-1 font-semibold text-amber-900 underline"
+                        >
+                          <Settings2 className="h-3 w-3" /> Customize "{it.name}"
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={handleCheckout}
-                className="flex h-12 w-full items-center justify-center rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90"
+                disabled={hasUnconfigured}
+                className="flex h-12 w-full items-center justify-center rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Checkout
               </button>
