@@ -33,7 +33,7 @@ import { saveLastOrder } from "@/lib/woo/order-confirmation";
 import StripePaymentForm from "@/components/checkout/StripePaymentForm";
 import ShippingRatesPicker, { type ShippoRate } from "@/components/checkout/ShippingRatesPicker";
 import PaymentTestModeBanner from "@/components/PaymentTestModeBanner";
-import { isPaymentsConfigured } from "@/lib/stripe";
+import { getStripeEnvironment, isPaymentsConfigured } from "@/lib/stripe";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -190,7 +190,7 @@ type DeliverySlot = { value: string; label: string; available: boolean };
 type PaymentState = {
   orderId: number;
   orderNumber: string;
-  customerEmail: string;
+  clientSecret: string;
   returnUrl: string;
   total: number;
 };
@@ -649,12 +649,17 @@ const Checkout = () => {
               }
             : undefined,
           notes: form.notes || undefined,
+          payment: {
+            environment: getStripeEnvironment(),
+            returnUrl,
+          },
         },
       });
       const orderId = Number((data as any)?.orderId);
-      if (error || !Number.isFinite(orderId) || (data as any)?.error) {
+      const clientSecret = String((data as any)?.clientSecret ?? "");
+      if (error || !Number.isFinite(orderId) || !clientSecret || (data as any)?.error) {
         setSubmitError(
-          (data as any)?.error ?? "We couldn't start your order. Please try again or call the store.",
+          (data as any)?.error ?? "We couldn't start secure payment. Please try again or call the store.",
         );
         setSubmitting(false);
         return;
@@ -662,8 +667,8 @@ const Checkout = () => {
       setPayment({
         orderId,
         orderNumber: String((data as any).orderNumber ?? orderId),
-        customerEmail: form.email,
-        returnUrl: `${window.location.origin}/order-confirmation?ref=${encodeURIComponent(reference)}&woo=${orderId}`,
+        clientSecret,
+        returnUrl: String((data as any).returnUrl ?? returnUrl),
         total: Number((data as any).total ?? total),
       });
       setSubmitting(false);
@@ -700,10 +705,9 @@ const Checkout = () => {
               </p>
               <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
                 <StripePaymentForm
-                  orderId={payment.orderId}
-                  customerEmail={payment.customerEmail}
-                  returnUrl={payment.returnUrl}
+                  clientSecret={payment.clientSecret}
                   amountDisplay={`$${payment.total.toFixed(2)}`}
+                  returnUrl={payment.returnUrl}
                 />
                 <aside className="space-y-3">
                   <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
