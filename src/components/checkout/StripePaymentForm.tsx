@@ -147,13 +147,6 @@ const InnerForm = ({ returnUrl, amountDisplay }: { returnUrl: string; amountDisp
     setSubmitting(true);
     setError(null);
 
-    const { error: submitError } = await elements.submit();
-    if (submitError) {
-      setError(submitError.message ?? "Please review your payment details.");
-      setSubmitting(false);
-      return;
-    }
-
     const { error: confirmError } = await stripe.confirmPayment({
       elements,
       confirmParams: { return_url: returnUrl },
