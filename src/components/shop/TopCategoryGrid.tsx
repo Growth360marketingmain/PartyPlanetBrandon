@@ -26,6 +26,8 @@ import wreathAsset from "@/assets/wreath.png.asset.json";
 const wreathIcon = wreathAsset.url;
 import cutleryAsset from "@/assets/cutlery.png.asset.json";
 const cutleryIcon = cutleryAsset.url;
+import cakeAsset from "@/assets/birthday-cake.png.asset.json";
+const cakeIcon = cakeAsset.url;
 import { useLiveWooCategories } from "@/lib/woo/useLiveWooCategories";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +43,7 @@ type IconValue = LucideIcon | { src: string; alt: string };
 const pickIcon = (name: string, slug: string): IconValue => {
   const k = `${name} ${slug}`.toLowerCase();
   if (k.includes("balloon")) return Sparkles;
-  if (k.includes("birthday")) return Cake;
+  if (k.includes("birthday")) return { src: cakeIcon, alt: "Birthdays" };
   if (k.includes("costume")) return { src: pirateIcon, alt: "Costumes" };
   if (k.includes("party supply") || k.includes("party-supplies") || k.includes("supplies")) return { src: partyIcon, alt: "Party Supplies" };
   if (k.includes("season") || k.includes("holiday") || k.includes("christmas")) return { src: wreathIcon, alt: "Seasonal" };
