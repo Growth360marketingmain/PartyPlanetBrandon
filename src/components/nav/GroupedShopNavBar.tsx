@@ -213,16 +213,16 @@ export const GroupedShopNavBar = () => {
       onMouseEnter={clearTimers}
       onMouseLeave={scheduleClose}
     >
-      {/* Premium scrim that fades in behind the panel */}
+      {/* Soft scrim behind the panel — pointer-events disabled so it never
+          interferes with the hover bridge between trigger and panel. Outside
+          clicks are handled by the global pointerdown listener. */}
       <div
         aria-hidden="true"
-        onMouseEnter={scheduleClose}
         style={{
           opacity: openSlug ? 1 : 0,
-          pointerEvents: openSlug ? "auto" : "none",
-          transition: "opacity 220ms cubic-bezier(0.4, 0, 0.2, 1)",
+          transition: "opacity 200ms cubic-bezier(0.4, 0, 0.2, 1)",
         }}
-        className="fixed inset-x-0 bottom-0 top-[var(--header-height,140px)] z-[9990] bg-foreground/[0.18] backdrop-blur-[2px]"
+        className="pointer-events-none fixed inset-x-0 bottom-0 top-0 z-[9990] bg-foreground/[0.14]"
       />
 
       <ul
