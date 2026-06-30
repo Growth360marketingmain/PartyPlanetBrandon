@@ -441,19 +441,17 @@ const Checkout = () => {
   };
 
   // Refresh slot availability whenever the delivery date changes (and quote is valid).
-  useEffect(() => {
-    if (isPickup || !quoteValid || !form.deliveryDate) return;
-    let cancelled = false;
-    setSlotsLoading(true);
-    // functions.invoke doesn't pass query params on GET — call the function URL directly.
-    const base = import.meta.env.VITE_SUPABASE_URL as string;
-    const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
-    fetch(`${base}/functions/v1/delivery-slots?date=${form.deliveryDate}`, {
-      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
-    })
-      .then((r) => r.json())
-      .then((data) => {
-        if (cancelled) return;
+  const loadSlots = useCallback(
+    async (date: string, signal?: { cancelled: boolean }) => {
+      const base = import.meta.env.VITE_SUPABASE_URL as string;
+      const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+      try {
+        const res = await fetch(
+          `${base}/functions/v1/delivery-slots?date=${date}`,
+          { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } },
+        );
+        const data = await res.json();
+        if (signal?.cancelled) return;
         if (Array.isArray(data?.slots)) {
           setSlots(
             data.slots.map((s: any) => ({
@@ -462,22 +460,67 @@ const Checkout = () => {
               available: !!s.available,
             })),
           );
-          // Clear selection if no longer available
-          const stillOk = data.slots.find(
-            (s: any) => s.start === form.deliveryTime && s.available,
-          );
-          if (form.deliveryTime && !stillOk) {
-            setForm((f) => ({ ...f, deliveryTime: "" }));
-          }
+          setForm((f) => {
+            if (!f.deliveryTime) return f;
+            const stillOk = data.slots.find(
+              (s: any) => s.start === f.deliveryTime && s.available,
+            );
+            if (!stillOk) {
+              // Slot got booked by someone else — drop selection + reservation.
+              setReservation(null);
+              toast({
+                title: "Delivery window unavailable",
+                description:
+                  "That window was just booked by another customer. Please pick a different one.",
+                variant: "destructive",
+              });
+              return { ...f, deliveryTime: "" };
+            }
+            return f;
+          });
         }
-      })
-      .catch(() => undefined)
-      .finally(() => !cancelled && setSlotsLoading(false));
+      } catch {
+        /* ignore */
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (isPickup || !quoteValid || !form.deliveryDate) return;
+    const signal = { cancelled: false };
+    setSlotsLoading(true);
+    loadSlots(form.deliveryDate, signal).finally(() => {
+      if (!signal.cancelled) setSlotsLoading(false);
+    });
     return () => {
-      cancelled = true;
+      signal.cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form.deliveryDate, quoteValid, isPickup]);
+  }, [form.deliveryDate, quoteValid, isPickup, loadSlots]);
+
+  // Realtime: refresh slots when any booking changes for this date so
+  // windows reserved by other shoppers disable instantly.
+  useEffect(() => {
+    if (isPickup || !quoteValid || !form.deliveryDate) return;
+    const channel = supabase
+      .channel(`delivery-slots-${form.deliveryDate}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "delivery_bookings",
+          filter: `delivery_date=eq.${form.deliveryDate}`,
+        },
+        () => {
+          loadSlots(form.deliveryDate);
+        },
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [form.deliveryDate, quoteValid, isPickup, loadSlots]);
 
   const applyCoupon = async () => {
     const code = promoInput.trim();
