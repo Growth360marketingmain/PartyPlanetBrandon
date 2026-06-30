@@ -191,6 +191,7 @@ type PaymentState = {
   orderId: number;
   orderNumber: string;
   clientSecret: string;
+  returnUrl: string;
   total: number;
 };
 
@@ -667,6 +668,7 @@ const Checkout = () => {
         orderId,
         orderNumber: String((data as any).orderNumber ?? orderId),
         clientSecret,
+        returnUrl: String((data as any).returnUrl ?? returnUrl),
         total: Number((data as any).total ?? total),
       });
       setSubmitting(false);
@@ -705,6 +707,7 @@ const Checkout = () => {
                 <StripePaymentForm
                   clientSecret={payment.clientSecret}
                   amountDisplay={`$${payment.total.toFixed(2)}`}
+                  returnUrl={payment.returnUrl}
                 />
                 <aside className="space-y-3">
                   <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
