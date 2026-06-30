@@ -36,6 +36,11 @@ import {
   topsByModeIn,
   useHydratedCatalog,
 } from "@/lib/woo/useWooCategories";
+import {
+  HUB_NAV_IMAGES,
+  accentForHub,
+  iconForHub,
+} from "@/lib/nav/hubIcons";
 
 type Trigger = "hamburger" | "pill" | "tab";
 
@@ -47,6 +52,20 @@ const QUICK_LINKS: Array<{ label: string; href: string }> = [
   { label: "Custom Balloon Bouquets", href: "/balloon-bouquet-builder" },
   { label: "Shop by Color", href: "/color-chart" },
   { label: "All Products", href: "/shop" },
+];
+
+// Top categories that look best as the prominent 2-col grid tiles.
+const GRID_PRIORITY = [
+  "balloons",
+  "costumes",
+  "party-supplies",
+  "tableware",
+  "birthdays",
+  "seasonal",
+  "themes-occasions",
+  "themes-and-occasions",
+  "themes",
+  "shop-by-color",
 ];
 
 function getLevelKey(stack: Category[], isSearching: boolean) {
