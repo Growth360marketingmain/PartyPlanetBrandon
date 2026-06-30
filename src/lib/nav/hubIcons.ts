@@ -11,6 +11,7 @@ import {
   Stars,
   type LucideIcon,
 } from "lucide-react";
+import balloonAsset from "@/assets/balloon.png.asset.json";
 import discoBallAsset from "@/assets/disco-ball.png.asset.json";
 import foodAsset from "@/assets/food.png.asset.json";
 import jesterAsset from "@/assets/jester.png.asset.json";
