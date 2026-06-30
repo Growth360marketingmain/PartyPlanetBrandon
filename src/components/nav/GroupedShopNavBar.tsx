@@ -444,7 +444,7 @@ function HubPanel({
 }: {
   hub: LiveWooNode | null;
   isOpen: boolean;
-  position: { left: number; top: number };
+  position: { left: number; top: number; caret: number };
   panelId: string;
   panelRef: React.MutableRefObject<HTMLDivElement | null>;
   onMouseEnter: () => void;
@@ -465,19 +465,25 @@ function HubPanel({
         left: position.left,
         width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
         transitionProperty: "opacity, transform, visibility",
-        transitionDuration: isOpen ? "240ms" : "160ms",
+        transitionDuration: isOpen ? "320ms" : "180ms",
         transitionTimingFunction: isOpen
-          ? "cubic-bezier(0.22, 1.4, 0.36, 1)"
+          ? "cubic-bezier(0.16, 1, 0.3, 1)"
           : "cubic-bezier(0.4, 0, 0.2, 1)",
-        transformOrigin: "top left",
+        transformOrigin: `${position.caret}px top`,
         opacity: isOpen ? 1 : 0,
-        transform: isOpen ? "translateY(0) scale(1)" : "translateY(-8px) scale(0.975)",
+        transform: isOpen ? "translateY(0) scale(1)" : "translateY(-10px) scale(0.97)",
         pointerEvents: isOpen ? "auto" : "none",
         visibility: isOpen ? "visible" : "hidden",
         willChange: "opacity, transform",
       }}
       className="fixed z-[9999] overflow-visible rounded-[2rem] border border-black/[0.06] bg-white shadow-[0_34px_90px_-36px_rgba(15,23,42,0.38),0_10px_30px_-18px_rgba(15,23,42,0.16)] ring-1 ring-black/[0.025]"
     >
+      {/* Caret pointing to active trigger */}
+      <span
+        aria-hidden="true"
+        style={{ left: position.caret }}
+        className="pointer-events-none absolute -top-[7px] -ml-[7px] h-3.5 w-3.5 rotate-45 rounded-[3px] border-l border-t border-black/[0.06] bg-white"
+      />
       {hub && <HubPanelBody hub={hub} onClose={onClose} />}
     </div>
   );
