@@ -149,7 +149,7 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
       <SheetContent
         side="left"
         aria-modal="true"
-        className="flex w-screen flex-col gap-0 overflow-hidden bg-white p-0 sm:max-w-[420px] [&>button]:hidden"
+        className="flex w-screen flex-col gap-0 overflow-hidden bg-[hsl(var(--footer-surface))] p-0 sm:max-w-[420px] [&>button]:hidden"
       >
         <VisuallyHidden>
           <SheetTitle>Browse Party Planet</SheetTitle>
