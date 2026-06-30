@@ -8,8 +8,8 @@ export const STORE_LOCATION = {
   name: "Party Planet",
   addressLine1: "939 Oakfield Dr",
   addressLine2: "Brandon, FL 33511",
-  lat: 27.9469,
-  lng: -82.3035,
+  lat: 27.934072,
+  lng: -82.296598,
   placeId: "ChIJMzmWV7vNwogRoC37byGXXLs",
 };
 
