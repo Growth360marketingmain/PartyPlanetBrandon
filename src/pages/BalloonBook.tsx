@@ -349,83 +349,102 @@ const BalloonBook = () => {
         </div>
       </div>
 
-      {/* Card grid */}
-      <main className="mx-auto w-full max-w-[1200px] px-4 md:px-6 py-12 md:py-16">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((s, idx) => (
-            <article
-              key={s.n}
-              className="group relative flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-2xl hover:border-stone-300"
-              style={{ animation: `fade-in 0.5s ease-out both`, animationDelay: `${idx * 40}ms` }}
-            >
-              {/* Colored top accent bar */}
-              <div className={`h-1.5 w-full bg-gradient-to-r ${s.accent}`} />
-
-              {/* Image */}
-              <button
-                onClick={() => setLightbox(s)}
-                className="relative block aspect-[4/5] w-full overflow-hidden bg-stone-100"
-                aria-label={`View ${s.title}`}
+      {/* Editorial gallery — large, image-forward layout */}
+      <main className="mx-auto w-full max-w-[1400px] px-4 md:px-8 py-12 md:py-20">
+        <div className="grid gap-8 md:gap-10 md:grid-cols-2 md:[grid-auto-flow:dense]">
+          {visible.map((s, idx) => {
+            // First card spans full width as a hero showcase
+            const isHero = idx === 0;
+            return (
+              <article
+                key={s.n}
+                className={`group relative flex flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-2xl hover:border-stone-300 ${
+                  isHero ? "md:col-span-2" : ""
+                }`}
+                style={{ animation: `fade-in 0.5s ease-out both`, animationDelay: `${idx * 40}ms` }}
               >
-                <img
-                  src={s.image.url}
-                  alt={s.title}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </button>
+                {/* Colored top accent bar */}
+                <div className={`h-1.5 w-full bg-gradient-to-r ${s.accent}`} />
 
-              {/* Body */}
-              <div className="flex flex-1 flex-col p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <h2 className="text-xl font-black leading-tight tracking-tight text-stone-900">
-                    {s.title}
-                  </h2>
-                  {s.starts && (
-                    <span
-                      className={`shrink-0 rounded-lg bg-gradient-to-br ${s.accent} px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-stone-900 shadow-sm`}
-                    >
-                      {s.starts}
-                    </span>
-                  )}
-                </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-stone-600 line-clamp-3">
-                  {s.body}
-                </p>
-
-                {s.tiers && (
-                  <div className="mt-4 rounded-xl border border-stone-200 bg-stone-50/60 p-1.5">
-                    <ul className="divide-y divide-stone-200">
-                      {s.tiers.map((t) => (
-                        <li
-                          key={t.label}
-                          className="flex items-center justify-between px-3 py-2.5"
-                        >
-                          <span className="text-[13px] font-medium text-stone-700">
-                            {t.label}
-                          </span>
-                          <span className="text-sm font-black tabular-nums text-stone-900">
-                            {t.price}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                <div className="mt-auto pt-5">
-                  <a
-                    href={`tel:${PHONE.replace(/[^\d]/g, "")}`}
-                    className="group/btn inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-stone-900 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-stone-800"
+                <div className={isHero ? "grid md:grid-cols-[1.4fr_1fr]" : "flex flex-col"}>
+                  {/* Image — much larger, dominant focal point */}
+                  <button
+                    onClick={() => setLightbox(s)}
+                    className={`relative block w-full overflow-hidden bg-stone-100 ${
+                      isHero ? "aspect-[4/3] md:aspect-auto md:min-h-[520px]" : "aspect-[4/3]"
+                    }`}
+                    aria-label={`View ${s.title}`}
                   >
-                    Book this build
-                    <ArrowRight className="h-3.5 w-3.5 transition group-hover/btn:translate-x-0.5" />
-                  </a>
+                    <img
+                      src={s.image.url}
+                      alt={s.title}
+                      className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.05]"
+                      loading={isHero ? "eager" : "lazy"}
+                      decoding="async"
+                    />
+                    {/* Hover hint */}
+                    <span className="pointer-events-none absolute bottom-4 right-4 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-stone-900 opacity-0 shadow-lg transition group-hover:opacity-100">
+                      Tap to enlarge
+                    </span>
+                    {s.starts && (
+                      <span
+                        className={`absolute left-4 top-4 rounded-full bg-gradient-to-br ${s.accent} px-3 py-1.5 text-[11px] font-black uppercase tracking-wide text-stone-900 shadow-lg`}
+                      >
+                        {s.starts}
+                      </span>
+                    )}
+                  </button>
+
+                  {/* Body */}
+                  <div className={`flex flex-1 flex-col p-6 md:p-8 ${isHero ? "md:justify-center" : ""}`}>
+                    <div className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-stone-500">
+                      {s.emoji} {s.eyebrow}
+                    </div>
+                    <h2 className={`mt-2 font-black leading-[1.05] tracking-tight text-stone-900 ${
+                      isHero ? "text-3xl md:text-4xl" : "text-2xl"
+                    }`}>
+                      {s.title}
+                    </h2>
+                    <p className={`mt-3 leading-relaxed text-stone-600 ${
+                      isHero ? "text-base md:text-lg" : "text-[14.5px]"
+                    }`}>
+                      {s.body}
+                    </p>
+
+                    {s.tiers && (
+                      <div className="mt-5 rounded-2xl border border-stone-200 bg-stone-50/60 p-1.5">
+                        <ul className="divide-y divide-stone-200">
+                          {s.tiers.map((t) => (
+                            <li
+                              key={t.label}
+                              className="flex items-center justify-between px-3.5 py-2.5"
+                            >
+                              <span className="text-[13px] font-medium text-stone-700">
+                                {t.label}
+                              </span>
+                              <span className="text-sm font-black tabular-nums text-stone-900">
+                                {t.price}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <div className="mt-auto pt-6">
+                      <a
+                        href={`tel:${PHONE.replace(/[^\d]/g, "")}`}
+                        className="group/btn inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-stone-900 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-stone-800"
+                      >
+                        Book this build
+                        <ArrowRight className="h-3.5 w-3.5 transition group-hover/btn:translate-x-0.5" />
+                      </a>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </main>
 
@@ -480,14 +499,14 @@ const BalloonBook = () => {
           </button>
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-2xl bg-white animate-scale-in"
+            className="relative max-h-[92vh] w-full max-w-6xl overflow-hidden rounded-2xl bg-white animate-scale-in"
           >
             <img
               src={lightbox.image.url}
               alt={lightbox.title}
-              className="max-h-[70vh] w-full object-contain bg-stone-100"
+              className="max-h-[80vh] w-full object-contain bg-stone-100"
             />
-            <div className="p-5">
+            <div className="p-6">
               <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-stone-500">
                 {lightbox.emoji} {lightbox.eyebrow}
               </div>
