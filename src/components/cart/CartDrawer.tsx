@@ -29,6 +29,7 @@ export const CartDrawer = () => {
     <Sheet open={isOpen} onOpenChange={(o) => (o ? null : close())}>
       <SheetContent
         side="right"
+        hideClose
         className="flex w-full max-w-md flex-col gap-0 bg-background p-0 sm:max-w-md"
       >
         <header className="flex items-center justify-between border-b border-header-border px-5 py-4">
