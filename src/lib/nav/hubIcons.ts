@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import jesterAsset from "@/assets/jester.png.asset.json";
 import partyPopperAsset from "@/assets/party-popper.png.asset.json";
+import pumpkinAsset from "@/assets/pumpkin.png.asset.json";
 
 /** Optional image overrides for hub nav icons. When set, this image is
  *  rendered instead of the lucide icon for that hub. */
