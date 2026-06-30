@@ -31,7 +31,7 @@ import {
  */
 
 const OPEN_DELAY = 70;
-const CLOSE_DELAY = 220;
+const CLOSE_DELAY = 180;
 const PANEL_MAX_WIDTH = 1320;
 const VIEWPORT_PAD = 18;
 const MAX_TOP_HUBS = 8;
@@ -70,7 +70,7 @@ export const GroupedShopNavBar = () => {
   const { tree, loading, error } = useLiveWooCategories();
 
   const [openSlug, setOpenSlug] = useState<string | null>(null);
-  const [panelPosition, setPanelPosition] = useState({ left: 16, top: 0 });
+  const [panelPosition, setPanelPosition] = useState({ left: 16, top: 0, caret: 32 });
 
   const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
@@ -113,7 +113,9 @@ export const GroupedShopNavBar = () => {
       left = VIEWPORT_PAD;
     }
 
-    setPanelPosition({ left, top: rect.bottom + 12 });
+    const triggerCenter = rect.left + rect.width / 2;
+    const caret = Math.min(Math.max(triggerCenter - left, 28), panelWidth - 28);
+    setPanelPosition({ left, top: rect.bottom + 14, caret });
   };
 
   const openMenu = (slug: string) => {
@@ -211,6 +213,18 @@ export const GroupedShopNavBar = () => {
       onMouseEnter={clearTimers}
       onMouseLeave={scheduleClose}
     >
+      {/* Premium scrim that fades in behind the panel */}
+      <div
+        aria-hidden="true"
+        onMouseEnter={scheduleClose}
+        style={{
+          opacity: openSlug ? 1 : 0,
+          pointerEvents: openSlug ? "auto" : "none",
+          transition: "opacity 220ms cubic-bezier(0.4, 0, 0.2, 1)",
+        }}
+        className="fixed inset-x-0 bottom-0 top-[var(--header-height,140px)] z-[9990] bg-foreground/[0.18] backdrop-blur-[2px]"
+      />
+
       <ul
         role="menubar"
         aria-label="Shop categories"
@@ -430,7 +444,7 @@ function HubPanel({
 }: {
   hub: LiveWooNode | null;
   isOpen: boolean;
-  position: { left: number; top: number };
+  position: { left: number; top: number; caret: number };
   panelId: string;
   panelRef: React.MutableRefObject<HTMLDivElement | null>;
   onMouseEnter: () => void;
@@ -451,19 +465,25 @@ function HubPanel({
         left: position.left,
         width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
         transitionProperty: "opacity, transform, visibility",
-        transitionDuration: isOpen ? "240ms" : "160ms",
+        transitionDuration: isOpen ? "320ms" : "180ms",
         transitionTimingFunction: isOpen
-          ? "cubic-bezier(0.22, 1.4, 0.36, 1)"
+          ? "cubic-bezier(0.16, 1, 0.3, 1)"
           : "cubic-bezier(0.4, 0, 0.2, 1)",
-        transformOrigin: "top left",
+        transformOrigin: `${position.caret}px top`,
         opacity: isOpen ? 1 : 0,
-        transform: isOpen ? "translateY(0) scale(1)" : "translateY(-8px) scale(0.975)",
+        transform: isOpen ? "translateY(0) scale(1)" : "translateY(-10px) scale(0.97)",
         pointerEvents: isOpen ? "auto" : "none",
         visibility: isOpen ? "visible" : "hidden",
         willChange: "opacity, transform",
       }}
       className="fixed z-[9999] overflow-visible rounded-[2rem] border border-black/[0.06] bg-white shadow-[0_34px_90px_-36px_rgba(15,23,42,0.38),0_10px_30px_-18px_rgba(15,23,42,0.16)] ring-1 ring-black/[0.025]"
     >
+      {/* Caret pointing to active trigger */}
+      <span
+        aria-hidden="true"
+        style={{ left: position.caret }}
+        className="pointer-events-none absolute -top-[7px] -ml-[7px] h-3.5 w-3.5 rotate-45 rounded-[3px] border-l border-t border-black/[0.06] bg-white"
+      />
       {hub && <HubPanelBody hub={hub} onClose={onClose} />}
     </div>
   );
@@ -674,7 +694,7 @@ function TileGrid({
   const accent = accentForHub(hub.slug);
 
   return (
-    <ul className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       {publicTiles.map((tile) => {
         const Icon = subcategoryIcon(parentSlug ?? hub.slug, tile.slug);
         const href = parentSlug
@@ -683,7 +703,11 @@ function TileGrid({
         const count = formatCount(tile.descendant_product_count);
 
         return (
-          <li key={tile.slug}>
+          <li
+            key={tile.slug}
+            className="animate-fade-in opacity-0 [animation-fill-mode:forwards]"
+            style={{ animationDelay: `${Math.min(publicTiles.indexOf(tile), 12) * 22}ms` }}
+          >
             <Link
               to={href}
               onClick={onClose}
@@ -691,16 +715,20 @@ function TileGrid({
                 ["--accent-tint" as any]: accent.tint,
                 ["--accent-ring" as any]: accent.ring,
               }}
-              className="group/tile flex min-h-[4.25rem] items-center gap-3 rounded-2xl border border-black/[0.045] bg-white px-3 py-3 shadow-[0_8px_20px_-18px_rgba(15,23,42,0.45)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-ring)] hover:bg-[var(--accent-tint)] hover:shadow-[0_16px_30px_-24px_rgba(15,23,42,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group/tile relative flex min-h-[4.25rem] items-center gap-3 overflow-hidden rounded-2xl border border-black/[0.045] bg-white px-3 py-3 shadow-[0_8px_20px_-18px_rgba(15,23,42,0.45)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[var(--accent-ring)] hover:bg-[var(--accent-tint)] hover:shadow-[0_18px_34px_-22px_rgba(15,23,42,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/60 to-transparent opacity-0 transition-all duration-700 ease-out group-hover/tile:left-[120%] group-hover/tile:opacity-100"
+              />
+              <span
                 style={{ backgroundColor: accent.tint, color: accent.ink }}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl transition-all duration-200 group-hover/tile:scale-105 group-hover/tile:shadow-sm"
+                className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl transition-all duration-300 group-hover/tile:scale-110 group-hover/tile:rotate-[-4deg] group-hover/tile:shadow-md"
               >
                 <Icon className="h-[17px] w-[17px]" strokeWidth={2.2} aria-hidden="true" />
               </span>
 
-              <span className="min-w-0 flex-1">
+              <span className="relative min-w-0 flex-1">
                 <span className="block text-[13px] font-extrabold leading-4 tracking-[-0.01em] text-foreground line-clamp-2">
                   {cleanName(tile.name)}
                 </span>
