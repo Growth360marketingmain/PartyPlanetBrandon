@@ -20,6 +20,7 @@ import pumpkinAsset from "@/assets/pumpkin.png.asset.json";
 export const HUB_NAV_IMAGES: Record<string, string> = {
   costumes: jesterAsset.url,
   "party-supplies": partyPopperAsset.url,
+  seasonal: pumpkinAsset.url,
 };
 
 export const HUB_ICONS: Record<string, LucideIcon> = {
