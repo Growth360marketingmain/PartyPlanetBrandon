@@ -21,6 +21,13 @@ export {
 } from "./useDbProducts";
 export { useLiveStock, type LiveStock } from "./useLiveStock";
 export {
+  isBouquetMeta,
+  isBouquetProduct,
+  isBouquetCartItem,
+  bouquetNeedsCustomization,
+  cartHasUnconfiguredBouquet,
+} from "./bouquet-helpers";
+export {
   isMylarBalloon,
   inflationTierForSize,
   inflationFeeForSize,
