@@ -22,6 +22,7 @@ export const HUB_NAV_IMAGES: Record<string, string> = {
   costumes: jesterAsset.url,
   "party-supplies": partyPopperAsset.url,
   seasonal: pumpkinAsset.url,
+  "shop-by-color": foodAsset.url,
 };
 
 export const HUB_ICONS: Record<string, LucideIcon> = {
