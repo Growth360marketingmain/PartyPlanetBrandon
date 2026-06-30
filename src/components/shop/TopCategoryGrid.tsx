@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import pirateAsset from "@/assets/pirate.png.asset.json";
 const pirateIcon = pirateAsset.url;
+import partyAsset from "@/assets/party.png.asset.json";
+const partyIcon = partyAsset.url;
 import { useLiveWooCategories } from "@/lib/woo/useLiveWooCategories";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +39,7 @@ const pickIcon = (name: string, slug: string): IconValue => {
   if (k.includes("balloon")) return Sparkles;
   if (k.includes("birthday")) return Cake;
   if (k.includes("costume")) return { src: pirateIcon, alt: "Costumes" };
+  if (k.includes("party supply") || k.includes("party-supplies") || k.includes("supplies")) return { src: partyIcon, alt: "Party Supplies" };
   if (k.includes("season") || k.includes("holiday") || k.includes("christmas")) return Snowflake;
   if (k.includes("color")) return Palette;
   if (k.includes("theme") || k.includes("occasion")) return PartyPopper;
