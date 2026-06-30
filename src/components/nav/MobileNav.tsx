@@ -429,33 +429,198 @@ function RootLevel({
   onDrillIn: (category: Category) => void;
   onPick: () => void;
 }) {
+  // Split top categories: priority items render as visual tiles, the rest
+  // fall through to a refined row list below.
+  const priority = categories.filter((c) => GRID_PRIORITY.includes(c.slug));
+  const seen = new Set(priority.map((c) => c.slug));
+  const ordered = [
+    ...GRID_PRIORITY.map((slug) => priority.find((c) => c.slug === slug)).filter(
+      Boolean,
+    ) as Category[],
+  ];
+  const tiles = ordered.slice(0, 6);
+  const tileSlugs = new Set(tiles.map((c) => c.slug));
+  const rest = categories.filter((c) => !tileSlugs.has(c.slug));
+
   return (
-    <nav aria-label="Browse" className="pb-4">
-      <SectionLabel>Shop</SectionLabel>
-      <ul className="divide-y divide-foreground/[0.06] border-y border-foreground/[0.06]">
-        {categories.map((cat) => {
+    <nav aria-label="Browse" className="px-4 pb-6 pt-4">
+      {/* Featured hero CTA */}
+      <Link
+        to="/balloon-bouquet-builder"
+        onClick={onPick}
+        className="group relative block overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,hsl(var(--sage)),hsl(var(--party-green-deep)))] p-5 text-white shadow-[0_18px_40px_-22px_hsl(var(--sage)/0.7)] active:scale-[0.99] transition-transform"
+      >
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-8 -top-10 h-40 w-40 rounded-full bg-white/15 blur-2xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-12 -left-6 h-32 w-32 rounded-full bg-gold/30 blur-2xl"
+        />
+        <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.15em]">
+          Most Loved
+        </span>
+        <h3 className="relative mt-2 font-display text-[22px] font-bold leading-tight tracking-tight">
+          Build a Custom<br />Balloon Bouquet
+        </h3>
+        <p className="relative mt-1 text-[12.5px] font-medium text-white/85">
+          Hand-tied, always inflated, ready today.
+        </p>
+        <span className="relative mt-3 inline-flex items-center gap-1 text-[12.5px] font-bold tracking-tight">
+          Start designing
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+        </span>
+      </Link>
+
+      {/* Top categories — visual tile grid */}
+      <SectionLabel>Shop by Category</SectionLabel>
+      <ul className="grid grid-cols-2 gap-3">
+        {tiles.map((cat, idx) => {
+          const accent = accentForHub(cat.slug, idx);
+          const img = HUB_NAV_IMAGES[cat.slug];
+          const Icon = iconForHub(cat.slug);
           const hasChildren = Boolean(cat.children?.length);
+          const body = (
+            <>
+              <div
+                className="relative grid h-14 w-14 place-items-center rounded-2xl"
+                style={{ background: accent.tint }}
+              >
+                {img ? (
+                  <img
+                    src={img}
+                    alt=""
+                    aria-hidden
+                    className="h-10 w-10 object-contain"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <Icon
+                    className="h-6 w-6"
+                    style={{ color: accent.ink }}
+                    aria-hidden
+                    strokeWidth={2}
+                  />
+                )}
+              </div>
+              <div className="mt-3 min-w-0">
+                <div className="truncate text-[14px] font-bold tracking-tight text-foreground">
+                  {cat.name}
+                </div>
+                {hasChildren && (
+                  <div className="mt-0.5 text-[11px] font-semibold text-foreground/45">
+                    {cat.children!.length} collections
+                  </div>
+                )}
+              </div>
+              <span
+                aria-hidden
+                className="pointer-events-none absolute right-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-foreground/[0.04] text-foreground/35"
+              >
+                <ChevronRight className="h-3 w-3" />
+              </span>
+            </>
+          );
+          const cls =
+            "group relative flex flex-col items-start rounded-3xl border border-black/[0.05] bg-white p-4 text-left shadow-[0_8px_22px_-18px_rgba(15,23,42,0.5)] transition-all active:scale-[0.98] active:shadow-[0_6px_16px_-14px_rgba(15,23,42,0.55)]";
           return (
             <li key={cat.slug}>
-              <ListRow
-                label={cat.name}
-                href={hasChildren ? undefined : categoryHref(cat.slug)}
-                onClick={hasChildren ? () => onDrillIn(cat) : undefined}
-                onPick={onPick}
-              />
+              {hasChildren ? (
+                <button
+                  type="button"
+                  onClick={() => onDrillIn(cat)}
+                  className={cls + " w-full"}
+                >
+                  {body}
+                </button>
+              ) : (
+                <Link to={categoryHref(cat.slug)} onClick={onPick} className={cls}>
+                  {body}
+                </Link>
+              )}
             </li>
           );
         })}
       </ul>
 
+      {/* Remaining categories as a refined card list */}
+      {rest.length > 0 && (
+        <>
+          <SectionLabel>More to explore</SectionLabel>
+          <ul className="overflow-hidden rounded-2xl border border-black/[0.05] bg-white shadow-[0_8px_22px_-20px_rgba(15,23,42,0.45)]">
+            {rest.map((cat, idx) => {
+              const accent = accentForHub(cat.slug, idx);
+              const Icon = iconForHub(cat.slug);
+              const hasChildren = Boolean(cat.children?.length);
+              const content = (
+                <>
+                  <span
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
+                    style={{ background: accent.tint }}
+                  >
+                    <Icon
+                      className="h-4 w-4"
+                      style={{ color: accent.ink }}
+                      aria-hidden
+                      strokeWidth={2.2}
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold text-foreground">
+                    {cat.name}
+                  </span>
+                  <ChevronRight
+                    className="h-4 w-4 shrink-0 text-foreground/35"
+                    aria-hidden
+                  />
+                </>
+              );
+              const cls =
+                "flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-foreground/[0.04]";
+              return (
+                <li
+                  key={cat.slug}
+                  className="border-t border-black/[0.04] first:border-t-0"
+                >
+                  {hasChildren ? (
+                    <button
+                      type="button"
+                      onClick={() => onDrillIn(cat)}
+                      className={cls}
+                    >
+                      {content}
+                    </button>
+                  ) : (
+                    <Link
+                      to={categoryHref(cat.slug)}
+                      onClick={onPick}
+                      className={cls}
+                    >
+                      {content}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      {/* Quick links — pastel pills */}
       <SectionLabel>Quick links</SectionLabel>
-      <ul className="divide-y divide-foreground/[0.06] border-y border-foreground/[0.06]">
+      <div className="flex flex-wrap gap-2">
         {QUICK_LINKS.map((q) => (
-          <li key={q.href}>
-            <ListRow label={q.label} href={q.href} onPick={onPick} emphasis />
-          </li>
+          <Link
+            key={q.href}
+            to={q.href}
+            onClick={onPick}
+            className="inline-flex h-10 items-center rounded-full border border-black/[0.06] bg-white px-4 text-[12.5px] font-semibold text-foreground/80 shadow-[0_4px_12px_-10px_rgba(15,23,42,0.45)] active:scale-[0.98] active:bg-foreground/[0.04]"
+          >
+            {q.label}
+          </Link>
         ))}
-      </ul>
+      </div>
     </nav>
   );
 }
