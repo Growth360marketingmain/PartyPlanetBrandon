@@ -443,7 +443,7 @@ function RootLevel({
   const rest = categories.filter((c) => !tileSlugs.has(c.slug));
 
   return (
-    <nav aria-label="Browse" className="px-4 pb-6 pt-4">
+    <nav aria-label="Browse" className="px-5 pb-6 pt-4">
       {/* Featured hero CTA */}
       <Link
         to="/balloon-bouquet-builder"
