@@ -182,7 +182,7 @@ export function WorkShowcase() {
           </div>
 
           <a
-            href={`https://www.instagram.com/${INSTAGRAM_HANDLE}/`}
+            href={INSTAGRAM_URL}
             target="_blank"
             rel="noreferrer"
             className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-foreground px-5 py-3 text-[13px] font-semibold text-background transition-colors hover:bg-sage hover:text-sage-foreground"
