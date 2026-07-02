@@ -170,7 +170,7 @@ export function WorkShowcase() {
               A continuous feed of the arches, garlands, and bouquets we're
               installing across Brandon and the Tampa bay — straight from
               <a
-                href={`https://www.instagram.com/${INSTAGRAM_HANDLE}/`}
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="ml-1 font-semibold text-foreground underline-offset-4 hover:underline"
