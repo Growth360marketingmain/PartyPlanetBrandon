@@ -24,7 +24,7 @@ const SHOP: LinkItem[] = [
 
 const HELP: LinkItem[] = [
   { label: "Contact", href: "/contact" },
-  { label: "Delivery Info", href: "/contact" },
+  { label: "Delivery", href: "/delivery" },
   { label: "Returns & Refunds", href: "/returns" },
   { label: "FAQs", href: "/contact" },
   { label: "About", href: "/about" },
