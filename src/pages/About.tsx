@@ -1,59 +1,54 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, MapPin, Phone } from "lucide-react";
+import { ArrowRight, HelpCircle, Phone, Mail, MapPin } from "lucide-react";
 
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import StoreMap, { STORE_LOCATION, STORE_DIRECTIONS_URL } from "@/components/StoreMap";
 
-import heroArchImg from "@/assets/about-hero-arch.jpg";
-import shopInteriorImg from "@/assets/about-shop-interior.jpg";
-import craftHandsImg from "@/assets/about-craft-hands.jpg";
-import bouquetImg from "@/assets/work/balloon-bouquet-gold.jpg";
-import blackGoldImg from "@/assets/work/balloon-black-gold.jpg";
-import wallImg from "@/assets/work/balloon-wall-sage.jpg";
-import babyShowerImg from "@/assets/work/balloon-baby-shower.jpg";
-import rainbowKidsImg from "@/assets/work/balloon-rainbow-kids.jpg";
+import storeMainImg from "@/assets/about/store-main.jpg";
+import gallery1Img from "@/assets/about/store-gallery-1.jpg";
+import gallery2Img from "@/assets/about/store-gallery-2.jpg";
+import gallery3Img from "@/assets/about/store-gallery-3.jpg";
+import team1Img from "@/assets/about/team-1.jpg";
+import team2Img from "@/assets/about/team-2.jpg";
 
-const SERVICES = [
+const GALLERY = [
+  { src: gallery1Img, alt: "Party Planet storefront window display with colorful balloons" },
+  { src: gallery2Img, alt: "Hand-crafted balloon bouquet being tied with colorful ribbons" },
+  { src: gallery3Img, alt: "Bright aisles filled with party supplies and balloons" },
+];
+
+const MINI_FAQS = [
   {
-    title: "Custom Balloons",
-    body: "Latex bags, mylar shapes, numbers and letters — plus bespoke bouquets in your exact colors.",
-    img: rainbowKidsImg,
-    href: "/shop/balloons",
+    q: "Where are you located?",
+    a: "We're at 939 Oakfield Dr, Brandon, FL 33511 — right in the heart of Tampa Bay.",
   },
   {
-    title: "Installations",
-    body: "Organic arches, garlands, walls and corporate backdrops, designed and built in-house.",
-    img: wallImg,
-    href: "/shop",
+    q: "Do you deliver balloons?",
+    a: "Yes! We deliver custom balloon bouquets up to 85 miles from our Brandon store. Delivery starts at $40 for addresses within 5 miles.",
   },
   {
-    title: "Birthdays & Themes",
-    body: "Tableware, banners, costumes and matching decor for every milestone — first to fiftieth.",
-    img: babyShowerImg,
-    href: "/shop/birthdays",
+    q: "What are your store hours?",
+    a: "Monday–Friday 10 AM–7 PM, Saturday 10 AM–6 PM, Sunday 11 AM–4 PM. Holiday hours may vary — call ahead during busy weekends.",
+  },
+  {
+    q: "Do I need to order ahead for custom balloons?",
+    a: "For large installations and custom arches, we recommend ordering at least 48 hours in advance. Small bouquets and single balloons can often be done same-day.",
   },
 ];
 
-const PROMISE = [
+const TEAM = [
   {
-    n: "01",
-    title: "Hand-Built, In-House",
-    body: "Every arch, garland and bouquet is built by our team — no off-the-shelf shortcuts.",
+    name: "Sarah Mitchell",
+    role: "Store Manager & Balloon Designer",
+    bio: "Sarah has been with Party Planet since 2015. She leads our balloon design team and personally oversees every custom order to make sure it matches your vision perfectly.",
+    img: team1Img,
   },
   {
-    n: "02",
-    title: "Same-Day Across Tampa Bay",
-    body: "Need it today? Pickup and same-day balloon delivery throughout Brandon and Tampa.",
-  },
-  {
-    n: "03",
-    title: "Everything Under One Roof",
-    body: "Balloons, costumes, tableware, custom printing — the largest party selection in the region.",
-  },
-  {
-    n: "04",
-    title: "Obsessed With Details",
-    body: "Color-matched, precisely inflated, perfectly spaced. We sweat the small stuff, every time.",
+    name: "David Chen",
+    role: "Event Specialist & Floor Lead",
+    bio: "David knows every inch of our inventory and helps customers find exactly what they need — from the perfect tableware set to a last-minute balloon bouquet.",
+    img: team2Img,
   },
 ];
 
@@ -62,314 +57,237 @@ export default function About() {
     <div className="min-h-dvh w-full overflow-x-hidden bg-background text-foreground selection:bg-sage/20">
       <Header />
 
-      <main>
+      <main className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
         {/* ═══════════════════════════════════════════════
-           HERO — Editorial spread
+           ABOUT THE STORE
            ═══════════════════════════════════════════════ */}
-        <section className="relative w-full overflow-hidden">
-          <div className="relative mx-auto w-full max-w-[1400px] px-5 sm:px-6 lg:px-12 pt-12 sm:pt-16 md:pt-24 pb-16 sm:pb-20 md:pb-28">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
-              {/* Headline */}
-              <div className="lg:col-span-7 relative z-10">
-                <span className="inline-block px-3 py-1 mb-5 sm:mb-7 text-[10px] tracking-[0.22em] uppercase font-semibold border border-sage/40 text-sage rounded-full">
-                  Established 2012 · Brandon, FL
-                </span>
-                <h1
-                  className="font-display font-light leading-[0.9] tracking-tight"
-                  style={{ fontSize: "clamp(44px, 9vw, 144px)" }}
-                >
-                  We don't <span className="italic">just</span> sell parties.
-                </h1>
-                <p className="mt-6 sm:mt-8 max-w-md text-[15px] sm:text-[16px] leading-relaxed text-foreground/65">
-                  Party Planet started with a simple belief: every milestone deserves to look as
-                  special as it feels. From a small balloon shop in Brandon to Tampa Bay's most
-                  trusted name in celebrations.
-                </p>
-              </div>
-
-              {/* Image card */}
-              <div className="lg:col-span-5 relative mt-2 lg:mt-0">
-                <div className="aspect-[4/5] overflow-hidden rounded-[20px] sm:rounded-[24px] shadow-pop ring-1 ring-foreground/10 transform lg:rotate-[2deg] transition-transform duration-700 hover:rotate-0">
-                  <img
-                    src={heroArchImg}
-                    alt="Sage and blush balloon arch over a styled celebration table"
-                    className="h-full w-full object-cover"
-                    loading="eager"
-                    width={800}
-                    height={1000}
-                  />
-                </div>
-                {/* Floating ampersand badge */}
-                <div className="absolute -bottom-5 -left-5 sm:-bottom-6 sm:-left-6 grid h-20 w-20 sm:h-24 sm:w-24 place-items-center rounded-full bg-sage text-background font-display italic text-2xl sm:text-3xl shadow-[0_18px_40px_-12px_hsl(var(--sage)/0.5)]">
-                  &amp;
-                </div>
-              </div>
-            </div>
-
-            {/* Right-aligned counter headline */}
-            <div className="mt-12 sm:mt-14 md:mt-20">
-              <h2
-                className="font-display font-light leading-[0.9] tracking-tight text-sage text-right italic"
-                style={{ fontSize: "clamp(44px, 9vw, 144px)" }}
-              >
-                We deliver them.
-              </h2>
-            </div>
-
-            {/* CTAs */}
-            <div className="mt-10 sm:mt-12 flex flex-wrap items-center gap-3 sm:gap-4">
-              <Link
-                to="/shop"
-                className="group inline-flex items-center gap-2 rounded-full bg-foreground px-6 sm:px-7 py-3 sm:py-3.5 text-[13px] font-semibold tracking-tight text-background transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-18px_rgba(15,23,42,0.5)]"
-              >
-                Shop the store
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <a
-                href="tel:8133247325"
-                className="inline-flex items-center gap-2 rounded-full border border-foreground/15 px-5 sm:px-6 py-3 sm:py-3.5 text-[13px] font-semibold text-foreground/80 transition-all hover:border-foreground/35 hover:text-foreground"
-              >
-                <Phone className="h-4 w-4" />
-                (813) 324-7325
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════
-           OUR CRAFT — Round portrait + stats
-           ═══════════════════════════════════════════════ */}
-        <section className="relative w-full bg-card/40 border-y border-foreground/[0.06]">
-          <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-6 lg:px-12 py-16 sm:py-24 md:py-32">
-            <div className="grid md:grid-cols-2 gap-12 md:gap-16 lg:gap-24 items-center">
-              {/* Round portrait */}
-              <div className="relative mx-auto w-full max-w-sm md:max-w-none">
-                <div className="relative aspect-square overflow-hidden rounded-full ring-1 ring-foreground/10 shadow-pop">
-                  <img
-                    src={craftHandsImg}
-                    alt="Hands tying ribbons on a colorful balloon bouquet"
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                  />
-                </div>
-                {/* Layered red dot badge */}
-                <div className="absolute top-3 right-3 sm:top-6 sm:right-6 grid h-20 w-20 sm:h-28 sm:w-28 place-items-center rounded-full bg-background p-2 shadow-md">
-                  <div className="grid h-full w-full place-items-center rounded-full bg-[hsl(var(--logo-red))] text-background font-display italic text-xl">
-                    PP
-                  </div>
-                </div>
-              </div>
-
-              {/* Text */}
-              <div>
-                <p className="eyebrow">Our craft</p>
-                <h3
-                  className="mt-3 font-display font-light leading-[1.05] tracking-tight"
-                  style={{ fontSize: "clamp(28px, 4.5vw, 52px)" }}
-                >
-                  The architecture of <span className="italic text-sage">joy.</span>
-                </h3>
-                <div className="mt-6 sm:mt-7 space-y-4 sm:space-y-5 text-[15px] sm:text-[15.5px] leading-relaxed text-foreground/65 max-w-lg">
-                  <p>
-                    A balloon installation isn't just about the air — it's about the architecture
-                    of joy. We specialize in custom decor that turns ordinary spaces into
-                    immersive moments worth remembering.
-                  </p>
-                  <p>
-                    Every organic garland and custom-printed balloon is built by hand, in-house,
-                    by our Tampa Bay team — color matched, perfectly inflated, ready on time.
-                  </p>
-                </div>
-                <div className="mt-10 sm:mt-12 grid grid-cols-3 gap-4 sm:gap-6 max-w-md">
-                  <div>
-                    <span className="block font-display text-3xl sm:text-4xl font-light text-sage leading-none">10+</span>
-                    <span className="mt-2 block text-[10px] uppercase tracking-[0.16em] text-foreground/45 font-semibold">Years in Tampa Bay</span>
-                  </div>
-                  <div>
-                    <span className="block font-display text-3xl sm:text-4xl font-light text-sage leading-none">50K+</span>
-                    <span className="mt-2 block text-[10px] uppercase tracking-[0.16em] text-foreground/45 font-semibold">Balloons Inflated</span>
-                  </div>
-                  <div>
-                    <span className="block font-display text-3xl sm:text-4xl font-light text-sage leading-none">4.9★</span>
-                    <span className="mt-2 block text-[10px] uppercase tracking-[0.16em] text-foreground/45 font-semibold">Google Rating</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════
-           WHAT WE DO — Three image cards
-           ═══════════════════════════════════════════════ */}
-        <section className="relative w-full">
-          <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-6 lg:px-12 py-16 sm:py-24 md:py-32">
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10 sm:mb-14">
-              <div>
-                <p className="eyebrow">What we do</p>
-                <h2
-                  className="mt-3 font-display font-light leading-[1.02] tracking-tight max-w-xl"
-                  style={{ fontSize: "clamp(28px, 5vw, 60px)" }}
-                >
-                  Everything your party needs, <span className="italic text-sage">in one place.</span>
-                </h2>
-              </div>
-              <Link
-                to="/shop"
-                className="group hidden md:inline-flex items-center gap-2 text-[13px] font-semibold text-foreground/70 hover:text-foreground"
-              >
-                See the full catalog
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 sm:gap-6">
-              {SERVICES.map((s, i) => (
-                <Link
-                  key={s.title}
-                  to={s.href}
-                  className={`group relative flex flex-col overflow-hidden rounded-[20px] sm:rounded-[24px] bg-card ring-1 ring-foreground/[0.06] shadow-card transition-all duration-500 hover:-translate-y-1 hover:shadow-card-hover ${
-                    i === 1 ? "md:mt-12 sm:col-span-2 md:col-span-1" : ""
-                  }`}
-                >
-                  <div className="relative aspect-[4/5] sm:aspect-[4/5] overflow-hidden">
-                    <img
-                      src={s.img}
-                      alt={s.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]"
-                    />
-                  </div>
-                  <div className="p-5 sm:p-6 md:p-7">
-                    <h3 className="font-display text-[20px] sm:text-[22px] tracking-tight">{s.title}</h3>
-                    <p className="mt-2 text-[13.5px] sm:text-[14px] leading-relaxed text-foreground/60">{s.body}</p>
-                    <span className="mt-4 sm:mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-sage">
-                      Explore
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════
-           THE PLANET PROMISE — Numbered values
-           ═══════════════════════════════════════════════ */}
-        <section className="relative w-full bg-card/40 border-y border-foreground/[0.06]">
-          <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6 lg:px-12 py-16 sm:py-24 md:py-32">
-            <div className="text-center max-w-2xl mx-auto">
-              <p className="eyebrow">Why Party Planet</p>
-              <h2
-                className="mt-3 font-display font-light leading-[1.05] tracking-tight"
-                style={{ fontSize: "clamp(28px, 5vw, 60px)" }}
-              >
-                The Planet <span className="italic text-sage">Promise.</span>
-              </h2>
-            </div>
-            <div className="mt-12 sm:mt-16 grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-10 sm:gap-y-12 max-w-3xl mx-auto">
-              {PROMISE.map((p) => (
-                <div key={p.n}>
-                  <span className="block font-display italic text-2xl sm:text-3xl mb-2 sm:mb-3 text-sage">{p.n}</span>
-                  <h4 className="text-[15px] font-bold uppercase tracking-[0.08em]">{p.title}</h4>
-                  <p className="mt-2.5 sm:mt-3 text-[14px] sm:text-[14.5px] leading-relaxed text-foreground/60 max-w-sm">{p.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════
-           LOCAL — Big sage card
-           ═══════════════════════════════════════════════ */}
-        <section className="w-full">
-          <div className="mx-auto w-full max-w-[1400px] px-5 sm:px-6 lg:px-12 py-16 sm:py-24 md:py-32">
-            <div className="relative overflow-hidden rounded-[24px] sm:rounded-[32px] md:rounded-[44px] bg-sage text-background p-7 sm:p-10 md:p-20">
-              {/* Decorative blur */}
-              <div aria-hidden className="absolute right-[-12%] top-1/2 -translate-y-1/2 h-[140%] w-[60%] rounded-full bg-background/10 blur-3xl" />
-              {/* Right photo (desktop) */}
-              <div className="hidden lg:block absolute -right-12 -bottom-12 w-[42%] aspect-[4/5] rounded-[28px] overflow-hidden ring-4 ring-background/20 shadow-pop rotate-[3deg]">
-                <img src={shopInteriorImg} alt="Inside the Party Planet shop" className="h-full w-full object-cover" loading="lazy" />
-              </div>
-
-              <div className="relative z-10 max-w-xl">
-                <p className="text-[10px] uppercase tracking-[0.22em] font-semibold text-background/70">Local to Tampa Bay</p>
-                <h2
-                  className="mt-3 sm:mt-4 font-display font-light leading-[1.02] tracking-tight"
-                  style={{ fontSize: "clamp(30px, 5.5vw, 68px)" }}
-                >
-                  From Brandon, <br />
-                  <span className="italic">to the Bay.</span>
-                </h2>
-                <p className="mt-5 sm:mt-7 text-[15px] sm:text-[16px] leading-relaxed text-background/80 max-w-md">
-                  We're not a national chain — we're your neighbors. Birthdays in South Tampa,
-                  galas downtown, graduations in Brandon. We're on the ground, every day, making
-                  Tampa Bay's celebrations land just right.
-                </p>
-                <div className="mt-7 sm:mt-8 flex flex-wrap gap-2 sm:gap-2.5">
-                  {["Brandon", "Tampa", "Riverview", "Valrico", "Lakeland", "Plant City"].map((c) => (
-                    <span
-                      key={c}
-                      className="inline-flex items-center gap-1 rounded-full bg-background/15 backdrop-blur-sm px-3 sm:px-3.5 py-1.5 text-[11.5px] sm:text-[12px] font-semibold text-background ring-1 ring-background/20"
-                    >
-                      <MapPin className="h-3 w-3" />
-                      {c}
-                    </span>
-                  ))}
-                </div>
-                {/* Tablet/mobile photo */}
-                <div className="lg:hidden mt-8 aspect-[4/3] sm:aspect-[16/10] rounded-[20px] overflow-hidden ring-2 ring-background/20 shadow-pop">
-                  <img src={shopInteriorImg} alt="Inside the Party Planet shop" className="h-full w-full object-cover" loading="lazy" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════
-           CTA — Centered finale
-           ═══════════════════════════════════════════════ */}
-        <section className="w-full">
-          <div className="mx-auto w-full max-w-3xl px-5 sm:px-6 py-20 sm:py-28 md:py-36 text-center">
-            <h2
-              className="font-display font-light leading-[0.95] tracking-tight"
-              style={{ fontSize: "clamp(36px, 7vw, 96px)" }}
-            >
-              Ready to lift your <br />
-              <span className="italic text-sage">next event?</span>
-            </h2>
-            <p className="mt-5 sm:mt-6 mx-auto max-w-md text-[14.5px] sm:text-[15px] leading-relaxed text-foreground/60">
-              Shop our collections online, call us for a custom quote, or stop by the shop in
-              Brandon. We can't wait to help you celebrate.
+        <section className="pt-10 pb-6 sm:pt-16 sm:pb-10">
+          <span className="eyebrow">About us</span>
+          <h1
+            className="mt-3 font-display font-light leading-[1.05] tracking-tight"
+            style={{ fontSize: "clamp(36px, 6vw, 72px)" }}
+          >
+            Your local party <span className="italic text-sage">headquarters.</span>
+          </h1>
+          <div className="mt-6 grid gap-6 sm:mt-8 sm:grid-cols-2 sm:gap-10">
+            <p className="text-[15px] leading-relaxed text-foreground/65">
+              Party Planet has been Brandon's go-to party store since 2012. What started as a small balloon shop
+              has grown into Tampa Bay's most trusted destination for celebrations of every kind — birthdays,
+              weddings, graduations, baby showers, corporate events, and everything in between.
             </p>
-            <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center">
-              <Link
-                to="/shop"
-                className="w-full sm:w-auto px-8 sm:px-9 py-3.5 sm:py-4 rounded-full bg-foreground text-background font-semibold text-[14px] tracking-tight transition-transform hover:scale-[1.03] shadow-[0_18px_40px_-18px_rgba(15,23,42,0.5)]"
-              >
-                Shop the store
-              </Link>
-              <a
-                href="tel:8133247325"
-                className="w-full sm:w-auto px-8 sm:px-9 py-3.5 sm:py-4 rounded-full border border-foreground/20 font-semibold text-[14px] text-foreground/80 hover:bg-foreground hover:text-background transition-all text-center"
-              >
-                Call (813) 324-7325
-              </a>
-            </div>
+            <p className="text-[15px] leading-relaxed text-foreground/65">
+              We carry thousands of items in-store: latex and foil balloons, custom bouquets, tableware,
+              banners, costumes, and seasonal decor. Every custom balloon installation is built by hand
+              right here in Brandon — color-matched, precisely inflated, and delivered fresh.
+            </p>
           </div>
         </section>
 
-        {/* Decorative supporting strip */}
-        <div className="pb-8 sm:pb-12">
-          <div className="mx-auto max-w-[1400px] px-5 sm:px-6 lg:px-12 grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
-            {[bouquetImg, blackGoldImg, wallImg, babyShowerImg].map((src, i) => (
-              <div key={i} className="aspect-[4/3] overflow-hidden rounded-xl sm:rounded-2xl ring-1 ring-foreground/10">
-                <img src={src} alt="" className="h-full w-full object-cover hover:scale-105 transition-transform duration-700" loading="lazy" />
+        {/* ═══════════════════════════════════════════════
+           MAIN STORE IMAGE
+           ═══════════════════════════════════════════════ */}
+        <section>
+          <div className="overflow-hidden rounded-[20px] sm:rounded-[28px] ring-1 ring-foreground/10 shadow-pop">
+            <img
+              src={storeMainImg}
+              alt="Inside Party Planet store showing colorful balloon arches and party supplies"
+              className="h-full w-full object-cover"
+              loading="eager"
+              width={1024}
+              height={768}
+            />
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════
+           GALLERY
+           ═══════════════════════════════════════════════ */}
+        <section className="py-14 sm:py-20">
+          <div className="mb-6 flex items-end justify-between sm:mb-8">
+            <h2
+              className="font-display font-light leading-[1.05] tracking-tight"
+              style={{ fontSize: "clamp(26px, 4vw, 48px)" }}
+            >
+              Inside the <span className="italic text-sage">shop.</span>
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
+            {GALLERY.map((img) => (
+              <div
+                key={img.alt}
+                className="group overflow-hidden rounded-[16px] sm:rounded-[20px] ring-1 ring-foreground/10 shadow-card transition-all duration-500 hover:-translate-y-1 hover:shadow-card-hover"
+              >
+                <div className="aspect-[4/3] overflow-hidden">
+                  <img
+                    src={img.src}
+                    alt={img.alt}
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                    loading="lazy"
+                    width={1024}
+                    height={768}
+                  />
+                </div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════
+           MAP
+           ═══════════════════════════════════════════════ */}
+        <section className="pb-14 sm:pb-20">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="eyebrow">Find us</span>
+              <h2
+                className="mt-1 font-display font-light leading-[1.05] tracking-tight"
+                style={{ fontSize: "clamp(26px, 4vw, 48px)" }}
+              >
+                Stop by the <span className="italic text-sage">store.</span>
+              </h2>
+            </div>
+            <a
+              href={STORE_DIRECTIONS_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-foreground/20 bg-background px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-foreground transition-colors hover:bg-foreground hover:text-background"
+            >
+              <MapPin className="h-3.5 w-3.5" />
+              Get directions
+            </a>
+          </div>
+          <div className="overflow-hidden rounded-[20px] sm:rounded-[28px] border border-foreground/10 shadow-sm">
+            <StoreMap className="h-[300px] w-full sm:h-[420px]" />
+          </div>
+          <div className="mt-4 flex items-center gap-2 text-[13px] text-foreground/60">
+            <MapPin className="h-3.5 w-3.5 text-sage" />
+            {STORE_LOCATION.addressLine1}, {STORE_LOCATION.addressLine2}
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════
+           MINI FAQS
+           ═══════════════════════════════════════════════ */}
+        <section className="pb-14 sm:pb-20">
+          <div className="mb-6 flex items-end justify-between sm:mb-8">
+            <h2
+              className="font-display font-light leading-[1.05] tracking-tight"
+              style={{ fontSize: "clamp(26px, 4vw, 48px)" }}
+            >
+              Quick <span className="italic text-sage">answers.</span>
+            </h2>
+            <Link
+              to="/faqs"
+              className="group hidden sm:inline-flex items-center gap-2 text-[13px] font-semibold text-foreground/70 hover:text-foreground"
+            >
+              All FAQs
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {MINI_FAQS.map((faq) => (
+              <div
+                key={faq.q}
+                className="rounded-[16px] border border-black/[0.06] bg-white p-5 shadow-[0_6px_20px_-18px_rgba(15,23,42,0.5)] sm:p-6"
+              >
+                <h3 className="text-[15px] font-semibold text-foreground">{faq.q}</h3>
+                <p className="mt-2 text-[14px] leading-relaxed text-foreground/70">{faq.a}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-6 sm:hidden">
+            <Link
+              to="/faqs"
+              className="inline-flex items-center gap-2 text-[13px] font-semibold text-sage hover:underline"
+            >
+              View all FAQs
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════
+           MEET THE TEAM
+           ═══════════════════════════════════════════════ */}
+        <section className="pb-20 sm:pb-28">
+          <div className="mb-8 sm:mb-10 text-center">
+            <span className="eyebrow">The people behind the balloons</span>
+            <h2
+              className="mt-3 font-display font-light leading-[1.05] tracking-tight"
+              style={{ fontSize: "clamp(26px, 4vw, 48px)" }}
+            >
+              Meet the <span className="italic text-sage">team.</span>
+            </h2>
+          </div>
+          <div className="grid gap-8 sm:grid-cols-2 sm:gap-10 max-w-3xl mx-auto">
+            {TEAM.map((member) => (
+              <div key={member.name} className="text-center">
+                <div className="mx-auto aspect-[3/4] w-full max-w-[320px] overflow-hidden rounded-[20px] ring-1 ring-foreground/10 shadow-card">
+                  <img
+                    src={member.img}
+                    alt={`${member.name} — ${member.role}`}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                    width={768}
+                    height={960}
+                  />
+                </div>
+                <h3 className="mt-5 text-[18px] font-semibold text-foreground">{member.name}</h3>
+                <p className="mt-1 text-[13px] font-semibold uppercase tracking-[0.14em] text-sage">
+                  {member.role}
+                </p>
+                <p className="mt-3 mx-auto max-w-xs text-[14px] leading-relaxed text-foreground/65">
+                  {member.bio}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ═══════════════════════════════════════════════
+           CONTACT CARD
+           ═══════════════════════════════════════════════ */}
+        <section className="pb-20 sm:pb-28">
+          <div className="rounded-[20px] sm:rounded-[28px] border border-black/[0.06] bg-[hsl(var(--footer-surface))] p-6 sm:p-10 md:p-12">
+            <h2 className="text-center font-display text-2xl font-light tracking-tight text-foreground sm:text-3xl">
+              Ready to <span className="italic text-sage">celebrate?</span>
+            </h2>
+            <div className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-3">
+              <a
+                href="tel:8133247325"
+                className="flex items-center gap-3 rounded-xl bg-white p-4 ring-1 ring-black/[0.05] transition-all hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <Phone className="h-5 w-5 text-sage" />
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wide text-foreground/50">Call</div>
+                  <div className="text-sm font-bold text-foreground">(813) 324-7325</div>
+                </div>
+              </a>
+              <Link
+                to="/contact"
+                className="flex items-center gap-3 rounded-xl bg-white p-4 ring-1 ring-black/[0.05] transition-all hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <Mail className="h-5 w-5 text-sage" />
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wide text-foreground/50">Message</div>
+                  <div className="text-sm font-bold text-foreground">Contact form</div>
+                </div>
+              </Link>
+              <a
+                href={STORE_DIRECTIONS_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-3 rounded-xl bg-white p-4 ring-1 ring-black/[0.05] transition-all hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <MapPin className="h-5 w-5 text-sage" />
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wide text-foreground/50">Visit</div>
+                  <div className="text-sm font-bold text-foreground">939 Oakfield Dr, Brandon</div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </section>
       </main>
 
       <Footer />
