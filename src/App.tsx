@@ -26,6 +26,7 @@ import BalloonMenu from "./pages/BalloonMenu.tsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
 import TermsOfService from "./pages/TermsOfService.tsx";
 import Returns from "./pages/Returns.tsx";
+import Delivery from "./pages/Delivery.tsx";
 import CookieSettings from "./pages/CookieSettings.tsx";
 import AdminAudit from "./pages/admin/Audit.tsx";
 import AdminClassification from "./pages/admin/Classification.tsx";
@@ -84,6 +85,7 @@ const App = () => (
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<TermsOfService />} />
             <Route path="/returns" element={<Returns />} />
+            <Route path="/delivery" element={<Delivery />} />
             <Route path="/cookies" element={<CookieSettings />} />
             <Route path="/admin/audit" element={<RequireAdmin><AdminAudit /></RequireAdmin>} />
             <Route path="/admin/classification" element={<RequireAdmin><AdminClassification /></RequireAdmin>} />
