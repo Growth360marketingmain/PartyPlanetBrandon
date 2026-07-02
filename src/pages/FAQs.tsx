@@ -76,7 +76,7 @@ const FAQ_GROUPS: {
       },
       {
         q: "Can I pick up my order in-store?",
-        a: "Absolutely. Local pickup is free at our Brandon store at 720 Oakfield Dr. You'll get a notification when your order is ready.",
+        a: "Absolutely. Local pickup is free at our Brandon store at 939 Oakfield Dr, Brandon, FL 33511. You'll get a notification when your order is ready.",
       },
       {
         q: "How long does shipping take?",
@@ -229,7 +229,7 @@ const FAQs = () => {
               </div>
             </Link>
             <a
-              href="https://maps.google.com/?q=720+Oakfield+Dr+Brandon+FL"
+              href="https://maps.google.com/?q=939+Oakfield+Dr+Brandon+FL+33511"
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-3 rounded-xl bg-white p-4 ring-1 ring-black/[0.05] transition-all hover:-translate-y-0.5 hover:shadow-md"
@@ -239,7 +239,7 @@ const FAQs = () => {
                 <div className="text-[11px] font-bold uppercase tracking-wide text-foreground/50">
                   Visit
                 </div>
-                <div className="text-sm font-bold text-foreground">720 Oakfield Dr, Brandon</div>
+                <div className="text-sm font-bold text-foreground">939 Oakfield Dr, Brandon, FL 33511, Brandon</div>
               </div>
             </a>
           </div>
