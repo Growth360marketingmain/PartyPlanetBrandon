@@ -23,6 +23,7 @@ type InstagramPost = {
   comments: number;
 };
 
+const INSTAGRAM_HANDLE = "partyplanetbrandon";
 const INSTAGRAM_URL = "https://www.instagram.com/partyplanetbrandon/?hl=en";
 
 const posts: InstagramPost[] = [
