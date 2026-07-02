@@ -23,7 +23,7 @@ type InstagramPost = {
   comments: number;
 };
 
-const INSTAGRAM_HANDLE = "partyplanetbrandon";
+const INSTAGRAM_URL = "https://www.instagram.com/partyplanetbrandon/?hl=en";
 
 const posts: InstagramPost[] = [
   { src: arch,       caption: "Pink & gold arch for Sofia's big day ✨",          permalink: "#", likes: 482, comments: 38 },
