@@ -18,25 +18,6 @@ const GALLERY = [
   { src: gallery3Img, alt: "Bright aisles filled with party supplies and balloons" },
 ];
 
-const MINI_FAQS = [
-  {
-    q: "Where are you located?",
-    a: "We're at 939 Oakfield Dr, Brandon, FL 33511 — right in the heart of Tampa Bay.",
-  },
-  {
-    q: "Do you deliver balloons?",
-    a: "Yes! We deliver custom balloon bouquets up to 85 miles from our Brandon store. Delivery starts at $40 for addresses within 5 miles.",
-  },
-  {
-    q: "What are your store hours?",
-    a: "Monday–Friday 10 AM–7 PM, Saturday 10 AM–6 PM, Sunday 11 AM–4 PM. Holiday hours may vary — call ahead during busy weekends.",
-  },
-  {
-    q: "Do I need to order ahead for custom balloons?",
-    a: "For large installations and custom arches, we recommend ordering at least 48 hours in advance. Small bouquets and single balloons can often be done same-day.",
-  },
-];
-
 const TEAM = [
   {
     name: "Sarah Mitchell",
@@ -166,44 +147,32 @@ export default function About() {
         </section>
 
         {/* ═══════════════════════════════════════════════
-           MINI FAQS
+           FAQS LINK
            ═══════════════════════════════════════════════ */}
         <section className="pb-14 sm:pb-20">
-          <div className="mb-6 flex items-end justify-between sm:mb-8">
-            <h2
-              className="font-display font-light leading-[1.05] tracking-tight"
-              style={{ fontSize: "clamp(26px, 4vw, 48px)" }}
-            >
-              Quick <span className="italic text-sage">answers.</span>
-            </h2>
-            <Link
-              to="/faqs"
-              className="group hidden sm:inline-flex items-center gap-2 text-[13px] font-semibold text-foreground/70 hover:text-foreground"
-            >
-              All FAQs
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {MINI_FAQS.map((faq) => (
-              <div
-                key={faq.q}
-                className="rounded-[16px] border border-black/[0.06] bg-white p-5 shadow-[0_6px_20px_-18px_rgba(15,23,42,0.5)] sm:p-6"
+          <Link
+            to="/faqs"
+            className="group flex flex-col items-start justify-between gap-5 rounded-[20px] border border-black/[0.06] bg-white p-6 shadow-[0_6px_20px_-18px_rgba(15,23,42,0.5)] transition-all hover:-translate-y-0.5 hover:shadow-card sm:flex-row sm:items-center sm:rounded-[28px] sm:p-8"
+          >
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-sage-soft px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-sage">
+                <HelpCircle className="h-3.5 w-3.5" /> Help center
+              </span>
+              <h2
+                className="mt-3 font-display font-light leading-[1.05] tracking-tight"
+                style={{ fontSize: "clamp(24px, 3.6vw, 40px)" }}
               >
-                <h3 className="text-[15px] font-semibold text-foreground">{faq.q}</h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-foreground/70">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-6 sm:hidden">
-            <Link
-              to="/faqs"
-              className="inline-flex items-center gap-2 text-[13px] font-semibold text-sage hover:underline"
-            >
-              View all FAQs
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+                Have <span className="italic text-sage">questions?</span>
+              </h2>
+              <p className="mt-2 max-w-md text-[14px] leading-relaxed text-foreground/65">
+                Orders, balloons, delivery, returns — find quick answers on our FAQ page.
+              </p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-background transition-transform group-hover:-translate-y-0.5">
+              Read FAQs
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </Link>
         </section>
 
         {/* ═══════════════════════════════════════════════

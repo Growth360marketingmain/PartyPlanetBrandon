@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import {
@@ -6,7 +7,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { HelpCircle, Phone, Mail, MapPin } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { HelpCircle, Phone, Mail, MapPin, Search, ArrowRight, Info } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const FAQ_GROUPS: {
@@ -133,7 +135,27 @@ const FAQ_GROUPS: {
 ];
 
 const FAQs = () => {
+  const [query, setQuery] = useState("");
   const flatFaqs = FAQ_GROUPS.flatMap((g) => g.items);
+
+  const normalized = query.trim().toLowerCase();
+  const filteredGroups = useMemo(() => {
+    if (!normalized) return FAQ_GROUPS;
+    return FAQ_GROUPS
+      .map((g) => ({
+        ...g,
+        items: g.items.filter((item) => {
+          const answerText = typeof item.a === "string" ? item.a : "";
+          return (
+            item.q.toLowerCase().includes(normalized) ||
+            answerText.toLowerCase().includes(normalized)
+          );
+        }),
+      }))
+      .filter((g) => g.items.length > 0);
+  }, [normalized]);
+
+  const totalMatches = filteredGroups.reduce((n, g) => n + g.items.length, 0);
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -170,10 +192,59 @@ const FAQs = () => {
           </p>
         </div>
 
+        {/* Search + category quick nav */}
+        <div className="mb-8 rounded-2xl border border-black/[0.06] bg-white p-4 shadow-[0_6px_20px_-18px_rgba(15,23,42,0.5)] md:p-5">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" aria-hidden="true" />
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search questions (e.g. delivery, inflation, returns)"
+              aria-label="Search FAQs"
+              className="h-11 pl-9"
+            />
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {FAQ_GROUPS.map((g) => {
+              const id = g.category.replace(/\s+/g, "-").toLowerCase();
+              return (
+                <a
+                  key={g.category}
+                  href={`#${id}`}
+                  className="rounded-full border border-black/[0.06] bg-sage-soft/60 px-3 py-1 text-[12px] font-semibold text-foreground/75 transition-colors hover:bg-sage hover:text-white"
+                >
+                  {g.category}
+                </a>
+              );
+            })}
+          </div>
+          {normalized && (
+            <p className="mt-3 text-xs text-foreground/60">
+              {totalMatches} {totalMatches === 1 ? "match" : "matches"} for "{query}"
+            </p>
+          )}
+        </div>
+
+        {filteredGroups.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-foreground/15 bg-white p-8 text-center">
+            <Info className="mx-auto h-6 w-6 text-foreground/40" aria-hidden="true" />
+            <p className="mt-2 text-sm text-foreground/70">
+              No FAQs matched your search. Try a different word, or{" "}
+              <Link to="/contact" className="font-semibold text-sage underline">
+                contact our team
+              </Link>
+              .
+            </p>
+          </div>
+        ) : (
         <div className="space-y-10">
-          {FAQ_GROUPS.map((group) => (
+          {filteredGroups.map((group) => (
             <section key={group.category}>
-              <h2 className="mb-4 text-lg font-extrabold tracking-tight text-foreground">
+              <h2
+                id={group.category.replace(/\s+/g, "-").toLowerCase()}
+                className="mb-4 scroll-mt-24 text-lg font-extrabold tracking-tight text-foreground"
+              >
                 {group.category}
               </h2>
               <Accordion type="single" collapsible className="w-full space-y-2">
@@ -194,6 +265,24 @@ const FAQs = () => {
               </Accordion>
             </section>
           ))}
+        </div>
+        )}
+
+        {/* About link */}
+        <div className="mt-10 flex items-center justify-between gap-4 rounded-2xl border border-black/[0.06] bg-white p-5">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-sage">About us</div>
+            <p className="mt-1 text-sm text-foreground/70">
+              Want to know more about the store, our team, and how we got started?
+            </p>
+          </div>
+          <Link
+            to="/about"
+            className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-foreground px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-background transition-transform hover:-translate-y-0.5"
+          >
+            Meet the team
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
 
         <div className="mt-14 rounded-2xl border border-black/[0.06] bg-[hsl(var(--footer-surface))] p-6 md:p-8">
