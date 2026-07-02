@@ -124,6 +124,8 @@ const Footer = () => {
                 <li key={label}>
                   <a
                     href={href}
+                    target="_blank"
+                    rel="noreferrer"
                     aria-label={label}
                     className="group inline-flex items-center gap-3 rounded-full border border-foreground/15 bg-background/60 px-3.5 py-2 text-[13px] text-foreground/85 transition-colors hover:border-foreground/30 hover:text-foreground sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0"
                   >
