@@ -12,7 +12,7 @@ export type FulfillmentMethod = "delivery" | "pickup" | "shipping";
 
 const STORAGE_KEY = "pp-fulfillment-v1";
 
-// We deliver within ~50 miles of the Brandon store (33511). Final distance is
+// We deliver within ~85 miles of the Brandon store (33511). Final distance is
 // validated server-side by the delivery-quote edge function; this prefix check
 // is just a fast client-side gate so we don't reject valid Tampa Bay ZIPs.
 // Covered prefixes: Tampa/Brandon (335), Lakeland/Plant City (338), Pinellas

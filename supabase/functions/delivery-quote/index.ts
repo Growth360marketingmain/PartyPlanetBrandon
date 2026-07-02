@@ -2,13 +2,19 @@ import "https://deno.land/std@0.224.0/dotenv/load.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const STORE_ORIGIN = "939 Oakfield Dr, Brandon, FL 33511";
-const MAX_MILES = 50;
+const MAX_MILES = 85;
 
+// Price tiers in cents. Matches the published rate card on /delivery.
 function priceForMiles(miles: number): number | null {
-  if (miles <= 5) return 1500;
-  if (miles <= 15) return 2500;
-  if (miles <= 25) return 4000;
-  if (miles <= MAX_MILES) return 6000; // wider tier up to 50mi
+  if (miles <= 5)  return 4000;   // <5 mi   $40
+  if (miles <= 10) return 5000;   // <10 mi  $50
+  if (miles <= 15) return 6000;   // 15 mi   $60
+  if (miles <= 20) return 7000;   // 20 mi   $70
+  if (miles <= 25) return 7500;   // 21–25   $75
+  if (miles <= 35) return 8500;   // <35 mi  $85
+  if (miles <= 45) return 10000;  // 45 mi   $100
+  if (miles <= 75) return 12500;  // 50+ mi  $125
+  if (miles <= MAX_MILES) return 20000; // 75–85  $200
   return null;
 }
 
