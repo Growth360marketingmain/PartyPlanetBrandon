@@ -24,7 +24,9 @@ const Cart = () => {
   const canCheckout =
     items.length > 0 &&
     !hasUnconfigured &&
-    (method === "pickup" || (method === "delivery" && deliveryEligible));
+    (method === "pickup" ||
+      method === "shipping" ||
+      (method === "delivery" && deliveryEligible));
 
   const goCheckout = () => {
     if (!canCheckout) return;
