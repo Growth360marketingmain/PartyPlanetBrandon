@@ -239,7 +239,7 @@ const FAQs = () => {
                 <div className="text-[11px] font-bold uppercase tracking-wide text-foreground/50">
                   Visit
                 </div>
-                <div className="text-sm font-bold text-foreground">939 Oakfield Dr, Brandon, FL 33511, Brandon</div>
+                <div className="text-sm font-bold text-foreground">939 Oakfield Dr, Brandon FL</div>
               </div>
             </a>
           </div>
