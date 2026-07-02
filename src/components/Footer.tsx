@@ -26,7 +26,7 @@ const HELP: LinkItem[] = [
   { label: "Contact", href: "/contact" },
   { label: "Delivery", href: "/delivery" },
   { label: "Returns & Refunds", href: "/returns" },
-  { label: "FAQs", href: "/contact" },
+  { label: "FAQs", href: "/faqs" },
   { label: "About", href: "/about" },
 ];
 
