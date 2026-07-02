@@ -29,6 +29,7 @@ import TermsOfService from "./pages/TermsOfService.tsx";
 import Returns from "./pages/Returns.tsx";
 import Delivery from "./pages/Delivery.tsx";
 import CookieSettings from "./pages/CookieSettings.tsx";
+import FAQs from "./pages/FAQs.tsx";
 import AdminAudit from "./pages/admin/Audit.tsx";
 import AdminClassification from "./pages/admin/Classification.tsx";
 import AdminVirtualGroups from "./pages/admin/VirtualGroups.tsx";
@@ -90,6 +91,7 @@ const App = () => (
             <Route path="/returns" element={<Returns />} />
             <Route path="/delivery" element={<Delivery />} />
             <Route path="/cookies" element={<CookieSettings />} />
+            <Route path="/faqs" element={<FAQs />} />
             <Route path="/admin/audit" element={<RequireAdmin><AdminAudit /></RequireAdmin>} />
             <Route path="/admin/classification" element={<RequireAdmin><AdminClassification /></RequireAdmin>} />
             <Route path="/admin/virtual-groups" element={<RequireAdmin><AdminVirtualGroups /></RequireAdmin>} />
