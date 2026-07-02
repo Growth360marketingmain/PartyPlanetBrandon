@@ -24,10 +24,45 @@ const Delivery = () => {
 
             <Section title="Delivery Service">
               <ul className="list-disc space-y-2 pl-5">
-                <li>We deliver balloons <b>up to 50 miles</b> from our store.</li>
-                <li>Delivery fees are <b>calculated by mileage</b>.</li>
-                <li>Delivery starts at <b>$30 minimum</b>.</li>
+                <li>We deliver balloons <b>up to 85 miles</b> from our store.</li>
+                <li>Delivery fees are <b>calculated by mileage</b> — see the rate card below.</li>
+                <li>Delivery starts at <b>$40</b>.</li>
               </ul>
+            </Section>
+
+            <Section title="Delivery rate card">
+              <div className="overflow-hidden rounded-xl border border-border/60">
+                <table className="w-full text-[14px]">
+                  <thead className="bg-muted/50 text-foreground">
+                    <tr>
+                      <th className="px-4 py-2 text-left font-semibold">Distance from store</th>
+                      <th className="px-4 py-2 text-right font-semibold">Delivery fee</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60 text-foreground/80">
+                    {[
+                      ["Up to 5 miles", "$40"],
+                      ["6 – 10 miles", "$50"],
+                      ["11 – 15 miles", "$60"],
+                      ["16 – 20 miles", "$70"],
+                      ["21 – 25 miles", "$75"],
+                      ["26 – 35 miles", "$85"],
+                      ["36 – 45 miles", "$100"],
+                      ["46 – 75 miles", "$125"],
+                      ["76 – 85 miles", "$200"],
+                    ].map(([range, price]) => (
+                      <tr key={range}>
+                        <td className="px-4 py-2">{range}</td>
+                        <td className="px-4 py-2 text-right font-semibold">{price}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-[13px] text-foreground/60">
+                Distance is measured driving miles from 939 Oakfield Dr, Brandon, FL 33511 and
+                confirmed at checkout after you enter your delivery address.
+              </p>
             </Section>
 
             <Section title="Ordering Requirements">
