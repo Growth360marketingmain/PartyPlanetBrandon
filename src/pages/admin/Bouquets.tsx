@@ -142,7 +142,7 @@ export default function AdminBouquets() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <div className="mx-auto max-w-7xl px-4 py-6">
         <h1 className="font-display text-2xl font-medium tracking-tight">Bouquet Rules</h1>
         <p className="mt-1 text-sm text-foreground/60">

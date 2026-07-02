@@ -59,7 +59,7 @@ const PROMISE = [
 
 export default function About() {
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-background text-foreground selection:bg-sage/20">
+    <div className="min-h-dvh w-full overflow-x-hidden bg-background text-foreground selection:bg-sage/20">
       <Header />
 
       <main>

@@ -44,7 +44,7 @@ export default function RequireAdmin({ children }: { children: React.ReactNode }
 
   if (status === "checking") {
     return (
-      <main className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">
+      <main className="min-h-dvh flex items-center justify-center text-sm text-muted-foreground">
         Checking access…
       </main>
     );
@@ -54,7 +54,7 @@ export default function RequireAdmin({ children }: { children: React.ReactNode }
   }
   if (status === "denied") {
     return (
-      <main className="min-h-screen flex items-center justify-center px-6">
+      <main className="min-h-dvh flex items-center justify-center px-6">
         <div className="max-w-md text-center space-y-3">
           <h1 className="text-xl font-semibold">Admin access required</h1>
           <p className="text-sm text-muted-foreground">

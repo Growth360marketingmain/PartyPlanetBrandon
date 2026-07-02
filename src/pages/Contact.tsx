@@ -50,7 +50,7 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <Header />
 
       <main className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">

@@ -215,7 +215,7 @@ const Product = () => {
   if (!product) {
     if (wooLoading || dbLoading) {
       return (
-        <div className="min-h-screen w-full bg-background">
+        <div className="min-h-dvh w-full bg-background">
           <Header />
           <div className="mx-auto w-full max-w-[1450px] px-3 py-20 sm:px-4 md:px-6">
             <div className="h-8 w-64 animate-pulse rounded bg-foreground/5" />
@@ -468,7 +468,7 @@ const Product = () => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-background">
+    <div className="min-h-dvh w-full bg-background">
       <Header />
       <main className="pb-28 md:pb-16">
         <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-8">
