@@ -27,9 +27,6 @@ verify_jwt = false
 [functions.create-pending-order]
 verify_jwt = false
 
-[functions.create-stripe-session]
-verify_jwt = false
-
 [functions.payments-webhook]
 verify_jwt = false
 
