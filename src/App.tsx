@@ -23,6 +23,10 @@ import ColorChart from "./pages/ColorChart.tsx";
 import Contact from "./pages/Contact.tsx";
 import BalloonBook from "./pages/BalloonBook.tsx";
 import BalloonMenu from "./pages/BalloonMenu.tsx";
+import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
+import TermsOfService from "./pages/TermsOfService.tsx";
+import Returns from "./pages/Returns.tsx";
+import CookieSettings from "./pages/CookieSettings.tsx";
 import AdminAudit from "./pages/admin/Audit.tsx";
 import AdminClassification from "./pages/admin/Classification.tsx";
 import AdminVirtualGroups from "./pages/admin/VirtualGroups.tsx";
@@ -77,6 +81,10 @@ const App = () => (
             <Route path="/contact" element={<Contact />} />
             <Route path="/balloon-book" element={<BalloonBook />} />
             <Route path="/balloon-menu" element={<BalloonMenu />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<TermsOfService />} />
+            <Route path="/returns" element={<Returns />} />
+            <Route path="/cookies" element={<CookieSettings />} />
             <Route path="/admin/audit" element={<RequireAdmin><AdminAudit /></RequireAdmin>} />
             <Route path="/admin/classification" element={<RequireAdmin><AdminClassification /></RequireAdmin>} />
             <Route path="/admin/virtual-groups" element={<RequireAdmin><AdminVirtualGroups /></RequireAdmin>} />
