@@ -14,13 +14,16 @@ const OrderConfirmation = () => {
   const { clear } = useCart();
 
   useEffect(() => {
-    setOrder(readLastOrder());
-    // Clear cart once we land on the confirmation page (payment succeeded).
-    clear();
-    try {
-      window.localStorage.removeItem("pp-checkout-form-v1");
-    } catch {
-      /* ignore */
+    const lastOrder = readLastOrder();
+    if (lastOrder) {
+      setOrder(lastOrder);
+      // Only clear cart when we actually have a completed order to show.
+      clear();
+      try {
+        window.localStorage.removeItem("pp-checkout-form-v1");
+      } catch {
+        /* ignore */
+      }
     }
     // Intentionally run once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
