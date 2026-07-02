@@ -769,7 +769,7 @@ const Checkout = () => {
   const minDate = useMemo(() => todayISO(), []);
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-background">
+    <div className="min-h-dvh w-full overflow-x-hidden bg-background">
       <Header />
       {payment && <PaymentTestModeBanner />}
       <main>

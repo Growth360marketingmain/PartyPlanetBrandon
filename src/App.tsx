@@ -10,6 +10,7 @@ import { invalidateProductCaches } from "@/lib/woo/useDbProducts";
 import { useRealtimeStorefront } from "@/lib/woo/useRealtimeProducts";
 import CartDrawer from "@/components/cart/CartDrawer";
 import MobileTabBar from "@/components/nav/MobileTabBar";
+import SkipLink from "@/components/a11y/SkipLink";
 import Index from "./pages/Index.tsx";
 import Shop from "./pages/Shop.tsx";
 import Product from "./pages/Product.tsx";
@@ -69,6 +70,8 @@ const App = () => (
         <StorefrontRealtime />
         <BrowserRouter>
           <ScrollToTop />
+          <SkipLink />
+          <div id="main-content" tabIndex={-1} className="outline-none">
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/shop/*" element={<Shop />} />
@@ -98,6 +101,7 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </div>
           <CartDrawer />
           <MobileTabBar />
         </BrowserRouter>

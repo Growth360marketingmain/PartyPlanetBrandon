@@ -7,7 +7,7 @@ const LAST_UPDATED = "July 2, 2026";
 
 const TermsOfService = () => {
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-background">
+    <div className="min-h-dvh w-full overflow-x-hidden bg-background">
       <Header />
       <main>
         <div className="mx-auto w-full max-w-[860px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-9 pb-16">

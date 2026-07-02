@@ -289,7 +289,7 @@ const Shop = () => {
   }
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-background">
+    <div className="min-h-dvh w-full overflow-x-hidden bg-background">
       <MobileAnnouncementBar />
       <Header />
       <main>

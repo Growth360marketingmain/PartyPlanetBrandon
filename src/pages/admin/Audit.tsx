@@ -261,7 +261,7 @@ export default function AdminAudit() {
   }, [data]);
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <main className="min-h-dvh bg-background text-foreground">
       <div className="mx-auto max-w-7xl px-6 py-10">
         <header className="mb-8 flex items-end justify-between gap-6">
           <div>
