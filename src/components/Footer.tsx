@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Facebook, Instagram, Music2 } from "lucide-react";
+import { Facebook, Instagram } from "lucide-react";
 
 import BrandLogo from "@/components/brand/BrandLogo";
 
@@ -10,6 +10,13 @@ import BrandLogo from "@/components/brand/BrandLogo";
  *   • Follow us social column (right)
  *   • Thin bottom bar with copyright + legal
  */
+
+/** Minimal Yelp burst icon (not in Lucide) */
+const YelpIcon = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm4.5-12.5l-2.1 1.8 1.2 3.4c.2.5-.1 1-.6 1.1-.3.1-.6 0-.8-.2l-2.6-2.4-.7 3.3c-.1.5-.6.8-1.1.7-.5-.1-.8-.6-.7-1.1l1-4.5-3.2 1c-.5.1-1-.2-1.1-.7-.1-.5.2-1 .7-1.1l4.2-1.3-3-2.8c-.4-.3-.4-.9-.1-1.2.3-.3.8-.4 1.2-.1l3.6 3.3 1.5-3.8c.2-.5.7-.7 1.2-.5.5.2.7.7.5 1.2l-1.8 4.6 2.4-2c.4-.3 1-.3 1.3.1.3.4.3.9-.1 1.2z" />
+  </svg>
+);
 
 type LinkItem = { label: string; href: string };
 
@@ -31,9 +38,9 @@ const HELP: LinkItem[] = [
 ];
 
 const SOCIALS = [
-  { Icon: Facebook, label: "Facebook", href: "#" },
-  { Icon: Instagram, label: "Instagram", href: "#" },
-  { Icon: Music2, label: "TikTok", href: "#" },
+  { Icon: Facebook, label: "Facebook", href: "https://www.facebook.com/partyplanetbrandon/" },
+  { Icon: Instagram, label: "Instagram", href: "https://www.instagram.com/partyplanetbrandon/?hl=en" },
+  { Icon: YelpIcon, label: "Yelp", href: "https://www.yelp.com/biz/party-planet-brandon" },
 ];
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -117,6 +124,8 @@ const Footer = () => {
                 <li key={label}>
                   <a
                     href={href}
+                    target="_blank"
+                    rel="noreferrer"
                     aria-label={label}
                     className="group inline-flex items-center gap-3 rounded-full border border-foreground/15 bg-background/60 px-3.5 py-2 text-[13px] text-foreground/85 transition-colors hover:border-foreground/30 hover:text-foreground sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0"
                   >

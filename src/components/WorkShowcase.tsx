@@ -24,6 +24,7 @@ type InstagramPost = {
 };
 
 const INSTAGRAM_HANDLE = "partyplanetbrandon";
+const INSTAGRAM_URL = "https://www.instagram.com/partyplanetbrandon/?hl=en";
 
 const posts: InstagramPost[] = [
   { src: arch,       caption: "Pink & gold arch for Sofia's big day ✨",          permalink: "#", likes: 482, comments: 38 },
@@ -169,7 +170,7 @@ export function WorkShowcase() {
               A continuous feed of the arches, garlands, and bouquets we're
               installing across Brandon and the Tampa bay — straight from
               <a
-                href={`https://www.instagram.com/${INSTAGRAM_HANDLE}/`}
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="ml-1 font-semibold text-foreground underline-offset-4 hover:underline"
@@ -181,7 +182,7 @@ export function WorkShowcase() {
           </div>
 
           <a
-            href={`https://www.instagram.com/${INSTAGRAM_HANDLE}/`}
+            href={INSTAGRAM_URL}
             target="_blank"
             rel="noreferrer"
             className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-foreground px-5 py-3 text-[13px] font-semibold text-background transition-colors hover:bg-sage hover:text-sage-foreground"
