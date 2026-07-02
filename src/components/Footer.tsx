@@ -25,8 +25,7 @@ const SHOP: LinkItem[] = [
 const HELP: LinkItem[] = [
   { label: "Contact", href: "/contact" },
   { label: "Delivery Info", href: "/contact" },
-  { label: "Returns", href: "/contact" },
-  { label: "Track Order", href: "/contact" },
+  { label: "Returns & Refunds", href: "/returns" },
   { label: "FAQs", href: "/contact" },
   { label: "About", href: "/about" },
 ];
@@ -75,7 +74,7 @@ const Footer = () => {
 
             <p className="mt-3 max-w-md text-[12px] leading-relaxed text-foreground/55">
               By subscribing you agree to our{" "}
-              <Link to="/contact" className="underline underline-offset-2 hover:text-foreground">
+              <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">
                 Privacy Policy
               </Link>{" "}
               and consent to receive updates from Party Planet.
@@ -140,17 +139,17 @@ const Footer = () => {
             </p>
             <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] sm:justify-end">
               <li>
-                <Link to="/contact" className="text-foreground underline underline-offset-4 hover:opacity-70">
+                <Link to="/privacy" className="text-foreground underline underline-offset-4 hover:opacity-70">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="text-foreground underline underline-offset-4 hover:opacity-70">
+                <Link to="/terms" className="text-foreground underline underline-offset-4 hover:opacity-70">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="text-foreground underline underline-offset-4 hover:opacity-70">
+                <Link to="/cookies" className="text-foreground underline underline-offset-4 hover:opacity-70">
                   Cookies Settings
                 </Link>
               </li>
