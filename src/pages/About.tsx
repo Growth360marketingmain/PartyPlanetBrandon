@@ -18,25 +18,6 @@ const GALLERY = [
   { src: gallery3Img, alt: "Bright aisles filled with party supplies and balloons" },
 ];
 
-const MINI_FAQS = [
-  {
-    q: "Where are you located?",
-    a: "We're at 939 Oakfield Dr, Brandon, FL 33511 — right in the heart of Tampa Bay.",
-  },
-  {
-    q: "Do you deliver balloons?",
-    a: "Yes! We deliver custom balloon bouquets up to 85 miles from our Brandon store. Delivery starts at $40 for addresses within 5 miles.",
-  },
-  {
-    q: "What are your store hours?",
-    a: "Monday–Friday 10 AM–7 PM, Saturday 10 AM–6 PM, Sunday 11 AM–4 PM. Holiday hours may vary — call ahead during busy weekends.",
-  },
-  {
-    q: "Do I need to order ahead for custom balloons?",
-    a: "For large installations and custom arches, we recommend ordering at least 48 hours in advance. Small bouquets and single balloons can often be done same-day.",
-  },
-];
-
 const TEAM = [
   {
     name: "Sarah Mitchell",
