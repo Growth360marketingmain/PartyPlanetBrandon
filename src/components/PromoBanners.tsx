@@ -164,7 +164,7 @@ const PromoBanners = () => {
                   <Clock className="h-3 w-3" /> Same Day
                 </span>
                 <span className="border-l border-dashed border-cream-banner-foreground/40 px-3 py-1.5 text-[12px] font-medium text-cream-banner-foreground/90">
-                  from <span className="font-bold">$30</span>
+                  from <span className="font-bold">$40</span>
                 </span>
               </div>
             </div>

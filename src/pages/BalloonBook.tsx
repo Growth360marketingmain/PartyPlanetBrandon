@@ -309,7 +309,7 @@ const BalloonBook = () => {
                   <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                 </a>
                 <span className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-3 text-xs font-semibold uppercase tracking-wide text-stone-700">
-                  <Truck className="h-4 w-4" /> Delivery from $30
+                  <Truck className="h-4 w-4" /> Delivery from $40
                 </span>
               </div>
             </div>
@@ -445,7 +445,7 @@ const BalloonBook = () => {
                 </span>
               </h2>
               <p className="mt-4 max-w-xl text-stone-300">
-                Same-day and next-day delivery available. Affordable rates starting at $30. Call us to plan your custom build and lock in your date.
+                Same-day and next-day delivery available. Rates starting at $40 based on distance. Call us to plan your custom build and lock in your date.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <a
