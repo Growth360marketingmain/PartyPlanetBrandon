@@ -14,6 +14,9 @@ import {
   X,
   CheckCircle2,
   Package,
+  Minus,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -208,7 +211,7 @@ type PaymentState = {
 };
 
 const Checkout = () => {
-  const { items, subtotal, count } = useCart();
+  const { items, subtotal, count, updateQuantity, removeItem } = useCart();
   const { method, setMethod, zip, deliveryEligible } = useFulfillment();
   const upsells = useUpsellProducts(items, 6);
   const isPickup = method === "pickup";
