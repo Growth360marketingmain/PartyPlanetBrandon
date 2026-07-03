@@ -227,6 +227,11 @@ const Checkout = () => {
   // Delivery is only available when the cart contains a bouquet.
   const hasBouquet = items.some((i) => i.eligibleForLocalDelivery === true);
 
+  // Items that block checkout until the customer finishes configuring them.
+  const unconfiguredBouquets = items.filter(bouquetNeedsCustomization);
+  const unsetMylars = items.filter(mylarNeedsInflationChoice);
+  const hasBlockingItems = unconfiguredBouquets.length > 0 || unsetMylars.length > 0;
+
   // If cart becomes non-shippable while "Ship to me" is selected, fall back to pickup.
   useEffect(() => {
     if (!shippingAllowed && method === "shipping") setMethod("pickup");
@@ -1287,12 +1292,14 @@ const Checkout = () => {
 
                   <button
                     type="submit"
-                    disabled={submitting}
+                    disabled={submitting || hasBlockingItems}
                     className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting
                       ? "Working…"
-                      : isDelivery && !reservation
+                      : hasBlockingItems
+                        ? "Finish item setup to continue"
+                        : isDelivery && !reservation
                         ? "Reserve delivery window"
                         : "Continue to payment"}
                     <ArrowRight className="h-4 w-4" />
