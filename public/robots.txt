@@ -12,3 +12,10 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /checkout
+Disallow: /cart
+Disallow: /order-confirmation
+Disallow: /search
+
+Sitemap: https://partyplanetbrandon.lovable.app/sitemap.xml
