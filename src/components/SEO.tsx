@@ -8,6 +8,8 @@ interface SEOProps {
   description?: string;
   /** Override the canonical path (defaults to the current pathname). */
   path?: string;
+  /** One or more JSON-LD schema objects to inject into <head>. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 /**
@@ -15,10 +17,11 @@ interface SEOProps {
  * search engines don't treat category / product / info pages as duplicates
  * of the homepage.
  */
-const SEO = ({ title, description, path }: SEOProps) => {
+const SEO = ({ title, description, path, jsonLd }: SEOProps) => {
   const location = useLocation();
   const routePath = path ?? location.pathname ?? "/";
   const url = `${SITE_URL}${routePath === "/" ? "/" : routePath.replace(/\/$/, "")}`;
+  const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
   return (
     <Helmet>
       {title && <title>{title}</title>}
@@ -27,8 +30,15 @@ const SEO = ({ title, description, path }: SEOProps) => {
       <meta property="og:url" content={url} />
       {title && <meta property="og:title" content={title} />}
       {description && <meta property="og:description" content={description} />}
+      <meta property="og:type" content="website" />
+      <meta name="twitter:card" content="summary_large_image" />
       {title && <meta name="twitter:title" content={title} />}
       {description && <meta name="twitter:description" content={description} />}
+      {schemas.map((schema, i) => (
+        <script key={i} type="application/ld+json">
+          {JSON.stringify(schema)}
+        </script>
+      ))}
     </Helmet>
   );
 };
