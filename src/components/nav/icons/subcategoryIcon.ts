@@ -37,6 +37,45 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import BalloonIcon from "@/components/nav/icons/BalloonIcon";
+import catIcon from "@/assets/nav-icons/cat.png.asset.json";
+import fleurIcon from "@/assets/nav-icons/fleur-de-lis.png.asset.json";
+import maskIcon from "@/assets/nav-icons/mask.png.asset.json";
+import cowboyIcon from "@/assets/nav-icons/cowboy.png.asset.json";
+import heroIcon from "@/assets/nav-icons/hero.png.asset.json";
+import screamIcon from "@/assets/nav-icons/scream.png.asset.json";
+import glassesIcon from "@/assets/nav-icons/glasses-with-mustache.png.asset.json";
+import zombieIcon from "@/assets/nav-icons/zombie.png.asset.json";
+import { createElement } from "react";
+
+/**
+ * Build a component that renders an <img> but matches the Lucide icon call
+ * signature (`className`, `strokeWidth`, `aria-hidden`) so it drops into the
+ * existing nav consumers without changes.
+ */
+function makeImageIcon(url: string, alt = "") {
+  const Icon = ({ className, ...rest }: { className?: string; strokeWidth?: number; [k: string]: any }) => {
+    // strip strokeWidth (SVG-only) so it doesn't hit the DOM
+    delete rest.strokeWidth;
+    return createElement("img", {
+      src: url,
+      alt,
+      draggable: false,
+      className: `${className ?? ""} object-contain`.trim(),
+      ...rest,
+    });
+  };
+  Icon.displayName = "ImageIcon";
+  return Icon;
+}
+
+const KidsCostumeIcon = makeImageIcon(catIcon.url);
+const MardiGrasIcon = makeImageIcon(fleurIcon.url);
+const MasqueradeIcon = makeImageIcon(maskIcon.url);
+const WesternIcon = makeImageIcon(cowboyIcon.url);
+const SuperheroIcon = makeImageIcon(heroIcon.url);
+const HorrorIcon = makeImageIcon(screamIcon.url);
+const FunnyIcon = makeImageIcon(glassesIcon.url);
+const MovieTvIcon = makeImageIcon(zombieIcon.url);
 
 /**
  * Map a subcategory slug to a literal Lucide-style icon.
@@ -67,11 +106,24 @@ const ICON_BY_SLUG: Record<string, LucideIcon | typeof BalloonIcon> = {
   // Costumes
   theme: Drama,
   accessories: Crown,
-  superheroes: Rocket,
-  "horror-scary": Ghost,
+  superheroes: SuperheroIcon as any,
+  "superheroes-costumes": SuperheroIcon as any,
+  "horror-scary": HorrorIcon as any,
+  "scary-horror": HorrorIcon as any,
   "beach-tropical": Leaf,
-  funny: Smile,
-  "movie-tv": Film,
+  funny: FunnyIcon as any,
+  "funny-meme": FunnyIcon as any,
+  "funny-meme-costumes": FunnyIcon as any,
+  "movie-tv": MovieTvIcon as any,
+  "movie-tv-costumes": MovieTvIcon as any,
+  "movie-tv-inspired": MovieTvIcon as any,
+  "kids-costumes": KidsCostumeIcon as any,
+  "mardi-gras": MardiGrasIcon as any,
+  "mardi-gras-costumes": MardiGrasIcon as any,
+  masquerade: MasqueradeIcon as any,
+  "masquerade-costumes": MasqueradeIcon as any,
+  western: WesternIcon as any,
+  "western-costumes": WesternIcon as any,
 
   // Seasonal
   christmas: Trees,
