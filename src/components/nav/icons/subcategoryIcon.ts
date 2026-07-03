@@ -43,7 +43,7 @@ import maskIcon from "@/assets/nav-icons/mask.png.asset.json";
 import cowboyIcon from "@/assets/nav-icons/cowboy.png.asset.json";
 import heroIcon from "@/assets/nav-icons/hero.png.asset.json";
 import screamIcon from "@/assets/nav-icons/scream.png.asset.json";
-import glassesIcon from "@/assets/nav-icons/glasses-with-mustache.png.asset.json";
+import glassesIcon from "@/assets/nav-icons/funny.png.asset.json";
 import zombieIcon from "@/assets/nav-icons/zombie.png.asset.json";
 import { createElement } from "react";
 
