@@ -4,6 +4,7 @@ import { ShoppingBag, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Ph
 import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import Stars from "@/components/shop/Stars";
 import Gallery from "@/components/shop/pdp/Gallery";
@@ -469,6 +470,11 @@ const Product = () => {
 
   return (
     <div className="min-h-dvh w-full bg-background">
+      <SEO
+        title={`${product.name} — Party Planet Brandon`}
+        description={`Shop ${product.name} at Party Planet Brandon. Party supplies, balloons, and decor with local pickup, delivery, and shipping.`}
+        path={`/product/${product.slug}`}
+      />
       <Header />
       <main className="pb-28 md:pb-16">
         <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-8">
