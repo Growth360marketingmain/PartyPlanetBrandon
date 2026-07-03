@@ -112,6 +112,7 @@ const App = () => (
         </FulfillmentProvider>
       </CartProvider>
     </TooltipProvider>
+    </HelmetProvider>
   </QueryClientProvider>
 );
 
