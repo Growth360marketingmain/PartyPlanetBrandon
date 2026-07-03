@@ -295,6 +295,24 @@ const Shop = () => {
         title={`${title} — Party Planet Brandon`}
         description={intro}
         path={isRoot ? "/shop" : `/shop/${activePath.join("/")}`}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://partyplanetbrandon.lovable.app/" },
+            ...(isRoot
+              ? [{ "@type": "ListItem", position: 2, name: "Shop", item: "https://partyplanetbrandon.lovable.app/shop" }]
+              : [
+                  { "@type": "ListItem", position: 2, name: "Shop", item: "https://partyplanetbrandon.lovable.app/shop" },
+                  ...chain.map((node, i) => ({
+                    "@type": "ListItem",
+                    position: 3 + i,
+                    name: node.name,
+                    item: `https://partyplanetbrandon.lovable.app/shop/${activePath.slice(0, i + 1).join("/")}`,
+                  })),
+                ]),
+          ],
+        }}
       />
       <MobileAnnouncementBar />
       <Header />

@@ -474,6 +474,48 @@ const Product = () => {
         title={`${product.name} — Party Planet Brandon`}
         description={`Shop ${product.name} at Party Planet Brandon. Party supplies, balloons, and decor with local pickup, delivery, and shipping.`}
         path={`/product/${product.slug}`}
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: product.name,
+            image: product.images ?? [],
+            description: `${product.name} at Party Planet Brandon.`,
+            sku: product.slug,
+            category: product.categoryLabel,
+            brand: { "@type": "Brand", name: "Party Planet Brandon" },
+            offers: {
+              "@type": "Offer",
+              url: `https://partyplanetbrandon.lovable.app/product/${product.slug}`,
+              priceCurrency: "USD",
+              price: Number(effectivePrice ?? product.price ?? 0).toFixed(2),
+              availability:
+                (product as any).stockStatus === "outofstock"
+                  ? "https://schema.org/OutOfStock"
+                  : "https://schema.org/InStock",
+            },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://partyplanetbrandon.lovable.app/" },
+              { "@type": "ListItem", position: 2, name: "Shop", item: "https://partyplanetbrandon.lovable.app/shop" },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: product.categoryLabel,
+                item: `https://partyplanetbrandon.lovable.app/shop/${product.category}`,
+              },
+              {
+                "@type": "ListItem",
+                position: 4,
+                name: product.name,
+                item: `https://partyplanetbrandon.lovable.app/product/${product.slug}`,
+              },
+            ],
+          },
+        ]}
       />
       <Header />
       <main className="pb-28 md:pb-16">
