@@ -87,6 +87,28 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [items]);
 
+  // Cross-tab sync: if the shopper edits the cart in another tab (e.g. picks
+  // an inflation option or finishes customizing a bouquet on the PDP), refresh
+  // this tab's cart so the checkout blocker summary clears without a reload.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== CART_STORAGE_KEY) return;
+      try {
+        const next = e.newValue ? sanitizeStoredCart(JSON.parse(e.newValue)) : [];
+        setItems((prev) => {
+          // Skip if identical to avoid a needless re-render loop.
+          if (JSON.stringify(prev) === JSON.stringify(next)) return prev;
+          return next;
+        });
+      } catch {
+        /* ignore */
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   const addItem: CartContextValue["addItem"] = useCallback((incoming) => {
     const qty = incoming.quantity ?? 1;
     const cap = typeof incoming.maxStock === "number" && incoming.maxStock >= 0
