@@ -28,6 +28,10 @@ export {
   cartHasUnconfiguredBouquet,
 } from "./bouquet-helpers";
 export {
+  mylarNeedsInflationChoice,
+  cartHasUnsetMylar,
+} from "./mylar-cart";
+export {
   isMylarBalloon,
   inflationTierForSize,
   inflationFeeForSize,
