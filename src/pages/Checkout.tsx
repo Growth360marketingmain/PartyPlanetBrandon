@@ -227,6 +227,11 @@ const Checkout = () => {
   // Delivery is only available when the cart contains a bouquet.
   const hasBouquet = items.some((i) => i.eligibleForLocalDelivery === true);
 
+  // Items that block checkout until the customer finishes configuring them.
+  const unconfiguredBouquets = items.filter(bouquetNeedsCustomization);
+  const unsetMylars = items.filter(mylarNeedsInflationChoice);
+  const hasBlockingItems = unconfiguredBouquets.length > 0 || unsetMylars.length > 0;
+
   // If cart becomes non-shippable while "Ship to me" is selected, fall back to pickup.
   useEffect(() => {
     if (!shippingAllowed && method === "shipping") setMethod("pickup");
@@ -859,6 +864,71 @@ const Checkout = () => {
               noValidate
             >
               <div className="space-y-6">
+                {hasBlockingItems && (
+                  <section
+                    role="alert"
+                    aria-labelledby="checkout-blockers-title"
+                    className="rounded-[12px] border border-amber-300 bg-amber-50 p-5 ring-1 ring-amber-200"
+                  >
+                    <h2
+                      id="checkout-blockers-title"
+                      className="text-[15px] font-bold text-amber-900"
+                    >
+                      Finish these items before checkout
+                    </h2>
+                    <p className="mt-1 text-[12.5px] text-amber-900/80">
+                      Payment is disabled until every item below is fully configured.
+                    </p>
+                    {unconfiguredBouquets.length > 0 && (
+                      <div className="mt-4">
+                        <p className="text-[12.5px] font-semibold text-amber-900">
+                          Bouquets that need customization
+                        </p>
+                        <ul className="mt-2 space-y-2">
+                          {unconfiguredBouquets.map((it) => (
+                            <li
+                              key={`blk-bq-${it.productId}-${it.variantSummary ?? ""}`}
+                              className="flex items-center justify-between gap-3 rounded-md bg-white/70 px-3 py-2 text-[12.5px] text-amber-950 ring-1 ring-amber-200"
+                            >
+                              <span className="truncate">{it.name}</span>
+                              <Link
+                                to={`/product/${it.slug}`}
+                                className="shrink-0 rounded-full bg-amber-900 px-3 py-1 text-[11.5px] font-semibold text-white hover:bg-amber-950"
+                              >
+                                Customize
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {unsetMylars.length > 0 && (
+                      <div className="mt-4">
+                        <p className="text-[12.5px] font-semibold text-amber-900">
+                          Mylar balloons that need an inflation choice
+                        </p>
+                        <ul className="mt-2 space-y-2">
+                          {unsetMylars.map((it) => (
+                            <li
+                              key={`blk-my-${it.productId}-${it.variantSummary ?? ""}`}
+                              className="flex items-center justify-between gap-3 rounded-md bg-white/70 px-3 py-2 text-[12.5px] text-amber-950 ring-1 ring-amber-200"
+                            >
+                              <span className="truncate">
+                                {it.name} — pick <em>Inflated</em> or <em>Non-inflated</em>
+                              </span>
+                              <Link
+                                to={`/product/${it.slug}`}
+                                className="shrink-0 rounded-full bg-amber-900 px-3 py-1 text-[11.5px] font-semibold text-white hover:bg-amber-950"
+                              >
+                                Choose option
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </section>
+                )}
                 {/* Fulfillment method selector */}
                 <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                   <h2 className="text-[15px] font-bold text-foreground">How do you want this?</h2>
@@ -1287,12 +1357,14 @@ const Checkout = () => {
 
                   <button
                     type="submit"
-                    disabled={submitting}
+                    disabled={submitting || hasBlockingItems}
                     className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting
                       ? "Working…"
-                      : isDelivery && !reservation
+                      : hasBlockingItems
+                        ? "Finish item setup to continue"
+                        : isDelivery && !reservation
                         ? "Reserve delivery window"
                         : "Continue to payment"}
                     <ArrowRight className="h-4 w-4" />
