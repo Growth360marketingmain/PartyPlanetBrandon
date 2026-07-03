@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
 import {
   Accordion,
   AccordionContent,
@@ -172,6 +173,11 @@ const FAQs = () => {
 
   return (
     <div className="min-h-dvh w-full overflow-x-hidden bg-background">
+      <SEO
+        title="FAQs — Party Planet Brandon"
+        description="Answers about balloons, delivery, pickup, orders, and party planning at Party Planet Brandon in Brandon, Florida."
+        path="/faqs"
+      />
       <Header />
       <main className="mx-auto w-full max-w-4xl px-4 py-10 md:px-6 md:py-14">
         <script
