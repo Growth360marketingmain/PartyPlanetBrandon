@@ -1257,25 +1257,76 @@ const Checkout = () => {
                 <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                   <h2 className="text-[16px] font-bold text-foreground">Order summary</h2>
                   <ul className="mt-4 space-y-3 max-h-[320px] overflow-y-auto pr-1">
-                    {items.map((i) => (
-                      <li key={`${i.productId}-${i.variantSummary ?? ""}`} className="flex items-center gap-3">
-                        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-white ring-1 ring-header-border">
-                          <img src={i.image} alt={i.name} loading="lazy" className="h-full w-full object-contain p-1.5" />
-                          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1 text-[10px] font-bold text-background">
-                            {i.quantity}
-                          </span>
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="line-clamp-1 text-[13px] font-semibold text-foreground">{i.name}</p>
-                          {i.variantSummary && (
-                            <p className="text-[11px] text-foreground/60">{i.variantSummary}</p>
-                          )}
-                        </div>
-                        <span className="text-[13px] font-semibold tabular-nums">
-                          ${(i.price * i.quantity).toFixed(2)}
-                        </span>
-                      </li>
-                    ))}
+                    {items.map((i) => {
+                      const atCap =
+                        typeof i.maxStock === "number" && i.quantity >= i.maxStock;
+                      return (
+                        <li
+                          key={`${i.productId}-${i.variantSummary ?? ""}`}
+                          className="flex items-start gap-3"
+                        >
+                          <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-white ring-1 ring-header-border">
+                            <img
+                              src={i.image}
+                              alt={i.name}
+                              loading="lazy"
+                              className="h-full w-full object-contain p-1.5"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="line-clamp-1 text-[13px] font-semibold text-foreground">
+                                {i.name}
+                              </p>
+                              <span className="text-[13px] font-semibold tabular-nums">
+                                ${(i.price * i.quantity).toFixed(2)}
+                              </span>
+                            </div>
+                            {i.variantSummary && (
+                              <p className="text-[11px] text-foreground/60">{i.variantSummary}</p>
+                            )}
+                            <div className="mt-1.5 flex items-center justify-between gap-2">
+                              <div className="inline-flex h-7 items-center rounded-full border border-header-border bg-card">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateQuantity(i.productId, i.variantSummary, i.quantity - 1)
+                                  }
+                                  className="flex h-7 w-7 items-center justify-center rounded-l-full hover:bg-sage-soft"
+                                  aria-label={`Decrease ${i.name}`}
+                                >
+                                  <Minus className="h-3 w-3" />
+                                </button>
+                                <span className="w-6 select-none text-center text-[12px] font-semibold tabular-nums">
+                                  {i.quantity}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    updateQuantity(i.productId, i.variantSummary, i.quantity + 1)
+                                  }
+                                  disabled={atCap}
+                                  aria-disabled={atCap}
+                                  title={atCap ? `Only ${i.maxStock} available` : undefined}
+                                  className="flex h-7 w-7 items-center justify-center rounded-r-full hover:bg-sage-soft disabled:cursor-not-allowed disabled:opacity-40"
+                                  aria-label={`Increase ${i.name}`}
+                                >
+                                  <Plus className="h-3 w-3" />
+                                </button>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => removeItem(i.productId, i.variantSummary)}
+                                className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11.5px] font-medium text-foreground/55 hover:bg-sage-soft hover:text-badge-red"
+                                aria-label={`Remove ${i.name}`}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" /> Remove
+                              </button>
+                            </div>
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
 
                   {/* Promo code */}
