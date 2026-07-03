@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
 import MobileAnnouncementBar from "@/components/mobile/MobileAnnouncementBar";
 import MobileDepartmentChips from "@/components/mobile/MobileDepartmentChips";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
@@ -290,6 +291,11 @@ const Shop = () => {
 
   return (
     <div className="min-h-dvh w-full overflow-x-hidden bg-background">
+      <SEO
+        title={`${title} — Party Planet Brandon`}
+        description={intro}
+        path={isRoot ? "/shop" : `/shop/${activePath.join("/")}`}
+      />
       <MobileAnnouncementBar />
       <Header />
       <main>

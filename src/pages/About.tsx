@@ -3,6 +3,7 @@ import { ArrowRight, HelpCircle, Phone, Mail, MapPin } from "lucide-react";
 
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
 import StoreMap, { STORE_LOCATION, STORE_DIRECTIONS_URL } from "@/components/StoreMap";
 
 import storeMainImg from "@/assets/about/store-main.jpg";
@@ -36,6 +37,11 @@ const TEAM = [
 export default function About() {
   return (
     <div className="min-h-dvh w-full overflow-x-hidden bg-background text-foreground selection:bg-sage/20">
+      <SEO
+        title="About Party Planet Brandon — Local Party Supply Store"
+        description="Family-owned party supply store and custom event decorator in Brandon, Florida. Meet our team, visit our store, and see what we do."
+        path="/about"
+      />
       <Header />
 
       <main className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
