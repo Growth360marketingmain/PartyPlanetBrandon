@@ -12,9 +12,12 @@ import { Input } from "@/components/ui/input";
 import { HelpCircle, Phone, Mail, MapPin, Search, ArrowRight, Info } from "lucide-react";
 import { Link } from "react-router-dom";
 
+// `a` is the display answer (may include links). `plain` is the plain-text
+// version emitted in the FAQPage JSON-LD — required whenever `a` is JSX so
+// Google Rich Results doesn't fall back to duplicating the question.
 const FAQ_GROUPS: {
   category: string;
-  items: { q: string; a: React.ReactNode }[];
+  items: { q: string; a: React.ReactNode; plain?: string }[];
 }[] = [
   {
     category: "Orders & Shopping",
@@ -54,6 +57,8 @@ const FAQ_GROUPS: {
       },
       {
         q: "Do you build custom balloon bouquets?",
+        plain:
+          "Yes — try our custom bouquet builder at /shop/balloons/bouquets to design your own, or browse pre-made bouquets in our Balloons collection.",
         a: (
           <>
             Yes — try our{" "}
@@ -92,6 +97,8 @@ const FAQ_GROUPS: {
     items: [
       {
         q: "What is your return policy?",
+        plain:
+          "All balloon sales (latex, foil, inflated, and bouquets) are final. For other party supplies, unopened items in original condition may be returned within 7 days. See our full returns policy at /returns for details.",
         a: (
           <>
             All balloon sales (latex, foil, inflated, and bouquets) are final. For other party
@@ -113,6 +120,8 @@ const FAQ_GROUPS: {
       },
       {
         q: "How do I contact customer service?",
+        plain:
+          "Call us at (813) 324-7325 during business hours, or reach out through our Contact page at /contact. We usually respond within one business day.",
         a: (
           <>
             Call us at{" "}
@@ -161,12 +170,12 @@ const FAQs = () => {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: flatFaqs.map(({ q, a }) => ({
+    mainEntity: flatFaqs.map(({ q, a, plain }) => ({
       "@type": "Question",
       name: q,
       acceptedAnswer: {
         "@type": "Answer",
-        text: typeof a === "string" ? a : q,
+        text: plain ?? (typeof a === "string" ? a : q),
       },
     })),
   };
