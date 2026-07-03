@@ -4,7 +4,14 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import EmptyState from "@/components/shop/EmptyState";
-import { useCart, useFulfillment, useLiveStock, useUpsellProducts, bouquetNeedsCustomization } from "@/lib/woo";
+import {
+  useCart,
+  useFulfillment,
+  useLiveStock,
+  useUpsellProducts,
+  bouquetNeedsCustomization,
+  mylarNeedsInflationChoice,
+} from "@/lib/woo";
 import StockBadge from "@/components/shop/StockBadge";
 import FulfillmentPicker from "@/components/cart/FulfillmentPicker";
 import CartUpsell from "@/components/cart/CartUpsell";
@@ -20,7 +27,8 @@ const Cart = () => {
   const fee = method === "delivery" && deliveryEligible ? DELIVERY_FEE : 0;
   const total = subtotal + fee;
   const unconfiguredBouquets = items.filter(bouquetNeedsCustomization);
-  const hasUnconfigured = unconfiguredBouquets.length > 0;
+  const unsetMylars = items.filter(mylarNeedsInflationChoice);
+  const hasUnconfigured = unconfiguredBouquets.length > 0 || unsetMylars.length > 0;
   const canCheckout =
     items.length > 0 &&
     !hasUnconfigured &&
@@ -204,7 +212,7 @@ const Cart = () => {
                     <div className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-[12.5px] text-amber-900">
                       <p className="flex items-start gap-2 font-semibold">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                        Customize your bouquet before checkout
+                        Finish setting up your items before checkout
                       </p>
                       <ul className="mt-2 space-y-1.5">
                         {unconfiguredBouquets.map((it) => (
@@ -214,6 +222,16 @@ const Cart = () => {
                               className="inline-flex items-center gap-1 font-semibold text-amber-900 underline"
                             >
                               <Settings2 className="h-3 w-3" /> Customize "{it.name}"
+                            </Link>
+                          </li>
+                        ))}
+                        {unsetMylars.map((it) => (
+                          <li key={`mylar-${it.productId}-${it.variantSummary ?? ""}`}>
+                            <Link
+                              to={`/product/${it.slug}`}
+                              className="inline-flex items-center gap-1 font-semibold text-amber-900 underline"
+                            >
+                              <Settings2 className="h-3 w-3" /> Choose Inflated or Non-inflated for "{it.name}"
                             </Link>
                           </li>
                         ))}
