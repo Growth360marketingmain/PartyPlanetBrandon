@@ -19,12 +19,11 @@ export default defineTool({
       process.env.SUPABASE_URL!,
       process.env.SUPABASE_ANON_KEY!,
     );
-    let q = supabase
-      .from("categories")
-      .select("name,slug,parent_id,count")
-      .order("count", { ascending: false })
+    const { data, error } = await supabase
+      .from("woo_categories")
+      .select("id,name,slug,parent_id,product_count,depth")
+      .order("product_count", { ascending: false })
       .limit(200);
-    const { data, error } = await q;
     if (error) {
       return { content: [{ type: "text", text: `Query failed: ${error.message}` }], isError: true };
     }
@@ -39,7 +38,7 @@ export default defineTool({
     const out = rows.map((c: any) => ({
       name: c.name,
       slug: c.slug,
-      product_count: c.count,
+      product_count: c.product_count,
       url: `https://partyplanetbrandon.lovable.app/shop/${c.slug}`,
     }));
     return {
