@@ -19,7 +19,7 @@ export default defineTool({
     const { data, error } = await supabase
       .from("products")
       .select(
-        "name,slug,description,short_description,price,regular_price,sale_price,on_sale,stock_status,stock_quantity,clean_primary_category,clean_subcategory,clean_color_family,clean_balloon_type,clean_balloon_size,main_image_url,category_names",
+        "name,slug,short_description,price,regular_price,sale_price,on_sale,stock_status,stock_quantity,clean_primary_category,clean_subcategory,clean_color_family,clean_balloon_type,clean_balloon_size,main_image_url,category_names",
       )
       .eq("slug", slug)
       .maybeSingle();
