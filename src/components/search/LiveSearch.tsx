@@ -128,6 +128,7 @@ const ProductResultItem = ({
   index: number;
 }) => {
   const { addItem } = useCart();
+  const navigate = useNavigate();
   const price = product.salePrice ?? product.price;
   const onSale = product.salePrice != null && product.salePrice < product.price;
   const inStock = product.inStock;
@@ -137,6 +138,7 @@ const ProductResultItem = ({
     e.preventDefault();
     e.stopPropagation();
     if (needsConfig) {
+      navigate(`/product/${product.slug}`);
       onNavigate();
       return;
     }
