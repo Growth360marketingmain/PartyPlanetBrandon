@@ -123,21 +123,29 @@ const Product = () => {
   );
   const hasRealVariations = realAttributes.length > 0 && realVariations.length > 0;
 
-  // Some Woo products already expose an "Inflation" / "Inflated" attribute via
-  // their variations. Detect that so we don't render our custom InflationSelector
-  // in addition to the Woo VariationPicker (which would be a duplicate section).
-  const hasWooInflationAttr = realAttributes.some((a) =>
-    /inflat/i.test(a.name),
+  // Some Woo products expose an inflation attribute on their variations
+  // (attribute name like "Inflation" / "Balloon Treatment" with options
+  // "Inflated" / "Uninflated"). Detect it by either the attribute name OR
+  // the option values so we can hide it from the generic VariationPicker on
+  // mylar PDPs (our custom InflationSelector drives it instead).
+  const wooInflationAttr = useMemo(
+    () =>
+      realAttributes.find(
+        (a) =>
+          /inflat|treatment/i.test(a.name) ||
+          a.options.some((o) => /inflat/i.test(o)),
+      ) ?? null,
+    [realAttributes],
   );
+  const hasWooInflationAttr = !!wooInflationAttr;
 
   // When Woo already carries an Inflation attribute, mirror the shopper's
   // selection into our `inflation` state so downstream logic (CTA gating,
   // pickup-only fulfillment, fees) works without rendering a duplicate
   // selector.
   useEffect(() => {
-    if (!hasWooInflationAttr) return;
-    const entry = Object.entries(variantAttrs).find(([k]) => /inflat/i.test(k));
-    const val = (entry?.[1] ?? "").toLowerCase();
+    if (!wooInflationAttr) return;
+    const val = (variantAttrs[wooInflationAttr.name] ?? "").toLowerCase();
     if (!val) {
       setInflation((prev) => (prev === null ? prev : null));
       return;
@@ -147,7 +155,7 @@ const Product = () => {
         ? "non_inflated"
         : "inflated";
     setInflation((prev) => (prev === next ? prev : next));
-  }, [hasWooInflationAttr, variantAttrs]);
+  }, [wooInflationAttr, variantAttrs]);
 
   // Auto-select the first in-stock virtual option
   useEffect(() => {
