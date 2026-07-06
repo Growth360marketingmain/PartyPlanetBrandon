@@ -123,6 +123,13 @@ const Product = () => {
   );
   const hasRealVariations = realAttributes.length > 0 && realVariations.length > 0;
 
+  // Some Woo products already expose an "Inflation" / "Inflated" attribute via
+  // their variations. Detect that so we don't render our custom InflationSelector
+  // in addition to the Woo VariationPicker (which would be a duplicate section).
+  const hasWooInflationAttr = realAttributes.some((a) =>
+    /inflat/i.test(a.name),
+  );
+
   // Auto-select the first in-stock virtual option
   useEffect(() => {
     if (!isVirtualGroup || vgOptionId) return;
