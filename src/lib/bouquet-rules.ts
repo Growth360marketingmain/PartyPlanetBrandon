@@ -63,6 +63,14 @@ export type BouquetRule = {
   latex_color_families: string[];
   /** Live category sources for latex products. */
   latex_category_slugs: string[];
+  /**
+   * When true, the treatment step is pre-selected as "Hi-Float" and rendered
+   * as read-only. Used for Hi-Float SKUs whose price already includes the
+   * treatment. treatment_enabled must also be true, and
+   * treatment_per_balloon_price should be 0 (Hi-Float cost is baked into
+   * the SKU price, not added on top).
+   */
+  treatment_locked_on?: boolean;
 };
 
 function rowToRule(row: any): BouquetRule {
@@ -113,6 +121,7 @@ function rowToRule(row: any): BouquetRule {
     weight_category_slugs: Array.isArray(row.weight_category_slugs) ? row.weight_category_slugs.map(String) : [],
     latex_color_families: Array.isArray(row.latex_color_families) ? row.latex_color_families.map(String) : [],
     latex_category_slugs: Array.isArray(row.latex_category_slugs) ? row.latex_category_slugs.map(String) : [],
+    treatment_locked_on: !!row.treatment_locked_on,
   };
 }
 
