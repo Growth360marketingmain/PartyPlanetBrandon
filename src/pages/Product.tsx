@@ -937,8 +937,7 @@ const Product = () => {
 
       {/* Mobile sticky add-to-cart */}
       <div
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border-subtle bg-background/95 px-3 py-3 backdrop-blur md:hidden"
-        style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+        className="fixed inset-x-0 bottom-16 z-40 border-t border-border-subtle bg-background/95 px-3 py-3 shadow-[0_-8px_24px_-16px_hsl(var(--foreground)/0.28)] backdrop-blur md:hidden lg:hidden"
       >
         <div className="flex items-center gap-3">
           <div className="flex flex-col">
