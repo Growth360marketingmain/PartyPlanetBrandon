@@ -77,17 +77,17 @@ export default function SlotPickerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/50 backdrop-blur-md sm:items-center animate-fade-in"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/50 p-3 pb-[calc(env(safe-area-inset-bottom)+5rem)] backdrop-blur-md sm:p-6 sm:pb-6 animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl overflow-hidden rounded-t-3xl bg-background shadow-[0_30px_80px_-20px_hsl(var(--foreground)/0.45)] ring-1 ring-border-subtle sm:rounded-3xl animate-scale-in"
+        className="flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-3xl bg-background shadow-[0_30px_80px_-20px_hsl(var(--foreground)/0.45)] ring-1 ring-border-subtle animate-scale-in"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-border-subtle bg-[linear-gradient(180deg,hsl(var(--cream)/0.4),transparent)] px-6 py-5">
+        <div className="flex items-start justify-between gap-3 border-b border-border-subtle bg-[linear-gradient(180deg,hsl(var(--cream)/0.4),transparent)] px-5 py-4 sm:px-6 sm:py-5">
           <div className="min-w-0">
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-foreground/45">Choose</p>
-            <h3 className="mt-1 font-display text-[22px] font-medium leading-tight tracking-[-0.015em]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground/45">Choose</p>
+            <h3 className="mt-1 font-display text-[19px] font-medium leading-tight tracking-[-0.015em] sm:text-[22px]">
               {title}
             </h3>
             {subtitle && (
@@ -97,14 +97,14 @@ export default function SlotPickerModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border-subtle text-foreground/60 transition-colors hover:border-foreground/40 hover:bg-foreground/5 hover:text-foreground"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border-subtle text-foreground/60 transition-colors hover:border-foreground/40 hover:bg-foreground/5 hover:text-foreground"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="space-y-3 border-b border-border-subtle px-6 py-4">
+        <div className="space-y-3 border-b border-border-subtle px-5 py-3.5 sm:px-6 sm:py-4">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
             <input
@@ -171,7 +171,7 @@ export default function SlotPickerModal({
           </div>
         </div>
 
-        <div className="max-h-[60vh] overflow-y-auto bg-[linear-gradient(180deg,hsl(var(--cream)/0.15),transparent)] p-5">
+        <div className="flex-1 overflow-y-auto bg-[linear-gradient(180deg,hsl(var(--cream)/0.15),transparent)] p-4 sm:p-5">
           {filtered.length === 0 ? (
             <div className="py-16 text-center text-[13px] text-foreground/55">
               <p className="font-medium">No matches found.</p>
@@ -204,11 +204,14 @@ export default function SlotPickerModal({
                           className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-110"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-foreground/30 text-[11px]">
-                          No image
+                        <div className="flex h-full w-full items-center justify-center px-2 text-center text-[11px] font-medium leading-tight text-foreground/55">
+                          {item.name}
                         </div>
                       )}
                     </div>
+                    <span className="line-clamp-2 px-0.5 text-[11px] font-medium leading-tight text-foreground/70">
+                      {item.name}
+                    </span>
                     <span className="sr-only">{item.name}</span>
                   </button>
                 );
@@ -218,7 +221,7 @@ export default function SlotPickerModal({
         </div>
 
         {onClear && selectedId && (
-          <div className="flex justify-end border-t border-border-subtle bg-cream/30 px-6 py-3.5">
+          <div className="flex justify-end border-t border-border-subtle bg-cream/30 px-5 py-3.5 sm:px-6">
             <button
               type="button"
               onClick={() => {
