@@ -300,6 +300,16 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
 
   const set = (patch: Partial<SteppedSelection>) => onChange({ ...selection, ...patch });
 
+  // Hi-Float SKUs: treatment is baked into the price and cannot be toggled off.
+  // Auto-select "on" the first time the builder mounts so the step never blocks
+  // checkout.
+  useEffect(() => {
+    if (rule.treatment_locked_on && rule.treatment_enabled && selection.treatment === null) {
+      onChange({ ...selection, treatment: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rule.treatment_locked_on, rule.treatment_enabled]);
+
   /* ───── add/remove handlers ───── */
 
   const addTopperAt = (index: number, item: SlotItem) => {
@@ -467,6 +477,25 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         }
 
         if (step.kind === "treatment") {
+          if (rule.treatment_locked_on) {
+            return (
+              <Step key="treatment" n={n} title="Hi-Float treatment"
+                subtitle="Included with this bundle — floats up to 2 days"
+                icon={<Wand2 className="h-4 w-4" />} done={true} active={active}>
+                <div className="flex items-center gap-3 rounded-xl border border-border-subtle bg-muted/40 p-3.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
+                    <Check className="h-4 w-4" strokeWidth={2.5} />
+                  </div>
+                  <div>
+                    <p className="text-[13px] font-semibold tracking-[-0.005em]">Hi-Float treatment included</p>
+                    <p className="mt-0.5 text-[11px] text-foreground/60">
+                      Every latex balloon in this bundle is treated so it floats up to 2 days.
+                    </p>
+                  </div>
+                </div>
+              </Step>
+            );
+          }
           return (
             <Step key="treatment" n={n} title="Hi-Float treatment"
               subtitle={`Untreated: 6–8 hrs · Treated: up to 2 days${rule.treatment_per_balloon_price ? ` · +$${rule.treatment_per_balloon_price.toFixed(2)} per latex balloon` : ""}`}

@@ -63,6 +63,14 @@ export type BouquetRule = {
   latex_color_families: string[];
   /** Live category sources for latex products. */
   latex_category_slugs: string[];
+  /**
+   * When true, the treatment step is pre-selected as "Hi-Float" and rendered
+   * as read-only. Used for Hi-Float SKUs whose price already includes the
+   * treatment. treatment_enabled must also be true, and
+   * treatment_per_balloon_price should be 0 (Hi-Float cost is baked into
+   * the SKU price, not added on top).
+   */
+  treatment_locked_on?: boolean;
 };
 
 function rowToRule(row: any): BouquetRule {
@@ -113,6 +121,7 @@ function rowToRule(row: any): BouquetRule {
     weight_category_slugs: Array.isArray(row.weight_category_slugs) ? row.weight_category_slugs.map(String) : [],
     latex_color_families: Array.isArray(row.latex_color_families) ? row.latex_color_families.map(String) : [],
     latex_category_slugs: Array.isArray(row.latex_category_slugs) ? row.latex_category_slugs.map(String) : [],
+    treatment_locked_on: !!row.treatment_locked_on,
   };
 }
 
@@ -308,6 +317,14 @@ type LatexOnlyRuleSpec = {
   woo_product_id: number;
   product_slug: string;
   latex_count: number;
+  /** Defaults to 1. #24 Big Day Latex Bundle requires 2 weights. */
+  weight_count?: number;
+  /**
+   * When true, the treatment step is pre-selected as "Hi-Float" and rendered
+   * as read-only. Used for the Hi-Float SKUs whose price already includes
+   * the treatment cost.
+   */
+  treatment_locked_on?: boolean;
 };
 
 function makeLatexOnlyBouquetRule(spec: LatexOnlyRuleSpec): BouquetRule {
@@ -328,22 +345,29 @@ function makeLatexOnlyBouquetRule(spec: LatexOnlyRuleSpec): BouquetRule {
     bag_required: true,
     topper_count: 0,
     latex_count: spec.latex_count,
-    weight_count: 1,
+    weight_count: spec.weight_count ?? 1,
     max_latex_colors: 3,
     topper_woo_ids: [],
     latex_woo_ids: STANDARD_BOUQUET_RULE.latex_woo_ids,
     weight_woo_ids: STANDARD_BOUQUET_RULE.weight_woo_ids,
     treatment_enabled: true,
     treatment_flat_price: 0,
-    treatment_per_balloon_price: 0.6,
+    // Hi-Float SKUs bake the treatment cost into the SKU price already, so
+    // the in-builder surcharge is $0.
+    treatment_per_balloon_price: spec.treatment_locked_on ? 0 : 0.6,
     treatment_label: "Hi-Float treatment",
     treatment_helper: "Hi-Float helps latex balloons last longer — up to 3 days vs 6–8 hours.",
+    treatment_locked_on: !!spec.treatment_locked_on,
     description_md: null,
     what_you_get: [
       `${spec.latex_count} hand-inflated 11" latex balloons (up to 3 colors)`,
-      "Balloon weight to anchor the bouquet",
+      spec.weight_count && spec.weight_count > 1
+        ? `${spec.weight_count} balloon weights to anchor the bouquet`
+        : "Balloon weight to anchor the bouquet",
       "Balloon transportation bag (included automatically)",
-      "Optional Hi-Float treatment for longer float time",
+      spec.treatment_locked_on
+        ? "Hi-Float treatment included (floats up to 3 days)"
+        : "Optional Hi-Float treatment for longer float time",
     ],
     reviews: [],
     content_status: "approved",
@@ -378,6 +402,20 @@ const LATEX_ONLY_BOUQUET_SPECS: LatexOnlyRuleSpec[] = [
   { id: "latex-only-20-floor-a",   woo_product_id: 67437, product_slug: "20-floor-bouquet-a",                    latex_count: 10 },
   { id: "latex-only-21-floor-b",   woo_product_id: 67435, product_slug: "21-floor-bouquet-b",                    latex_count: 11 },
   { id: "latex-only-22-dozen",     woo_product_id: 66051, product_slug: "22-standard-dozen-latex-balloon-deal",  latex_count: 12 },
+
+  // #22 Standard half dozen + Hi-Float variants
+  { id: "latex-only-22-half-dozen",         woo_product_id: 66053, product_slug: "22-standard-half-dozen-latex-balloon-deal",           latex_count: 6  },
+  { id: "latex-only-22-half-dozen-hf",      woo_product_id: 66055, product_slug: "22-standard-half-dozen-latex-balloon-deal-hi-float", latex_count: 6,  treatment_locked_on: true },
+  { id: "latex-only-22-dozen-hf",           woo_product_id: 66057, product_slug: "22-standard-dozen-latex-balloon-deal-hi-float",      latex_count: 12, treatment_locked_on: true },
+
+  // #23 Premium (dozen + half dozen + Hi-Float variants)
+  { id: "latex-only-23-premium-dozen",      woo_product_id: 66043, product_slug: "23-premium-dozen-latex-balloon-deal",                 latex_count: 12 },
+  { id: "latex-only-23-premium-half",       woo_product_id: 66045, product_slug: "23-premium-half-dozen-latex-balloon-deal",            latex_count: 6  },
+  { id: "latex-only-23-premium-dozen-hf",   woo_product_id: 66047, product_slug: "23-premium-dozen-latex-balloon-deal-hi-float",       latex_count: 12, treatment_locked_on: true },
+  { id: "latex-only-23-premium-half-hf",    woo_product_id: 66049, product_slug: "23-premium-half-dozen-latex-balloon-deal-hi-float",  latex_count: 6,  treatment_locked_on: true },
+
+  // #24 Big Day Latex Bundle — 25 latex + 2 weights
+  { id: "latex-only-24-big-day",            woo_product_id: 44070, product_slug: "24-big-day-latex-bundle-2",                            latex_count: 25, weight_count: 2 },
 ];
 
 for (const spec of LATEX_ONLY_BOUQUET_SPECS) {
