@@ -156,15 +156,27 @@ Deno.serve(async (req) => {
       `${origin}/?rest_route=/wc/store/v1/products/${productId}`,
       { headers },
     );
-    if (!parentRes.ok) {
+    const parentCt = parentRes.headers.get("content-type") ?? "";
+    if (!parentRes.ok || !parentCt.includes("application/json")) {
       // Don't blank the PDP — just report no variations and let the page
       // render the simple buy box.
-      console.warn(`[product-variations] parent ${parentRes.status} for ${productId}`);
+      console.warn(
+        `[product-variations] parent ${parentRes.status} ct=${parentCt} for ${productId}`,
+      );
+      try { await parentRes.text(); } catch { /* consume */ }
       const payload = { attributes: [], variations: [], source: "empty" as const };
       CACHE.set(cacheKey, { at: Date.now(), payload });
       return json(200, payload);
     }
-    const parent = await parentRes.json() as Record<string, unknown>;
+    let parent: Record<string, unknown>;
+    try {
+      parent = await parentRes.json() as Record<string, unknown>;
+    } catch (e) {
+      console.warn(`[product-variations] parent JSON parse failed for ${productId}: ${(e as Error).message}`);
+      const payload = { attributes: [], variations: [], source: "empty" as const };
+      CACHE.set(cacheKey, { at: Date.now(), payload });
+      return json(200, payload);
+    }
     // Parent.variations is an array of { id, attributes:[{name,value}] } — that
     // attribute mapping is the SOURCE OF TRUTH for variation→attribute.
     type ParentVar = { id: number; attributes: Array<{ name: string; value: string }> };
@@ -223,6 +235,8 @@ Deno.serve(async (req) => {
       try {
         const r = await fetch(`${origin}/?rest_route=/wc/store/v1/products/${id}`, { headers });
         if (!r.ok) return null;
+        const ct = r.headers.get("content-type") ?? "";
+        if (!ct.includes("application/json")) { try { await r.text(); } catch {} return null; }
         return await r.json() as Record<string, unknown>;
       } catch { return null; }
     };
@@ -278,7 +292,9 @@ Deno.serve(async (req) => {
     CACHE.set(cacheKey, { at: Date.now(), payload });
     return json(200, synthesizeFallback({ ...payload, source: "live" } as Payload));
   } catch (err) {
-    return json(500, { error: err instanceof Error ? err.message : String(err) });
+    console.error("[product-variations] unhandled:", err instanceof Error ? err.message : String(err));
+    // Never blank the PDP — return an empty payload so the buy box renders.
+    return json(200, { attributes: [], variations: [], source: "empty" as const });
   }
 });
 
