@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ShoppingBag, Trash2, Minus, Plus, AlertCircle, Settings2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
@@ -15,6 +16,7 @@ import {
 import StockBadge from "@/components/shop/StockBadge";
 import FulfillmentPicker from "@/components/cart/FulfillmentPicker";
 import CartUpsell from "@/components/cart/CartUpsell";
+import { supabase } from "@/integrations/supabase/client";
 
 const DELIVERY_FEE = 12;
 
@@ -25,7 +27,30 @@ const Cart = () => {
   const live = useLiveStock(items.map((i) => Number(i.productId)).filter(Number.isFinite));
   const upsells = useUpsellProducts(items, 8);
   const fee = method === "delivery" && deliveryEligible ? DELIVERY_FEE : 0;
-  const total = subtotal + fee;
+
+  // Tax estimate from Woo — Cart uses store default (FL) or the ZIP the shopper entered.
+  const [taxEstimate, setTaxEstimate] = useState(0);
+  useEffect(() => {
+    if (items.length === 0) { setTaxEstimate(0); return; }
+    let cancelled = false;
+    const t = window.setTimeout(async () => {
+      try {
+        const { data } = await supabase.functions.invoke("woo-tax-preview", {
+          body: {
+            subtotal,
+            shipping: fee,
+            destination: { country: "US", state: "FL", postcode: zip || "" },
+          },
+        });
+        if (!cancelled) setTaxEstimate(Number((data as any)?.taxAmount) || 0);
+      } catch {
+        if (!cancelled) setTaxEstimate(0);
+      }
+    }, 300);
+    return () => { cancelled = true; window.clearTimeout(t); };
+  }, [subtotal, fee, zip, items.length]);
+
+  const total = subtotal + fee + taxEstimate;
   const unconfiguredBouquets = items.filter(bouquetNeedsCustomization);
   const unsetMylars = items.filter(mylarNeedsInflationChoice);
   const hasUnconfigured = unconfiguredBouquets.length > 0 || unsetMylars.length > 0;
@@ -191,6 +216,14 @@ const Cart = () => {
                             ? `$${fee.toFixed(2)}`
                             : "Enter ZIP"
                           : "Free"}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-foreground/70">
+                        Tax <span className="text-[11.5px] text-foreground/50">(est.)</span>
+                      </dt>
+                      <dd className="tabular-nums text-foreground/80">
+                        {taxEstimate > 0 ? `$${taxEstimate.toFixed(2)}` : "Calculated at checkout"}
                       </dd>
                     </div>
                   </dl>

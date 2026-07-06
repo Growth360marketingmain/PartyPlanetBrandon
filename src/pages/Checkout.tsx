@@ -208,6 +208,11 @@ type PaymentState = {
   clientSecret: string;
   returnUrl: string;
   total: number;
+  subtotal: number;
+  discountTotal: number;
+  shippingTotal: number;
+  taxTotal: number;
+  expectedTotal: number;
 };
 
 const Checkout = () => {
@@ -274,6 +279,9 @@ const Checkout = () => {
   const [selectedRate, setSelectedRate] = useState<ShippoRate | null>(null);
   const [shippingAddressKey, setShippingAddressKey] = useState<string>("");
 
+  // Woo tax preview (estimate before order is created)
+  const [taxEstimate, setTaxEstimate] = useState(0);
+
   const addressKey = `${form.address1}|${form.address2}|${form.city}|${form.state}|${form.postcode}`;
   const quoteValid = quote && quote.addressKey === addressKey;
   // Invalidate selected shipping rate if address changes
@@ -330,7 +338,34 @@ const Checkout = () => {
         ? selectedRate.amount
         : 0;
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
-  const total = Math.max(0, subtotal - discount + fee);
+  const total = Math.max(0, subtotal - discount + fee + taxEstimate);
+
+  // Debounced Woo tax preview based on current destination/subtotal/fee/discount.
+  useEffect(() => {
+    if (items.length === 0) { setTaxEstimate(0); return; }
+    let cancelled = false;
+    const t = window.setTimeout(async () => {
+      try {
+        const { data } = await supabase.functions.invoke("woo-tax-preview", {
+          body: {
+            subtotal,
+            discount,
+            shipping: fee,
+            destination: {
+              country: "US",
+              state: (form.state || "FL").toUpperCase() || "FL",
+              postcode: form.postcode || "",
+              city: form.city || "",
+            },
+          },
+        });
+        if (!cancelled) setTaxEstimate(Number((data as any)?.taxAmount) || 0);
+      } catch {
+        if (!cancelled) setTaxEstimate(0);
+      }
+    }, 400);
+    return () => { cancelled = true; window.clearTimeout(t); };
+  }, [subtotal, discount, fee, form.state, form.postcode, form.city, items.length]);
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
@@ -775,6 +810,11 @@ const Checkout = () => {
         clientSecret,
         returnUrl: String((data as any).returnUrl ?? returnUrl),
         total: Number((data as any).total ?? total),
+        subtotal: Number((data as any).subtotal ?? subtotal),
+        discountTotal: Number((data as any).discountTotal ?? discount),
+        shippingTotal: Number((data as any).shippingTotal ?? fee),
+        taxTotal: Number((data as any).taxTotal ?? taxEstimate),
+        expectedTotal: total,
       });
       setSubmitting(false);
     } catch (err) {
@@ -817,12 +857,25 @@ const Checkout = () => {
                 <aside className="space-y-3">
                   <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                     <h2 className="text-[15px] font-bold text-foreground">Order #{payment.orderNumber}</h2>
+                    <p className="mt-0.5 text-[11px] text-foreground/55">Totals verified against WooCommerce</p>
                     <dl className="mt-3 space-y-1.5 text-[13px]">
-                      <div className="flex justify-between"><dt className="text-foreground/70">Items</dt><dd className="tabular-nums">${subtotal.toFixed(2)}</dd></div>
-                      {discount > 0 && (<div className="flex justify-between"><dt className="text-foreground/70">Promo</dt><dd className="tabular-nums text-sage">-${discount.toFixed(2)}</dd></div>)}
-                      <div className="flex justify-between"><dt className="text-foreground/70">{isPickup ? "Pickup" : isShip ? "Shipping" : "Delivery"}</dt><dd className="tabular-nums">{fee === 0 ? "—" : `$${fee.toFixed(2)}`}</dd></div>
+                      <div className="flex justify-between"><dt className="text-foreground/70">Subtotal</dt><dd className="tabular-nums">${payment.subtotal.toFixed(2)}</dd></div>
+                      {payment.discountTotal > 0 && (<div className="flex justify-between"><dt className="text-foreground/70">Promo</dt><dd className="tabular-nums text-sage">-${payment.discountTotal.toFixed(2)}</dd></div>)}
+                      <div className="flex justify-between"><dt className="text-foreground/70">{isPickup ? "Pickup" : isShip ? "Shipping" : "Delivery"}</dt><dd className="tabular-nums">{payment.shippingTotal === 0 ? "—" : `$${payment.shippingTotal.toFixed(2)}`}</dd></div>
+                      <div className="flex justify-between"><dt className="text-foreground/70">Tax</dt><dd className="tabular-nums">{payment.taxTotal === 0 ? "—" : `$${payment.taxTotal.toFixed(2)}`}</dd></div>
                       <div className="mt-2 flex justify-between border-t border-header-border pt-2 text-[14px] font-bold"><dt>Total</dt><dd className="tabular-nums">${payment.total.toFixed(2)}</dd></div>
                     </dl>
+                    {Math.abs(payment.total - payment.expectedTotal) > 0.02 && (
+                      <div className="mt-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[11.5px] text-amber-900">
+                        WooCommerce adjusted your total from ${payment.expectedTotal.toFixed(2)} to
+                        ${" "}${payment.total.toFixed(2)} (usually a tax/shipping recalculation). Your card will be charged the amount above.
+                      </div>
+                    )}
+                    {Math.abs(payment.total - payment.expectedTotal) <= 0.02 && (
+                      <p className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-medium text-sage">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Matches WooCommerce
+                      </p>
+                    )}
                     <button
                       type="button"
                       onClick={() => setPayment(null)}
@@ -1401,6 +1454,14 @@ const Checkout = () => {
                       <dt className="text-foreground/70">{isPickup ? "Pickup" : isShip ? "Shipping" : "Delivery"}</dt>
                       <dd className="tabular-nums text-foreground/80">
                         {isPickup ? "Free" : fee === 0 ? (isShip ? "—" : "Free") : `$${fee.toFixed(2)}`}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-foreground/70">
+                        Tax <span className="text-[11px] text-foreground/50">(est.)</span>
+                      </dt>
+                      <dd className="tabular-nums text-foreground/80">
+                        {taxEstimate > 0 ? `$${taxEstimate.toFixed(2)}` : "—"}
                       </dd>
                     </div>
                   </dl>
