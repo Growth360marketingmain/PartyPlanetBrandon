@@ -19,7 +19,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { useCart } from "@/lib/woo";
+import { useCart, isMylarBalloon } from "@/lib/woo";
 import { useProducts } from "@/lib/woo";
 import { cn } from "@/lib/utils";
 import { suggestCorrection } from "@/lib/search/search-utils";
@@ -131,10 +131,15 @@ const ProductResultItem = ({
   const price = product.salePrice ?? product.price;
   const onSale = product.salePrice != null && product.salePrice < product.price;
   const inStock = product.inStock;
+  const needsConfig = isMylarBalloon(product);
 
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (needsConfig) {
+      onNavigate();
+      return;
+    }
     addItem({
       productId: product.id,
       slug: product.slug,
@@ -212,7 +217,7 @@ const ProductResultItem = ({
           className="hidden shrink-0 items-center justify-center gap-1 rounded-full bg-party-green px-3 py-2 text-[11px] font-bold uppercase tracking-wide text-white opacity-0 shadow-sm transition-all hover:bg-party-green-deep group-hover:opacity-100 sm:flex"
         >
           <ShoppingBag className="h-3 w-3" />
-          Add
+          {needsConfig ? "Choose" : "Add"}
         </button>
       )}
     </Link>
