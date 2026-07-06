@@ -48,8 +48,10 @@ type MobileNavProps = {
 };
 
 const QUICK_LINKS: Array<{ label: string; href: string }> = [
+  { label: "Balloon Menu", href: "/balloon-menu" },
+  { label: "Balloon Book", href: "/balloon-book" },
+  { label: "Color Chart", href: "/color-chart" },
   { label: "Custom Balloon Bouquets", href: "/shop/balloons/bouquets" },
-  { label: "Shop by Color", href: "/color-chart" },
   { label: "All Products", href: "/shop" },
 ];
 
