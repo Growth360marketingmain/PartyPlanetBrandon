@@ -123,6 +123,32 @@ const Product = () => {
   );
   const hasRealVariations = realAttributes.length > 0 && realVariations.length > 0;
 
+  // Some Woo products already expose an "Inflation" / "Inflated" attribute via
+  // their variations. Detect that so we don't render our custom InflationSelector
+  // in addition to the Woo VariationPicker (which would be a duplicate section).
+  const hasWooInflationAttr = realAttributes.some((a) =>
+    /inflat/i.test(a.name),
+  );
+
+  // When Woo already carries an Inflation attribute, mirror the shopper's
+  // selection into our `inflation` state so downstream logic (CTA gating,
+  // pickup-only fulfillment, fees) works without rendering a duplicate
+  // selector.
+  useEffect(() => {
+    if (!hasWooInflationAttr) return;
+    const entry = Object.entries(variantAttrs).find(([k]) => /inflat/i.test(k));
+    const val = (entry?.[1] ?? "").toLowerCase();
+    if (!val) {
+      setInflation((prev) => (prev === null ? prev : null));
+      return;
+    }
+    const next: InflationChoice =
+      val.includes("non") || val.includes("flat") || val.includes("un")
+        ? "non_inflated"
+        : "inflated";
+    setInflation((prev) => (prev === next ? prev : next));
+  }, [hasWooInflationAttr, variantAttrs]);
+
   // Auto-select the first in-stock virtual option
   useEffect(() => {
     if (!isVirtualGroup || vgOptionId) return;
@@ -791,7 +817,7 @@ const Product = () => {
                 </section>
               )}
 
-              {isMylar && !isCustomBouquet && (
+              {isMylar && !isCustomBouquet && !hasWooInflationAttr && (
                 <section className="flex flex-col gap-3 border-t border-border-subtle pt-5">
                   <InflationSelector
                     value={inflation}
