@@ -196,7 +196,20 @@ const Shop = () => {
 
   // Bouquets custom display order: Table → Floor → #1, #2, …
   const orderedProducts = useMemo(() => {
-    if (!isBouquetsLeaf || sort !== "featured") return products;
+    // Defensive dedupe by id + slug so a bad category assignment or
+    // include_children roll-up can't surface the same product twice.
+    const dedupe = (list: typeof products) => {
+      const seen = new Set<string>();
+      const out: typeof products = [];
+      for (const p of list) {
+        const key = `${p.id}|${p.slug}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push(p);
+      }
+      return out;
+    };
+    if (!isBouquetsLeaf || sort !== "featured") return dedupe(products);
     const rank = (name: string): number => {
       const n = name.trim().toLowerCase();
       if (n.startsWith("table ")) return -2_000_000;
@@ -205,7 +218,7 @@ const Shop = () => {
       if (m) return parseInt(m[1], 10);
       return Number.MAX_SAFE_INTEGER;
     };
-    return [...products].sort((a, b) => {
+    return dedupe([...products]).sort((a, b) => {
       const ra = rank(a.name), rb = rank(b.name);
       return ra !== rb ? ra - rb : a.name.localeCompare(b.name);
     });
