@@ -318,6 +318,46 @@ Deno.serve(async (req) => {
           await supabase.from("woo_categories").upsert(rows, { onConflict: "id" });
         }
       }
+    } else if (topic.startsWith("order.")) {
+      // Order events: order.created, order.updated, order.deleted, order.restored
+      const orderId = Number(payload?.id);
+      if (topic === "order.deleted" && orderId) {
+        await supabase.from("orders").delete().eq("woo_order_id", orderId);
+      } else if (orderId) {
+        const shippingMeta = Array.isArray(payload?.meta_data) ? payload.meta_data : [];
+        const getMeta = (k: string) =>
+          shippingMeta.find((m: any) => m?.key === k)?.value ?? null;
+        const tracking = getMeta("_tracking_number") ?? getMeta("pp_tracking_number");
+        const carrier = getMeta("_tracking_provider") ?? getMeta("pp_shipping_carrier");
+        const trackingUrl = getMeta("_tracking_url") ?? getMeta("pp_tracking_url");
+        const fulfillment = getMeta("pp_fulfillment");
+        const row = {
+          woo_order_id: orderId,
+          order_number: String(payload?.number ?? orderId),
+          status: String(payload?.status ?? "pending"),
+          payment_status: payload?.date_paid ? "paid" : (payload?.status === "failed" ? "failed" : null),
+          fulfillment: fulfillment ? String(fulfillment) : null,
+          email: payload?.billing?.email ?? null,
+          customer_name: [payload?.billing?.first_name, payload?.billing?.last_name].filter(Boolean).join(" ") || null,
+          currency: String(payload?.currency ?? "USD"),
+          subtotal: num(payload?.subtotal) ?? (num(payload?.total) != null && num(payload?.total_tax) != null && num(payload?.shipping_total) != null
+            ? (num(payload?.total)! - (num(payload?.total_tax) ?? 0) - (num(payload?.shipping_total) ?? 0) + (num(payload?.discount_total) ?? 0))
+            : 0),
+          discount_total: num(payload?.discount_total) ?? 0,
+          shipping_total: num(payload?.shipping_total) ?? 0,
+          tax_total: num(payload?.total_tax) ?? 0,
+          total: num(payload?.total) ?? 0,
+          transaction_id: payload?.transaction_id || null,
+          date_paid: payload?.date_paid ? new Date(payload.date_paid).toISOString() : null,
+          date_completed: payload?.date_completed ? new Date(payload.date_completed).toISOString() : null,
+          shipping_carrier: carrier ? String(carrier) : null,
+          shipping_tracking: tracking ? String(tracking) : null,
+          tracking_url: trackingUrl ? String(trackingUrl) : null,
+          meta: { line_items: payload?.line_items ?? [], shipping_lines: payload?.shipping_lines ?? [] },
+        };
+        await supabase.from("orders").upsert(row, { onConflict: "woo_order_id" });
+        console.log(`[woo-webhook] order ${orderId} → status=${row.status}`);
+      }
     }
 
     if (runRow?.id) {
