@@ -286,7 +286,103 @@ export const DELUXE_BOUQUET_RULE: BouquetRule = {
 const LOCKED_RULES: Record<number, BouquetRule> = {
   [STANDARD_BOUQUET_RULE.woo_product_id]: STANDARD_BOUQUET_RULE,
   [DELUXE_BOUQUET_RULE.woo_product_id]: DELUXE_BOUQUET_RULE,
+  // Latex-only bouquets (#15–#22). Registered further below after the factory
+  // that builds each rule, since ES module hoisting only lifts declarations.
 };
+
+/**
+ * LOCKED-IN latex-only bouquets (#15 – #22).
+ *
+ * These SKUs share one config:
+ *   • No topper, no star, no mylar, no number balloon
+ *   • N latex balloons (varies per SKU) picked from up to 3 colors
+ *   • Balloon weight required (1 pick)
+ *   • Transport bag included automatically
+ *   • Treatment step required: "No Treatment" or "Add Hi-Float Treatment"
+ *   • Pickup only — no local delivery (follows the balloon-only rule)
+ *
+ * Only latex_count, woo_product_id, product_slug, id vary between rules.
+ */
+type LatexOnlyRuleSpec = {
+  id: string;
+  woo_product_id: number;
+  product_slug: string;
+  latex_count: number;
+};
+
+function makeLatexOnlyBouquetRule(spec: LatexOnlyRuleSpec): BouquetRule {
+  return {
+    id: spec.id,
+    woo_product_id: spec.woo_product_id,
+    product_slug: spec.product_slug,
+    template_slug: null,
+    allowed_slot_keys: ["latex", "weight", "bag"],
+    max_balloons: null,
+    min_balloons: null,
+    allowed_color_families: [],
+    allowed_balloon_types: ["latex"],
+    notes: null,
+    bag_woo_product_id: 53445,
+    bag_count: 1,
+    bag_unit_price: 1,
+    bag_required: true,
+    topper_count: 0,
+    latex_count: spec.latex_count,
+    weight_count: 1,
+    max_latex_colors: 3,
+    topper_woo_ids: [],
+    latex_woo_ids: STANDARD_BOUQUET_RULE.latex_woo_ids,
+    weight_woo_ids: STANDARD_BOUQUET_RULE.weight_woo_ids,
+    treatment_enabled: true,
+    treatment_flat_price: 0,
+    treatment_per_balloon_price: 0.6,
+    treatment_label: "Hi-Float treatment",
+    treatment_helper: "Hi-Float helps latex balloons last longer — up to 3 days vs 6–8 hours.",
+    description_md: null,
+    what_you_get: [
+      `${spec.latex_count} hand-inflated 11" latex balloons (up to 3 colors)`,
+      "Balloon weight to anchor the bouquet",
+      "Balloon transportation bag (included automatically)",
+      "Optional Hi-Float treatment for longer float time",
+    ],
+    reviews: [],
+    content_status: "approved",
+    content_generated_at: null,
+    enabled: true,
+    star_count: 0,
+    star_woo_ids: [],
+    topper_pick_mode: "single",
+    topper_pool_labels: [],
+    bag_included: true,
+    // Latex balloon bouquets are pickup-only per store policy (no local delivery).
+    fulfillment_modes: ["pickup"],
+    require_local_only: true,
+    topper_category_slugs: [],
+    star_category_slugs: [],
+    weight_category_slugs: ["balloon-weights"],
+    latex_color_families: [
+      "White", "Ivory", "Black", "Red", "Pink", "Hot Pink", "Orange",
+      "Yellow", "Gold", "Green", "Mint", "Teal", "Blue", "Navy", "Purple",
+      "Lavender", "Silver", "Rose Gold",
+    ],
+    latex_category_slugs: ["11-inch"],
+  };
+}
+
+const LATEX_ONLY_BOUQUET_SPECS: LatexOnlyRuleSpec[] = [
+  { id: "latex-only-15-table-d",   woo_product_id: 67431, product_slug: "15-table-bouquet-d",                    latex_count: 3  },
+  { id: "latex-only-16-floor-d",   woo_product_id: 67439, product_slug: "16-floor-bouquet-d",                    latex_count: 4  },
+  { id: "latex-only-17-table-c",   woo_product_id: 67443, product_slug: "17-table-bouquet-c",                    latex_count: 5  },
+  { id: "latex-only-18-table-a",   woo_product_id: 67441, product_slug: "18-table-bouquet-a",                    latex_count: 6  },
+  { id: "latex-only-19-floor-c",   woo_product_id: 67433, product_slug: "19-floor-bouquet-c",                    latex_count: 7  },
+  { id: "latex-only-20-floor-a",   woo_product_id: 67437, product_slug: "20-floor-bouquet-a",                    latex_count: 10 },
+  { id: "latex-only-21-floor-b",   woo_product_id: 67435, product_slug: "21-floor-bouquet-b",                    latex_count: 11 },
+  { id: "latex-only-22-dozen",     woo_product_id: 66051, product_slug: "22-standard-dozen-latex-balloon-deal",  latex_count: 12 },
+];
+
+for (const spec of LATEX_ONLY_BOUQUET_SPECS) {
+  LOCKED_RULES[spec.woo_product_id] = makeLatexOnlyBouquetRule(spec);
+}
 
 /** Fetch rules for a single product by woo_id. */
 export function useBouquetRule(wooProductId: number | undefined) {
