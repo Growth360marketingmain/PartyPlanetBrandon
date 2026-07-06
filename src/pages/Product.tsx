@@ -857,7 +857,7 @@ const Product = () => {
                 </section>
               )}
 
-              {isMylar && !isCustomBouquet && !hasWooInflationAttr && (
+              {isMylar && !isCustomBouquet && (
                 <section className="flex flex-col gap-3 border-t border-border-subtle pt-5">
                   <InflationSelector
                     value={inflation}
