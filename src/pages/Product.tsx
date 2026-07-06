@@ -842,7 +842,8 @@ const Product = () => {
                     );
                   })()}
                 </section>
-              ) : variationsLoading ? (
+                );
+              })() : variationsLoading ? (
                 <section className="border-t border-border-subtle pt-5">
                   <div className="h-10 w-48 animate-pulse rounded bg-foreground/5" />
                 </section>
