@@ -338,7 +338,34 @@ const Checkout = () => {
         ? selectedRate.amount
         : 0;
   const discount = coupon ? Math.min(coupon.discount, subtotal) : 0;
-  const total = Math.max(0, subtotal - discount + fee);
+  const total = Math.max(0, subtotal - discount + fee + taxEstimate);
+
+  // Debounced Woo tax preview based on current destination/subtotal/fee/discount.
+  useEffect(() => {
+    if (items.length === 0) { setTaxEstimate(0); return; }
+    let cancelled = false;
+    const t = window.setTimeout(async () => {
+      try {
+        const { data } = await supabase.functions.invoke("woo-tax-preview", {
+          body: {
+            subtotal,
+            discount,
+            shipping: fee,
+            destination: {
+              country: "US",
+              state: (form.state || "FL").toUpperCase() || "FL",
+              postcode: form.postcode || "",
+              city: form.city || "",
+            },
+          },
+        });
+        if (!cancelled) setTaxEstimate(Number((data as any)?.taxAmount) || 0);
+      } catch {
+        if (!cancelled) setTaxEstimate(0);
+      }
+    }, 400);
+    return () => { cancelled = true; window.clearTimeout(t); };
+  }, [subtotal, discount, fee, form.state, form.postcode, form.city, items.length]);
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
