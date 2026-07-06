@@ -1,7 +1,7 @@
 import { Plus, Settings2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Product } from "@/lib/woo";
-import { useCart, isBouquetProduct } from "@/lib/woo";
+import { useCart, isBouquetProduct, isMylarBalloon } from "@/lib/woo";
 
 interface CartUpsellProps {
   products: Product[];
@@ -21,6 +21,8 @@ export const CartUpsell = ({ products, title = "Frequently added with your order
         {products.map((product) => {
           const price = product.salePrice ?? product.price;
           const isBouquet = isBouquetProduct(product);
+          const isMylar = isMylarBalloon(product);
+          const needsConfig = isBouquet || isMylar;
           return (
             <div
               key={product.id}
@@ -50,16 +52,20 @@ export const CartUpsell = ({ products, title = "Frequently added with your order
                 <span className="text-[13px] font-bold text-sage tabular-nums">
                   ${price.toFixed(2)}
                 </span>
-                {isBouquet ? (
+                {needsConfig ? (
                   <button
                     type="button"
                     onClick={() => navigate(`/product/${product.slug}`)}
                     className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-foreground px-2.5 text-[11px] font-semibold text-background transition-colors hover:bg-foreground/90"
                     aria-label={`Customize ${product.name}`}
-                    title="Bouquets must be customized before adding"
+                    title={
+                      isBouquet
+                        ? "Bouquets must be customized before adding"
+                        : "Choose inflated or non-inflated before adding"
+                    }
                   >
                     <Settings2 className="h-3 w-3" />
-                    Customize
+                    {isBouquet ? "Customize" : "Choose"}
                   </button>
                 ) : (
                   <button
