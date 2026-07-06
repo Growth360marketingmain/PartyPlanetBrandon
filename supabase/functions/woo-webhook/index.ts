@@ -210,7 +210,17 @@ Deno.serve(async (req) => {
   );
 
   const bodyText = await req.text();
-  const secret = Deno.env.get("WOO_WEBHOOK_SECRET");
+  let secret = Deno.env.get("WOO_WEBHOOK_SECRET") ?? "";
+  try {
+    const { data: secretRow } = await supabase
+      .from("app_secrets")
+      .select("value")
+      .eq("key", "WOO_WEBHOOK_SECRET")
+      .maybeSingle();
+    if (secretRow?.value) secret = secretRow.value;
+  } catch (e) {
+    console.warn("[woo-webhook] app_secrets lookup failed", e);
+  }
   if (secret) {
     const sig = req.headers.get("x-wc-webhook-signature");
     const ok = await verifySignature(secret, bodyText, sig);
