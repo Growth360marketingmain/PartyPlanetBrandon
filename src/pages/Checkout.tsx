@@ -810,6 +810,11 @@ const Checkout = () => {
         clientSecret,
         returnUrl: String((data as any).returnUrl ?? returnUrl),
         total: Number((data as any).total ?? total),
+        subtotal: Number((data as any).subtotal ?? subtotal),
+        discountTotal: Number((data as any).discountTotal ?? discount),
+        shippingTotal: Number((data as any).shippingTotal ?? fee),
+        taxTotal: Number((data as any).taxTotal ?? taxEstimate),
+        expectedTotal: total,
       });
       setSubmitting(false);
     } catch (err) {
