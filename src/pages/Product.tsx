@@ -157,6 +157,29 @@ const Product = () => {
     setInflation((prev) => (prev === next ? prev : next));
   }, [wooInflationAttr, variantAttrs]);
 
+  // Reverse-sync: when the shopper picks an option in our InflationSelector,
+  // write the matching Woo option into variantAttrs so variant matching
+  // (price/stock/SKU) still resolves without the duplicate Balloon Treatment
+  // picker being visible.
+  useEffect(() => {
+    if (!wooInflationAttr || inflation === null) return;
+    const target = inflation === "inflated" ? "inflated" : "non";
+    const match = wooInflationAttr.options.find((o) => {
+      const lo = o.toLowerCase();
+      if (target === "inflated") {
+        // exclude "non-inflated" / "uninflated" — must be plain "inflated"
+        return lo.includes("inflat") && !(lo.includes("non") || lo.includes("un"));
+      }
+      return lo.includes("non") || lo.includes("un") || lo.includes("flat");
+    });
+    if (!match) return;
+    setVariantAttrs((prev) =>
+      prev[wooInflationAttr.name] === match
+        ? prev
+        : { ...prev, [wooInflationAttr.name]: match },
+    );
+  }, [wooInflationAttr, inflation]);
+
   // Auto-select the first in-stock virtual option
   useEffect(() => {
     if (!isVirtualGroup || vgOptionId) return;
