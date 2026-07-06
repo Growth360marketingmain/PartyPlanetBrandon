@@ -486,7 +486,7 @@ const Product = () => {
             brand: { "@type": "Brand", name: "Party Planet Brandon" },
             offers: {
               "@type": "Offer",
-              url: `https://partyplanetbrandon.lovable.app/product/${product.slug}`,
+              url: `https://partyplanetbrandon.com/product/${product.slug}`,
               priceCurrency: "USD",
               price: Number(effectivePrice ?? product.price ?? 0).toFixed(2),
               availability:
@@ -499,19 +499,19 @@ const Product = () => {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Home", item: "https://partyplanetbrandon.lovable.app/" },
-              { "@type": "ListItem", position: 2, name: "Shop", item: "https://partyplanetbrandon.lovable.app/shop" },
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://partyplanetbrandon.com/" },
+              { "@type": "ListItem", position: 2, name: "Shop", item: "https://partyplanetbrandon.com/shop" },
               {
                 "@type": "ListItem",
                 position: 3,
                 name: product.categoryLabel,
-                item: `https://partyplanetbrandon.lovable.app/shop/${product.category}`,
+                item: `https://partyplanetbrandon.com/shop/${product.category}`,
               },
               {
                 "@type": "ListItem",
                 position: 4,
                 name: product.name,
-                item: `https://partyplanetbrandon.lovable.app/product/${product.slug}`,
+                item: `https://partyplanetbrandon.com/product/${product.slug}`,
               },
             ],
           },

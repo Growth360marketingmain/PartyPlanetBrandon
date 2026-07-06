@@ -18,4 +18,4 @@ Disallow: /cart
 Disallow: /order-confirmation
 Disallow: /search
 
-Sitemap: https://partyplanetbrandon.lovable.app/sitemap.xml
+Sitemap: https://partyplanetbrandon.com/sitemap.xml

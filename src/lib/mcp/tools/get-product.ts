@@ -31,7 +31,7 @@ export default defineTool({
     }
     const product = {
       ...data,
-      url: `https://partyplanetbrandon.lovable.app/product/${data.slug}`,
+      url: `https://partyplanetbrandon.com/product/${data.slug}`,
     };
     return {
       content: [{ type: "text", text: JSON.stringify(product, null, 2) }],

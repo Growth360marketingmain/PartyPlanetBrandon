@@ -34,7 +34,7 @@ var search_products_default = defineTool({
     }
     const rows = (data ?? []).map((p) => ({
       name: p.name,
-      url: `https://partyplanetbrandon.lovable.app/product/${p.slug}`,
+      url: `https://partyplanetbrandon.com/product/${p.slug}`,
       price: p.price,
       on_sale: p.on_sale,
       stock_status: p.stock_status,
@@ -77,7 +77,7 @@ var get_product_default = defineTool2({
     }
     const product = {
       ...data,
-      url: `https://partyplanetbrandon.lovable.app/product/${data.slug}`
+      url: `https://partyplanetbrandon.com/product/${data.slug}`
     };
     return {
       content: [{ type: "text", text: JSON.stringify(product, null, 2) }],
@@ -119,7 +119,7 @@ var list_categories_default = defineTool3({
       name: c.name,
       slug: c.slug,
       product_count: c.product_count,
-      url: `https://partyplanetbrandon.lovable.app/shop/${c.slug}`
+      url: `https://partyplanetbrandon.com/shop/${c.slug}`
     }));
     return {
       content: [{ type: "text", text: JSON.stringify(out, null, 2) }],
@@ -140,7 +140,7 @@ var store_info_default = defineTool4({
     const info = {
       name: "Party Planet",
       location: "Tampa, FL",
-      website: "https://partyplanetbrandon.lovable.app",
+      website: "https://partyplanetbrandon.com",
       fulfillment: ["Shipping", "Local pickup"],
       no_local_delivery: true,
       policies: {
