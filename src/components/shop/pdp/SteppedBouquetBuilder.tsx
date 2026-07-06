@@ -300,6 +300,16 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
 
   const set = (patch: Partial<SteppedSelection>) => onChange({ ...selection, ...patch });
 
+  // Hi-Float SKUs: treatment is baked into the price and cannot be toggled off.
+  // Auto-select "on" the first time the builder mounts so the step never blocks
+  // checkout.
+  useEffect(() => {
+    if (rule.treatment_locked_on && rule.treatment_enabled && selection.treatment === null) {
+      onChange({ ...selection, treatment: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rule.treatment_locked_on, rule.treatment_enabled]);
+
   /* ───── add/remove handlers ───── */
 
   const addTopperAt = (index: number, item: SlotItem) => {
