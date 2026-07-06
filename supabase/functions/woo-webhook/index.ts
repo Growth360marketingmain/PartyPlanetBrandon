@@ -13,7 +13,7 @@ function mergeDerived(name: string | null | undefined, categorySlugs: string[]):
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-wc-webhook-signature, x-wc-webhook-topic, x-wc-webhook-event, x-wc-webhook-resource, x-wc-webhook-id",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
 };
 
 const json = (status: number, body: unknown) =>
@@ -23,17 +23,43 @@ const json = (status: number, body: unknown) =>
   });
 
 async function verifySignature(secret: string, body: string, signature: string | null) {
-  if (!signature) return false;
+  const cleanSecret = secret.trim();
+  const cleanSignature = signature?.trim();
+  if (!cleanSecret || !cleanSignature) return false;
   const key = await crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(secret),
+    new TextEncoder().encode(cleanSecret),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
   );
   const sigBytes = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
   const expected = btoa(String.fromCharCode(...new Uint8Array(sigBytes)));
-  return expected === signature;
+  if (expected.length !== cleanSignature.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) {
+    diff |= expected.charCodeAt(i) ^ cleanSignature.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+async function getWebhookSecrets(supabase: any) {
+  const secrets = new Set<string>();
+  const envSecret = Deno.env.get("WOO_WEBHOOK_SECRET")?.trim();
+  if (envSecret) secrets.add(envSecret);
+  try {
+    const { data: secretRow, error } = await supabase
+      .from("app_secrets")
+      .select("value")
+      .eq("key", "WOO_WEBHOOK_SECRET")
+      .maybeSingle();
+    if (error) throw error;
+    const savedSecret = secretRow?.value?.trim();
+    if (savedSecret) secrets.add(savedSecret);
+  } catch (e) {
+    console.warn("[woo-webhook] app_secrets lookup failed", e);
+  }
+  return Array.from(secrets);
 }
 
 function getStoreOrigin(raw: string): string | null {
@@ -202,6 +228,8 @@ async function syncProductVariations(supabase: any, origin: string, wooProductId
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method === "HEAD") return new Response(null, { status: 200, headers: corsHeaders });
+  if (req.method === "GET") return json(200, { ok: true, function: "woo-webhook" });
   if (req.method !== "POST") return json(405, { error: "Method not allowed" });
 
   const supabase = createClient(
@@ -210,27 +238,17 @@ Deno.serve(async (req) => {
   );
 
   const bodyText = await req.text();
-  let secret = Deno.env.get("WOO_WEBHOOK_SECRET") ?? "";
-  try {
-    const { data: secretRow } = await supabase
-      .from("app_secrets")
-      .select("value")
-      .eq("key", "WOO_WEBHOOK_SECRET")
-      .maybeSingle();
-    if (secretRow?.value) secret = secretRow.value;
-  } catch (e) {
-    console.warn("[woo-webhook] app_secrets lookup failed", e);
-  }
-  if (secret) {
+  const topic = req.headers.get("x-wc-webhook-topic") || "";
+  const secrets = await getWebhookSecrets(supabase);
+  if (secrets.length > 0) {
     const sig = req.headers.get("x-wc-webhook-signature");
-    const ok = await verifySignature(secret, bodyText, sig);
+    const ok = (await Promise.all(secrets.map((secret) => verifySignature(secret, bodyText, sig)))).some(Boolean);
     if (!ok) {
-      console.warn("[woo-webhook] invalid signature");
-      return json(401, { error: "Invalid signature" });
+      console.warn(`[woo-webhook] invalid signature topic=${topic || "unknown"} has_signature=${Boolean(sig)} body_length=${bodyText.length} configured_secrets=${secrets.length}`);
+      return json(401, { error: "Invalid signature. The WooCommerce Secret field must exactly match the saved webhook secret." });
     }
   }
 
-  const topic = req.headers.get("x-wc-webhook-topic") || "";
   let payload: any = {};
   try { payload = JSON.parse(bodyText); } catch { /* ignore */ }
 
