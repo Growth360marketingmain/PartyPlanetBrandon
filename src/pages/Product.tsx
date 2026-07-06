@@ -123,21 +123,29 @@ const Product = () => {
   );
   const hasRealVariations = realAttributes.length > 0 && realVariations.length > 0;
 
-  // Some Woo products already expose an "Inflation" / "Inflated" attribute via
-  // their variations. Detect that so we don't render our custom InflationSelector
-  // in addition to the Woo VariationPicker (which would be a duplicate section).
-  const hasWooInflationAttr = realAttributes.some((a) =>
-    /inflat/i.test(a.name),
+  // Some Woo products expose an inflation attribute on their variations
+  // (attribute name like "Inflation" / "Balloon Treatment" with options
+  // "Inflated" / "Uninflated"). Detect it by either the attribute name OR
+  // the option values so we can hide it from the generic VariationPicker on
+  // mylar PDPs (our custom InflationSelector drives it instead).
+  const wooInflationAttr = useMemo(
+    () =>
+      realAttributes.find(
+        (a) =>
+          /inflat|treatment/i.test(a.name) ||
+          a.options.some((o) => /inflat/i.test(o)),
+      ) ?? null,
+    [realAttributes],
   );
+  const hasWooInflationAttr = !!wooInflationAttr;
 
   // When Woo already carries an Inflation attribute, mirror the shopper's
   // selection into our `inflation` state so downstream logic (CTA gating,
   // pickup-only fulfillment, fees) works without rendering a duplicate
   // selector.
   useEffect(() => {
-    if (!hasWooInflationAttr) return;
-    const entry = Object.entries(variantAttrs).find(([k]) => /inflat/i.test(k));
-    const val = (entry?.[1] ?? "").toLowerCase();
+    if (!wooInflationAttr) return;
+    const val = (variantAttrs[wooInflationAttr.name] ?? "").toLowerCase();
     if (!val) {
       setInflation((prev) => (prev === null ? prev : null));
       return;
@@ -147,7 +155,30 @@ const Product = () => {
         ? "non_inflated"
         : "inflated";
     setInflation((prev) => (prev === next ? prev : next));
-  }, [hasWooInflationAttr, variantAttrs]);
+  }, [wooInflationAttr, variantAttrs]);
+
+  // Reverse-sync: when the shopper picks an option in our InflationSelector,
+  // write the matching Woo option into variantAttrs so variant matching
+  // (price/stock/SKU) still resolves without the duplicate Balloon Treatment
+  // picker being visible.
+  useEffect(() => {
+    if (!wooInflationAttr || inflation === null) return;
+    const target = inflation === "inflated" ? "inflated" : "non";
+    const match = wooInflationAttr.options.find((o) => {
+      const lo = o.toLowerCase();
+      if (target === "inflated") {
+        // exclude "non-inflated" / "uninflated" — must be plain "inflated"
+        return lo.includes("inflat") && !(lo.includes("non") || lo.includes("un"));
+      }
+      return lo.includes("non") || lo.includes("un") || lo.includes("flat");
+    });
+    if (!match) return;
+    setVariantAttrs((prev) =>
+      prev[wooInflationAttr.name] === match
+        ? prev
+        : { ...prev, [wooInflationAttr.name]: match },
+    );
+  }, [wooInflationAttr, inflation]);
 
   // Auto-select the first in-stock virtual option
   useEffect(() => {
@@ -765,10 +796,18 @@ const Product = () => {
                     </div>
                   </div>
                 </section>
-              ) : hasRealVariations ? (
+              ) : hasRealVariations ? (() => {
+                // On mylar PDPs, hide the inflation attribute from the generic
+                // picker — InflationSelector below drives it instead.
+                const pickerAttrs =
+                  isMylar && wooInflationAttr
+                    ? realAttributes.filter((a) => a.name !== wooInflationAttr.name)
+                    : realAttributes;
+                if (pickerAttrs.length === 0) return null;
+                return (
                 <section className="flex flex-col gap-3 border-t border-border-subtle pt-5">
                   <VariationPicker
-                    attributes={realAttributes}
+                    attributes={pickerAttrs}
                     variations={realVariations}
                     value={variantAttrs}
                     onChange={setVariantAttrs}
@@ -803,7 +842,8 @@ const Product = () => {
                     );
                   })()}
                 </section>
-              ) : variationsLoading ? (
+                );
+              })() : variationsLoading ? (
                 <section className="border-t border-border-subtle pt-5">
                   <div className="h-10 w-48 animate-pulse rounded bg-foreground/5" />
                 </section>
@@ -817,7 +857,7 @@ const Product = () => {
                 </section>
               )}
 
-              {isMylar && !isCustomBouquet && !hasWooInflationAttr && (
+              {isMylar && !isCustomBouquet && (
                 <section className="flex flex-col gap-3 border-t border-border-subtle pt-5">
                   <InflationSelector
                     value={inflation}
