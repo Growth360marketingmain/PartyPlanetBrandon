@@ -857,12 +857,25 @@ const Checkout = () => {
                 <aside className="space-y-3">
                   <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                     <h2 className="text-[15px] font-bold text-foreground">Order #{payment.orderNumber}</h2>
+                    <p className="mt-0.5 text-[11px] text-foreground/55">Totals verified against WooCommerce</p>
                     <dl className="mt-3 space-y-1.5 text-[13px]">
-                      <div className="flex justify-between"><dt className="text-foreground/70">Items</dt><dd className="tabular-nums">${subtotal.toFixed(2)}</dd></div>
-                      {discount > 0 && (<div className="flex justify-between"><dt className="text-foreground/70">Promo</dt><dd className="tabular-nums text-sage">-${discount.toFixed(2)}</dd></div>)}
-                      <div className="flex justify-between"><dt className="text-foreground/70">{isPickup ? "Pickup" : isShip ? "Shipping" : "Delivery"}</dt><dd className="tabular-nums">{fee === 0 ? "—" : `$${fee.toFixed(2)}`}</dd></div>
+                      <div className="flex justify-between"><dt className="text-foreground/70">Subtotal</dt><dd className="tabular-nums">${payment.subtotal.toFixed(2)}</dd></div>
+                      {payment.discountTotal > 0 && (<div className="flex justify-between"><dt className="text-foreground/70">Promo</dt><dd className="tabular-nums text-sage">-${payment.discountTotal.toFixed(2)}</dd></div>)}
+                      <div className="flex justify-between"><dt className="text-foreground/70">{isPickup ? "Pickup" : isShip ? "Shipping" : "Delivery"}</dt><dd className="tabular-nums">{payment.shippingTotal === 0 ? "—" : `$${payment.shippingTotal.toFixed(2)}`}</dd></div>
+                      <div className="flex justify-between"><dt className="text-foreground/70">Tax</dt><dd className="tabular-nums">{payment.taxTotal === 0 ? "—" : `$${payment.taxTotal.toFixed(2)}`}</dd></div>
                       <div className="mt-2 flex justify-between border-t border-header-border pt-2 text-[14px] font-bold"><dt>Total</dt><dd className="tabular-nums">${payment.total.toFixed(2)}</dd></div>
                     </dl>
+                    {Math.abs(payment.total - payment.expectedTotal) > 0.02 && (
+                      <div className="mt-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[11.5px] text-amber-900">
+                        WooCommerce adjusted your total from ${payment.expectedTotal.toFixed(2)} to
+                        ${" "}${payment.total.toFixed(2)} (usually a tax/shipping recalculation). Your card will be charged the amount above.
+                      </div>
+                    )}
+                    {Math.abs(payment.total - payment.expectedTotal) <= 0.02 && (
+                      <p className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-medium text-sage">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Matches WooCommerce
+                      </p>
+                    )}
                     <button
                       type="button"
                       onClick={() => setPayment(null)}
