@@ -279,6 +279,9 @@ const Checkout = () => {
   const [selectedRate, setSelectedRate] = useState<ShippoRate | null>(null);
   const [shippingAddressKey, setShippingAddressKey] = useState<string>("");
 
+  // Woo tax preview (estimate before order is created)
+  const [taxEstimate, setTaxEstimate] = useState(0);
+
   const addressKey = `${form.address1}|${form.address2}|${form.city}|${form.state}|${form.postcode}`;
   const quoteValid = quote && quote.addressKey === addressKey;
   // Invalidate selected shipping rate if address changes
