@@ -1,7 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import { useLocation } from "react-router-dom";
 
-const SITE_URL = "https://partyplanetbrandon.lovable.app";
+const SITE_URL = "https://partyplanetbrandon.com";
 
 interface SEOProps {
   title?: string;

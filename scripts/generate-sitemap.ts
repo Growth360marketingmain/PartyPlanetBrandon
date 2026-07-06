@@ -5,7 +5,7 @@
 import { writeFileSync } from "fs";
 import { resolve } from "path";
 
-const BASE_URL = "https://partyplanetbrandon.lovable.app";
+const BASE_URL = "https://partyplanetbrandon.com";
 
 const SUPABASE_URL = "https://reqbruiygikwbtduuxpw.supabase.co";
 const SUPABASE_ANON_KEY =

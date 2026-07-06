@@ -39,7 +39,7 @@ export default defineTool({
       name: c.name,
       slug: c.slug,
       product_count: c.product_count,
-      url: `https://partyplanetbrandon.lovable.app/shop/${c.slug}`,
+      url: `https://partyplanetbrandon.com/shop/${c.slug}`,
     }));
     return {
       content: [{ type: "text", text: JSON.stringify(out, null, 2) }],

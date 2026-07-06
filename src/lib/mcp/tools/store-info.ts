@@ -11,7 +11,7 @@ export default defineTool({
     const info = {
       name: "Party Planet",
       location: "Tampa, FL",
-      website: "https://partyplanetbrandon.lovable.app",
+      website: "https://partyplanetbrandon.com",
       fulfillment: ["Shipping", "Local pickup"],
       no_local_delivery: true,
       policies: {

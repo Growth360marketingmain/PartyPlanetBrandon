@@ -299,16 +299,16 @@ const Shop = () => {
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "Home", item: "https://partyplanetbrandon.lovable.app/" },
+            { "@type": "ListItem", position: 1, name: "Home", item: "https://partyplanetbrandon.com/" },
             ...(isRoot
-              ? [{ "@type": "ListItem", position: 2, name: "Shop", item: "https://partyplanetbrandon.lovable.app/shop" }]
+              ? [{ "@type": "ListItem", position: 2, name: "Shop", item: "https://partyplanetbrandon.com/shop" }]
               : [
-                  { "@type": "ListItem", position: 2, name: "Shop", item: "https://partyplanetbrandon.lovable.app/shop" },
+                  { "@type": "ListItem", position: 2, name: "Shop", item: "https://partyplanetbrandon.com/shop" },
                   ...chain.map((node, i) => ({
                     "@type": "ListItem",
                     position: 3 + i,
                     name: node.name,
-                    item: `https://partyplanetbrandon.lovable.app/shop/${activePath.slice(0, i + 1).join("/")}`,
+                    item: `https://partyplanetbrandon.com/shop/${activePath.slice(0, i + 1).join("/")}`,
                   })),
                 ]),
           ],

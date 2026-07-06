@@ -32,7 +32,7 @@ export default defineTool({
     }
     const rows = (data ?? []).map((p: any) => ({
       name: p.name,
-      url: `https://partyplanetbrandon.lovable.app/product/${p.slug}`,
+      url: `https://partyplanetbrandon.com/product/${p.slug}`,
       price: p.price,
       on_sale: p.on_sale,
       stock_status: p.stock_status,
