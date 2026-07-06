@@ -1,6 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
 import { wooJson } from "../_shared/woo.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 type Line = {
   productId: string | number;
@@ -146,6 +147,32 @@ Deno.serve(async (req) => {
       method: "POST",
       body: JSON.stringify(orderPayload),
     });
+
+    // Mirror the order locally so the storefront can show it immediately
+    // (webhooks will keep it in sync afterwards).
+    try {
+      const sb = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      );
+      await sb.from("orders").upsert({
+        woo_order_id: Number(order.id),
+        order_number: String(order.number ?? order.id),
+        status: String(order.status ?? "pending"),
+        fulfillment: body.fulfillment,
+        email: order.billing?.email ?? body.contact.email,
+        customer_name: `${body.contact.firstName} ${body.contact.lastName}`.trim() || null,
+        currency: String(order.currency ?? "USD"),
+        subtotal: Number(order.total ?? 0) - Number(order.total_tax ?? 0) - Number(order.shipping_total ?? 0) + Number(order.discount_total ?? 0),
+        discount_total: Number(order.discount_total ?? 0),
+        shipping_total: Number(order.shipping_total ?? 0),
+        tax_total: Number(order.total_tax ?? 0),
+        total: Number(order.total ?? 0),
+        meta: { line_items: order.line_items ?? [], shipping_lines: order.shipping_lines ?? [] },
+      }, { onConflict: "woo_order_id" });
+    } catch (e) {
+      console.error("[create-pending-order] local mirror failed", e);
+    }
 
     let paymentClientSecret: string | null = null;
     let paymentReturnUrl: string | null = null;

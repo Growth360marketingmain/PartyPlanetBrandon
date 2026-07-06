@@ -1263,6 +1263,84 @@ export type Database = {
         }
         Relationships: []
       }
+      orders: {
+        Row: {
+          created_at: string
+          currency: string
+          customer_name: string | null
+          date_completed: string | null
+          date_paid: string | null
+          discount_total: number
+          email: string | null
+          fulfillment: string | null
+          id: string
+          meta: Json
+          order_number: string | null
+          payment_status: string | null
+          shipping_carrier: string | null
+          shipping_total: number
+          shipping_tracking: string | null
+          status: string
+          subtotal: number
+          tax_total: number
+          total: number
+          tracking_url: string | null
+          transaction_id: string | null
+          updated_at: string
+          woo_order_id: number
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          customer_name?: string | null
+          date_completed?: string | null
+          date_paid?: string | null
+          discount_total?: number
+          email?: string | null
+          fulfillment?: string | null
+          id?: string
+          meta?: Json
+          order_number?: string | null
+          payment_status?: string | null
+          shipping_carrier?: string | null
+          shipping_total?: number
+          shipping_tracking?: string | null
+          status?: string
+          subtotal?: number
+          tax_total?: number
+          total?: number
+          tracking_url?: string | null
+          transaction_id?: string | null
+          updated_at?: string
+          woo_order_id: number
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          customer_name?: string | null
+          date_completed?: string | null
+          date_paid?: string | null
+          discount_total?: number
+          email?: string | null
+          fulfillment?: string | null
+          id?: string
+          meta?: Json
+          order_number?: string | null
+          payment_status?: string | null
+          shipping_carrier?: string | null
+          shipping_total?: number
+          shipping_tracking?: string | null
+          status?: string
+          subtotal?: number
+          tax_total?: number
+          total?: number
+          tracking_url?: string | null
+          transaction_id?: string | null
+          updated_at?: string
+          woo_order_id?: number
+        }
+        Relationships: []
+      }
       product_category_assignments: {
         Row: {
           approved: boolean
