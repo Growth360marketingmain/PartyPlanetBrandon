@@ -796,10 +796,18 @@ const Product = () => {
                     </div>
                   </div>
                 </section>
-              ) : hasRealVariations ? (
+              ) : hasRealVariations ? (() => {
+                // On mylar PDPs, hide the inflation attribute from the generic
+                // picker — InflationSelector below drives it instead.
+                const pickerAttrs =
+                  isMylar && wooInflationAttr
+                    ? realAttributes.filter((a) => a.name !== wooInflationAttr.name)
+                    : realAttributes;
+                if (pickerAttrs.length === 0) return null;
+                return (
                 <section className="flex flex-col gap-3 border-t border-border-subtle pt-5">
                   <VariationPicker
-                    attributes={realAttributes}
+                    attributes={pickerAttrs}
                     variations={realVariations}
                     value={variantAttrs}
                     onChange={setVariantAttrs}
