@@ -39,6 +39,7 @@ import AdminBouquets from "./pages/admin/Bouquets.tsx";
 import AdminWooSetup from "./pages/admin/WooSetup.tsx";
 import AdminSyncStatus from "./pages/admin/SyncStatus.tsx";
 import AdminCategoryCoverage from "./pages/admin/CategoryCoverage.tsx";
+import AdminWebhookSecret from "./pages/admin/WebhookSecret.tsx";
 import RequireAdmin from "./components/admin/RequireAdmin";
 
 // Single QueryClient — also powers the WooGraphQL data layer in src/lib/woo.
@@ -102,6 +103,7 @@ const App = () => (
             <Route path="/admin/woo-setup" element={<RequireAdmin><AdminWooSetup /></RequireAdmin>} />
             <Route path="/admin/sync-status" element={<RequireAdmin><AdminSyncStatus /></RequireAdmin>} />
             <Route path="/admin/category-coverage" element={<RequireAdmin><AdminCategoryCoverage /></RequireAdmin>} />
+            <Route path="/admin/webhook-secret" element={<RequireAdmin><AdminWebhookSecret /></RequireAdmin>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
