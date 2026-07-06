@@ -218,6 +218,14 @@ const Cart = () => {
                           : "Free"}
                       </dd>
                     </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-foreground/70">
+                        Tax <span className="text-[11.5px] text-foreground/50">(est.)</span>
+                      </dt>
+                      <dd className="tabular-nums text-foreground/80">
+                        {taxEstimate > 0 ? `$${taxEstimate.toFixed(2)}` : "Calculated at checkout"}
+                      </dd>
+                    </div>
                   </dl>
                   <div className="mt-4 flex items-baseline justify-between border-t border-header-border pt-4">
                     <span className="text-[14px] font-semibold text-foreground/80">Total</span>
