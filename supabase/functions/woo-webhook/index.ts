@@ -267,7 +267,25 @@ Deno.serve(async (req) => {
           }
         }
       }
-      await supabase.rpc("recompute_category_counts");
+      // Recomputing category counts is slow and not needed to acknowledge
+      // the webhook. Run it in the background so we return well within the
+      // edge function timeout (previously caused 502s on products with many
+      // variations).
+      // @ts-ignore - EdgeRuntime is provided by Supabase edge runtime.
+      if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) {
+        // @ts-ignore
+        EdgeRuntime.waitUntil(
+          supabase.rpc("recompute_category_counts").then(
+            () => {},
+            (e: unknown) => console.error("[woo-webhook] recompute failed:", e),
+          ),
+        );
+      } else {
+        supabase.rpc("recompute_category_counts").then(
+          () => {},
+          (e: unknown) => console.error("[woo-webhook] recompute failed:", e),
+        );
+      }
     } else if (topic.startsWith("product_variation.")) {
       // Variation-level event — refresh just that parent product's variations.
       const origin = getStoreOrigin(Deno.env.get("WOO_STORE_URL") ?? "");
