@@ -208,6 +208,11 @@ type PaymentState = {
   clientSecret: string;
   returnUrl: string;
   total: number;
+  subtotal: number;
+  discountTotal: number;
+  shippingTotal: number;
+  taxTotal: number;
+  expectedTotal: number;
 };
 
 const Checkout = () => {
