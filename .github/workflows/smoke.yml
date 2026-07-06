@@ -1,0 +1,42 @@
+name: Production smoke tests
+
+# Runs the storefront smoke tests against partyplanetbrandon.com.
+# Safe to enable before DNS goes Active: the job will simply fail (and can be
+# muted) until the domain resolves, then start passing automatically.
+#
+# Triggers:
+#   - manual dispatch (Actions tab -> "Run workflow")
+#   - every 30 minutes
+#   - on push to main so a bad deploy is caught immediately
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Base URL to smoke test"
+        required: false
+        default: "https://partyplanetbrandon.com"
+      product_slug:
+        description: "Product slug to hit for /product/:slug"
+        required: false
+        default: "lets-glow-crazy-jumbo-happy-birthday-banner-kit-2ct"
+  schedule:
+    - cron: "*/30 * * * *"
+  push:
+    branches: [main]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install deps
+        run: bun install --frozen-lockfile
+      - name: Run smoke tests
+        env:
+          SMOKE_BASE_URL: ${{ github.event.inputs.base_url || 'https://partyplanetbrandon.com' }}
+          SMOKE_PRODUCT_SLUG: ${{ github.event.inputs.product_slug || 'lets-glow-crazy-jumbo-happy-birthday-banner-kit-2ct' }}
+        run: bun run smoke
