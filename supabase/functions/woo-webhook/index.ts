@@ -258,6 +258,20 @@ Deno.serve(async (req) => {
   const secrets = await getWebhookSecrets(supabase);
   if (secrets.length > 0) {
     const sig = req.headers.get("x-wc-webhook-signature");
+    // WooCommerce sends a signature-less "ping" POST when a webhook is
+    // first saved (no topic header, tiny body like {"webhook_id":N}). Woo's
+    // UI marks the webhook broken unless we return 2xx to that ping.
+    if (!sig && !topic) {
+      if (runRow?.id) {
+        await supabase.from("sync_runs").update({
+          status: "success",
+          error_message: "ping",
+          duration_ms: Date.now() - startedAt,
+          finished_at: new Date().toISOString(),
+        }).eq("id", runRow.id);
+      }
+      return json(200, { ok: true, ping: true });
+    }
     const ok = (await Promise.all(secrets.map((secret) => verifySignature(secret, bodyText, sig)))).some(Boolean);
     if (!ok) {
       const msg = `Invalid signature topic=${topic || "unknown"} has_signature=${Boolean(sig)} body_length=${bodyText.length} configured_secrets=${secrets.length}`;
