@@ -22,7 +22,6 @@ interface SitemapEntry {
 // search / admin are intentionally omitted (transactional or internal).
 const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
-  { path: "/shop", changefreq: "daily", priority: "0.9" },
   { path: "/about", changefreq: "monthly", priority: "0.7" },
   { path: "/contact", changefreq: "monthly", priority: "0.6" },
   { path: "/faqs", changefreq: "monthly", priority: "0.6" },
@@ -34,6 +33,7 @@ const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/balloon-book", changefreq: "monthly", priority: "0.7" },
   { path: "/balloon-menu", changefreq: "monthly", priority: "0.7" },
   { path: "/color-chart", changefreq: "yearly", priority: "0.4" },
+  { path: "/unsubscribe", changefreq: "yearly", priority: "0.1" },
 ];
 
 async function fetchAll<T>(path: string): Promise<T[]> {
