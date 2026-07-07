@@ -150,10 +150,20 @@ const Product = () => {
       setInflation((prev) => (prev === null ? prev : null));
       return;
     }
-    const next: InflationChoice =
-      val.includes("non") || val.includes("flat") || val.includes("un")
-        ? "non_inflated"
-        : "inflated";
+    // "inflated" contains the substring "flat", so we must check for the
+    // negated forms explicitly rather than relying on loose substring hits.
+    const isNonInflated =
+      val.includes("non-inflated") ||
+      val.includes("non inflated") ||
+      val.includes("noninflated") ||
+      val.includes("uninflated") ||
+      val.includes("un-inflated") ||
+      val.includes("un inflated") ||
+      val.includes("deflated") ||
+      val.includes("flat pack") ||
+      val.includes("flat-pack") ||
+      val === "flat";
+    const next: InflationChoice = isNonInflated ? "non_inflated" : "inflated";
     setInflation((prev) => (prev === next ? prev : next));
   }, [wooInflationAttr, variantAttrs]);
 
@@ -170,7 +180,20 @@ const Product = () => {
         // exclude "non-inflated" / "uninflated" — must be plain "inflated"
         return lo.includes("inflat") && !(lo.includes("non") || lo.includes("un"));
       }
-      return lo.includes("non") || lo.includes("un") || lo.includes("flat");
+      // Non-inflated: match explicit negated forms only. "inflated" itself
+      // contains "flat", so a bare `.includes("flat")` would wrongly match it.
+      return (
+        lo.includes("non-inflated") ||
+        lo.includes("non inflated") ||
+        lo.includes("noninflated") ||
+        lo.includes("uninflated") ||
+        lo.includes("un-inflated") ||
+        lo.includes("un inflated") ||
+        lo.includes("deflated") ||
+        lo.includes("flat pack") ||
+        lo.includes("flat-pack") ||
+        lo === "flat"
+      );
     });
     if (!match) return;
     setVariantAttrs((prev) =>
