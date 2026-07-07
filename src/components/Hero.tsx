@@ -1,9 +1,14 @@
 import { useEffect, useId, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
-import heroBalloons from "@/assets/hero-balloons.jpg";
-import heroBackToSchool from "@/assets/hero-back-to-school-static.jpg";
+// Responsive next-gen variants (AVIF → WebP → JPEG) generated at build
+// time by vite-imagetools. `as=picture` returns { sources, img } that
+// the <Picture> helper renders as a full <picture> element.
+import heroBalloonsPicture from "@/assets/hero-balloons.jpg?w=480;768;1200;1600&format=avif;webp;jpg&as=picture";
+import heroBalloonsFallback from "@/assets/hero-balloons.jpg?w=1200&format=webp";
+import heroBackToSchoolPicture from "@/assets/hero-back-to-school-static.jpg?w=480;768;1200&format=avif;webp;jpg&as=picture";
 import heroBackToSchoolVideo from "@/assets/hero-back-to-school-v2.mp4.asset.json";
+import { Picture } from "@/components/ui/Picture";
 
 type HeroCardProps = {
   href: string;
@@ -83,7 +88,10 @@ const Hero = () => {
     const link = document.createElement("link");
     link.rel = "preload";
     link.as = "image";
-    link.href = heroBalloons;
+    // Preload a mid-size WebP that matches what the browser is likely
+    // to pick from the srcset — beats preloading the raw JPG.
+    link.href = heroBalloonsFallback;
+    link.type = "image/webp";
     link.fetchPriority = "high";
     link.dataset.heroLcp = "1";
     document.head.appendChild(link);
@@ -107,7 +115,7 @@ const Hero = () => {
             >
               <video
                 src={heroBackToSchoolVideo.url}
-                poster={heroBackToSchool}
+                poster={heroBackToSchoolPicture.img.src}
                 autoPlay
                 muted
                 loop
@@ -128,13 +136,15 @@ const Hero = () => {
               delayClass="[animation-delay:120ms]"
             >
               {/* Single full-bleed image — bouquet on the right, cream negative space on the left baked into the photo */}
-              <img
-                src={heroBalloons}
+              <Picture
+                source={heroBalloonsPicture}
                 alt="Elegant black, gold and cream balloon bouquet"
+                sizes="(min-width: 1024px) 550px, (min-width: 640px) 62vw, 100vw"
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
-                className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
+                pictureClassName="absolute inset-0 h-full w-full"
+                className={`h-full w-full object-cover object-center ${mediaMotion}`}
               />
 
               {/* Editorial copy block, left-aligned */}

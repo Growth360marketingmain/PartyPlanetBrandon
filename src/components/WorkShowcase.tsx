@@ -1,12 +1,15 @@
 import { useEffect, useRef } from "react";
 import { ArrowUpRight, Heart, Instagram, MessageCircle } from "lucide-react";
 
-import arch from "@/assets/work/balloon-arch-pastel.jpg";
-import bouquet from "@/assets/work/balloon-bouquet-gold.jpg";
-import sage from "@/assets/work/balloon-wall-sage.jpg";
-import rainbow from "@/assets/work/balloon-rainbow-kids.jpg";
-import babyShower from "@/assets/work/balloon-baby-shower.jpg";
-import blackGold from "@/assets/work/balloon-black-gold.jpg";
+// Responsive next-gen variants (AVIF/WebP/JPEG) via vite-imagetools.
+// Carousel cards are 260–360px wide, so we generate 320/480/720 for 1x/2x screens.
+import arch from "@/assets/work/balloon-arch-pastel.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
+import bouquet from "@/assets/work/balloon-bouquet-gold.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
+import sage from "@/assets/work/balloon-wall-sage.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
+import rainbow from "@/assets/work/balloon-rainbow-kids.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
+import babyShower from "@/assets/work/balloon-baby-shower.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
+import blackGold from "@/assets/work/balloon-black-gold.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
+import { Picture, type PictureSource } from "@/components/ui/Picture";
 
 /**
  * "Our Work" — editorial header + an always-on, continuously scrolling
@@ -16,7 +19,7 @@ import blackGold from "@/assets/work/balloon-black-gold.jpg";
  */
 
 type InstagramPost = {
-  src: string;
+  src: PictureSource;
   caption: string;
   permalink: string;
   likes: number;
@@ -214,7 +217,7 @@ export function WorkShowcase() {
               const isClone = i >= posts.length;
               return (
               <li
-                key={`${post.src}-${i}`}
+                key={`${post.src.img.src}-${i}`}
                 className="relative w-[260px] shrink-0 sm:w-[300px] md:w-[340px] lg:w-[360px]"
                 aria-hidden={isClone ? true : undefined}
                 {...(isClone ? { inert: "" as unknown as undefined } : {})}
@@ -228,11 +231,14 @@ export function WorkShowcase() {
                   className="group/card relative block overflow-hidden rounded-[20px] bg-card shadow-[0_2px_8px_-4px_rgba(15,23,42,0.08),0_24px_48px_-28px_rgba(15,23,42,0.35)] ring-1 ring-foreground/[0.06] transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_4px_12px_-4px_rgba(15,23,42,0.1),0_36px_60px_-28px_rgba(15,23,42,0.45)] hover:ring-foreground/[0.12]"
                 >
                   <div className="aspect-square w-full overflow-hidden bg-foreground/5">
-                    <img
-                      src={post.src}
+                    <Picture
+                      source={post.src}
                       alt={post.caption}
+                      sizes="(min-width: 1024px) 360px, (min-width: 640px) 300px, 260px"
                       loading="lazy"
+                      decoding="async"
                       draggable={false}
+                      pictureClassName="block h-full w-full"
                       className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover/card:scale-[1.06]"
                     />
                   </div>
