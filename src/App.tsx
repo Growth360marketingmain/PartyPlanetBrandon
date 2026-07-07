@@ -6,44 +6,46 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider, FulfillmentProvider } from "@/lib/woo";
-import { useCallback, useEffect, useRef } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef } from "react";
 import { invalidateProductCaches } from "@/lib/woo/useDbProducts";
 import { useRealtimeStorefront } from "@/lib/woo/useRealtimeProducts";
 import CartDrawer from "@/components/cart/CartDrawer";
 import MobileTabBar from "@/components/nav/MobileTabBar";
 import SkipLink from "@/components/a11y/SkipLink";
 import Index from "./pages/Index.tsx";
-import Shop from "./pages/Shop.tsx";
-import Product from "./pages/Product.tsx";
-import Search from "./pages/Search.tsx";
-import Cart from "./pages/Cart.tsx";
-import Checkout from "./pages/Checkout.tsx";
-import OrderConfirmation from "./pages/OrderConfirmation.tsx";
-import NotFound from "./pages/NotFound.tsx";
-import About from "./pages/About.tsx";
-import ColorChart from "./pages/ColorChart.tsx";
-import Contact from "./pages/Contact.tsx";
-import BalloonBook from "./pages/BalloonBook.tsx";
-import BalloonMenu from "./pages/BalloonMenu.tsx";
-import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
-import TermsOfService from "./pages/TermsOfService.tsx";
-import Returns from "./pages/Returns.tsx";
-import Delivery from "./pages/Delivery.tsx";
-import CookieSettings from "./pages/CookieSettings.tsx";
-import FAQs from "./pages/FAQs.tsx";
-import Unsubscribe from "./pages/Unsubscribe.tsx";
-import HowToMakeBalloonBouquets from "./pages/guides/HowToMakeBalloonBouquets.tsx";
-import AdminAudit from "./pages/admin/Audit.tsx";
-import AdminClassification from "./pages/admin/Classification.tsx";
-import AdminVirtualGroups from "./pages/admin/VirtualGroups.tsx";
-import AdminDebug from "./pages/admin/Debug.tsx";
-import AdminBouquets from "./pages/admin/Bouquets.tsx";
-import AdminWooSetup from "./pages/admin/WooSetup.tsx";
-import AdminSyncStatus from "./pages/admin/SyncStatus.tsx";
-import AdminCategoryCoverage from "./pages/admin/CategoryCoverage.tsx";
-import AdminWebhookSecret from "./pages/admin/WebhookSecret.tsx";
-import AdminOrderEmails from "./pages/admin/OrderEmails.tsx";
 import RequireAdmin from "./components/admin/RequireAdmin";
+
+// Lazy-load non-landing routes to shrink the initial JS payload.
+const Shop = lazy(() => import("./pages/Shop.tsx"));
+const Product = lazy(() => import("./pages/Product.tsx"));
+const Search = lazy(() => import("./pages/Search.tsx"));
+const Cart = lazy(() => import("./pages/Cart.tsx"));
+const Checkout = lazy(() => import("./pages/Checkout.tsx"));
+const OrderConfirmation = lazy(() => import("./pages/OrderConfirmation.tsx"));
+const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+const About = lazy(() => import("./pages/About.tsx"));
+const ColorChart = lazy(() => import("./pages/ColorChart.tsx"));
+const Contact = lazy(() => import("./pages/Contact.tsx"));
+const BalloonBook = lazy(() => import("./pages/BalloonBook.tsx"));
+const BalloonMenu = lazy(() => import("./pages/BalloonMenu.tsx"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy.tsx"));
+const TermsOfService = lazy(() => import("./pages/TermsOfService.tsx"));
+const Returns = lazy(() => import("./pages/Returns.tsx"));
+const Delivery = lazy(() => import("./pages/Delivery.tsx"));
+const CookieSettings = lazy(() => import("./pages/CookieSettings.tsx"));
+const FAQs = lazy(() => import("./pages/FAQs.tsx"));
+const Unsubscribe = lazy(() => import("./pages/Unsubscribe.tsx"));
+const HowToMakeBalloonBouquets = lazy(() => import("./pages/guides/HowToMakeBalloonBouquets.tsx"));
+const AdminAudit = lazy(() => import("./pages/admin/Audit.tsx"));
+const AdminClassification = lazy(() => import("./pages/admin/Classification.tsx"));
+const AdminVirtualGroups = lazy(() => import("./pages/admin/VirtualGroups.tsx"));
+const AdminDebug = lazy(() => import("./pages/admin/Debug.tsx"));
+const AdminBouquets = lazy(() => import("./pages/admin/Bouquets.tsx"));
+const AdminWooSetup = lazy(() => import("./pages/admin/WooSetup.tsx"));
+const AdminSyncStatus = lazy(() => import("./pages/admin/SyncStatus.tsx"));
+const AdminCategoryCoverage = lazy(() => import("./pages/admin/CategoryCoverage.tsx"));
+const AdminWebhookSecret = lazy(() => import("./pages/admin/WebhookSecret.tsx"));
+const AdminOrderEmails = lazy(() => import("./pages/admin/OrderEmails.tsx"));
 
 // Single QueryClient — also powers the WooGraphQL data layer in src/lib/woo.
 const queryClient = new QueryClient({
@@ -96,6 +98,7 @@ const App = () => (
           <ScrollToTop />
           <SkipLink />
           <div id="main-content" tabIndex={-1} className="outline-none">
+          <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/shop/*" element={<Shop />} />
@@ -130,6 +133,7 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
           </div>
           <CartDrawer />
           <MobileTabBar />
