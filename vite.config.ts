@@ -38,7 +38,14 @@ export default defineConfig(({ mode }) => ({
         manualChunks(id) {
           if (!id.includes("node_modules")) return;
           if (id.includes("react-dom")) return "react-dom";
-          if (id.includes("/react/") || id.includes("react-router")) return "react";
+          if (
+            id.includes("/react/") ||
+            id.includes("react-router") ||
+            id.includes("react-helmet-async") ||
+            id.includes("scheduler") ||
+            id.includes("use-sync-external-store")
+          )
+            return "react";
           if (id.includes("@tanstack")) return "tanstack";
           if (id.includes("@radix-ui")) return "radix";
           if (id.includes("@supabase")) return "supabase";
