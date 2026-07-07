@@ -483,13 +483,13 @@ const Product = () => {
     return base ? `${base} / ${tag}` : tag;
   })();
 
-  const handleAdd = () => {
-    if (inflationChoiceMissing) return;
+  const handleAdd = (): boolean => {
+    if (inflationChoiceMissing) return false;
     if (isCustomBouquet) {
       if (useStepped && bouquetRule) {
         if (!isSteppedSelectionComplete(bouquetRule, steppedSelection)) {
           setCustomError("Please complete each step before adding to cart.");
-          return;
+          return false;
         }
         setCustomError(null);
         const meta = steppedSelectionToCartMeta(bouquetRule, steppedSelection);
@@ -507,12 +507,12 @@ const Product = () => {
           category: product.category,
           categorySlugs: product.categorySlugs,
         });
-        return;
+        return true;
       }
       const missing = validateSlotSelection(bouquetSlots, slotSelection);
       if (missing.length) {
         setCustomError(`Please choose: ${missing.join(", ")}`);
-        return;
+        return false;
       }
       setCustomError(null);
       const meta = selectionToCartMeta(bouquetSlots, slotSelection);
@@ -530,12 +530,13 @@ const Product = () => {
         category: product.category,
         categorySlugs: product.categorySlugs,
       });
-      return;
+      return true;
     }
     const safeQty =
       activeStockQty != null && activeStockQty > 0
         ? Math.min(qty, activeStockQty)
         : qty;
+    if (safeQty <= 0) return false;
     addItem({
       productId: cartProductId,
       variationId,
@@ -566,6 +567,7 @@ const Product = () => {
           }
         : {}),
     });
+    return true;
   };
 
   return (
