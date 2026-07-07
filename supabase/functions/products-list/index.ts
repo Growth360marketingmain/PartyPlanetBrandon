@@ -425,7 +425,8 @@ Deno.serve(async (req) => {
     // for it via product_category_assignments (the cleanup layer's way of
     // filling sparse categories without touching Woo).
     let assignedWooIds: number[] = [];
-    if (resolvedCategory) {
+    const assignedWooIdsPromise: Promise<number[]> = (async () => {
+      if (!resolvedCategory) return [];
       const catIds = [resolvedCategory.id];
       if (includeChildren) {
         const { data: descIds } = await supabase
@@ -439,10 +440,10 @@ Deno.serve(async (req) => {
         .select("woo_product_id")
         .in("category_id", catIds)
         .eq("approved", true);
-      if (assigns?.length) {
-        assignedWooIds = Array.from(new Set(assigns.map((a) => Number(a.woo_product_id))));
-      }
-    }
+      return assigns?.length
+        ? Array.from(new Set(assigns.map((a) => Number(a.woo_product_id))))
+        : [];
+    })();
 
     // If the requested category itself is a hidden builder category, return
     // empty — these only exist for the bouquet builder pool.
@@ -469,7 +470,13 @@ Deno.serve(async (req) => {
     let virtualRows: any[] = [];
     let hiddenWooIds: number[] = [];
     try {
-      const groups = await fetchApprovedVirtualGroups(supabase, slugFilter);
+      // Run virtual-group lookup and the cross-category assignment lookup
+      // in parallel — they're independent and both feed the main query.
+      const [groups, assigned] = await Promise.all([
+        fetchApprovedVirtualGroups(supabase, slugFilter),
+        assignedWooIdsPromise,
+      ]);
+      assignedWooIds = assigned;
       virtualRows = groups.map(virtualGroupToListRow);
       const ids = new Set<number>();
       for (const g of groups) {
@@ -480,6 +487,7 @@ Deno.serve(async (req) => {
       hiddenWooIds = Array.from(ids);
     } catch (e) {
       console.warn("[products-list] virtual group lookup failed", e);
+      try { assignedWooIds = await assignedWooIdsPromise; } catch { /* noop */ }
     }
 
     const departmentKey = category && DEPARTMENT_MAP[category];
