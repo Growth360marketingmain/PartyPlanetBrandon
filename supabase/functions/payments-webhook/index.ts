@@ -77,9 +77,13 @@ async function handleEvent(event: { type: string; data: { object: any } }) {
     }
     case "transaction.payment_failed":
     case "checkout.session.async_payment_failed":
-    case "payment_intent.payment_failed": {
+    case "payment_intent.payment_failed":
+    case "payment_intent.canceled": {
       if (!wooOrderId) return;
-      const reason = obj?.last_payment_error?.message ?? obj?.failure_message ?? "payment_failed";
+      const reason = obj?.last_payment_error?.message
+        ?? obj?.failure_message
+        ?? obj?.cancellation_reason
+        ?? (event.type === "payment_intent.canceled" ? "payment_canceled" : "payment_failed");
       await markOrderFailed(wooOrderId, reason);
       return;
     }

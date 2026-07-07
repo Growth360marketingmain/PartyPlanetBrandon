@@ -40,6 +40,23 @@ function paymentFailureReason(intent: any) {
     ?? `Payment status: ${intent?.status ?? "unknown"}`;
 }
 
+// Fetch the authoritative Woo order total so we can compare it to what
+// Stripe actually captured. Prevents partial/mismatched charges from
+// being treated as full payment (which would flip the order to
+// processing/paid and email the customer for money we didn't collect).
+async function fetchWooOrderTotalCents(orderId: number): Promise<number | null> {
+  const res = await wooFetch(`/orders/${orderId}`);
+  if (!res.ok) return null;
+  try {
+    const order = await res.json();
+    const total = Number(order?.total);
+    if (!Number.isFinite(total) || total <= 0) return null;
+    return Math.round(total * 100);
+  } catch {
+    return null;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -64,6 +81,35 @@ Deno.serve(async (req) => {
     }
 
     if (intent.status === "succeeded") {
+      // Amount safety net — never mark paid if Stripe captured less than
+      // the Woo order total. Guards against tampered client payloads,
+      // multi-currency mismatches, and partial captures.
+      const capturedCents = Number(intent.amount_received ?? 0);
+      const wooTotalCents = await fetchWooOrderTotalCents(orderId);
+      if (wooTotalCents != null && capturedCents + 1 < wooTotalCents) {
+        console.error(
+          `[confirm-order-payment] amount mismatch order=${orderId} captured=${capturedCents} expected=${wooTotalCents}`,
+        );
+        const updated = await updateWooOrder(orderId, {
+          status: "on-hold",
+          set_paid: false,
+          meta_data: [
+            { key: "_pp_stripe_payment_ref", value: piId },
+            {
+              key: "_pp_payment_amount_mismatch",
+              value: `captured=${capturedCents} expected=${wooTotalCents}`,
+            },
+          ],
+        }, "amount-mismatch");
+        if (!updated.ok) return updated.response;
+        return json({
+          ok: false,
+          reason: "amount_mismatch",
+          paymentStatus: intent.status,
+          status: updated.order?.status ?? "on-hold",
+        }, 409);
+      }
+
       const updated = await updateWooOrder(orderId, {
         status: "processing",
         set_paid: true,
@@ -93,7 +139,16 @@ Deno.serve(async (req) => {
       return json({ ok: true, paymentStatus: intent.status, status: updated.order?.status ?? "failed" });
     }
 
-    return json({ error: `Payment not finalized (status: ${intent.status})`, paymentStatus: intent.status }, 409);
+    // Intermediate states — requires_action (3DS), processing (async
+    // methods like ACH), requires_confirmation, requires_capture. Leave
+    // the order in pending; the Stripe webhook is the source of truth
+    // for the eventual outcome. Do NOT mark processing/paid here.
+    return json({
+      ok: false,
+      reason: "not_finalized",
+      paymentStatus: intent.status,
+      message: `Payment not finalized (status: ${intent.status})`,
+    }, 409);
   } catch (e) {
     console.error("[confirm-order-payment]", e);
     return json({ error: e instanceof Error ? e.message : "Confirm failed" }, 500);
