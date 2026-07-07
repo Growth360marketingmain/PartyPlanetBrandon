@@ -26,8 +26,8 @@ function isBlockedHost(hostname: string): boolean {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    const auth = await requireAdmin(req, corsHeaders);
-    if (auth instanceof Response) return auth;
+    const adminCheck = await requireAdmin(req, corsHeaders);
+    if (adminCheck instanceof Response) return adminCheck;
 
     const { storeUrl, consumerKey, consumerSecret } = await req.json();
     if (typeof storeUrl !== 'string' || typeof consumerKey !== 'string' || typeof consumerSecret !== 'string') {
@@ -48,9 +48,9 @@ Deno.serve(async (req) => {
       return json({ ok: false, error: 'Consumer key/secret look too short' }, 400);
     }
 
-    const auth = 'Basic ' + btoa(`${consumerKey}:${consumerSecret}`);
+    const basicAuth = 'Basic ' + btoa(`${consumerKey}:${consumerSecret}`);
     const endpoint = `${cleanUrl}/wp-json/wc/v3/products?per_page=1`;
-    const res = await fetch(endpoint, { headers: { Authorization: auth } });
+    const res = await fetch(endpoint, { headers: { Authorization: basicAuth } });
     const text = await res.text();
     if (!res.ok) {
       return json({ ok: false, status: res.status, error: text.slice(0, 500) }, 200);
