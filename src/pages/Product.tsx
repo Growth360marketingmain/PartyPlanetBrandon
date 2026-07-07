@@ -18,6 +18,7 @@ import PaymentBadges from "@/components/shop/pdp/PaymentBadges";
 import ProductTabs from "@/components/shop/pdp/ProductTabs";
 
 import SimilarProducts from "@/components/shop/pdp/SimilarProducts";
+import PdpSkeleton from "@/components/shop/pdp/PdpSkeleton";
 import { getProductProfile } from "@/components/shop/pdp/derived";
 import {
   useProduct,
@@ -309,9 +310,7 @@ const Product = () => {
       return (
         <div className="min-h-dvh w-full bg-background">
           <Header />
-          <div className="mx-auto w-full max-w-[1450px] px-3 py-20 sm:px-4 md:px-6">
-            <div className="h-8 w-64 animate-pulse rounded bg-foreground/5" />
-          </div>
+          <PdpSkeleton />
           <Footer />
         </div>
       );
