@@ -51,6 +51,23 @@ function matchesLocation(r: WooTaxRate, dest: { country: string; state: string; 
   return true;
 }
 
+// In-memory cache of tax rates per warm edge-function instance.
+// Woo tax rates change rarely; a 10-minute TTL keeps the preview fast
+// without holding onto stale rates for long.
+const RATE_CACHE_TTL_MS = 10 * 60 * 1000;
+const rateCache = new Map<string, { at: number; rates: WooTaxRate[] }>();
+async function getTaxRatesCached(country: string): Promise<WooTaxRate[]> {
+  const key = country.toUpperCase();
+  const hit = rateCache.get(key);
+  if (hit && Date.now() - hit.at < RATE_CACHE_TTL_MS) return hit.rates;
+  const rates = await wooJson<WooTaxRate[]>(
+    `/taxes?per_page=100&class=standard&country=${encodeURIComponent(key)}`,
+  );
+  const arr = Array.isArray(rates) ? rates : [];
+  rateCache.set(key, { at: Date.now(), rates: arr });
+  return arr;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
