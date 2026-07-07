@@ -136,9 +136,3 @@ export const useUpsellProducts = (
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [primary, fallback, excludeIds.join(","), count]);
 };
-
-/** @deprecated use useUpsellProducts. Kept as a thin wrapper for back-compat. */
-export const useUpsellProduct = (excludeIds: string[] = []): Product | undefined => {
-  const items = excludeIds.map((id) => ({ productId: id }));
-  return useUpsellProducts(items, 1)[0];
-};
