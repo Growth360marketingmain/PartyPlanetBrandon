@@ -615,7 +615,7 @@ const LiveSearch = ({
               <p className="text-[15px] font-semibold text-foreground">
                 No results for “{trimmed}”
               </p>
-              <p className="max-w-[280px] text-[13px] text-foreground/55">
+              <p className="max-w-[280px] text-[13px] text-foreground/70">
                 Try checking your spelling, using fewer words, or browse our
                 categories.
               </p>

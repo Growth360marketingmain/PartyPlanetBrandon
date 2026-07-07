@@ -699,7 +699,7 @@ const Product = () => {
                   </>
                 )}
                 {isMylar && inflation === "inflated" && inflationExtra > 0 && (
-                  <span className="text-[11.5px] text-foreground/55">
+                  <span className="text-[11.5px] text-foreground/70">
                     incl. ${inflationExtra.toFixed(2)} inflation
                   </span>
                 )}
@@ -741,7 +741,7 @@ const Product = () => {
               {isVirtualGroup && product.virtualOptions && product.virtualOptions.length > 0 ? (
                 <section className="flex flex-col gap-3 border-t border-border-subtle pt-5">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/55">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/70">
                       {product.virtualOptions[0].optionType === "size" ? "Size" : "Option"}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -770,7 +770,7 @@ const Product = () => {
                       })}
                     </div>
                     {selectedVgOption && (
-                      <p className="mt-2 text-[11.5px] text-foreground/55">
+                      <p className="mt-2 text-[11.5px] text-foreground/70">
                         {selectedVgOption.sku ? `SKU ${selectedVgOption.sku}` : ""}
                         {selectedVgOption.sku && selectedVgOption.stockStatus ? " · " : ""}
                         {selectedVgOption.stockStatus === "outofstock" ? "Out of stock" : "In stock"}
@@ -796,7 +796,7 @@ const Product = () => {
                         </p>
                       </div>
                       <div className="flex items-start gap-2.5">
-                        <ShieldOff className="mt-0.5 h-4 w-4 shrink-0 text-foreground/55" strokeWidth={2.25} />
+                        <ShieldOff className="mt-0.5 h-4 w-4 shrink-0 text-foreground/70" strokeWidth={2.25} />
                         <p className="text-[12.5px] leading-snug text-foreground/80">
                           <span className="font-semibold text-foreground">Final sale</span> — custom bouquets are non-returnable.
                         </p>
@@ -912,7 +912,7 @@ const Product = () => {
                       </p>
                     </li>
                     <li className="flex items-start gap-2.5 px-3 py-2.5">
-                      <ShieldOff className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground/55" strokeWidth={2.25} />
+                      <ShieldOff className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground/70" strokeWidth={2.25} />
                       <p className="text-[11.5px] leading-snug text-foreground/70">
                         <span className="font-semibold text-foreground">Final sale</span> — no returns, refunds, or exchanges.
                       </p>
@@ -1010,11 +1010,11 @@ const Product = () => {
               )}
 
               <div className="border-t border-border-subtle pt-5">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/55">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/70">
                   Payment & security
                 </p>
                 <PaymentBadges />
-                <p className="mt-2 text-[11.5px] leading-snug text-foreground/55">
+                <p className="mt-2 text-[11.5px] leading-snug text-foreground/70">
                   Your payment information is processed securely.
                 </p>
               </div>
@@ -1040,7 +1040,7 @@ const Product = () => {
       >
         <div className="flex items-center gap-3">
           <div className="flex flex-col">
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-foreground/55">
+            <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-foreground/70">
               {isCustomBouquet && !bouquetReady ? "Building…" : "Total"}
             </span>
             <span className="font-display text-[18px] font-medium text-foreground">
@@ -1049,7 +1049,7 @@ const Product = () => {
             {isCustomBouquet && useStepped && bouquetRule && (() => {
               const { done, total } = steppedProgress(bouquetRule, steppedSelection);
               return (
-                <span className="mt-0.5 text-[10px] font-medium tabular-nums text-foreground/55">
+                <span className="mt-0.5 text-[10px] font-medium tabular-nums text-foreground/70">
                   Step {Math.min(done + 1, total)} of {total}
                 </span>
               );

@@ -70,7 +70,7 @@ export const ShopToolbar = ({
           {/* Per-page selector */}
           <Select value={String(perPage)} onValueChange={(v) => setPerPage(Number(v) as PerPage)}>
             <SelectTrigger className="h-10 w-[110px] rounded-full border-header-border/80 bg-card text-[13px] font-medium shadow-soft transition-colors hover:border-sage/50">
-              <span className="mr-1 text-foreground/55">Show:</span>
+              <span className="mr-1 text-foreground/70">Show:</span>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -93,7 +93,7 @@ export const ShopToolbar = ({
                 "inline-flex h-8 w-8 items-center justify-center rounded-full transition-all",
                 view === "grid"
                   ? "bg-sage text-sage-foreground shadow-sm"
-                  : "text-foreground/55 hover:text-foreground",
+                  : "text-foreground/70 hover:text-foreground",
               )}
             >
               <LayoutGrid className="h-4 w-4" />
@@ -107,7 +107,7 @@ export const ShopToolbar = ({
                 "inline-flex h-8 w-8 items-center justify-center rounded-full transition-all",
                 view === "list"
                   ? "bg-sage text-sage-foreground shadow-sm"
-                  : "text-foreground/55 hover:text-foreground",
+                  : "text-foreground/70 hover:text-foreground",
               )}
             >
               <List className="h-4 w-4" />

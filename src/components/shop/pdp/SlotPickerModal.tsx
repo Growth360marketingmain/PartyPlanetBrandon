@@ -173,7 +173,7 @@ export default function SlotPickerModal({
 
         <div className="flex-1 overflow-y-auto bg-[linear-gradient(180deg,hsl(var(--cream)/0.15),transparent)] p-4 sm:p-5">
           {filtered.length === 0 ? (
-            <div className="py-16 text-center text-[13px] text-foreground/55">
+            <div className="py-16 text-center text-[13px] text-foreground/70">
               <p className="font-medium">No matches found.</p>
               <p className="mt-1 text-foreground/40">Try clearing filters or searching a different term.</p>
             </div>
@@ -204,7 +204,7 @@ export default function SlotPickerModal({
                           className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-110"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center px-2 text-center text-[11px] font-medium leading-tight text-foreground/55">
+                        <div className="flex h-full w-full items-center justify-center px-2 text-center text-[11px] font-medium leading-tight text-foreground/70">
                           {item.name}
                         </div>
                       )}

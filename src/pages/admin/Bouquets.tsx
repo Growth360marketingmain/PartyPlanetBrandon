@@ -718,7 +718,7 @@ function BouquetEditor({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
-      <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/55">
+      <h3 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/70">
         {title}
       </h3>
       {children}
@@ -811,7 +811,7 @@ function CuratedPicker({
     <div className="rounded-md border border-border-subtle p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <p className="text-[12.5px] font-semibold">{label}</p>
-        <p className="text-[11px] text-foreground/55">
+        <p className="text-[11px] text-foreground/70">
           {selected.length} selected · {candidates.length} available
         </p>
       </div>

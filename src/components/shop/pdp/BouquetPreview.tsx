@@ -150,7 +150,7 @@ export default function BouquetPreview({
                 selection={selection}
                 productName={productName}
               />
-              <p className="mt-3 text-center text-[12px] text-foreground/55">
+              <p className="mt-3 text-center text-[12px] text-foreground/70">
                 A close approximation — your real bouquet is hand-tied and may vary slightly.
               </p>
             </div>

@@ -219,7 +219,7 @@ const Header = () => {
                 href={href}
                 className="
                   inline-flex items-center gap-1.5 rounded-full px-3 py-1.5
-                  text-xs font-bold text-foreground/55
+                  text-xs font-bold text-foreground/70
                   transition-all duration-200
                   hover:bg-white hover:text-foreground hover:shadow-sm
                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2

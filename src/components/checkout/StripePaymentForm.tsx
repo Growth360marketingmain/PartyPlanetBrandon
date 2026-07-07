@@ -78,7 +78,7 @@ const StripeCardForm = ({
         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
         {processing ? "Processing payment…" : `Pay ${amountDisplay}`}
       </button>
-      <p className="text-center text-[11.5px] text-foreground/55">
+      <p className="text-center text-[11.5px] text-foreground/70">
         Test mode: use 4242 4242 4242 4242, any future date, and any CVC.
       </p>
     </form>

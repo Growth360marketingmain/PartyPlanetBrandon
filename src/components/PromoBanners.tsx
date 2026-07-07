@@ -1,6 +1,6 @@
 import { Sparkles, Truck, Clock } from "lucide-react";
-import balloonGuyAsset from "@/assets/balloon-guy.png.asset.json";
-import balloonDeliveryGuyAsset from "@/assets/balloon-delivery-guy.png.asset.json";
+import balloonGuyAsset from "@/assets/balloon-guy.webp.asset.json";
+import balloonDeliveryGuyAsset from "@/assets/balloon-delivery-guy.webp.asset.json";
 
 /**
  * Two editorial promo cards — distinct personalities, no CTAs.

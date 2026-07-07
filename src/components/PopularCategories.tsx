@@ -125,7 +125,7 @@ const PopularCategories = () => {
 
         <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
           <div>
-            <span className="eyebrow text-foreground/55">Shop by category</span>
+            <span className="eyebrow text-foreground/70">Shop by category</span>
             <h2
               id="popular-categories-heading"
               className="mt-2 font-display text-[26px] font-semibold leading-[1.05] tracking-tight text-foreground sm:text-[32px] md:text-[40px]"

@@ -152,7 +152,7 @@ export function WorkShowcase() {
       <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 pt-20 md:pt-28">
         <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.25em] text-foreground/55">
+            <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.25em] text-foreground/70">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-70" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-sage" />
@@ -210,17 +210,21 @@ export function WorkShowcase() {
           onClickCapture={onClickCapture}
         >
           <ul className="flex w-max items-stretch gap-5 px-4 sm:gap-6 sm:px-6 md:gap-7">
-            {loop.map((post, i) => (
+            {loop.map((post, i) => {
+              const isClone = i >= posts.length;
+              return (
               <li
                 key={`${post.src}-${i}`}
                 className="relative w-[260px] shrink-0 sm:w-[300px] md:w-[340px] lg:w-[360px]"
-                aria-hidden={i >= posts.length ? true : undefined}
+                aria-hidden={isClone ? true : undefined}
+                {...(isClone ? { inert: "" as unknown as undefined } : {})}
               >
                 <a
                   href={post.permalink}
                   target="_blank"
                   rel="noreferrer"
                   draggable={false}
+                  tabIndex={isClone ? -1 : undefined}
                   className="group/card relative block overflow-hidden rounded-[20px] bg-card shadow-[0_2px_8px_-4px_rgba(15,23,42,0.08),0_24px_48px_-28px_rgba(15,23,42,0.35)] ring-1 ring-foreground/[0.06] transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_4px_12px_-4px_rgba(15,23,42,0.1),0_36px_60px_-28px_rgba(15,23,42,0.45)] hover:ring-foreground/[0.12]"
                 >
                   <div className="aspect-square w-full overflow-hidden bg-foreground/5">
@@ -263,7 +267,8 @@ export function WorkShowcase() {
                   </p>
                 </a>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
       </div>

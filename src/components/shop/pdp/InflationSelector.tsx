@@ -37,7 +37,7 @@ export const InflationSelector = ({ value, onChange, tier, fee }: Props) => {
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/55">
+        <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/70">
           Inflation
           {value === null && (
             <span className="rounded-full bg-sage/15 px-1.5 py-0.5 text-[9.5px] font-semibold tracking-[0.12em] text-sage ring-1 ring-sage/25">
@@ -45,7 +45,7 @@ export const InflationSelector = ({ value, onChange, tier, fee }: Props) => {
             </span>
           )}
         </p>
-        <p className="text-[11px] text-foreground/55">Choose how you'd like it</p>
+        <p className="text-[11px] text-foreground/70">Choose how you'd like it</p>
       </div>
       <div
         className={cn(
@@ -78,7 +78,7 @@ export const InflationSelector = ({ value, onChange, tier, fee }: Props) => {
                 <span
                   className={cn(
                     "text-[11px] font-medium tabular-nums",
-                    selected ? "text-background/80" : "text-foreground/55",
+                    selected ? "text-background/80" : "text-foreground/70",
                   )}
                 >
                   {o.extra}

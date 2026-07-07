@@ -91,7 +91,7 @@ export const FilterDrawer = ({
           {/* Compact category browser at the bottom — never the focus on mobile,
               but still reachable without leaving the drawer. */}
           <div className="mt-6 rounded-2xl border border-header-border/60 bg-sage-soft/15 p-4">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/55">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/70">
               Browse categories
             </p>
             <CategorySidebar activePath={activePath} />

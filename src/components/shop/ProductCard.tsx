@@ -107,7 +107,7 @@ export const ProductCard = ({
             setWished((w) => !w);
           }}
           className={cn(
-            "absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-card/95 text-foreground/55 ring-1 ring-foreground/10 backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:text-badge-red",
+            "absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-card/95 text-foreground/70 ring-1 ring-foreground/10 backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:text-badge-red",
             wished && "text-badge-red",
           )}
         >

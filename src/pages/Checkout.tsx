@@ -843,7 +843,7 @@ const Checkout = () => {
                 <aside className="space-y-3">
                   <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                     <h2 className="text-[15px] font-bold text-foreground">Order #{payment.orderNumber}</h2>
-                    <p className="mt-0.5 text-[11px] text-foreground/55">Totals verified against WooCommerce</p>
+                    <p className="mt-0.5 text-[11px] text-foreground/70">Totals verified against WooCommerce</p>
                     <dl className="mt-3 space-y-1.5 text-[13px]">
                       <div className="flex justify-between"><dt className="text-foreground/70">Subtotal</dt><dd className="tabular-nums">${payment.subtotal.toFixed(2)}</dd></div>
                       {payment.discountTotal > 0 && (<div className="flex justify-between"><dt className="text-foreground/70">Promo</dt><dd className="tabular-nums text-sage">-${payment.discountTotal.toFixed(2)}</dd></div>)}
@@ -1356,7 +1356,7 @@ const Checkout = () => {
                               <button
                                 type="button"
                                 onClick={() => removeItem(i.productId, i.variantSummary)}
-                                className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11.5px] font-medium text-foreground/55 hover:bg-sage-soft hover:text-badge-red"
+                                className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11.5px] font-medium text-foreground/70 hover:bg-sage-soft hover:text-badge-red"
                                 aria-label={`Remove ${i.name}`}
                               >
                                 <Trash2 className="h-3.5 w-3.5" /> Remove
@@ -1624,7 +1624,7 @@ const DeliveryScheduleSection = ({
       {/* Date chips */}
       <div className="mt-5">
         <div className="flex items-baseline justify-between">
-          <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/55">
+          <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/70">
             {dateLabel}
           </Label>
           <Popover>
@@ -1695,7 +1695,7 @@ const DeliveryScheduleSection = ({
                 <span
                   className={cn(
                     "text-[10px] font-bold uppercase tracking-[0.06em]",
-                    active ? "text-background/70" : "text-foreground/55",
+                    active ? "text-background/70" : "text-foreground/70",
                   )}
                 >
                   {headline}
@@ -1704,7 +1704,7 @@ const DeliveryScheduleSection = ({
                 <span
                   className={cn(
                     "text-[10.5px] font-medium",
-                    active ? "text-background/70" : "text-foreground/55",
+                    active ? "text-background/70" : "text-foreground/70",
                   )}
                 >
                   {long.split(" ")[0]}
@@ -1725,7 +1725,7 @@ const DeliveryScheduleSection = ({
       {showTime && onTime && (
       <div className="mt-5" data-field="deliveryTime">
         <div className="flex items-center justify-between">
-          <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/55">
+          <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/70">
             {timeLabel}
           </Label>
           {slotsLoading && (

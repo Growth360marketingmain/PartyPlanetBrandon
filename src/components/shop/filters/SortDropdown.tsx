@@ -41,7 +41,7 @@ export const SortDropdown = ({
 }) => (
   <Select value={value} onValueChange={(v) => onChange(v as SortValue)}>
     <SelectTrigger className="h-10 w-[200px] rounded-full border-header-border/80 bg-card text-[13px] font-medium shadow-soft transition-colors hover:border-sage/50">
-      <span className="text-foreground/55 mr-1">Sort:</span>
+      <span className="text-foreground/70 mr-1">Sort:</span>
       <SelectValue placeholder="Featured" />
     </SelectTrigger>
     <SelectContent>

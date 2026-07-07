@@ -371,7 +371,7 @@ const Shop = () => {
                   {title}
                 </h1>
                 {intro ? (
-                  <p className="mt-1.5 max-w-2xl text-[13px] leading-snug text-foreground/55 sm:text-[14px] line-clamp-2">
+                  <p className="mt-1.5 max-w-2xl text-[13px] leading-snug text-foreground/70 sm:text-[14px] line-clamp-2">
                     {intro}
                   </p>
                 ) : null}
