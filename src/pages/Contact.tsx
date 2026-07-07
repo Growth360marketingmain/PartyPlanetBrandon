@@ -175,8 +175,8 @@ const Contact = () => {
               icon={<Mail className="h-4 w-4" />}
               accent="bg-[#3ec9ff]"
               label="Email"
-              value="hello@partyplanet.com"
-              href="mailto:hello@partyplanet.com"
+              value="info@partyplanetbrandon.com"
+              href="mailto:info@partyplanetbrandon.com"
             />
             <InfoCard
               icon={<MapPin className="h-4 w-4" />}
