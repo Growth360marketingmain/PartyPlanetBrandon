@@ -5,6 +5,8 @@ import { getStripe } from "@/lib/stripe";
 import { supabase } from "@/integrations/supabase/client";
 import type { StripeEnv } from "@/lib/stripe";
 
+const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
 interface Props {
   clientSecret: string;
   amountDisplay: string;
@@ -31,6 +33,24 @@ const StripeCardForm = ({
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const confirmWooPayment = async (paymentIntentId: string) => {
+    let lastError: unknown;
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      const { error: confirmErr } = await supabase.functions.invoke("confirm-order-payment", {
+        body: {
+          orderId,
+          paymentIntentId,
+          environment,
+        },
+      });
+      if (!confirmErr) return;
+      lastError = confirmErr;
+      console.error(`[checkout] confirm-order-payment failed attempt ${attempt}`, confirmErr);
+      if (attempt < 3) await wait(attempt * 900);
+    }
+    throw lastError instanceof Error ? lastError : new Error("Order payment confirmation failed");
+  };
+
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!stripe || !elements || processing) return;
@@ -51,20 +71,15 @@ const StripeCardForm = ({
       return;
     }
 
-    // Mark the Woo order as processing/paid immediately so the store
-    // notification fires and it doesn't sit at "Pending payment" waiting on
-    // the async Stripe webhook. The webhook still runs as a backup.
     try {
-      const { error: confirmErr } = await supabase.functions.invoke("confirm-order-payment", {
-        body: {
-          orderId,
-          paymentIntentId: paymentIntent.id,
-          environment,
-        },
-      });
-      if (confirmErr) console.error("[checkout] confirm-order-payment failed", confirmErr);
+      await confirmWooPayment(paymentIntent.id);
     } catch (e) {
       console.error("[checkout] confirm-order-payment threw", e);
+      setError(
+        "Your card was charged, but we couldn't finish marking the order paid. Please call the store before trying again.",
+      );
+      setProcessing(false);
+      return;
     }
 
     window.location.assign(returnUrl);
