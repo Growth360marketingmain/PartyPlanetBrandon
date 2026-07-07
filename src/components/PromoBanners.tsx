@@ -1,4 +1,6 @@
 import { Sparkles, Truck, Clock } from "lucide-react";
+import balloonGuyAsset from "@/assets/balloon-guy.png.asset.json";
+import balloonDeliveryGuyAsset from "@/assets/balloon-delivery-guy.png.asset.json";
 
 /**
  * Two editorial promo cards — distinct personalities, no CTAs.
@@ -87,7 +89,7 @@ const PromoBanners = () => {
 
             {/* Balloon guy character */}
             <img
-              src="/balloon-guy.png"
+              src={balloonGuyAsset.url}
               alt="Balloon specialist holding colorful balloons"
               className="pointer-events-none absolute bottom-2 right-3 sm:right-5 z-[2] h-auto max-h-[88%] w-auto max-w-[42%] object-contain object-bottom drop-shadow-lg"
               loading="lazy"
@@ -174,7 +176,7 @@ const PromoBanners = () => {
 
             {/* Delivery guy character */}
             <img
-              src="/balloon-delivery-guy.png"
+              src={balloonDeliveryGuyAsset.url}
               alt="Delivery rider with balloons on a scooter"
               className="pointer-events-none absolute bottom-2 right-3 sm:right-5 z-[2] h-auto max-h-[92%] w-auto max-w-[46%] object-contain object-bottom drop-shadow-lg"
               loading="lazy"
