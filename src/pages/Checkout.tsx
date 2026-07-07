@@ -1113,7 +1113,15 @@ const Checkout = () => {
                     scheduledLabel="Pickup set"
                     forceEnabled
                     quoteValid
-                    slots={PICKUP_TIMES.map((t) => ({ value: t, label: t, available: true }))}
+                    slots={(() => {
+                      const { todayISO: storeToday, currentHour } = storeNow();
+                      const isSameDay = form.pickupDate === storeToday;
+                      return PICKUP_TIMES.map((t) => {
+                        const slotHour = parsePickupHour(t);
+                        const available = !isSameDay || slotHour >= currentHour + PICKUP_LEAD_HOURS;
+                        return { value: t, label: t, available };
+                      });
+                    })()}
                     date={form.pickupDate}
                     time={form.pickupTime}
                     minDate={minDate}
