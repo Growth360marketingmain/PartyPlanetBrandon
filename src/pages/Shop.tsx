@@ -20,7 +20,7 @@ import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
 import { allowedFacetKeys, allowedFacetValues } from "@/config/categoryFilterRules";
 import { rewriteCategoryPath } from "@/config/categoryRedirects";
 import { categoryHref, type Category } from "@/config/catalog";
-import { useHydratedCatalog, findChainIn } from "@/lib/woo/useWooCategories";
+import { useHydratedCatalog, findChainIn, findChainToSlug } from "@/lib/woo/useWooCategories";
 import { shopPageMetaFor } from "@/lib/shop/category-config";
 import TopCategoryGrid, { type TopCategoryItem } from "@/components/shop/TopCategoryGrid";
 import ShopToolbar, {
@@ -62,6 +62,20 @@ const Shop = () => {
   const { catalog: liveCatalog } = useHydratedCatalog();
   const chain = useMemo(() => findChainIn(liveCatalog, activePath), [liveCatalog, activePath]);
   const activeLeaf: Category | undefined = chain[chain.length - 1];
+
+  // Canonicalize short URLs (e.g. `/shop/bouquets` → `/shop/balloons/bouquets`).
+  // If the chain lookup didn't fully resolve, try to locate the leaf slug
+  // anywhere in the live catalog and redirect to its full ancestor path.
+  const canonicalPath = useMemo(() => {
+    if (chain.length === activePath.length) return null;
+    if (activePath.length !== 1) return null;
+    const full = findChainToSlug(liveCatalog, activePath[0]);
+    if (!full.length) return null;
+    const target = full.map((c) => c.slug);
+    if (target.length <= 1) return null;
+    if (target.join("/") === activePath.join("/")) return null;
+    return target;
+  }, [chain.length, activePath, liveCatalog]);
 
   const topSlug = activePath[0];
   const leafSlug = activePath[activePath.length - 1];
@@ -300,6 +314,11 @@ const Shop = () => {
   if (rewritten) {
     const search = typeof window !== "undefined" ? window.location.search : "";
     return <Navigate to={`/shop/${rewritten.join("/")}${search}`} replace />;
+  }
+
+  if (canonicalPath) {
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    return <Navigate to={`/shop/${canonicalPath.join("/")}${search}`} replace />;
   }
 
   return (
