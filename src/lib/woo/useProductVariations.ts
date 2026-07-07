@@ -36,14 +36,21 @@ export function useProductVariations(productId: string | number | undefined): Va
       return;
     }
     const key = String(productId);
-    const cached = CACHE.get(key);
-    if (cached) {
-      setState({ ...cached, loading: false, error: null });
-      return;
-    }
     let cancelled = false;
-    setState((s) => ({ ...s, loading: true, error: null }));
-    (async () => {
+    const load = async (useCache: boolean) => {
+      if (useCache) {
+        const cached = CACHE.get(key);
+        if (cached) {
+          setState({ ...cached, loading: false, error: null });
+          return;
+        }
+      }
+      setState((s) => ({
+        attributes: s.attributes,
+        variations: s.variations,
+        loading: s.variations.length === 0,
+        error: null,
+      }));
       try {
         const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/product-variations`;
         const res = await fetch(`${base}?product_id=${encodeURIComponent(key)}`, {
@@ -62,10 +69,20 @@ export function useProductVariations(productId: string | number | undefined): Va
         setState({ ...next, loading: false, error: data?.error ?? null });
       } catch (err) {
         if (cancelled) return;
-        setState({ attributes: [], variations: [], loading: false, error: err instanceof Error ? err.message : "Failed" });
+        setState((s) => ({ attributes: s.attributes, variations: s.variations, loading: false, error: err instanceof Error ? err.message : "Failed" }));
       }
-    })();
-    return () => { cancelled = true; };
+    };
+    load(true);
+    // Refresh on realtime invalidation and every 30s so variant stock/price
+    // stay live even without a socket connection.
+    const refresh = () => { CACHE.delete(key); load(false); };
+    window.addEventListener("storefront:invalidate", refresh);
+    const poll = window.setInterval(refresh, 30_000);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("storefront:invalidate", refresh);
+      window.clearInterval(poll);
+    };
   }, [productId]);
 
   return state;
