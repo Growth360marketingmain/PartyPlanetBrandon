@@ -246,12 +246,30 @@ Deno.serve(async (req) => {
 
   const bodyText = await req.text();
   const topic = req.headers.get("x-wc-webhook-topic") || "";
+  const startedAt = Date.now();
+
+  // Log every delivery attempt up-front so signature drift is visible.
+  const { data: runRow } = await supabase
+    .from("sync_runs")
+    .insert({ kind: "webhook", status: "running" })
+    .select("id")
+    .single();
+
   const secrets = await getWebhookSecrets(supabase);
   if (secrets.length > 0) {
     const sig = req.headers.get("x-wc-webhook-signature");
     const ok = (await Promise.all(secrets.map((secret) => verifySignature(secret, bodyText, sig)))).some(Boolean);
     if (!ok) {
-      console.warn(`[woo-webhook] invalid signature topic=${topic || "unknown"} has_signature=${Boolean(sig)} body_length=${bodyText.length} configured_secrets=${secrets.length}`);
+      const msg = `Invalid signature topic=${topic || "unknown"} has_signature=${Boolean(sig)} body_length=${bodyText.length} configured_secrets=${secrets.length}`;
+      console.warn(`[woo-webhook] ${msg}`);
+      if (runRow?.id) {
+        await supabase.from("sync_runs").update({
+          status: "error",
+          error_message: msg,
+          duration_ms: Date.now() - startedAt,
+          finished_at: new Date().toISOString(),
+        }).eq("id", runRow.id);
+      }
       return json(401, { error: "Invalid signature. The WooCommerce Secret field must exactly match the saved webhook secret." });
     }
   }
@@ -260,13 +278,6 @@ Deno.serve(async (req) => {
   try { payload = JSON.parse(bodyText); } catch { /* ignore */ }
 
   console.log(`[woo-webhook] topic=${topic} id=${payload?.id}`);
-
-  const startedAt = Date.now();
-  const { data: runRow } = await supabase
-    .from("sync_runs")
-    .insert({ kind: "webhook", status: "running" })
-    .select("id")
-    .single();
 
   try {
     if (topic.startsWith("product.")) {
