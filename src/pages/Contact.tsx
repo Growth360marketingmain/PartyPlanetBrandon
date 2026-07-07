@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { toast } from "@/components/ui/sonner";
 import StoreMap, { STORE_LOCATION, STORE_DIRECTIONS_URL } from "@/components/StoreMap";
+import { supabase } from "@/integrations/supabase/client";
 
 const HOURS = [
   { day: "Monday – Friday", time: "10:00 AM – 7:00 PM" },
@@ -29,7 +30,7 @@ const Contact = () => {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const parsed = contactSchema.safeParse(form);
     if (!parsed.success) {
@@ -37,14 +38,43 @@ const Contact = () => {
       return;
     }
     setSubmitting(true);
-    // Open the user's email client with a prefilled message — simple, no backend required.
-    const subject = encodeURIComponent(`Party Planet inquiry from ${parsed.data.name}`);
-    const body = encodeURIComponent(
-      `Name: ${parsed.data.name}\nEmail: ${parsed.data.email}\nPhone: ${parsed.data.phone || "—"}\n\n${parsed.data.message}`
-    );
-    window.location.href = `mailto:info@partyplanetbrandon.com?subject=${subject}&body=${body}`;
-    toast.success("Opening your email — we'll reply within one business day!");
-    setSubmitting(false);
+    try {
+      const key = `contact-${Date.now()}-${parsed.data.email}`;
+      const [ownerRes, customerRes] = await Promise.all([
+        supabase.functions.invoke("send-transactional-email", {
+          body: {
+            templateName: "new-contact-owner",
+            idempotencyKey: `${key}-owner`,
+            templateData: {
+              name: parsed.data.name,
+              email: parsed.data.email,
+              phone: parsed.data.phone,
+              message: parsed.data.message,
+            },
+          },
+        }),
+        supabase.functions.invoke("send-transactional-email", {
+          body: {
+            templateName: "contact-confirmation",
+            recipientEmail: parsed.data.email,
+            idempotencyKey: `${key}-customer`,
+            templateData: {
+              name: parsed.data.name,
+              message: parsed.data.message,
+            },
+          },
+        }),
+      ]);
+      if (ownerRes.error) throw ownerRes.error;
+      if (customerRes.error) console.error("customer auto-reply failed", customerRes.error);
+      toast.success("Thanks! We'll reply within one business day.");
+      setForm({ name: "", email: "", phone: "", message: "" });
+    } catch (err) {
+      console.error("contact form send failed", err);
+      toast.error("Couldn't send your message. Please email info@partyplanetbrandon.com directly.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
