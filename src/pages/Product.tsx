@@ -34,6 +34,7 @@ import InflationSelector, { type InflationChoice } from "@/components/shop/pdp/I
 import StockBadge from "@/components/shop/StockBadge";
 import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
+import { supabase } from "@/integrations/supabase/client";
 import NotFound from "./NotFound";
 import VisualBouquetBuilder from "@/components/shop/pdp/VisualBouquetBuilder";
 import SteppedBouquetBuilder, {
@@ -77,6 +78,23 @@ const Product = () => {
   );
   const product =
     placeholderProduct ?? dbProduct ?? (wooRaw ? wooToProduct(wooRaw) : undefined);
+  // Kick off a background refresh from WooCommerce whenever a PDP loads so
+  // images, price, and stock reflect the current Woo state without waiting
+  // on the periodic sync. The edge function throttles per-product to keep
+  // load low; realtime on `products` invalidates client caches on write.
+  useEffect(() => {
+    if (!slug) return;
+    const wooId = product ? Number((product as any).id) : undefined;
+    supabase.functions
+      .invoke("woo-refresh-product", {
+        body: wooId && Number.isFinite(wooId) ? { woo_id: wooId } : { slug },
+      })
+      .catch(() => {
+        /* best-effort: silent if Woo is unreachable */
+      });
+    // Only re-run when the slug changes, not on every product mutation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug]);
   const related = useRelatedProducts(product, 5);
   const { products: allProducts } = useProducts({ perPage: 24 });
   const { addItem } = useCart();
