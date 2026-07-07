@@ -267,7 +267,8 @@ export function WorkShowcase() {
                   </p>
                 </a>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
       </div>
