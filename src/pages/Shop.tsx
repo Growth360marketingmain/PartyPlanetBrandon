@@ -460,13 +460,13 @@ const Shop = () => {
                   />
                 ) : view === "grid" ? (
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4">
-                    {orderedProducts.map((p, i) => (
+                    {pagedProducts.map((p, i) => (
                       <ShopProductCard key={p.id} product={p} priority={i < 4} />
                     ))}
                   </div>
                 ) : (
                   <div className="flex flex-col gap-4">
-                    {orderedProducts.map((p, i) => (
+                    {pagedProducts.map((p, i) => (
                       <ShopProductCard
                         key={p.id}
                         product={p}
