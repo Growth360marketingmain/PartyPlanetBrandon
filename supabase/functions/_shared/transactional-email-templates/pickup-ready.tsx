@@ -1,8 +1,10 @@
 /// <reference types="npm:@types/react@18.3.1" />
 import * as React from 'npm:react@18.3.1'
-import { Text } from 'npm:@react-email/components@0.0.22'
+import { Button, Text } from 'npm:@react-email/components@0.0.22'
 import { EmailLayout, styles } from './EmailLayout.tsx'
 import type { TemplateEntry } from './registry.ts'
+
+const REVIEW_URL = 'https://www.google.com/search?hl=en-US&gl=us&q=PARTY+PLANET,+939+Oakfield+Dr,+Brandon,+FL+33511&ludocid=13500831952818351520&lsig=AB86z5UQFRFGFEfEuAKvRnK_6iUc&source=g.page.m._&utm_source=gbp&laa=merchant-review-solicitation#lrd='
 
 interface Props {
   customerName?: string
@@ -30,6 +32,14 @@ const PickupReadyEmail = (props: Props) => (
       </span>
     </div>
     <Text style={styles.p}>Please bring your order number and a photo ID. See you soon!</Text>
+    <Text style={styles.p}>
+      Once you've picked up, we'd love a quick Google review — it means the world to our small shop.
+    </Text>
+    <div style={{ textAlign: 'center', margin: '18px 0 4px' }}>
+      <Button href={REVIEW_URL} style={styles.button}>
+        Leave a review
+      </Button>
+    </div>
   </EmailLayout>
 )
 
