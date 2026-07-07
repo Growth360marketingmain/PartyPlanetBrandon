@@ -367,9 +367,31 @@ Deno.serve(async (req) => {
         // Re-fetch the canonical order — Woo webhook bodies often lag or are partial.
         let order: any = payload;
         try {
-          order = await wooReadJson<any>(`/orders/${orderId}`);
+          // Cache-bust: some Woo stores have WP object/page caching that returns
+          // stale REST responses right after a status change. Adding a unique
+          // query param typically bypasses those caches.
+          order = await wooReadJson<any>(`/orders/${orderId}?_ts=${Date.now()}`);
         } catch (e) {
           console.warn(`[woo-webhook] order refetch failed, using webhook body: ${(e as Error).message}`);
+        }
+        // If the refetch (or payload fallback) still reports a laggy status,
+        // promote it using the authoritative date fields. Woo sets date_paid
+        // when payment clears and date_completed when the order is finished;
+        // when those are present the status must be at least processing /
+        // completed, so we override a stale "pending".
+        const rawStatus = String(order?.status ?? "pending");
+        let effectiveStatus = rawStatus;
+        const isTerminal = ["cancelled", "refunded", "failed", "trash"].includes(rawStatus);
+        if (!isTerminal) {
+          if (order?.date_completed && rawStatus === "pending") {
+            effectiveStatus = "completed";
+          } else if (order?.date_paid && rawStatus === "pending") {
+            effectiveStatus = "processing";
+          }
+        }
+        if (effectiveStatus !== rawStatus) {
+          console.log(`[woo-webhook] order ${orderId} promoted status ${rawStatus} → ${effectiveStatus} via date fields`);
+          order.status = effectiveStatus;
         }
         const shippingMeta = Array.isArray(order?.meta_data) ? order.meta_data : [];
         const getMeta = (k: string) =>
