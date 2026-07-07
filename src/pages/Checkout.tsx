@@ -543,28 +543,14 @@ const Checkout = () => {
     };
   }, [form.deliveryDate, quoteValid, isPickup, loadSlots]);
 
-  // Realtime: refresh slots when any booking changes for this date so
-  // windows reserved by other shoppers disable instantly.
+  // Poll slot availability every 20s so windows reserved by other shoppers
+  // disable without exposing booking rows (which contain PII) to the client.
   useEffect(() => {
     if (isPickup || !quoteValid || !form.deliveryDate) return;
-    const channel = supabase
-      .channel(`delivery-slots-${form.deliveryDate}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "delivery_bookings",
-          filter: `delivery_date=eq.${form.deliveryDate}`,
-        },
-        () => {
-          loadSlots(form.deliveryDate);
-        },
-      )
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    const interval = window.setInterval(() => {
+      loadSlots(form.deliveryDate);
+    }, 20000);
+    return () => window.clearInterval(interval);
   }, [form.deliveryDate, quoteValid, isPickup, loadSlots]);
 
   const applyCoupon = async () => {
