@@ -968,6 +968,7 @@ const Product = () => {
                     onClick={() => {
                       if (ctaDisabled) return;
                       handleAdd();
+                      closeCart();
                       navigate("/checkout");
                     }}
                     disabled={ctaDisabled}
