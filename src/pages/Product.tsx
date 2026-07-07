@@ -89,6 +89,16 @@ const Product = () => {
       .invoke("woo-refresh-product", { body: { slug } })
       .catch(() => {/* best-effort */});
   }, [slug]);
+  // Warm up the Checkout chunk while the user is on a PDP so tapping
+  // "Buy it now" or "Checkout" navigates instantly instead of waiting on
+  // a network round-trip for the lazy chunk.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      import("./Checkout.tsx").catch(() => {/* best-effort */});
+      import("./Cart.tsx").catch(() => {/* best-effort */});
+    }, 800);
+    return () => window.clearTimeout(t);
+  }, []);
   const related = useRelatedProducts(product, 5);
   const { products: allProducts } = useProducts({ perPage: 24 });
   const { addItem, close: closeCart } = useCart();
