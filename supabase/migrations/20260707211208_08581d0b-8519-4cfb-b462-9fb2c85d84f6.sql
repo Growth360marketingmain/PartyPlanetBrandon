@@ -1,0 +1,1 @@
+UPDATE public.orders SET status='completed' WHERE woo_order_id=77184;
