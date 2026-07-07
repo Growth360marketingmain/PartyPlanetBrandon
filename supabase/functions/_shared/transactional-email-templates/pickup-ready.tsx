@@ -25,7 +25,7 @@ const PickupReadyEmail = (props: Props) => (
     <div style={styles.callout}>
       <strong>{props.storeName ?? 'Party Planet — Brandon'}</strong>
       <br />
-      {props.storeAddress ?? '704 W Lumsden Rd, Brandon, FL 33511'}
+      {props.storeAddress ?? '939 Oakfield Dr, Brandon, FL 33511'}
       <br />
       <span style={{ color: '#64748b' }}>
         {props.storeHours ?? 'Mon–Fri 10a–7p · Sat 10a–6p · Sun 11a–4p'}

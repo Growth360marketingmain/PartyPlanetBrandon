@@ -22,7 +22,7 @@ const ContactConfirmationEmail = (props: Props) => (
       </>
     )}
     <Text style={styles.p}>
-      Need us sooner? Give us a ring at (813) 324-7325 or stop by the shop — 704 W Lumsden Rd, Brandon, FL.
+      Need us sooner? Give us a ring at (813) 324-7325 or stop by the shop — 939 Oakfield Dr, Brandon, FL.
     </Text>
   </EmailLayout>
 )

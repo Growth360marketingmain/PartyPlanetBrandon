@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
     // applies sales tax — otherwise the created order comes back with $0
     // tax even though our preview showed the correct amount.
     const STORE_ADDR = {
-      address_1: "710 W Lumsden Rd",
+      address_1: "939 Oakfield Dr",
       city: "Brandon",
       state: "FL",
       postcode: "33511",
