@@ -3,7 +3,6 @@ import { ArrowUpRight, Heart, Instagram, MessageCircle } from "lucide-react";
 
 // Responsive next-gen variants (AVIF/WebP/JPEG) via vite-imagetools.
 // Carousel cards are 260–360px wide, so we generate 320/480/720 for 1x/2x screens.
-const PIC_QUERY = "?w=320;480;720&format=avif;webp;jpg&as=picture";
 import arch from "@/assets/work/balloon-arch-pastel.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
 import bouquet from "@/assets/work/balloon-bouquet-gold.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
 import sage from "@/assets/work/balloon-wall-sage.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
