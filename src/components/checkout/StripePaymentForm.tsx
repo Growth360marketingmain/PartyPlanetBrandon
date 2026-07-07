@@ -2,21 +2,29 @@ import { type FormEvent, useMemo, useState } from "react";
 import { CardElement, Elements, useElements, useStripe } from "@stripe/react-stripe-js";
 import { Loader2, CreditCard, AlertCircle } from "lucide-react";
 import { getStripe } from "@/lib/stripe";
+import { supabase } from "@/integrations/supabase/client";
+import type { StripeEnv } from "@/lib/stripe";
 
 interface Props {
   clientSecret: string;
   amountDisplay: string;
   returnUrl: string;
+  orderId: number;
+  environment: StripeEnv;
 }
 
 const StripeCardForm = ({
   clientSecret,
   amountDisplay,
   returnUrl,
+  orderId,
+  environment,
 }: {
   clientSecret: string;
   amountDisplay: string;
   returnUrl: string;
+  orderId: number;
+  environment: StripeEnv;
 }) => {
   const stripe = useStripe();
   const elements = useElements();
@@ -41,6 +49,22 @@ const StripeCardForm = ({
       setError(confirmError.message ?? "Payment failed. Please try another card.");
       setProcessing(false);
       return;
+    }
+
+    // Mark the Woo order as processing/paid immediately so the store
+    // notification fires and it doesn't sit at "Pending payment" waiting on
+    // the async Stripe webhook. The webhook still runs as a backup.
+    try {
+      const { error: confirmErr } = await supabase.functions.invoke("confirm-order-payment", {
+        body: {
+          orderId,
+          paymentIntentId: paymentIntent.id,
+          environment,
+        },
+      });
+      if (confirmErr) console.error("[checkout] confirm-order-payment failed", confirmErr);
+    } catch (e) {
+      console.error("[checkout] confirm-order-payment threw", e);
     }
 
     window.location.assign(returnUrl);
@@ -85,7 +109,7 @@ const StripeCardForm = ({
   );
 };
 
-export const StripePaymentForm = ({ clientSecret, amountDisplay, returnUrl }: Props) => {
+export const StripePaymentForm = ({ clientSecret, amountDisplay, returnUrl, orderId, environment }: Props) => {
   const options = useMemo(() => {
     return {
       clientSecret,
@@ -115,7 +139,13 @@ export const StripePaymentForm = ({ clientSecret, amountDisplay, returnUrl }: Pr
       </div>
       <div className="px-5 py-5">
         <Elements stripe={getStripe()} options={options}>
-          <StripeCardForm clientSecret={clientSecret} amountDisplay={amountDisplay} returnUrl={returnUrl} />
+          <StripeCardForm
+            clientSecret={clientSecret}
+            amountDisplay={amountDisplay}
+            returnUrl={returnUrl}
+            orderId={orderId}
+            environment={environment}
+          />
         </Elements>
       </div>
     </div>
