@@ -11,6 +11,8 @@ project_id = "reqbruiygikwbtduuxpw"
     verify_jwt = false
   [functions.classification-audit]
     verify_jwt = false
+  [functions.confirm-order-payment]
+    verify_jwt = false
   [functions.create-pending-order]
     verify_jwt = false
   [functions.handle-email-suppression]
