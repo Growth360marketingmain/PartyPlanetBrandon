@@ -25,6 +25,7 @@ type Body = {
     amountCents: number;
   };
   notes?: string;
+  expectedTotalCents?: number;
   payment?: {
     environment: StripeEnv;
     returnUrl: string;
