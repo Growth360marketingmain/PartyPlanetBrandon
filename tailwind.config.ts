@@ -97,10 +97,10 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["Figtree", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
-        display: ["Outfit", "Figtree", "ui-sans-serif", "system-ui", "sans-serif"],
-        productTitle: ["Outfit", "Figtree", "ui-sans-serif", "system-ui", "sans-serif"],
-        rounded: ["Nunito", "Figtree", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        display: ["ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        productTitle: ["ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        rounded: ["ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
       },
       boxShadow: {
         soft: "0 1px 2px hsl(220 15% 20% / 0.03), 0 6px 16px -8px hsl(220 15% 20% / 0.08)",
