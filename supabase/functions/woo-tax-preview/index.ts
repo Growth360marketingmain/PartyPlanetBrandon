@@ -91,10 +91,7 @@ Deno.serve(async (req) => {
     // Pull standard-class tax rates for this country. Woo returns paginated results.
     let all: WooTaxRate[] = [];
     try {
-      const first = await wooJson<WooTaxRate[]>(
-        `/taxes?per_page=100&class=standard&country=${encodeURIComponent(dest.country)}`,
-      );
-      if (Array.isArray(first)) all = first;
+      all = await getTaxRatesCached(dest.country);
     } catch (e) {
       console.error("[woo-tax-preview] /taxes fetch failed", e);
       return json({
