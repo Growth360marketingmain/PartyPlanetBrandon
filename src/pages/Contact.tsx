@@ -43,10 +43,8 @@ const Contact = () => {
       `Name: ${parsed.data.name}\nEmail: ${parsed.data.email}\nPhone: ${parsed.data.phone || "—"}\n\n${parsed.data.message}`
     );
     window.location.href = `mailto:info@partyplanetbrandon.com?subject=${subject}&body=${body}`;
-    setTimeout(() => {
-      setSubmitting(false);
-      toast.success("Opening your email — we'll reply within one business day!");
-    }, 400);
+    toast.success("Opening your email — we'll reply within one business day!");
+    setSubmitting(false);
   };
 
   return (
