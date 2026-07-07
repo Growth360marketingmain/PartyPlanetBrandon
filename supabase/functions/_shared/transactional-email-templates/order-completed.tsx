@@ -1,6 +1,8 @@
 /// <reference types="npm:@types/react@18.3.1" />
 import * as React from 'npm:react@18.3.1'
 import { Button, Text } from 'npm:@react-email/components@0.0.22'
+
+const REVIEW_URL = 'https://www.google.com/search?hl=en-US&gl=us&q=PARTY+PLANET,+939+Oakfield+Dr,+Brandon,+FL+33511&ludocid=13500831952818351520&lsig=AB86z5UQFRFGFEfEuAKvRnK_6iUc&source=g.page.m._&utm_source=gbp&laa=merchant-review-solicitation#lrd='
 import { EmailLayout, styles } from './EmailLayout.tsx'
 import type { TemplateEntry } from './registry.ts'
 
@@ -19,7 +21,7 @@ const OrderCompletedEmail = (props: Props) => (
       If you loved it, we'd be so grateful for a quick review — it truly helps a small local shop like ours.
     </Text>
     <div style={{ textAlign: 'center', margin: '18px 0 4px' }}>
-      <Button href="https://g.page/r/partyplanetbrandon/review" style={styles.button}>
+      <Button href={REVIEW_URL} style={styles.button}>
         Leave a review
       </Button>
     </div>
