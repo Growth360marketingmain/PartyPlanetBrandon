@@ -82,16 +82,30 @@ Deno.serve(async (req) => {
 
     const isPickup = body.fulfillment === "pickup";
     const ship = body.shipping;
+    // WooCommerce only calculates tax when the billing/shipping address
+    // matches a configured tax rate. For pickup (and any missing address
+    // fields), fall back to the store's Brandon, FL location so Woo still
+    // applies sales tax — otherwise the created order comes back with $0
+    // tax even though our preview showed the correct amount.
+    const STORE_ADDR = {
+      address_1: "710 W Lumsden Rd",
+      city: "Brandon",
+      state: "FL",
+      postcode: "33511",
+    };
+    const hasCustomerAddr =
+      !!ship && /^\d{5}$/.test(String(ship.postcode ?? "")) && !!ship.city?.trim();
+    const useStore = isPickup || !hasCustomerAddr;
     const billing = {
       first_name: body.contact.firstName,
       last_name: body.contact.lastName,
       email: body.contact.email,
       phone: body.contact.phone,
-      address_1: ship?.address1 ?? "",
-      address_2: ship?.address2 ?? "",
-      city: ship?.city ?? "",
-      state: ship?.state ?? "",
-      postcode: ship?.postcode ?? "",
+      address_1: useStore ? STORE_ADDR.address_1 : (ship?.address1 ?? ""),
+      address_2: useStore ? "" : (ship?.address2 ?? ""),
+      city: useStore ? STORE_ADDR.city : (ship?.city ?? ""),
+      state: useStore ? STORE_ADDR.state : (ship?.state ?? ""),
+      postcode: useStore ? STORE_ADDR.postcode : (ship?.postcode ?? ""),
       country: "US",
     };
     const shippingAddr = isPickup ? billing : { ...billing };
