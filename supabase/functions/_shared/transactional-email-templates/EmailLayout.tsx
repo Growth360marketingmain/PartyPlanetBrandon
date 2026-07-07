@@ -77,7 +77,7 @@ export const EmailLayout: React.FC<EmailLayoutProps> = ({ preview, children }) =
         <Section style={card}>{children}</Section>
         <Hr style={{ border: 'none', margin: '20px 0 0' }} />
         <Text style={footerText}>
-          Party Planet · 704 W Lumsden Rd, Brandon, FL 33511 ·{' '}
+          Party Planet · 939 Oakfield Dr, Brandon, FL 33511 ·{' '}
           <a href="mailto:info@partyplanetbrandon.com" style={link}>
             info@partyplanetbrandon.com
           </a>
