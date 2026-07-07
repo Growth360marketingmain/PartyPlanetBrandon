@@ -64,7 +64,7 @@ export const ProductTabs = ({ product }: { product: Product }) => {
             )}
           </article>
           <aside>
-            <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
+            <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/70">
               What you'll love
             </h4>
             <ul className="mt-3 space-y-2">
@@ -89,7 +89,7 @@ export const ProductTabs = ({ product }: { product: Product }) => {
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
           <SpecTable product={product} />
           <div className="text-[13.5px] leading-[1.7] text-foreground/70">
-            <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
+            <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/70">
               Good to know
             </h4>
             <p className="mt-3">

@@ -132,7 +132,7 @@ export function CustomerReviews() {
                       <p className="truncate text-[13px] font-semibold tracking-tight text-foreground">
                         {r.name}
                       </p>
-                      <p className="text-[12px] text-foreground/55">{r.relativeDate}</p>
+                      <p className="text-[12px] text-foreground/70">{r.relativeDate}</p>
                     </div>
                   </div>
                 </article>

@@ -96,7 +96,7 @@ export const ShippingRatesPicker = ({
                     <p className="truncate text-[13.5px] font-semibold text-foreground">
                       {r.carrier} <span className="text-foreground/70 font-medium">· {r.service}</span>
                     </p>
-                    <p className="text-[11.5px] text-foreground/55">
+                    <p className="text-[11.5px] text-foreground/70">
                       {r.estimatedDays != null
                         ? `Arrives in ~${r.estimatedDays} business day${r.estimatedDays === 1 ? "" : "s"}`
                         : r.durationTerms || "Delivery time varies"}

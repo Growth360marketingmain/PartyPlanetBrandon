@@ -99,7 +99,7 @@ export const CategorySidebar = ({
               className={`relative z-10 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-all duration-200 ${
                 active
                   ? "bg-card text-foreground shadow-[0_2px_4px_rgba(20,20,30,0.08),0_8px_20px_-8px_rgba(20,20,30,0.18)] ring-1 ring-header-border/50"
-                  : "text-foreground/55 hover:text-foreground"
+                  : "text-foreground/70 hover:text-foreground"
               }`}
             >
               {m === "type" ? "By Type" : "By Occasion"}
@@ -131,7 +131,7 @@ export const CategorySidebar = ({
       </label>
 
       {visibleTops.length === 0 ? (
-        <p className="px-2 py-6 text-center text-[12.5px] text-foreground/55">
+        <p className="px-2 py-6 text-center text-[12.5px] text-foreground/70">
           No categories match "{query}".
         </p>
       ) : (

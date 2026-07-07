@@ -90,7 +90,7 @@ const Cart = () => {
             <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
               {/* Items */}
               <section className="min-w-0 rounded-[12px] bg-card ring-1 ring-header-border">
-                <header className="hidden sm:grid grid-cols-[minmax(0,1fr)_70px_104px_70px] items-center gap-3 border-b border-header-border px-4 py-3 text-[11.5px] font-bold uppercase tracking-wide text-foreground/55">
+                <header className="hidden sm:grid grid-cols-[minmax(0,1fr)_70px_104px_70px] items-center gap-3 border-b border-header-border px-4 py-3 text-[11.5px] font-bold uppercase tracking-wide text-foreground/70">
                   <span>Product</span>
                   <span className="text-center">Price</span>
                   <span className="text-center">Qty</span>
@@ -144,7 +144,7 @@ const Cart = () => {
                           <button
                             type="button"
                             onClick={() => removeItem(item.productId, item.variantSummary)}
-                            className="mt-1 inline-flex items-center gap-1 text-[12px] text-foreground/55 hover:text-badge-red"
+                            className="mt-1 inline-flex items-center gap-1 text-[12px] text-foreground/70 hover:text-badge-red"
                           >
                             <Trash2 className="h-3.5 w-3.5" /> Remove
                           </button>

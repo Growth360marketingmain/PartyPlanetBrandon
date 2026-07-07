@@ -68,7 +68,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
         </label>
 
         <Search
-          className="h-5 w-5 shrink-0 text-foreground/55 transition-colors group-focus-within:text-sage"
+          className="h-5 w-5 shrink-0 text-foreground/70 transition-colors group-focus-within:text-sage"
           aria-hidden="true"
         />
 

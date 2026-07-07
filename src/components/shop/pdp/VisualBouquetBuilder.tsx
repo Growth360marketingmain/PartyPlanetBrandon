@@ -134,12 +134,12 @@ export default function VisualBouquetBuilder({
       {hasAnyPick && (
         <div className="mb-5 overflow-hidden rounded-xl border border-border-subtle bg-background">
           <div className="flex items-center gap-2 border-b border-border-subtle px-3 py-2">
-            <Eye className="h-3.5 w-3.5 text-foreground/55" />
+            <Eye className="h-3.5 w-3.5 text-foreground/70" />
             <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/60">
               Live preview
             </span>
             {previewLoading && (
-              <Loader2 className="ml-auto h-3.5 w-3.5 animate-spin text-foreground/55" />
+              <Loader2 className="ml-auto h-3.5 w-3.5 animate-spin text-foreground/70" />
             )}
           </div>
           <div className="relative aspect-square w-full bg-cream/40">
@@ -163,7 +163,7 @@ export default function VisualBouquetBuilder({
             )}
           </div>
           {previewError && (
-            <p className="px-3 py-2 text-[11.5px] text-foreground/55">{previewError}</p>
+            <p className="px-3 py-2 text-[11.5px] text-foreground/70">{previewError}</p>
           )}
         </div>
       )}
@@ -220,7 +220,7 @@ export default function VisualBouquetBuilder({
                 </>
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-3 text-center">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground/5 text-foreground/55 group-hover:bg-foreground/10">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground/5 text-foreground/70 group-hover:bg-foreground/10">
                     <Plus className="h-5 w-5" />
                   </div>
                   <div>

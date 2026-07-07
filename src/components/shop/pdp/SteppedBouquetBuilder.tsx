@@ -519,7 +519,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
                         <p className="text-[13px] font-semibold tracking-[-0.005em]">{opt.label}</p>
                         {selected && <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />}
                       </div>
-                      <p className={"mt-1 text-[11px] " + (selected ? "text-background/75" : "text-foreground/55")}>
+                      <p className={"mt-1 text-[11px] " + (selected ? "text-background/75" : "text-foreground/70")}>
                         {opt.sub}
                       </p>
                       {surcharge > 0 && (
@@ -564,7 +564,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
                     <p className="font-display text-[15px] font-medium tracking-[-0.01em] text-foreground">
                       Transport bag × {rule.bag_count}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-foreground/55">Keeps your bouquet photo-ready in transit.</p>
+                    <p className="mt-0.5 text-[11px] text-foreground/70">Keeps your bouquet photo-ready in transit.</p>
                   </div>
                 </div>
                 <span className="shrink-0 rounded-full border border-sage/30 bg-background px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-sage">
@@ -675,7 +675,7 @@ function Step({
             <span className={done || !muted ? "text-sage" : "text-foreground/40"}>{icon}</span>
             {title}
           </p>
-          <p className="mt-1 text-[11.5px] text-foreground/55">{subtitle}</p>
+          <p className="mt-1 text-[11.5px] text-foreground/70">{subtitle}</p>
         </div>
         <ChevronDown className={"h-4 w-4 shrink-0 transition-transform " + (open ? "rotate-180 text-sage" : "text-foreground/35")} />
       </button>
@@ -825,7 +825,7 @@ function QtyPicker({
                 </span>
                 <div className="leading-tight">
                   <p className="font-display text-[14px] font-medium text-foreground">Add another color</p>
-                  <p className="mt-0.5 text-[11px] text-foreground/55">
+                  <p className="mt-0.5 text-[11px] text-foreground/70">
                     {maxStyles - groups.length} {maxStyles - groups.length === 1 ? "slot" : "slots"} remaining
                   </p>
                 </div>
@@ -876,7 +876,7 @@ function FulfillmentStep({
               <Store className="h-4 w-4" /> In-store pickup
               {method === "pickup" && <Check className="ml-auto h-3.5 w-3.5" strokeWidth={2.5} />}
             </span>
-            <span className={"text-[11px] " + (method === "pickup" ? "text-background/75" : "text-foreground/55")}>
+            <span className={"text-[11px] " + (method === "pickup" ? "text-background/75" : "text-foreground/70")}>
               Free · usually ready in 24 hours
             </span>
           </button>
@@ -891,7 +891,7 @@ function FulfillmentStep({
               <Truck className="h-4 w-4" /> Local delivery
               {method === "delivery" && <Check className="ml-auto h-3.5 w-3.5" strokeWidth={2.5} />}
             </span>
-            <span className={"text-[11px] " + (method === "delivery" ? "text-background/75" : "text-foreground/55")}>
+            <span className={"text-[11px] " + (method === "delivery" ? "text-background/75" : "text-foreground/70")}>
               Tampa Bay area · flat fee at checkout
             </span>
           </button>
@@ -899,7 +899,7 @@ function FulfillmentStep({
       </div>
       {method === "delivery" && (
         <div className="rounded-xl border border-border-subtle bg-cream/20 p-3">
-          <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/55">
+          <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/70">
             <MapPin className="h-3 w-3" /> Delivery ZIP
           </label>
           <input inputMode="numeric" placeholder="33602" value={zip}

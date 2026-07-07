@@ -32,7 +32,7 @@ export const CheckoutStepper = ({ steps, current, completed, onJump }: Props) =>
                 "flex min-w-0 items-center gap-2 rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition-colors",
                 isCurrent && "bg-foreground text-background",
                 !isCurrent && isDone && "bg-sage-soft text-sage-foreground hover:bg-sage-soft/80",
-                !isCurrent && !isDone && "bg-card text-foreground/55 ring-1 ring-header-border",
+                !isCurrent && !isDone && "bg-card text-foreground/70 ring-1 ring-header-border",
               )}
             >
               <span

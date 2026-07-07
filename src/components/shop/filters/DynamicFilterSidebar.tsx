@@ -173,7 +173,7 @@ export const DynamicFilterSidebar = ({
 
   if (facets.length === 0) {
     return (
-      <p className="px-1 py-6 text-[13px] text-foreground/55">
+      <p className="px-1 py-6 text-[13px] text-foreground/70">
         No filters available for this category.
       </p>
     );
@@ -188,7 +188,7 @@ export const DynamicFilterSidebar = ({
           <div className="flex items-center gap-2">
             {(["min", "max"] as const).map((edge) => (
               <label key={edge} className="flex flex-1 flex-col gap-1">
-                <span className="text-[11px] capitalize text-foreground/55">{edge}</span>
+                <span className="text-[11px] capitalize text-foreground/70">{edge}</span>
                 <div className="flex items-center rounded-lg border border-header-border bg-background px-2.5 transition-colors focus-within:border-sage focus-within:ring-2 focus-within:ring-sage/15">
                   <span className="text-[13px] text-foreground/50">$</span>
                   <input

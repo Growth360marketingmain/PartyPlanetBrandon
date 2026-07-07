@@ -361,7 +361,7 @@ function MobileNavHeader({
                 type="button"
                 onClick={onClearSearch}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-foreground/[0.06] text-foreground/55 active:bg-foreground/[0.12] active:text-foreground"
+                className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-foreground/[0.06] text-foreground/70 active:bg-foreground/[0.12] active:text-foreground"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -375,7 +375,7 @@ function MobileNavHeader({
 
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <div className="px-1 pb-2 pt-6 text-[10.5px] font-bold uppercase tracking-[0.18em] text-foreground/55">
+    <div className="px-1 pb-2 pt-6 text-[10.5px] font-bold uppercase tracking-[0.18em] text-foreground/70">
       {children}
     </div>
   );
@@ -577,7 +577,7 @@ function CategoryLevel({
           </ul>
         </>
       ) : (
-        <p className="px-5 py-8 text-center text-[13.5px] text-foreground/55">
+        <p className="px-5 py-8 text-center text-[13.5px] text-foreground/70">
           No subcategories — tap above to view all products.
         </p>
       )}
@@ -605,7 +605,7 @@ function SearchResults({
         <p className="mt-4 text-[14px] font-semibold text-foreground">
           No matches
         </p>
-        <p className="mx-auto mt-1 max-w-[260px] text-[13px] leading-5 text-foreground/55">
+        <p className="mx-auto mt-1 max-w-[260px] text-[13px] leading-5 text-foreground/70">
           We couldn't find a category for "{rawQuery}".
         </p>
         <button

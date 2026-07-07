@@ -70,11 +70,11 @@ export const SpecTable = ({ product }: { product: Product }) => {
 
   return (
     <div>
-      <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/55">
+      <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/70">
         Specifications
       </h4>
       {rows.length === 0 ? (
-        <p className="mt-3 text-[13.5px] text-foreground/55">
+        <p className="mt-3 text-[13.5px] text-foreground/70">
           No additional specifications listed for this product.
         </p>
       ) : (
@@ -84,7 +84,7 @@ export const SpecTable = ({ product }: { product: Product }) => {
               key={label}
               className="grid grid-cols-[140px_1fr] items-start gap-3 px-4 py-3 text-[13.5px]"
             >
-              <dt className="text-foreground/55">{label}</dt>
+              <dt className="text-foreground/70">{label}</dt>
               <dd className="font-medium text-foreground/90">{value}</dd>
             </div>
           ))}

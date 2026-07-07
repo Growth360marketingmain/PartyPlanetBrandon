@@ -292,7 +292,7 @@ export const GroupedShopNavBar = () => {
 
 function NavStatusItem({ label }: { label: string }) {
   return (
-    <li className="flex items-center rounded-full bg-black/[0.025] px-4 py-2 text-[13px] font-semibold text-foreground/55">
+    <li className="flex items-center rounded-full bg-black/[0.025] px-4 py-2 text-[13px] font-semibold text-foreground/70">
       {label}
     </li>
   );
@@ -615,7 +615,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
             type="button"
             onClick={onClose}
             aria-label="Close menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.06] bg-white text-foreground/55 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-black/[0.035] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.06] bg-white text-foreground/70 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-black/[0.035] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -649,7 +649,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
         </div>
 
         {nothingMatches && (
-          <div className="rounded-2xl border border-dashed border-black/[0.08] bg-black/[0.015] px-4 py-6 text-center text-[13px] font-semibold text-foreground/55">
+          <div className="rounded-2xl border border-dashed border-black/[0.08] bg-black/[0.015] px-4 py-6 text-center text-[13px] font-semibold text-foreground/70">
             No matches for &ldquo;{query}&rdquo;.
           </div>
         )}

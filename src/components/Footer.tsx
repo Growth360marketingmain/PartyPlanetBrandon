@@ -79,7 +79,7 @@ const Footer = () => {
               </button>
             </form>
 
-            <p className="mt-3 max-w-md text-[12px] leading-relaxed text-foreground/55">
+            <p className="mt-3 max-w-md text-[12px] leading-relaxed text-foreground/70">
               By subscribing you agree to our{" "}
               <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">
                 Privacy Policy

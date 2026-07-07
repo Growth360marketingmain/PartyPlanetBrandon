@@ -134,7 +134,7 @@ export const VariationPicker = ({
                       </span>
                     )}
                     {oos && (
-                      <span className="rounded-full bg-foreground/8 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-foreground/55">
+                      <span className="rounded-full bg-foreground/8 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-foreground/70">
                         Sold out
                       </span>
                     )}

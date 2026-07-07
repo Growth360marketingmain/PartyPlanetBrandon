@@ -93,7 +93,7 @@ export const ShopSidebar = ({
               )}
             </div>
 
-            <p className="mt-1 text-[12px] leading-4 text-foreground/55">
+            <p className="mt-1 text-[12px] leading-4 text-foreground/70">
               Narrow results by price, style, color, size, and availability.
             </p>
           </div>
@@ -154,7 +154,7 @@ export const ShopSidebar = ({
           bg-gradient-to-b from-white to-sage-soft/20 px-5 py-4
         "
       >
-        <div className="text-[12px] leading-4 text-foreground/55">
+        <div className="text-[12px] leading-4 text-foreground/70">
           {hasActiveFilters ? (
             <>
               <span className="font-bold text-foreground">{activeFilterCount}</span>{" "}

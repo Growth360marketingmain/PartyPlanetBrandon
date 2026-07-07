@@ -76,7 +76,7 @@ export const ProductImage = ({
           )}
         >
           <Camera
-            className={cn(iconSize, "text-foreground/55")}
+            className={cn(iconSize, "text-foreground/70")}
             strokeWidth={1.5}
           />
           {size !== "thumb" && (

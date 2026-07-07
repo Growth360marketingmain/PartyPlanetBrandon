@@ -152,7 +152,7 @@ export function WorkShowcase() {
       <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 pt-20 md:pt-28">
         <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.25em] text-foreground/55">
+            <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.25em] text-foreground/70">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-70" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-sage" />
