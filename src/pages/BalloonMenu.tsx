@@ -14,7 +14,7 @@ const HOW_IT_WORKS = [
   {
     icon: Phone,
     title: "Call to order",
-    body: "Reach the studio and we'll quote, style, and schedule your order in minutes.",
+    body: "Reach the store and we'll quote, style, and schedule your order in minutes.",
   },
   {
     icon: Truck,
