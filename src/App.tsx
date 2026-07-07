@@ -32,6 +32,7 @@ import Delivery from "./pages/Delivery.tsx";
 import CookieSettings from "./pages/CookieSettings.tsx";
 import FAQs from "./pages/FAQs.tsx";
 import Unsubscribe from "./pages/Unsubscribe.tsx";
+import HowToMakeBalloonBouquets from "./pages/guides/HowToMakeBalloonBouquets.tsx";
 import AdminAudit from "./pages/admin/Audit.tsx";
 import AdminClassification from "./pages/admin/Classification.tsx";
 import AdminVirtualGroups from "./pages/admin/VirtualGroups.tsx";
@@ -115,6 +116,7 @@ const App = () => (
             <Route path="/cookies" element={<CookieSettings />} />
             <Route path="/faqs" element={<FAQs />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
+            <Route path="/guides/how-to-make-balloon-bouquets" element={<HowToMakeBalloonBouquets />} />
             <Route path="/admin/audit" element={<RequireAdmin><AdminAudit /></RequireAdmin>} />
             <Route path="/admin/classification" element={<RequireAdmin><AdminClassification /></RequireAdmin>} />
             <Route path="/admin/virtual-groups" element={<RequireAdmin><AdminVirtualGroups /></RequireAdmin>} />

@@ -33,6 +33,7 @@ const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/balloon-book", changefreq: "monthly", priority: "0.7" },
   { path: "/balloon-menu", changefreq: "monthly", priority: "0.7" },
   { path: "/color-chart", changefreq: "yearly", priority: "0.4" },
+  { path: "/guides/how-to-make-balloon-bouquets", changefreq: "monthly", priority: "0.6" },
   { path: "/unsubscribe", changefreq: "yearly", priority: "0.1" },
 ];
 
