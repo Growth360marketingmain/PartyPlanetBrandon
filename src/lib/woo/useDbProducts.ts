@@ -222,6 +222,24 @@ export function useDbProductBySlug(slug: string | undefined): {
       ? { product: cached, loading: false, error: null }
       : { product: null, loading: !!slug, error: null },
   );
+  // Bump `tick` to force a refetch. Driven by (a) realtime invalidations via
+  // the `storefront:invalidate` window event and (b) a 30s poll so PDP data
+  // stays fresh even when realtime is briefly disconnected.
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!slug) return;
+    const bump = () => {
+      productDetailCache.delete(slug);
+      productDetailInflight.delete(slug);
+      setTick((n) => n + 1);
+    };
+    window.addEventListener("storefront:invalidate", bump);
+    const poll = window.setInterval(bump, 30_000);
+    return () => {
+      window.removeEventListener("storefront:invalidate", bump);
+      window.clearInterval(poll);
+    };
+  }, [slug]);
   useEffect(() => {
     if (!slug) { setState({ product: null, loading: false, error: null }); return; }
     const hit = productDetailCache.get(slug);
@@ -230,7 +248,9 @@ export function useDbProductBySlug(slug: string | undefined): {
       return;
     }
     let cancelled = false;
-    setState({ product: null, loading: true, error: null });
+    // Keep the previously-rendered product visible while a background refetch
+    // runs so the PDP doesn't flash a skeleton on every refresh tick.
+    setState((s) => ({ product: s.product, loading: !s.product, error: null }));
     (async () => {
       try {
         const product = await fetchProductBySlug(slug);
@@ -238,11 +258,11 @@ export function useDbProductBySlug(slug: string | undefined): {
         setState({ product, loading: false, error: null });
       } catch (e) {
         if (cancelled) return;
-        setState({ product: null, loading: false, error: e instanceof Error ? e.message : "Failed" });
+        setState((s) => ({ product: s.product, loading: false, error: e instanceof Error ? e.message : "Failed" }));
       }
     })();
     return () => { cancelled = true; };
-  }, [slug]);
+  }, [slug, tick]);
   return state;
 }
 
