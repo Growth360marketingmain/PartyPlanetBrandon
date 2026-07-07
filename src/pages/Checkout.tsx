@@ -52,6 +52,38 @@ const PICKUP_TIMES = [
   "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM",
 ];
 
+// Minimum hours between "now" and the earliest same-day pickup slot the
+// shopper can pick — gives the store time to prep the order.
+const PICKUP_LEAD_HOURS = 1;
+
+// Returns { todayISO, currentHour } evaluated in the store's timezone
+// (America/New_York — Tampa, FL). Using the browser's local time would
+// let a shopper in another timezone book a slot that has already passed
+// in Tampa.
+function storeNow(): { todayISO: string; currentHour: number } {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false,
+  }).formatToParts(new Date());
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return {
+    todayISO: `${get("year")}-${get("month")}-${get("day")}`,
+    // "24" can appear at midnight in some ICU builds — normalize to 0.
+    currentHour: Number(get("hour")) % 24,
+  };
+}
+
+// Parses a slot like "10:00 AM" / "1:00 PM" into a 24-hour number.
+function parsePickupHour(label: string): number {
+  const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(label.trim());
+  if (!m) return NaN;
+  let h = Number(m[1]);
+  const isPM = m[3].toUpperCase() === "PM";
+  if (h === 12) h = 0;
+  if (isPM) h += 12;
+  return h;
+}
+
 // 2-hour delivery windows — values are 24h "HH:MM" start times sent to the backend.
 const DELIVERY_WINDOWS: { value: string; label: string }[] = [
   { value: "09:00", label: "9:00 AM - 11:00 AM" },
@@ -579,6 +611,25 @@ const Checkout = () => {
     return () => window.clearInterval(interval);
   }, [form.deliveryDate, quoteValid, isPickup, loadSlots]);
 
+  // Same-day pickup: clear a selected pickup time if enough time has
+  // passed that it now falls inside the store's prep lead window.
+  // Re-check every minute so a shopper who idles past the cutoff sees
+  // the selection drop instead of submitting an impossible time.
+  useEffect(() => {
+    if (!isPickup) return;
+    const check = () => {
+      const { todayISO: storeToday, currentHour } = storeNow();
+      if (form.pickupDate !== storeToday || !form.pickupTime) return;
+      const slotHour = parsePickupHour(form.pickupTime);
+      if (Number.isFinite(slotHour) && slotHour < currentHour + PICKUP_LEAD_HOURS) {
+        setForm((f) => ({ ...f, pickupTime: "" }));
+      }
+    };
+    check();
+    const interval = window.setInterval(check, 60_000);
+    return () => window.clearInterval(interval);
+  }, [isPickup, form.pickupDate, form.pickupTime]);
+
   const applyCoupon = async () => {
     const code = promoInput.trim();
     setPromoError(null);
@@ -1081,7 +1132,15 @@ const Checkout = () => {
                     scheduledLabel="Pickup set"
                     forceEnabled
                     quoteValid
-                    slots={PICKUP_TIMES.map((t) => ({ value: t, label: t, available: true }))}
+                    slots={(() => {
+                      const { todayISO: storeToday, currentHour } = storeNow();
+                      const isSameDay = form.pickupDate === storeToday;
+                      return PICKUP_TIMES.map((t) => {
+                        const slotHour = parsePickupHour(t);
+                        const available = !isSameDay || slotHour >= currentHour + PICKUP_LEAD_HOURS;
+                        return { value: t, label: t, available };
+                      });
+                    })()}
                     date={form.pickupDate}
                     time={form.pickupTime}
                     minDate={minDate}
