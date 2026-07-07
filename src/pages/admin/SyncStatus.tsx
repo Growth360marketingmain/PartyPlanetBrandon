@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, AlertCircle, Loader2, RefreshCw, Activity } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { toast } from "sonner";
 
 type SyncState = {
   phase: string;
@@ -58,6 +59,8 @@ export default function SyncStatus() {
   const [loading, setLoading] = useState(true);
   const [triggering, setTriggering] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+  const [testResult, setTestResult] = useState<{ ok: boolean; status?: number; response_preview?: string; error?: string; tested_woo_id?: number } | null>(null);
+  const [testing, setTesting] = useState(false);
 
   const loadAll = useCallback(async () => {
     const [s, r, p, c, pp] = await Promise.all([
@@ -104,6 +107,24 @@ export default function SyncStatus() {
     }
   };
 
+  const testWebhook = async () => {
+    setTesting(true);
+    setTestResult(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("woo-webhook-test", { body: {} });
+      if (error) throw error;
+      setTestResult(data);
+      if (data?.ok) toast.success(`Webhook OK — status ${data.status}`);
+      else toast.error(`Webhook test failed — status ${data?.status ?? "?"}`);
+    } catch (e: any) {
+      setTestResult({ ok: false, error: e?.message ?? String(e) });
+      toast.error("Webhook test failed");
+    } finally {
+      setTesting(false);
+      loadAll();
+    }
+  };
+
   const recent = runs.slice(0, 10);
   const last24h = runs.filter((r) => new Date(r.started_at).getTime() > Date.now() - 24 * 3600_000);
   const successes = last24h.filter((r) => r.status === "success").length;
@@ -125,6 +146,10 @@ export default function SyncStatus() {
           <Button variant="outline" size="sm" onClick={() => loadAll()}>
             <RefreshCw className="w-4 h-4 mr-2" /> Refresh
           </Button>
+          <Button variant="outline" size="sm" onClick={testWebhook} disabled={testing}>
+            {testing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Activity className="w-4 h-4 mr-2" />}
+            Test webhook
+          </Button>
           <Button size="sm" onClick={() => trigger("woo-sync-runner")} disabled={triggering !== null}>
             {triggering === "woo-sync-runner" ? (
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -135,6 +160,30 @@ export default function SyncStatus() {
           </Button>
         </div>
       </div>
+
+      {testResult && (
+        <Card className={`p-4 ${testResult.ok ? "border-emerald-500/40 bg-emerald-500/5" : "border-red-500/40 bg-red-500/5"}`}>
+          <div className="flex items-start gap-2">
+            {testResult.ok ? (
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mt-0.5" />
+            ) : (
+              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5" />
+            )}
+            <div className="min-w-0 flex-1">
+              <div className="font-medium text-sm">
+                Webhook test {testResult.ok ? "passed" : "failed"}
+                {testResult.status ? ` · HTTP ${testResult.status}` : ""}
+                {testResult.tested_woo_id ? ` · product ${testResult.tested_woo_id}` : ""}
+              </div>
+              {(testResult.response_preview || testResult.error) && (
+                <pre className="text-xs text-muted-foreground mt-2 whitespace-pre-wrap break-all font-mono">
+                  {testResult.error ?? testResult.response_preview}
+                </pre>
+              )}
+            </div>
+          </div>
+        </Card>
+      )}
 
       {loading && !state ? (
         <div className="flex items-center justify-center py-20">
