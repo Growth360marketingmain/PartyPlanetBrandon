@@ -14,7 +14,7 @@ const FALLBACK: GoogleReviewsData = {
   reviews: fallbackReviews.map((r) => ({ ...r, photoUrl: null, profileUrl: null })),
 };
 
-const CACHE_KEY = "pp-google-reviews-v1";
+const CACHE_KEY = "pp-google-reviews-v2";
 const CACHE_TTL = 1000 * 60 * 60; // 1 hour client cache
 
 export function useGoogleReviews(): GoogleReviewsData {
