@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { deriveBirthdayCategories } from "../_shared/birthdayCharacterKeywords.ts";
 import { deriveMylarTierSlug, deriveShapeLeafSlugs } from "../_shared/mylarTierRules.ts";
+import { wooFetch } from "../_shared/woo.ts";
 
 function mergeDerived(name: string | null | undefined, categorySlugs: string[]): string[] {
   const set = new Set<string>(deriveBirthdayCategories(name));
@@ -62,34 +63,40 @@ async function getWebhookSecrets(supabase: any) {
   return Array.from(secrets);
 }
 
-function getStoreOrigin(raw: string): string | null {
-  if (!raw) return null;
-  try {
-    const u = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
-    return `${u.protocol}//${u.host}`;
-  } catch {
-    return null;
-  }
-}
-
-function authHeader() {
-  const ck = Deno.env.get("WOO_CONSUMER_KEY") ?? "";
-  const cs = Deno.env.get("WOO_CONSUMER_SECRET") ?? "";
-  return "Basic " + btoa(`${ck}:${cs}`);
-}
-
 const num = (v: unknown) => {
   const n = typeof v === "string" ? Number(v) : (typeof v === "number" ? v : NaN);
   return Number.isFinite(n) ? n : null;
 };
 
-async function fetchVariations(origin: string, productId: number): Promise<any[]> {
+// Read a Woo REST response via the connector gateway and fail loudly with
+// status + body preview when it isn't JSON (e.g. an HTML challenge page).
+async function wooReadJson<T = any>(path: string): Promise<T> {
+  const res = await wooFetch(path);
+  const ct = res.headers.get("content-type") ?? "";
+  const text = await res.text();
+  if (!res.ok || !ct.includes("application/json")) {
+    throw new Error(
+      `Woo ${path} ${res.status} ct=${ct || "none"} body=${text.slice(0, 300)}`,
+    );
+  }
+  try {
+    return JSON.parse(text) as T;
+  } catch (e) {
+    throw new Error(
+      `Woo ${path} JSON parse failed: ${(e as Error).message} body=${text.slice(0, 300)}`,
+    );
+  }
+}
+
+async function fetchVariations(productId: number): Promise<any[]> {
   const all: any[] = [];
   for (let page = 1; page <= 10; page++) {
-    const url = `${origin}/wp-json/wc/v3/products/${productId}/variations?per_page=100&page=${page}`;
-    const res = await fetch(url, { headers: { Authorization: authHeader(), Accept: "application/json" } });
-    if (!res.ok) break;
-    const batch = (await res.json()) as any[];
+    const batch = await wooReadJson<any[]>(
+      `/products/${productId}/variations?per_page=100&page=${page}`,
+    ).catch((e) => {
+      console.warn(`[woo-webhook] variations page ${page} failed: ${(e as Error).message}`);
+      return [] as any[];
+    });
     if (!Array.isArray(batch) || batch.length === 0) break;
     all.push(...batch);
     if (batch.length < 100) break;
@@ -184,8 +191,8 @@ function mapProduct(p: any, variations?: any[]) {
   };
 }
 
-async function syncProductVariations(supabase: any, origin: string, wooProductId: number, productRowId: string | null) {
-  const variations = await fetchVariations(origin, wooProductId);
+async function syncProductVariations(supabase: any, wooProductId: number, productRowId: string | null) {
+  const variations = await fetchVariations(wooProductId);
   if (variations.length === 0) {
     // Wipe any stale rows for non-variable products
     await supabase.from("product_variations").delete().eq("woo_product_id", wooProductId);
@@ -267,31 +274,26 @@ Deno.serve(async (req) => {
         await supabase.from("product_variations").delete().eq("woo_product_id", payload.id);
         await supabase.from("products").delete().eq("woo_id", payload.id);
       } else if (payload?.id) {
-        // Re-fetch full product to get fresh server-side data
-        const origin = getStoreOrigin(Deno.env.get("WOO_STORE_URL") ?? "");
-        if (origin) {
-          const res = await fetch(`${origin}/wp-json/wc/v3/products/${payload.id}`, {
-            headers: { Authorization: authHeader(), Accept: "application/json" },
-          });
-          const fresh = res.ok ? await res.json() : payload;
-          let variations: any[] = [];
-          let productRowId: string | null = null;
-          if (fresh?.type === "variable") {
-            const synced = await syncProductVariations(supabase, origin, fresh.id, null);
-            variations = synced.variations;
-          }
-          await supabase
-            .from("products")
-            .upsert(mapProduct(fresh, variations), { onConflict: "woo_id" });
-          // Backfill product_id FK on variation rows now that products row exists
-          if (variations.length > 0) {
-            const { data: prodRow } = await supabase
-              .from("products").select("id").eq("woo_id", fresh.id).maybeSingle();
-            if (prodRow?.id) {
-              await supabase.from("product_variations")
-                .update({ product_id: prodRow.id })
-                .eq("woo_product_id", fresh.id);
-            }
+        // Re-fetch full product via the Lovable Woo connector gateway.
+        const fresh = await wooReadJson<any>(`/products/${payload.id}`).catch((e) => {
+          console.warn(`[woo-webhook] product ${payload.id} refetch failed: ${(e as Error).message}`);
+          return payload;
+        });
+        let variations: any[] = [];
+        if (fresh?.type === "variable") {
+          const synced = await syncProductVariations(supabase, fresh.id, null);
+          variations = synced.variations;
+        }
+        await supabase
+          .from("products")
+          .upsert(mapProduct(fresh, variations), { onConflict: "woo_id" });
+        if (variations.length > 0) {
+          const { data: prodRow } = await supabase
+            .from("products").select("id").eq("woo_id", fresh.id).maybeSingle();
+          if (prodRow?.id) {
+            await supabase.from("product_variations")
+              .update({ product_id: prodRow.id })
+              .eq("woo_product_id", fresh.id);
           }
         }
       }
@@ -315,36 +317,29 @@ Deno.serve(async (req) => {
         );
       }
     } else if (topic.startsWith("product_variation.")) {
-      // Variation-level event — refresh just that parent product's variations.
-      const origin = getStoreOrigin(Deno.env.get("WOO_STORE_URL") ?? "");
       const parentId = payload?.parent_id ?? payload?.product_id;
-      if (origin && parentId) {
-        const res = await fetch(`${origin}/wp-json/wc/v3/products/${parentId}`, {
-          headers: { Authorization: authHeader(), Accept: "application/json" },
+      if (parentId) {
+        const fresh = await wooReadJson<any>(`/products/${parentId}`).catch((e) => {
+          console.warn(`[woo-webhook] variation parent ${parentId} refetch failed: ${(e as Error).message}`);
+          return null;
         });
-        if (res.ok) {
-          const fresh = await res.json();
-          const synced = await syncProductVariations(supabase, origin, parentId, null);
+        if (fresh) {
+          const synced = await syncProductVariations(supabase, parentId, null);
           await supabase.from("products").upsert(mapProduct(fresh, synced.variations), { onConflict: "woo_id" });
         }
       }
     } else if (topic.startsWith("product_category.")) {
-      // Trigger a category-only refresh by calling sync; simpler: refetch all categories
-      const origin = getStoreOrigin(Deno.env.get("WOO_STORE_URL") ?? "");
-      if (origin) {
-        const res = await fetch(`${origin}/wp-json/wc/v3/products/categories?per_page=100`, {
-          headers: { Authorization: authHeader(), Accept: "application/json" },
-        });
-        if (res.ok) {
-          const cats = await res.json();
-          // simple flat upsert (ancestors will be wrong until next full sync)
-          const rows = cats.map((c: any) => ({
-            id: c.id, name: c.name, slug: c.slug,
-            parent_id: c.parent || null, description: c.description ?? null,
-            image_url: c.image?.src ?? null, menu_order: c.menu_order ?? 0,
-          }));
-          await supabase.from("woo_categories").upsert(rows, { onConflict: "id" });
-        }
+      const cats = await wooReadJson<any[]>(`/products/categories?per_page=100`).catch((e) => {
+        console.warn(`[woo-webhook] categories refetch failed: ${(e as Error).message}`);
+        return [] as any[];
+      });
+      if (Array.isArray(cats) && cats.length > 0) {
+        const rows = cats.map((c: any) => ({
+          id: c.id, name: c.name, slug: c.slug,
+          parent_id: c.parent || null, description: c.description ?? null,
+          image_url: c.image?.src ?? null, menu_order: c.menu_order ?? 0,
+        }));
+        await supabase.from("woo_categories").upsert(rows, { onConflict: "id" });
       }
     } else if (topic.startsWith("order.")) {
       // Order events: order.created, order.updated, order.deleted, order.restored
