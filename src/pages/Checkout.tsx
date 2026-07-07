@@ -801,6 +801,7 @@ const Checkout = () => {
               }
             : undefined,
           notes: form.notes || undefined,
+          expectedTotalCents: Math.round(total * 100),
           payment: {
             environment: getStripeEnvironment(),
             returnUrl,
