@@ -28,7 +28,6 @@ const Index = () => {
             perPage={40}
             displayCount={4}
             sort="newest"
-            shuffle
           />
           <WooProductCategorySection
             title="Birthday Balloons"
@@ -36,7 +35,6 @@ const Index = () => {
             perPage={40}
             displayCount={4}
             sort="newest"
-            shuffle
           />
           <WooProductCategorySection
             title="Balloon Bouquets"
@@ -44,7 +42,6 @@ const Index = () => {
             perPage={40}
             displayCount={4}
             sort="newest"
-            shuffle
           />
           <WorkShowcase />
           <CustomerReviews />
