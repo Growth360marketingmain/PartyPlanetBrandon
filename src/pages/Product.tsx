@@ -91,7 +91,7 @@ const Product = () => {
   }, [slug]);
   const related = useRelatedProducts(product, 5);
   const { products: allProducts } = useProducts({ perPage: 24 });
-  const { addItem } = useCart();
+  const { addItem, close: closeCart } = useCart();
   const { setMethod: setFulfillmentMethod } = useFulfillment();
 
   const [variants, setVariants] = useState<SelectedVariants>({});
@@ -968,6 +968,7 @@ const Product = () => {
                     onClick={() => {
                       if (ctaDisabled) return;
                       handleAdd();
+                      closeCart();
                       navigate("/checkout");
                     }}
                     disabled={ctaDisabled}

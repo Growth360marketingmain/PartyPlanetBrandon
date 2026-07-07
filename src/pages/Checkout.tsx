@@ -346,6 +346,11 @@ const Checkout = () => {
     let cancelled = false;
     const t = window.setTimeout(async () => {
       try {
+        // Always show a tax estimate — even before the shopper types their
+        // address — by falling back to the store's Brandon, FL location.
+        const destPostcode = /^\d{5}$/.test(form.postcode) ? form.postcode : "33511";
+        const destCity = form.city.trim() || "Brandon";
+        const destState = (form.state || "FL").toUpperCase() || "FL";
         const { data } = await supabase.functions.invoke("woo-tax-preview", {
           body: {
             subtotal,
@@ -353,9 +358,9 @@ const Checkout = () => {
             shipping: fee,
             destination: {
               country: "US",
-              state: (form.state || "FL").toUpperCase() || "FL",
-              postcode: form.postcode || "",
-              city: form.city || "",
+              state: destState,
+              postcode: destPostcode,
+              city: destCity,
             },
           },
         });
