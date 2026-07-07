@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { ShoppingBag, X, Truck, AlertCircle, Settings2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -20,6 +21,13 @@ export const CartDrawer = () => {
   const unconfiguredBouquets = items.filter(bouquetNeedsCustomization);
   const unsetMylars = items.filter(mylarNeedsInflationChoice);
   const hasUnconfigured = unconfiguredBouquets.length > 0 || unsetMylars.length > 0;
+
+  // Warm the Checkout chunk as soon as the cart is opened so the
+  // subsequent tap on "Checkout" navigates instantly.
+  useEffect(() => {
+    if (!isOpen) return;
+    import("@/pages/Checkout.tsx").catch(() => {/* best-effort */});
+  }, [isOpen]);
 
   const handleCheckout = () => {
     if (hasUnconfigured) return;
