@@ -4,7 +4,7 @@ import { Button, Text } from 'npm:@react-email/components@0.0.22'
 import { EmailLayout, styles } from './EmailLayout.tsx'
 import type { TemplateEntry } from './registry.ts'
 
-const REVIEW_URL = 'https://www.google.com/search?hl=en-US&gl=us&q=PARTY+PLANET,+939+Oakfield+Dr,+Brandon,+FL+33511&ludocid=13500831952818351520&lsig=AB86z5UQFRFGFEfEuAKvRnK_6iUc&source=g.page.m._&utm_source=gbp&laa=merchant-review-solicitation#lrd='
+const REVIEW_URL = 'https://g.page/r/CaAt-28hl1y7EBM/review'
 
 interface Props {
   customerName?: string
