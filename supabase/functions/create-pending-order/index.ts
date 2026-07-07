@@ -241,7 +241,7 @@ Deno.serve(async (req) => {
         currency: String(order.currency ?? "USD").toLowerCase(),
         ...(body.contact.email && { receipt_email: body.contact.email }),
         description: `Party Planet order #${orderNumber}`,
-        automatic_payment_methods: { enabled: true },
+        payment_method_types: ["card", "us_bank_account"],
         metadata: {
           woo_order_id: String(order.id),
           order_number: orderNumber,
