@@ -37,7 +37,7 @@ const Returns = () => {
             <ul className="list-disc space-y-2 pl-5">
               <li>
                 Unopened, unused party supplies in original packaging may be returned within{" "}
-                <b>7 days</b> of pickup or delivery.
+                <b>10 days</b> of pickup or delivery.
               </li>
               <li>
                 Return shipping is the responsibility of the customer unless the item arrived
