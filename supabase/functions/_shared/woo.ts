@@ -31,9 +31,21 @@ export async function wooJson<T = any>(
   init: RequestInit = {},
 ): Promise<T> {
   const res = await wooFetch(path, init);
+  const contentType = res.headers.get("content-type") ?? "";
+  const text = await res.text();
   if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`Woo API ${res.status}: ${body}`);
+    throw new Error(`Woo API ${path} ${res.status}: ${text.slice(0, 500)}`);
   }
-  return res.json() as Promise<T>;
+  if (!contentType.includes("application/json")) {
+    throw new Error(
+      `Woo API ${path} returned non-JSON ct=${contentType || "none"}: ${text.slice(0, 500)}`,
+    );
+  }
+  try {
+    return JSON.parse(text) as T;
+  } catch (error) {
+    throw new Error(
+      `Woo API ${path} JSON parse failed: ${(error as Error).message}: ${text.slice(0, 500)}`,
+    );
+  }
 }

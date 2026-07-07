@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { deriveBirthdayCategories } from "../_shared/birthdayCharacterKeywords.ts";
+import { wooJson } from "../_shared/woo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -13,33 +14,15 @@ const json = (status: number, body: unknown) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-function authHeader() {
-  const ck = Deno.env.get("WOO_CONSUMER_KEY") ?? "";
-  const cs = Deno.env.get("WOO_CONSUMER_SECRET") ?? "";
-  return "Basic " + btoa(`${ck}:${cs}`);
-}
-
-function getStoreOrigin(raw: string): string | null {
-  if (!raw) return null;
-  try {
-    const u = new URL(raw.startsWith("http") ? raw : `https://${raw}`);
-    return `${u.protocol}//${u.host}`;
-  } catch { return null; }
-}
-
 const num = (v: unknown) => {
   const n = typeof v === "string" ? Number(v) : (typeof v === "number" ? v : NaN);
   return Number.isFinite(n) ? n : null;
 };
 
-async function fetchVariations(origin: string, productId: number) {
+async function fetchVariations(productId: number) {
   const all: any[] = [];
   for (let page = 1; page <= 10; page++) {
-    const res = await fetch(`${origin}/wp-json/wc/v3/products/${productId}/variations?per_page=100&page=${page}`, {
-      headers: { Authorization: authHeader(), Accept: "application/json" },
-    });
-    if (!res.ok) break;
-    const batch = (await res.json()) as any[];
+    const batch = await wooJson<any[]>(`/products/${productId}/variations?per_page=100&page=${page}`);
     if (!Array.isArray(batch) || batch.length === 0) break;
     all.push(...batch);
     if (batch.length < 100) break;
@@ -133,17 +116,15 @@ Deno.serve(async (req) => {
   const wooId = Number(body?.woo_id);
   if (!Number.isFinite(wooId) || wooId <= 0) return json(400, { error: "woo_id required" });
 
-  const origin = getStoreOrigin(Deno.env.get("WOO_STORE_URL") ?? "");
-  if (!origin) return json(500, { error: "WOO_STORE_URL not configured" });
-
-  const res = await fetch(`${origin}/wp-json/wc/v3/products/${wooId}`, {
-    headers: { Authorization: authHeader(), Accept: "application/json" },
-  });
-  if (!res.ok) return json(res.status, { error: `Woo fetch failed: ${res.status}` });
-  const p = await res.json();
+  let p: any;
+  try {
+    p = await wooJson<any>(`/products/${wooId}`);
+  } catch (error) {
+    return json(502, { error: (error as Error).message });
+  }
 
   let variations: any[] = [];
-  if (p?.type === "variable") variations = await fetchVariations(origin, wooId);
+  if (p?.type === "variable") variations = await fetchVariations(wooId);
 
   const { error: upErr } = await supabase
     .from("products").upsert(mapProduct(p, variations), { onConflict: "woo_id" });

@@ -86,11 +86,15 @@ async function fetchWooPaged(
     });
     const { url, headers } = buildWooRequest(origin, resource, qs);
     const res = await fetch(url, { headers });
+    const contentType = res.headers.get("content-type") ?? "";
+    const text = await res.text();
     if (!res.ok) {
-      const txt = await res.text().catch(() => "");
-      throw new Error(`Woo ${resource} page ${page} ${res.status}: ${txt.slice(0, 300)}`);
+      throw new Error(`Woo ${resource} page ${page} ${res.status}: ${text.slice(0, 300)}`);
     }
-    const batch = (await res.json()) as any[];
+    if (!contentType.includes("application/json")) {
+      throw new Error(`Woo ${resource} page ${page} non-JSON ct=${contentType || "none"}: ${text.slice(0, 300)}`);
+    }
+    const batch = JSON.parse(text) as any[];
     if (!Array.isArray(batch) || batch.length === 0) break;
     all.push(...batch);
     if (batch.length < perPage) break;
@@ -117,13 +121,17 @@ async function fetchWooSinglePage(
   });
   const { url, headers } = buildWooRequest(origin, resource, qs);
   const res = await fetch(url, { headers });
+  const contentType = res.headers.get("content-type") ?? "";
+  const text = await res.text();
   if (!res.ok) {
-    const txt = await res.text().catch(() => "");
-    throw new Error(`Woo ${resource} page ${page} ${res.status}: ${txt.slice(0, 300)}`);
+    throw new Error(`Woo ${resource} page ${page} ${res.status}: ${text.slice(0, 300)}`);
+  }
+  if (!contentType.includes("application/json")) {
+    throw new Error(`Woo ${resource} page ${page} non-JSON ct=${contentType || "none"}: ${text.slice(0, 300)}`);
   }
   const totalPages = Number(res.headers.get("x-wp-totalpages") ?? "0") || 0;
   const total = Number(res.headers.get("x-wp-total") ?? "0") || 0;
-  const batch = (await res.json()) as any[];
+  const batch = JSON.parse(text) as any[];
   return { batch: Array.isArray(batch) ? batch : [], totalPages, total };
 }
 
@@ -166,14 +174,18 @@ function flatten<T>(arr: T[][]): T[] {
 }
 
 async function fetchVariations(origin: string, productId: number): Promise<any[]> {
-  const auth = authHeader();
-  if (!auth) return [];
   const all: any[] = [];
   for (let page = 1; page <= 10; page++) {
-    const url = `${origin}/wp-json/wc/v3/products/${productId}/variations?per_page=100&page=${page}`;
-    const res = await fetch(url, { headers: { Authorization: auth, Accept: "application/json" } });
-    if (!res.ok) break;
-    const batch = (await res.json()) as any[];
+    const qs = new URLSearchParams({ per_page: "100", page: String(page) });
+    const { url, headers } = buildWooRequest(origin, `products/${productId}/variations`, qs);
+    const res = await fetch(url, { headers });
+    const contentType = res.headers.get("content-type") ?? "";
+    const text = await res.text();
+    if (!res.ok) throw new Error(`Woo variations ${productId} page ${page} ${res.status}: ${text.slice(0, 300)}`);
+    if (!contentType.includes("application/json")) {
+      throw new Error(`Woo variations ${productId} page ${page} non-JSON ct=${contentType || "none"}: ${text.slice(0, 300)}`);
+    }
+    const batch = JSON.parse(text) as any[];
     if (!Array.isArray(batch) || batch.length === 0) break;
     all.push(...batch);
     if (batch.length < 100) break;
