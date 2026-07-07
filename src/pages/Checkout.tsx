@@ -346,11 +346,20 @@ const Checkout = () => {
     let cancelled = false;
     const t = window.setTimeout(async () => {
       try {
-        // Always show a tax estimate — even before the shopper types their
-        // address — by falling back to the store's Brandon, FL location.
-        const destPostcode = /^\d{5}$/.test(form.postcode) ? form.postcode : "33511";
-        const destCity = form.city.trim() || "Brandon";
-        const destState = (form.state || "FL").toUpperCase() || "FL";
+        // Always show a tax estimate for every fulfillment method:
+        //   - Pickup: tax is based on the store's Brandon, FL location.
+        //   - Delivery / Shipping: tax follows the customer's address as
+        //     soon as they enter it; before that, fall back to the store
+        //     location so an estimate is always visible.
+        const useStoreAddress =
+          isPickup ||
+          !/^\d{5}$/.test(form.postcode) ||
+          !form.city.trim();
+        const destPostcode = useStoreAddress ? "33511" : form.postcode;
+        const destCity = useStoreAddress ? "Brandon" : form.city.trim();
+        const destState = useStoreAddress
+          ? "FL"
+          : ((form.state || "FL").toUpperCase() || "FL");
         const { data } = await supabase.functions.invoke("woo-tax-preview", {
           body: {
             subtotal,
@@ -368,9 +377,21 @@ const Checkout = () => {
       } catch {
         if (!cancelled) setTaxEstimate(0);
       }
-    }, 400);
+    }, 250);
     return () => { cancelled = true; window.clearTimeout(t); };
-  }, [subtotal, discount, fee, form.state, form.postcode, form.city, items.length]);
+  }, [
+    subtotal,
+    discount,
+    fee,
+    form.state,
+    form.postcode,
+    form.city,
+    form.address1,
+    form.address2,
+    items.length,
+    isPickup,
+    method,
+  ]);
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
