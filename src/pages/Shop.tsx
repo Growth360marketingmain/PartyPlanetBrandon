@@ -182,8 +182,11 @@ const Shop = () => {
     includeChildren: isLeafQuery || !!editorialSlug || isLiveTopHub,
     onSale: isSaleHub ? true : filters.onSaleOnly,
     sort: sortMap[sort] ?? "featured",
-    page,
-    perPage,
+    // Bouquets need a global custom sort (Table → Floor → #1…#N) that only
+    // makes sense across the entire result set. Fetch all rows and paginate
+    // client-side so the order stays consistent between pages.
+    page: isBouquetsLeaf && sort === "featured" ? 1 : page,
+    perPage: isBouquetsLeaf && sort === "featured" ? 200 : perPage,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
     facets: filters.facets,
@@ -237,6 +240,14 @@ const Shop = () => {
       return ra !== rb ? ra - rb : a.name.localeCompare(b.name);
     });
   }, [products, isBouquetsLeaf, sort]);
+
+  // When we fetched the full bouquets list in one shot, slice the ordered
+  // array to the active page window so pagination and rendering stay in sync.
+  const pagedProducts = useMemo(() => {
+    if (!(isBouquetsLeaf && sort === "featured")) return orderedProducts;
+    const start = (page - 1) * perPage;
+    return orderedProducts.slice(start, start + perPage);
+  }, [orderedProducts, isBouquetsLeaf, sort, page, perPage]);
 
   const { facets: facetConfig, loading: facetsLoading } = useCategoryFacets({
     category: queryCategory,
