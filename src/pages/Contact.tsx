@@ -3,6 +3,7 @@ import { Mail, MapPin, Phone, Clock, Send, Sparkles } from "lucide-react";
 import { z } from "zod";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
 import { toast } from "@/components/ui/sonner";
 import StoreMap, { STORE_LOCATION, STORE_DIRECTIONS_URL } from "@/components/StoreMap";
 import { supabase } from "@/integrations/supabase/client";
@@ -79,6 +80,10 @@ const Contact = () => {
 
   return (
     <div className="min-h-dvh bg-background">
+      <SEO
+        title="Contact Party Planet Brandon — Party Supplies & Balloon Decor"
+        description="Call, message, or visit Party Planet Brandon at 939 Oakfield Dr, Brandon, FL. Party supplies, custom balloon decor, and event planning for the Tampa Bay area."
+      />
       <Header />
 
       <main className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8">

@@ -114,7 +114,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
       className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-sage/30 bg-white text-[12px] font-bold uppercase tracking-[0.1em] text-sage shadow-sm transition-all hover:-translate-y-0.5 hover:border-sage hover:bg-sage-soft/60"
     >
       <Layers className="h-3.5 w-3.5" />
-      {needsCustomization ? "Customize" : "Read more"}
+      {needsCustomization ? "Customize" : "View product"}
     </Link>
   ) : (
     <button
