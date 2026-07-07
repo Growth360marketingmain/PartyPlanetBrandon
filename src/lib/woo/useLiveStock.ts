@@ -24,8 +24,9 @@ export function useLiveStock(wooIds: number[]): Record<number, LiveStock> {
 
   useEffect(() => {
     if (ids.length === 0) return;
+    const channelName = `stock:${idsKey}:${Math.random().toString(36).slice(2, 8)}`;
     const channel = supabase
-      .channel(`stock:${idsKey}`)
+      .channel(channelName)
       .on(
         "postgres_changes",
         {
