@@ -67,6 +67,11 @@ const StorefrontRealtime = () => {
     if (timer.current !== null) return;
     timer.current = window.setTimeout(() => {
       timer.current = null;
+      // Skip while the user is checking out — realtime invalidations
+      // compete with tax/shipping/order requests and slow the flow.
+      if (typeof window !== "undefined" && window.location.pathname.startsWith("/checkout")) {
+        return;
+      }
       invalidateProductCaches();
       // Only refetch product/category queries instead of the whole cache.
       queryClient.invalidateQueries({
