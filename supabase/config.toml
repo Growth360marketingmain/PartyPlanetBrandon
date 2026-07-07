@@ -35,3 +35,6 @@ verify_jwt = false
 
 [functions.mcp]
 verify_jwt = false
+
+[functions.woo-refresh-product]
+verify_jwt = false
