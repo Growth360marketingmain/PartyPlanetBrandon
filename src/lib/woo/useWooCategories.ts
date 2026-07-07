@@ -225,6 +225,29 @@ export function findChainIn(catalog: Category[], parts: string[]): Category[] {
   return chain;
 }
 
+/**
+ * DFS a live catalog for the FIRST node whose slug matches `leafSlug`, and
+ * return the full chain (root → ... → matched node). Used to canonicalize
+ * legacy short URLs like `/shop/bouquets` → `/shop/balloons/bouquets`.
+ */
+export function findChainToSlug(
+  catalog: Category[],
+  leafSlug: string,
+): Category[] {
+  const walk = (nodes: Category[], trail: Category[]): Category[] | null => {
+    for (const n of nodes) {
+      const next = [...trail, n];
+      if (n.slug === leafSlug) return next;
+      if (n.children?.length) {
+        const hit = walk(n.children, next);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  };
+  return walk(catalog, []) ?? [];
+}
+
 /** Flatten a catalog into `{ chain, node }` rows (live or static). */
 export function flattenIn(catalog: Category[]): Array<{ chain: string[]; node: Category }> {
   return flattenCategories(catalog);
