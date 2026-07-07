@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Phone, Truck, MapPin, Sparkles, X, ArrowRight } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
 
 import p3 from "@/assets/balloon-book/page_3.jpg.asset.json";
 import p4 from "@/assets/balloon-book/page_4.jpg.asset.json";

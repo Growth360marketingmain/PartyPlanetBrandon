@@ -1,5 +1,6 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEO from "@/components/SEO";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import { ClipboardCheck, Smartphone, Truck, MapPin } from "lucide-react";
 
