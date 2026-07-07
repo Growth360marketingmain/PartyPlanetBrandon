@@ -25,7 +25,7 @@ export function useLiveStock(wooIds: number[]): Record<number, LiveStock> {
   useEffect(() => {
     if (ids.length === 0) return;
     const channel = supabase
-      .channel(`stock:${idsKey}:${Math.random().toString(36).slice(2)}`)
+      .channel(`stock:${idsKey}`)
       .on(
         "postgres_changes",
         {
@@ -51,7 +51,11 @@ export function useLiveStock(wooIds: number[]): Record<number, LiveStock> {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [idsKey, ids]);
+    // Only re-subscribe when the ID set actually changes. `ids` itself is a
+    // fresh array on every render, so keying off the stable string prevents
+    // tearing down & re-creating the realtime channel on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idsKey]);
 
   return map;
 }

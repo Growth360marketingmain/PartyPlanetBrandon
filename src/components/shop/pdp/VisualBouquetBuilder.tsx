@@ -54,8 +54,10 @@ export default function VisualBouquetBuilder({
     }
     if (selectionKey === lastKeyRef.current) return;
     if (debounceRef.current) window.clearTimeout(debounceRef.current);
+    let cancelled = false;
     debounceRef.current = window.setTimeout(async () => {
       lastKeyRef.current = selectionKey;
+      if (cancelled) return;
       setPreviewLoading(true);
       setPreviewError(null);
       try {
@@ -74,6 +76,7 @@ export default function VisualBouquetBuilder({
         const { data, error } = await supabase.functions.invoke("bouquet-preview", {
           body: { baseImageUrl, baseName, picks },
         });
+        if (cancelled) return;
         if (error) throw error;
         if (data?.imageUrl) {
           setPreviewUrl(data.imageUrl);
@@ -81,13 +84,14 @@ export default function VisualBouquetBuilder({
           throw new Error(data.error);
         }
       } catch (e: any) {
-        console.error("Preview generation failed", e);
+        if (cancelled) return;
         setPreviewError(e?.message ?? "Preview failed. Showing your picks below.");
       } finally {
-        setPreviewLoading(false);
+        if (!cancelled) setPreviewLoading(false);
       }
     }, 1200);
     return () => {
+      cancelled = true;
       if (debounceRef.current) window.clearTimeout(debounceRef.current);
     };
   }, [selectionKey, hasAnyPick, baseImageUrl, baseName, slots, selection]);

@@ -78,21 +78,15 @@ const Product = () => {
   );
   const product =
     placeholderProduct ?? dbProduct ?? (wooRaw ? wooToProduct(wooRaw) : undefined);
-  // Pull the latest data from WooCommerce on mount and every 60s so images,
-  // price, stock, and variant availability stay live even if the periodic
-  // sync or webhook is delayed. The edge function is throttled per-product
-  // (60s) so this is safe to call on an interval. When the row changes,
-  // realtime on `products` invalidates client caches (see App.tsx).
+  // Pull the latest data from WooCommerce once on mount. Realtime updates
+  // on `public.products` (see App.tsx StorefrontRealtime) plus the Woo
+  // webhooks keep the client cache fresh, so a periodic poll is redundant
+  // and just churns the edge function.
   useEffect(() => {
     if (!slug) return;
-    const pull = () => {
-      supabase.functions
-        .invoke("woo-refresh-product", { body: { slug } })
-        .catch(() => {/* best-effort */});
-    };
-    pull();
-    const poll = window.setInterval(pull, 60_000);
-    return () => window.clearInterval(poll);
+    supabase.functions
+      .invoke("woo-refresh-product", { body: { slug } })
+      .catch(() => {/* best-effort */});
   }, [slug]);
   const related = useRelatedProducts(product, 5);
   const { products: allProducts } = useProducts({ perPage: 24 });
