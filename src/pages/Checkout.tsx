@@ -865,6 +865,8 @@ const Checkout = () => {
                   clientSecret={payment.clientSecret}
                   amountDisplay={`$${payment.total.toFixed(2)}`}
                   returnUrl={payment.returnUrl}
+                  orderId={payment.orderId}
+                  environment={getStripeEnvironment()}
                 />
                 <aside className="space-y-3">
                   <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
