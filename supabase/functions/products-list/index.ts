@@ -343,16 +343,19 @@ Deno.serve(async (req) => {
     // maps to a row in `category_slug_overrides`, we apply its clean
     // taxonomy filters on top of (or instead of) the Woo slug match.
     let slugOverride: any = null;
-    if (category) {
-      const { data: ov } = await supabase
-        .from("category_slug_overrides")
-        .select("*")
-        .eq("url_slug", category)
-        .eq("enabled", true)
-        .maybeSingle();
-      if (ov) slugOverride = ov;
-    }
+    // Parallelize the slug-override lookup with the primary category
+    // resolution — they only depend on the URL slug and are independent.
+    const slugOverridePromise = category
+      ? supabase
+          .from("category_slug_overrides")
+          .select("*")
+          .eq("url_slug", category)
+          .eq("enabled", true)
+          .maybeSingle()
+          .then((r) => r.data)
+      : Promise.resolve(null);
     if (categoriesList.length) {
+      slugOverride = await slugOverridePromise;
       // Multi-category roll-up. Expand each to include descendants when requested.
       const set = new Set<string>(categoriesList);
       if (includeChildren) {
@@ -371,11 +374,16 @@ Deno.serve(async (req) => {
       }
       slugFilter = Array.from(set);
     } else if (category) {
-      const { data: cat, error: cErr } = await supabase
-        .from("woo_categories")
-        .select("id,slug,name,product_count,descendant_product_count")
-        .eq("slug", category)
-        .maybeSingle();
+      const [catRes, ov] = await Promise.all([
+        supabase
+          .from("woo_categories")
+          .select("id,slug,name,product_count,descendant_product_count")
+          .eq("slug", category)
+          .maybeSingle(),
+        slugOverridePromise,
+      ]);
+      slugOverride = ov;
+      const { data: cat, error: cErr } = catRes;
       if (cErr) throw cErr;
       if (cat) {
         resolvedCategory = cat;
@@ -408,6 +416,8 @@ Deno.serve(async (req) => {
           return json(200, empty);
         }
       }
+    } else {
+      slugOverride = await slugOverridePromise;
     }
 
     // Approved cross-category assignments. When the shopper opens a single
