@@ -40,7 +40,9 @@ export default function RequireAdmin({ children }: { children: React.ReactNode }
       active = false;
       sub.subscription.unsubscribe();
     };
-  }, [location.pathname]);
+    // Run once per mount. Auth changes re-trigger via onAuthStateChange
+    // above; re-running on every pathname change hits the DB needlessly.
+  }, []);
 
   if (status === "checking") {
     return (
@@ -50,7 +52,9 @@ export default function RequireAdmin({ children }: { children: React.ReactNode }
     );
   }
   if (status === "anon") {
-    return <Navigate to="/auth" replace state={{ from: location.pathname }} />;
+    // No public login page exists; send anonymous visitors home rather than
+    // to a non-existent /auth route (which used to land on the 404 page).
+    return <Navigate to="/" replace state={{ from: location.pathname }} />;
   }
   if (status === "denied") {
     return (
