@@ -1,0 +1,33 @@
+# Party Planet Brandon
+
+> Party supply store and custom balloon decorator in Brandon, FL (Tampa Bay). We sell balloons, tableware, and costumes online and in-store, and build custom balloon bouquets, arches, columns, and event decor for pickup or local delivery.
+
+Address: 939 Oakfield Dr, Brandon, FL 33511. Phone: +1-813-324-7325.
+
+## Pages
+
+- [Home](/): Storefront overview, featured categories, and current promotions.
+- [About](/about): Who we are and what we do.
+- [Contact](/contact): Store address, phone, hours, and contact form.
+- [FAQs](/faqs): Balloon float times, Hi-Float, care, and ordering questions.
+- [Delivery](/delivery): Local balloon delivery rates, zones, and lead times around Brandon, FL and Tampa Bay.
+- [Returns](/returns): Return, refund, and final-sale policies (all balloon sales are final).
+- [The Balloon Book](/balloon-book): Look book of custom balloon builds we've done for customers.
+- [Balloon Menu](/balloon-menu): Standard bouquet, arch, and column packages you can order.
+- [Color Chart](/color-chart): Preview every balloon color before you buy.
+
+## Shop
+
+- [Shop](/shop): Full catalog of party supplies, balloons, tableware, and costumes.
+- [Latex Balloons](/shop/latex-balloons): Sold by the bag; shipping or in-store pickup only.
+- [Mylar / Foil Balloons](/shop/mylar-balloons): Themed foil balloons; can be shipped uninflated, or inflated for local pickup only.
+
+## Guides
+
+- [How to Make a Balloon Bouquet](/guides/how-to-make-balloon-bouquets): Step-by-step DIY guide covering colors, sizes, helium, ribbon lengths, and weighting.
+
+## Optional
+
+- [Privacy Policy](/privacy)
+- [Terms of Service](/terms)
+- [Cookie Settings](/cookies)
