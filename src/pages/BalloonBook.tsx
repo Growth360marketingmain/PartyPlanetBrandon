@@ -266,6 +266,10 @@ const BalloonBook = () => {
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
+      <SEO
+        title="The Balloon Book — Custom Balloon Decor in Brandon, FL"
+        description="Browse Party Planet Brandon's look book of custom balloon builds — arches, columns, garlands, walls, marquees, and bouquets. Call to book your event."
+      />
       <Header />
 
       {/* Hero — playful with floating confetti balloons */}
