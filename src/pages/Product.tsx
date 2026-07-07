@@ -483,13 +483,13 @@ const Product = () => {
     return base ? `${base} / ${tag}` : tag;
   })();
 
-  const handleAdd = () => {
-    if (inflationChoiceMissing) return;
+  const handleAdd = (): boolean => {
+    if (inflationChoiceMissing) return false;
     if (isCustomBouquet) {
       if (useStepped && bouquetRule) {
         if (!isSteppedSelectionComplete(bouquetRule, steppedSelection)) {
           setCustomError("Please complete each step before adding to cart.");
-          return;
+          return false;
         }
         setCustomError(null);
         const meta = steppedSelectionToCartMeta(bouquetRule, steppedSelection);
@@ -507,12 +507,12 @@ const Product = () => {
           category: product.category,
           categorySlugs: product.categorySlugs,
         });
-        return;
+        return true;
       }
       const missing = validateSlotSelection(bouquetSlots, slotSelection);
       if (missing.length) {
         setCustomError(`Please choose: ${missing.join(", ")}`);
-        return;
+        return false;
       }
       setCustomError(null);
       const meta = selectionToCartMeta(bouquetSlots, slotSelection);
@@ -530,12 +530,13 @@ const Product = () => {
         category: product.category,
         categorySlugs: product.categorySlugs,
       });
-      return;
+      return true;
     }
     const safeQty =
       activeStockQty != null && activeStockQty > 0
         ? Math.min(qty, activeStockQty)
         : qty;
+    if (safeQty <= 0) return false;
     addItem({
       productId: cartProductId,
       variationId,
@@ -566,6 +567,7 @@ const Product = () => {
           }
         : {}),
     });
+    return true;
   };
 
   return (
@@ -977,7 +979,13 @@ const Product = () => {
                     type="button"
                     onClick={() => {
                       if (ctaDisabled) return;
-                      handleAdd();
+                      const ok = handleAdd();
+                      if (!ok) return;
+                      // Close the cart drawer (in case the desktop
+                      // add-to-cart flow auto-opened it) and jump straight
+                      // to checkout in the same tick so the just-added line
+                      // — with its correct quantity and price — is what the
+                      // shopper sees on the checkout page.
                       closeCart();
                       navigate("/checkout");
                     }}
