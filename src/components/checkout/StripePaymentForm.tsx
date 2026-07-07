@@ -1,5 +1,5 @@
 import { type FormEvent, useMemo, useState } from "react";
-import { CardElement, Elements, useElements, useStripe } from "@stripe/react-stripe-js";
+import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { Loader2, CreditCard, AlertCircle } from "lucide-react";
 import { getStripe } from "@/lib/stripe";
 import { supabase } from "@/integrations/supabase/client";
@@ -58,11 +58,11 @@ const StripeCardForm = ({
     setProcessing(true);
     setError(null);
 
-    const card = elements.getElement(CardElement);
-    if (!card) return;
-
-    const { error: confirmError, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
-      payment_method: { card },
+    const { error: confirmError, paymentIntent } = await stripe.confirmPayment({
+      elements,
+      clientSecret,
+      confirmParams: { return_url: returnUrl },
+      redirect: "if_required",
     });
 
     if (confirmError || paymentIntent?.status !== "succeeded") {
@@ -75,7 +75,7 @@ const StripeCardForm = ({
           console.error("[checkout] failed-payment finalization threw", e);
         }
       }
-      setError(confirmError.message ?? "Payment failed. Please try another card.");
+      setError(confirmError?.message ?? "Payment failed. Please try another method.");
       setProcessing(false);
       return;
     }
@@ -96,22 +96,12 @@ const StripeCardForm = ({
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <div className="rounded-xl border border-header-border bg-white px-4 py-4 shadow-sm">
-        <CardElement
-          options={{
-            hidePostalCode: false,
-            style: {
-              base: {
-                fontSize: "16px",
-                color: "#1f2937",
-                fontFamily: "Inter, system-ui, sans-serif",
-                "::placeholder": { color: "#9ca3af" },
-              },
-              invalid: { color: "#dc2626" },
-            },
-          }}
-        />
-      </div>
+      <PaymentElement
+        options={{
+          layout: { type: "tabs", defaultCollapsed: false },
+          fields: { billingDetails: "auto" },
+        }}
+      />
       {error && (
         <div className="flex gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-700">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -126,9 +116,11 @@ const StripeCardForm = ({
         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
         {processing ? "Processing payment…" : `Pay ${amountDisplay}`}
       </button>
-      <p className="text-center text-[11.5px] text-foreground/70">
-        Test mode: use 4242 4242 4242 4242, any future date, and any CVC.
-      </p>
+      {environment === "sandbox" && (
+        <p className="text-center text-[11.5px] text-foreground/70">
+          Test mode: use 4242 4242 4242 4242, any future date, and any CVC.
+        </p>
+      )}
     </form>
   );
 };
@@ -137,6 +129,7 @@ export const StripePaymentForm = ({ clientSecret, amountDisplay, returnUrl, orde
   const options = useMemo(() => {
     return {
       clientSecret,
+      appearance: { theme: "stripe" as const },
     };
   }, [clientSecret]);
 
