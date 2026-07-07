@@ -52,6 +52,38 @@ const PICKUP_TIMES = [
   "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM",
 ];
 
+// Minimum hours between "now" and the earliest same-day pickup slot the
+// shopper can pick — gives the store time to prep the order.
+const PICKUP_LEAD_HOURS = 1;
+
+// Returns { todayISO, currentHour } evaluated in the store's timezone
+// (America/New_York — Tampa, FL). Using the browser's local time would
+// let a shopper in another timezone book a slot that has already passed
+// in Tampa.
+function storeNow(): { todayISO: string; currentHour: number } {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false,
+  }).formatToParts(new Date());
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return {
+    todayISO: `${get("year")}-${get("month")}-${get("day")}`,
+    // "24" can appear at midnight in some ICU builds — normalize to 0.
+    currentHour: Number(get("hour")) % 24,
+  };
+}
+
+// Parses a slot like "10:00 AM" / "1:00 PM" into a 24-hour number.
+function parsePickupHour(label: string): number {
+  const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(label.trim());
+  if (!m) return NaN;
+  let h = Number(m[1]);
+  const isPM = m[3].toUpperCase() === "PM";
+  if (h === 12) h = 0;
+  if (isPM) h += 12;
+  return h;
+}
+
 // 2-hour delivery windows — values are 24h "HH:MM" start times sent to the backend.
 const DELIVERY_WINDOWS: { value: string; label: string }[] = [
   { value: "09:00", label: "9:00 AM - 11:00 AM" },
