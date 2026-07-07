@@ -5,6 +5,7 @@
 // `storefront:invalidate` client event) — no polling required.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { wooFetch, wooJson } from "../_shared/woo.ts";
+import { requireAdmin } from "../_shared/adminAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -119,6 +120,9 @@ function projectDeliveryUrl(): string {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const adminCheck = await requireAdmin(req, corsHeaders);
+  if (adminCheck instanceof Response) return adminCheck;
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
