@@ -1,15 +1,48 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { requireAdmin } from "../_shared/adminAuth.ts";
+
+// Reject private/link-local/loopback/metadata hosts to prevent SSRF.
+function isBlockedHost(hostname: string): boolean {
+  const h = hostname.toLowerCase();
+  if (h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) return true;
+  // IPv6 loopback / link-local / unique local
+  if (h === '::1' || h.startsWith('fe80:') || h.startsWith('fc') || h.startsWith('fd')) return true;
+  // IPv4 numeric checks
+  const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (m) {
+    const [a, b] = [parseInt(m[1], 10), parseInt(m[2], 10)];
+    if (a === 10) return true;
+    if (a === 127) return true;
+    if (a === 169 && b === 254) return true; // link-local / metadata
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 0) return true;
+  }
+  // AWS/GCP/Azure metadata hostnames
+  if (h === 'metadata.google.internal' || h === 'metadata') return true;
+  return false;
+}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
+    const auth = await requireAdmin(req, corsHeaders);
+    if (auth instanceof Response) return auth;
+
     const { storeUrl, consumerKey, consumerSecret } = await req.json();
     if (typeof storeUrl !== 'string' || typeof consumerKey !== 'string' || typeof consumerSecret !== 'string') {
       return json({ ok: false, error: 'storeUrl, consumerKey, consumerSecret are required strings' }, 400);
     }
     const cleanUrl = storeUrl.trim().replace(/\/+$/, '');
-    if (!/^https?:\/\//i.test(cleanUrl)) {
-      return json({ ok: false, error: 'storeUrl must start with http:// or https://' }, 400);
+    if (!/^https:\/\//i.test(cleanUrl)) {
+      return json({ ok: false, error: 'storeUrl must start with https://' }, 400);
+    }
+    let parsed: URL;
+    try { parsed = new URL(cleanUrl); } catch {
+      return json({ ok: false, error: 'storeUrl is not a valid URL' }, 400);
+    }
+    if (isBlockedHost(parsed.hostname)) {
+      return json({ ok: false, error: 'storeUrl host is not allowed' }, 400);
     }
     if (consumerKey.length < 10 || consumerSecret.length < 10) {
       return json({ ok: false, error: 'Consumer key/secret look too short' }, 400);
