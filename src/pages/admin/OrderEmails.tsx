@@ -31,6 +31,11 @@ type ExtraFields = {
   trackingNumber: string;
   trackingUrl: string;
   estimatedDelivery: string;
+  cancelReason: string;
+  refundAmount: string;
+  refundMethod: string;
+  refundPartial: string;
+  refundReason: string;
 };
 
 const firstName = (name: string | null | undefined) =>
@@ -81,6 +86,74 @@ const OPTIONS: TemplateOption[] = [
       customerName: firstName(o.customer_name),
     }),
   },
+  {
+    templateName: "order-cancelled",
+    label: "Order cancelled (customer)",
+    description: "Let the customer know their order has been cancelled.",
+    needs: ["cancelReason", "refundAmount", "refundMethod"],
+    buildData: (o, e) => {
+      const amt = parseFloat(e.refundAmount);
+      return {
+        orderNumber: o.order_number,
+        customerName: firstName(o.customer_name),
+        reason: e.cancelReason || undefined,
+        refundExpected: Number.isFinite(amt) && amt > 0,
+        refundAmount: Number.isFinite(amt) && amt > 0 ? amt : undefined,
+        refundMethod: e.refundMethod || undefined,
+      };
+    },
+  },
+  {
+    templateName: "order-cancelled-owner",
+    label: "Order cancelled (owner alert)",
+    description: "Notify the business inbox that an order was cancelled.",
+    needs: ["cancelReason"],
+    buildData: (o, e) => ({
+      orderNumber: o.order_number,
+      customerName: o.customer_name || undefined,
+      customerEmail: o.email || undefined,
+      fulfillment: o.fulfillment || undefined,
+      total: o.total ?? undefined,
+      reason: e.cancelReason || undefined,
+      cancelledBy: "admin",
+    }),
+  },
+  {
+    templateName: "refund-issued",
+    label: "Refund issued (customer)",
+    description: "Confirm a refund was sent to the customer.",
+    needs: ["refundAmount", "refundMethod", "refundPartial", "refundReason"],
+    buildData: (o, e) => {
+      const amt = parseFloat(e.refundAmount);
+      return {
+        orderNumber: o.order_number,
+        customerName: firstName(o.customer_name),
+        refundAmount: Number.isFinite(amt) ? amt : undefined,
+        refundMethod: e.refundMethod || undefined,
+        partial: e.refundPartial === "yes",
+        reason: e.refundReason || undefined,
+      };
+    },
+  },
+  {
+    templateName: "refund-issued-owner",
+    label: "Refund issued (owner alert)",
+    description: "Record a refund in the business inbox.",
+    needs: ["refundAmount", "refundMethod", "refundPartial", "refundReason"],
+    buildData: (o, e) => {
+      const amt = parseFloat(e.refundAmount);
+      return {
+        orderNumber: o.order_number,
+        customerName: o.customer_name || undefined,
+        customerEmail: o.email || undefined,
+        refundAmount: Number.isFinite(amt) ? amt : undefined,
+        refundMethod: e.refundMethod || undefined,
+        partial: e.refundPartial === "yes",
+        reason: e.refundReason || undefined,
+        issuedBy: "admin",
+      };
+    },
+  },
 ];
 
 const OrderEmails = () => {
@@ -96,6 +169,11 @@ const OrderEmails = () => {
     trackingNumber: "",
     trackingUrl: "",
     estimatedDelivery: "",
+    cancelReason: "",
+    refundAmount: "",
+    refundMethod: "",
+    refundPartial: "no",
+    refundReason: "",
   });
 
   const lookup = async (e: React.FormEvent) => {
@@ -130,21 +208,30 @@ const OrderEmails = () => {
 
   const send = async (opt: TemplateOption) => {
     if (!order?.email) {
-      toast.error("Order has no email on file.");
-      return;
+      // Owner-alert templates use a fixed `to:` on the template itself, so
+      // recipientEmail is only a formal requirement of the send function.
+      const isOwnerAlert = opt.templateName.endsWith("-owner");
+      if (!isOwnerAlert) {
+        toast.error("Order has no email on file.");
+        return;
+      }
     }
     setSending(opt.templateName);
     try {
       const { error } = await supabase.functions.invoke("send-transactional-email", {
         body: {
           templateName: opt.templateName,
-          recipientEmail: order.email,
+          recipientEmail: order.email || "owner@internal.local",
           idempotencyKey: `${opt.templateName}-${order.order_number ?? order.id}-${Date.now()}`,
           templateData: opt.buildData(order, extra),
         },
       });
       if (error) throw error;
-      toast.success(`${opt.label} email queued for ${order.email}`);
+      toast.success(
+        opt.templateName.endsWith("-owner")
+          ? `${opt.label} sent to business inbox`
+          : `${opt.label} email queued for ${order.email}`,
+      );
       setSent((s) => ({ ...s, [opt.templateName]: true }));
     } catch (err) {
       console.error(err);
