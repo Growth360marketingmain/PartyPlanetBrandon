@@ -33,7 +33,7 @@ const StripeCardForm = ({
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const confirmWooPayment = async (paymentIntentId: string) => {
+  const finalizeWooPayment = async (paymentIntentId: string) => {
     let lastError: unknown;
     for (let attempt = 1; attempt <= 3; attempt += 1) {
       const { error: confirmErr } = await supabase.functions.invoke("confirm-order-payment", {
@@ -48,7 +48,7 @@ const StripeCardForm = ({
       console.error(`[checkout] confirm-order-payment failed attempt ${attempt}`, confirmErr);
       if (attempt < 3) await wait(attempt * 900);
     }
-    throw lastError instanceof Error ? lastError : new Error("Order payment confirmation failed");
+    throw lastError instanceof Error ? lastError : new Error("Order payment finalization failed");
   };
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -66,13 +66,22 @@ const StripeCardForm = ({
     });
 
     if (confirmError || paymentIntent?.status !== "succeeded") {
+      const failedPaymentIntentId = paymentIntent?.id
+        ?? (confirmError as { payment_intent?: { id?: string } } | undefined)?.payment_intent?.id;
+      if (failedPaymentIntentId?.startsWith("pi_")) {
+        try {
+          await finalizeWooPayment(failedPaymentIntentId);
+        } catch (e) {
+          console.error("[checkout] failed-payment finalization threw", e);
+        }
+      }
       setError(confirmError.message ?? "Payment failed. Please try another card.");
       setProcessing(false);
       return;
     }
 
     try {
-      await confirmWooPayment(paymentIntent.id);
+      await finalizeWooPayment(paymentIntent.id);
     } catch (e) {
       console.error("[checkout] confirm-order-payment threw", e);
       setError(
