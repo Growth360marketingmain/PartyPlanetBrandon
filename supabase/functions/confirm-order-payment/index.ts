@@ -15,6 +15,31 @@ type Body = {
   environment: StripeEnv;
 };
 
+async function updateWooOrder(
+  orderId: number,
+  payload: Record<string, unknown>,
+  label: string,
+) {
+  const res = await wooFetch(`/orders/${orderId}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    console.error(`[confirm-order-payment] Woo ${label} update failed ${res.status}: ${text}`);
+    return { ok: false as const, response: json({ error: "Woo update failed", detail: text }, 502) };
+  }
+
+  return { ok: true as const, order: await res.json() };
+}
+
+function paymentFailureReason(intent: any) {
+  return intent?.last_payment_error?.message
+    ?? intent?.cancellation_reason
+    ?? `Payment status: ${intent?.status ?? "unknown"}`;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -29,12 +54,8 @@ Deno.serve(async (req) => {
     if (!piId.startsWith("pi_")) return json({ error: "Invalid paymentIntentId" }, 400);
     if (env !== "sandbox" && env !== "live") return json({ error: "Invalid environment" }, 400);
 
-    // Verify the PaymentIntent actually succeeded (server-side, via Stripe).
     const stripe = createStripeClient(env);
     const intent = await stripe.paymentIntents.retrieve(piId);
-    if (intent.status !== "succeeded") {
-      return json({ error: `Payment not succeeded (status: ${intent.status})` }, 409);
-    }
 
     // Confirm it belongs to this order (metadata was set on creation).
     const metaOrderId = String(intent.metadata?.woo_order_id ?? "");
@@ -42,25 +63,37 @@ Deno.serve(async (req) => {
       return json({ error: "PaymentIntent does not match order" }, 409);
     }
 
-    // Mark the Woo order as processing + paid + save Stripe txn id.
-    const res = await wooFetch(`/orders/${orderId}`, {
-      method: "PUT",
-      body: JSON.stringify({
+    if (intent.status === "succeeded") {
+      const updated = await updateWooOrder(orderId, {
         status: "processing",
         set_paid: true,
         transaction_id: piId,
         meta_data: [{ key: "_pp_stripe_payment_ref", value: piId }],
-      }),
-    });
-
-    if (!res.ok) {
-      const text = await res.text();
-      console.error(`[confirm-order-payment] Woo update failed ${res.status}: ${text}`);
-      return json({ error: "Woo update failed", detail: text }, 502);
+      }, "paid");
+      if (!updated.ok) return updated.response;
+      return json({ ok: true, paymentStatus: intent.status, status: updated.order?.status ?? "processing" });
     }
 
-    const order = await res.json();
-    return json({ ok: true, status: order?.status ?? "processing" });
+    const shouldFailOrder =
+      intent.status === "requires_payment_method"
+      || intent.status === "canceled"
+      || Boolean(intent.last_payment_error);
+
+    if (shouldFailOrder) {
+      const reason = paymentFailureReason(intent);
+      const updated = await updateWooOrder(orderId, {
+        status: "failed",
+        set_paid: false,
+        meta_data: [
+          { key: "_pp_stripe_payment_ref", value: piId },
+          { key: "_pp_payment_failure_reason", value: reason },
+        ],
+      }, "failed");
+      if (!updated.ok) return updated.response;
+      return json({ ok: true, paymentStatus: intent.status, status: updated.order?.status ?? "failed" });
+    }
+
+    return json({ error: `Payment not finalized (status: ${intent.status})`, paymentStatus: intent.status }, 409);
   } catch (e) {
     console.error("[confirm-order-payment]", e);
     return json({ error: e instanceof Error ? e.message : "Confirm failed" }, 500);
