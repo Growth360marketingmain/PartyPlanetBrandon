@@ -2973,13 +2973,6 @@ export type Database = {
       apply_product_overrides: { Args: { _woo_id: number }; Returns: undefined }
       classify_all_products: { Args: never; Returns: number }
       classify_product: { Args: { _woo_id: number }; Returns: undefined }
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
       log_unmapped: {
         Args: {
           _kind: string
