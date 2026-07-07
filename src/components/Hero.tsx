@@ -101,7 +101,7 @@ const Hero = () => {
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
               href="/shop/themes-occasions"
-              label="Shop Back to School party supplies and balloons"
+              label="Shop Back to School"
               cta="Shop Back to School"
               backgroundClass="bg-[#0d3b2e]"
             >
@@ -122,7 +122,7 @@ const Hero = () => {
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
               href="/balloon-book"
-              label="Shop balloon bouquets"
+              label="Build a bouquet"
               cta="Build a bouquet"
               backgroundClass="bg-[#f1e7d6]"
               delayClass="[animation-delay:120ms]"
