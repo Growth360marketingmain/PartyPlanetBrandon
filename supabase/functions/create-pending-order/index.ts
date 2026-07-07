@@ -158,10 +158,40 @@ Deno.serve(async (req) => {
       meta_data,
     };
 
-    const order = await wooJson<any>("/orders", {
+    let order = await wooJson<any>("/orders", {
       method: "POST",
       body: JSON.stringify(orderPayload),
     });
+
+    // Guard against WooCommerce recalculating the total DOWN (e.g. tax rules
+    // dropping the sales tax we already showed the shopper). We must never
+    // charge less than the total the customer confirmed at checkout —
+    // otherwise the store loses money on every order. If Woo comes back
+    // lower than the expected total, add a reconciling fee_line so the
+    // Woo record matches what Stripe will charge.
+    const expectedCents = Math.max(0, Math.floor(Number(body.expectedTotalCents ?? 0)));
+    if (expectedCents > 0) {
+      const wooCents = dollarsToCents(order.total);
+      const diffCents = expectedCents - wooCents;
+      if (diffCents >= 1) {
+        try {
+          order = await wooJson<any>(`/orders/${order.id}`, {
+            method: "PUT",
+            body: JSON.stringify({
+              fee_lines: [
+                {
+                  name: "Tax & fees adjustment",
+                  total: (diffCents / 100).toFixed(2),
+                  tax_status: "none",
+                },
+              ],
+            }),
+          });
+        } catch (e) {
+          console.error("[create-pending-order] fee reconciliation failed", e);
+        }
+      }
+    }
 
     // Mirror the order locally so the storefront can show it immediately
     // (webhooks will keep it in sync afterwards).
