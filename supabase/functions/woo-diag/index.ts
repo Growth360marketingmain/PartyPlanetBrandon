@@ -1,6 +1,8 @@
 // Diagnostic: probes the WordPress REST endpoint both directly and via the
 // Lovable connector gateway, so we can see exactly why product sync is
 // returning HTML instead of JSON.
+import { requireAdmin } from "../_shared/adminAuth.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -43,6 +45,9 @@ async function probe(label: string, url: string, headers: Record<string, string>
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const auth = await requireAdmin(req, corsHeaders);
+  if (auth instanceof Response) return auth;
 
   const storeUrl = Deno.env.get("WOO_STORE_URL") ?? "";
   const origin = getStoreOrigin(storeUrl);
