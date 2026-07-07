@@ -167,7 +167,7 @@ const Contact = () => {
             <InfoCard
               icon={<Phone className="h-4 w-4" />}
               accent="bg-[#ff5b8a]"
-              label="Call or text"
+              label="CALL"
               value="(813) 324-7325"
               href="tel:8133247325"
             />
