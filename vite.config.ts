@@ -37,17 +37,9 @@ export default defineConfig(({ mode }) => ({
       output: {
         manualChunks(id) {
           if (!id.includes("node_modules")) return;
-          if (id.includes("react-dom")) return "react-dom";
-          if (
-            id.includes("/react/") ||
-            id.includes("react-router") ||
-            id.includes("react-helmet-async") ||
-            id.includes("scheduler") ||
-            id.includes("use-sync-external-store")
-          )
-            return "react";
-          if (id.includes("@tanstack")) return "tanstack";
-          if (id.includes("@radix-ui")) return "radix";
+          // Keep React and anything that imports it at module init in the
+          // same chunk to avoid TDZ / undefined-React errors from Rollup
+          // splitting circular init graphs across chunks.
           if (id.includes("@supabase")) return "supabase";
           if (id.includes("lucide-react")) return "icons";
           if (id.includes("recharts") || id.includes("d3-")) return "charts";
