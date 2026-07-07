@@ -6,7 +6,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider, FulfillmentProvider } from "@/lib/woo";
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { invalidateProductCaches } from "@/lib/woo/useDbProducts";
 import { useRealtimeStorefront } from "@/lib/woo/useRealtimeProducts";
 import CartDrawer from "@/components/cart/CartDrawer";
@@ -53,11 +53,28 @@ const queryClient = new QueryClient({
 });
 
 const StorefrontRealtime = () => {
+  // Debounce realtime invalidations so a burst of product/category writes
+  // (e.g. a Woo sync updating many rows) doesn't refetch the entire query
+  // cache on every row change — that made the UI feel like it was
+  // constantly reloading.
+  const timer = useRef<number | null>(null);
   const onChange = useCallback(() => {
-    invalidateProductCaches();
-    queryClient.invalidateQueries();
-    // Nudge React tree to re-read from the cleared caches.
-    window.dispatchEvent(new Event("storefront:invalidate"));
+    if (timer.current !== null) return;
+    timer.current = window.setTimeout(() => {
+      timer.current = null;
+      invalidateProductCaches();
+      // Only refetch product/category queries instead of the whole cache.
+      queryClient.invalidateQueries({
+        predicate: (q) => {
+          const key = q.queryKey?.[0];
+          return typeof key === "string" && (key.startsWith("products") || key.startsWith("woo") || key.startsWith("category") || key.startsWith("categories"));
+        },
+      });
+      window.dispatchEvent(new Event("storefront:invalidate"));
+    }, 4000);
+  }, []);
+  useEffect(() => () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
   }, []);
   useRealtimeStorefront(onChange);
   return null;
