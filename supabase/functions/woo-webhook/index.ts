@@ -378,10 +378,19 @@ Deno.serve(async (req) => {
         const carrier = getMeta("_tracking_provider") ?? getMeta("pp_shipping_carrier");
         const trackingUrl = getMeta("_tracking_url") ?? getMeta("pp_tracking_url");
         const fulfillment = getMeta("pp_fulfillment");
+        // Read the previous DB row BEFORE upsert so we can detect status transitions
+        // and fire the matching customer/owner emails exactly once per change.
+        const { data: prevRow } = await supabase
+          .from("orders")
+          .select("status")
+          .eq("woo_order_id", orderId)
+          .maybeSingle();
+        const prevStatus = prevRow?.status ?? null;
+        const newStatus = String(order?.status ?? "pending");
         const row = {
           woo_order_id: orderId,
           order_number: String(order?.number ?? orderId),
-          status: String(order?.status ?? "pending"),
+          status: newStatus,
           payment_status: order?.date_paid ? "paid" : (order?.status === "failed" ? "failed" : null),
           fulfillment: fulfillment ? String(fulfillment) : null,
           email: order?.billing?.email ?? null,
@@ -404,6 +413,103 @@ Deno.serve(async (req) => {
         };
         await supabase.from("orders").upsert(row, { onConflict: "woo_order_id" });
         console.log(`[woo-webhook] order ${orderId} → status=${row.status}`);
+
+        // ---- Status-transition emails ----
+        // Only fire on an actual change (or on first sight of an order).
+        // Idempotency keys make Woo re-deliveries safe.
+        const firstName = (n: string | null | undefined) => (n ?? "").split(" ")[0] || undefined;
+        const customerEmail = row.email;
+        const custName = firstName(row.customer_name);
+        const orderNumber = row.order_number;
+
+        const sendEmail = async (templateName: string, recipient: string, data: Record<string, unknown>, key: string) => {
+          try {
+            const { error } = await supabase.functions.invoke("send-transactional-email", {
+              body: {
+                templateName,
+                recipientEmail: recipient,
+                idempotencyKey: key,
+                templateData: data,
+              },
+            });
+            if (error) console.error(`[woo-webhook] ${templateName} send failed:`, error);
+          } catch (e) {
+            console.error(`[woo-webhook] ${templateName} invoke threw:`, e);
+          }
+        };
+
+        // First time we see this order (e.g. placed directly in Woo, not via our storefront)
+        // → send order-confirmation + new-order-owner. Skip pending/failed/checkout-draft/cancelled
+        // so we don't email for abandoned carts or already-cancelled orders.
+        const meaningful = ["processing", "on-hold", "completed", "ready-for-pickup"];
+        if (!prevRow && customerEmail && meaningful.includes(newStatus)) {
+          await sendEmail("order-confirmation", customerEmail, {
+            orderNumber,
+            customerName: custName,
+            total: row.total,
+            fulfillment: row.fulfillment ?? undefined,
+          }, `order-confirmation-${orderId}`);
+          await sendEmail("new-order-owner", "owner@internal.local", {
+            orderNumber,
+            customerName: row.customer_name ?? undefined,
+            customerEmail: customerEmail ?? undefined,
+            fulfillment: row.fulfillment ?? undefined,
+            total: row.total,
+          }, `new-order-owner-${orderId}`);
+        }
+
+        // Status transitions
+        if (prevStatus && prevStatus !== newStatus && customerEmail) {
+          if (newStatus === "completed") {
+            await sendEmail("order-completed", customerEmail, {
+              orderNumber,
+              customerName: custName,
+            }, `status-${orderId}-completed`);
+          } else if (newStatus === "ready-for-pickup") {
+            await sendEmail("pickup-ready", customerEmail, {
+              orderNumber,
+              customerName: custName,
+            }, `status-${orderId}-ready-for-pickup`);
+          } else if (newStatus === "cancelled") {
+            await sendEmail("order-cancelled", customerEmail, {
+              orderNumber,
+              customerName: custName,
+              reason: "Your order was cancelled. If this was unexpected, please contact us.",
+              refundExpected: !!order?.date_paid,
+              refundAmount: order?.date_paid ? row.total : undefined,
+              refundMethod: order?.payment_method_title || undefined,
+            }, `status-${orderId}-cancelled`);
+            await sendEmail("order-cancelled-owner", "owner@internal.local", {
+              orderNumber,
+              customerName: row.customer_name ?? undefined,
+              customerEmail: customerEmail ?? undefined,
+              fulfillment: row.fulfillment ?? undefined,
+              total: row.total,
+              reason: "Cancelled in WooCommerce.",
+              cancelledBy: "admin",
+            }, `status-${orderId}-cancelled-owner`);
+          } else if (newStatus === "refunded") {
+            const refundTotal = Math.abs(Number(order?.total ?? row.total) || 0);
+            await sendEmail("refund-issued", customerEmail, {
+              orderNumber,
+              customerName: custName,
+              refundAmount: refundTotal || undefined,
+              refundMethod: order?.payment_method_title || undefined,
+              partial: false,
+              reason: "Refund processed for your order.",
+            }, `status-${orderId}-refunded`);
+            await sendEmail("refund-issued-owner", "owner@internal.local", {
+              orderNumber,
+              customerName: row.customer_name ?? undefined,
+              customerEmail: customerEmail ?? undefined,
+              refundAmount: refundTotal || undefined,
+              refundMethod: order?.payment_method_title || undefined,
+              partial: false,
+              reason: "Refunded in WooCommerce.",
+              issuedBy: "admin",
+            }, `status-${orderId}-refunded-owner`);
+          }
+        }
       }
     }
 
