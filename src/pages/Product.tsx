@@ -979,7 +979,13 @@ const Product = () => {
                     type="button"
                     onClick={() => {
                       if (ctaDisabled) return;
-                      handleAdd();
+                      const ok = handleAdd();
+                      if (!ok) return;
+                      // Close the cart drawer (in case the desktop
+                      // add-to-cart flow auto-opened it) and jump straight
+                      // to checkout in the same tick so the just-added line
+                      // — with its correct quantity and price — is what the
+                      // shopper sees on the checkout page.
                       closeCart();
                       navigate("/checkout");
                     }}
