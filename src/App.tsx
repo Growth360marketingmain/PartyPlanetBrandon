@@ -31,6 +31,7 @@ import Returns from "./pages/Returns.tsx";
 import Delivery from "./pages/Delivery.tsx";
 import CookieSettings from "./pages/CookieSettings.tsx";
 import FAQs from "./pages/FAQs.tsx";
+import Unsubscribe from "./pages/Unsubscribe.tsx";
 import AdminAudit from "./pages/admin/Audit.tsx";
 import AdminClassification from "./pages/admin/Classification.tsx";
 import AdminVirtualGroups from "./pages/admin/VirtualGroups.tsx";
@@ -40,6 +41,7 @@ import AdminWooSetup from "./pages/admin/WooSetup.tsx";
 import AdminSyncStatus from "./pages/admin/SyncStatus.tsx";
 import AdminCategoryCoverage from "./pages/admin/CategoryCoverage.tsx";
 import AdminWebhookSecret from "./pages/admin/WebhookSecret.tsx";
+import AdminOrderEmails from "./pages/admin/OrderEmails.tsx";
 import RequireAdmin from "./components/admin/RequireAdmin";
 
 // Single QueryClient — also powers the WooGraphQL data layer in src/lib/woo.
