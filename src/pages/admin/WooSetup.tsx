@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-import { CheckCircle2, XCircle, Loader2, Copy } from "lucide-react";
+import { CheckCircle2, XCircle, Loader2, Copy, Stethoscope } from "lucide-react";
 import { toast } from "sonner";
 
 type TestResult =
@@ -17,6 +17,24 @@ export default function WooSetup() {
   const [consumerSecret, setConsumerSecret] = useState("");
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState<TestResult | null>(null);
+  const [diagRunning, setDiagRunning] = useState(false);
+  const [diag, setDiag] = useState<any | null>(null);
+
+  const runDiagnostics = async () => {
+    setDiagRunning(true);
+    setDiag(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("woo-diag", { body: {} });
+      if (error) throw error;
+      setDiag(data);
+      toast.success("Diagnostics complete");
+    } catch (e: any) {
+      setDiag({ error: e?.message ?? String(e) });
+      toast.error("Diagnostics failed");
+    } finally {
+      setDiagRunning(false);
+    }
+  };
 
   const test = async () => {
     setTesting(true);
@@ -49,6 +67,27 @@ export default function WooSetup() {
           Paste your live WooCommerce REST API credentials below. We'll test the connection before you switch the site over.
         </p>
       </header>
+
+      <Card className="p-6 space-y-3">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="font-semibold flex items-center gap-2">
+              <Stethoscope className="h-4 w-4" /> Live diagnostics
+            </h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Probes WooCommerce REST both directly and via the Lovable connector gateway using the saved secrets.
+            </p>
+          </div>
+          <Button onClick={runDiagnostics} disabled={diagRunning}>
+            {diagRunning ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Running…</> : "Run diagnostics"}
+          </Button>
+        </div>
+        {diag && (
+          <pre className="text-xs bg-muted/40 border rounded-md p-3 max-h-80 overflow-auto whitespace-pre-wrap break-all font-mono">
+            {JSON.stringify(diag, null, 2)}
+          </pre>
+        )}
+      </Card>
 
       <Card className="p-6 space-y-4">
         <h2 className="font-semibold">Step 1 — Test credentials</h2>
