@@ -37,7 +37,7 @@ export const template = {
   component: NewContactOwnerEmail,
   subject: (d: Props) => `New contact form: ${d?.name ?? 'visitor'}`,
   displayName: 'Contact form notification (owner)',
-  to: Deno.env.get('OWNER_EMAIL') ?? 'info@partyplanetbrandon.com',
+  to: Deno.env.get('OWNER_EMAIL') ?? 'partyplanetbrandon@gmail.com',
   previewData: {
     name: 'Alex Rivera',
     email: 'alex@example.com',
