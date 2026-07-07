@@ -98,11 +98,11 @@ const FAQ_GROUPS: {
       {
         q: "What is your return policy?",
         plain:
-          "All balloon sales (latex, foil, inflated, and bouquets) are final. For other party supplies, unopened items in original condition may be returned within 7 days. See our full returns policy at /returns for details.",
+          "All balloon sales (latex, foil, inflated, and bouquets) are final. For other party supplies, unopened items in original condition may be returned within 10 days. See our full returns policy at /returns for details.",
         a: (
           <>
             All balloon sales (latex, foil, inflated, and bouquets) are final. For other party
-            supplies, unopened items in original condition may be returned within 7 days. See our{" "}
+            supplies, unopened items in original condition may be returned within 10 days. See our{" "}
             <Link to="/returns" className="font-semibold text-sage underline">
               full returns policy
             </Link>{" "}
