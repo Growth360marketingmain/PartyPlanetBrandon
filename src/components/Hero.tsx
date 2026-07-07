@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import heroBalloons from "@/assets/hero-balloons.jpg";
@@ -71,6 +71,24 @@ function HeroCard({
 const Hero = () => {
   const headingId = useId();
 
+  // Preload the LCP hero image as early as possible so it starts fetching
+  // before React renders the <img>. Uses a plain link tag appended to <head>
+  // to avoid pulling in a Helmet dependency for a single tag.
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const existing = document.querySelector<HTMLLinkElement>(
+      `link[rel="preload"][data-hero-lcp]`,
+    );
+    if (existing) return;
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "image";
+    link.href = heroBalloons;
+    link.fetchPriority = "high";
+    link.dataset.heroLcp = "1";
+    document.head.appendChild(link);
+  }, []);
+
   return (
     <section aria-labelledby={headingId} className="w-full bg-background">
       <h1 id={headingId} className="sr-only">
@@ -94,7 +112,7 @@ const Hero = () => {
                 muted
                 loop
                 playsInline
-                preload="auto"
+                preload="metadata"
                 className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
               />
             </HeroCard>

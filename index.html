@@ -18,13 +18,28 @@
     <meta name="author" content="Party Planet Brandon" />
     <meta name="google-site-verification" content="k-YzpVQbF7n4rz4QF4llNpYBuU9RaNL3KYZC0prjU4I" />
 
-    <!-- Premium typography: Fraunces for editorial display, Inter for UI body -->
+    <!-- Premium typography: Fraunces for editorial display, Inter for UI body.
+         Loaded non-render-blocking via the media=print swap trick so fonts
+         never delay first paint / LCP. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
     />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      />
+    </noscript>
 
     <!-- TODO: Update og:title to match your application name -->
     
