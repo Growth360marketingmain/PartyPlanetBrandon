@@ -1,55 +1,41 @@
 project_id = "reqbruiygikwbtduuxpw"
 
-[functions.woo-categories]
-verify_jwt = false
-
-[functions.products-list]
-verify_jwt = false
-
-[functions.woo-webhook]
-verify_jwt = false
-
-[functions.woo-sync]
-verify_jwt = false
-
-[functions.woo-sync-runner]
-verify_jwt = true
-
-[functions.category-facets]
-verify_jwt = false
-
-[functions.classification-audit]
-verify_jwt = false
-
-[functions.classification-apply]
-verify_jwt = false
-
-[functions.create-pending-order]
-verify_jwt = false
-
-[functions.payments-webhook]
-verify_jwt = false
-
-[functions.category-coverage-admin]
-verify_jwt = false
-
-[functions.mcp]
-verify_jwt = false
-
-[functions.woo-refresh-product]
-verify_jwt = false
-
-[functions.process-email-queue]
-verify_jwt = true
-
-[functions.send-transactional-email]
-verify_jwt = true
-
-[functions.preview-transactional-email]
-verify_jwt = false
-
-[functions.handle-email-unsubscribe]
-verify_jwt = false
-
-[functions.handle-email-suppression]
-verify_jwt = false
+[functions]
+  [functions.auth-email-hook]
+    verify_jwt = false
+  [functions.category-coverage-admin]
+    verify_jwt = false
+  [functions.category-facets]
+    verify_jwt = false
+  [functions.classification-apply]
+    verify_jwt = false
+  [functions.classification-audit]
+    verify_jwt = false
+  [functions.create-pending-order]
+    verify_jwt = false
+  [functions.handle-email-suppression]
+    verify_jwt = false
+  [functions.handle-email-unsubscribe]
+    verify_jwt = false
+  [functions.mcp]
+    verify_jwt = false
+  [functions.payments-webhook]
+    verify_jwt = false
+  [functions.preview-transactional-email]
+    verify_jwt = false
+  [functions.process-email-queue]
+    verify_jwt = true
+  [functions.products-list]
+    verify_jwt = false
+  [functions.send-transactional-email]
+    verify_jwt = true
+  [functions.woo-categories]
+    verify_jwt = false
+  [functions.woo-refresh-product]
+    verify_jwt = false
+  [functions.woo-sync]
+    verify_jwt = false
+  [functions.woo-sync-runner]
+    verify_jwt = true
+  [functions.woo-webhook]
+    verify_jwt = false
