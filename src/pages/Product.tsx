@@ -34,6 +34,7 @@ import InflationSelector, { type InflationChoice } from "@/components/shop/pdp/I
 import StockBadge from "@/components/shop/StockBadge";
 import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
+import { supabase } from "@/integrations/supabase/client";
 import NotFound from "./NotFound";
 import VisualBouquetBuilder from "@/components/shop/pdp/VisualBouquetBuilder";
 import SteppedBouquetBuilder, {
