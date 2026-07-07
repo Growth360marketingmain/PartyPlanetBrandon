@@ -350,7 +350,14 @@ Deno.serve(async (req) => {
       if (topic === "order.deleted" && orderId) {
         await supabase.from("orders").delete().eq("woo_order_id", orderId);
       } else if (orderId) {
-        const shippingMeta = Array.isArray(payload?.meta_data) ? payload.meta_data : [];
+        // Re-fetch the canonical order — Woo webhook bodies often lag or are partial.
+        let order: any = payload;
+        try {
+          order = await wooReadJson<any>(`/orders/${orderId}`);
+        } catch (e) {
+          console.warn(`[woo-webhook] order refetch failed, using webhook body: ${(e as Error).message}`);
+        }
+        const shippingMeta = Array.isArray(order?.meta_data) ? order.meta_data : [];
         const getMeta = (k: string) =>
           shippingMeta.find((m: any) => m?.key === k)?.value ?? null;
         const tracking = getMeta("_tracking_number") ?? getMeta("pp_tracking_number");
@@ -359,27 +366,27 @@ Deno.serve(async (req) => {
         const fulfillment = getMeta("pp_fulfillment");
         const row = {
           woo_order_id: orderId,
-          order_number: String(payload?.number ?? orderId),
-          status: String(payload?.status ?? "pending"),
-          payment_status: payload?.date_paid ? "paid" : (payload?.status === "failed" ? "failed" : null),
+          order_number: String(order?.number ?? orderId),
+          status: String(order?.status ?? "pending"),
+          payment_status: order?.date_paid ? "paid" : (order?.status === "failed" ? "failed" : null),
           fulfillment: fulfillment ? String(fulfillment) : null,
-          email: payload?.billing?.email ?? null,
-          customer_name: [payload?.billing?.first_name, payload?.billing?.last_name].filter(Boolean).join(" ") || null,
-          currency: String(payload?.currency ?? "USD"),
-          subtotal: num(payload?.subtotal) ?? (num(payload?.total) != null && num(payload?.total_tax) != null && num(payload?.shipping_total) != null
-            ? (num(payload?.total)! - (num(payload?.total_tax) ?? 0) - (num(payload?.shipping_total) ?? 0) + (num(payload?.discount_total) ?? 0))
+          email: order?.billing?.email ?? null,
+          customer_name: [order?.billing?.first_name, order?.billing?.last_name].filter(Boolean).join(" ") || null,
+          currency: String(order?.currency ?? "USD"),
+          subtotal: num(order?.subtotal) ?? (num(order?.total) != null && num(order?.total_tax) != null && num(order?.shipping_total) != null
+            ? (num(order?.total)! - (num(order?.total_tax) ?? 0) - (num(order?.shipping_total) ?? 0) + (num(order?.discount_total) ?? 0))
             : 0),
-          discount_total: num(payload?.discount_total) ?? 0,
-          shipping_total: num(payload?.shipping_total) ?? 0,
-          tax_total: num(payload?.total_tax) ?? 0,
-          total: num(payload?.total) ?? 0,
-          transaction_id: payload?.transaction_id || null,
-          date_paid: payload?.date_paid ? new Date(payload.date_paid).toISOString() : null,
-          date_completed: payload?.date_completed ? new Date(payload.date_completed).toISOString() : null,
+          discount_total: num(order?.discount_total) ?? 0,
+          shipping_total: num(order?.shipping_total) ?? 0,
+          tax_total: num(order?.total_tax) ?? 0,
+          total: num(order?.total) ?? 0,
+          transaction_id: order?.transaction_id || null,
+          date_paid: order?.date_paid ? new Date(order.date_paid).toISOString() : null,
+          date_completed: order?.date_completed ? new Date(order.date_completed).toISOString() : null,
           shipping_carrier: carrier ? String(carrier) : null,
           shipping_tracking: tracking ? String(tracking) : null,
           tracking_url: trackingUrl ? String(trackingUrl) : null,
-          meta: { line_items: payload?.line_items ?? [], shipping_lines: payload?.shipping_lines ?? [] },
+          meta: { line_items: order?.line_items ?? [], shipping_lines: order?.shipping_lines ?? [] },
         };
         await supabase.from("orders").upsert(row, { onConflict: "woo_order_id" });
         console.log(`[woo-webhook] order ${orderId} → status=${row.status}`);
