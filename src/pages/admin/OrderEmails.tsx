@@ -351,6 +351,16 @@ const fieldPlaceholder = (field: keyof ExtraFields): string => {
       return "Tracking URL";
     case "estimatedDelivery":
       return "Estimated delivery (e.g. Tue, Jul 15)";
+    case "cancelReason":
+      return "Cancellation reason (e.g. Out of stock)";
+    case "refundAmount":
+      return "Refund amount (e.g. 48.15)";
+    case "refundMethod":
+      return "Refund method (e.g. original card)";
+    case "refundPartial":
+      return "Partial refund? yes / no";
+    case "refundReason":
+      return "Refund reason (optional)";
   }
 };
 
