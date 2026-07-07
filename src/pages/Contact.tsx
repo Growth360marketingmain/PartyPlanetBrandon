@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const HOURS = [
   { day: "Monday – Friday", time: "10:00 AM – 7:00 PM" },
-  { day: "Saturday", time: "10:00 AM – 6:00 PM" },
+  { day: "Saturday", time: "10:00 AM – 7:00 PM" },
   { day: "Sunday", time: "11:00 AM – 4:00 PM" },
 ];
 

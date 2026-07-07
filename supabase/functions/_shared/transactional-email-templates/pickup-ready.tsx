@@ -28,7 +28,7 @@ const PickupReadyEmail = (props: Props) => (
       {props.storeAddress ?? '939 Oakfield Dr, Brandon, FL 33511'}
       <br />
       <span style={{ color: '#64748b' }}>
-        {props.storeHours ?? 'Mon–Fri 10a–7p · Sat 10a–6p · Sun 11a–4p'}
+        {props.storeHours ?? 'Mon–Fri 10a–7p · Sat 10a–7p · Sun 11a–4p'}
       </span>
     </div>
     <Text style={styles.p}>Please bring your order number and a photo ID. See you soon!</Text>
