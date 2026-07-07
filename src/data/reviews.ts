@@ -20,7 +20,8 @@ export type Review = {
 export const reviewsAggregate = {
   rating: 4.9,
   count: 187,
-  profileUrl: "https://share.google/iQBXiExCxXJej4ihd",
+  profileUrl:
+    "https://www.google.com/maps/place/?q=place_id:ChIJMzmWV7vNwogRoC37byGXXLs",
 };
 
 export const reviews: Review[] = [

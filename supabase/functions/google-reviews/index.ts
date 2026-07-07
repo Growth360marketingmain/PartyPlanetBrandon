@@ -60,7 +60,9 @@ Deno.serve(async (req) => {
       aggregate: {
         rating: data.rating ?? 0,
         count: data.userRatingCount ?? 0,
-        profileUrl: data.googleMapsUri ?? 'https://share.google/iQBXiExCxXJej4ihd',
+        profileUrl:
+          data.googleMapsUri ??
+          `https://www.google.com/maps/place/?q=place_id:${PLACE_ID}`,
       },
       reviews: (data.reviews ?? [])
         .filter((r) => (r.text?.text ?? r.originalText?.text ?? '').length > 0)
