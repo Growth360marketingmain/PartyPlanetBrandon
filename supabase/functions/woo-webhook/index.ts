@@ -382,10 +382,11 @@ Deno.serve(async (req) => {
         // and fire the matching customer/owner emails exactly once per change.
         const { data: prevRow } = await supabase
           .from("orders")
-          .select("status")
+          .select("status, shipping_tracking, shipping_carrier, tracking_url")
           .eq("woo_order_id", orderId)
           .maybeSingle();
         const prevStatus = prevRow?.status ?? null;
+        const prevTracking = prevRow?.shipping_tracking ?? null;
         const newStatus = String(order?.status ?? "pending");
         const row = {
           woo_order_id: orderId,
@@ -470,6 +471,14 @@ Deno.serve(async (req) => {
               orderNumber,
               customerName: custName,
             }, `status-${orderId}-ready-for-pickup`);
+          } else if (newStatus === "shipped") {
+            await sendEmail("order-shipped", customerEmail, {
+              orderNumber,
+              customerName: custName,
+              carrier: row.shipping_carrier ?? undefined,
+              trackingNumber: row.shipping_tracking ?? undefined,
+              trackingUrl: row.tracking_url ?? undefined,
+            }, `status-${orderId}-shipped`);
           } else if (newStatus === "cancelled") {
             await sendEmail("order-cancelled", customerEmail, {
               orderNumber,
@@ -509,6 +518,25 @@ Deno.serve(async (req) => {
               issuedBy: "admin",
             }, `status-${orderId}-refunded-owner`);
           }
+        }
+
+        // Tracking-added trigger: if a shipping tracking number was newly added
+        // (or changed) — regardless of status transition — send order-shipped
+        // so customers get a "your order shipped" email even when the store
+        // marks the order "completed" with tracking rather than using a
+        // custom "shipped" status.
+        if (
+          customerEmail &&
+          row.shipping_tracking &&
+          row.shipping_tracking !== prevTracking
+        ) {
+          await sendEmail("order-shipped", customerEmail, {
+            orderNumber,
+            customerName: custName,
+            carrier: row.shipping_carrier ?? undefined,
+            trackingNumber: row.shipping_tracking ?? undefined,
+            trackingUrl: row.tracking_url ?? undefined,
+          }, `tracking-${orderId}-${row.shipping_tracking}`);
         }
       }
     }
