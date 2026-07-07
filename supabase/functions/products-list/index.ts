@@ -259,7 +259,9 @@ Deno.serve(async (req) => {
   const search = (params.get("search") || "").trim();
   const sort = params.get("sort") || "popular"; // popular | newest | price_asc | price_desc
   const page = Math.max(1, parseInt(params.get("page") || "1", 10));
-  const perPage = Math.min(200, Math.max(1, parseInt(params.get("per_page") || "18", 10)));
+  // Cap per_page conservatively — 200-row pages were amplifying the wide
+  // SELECT list and pushing the query past statement_timeout under load.
+  const perPage = Math.min(60, Math.max(1, parseInt(params.get("per_page") || "18", 10)));
   const refresh = params.get("refresh") === "1";
 
   // Dynamic facet filters (multi-value array-overlap or scalar in())
@@ -341,16 +343,19 @@ Deno.serve(async (req) => {
     // maps to a row in `category_slug_overrides`, we apply its clean
     // taxonomy filters on top of (or instead of) the Woo slug match.
     let slugOverride: any = null;
-    if (category) {
-      const { data: ov } = await supabase
-        .from("category_slug_overrides")
-        .select("*")
-        .eq("url_slug", category)
-        .eq("enabled", true)
-        .maybeSingle();
-      if (ov) slugOverride = ov;
-    }
+    // Parallelize the slug-override lookup with the primary category
+    // resolution — they only depend on the URL slug and are independent.
+    const slugOverridePromise = category
+      ? supabase
+          .from("category_slug_overrides")
+          .select("*")
+          .eq("url_slug", category)
+          .eq("enabled", true)
+          .maybeSingle()
+          .then((r) => r.data)
+      : Promise.resolve(null);
     if (categoriesList.length) {
+      slugOverride = await slugOverridePromise;
       // Multi-category roll-up. Expand each to include descendants when requested.
       const set = new Set<string>(categoriesList);
       if (includeChildren) {
@@ -369,11 +374,16 @@ Deno.serve(async (req) => {
       }
       slugFilter = Array.from(set);
     } else if (category) {
-      const { data: cat, error: cErr } = await supabase
-        .from("woo_categories")
-        .select("id,slug,name,product_count,descendant_product_count")
-        .eq("slug", category)
-        .maybeSingle();
+      const [catRes, ov] = await Promise.all([
+        supabase
+          .from("woo_categories")
+          .select("id,slug,name,product_count,descendant_product_count")
+          .eq("slug", category)
+          .maybeSingle(),
+        slugOverridePromise,
+      ]);
+      slugOverride = ov;
+      const { data: cat, error: cErr } = catRes;
       if (cErr) throw cErr;
       if (cat) {
         resolvedCategory = cat;
@@ -406,6 +416,8 @@ Deno.serve(async (req) => {
           return json(200, empty);
         }
       }
+    } else {
+      slugOverride = await slugOverridePromise;
     }
 
     // Approved cross-category assignments. When the shopper opens a single
@@ -413,7 +425,8 @@ Deno.serve(async (req) => {
     // for it via product_category_assignments (the cleanup layer's way of
     // filling sparse categories without touching Woo).
     let assignedWooIds: number[] = [];
-    if (resolvedCategory) {
+    const assignedWooIdsPromise: Promise<number[]> = (async () => {
+      if (!resolvedCategory) return [];
       const catIds = [resolvedCategory.id];
       if (includeChildren) {
         const { data: descIds } = await supabase
@@ -427,10 +440,10 @@ Deno.serve(async (req) => {
         .select("woo_product_id")
         .in("category_id", catIds)
         .eq("approved", true);
-      if (assigns?.length) {
-        assignedWooIds = Array.from(new Set(assigns.map((a) => Number(a.woo_product_id))));
-      }
-    }
+      return assigns?.length
+        ? Array.from(new Set(assigns.map((a) => Number(a.woo_product_id))))
+        : [];
+    })();
 
     // If the requested category itself is a hidden builder category, return
     // empty — these only exist for the bouquet builder pool.
@@ -457,7 +470,13 @@ Deno.serve(async (req) => {
     let virtualRows: any[] = [];
     let hiddenWooIds: number[] = [];
     try {
-      const groups = await fetchApprovedVirtualGroups(supabase, slugFilter);
+      // Run virtual-group lookup and the cross-category assignment lookup
+      // in parallel — they're independent and both feed the main query.
+      const [groups, assigned] = await Promise.all([
+        fetchApprovedVirtualGroups(supabase, slugFilter),
+        assignedWooIdsPromise,
+      ]);
+      assignedWooIds = assigned;
       virtualRows = groups.map(virtualGroupToListRow);
       const ids = new Set<number>();
       for (const g of groups) {
@@ -468,6 +487,7 @@ Deno.serve(async (req) => {
       hiddenWooIds = Array.from(ids);
     } catch (e) {
       console.warn("[products-list] virtual group lookup failed", e);
+      try { assignedWooIds = await assignedWooIdsPromise; } catch { /* noop */ }
     }
 
     const departmentKey = category && DEPARTMENT_MAP[category];
