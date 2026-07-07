@@ -611,6 +611,25 @@ const Checkout = () => {
     return () => window.clearInterval(interval);
   }, [form.deliveryDate, quoteValid, isPickup, loadSlots]);
 
+  // Same-day pickup: clear a selected pickup time if enough time has
+  // passed that it now falls inside the store's prep lead window.
+  // Re-check every minute so a shopper who idles past the cutoff sees
+  // the selection drop instead of submitting an impossible time.
+  useEffect(() => {
+    if (!isPickup) return;
+    const check = () => {
+      const { todayISO: storeToday, currentHour } = storeNow();
+      if (form.pickupDate !== storeToday || !form.pickupTime) return;
+      const slotHour = parsePickupHour(form.pickupTime);
+      if (Number.isFinite(slotHour) && slotHour < currentHour + PICKUP_LEAD_HOURS) {
+        setForm((f) => ({ ...f, pickupTime: "" }));
+      }
+    };
+    check();
+    const interval = window.setInterval(check, 60_000);
+    return () => window.clearInterval(interval);
+  }, [isPickup, form.pickupDate, form.pickupTime]);
+
   const applyCoupon = async () => {
     const code = promoInput.trim();
     setPromoError(null);
