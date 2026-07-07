@@ -31,6 +31,7 @@ import Returns from "./pages/Returns.tsx";
 import Delivery from "./pages/Delivery.tsx";
 import CookieSettings from "./pages/CookieSettings.tsx";
 import FAQs from "./pages/FAQs.tsx";
+import Unsubscribe from "./pages/Unsubscribe.tsx";
 import AdminAudit from "./pages/admin/Audit.tsx";
 import AdminClassification from "./pages/admin/Classification.tsx";
 import AdminVirtualGroups from "./pages/admin/VirtualGroups.tsx";
@@ -40,6 +41,7 @@ import AdminWooSetup from "./pages/admin/WooSetup.tsx";
 import AdminSyncStatus from "./pages/admin/SyncStatus.tsx";
 import AdminCategoryCoverage from "./pages/admin/CategoryCoverage.tsx";
 import AdminWebhookSecret from "./pages/admin/WebhookSecret.tsx";
+import AdminOrderEmails from "./pages/admin/OrderEmails.tsx";
 import RequireAdmin from "./components/admin/RequireAdmin";
 
 // Single QueryClient — also powers the WooGraphQL data layer in src/lib/woo.
@@ -112,6 +114,7 @@ const App = () => (
             <Route path="/delivery" element={<Delivery />} />
             <Route path="/cookies" element={<CookieSettings />} />
             <Route path="/faqs" element={<FAQs />} />
+            <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/admin/audit" element={<RequireAdmin><AdminAudit /></RequireAdmin>} />
             <Route path="/admin/classification" element={<RequireAdmin><AdminClassification /></RequireAdmin>} />
             <Route path="/admin/virtual-groups" element={<RequireAdmin><AdminVirtualGroups /></RequireAdmin>} />
@@ -121,6 +124,7 @@ const App = () => (
             <Route path="/admin/sync-status" element={<RequireAdmin><AdminSyncStatus /></RequireAdmin>} />
             <Route path="/admin/category-coverage" element={<RequireAdmin><AdminCategoryCoverage /></RequireAdmin>} />
             <Route path="/admin/webhook-secret" element={<RequireAdmin><AdminWebhookSecret /></RequireAdmin>} />
+            <Route path="/admin/order-emails" element={<RequireAdmin><AdminOrderEmails /></RequireAdmin>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
