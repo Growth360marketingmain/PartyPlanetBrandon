@@ -120,12 +120,35 @@ async function fetchWooSinglePage(
     ...filters,
   });
   const { url, headers } = buildWooRequest(origin, resource, qs);
-  const res = await fetch(url, { headers });
-  const contentType = res.headers.get("content-type") ?? "";
-  const text = await res.text();
-  if (!res.ok) {
-    throw new Error(`Woo ${resource} page ${page} ${res.status}: ${text.slice(0, 300)}`);
+  // Retry transient upstream failures (503 / 502 / 504) with backoff so a
+  // brief WooCommerce hiccup mid-pagination doesn't abort the whole sync.
+  const TRANSIENT = new Set([502, 503, 504]);
+  let res: Response;
+  let text = "";
+  let contentType = "";
+  let lastStatus = 0;
+  const maxAttempts = 4;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      res = await fetch(url, { headers });
+    } catch (e) {
+      if (attempt === maxAttempts) throw e;
+      await new Promise((r) => setTimeout(r, attempt * 750));
+      continue;
+    }
+    contentType = res.headers.get("content-type") ?? "";
+    text = await res.text();
+    lastStatus = res.status;
+    if (res.ok) break;
+    if (!TRANSIENT.has(res.status) || attempt === maxAttempts) {
+      throw new Error(`Woo ${resource} page ${page} ${res.status}: ${text.slice(0, 300)}`);
+    }
+    console.warn(
+      `[woo-sync] transient ${res.status} on ${resource} page ${page}, retry ${attempt}/${maxAttempts - 1}`,
+    );
+    await new Promise((r) => setTimeout(r, attempt * 750));
   }
+  res = res!;
   if (!contentType.includes("application/json")) {
     throw new Error(`Woo ${resource} page ${page} non-JSON ct=${contentType || "none"}: ${text.slice(0, 300)}`);
   }
@@ -685,12 +708,24 @@ Deno.serve(async (req) => {
         }
         if (wooParentIds.length > 0) {
           // Remove stale variations no longer in Woo, then upsert current set.
-          const currentIds = variationRows.map((v) => v.woo_variation_id);
-          await supabase
+          // Compute the stale set in code — `NOT IN (huge list)` triggered
+          // Postgres statement timeouts on batches with many variations.
+          const currentSet = new Set<number>(
+            variationRows.map((v) => Number(v.woo_variation_id)),
+          );
+          const { data: existingRows } = await supabase
             .from("product_variations")
-            .delete()
-            .in("woo_product_id", wooParentIds)
-            .not("woo_variation_id", "in", `(${currentIds.length ? currentIds.join(",") : "0"})`);
+            .select("woo_variation_id")
+            .in("woo_product_id", wooParentIds);
+          const staleIds = (existingRows ?? [])
+            .map((r: any) => Number(r.woo_variation_id))
+            .filter((id) => !currentSet.has(id));
+          if (staleIds.length > 0) {
+            await supabase
+              .from("product_variations")
+              .delete()
+              .in("woo_variation_id", staleIds);
+          }
         }
         if (variationRows.length > 0) {
           const { error: vErr } = await supabase
