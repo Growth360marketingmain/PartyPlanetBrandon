@@ -461,11 +461,20 @@ Deno.serve(async (req) => {
           }
         };
 
-        // First time we see this order (e.g. placed directly in Woo, not via our storefront)
-        // → send order-confirmation + new-order-owner. Skip pending/failed/checkout-draft/cancelled
-        // so we don't email for abandoned carts or already-cancelled orders.
+        // Send order-confirmation + new-order-owner the first time this order
+        // becomes "meaningful" (payment cleared / placed as processing/on-hold
+        // / completed / ready-for-pickup). Covers two cases:
+        //   1. Orders placed directly in Woo (prevRow is null).
+        //   2. Storefront orders that create a pending row before payment;
+        //      when Stripe finalizes and Woo flips pending → processing,
+        //      the client may not reach OrderConfirmation.tsx (3DS redirect,
+        //      closed tab, async ACH). The idempotency key ensures only one
+        //      send per order even if the client also fires.
         const meaningful = ["processing", "on-hold", "completed", "ready-for-pickup"];
-        if (!prevRow && customerEmail && meaningful.includes(newStatus)) {
+        const prevWasMeaningful = prevStatus ? meaningful.includes(prevStatus) : false;
+        const shouldSendConfirmation =
+          customerEmail && meaningful.includes(newStatus) && !prevWasMeaningful;
+        if (shouldSendConfirmation) {
           await sendEmail("order-confirmation", customerEmail, {
             orderNumber,
             customerName: custName,
