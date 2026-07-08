@@ -175,16 +175,35 @@ Deno.serve(async (req) => {
         full_payload: v,
       };
     });
-    const ids = rows.map((r) => r.woo_variation_id).join(",");
-    await supabase.from("product_variations").delete()
-      .eq("woo_product_id", wooId).not("woo_variation_id", "in", `(${ids})`);
+    // Compute stale ids in code instead of `NOT IN (huge list)`; the latter
+    // caused Postgres statement timeouts on products with many variations.
+    const currentIds = new Set<number>(rows.map((r) => Number(r.woo_variation_id)));
+    const { data: existingRows } = await supabase
+      .from("product_variations")
+      .select("woo_variation_id")
+      .eq("woo_product_id", wooId);
+    const staleIds = (existingRows ?? [])
+      .map((r: any) => Number(r.woo_variation_id))
+      .filter((id) => !currentIds.has(id));
+    if (staleIds.length > 0) {
+      await supabase.from("product_variations").delete().in("woo_variation_id", staleIds);
+    }
     await supabase.from("product_variations").upsert(rows, { onConflict: "woo_variation_id" });
   } else {
     await supabase.from("product_variations").delete().eq("woo_product_id", wooId);
   }
 
-  // Recompute counts so category badges/facets reflect the fresh product state.
-  await supabase.rpc("recompute_category_counts").catch(() => {});
+  // Recompute category counts as a best-effort background task. Do NOT
+  // await it — the RPC scans the entire products table and often times out,
+  // which used to surface as 500s on this endpoint even though the refresh
+  // itself succeeded.
+  // @ts-ignore - EdgeRuntime is provided by the Supabase edge runtime.
+  if (typeof EdgeRuntime !== "undefined" && (EdgeRuntime as any)?.waitUntil) {
+    // @ts-ignore
+    (EdgeRuntime as any).waitUntil(
+      supabase.rpc("recompute_category_counts").then(() => {}, () => {}),
+    );
+  }
 
   return json(200, {
     ok: true,

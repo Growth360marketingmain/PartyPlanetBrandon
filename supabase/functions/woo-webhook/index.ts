@@ -224,11 +224,19 @@ async function syncProductVariations(supabase: any, wooProductId: number, produc
     };
   });
   const currentIds = rows.map((r) => r.woo_variation_id);
-  await supabase
+  // Compute stale ids in code — `NOT IN (huge list)` triggers Postgres
+  // statement timeouts on products with many variations.
+  const currentSet = new Set<number>(currentIds.map((n) => Number(n)));
+  const { data: existingRows } = await supabase
     .from("product_variations")
-    .delete()
-    .eq("woo_product_id", wooProductId)
-    .not("woo_variation_id", "in", `(${currentIds.join(",")})`);
+    .select("woo_variation_id")
+    .eq("woo_product_id", wooProductId);
+  const staleIds = (existingRows ?? [])
+    .map((r: any) => Number(r.woo_variation_id))
+    .filter((id) => !currentSet.has(id));
+  if (staleIds.length > 0) {
+    await supabase.from("product_variations").delete().in("woo_variation_id", staleIds);
+  }
   await supabase.from("product_variations").upsert(rows, { onConflict: "woo_variation_id" });
   return { variations, synced: rows.length };
 }
@@ -461,11 +469,20 @@ Deno.serve(async (req) => {
           }
         };
 
-        // First time we see this order (e.g. placed directly in Woo, not via our storefront)
-        // → send order-confirmation + new-order-owner. Skip pending/failed/checkout-draft/cancelled
-        // so we don't email for abandoned carts or already-cancelled orders.
+        // Send order-confirmation + new-order-owner the first time this order
+        // becomes "meaningful" (payment cleared / placed as processing/on-hold
+        // / completed / ready-for-pickup). Covers two cases:
+        //   1. Orders placed directly in Woo (prevRow is null).
+        //   2. Storefront orders that create a pending row before payment;
+        //      when Stripe finalizes and Woo flips pending → processing,
+        //      the client may not reach OrderConfirmation.tsx (3DS redirect,
+        //      closed tab, async ACH). The idempotency key ensures only one
+        //      send per order even if the client also fires.
         const meaningful = ["processing", "on-hold", "completed", "ready-for-pickup"];
-        if (!prevRow && customerEmail && meaningful.includes(newStatus)) {
+        const prevWasMeaningful = prevStatus ? meaningful.includes(prevStatus) : false;
+        const shouldSendConfirmation =
+          customerEmail && meaningful.includes(newStatus) && !prevWasMeaningful;
+        if (shouldSendConfirmation) {
           await sendEmail("order-confirmation", customerEmail, {
             orderNumber,
             customerName: custName,
