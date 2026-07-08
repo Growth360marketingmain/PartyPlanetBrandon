@@ -65,7 +65,11 @@ const StripeCardForm = ({
       redirect: "if_required",
     });
 
-    if (confirmError || paymentIntent?.status !== "succeeded") {
+    // ACH (`us_bank_account`) settles asynchronously — Stripe returns
+    // `processing` on a successful confirmation. Treat that as a success so
+    // the shopper gets a confirmation instead of a false "payment failed".
+    const okStatuses = new Set(["succeeded", "processing", "requires_capture"]);
+    if (confirmError || !paymentIntent || !okStatuses.has(paymentIntent.status)) {
       const failedPaymentIntentId = paymentIntent?.id
         ?? (confirmError as { payment_intent?: { id?: string } } | undefined)?.payment_intent?.id;
       if (failedPaymentIntentId?.startsWith("pi_")) {
@@ -80,15 +84,21 @@ const StripeCardForm = ({
       return;
     }
 
-    try {
-      await finalizeWooPayment(paymentIntent.id);
-    } catch (e) {
-      console.error("[checkout] confirm-order-payment threw", e);
-      setError(
-        "Your card was charged, but we couldn't finish marking the order paid. Please call the store before trying again.",
-      );
-      setProcessing(false);
-      return;
+    // For instant methods (card), mark the Woo order paid before redirecting.
+    // For ACH (`processing`), Stripe will finalize via webhook when the debit
+    // clears — we still send the shopper to the confirmation page so they
+    // get an email and a summary.
+    if (paymentIntent.status === "succeeded") {
+      try {
+        await finalizeWooPayment(paymentIntent.id);
+      } catch (e) {
+        console.error("[checkout] confirm-order-payment threw", e);
+        setError(
+          "Your card was charged, but we couldn't finish marking the order paid. Please call the store before trying again.",
+        );
+        setProcessing(false);
+        return;
+      }
     }
 
     window.location.assign(returnUrl);
