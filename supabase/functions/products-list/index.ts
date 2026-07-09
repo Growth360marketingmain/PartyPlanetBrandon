@@ -486,7 +486,8 @@ Deno.serve(async (req) => {
     const hasExtraFilters =
       featured || onSale || !!search ||
       minPrice != null || maxPrice != null ||
-      Object.keys(facetParams).length > 0;
+      Object.keys(facetParams).length > 0 ||
+      !!COSTUME_AUDIENCE_FILTERS[category];
     const hasTierScope = !!slugFilter?.some((s) => TIER_SLUGS.has(s));
     const countMode: "exact" | "planned" | undefined = (hasExtraFilters || hasTierScope) ? "exact" : undefined;
 
