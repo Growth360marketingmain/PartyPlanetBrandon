@@ -49,6 +49,32 @@ const DEPARTMENT_MAP: Record<string, string> = {
   "party-supplies": "Party Supplies",
 };
 
+// Costume subcategories (mens/womens/kids) are effectively empty in Woo — the
+// entire 1,100+ costume catalog sits directly on the parent "Costumes"
+// category. Route these URLs by scoping to the Costumes department and then
+// filtering by name/audience keywords so shoppers actually see products.
+const COSTUME_AUDIENCE_FILTERS: Record<
+  string,
+  { include: string; exclude?: string }
+> = {
+  "kids-costumes": {
+    include:
+      "\\y(kid|kids|child|children|childs|toddler|infant|baby|boy|boys|girl|girls|teen|youth|junior|jr)\\y",
+  },
+  "mens-costumes": {
+    include:
+      "\\y(men|mens|man|male|males|guy|guys|dad|father|husband|groom|king|prince|mr|sir|gentleman)\\y",
+    exclude:
+      "\\y(women|womens|woman|lady|ladies|female|girl|girls|kid|kids|child|children|childs|toddler|infant|baby)\\y",
+  },
+  "womens-costumes": {
+    include:
+      "\\y(women|womens|woman|lady|ladies|female|miss|mrs|queen|princess|bride|mom|mother|goddess|witch|nurse|flapper)\\y",
+    exclude:
+      "\\y(kid|kids|child|children|childs|toddler|infant|baby|girl|girls|boy|boys)\\y",
+  },
+};
+
 // Mapping from the existing `f_*` array facet keys to their normalized
 // scalar column on the storefront view. When a shopper picks a value we
 // match EITHER the legacy array column OR the clean column so coverage
@@ -460,7 +486,8 @@ Deno.serve(async (req) => {
     const hasExtraFilters =
       featured || onSale || !!search ||
       minPrice != null || maxPrice != null ||
-      Object.keys(facetParams).length > 0;
+      Object.keys(facetParams).length > 0 ||
+      !!COSTUME_AUDIENCE_FILTERS[category];
     const hasTierScope = !!slugFilter?.some((s) => TIER_SLUGS.has(s));
     const countMode: "exact" | "planned" | undefined = (hasExtraFilters || hasTierScope) ? "exact" : undefined;
 
@@ -491,6 +518,7 @@ Deno.serve(async (req) => {
     }
 
     const departmentKey = category && DEPARTMENT_MAP[category];
+  const costumeAudience = category ? COSTUME_AUDIENCE_FILTERS[category] : undefined;
     let q = supabase
       .from("v_storefront_products")
       .select(SELECT_FIELDS, countMode ? { count: countMode } : undefined)
@@ -505,6 +533,17 @@ Deno.serve(async (req) => {
     // legacy Woo slug filter entirely (Woo categorization is unreliable).
     if (departmentKey) {
       q = q.eq("clean_primary_category", departmentKey);
+      slugFilter = null;
+    }
+
+    // Costume audience routing: mens/womens/kids sub-URLs → scope to
+    // Costumes dept + name/audience keyword match.
+    if (costumeAudience) {
+      q = q.eq("clean_primary_category", "Costumes");
+      q = q.filter("name", "imatch", costumeAudience.include);
+      if (costumeAudience.exclude) {
+        q = q.not("name", "imatch", costumeAudience.exclude);
+      }
       slugFilter = null;
     }
 
