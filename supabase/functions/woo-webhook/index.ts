@@ -483,18 +483,72 @@ Deno.serve(async (req) => {
         const shouldSendConfirmation =
           customerEmail && meaningful.includes(newStatus) && !prevWasMeaningful;
         if (shouldSendConfirmation) {
-          await sendEmail("order-confirmation", customerEmail, {
+          // Build a rich payload so the email templates render items, dates,
+          // address, and price breakdown (not just the total).
+          const items = (Array.isArray(order?.line_items) ? order.line_items : []).map(
+            (li: any) => {
+              const qty = Number(li?.quantity) || 0;
+              const lineTotal = Number(li?.total) || 0;
+              const unit = qty > 0 ? lineTotal / qty : Number(li?.price) || 0;
+              const variantSummary = Array.isArray(li?.meta_data)
+                ? li.meta_data
+                    .filter(
+                      (m: any) =>
+                        m?.key &&
+                        !String(m.key).startsWith("_") &&
+                        m?.display_value != null &&
+                        String(m.display_value).length < 120,
+                    )
+                    .map((m: any) => `${m.display_key ?? m.key}: ${m.display_value}`)
+                    .join(" · ")
+                : undefined;
+              return {
+                name: String(li?.name ?? "Item"),
+                quantity: qty,
+                price: unit,
+                variantSummary: variantSummary || undefined,
+              };
+            },
+          );
+          const pickupDate = getMeta("pp_pickup_date");
+          const pickupTime = getMeta("pp_pickup_time");
+          const deliveryDate = getMeta("pp_delivery_date");
+          const deliveryTime = getMeta("pp_delivery_time");
+          const s = order?.shipping ?? {};
+          const shippingAddress = [
+            [s.address_1, s.address_2].filter(Boolean).join(" "),
+            [s.city, s.state, s.postcode].filter(Boolean).join(", "),
+            s.country,
+          ]
+            .filter((line) => line && String(line).trim().length > 0)
+            .join(" · ") || undefined;
+          const customerPhone = order?.billing?.phone ?? undefined;
+          const notes = order?.customer_note || undefined;
+          const commonOrder = {
             orderNumber,
-            customerName: custName,
-            total: row.total,
             fulfillment: row.fulfillment ?? undefined,
+            items,
+            subtotal: row.subtotal ?? undefined,
+            discount: row.discount_total ?? undefined,
+            shipping: row.shipping_total ?? undefined,
+            tax: row.tax_total ?? undefined,
+            total: row.total,
+            pickupDate: pickupDate ? String(pickupDate) : undefined,
+            pickupTime: pickupTime ? String(pickupTime) : undefined,
+            deliveryDate: deliveryDate ? String(deliveryDate) : undefined,
+            deliveryTime: deliveryTime ? String(deliveryTime) : undefined,
+            shippingAddress,
+          };
+          await sendEmail("order-confirmation", customerEmail, {
+            ...commonOrder,
+            customerName: custName,
           }, `order-confirmation-${orderId}`);
           await sendEmail("new-order-owner", "owner@internal.local", {
-            orderNumber,
+            ...commonOrder,
             customerName: row.customer_name ?? undefined,
             customerEmail: customerEmail ?? undefined,
-            fulfillment: row.fulfillment ?? undefined,
-            total: row.total,
+            customerPhone,
+            notes,
           }, `new-order-owner-${orderId}`);
         }
 
