@@ -24,10 +24,11 @@ const normalizeSecret = (v: string | null) => v?.trim() ?? "";
 
 const MAX_BATCHES_PER_RUN = 16; // ~16 * ~7s = ~110s, under 150s timeout
 const SOFT_DEADLINE_MS = 120_000; // stop starting new batches after this
+const INTER_BATCH_DELAY_MS = 300; // small breather between batches to avoid DB bursts
 
 // Per-page auto-tuning bounds and thresholds
 const PER_PAGE_MIN = 5;
-const PER_PAGE_MAX = 100;
+const PER_PAGE_MAX = 40; // capped so upsert bursts don't stack up statement-timeout risk
 const FAST_MS = 4_000;   // batch under this → grow
 const SLOW_MS = 9_000;   // batch over this → shrink
 const GROW_STEP = 10;
@@ -234,6 +235,9 @@ Deno.serve(async (req) => {
         await supabase.from("sync_state").update({ phase }).eq("id", 1);
         break;
       }
+      // Small pause between batches so we don't fire back-to-back upsert bursts
+      // that stack up statement timeouts against storefront reads.
+      await new Promise((r) => setTimeout(r, INTER_BATCH_DELAY_MS));
     }
   }
 
