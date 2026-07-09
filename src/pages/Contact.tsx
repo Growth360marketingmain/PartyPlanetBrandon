@@ -40,34 +40,18 @@ const Contact = () => {
     }
     setSubmitting(true);
     try {
-      const key = `contact-${Date.now()}-${parsed.data.email}`;
-      const [ownerRes, customerRes] = await Promise.all([
-        supabase.functions.invoke("send-transactional-email", {
-          body: {
-            templateName: "new-contact-owner",
-            idempotencyKey: `${key}-owner`,
-            templateData: {
-              name: parsed.data.name,
-              email: parsed.data.email,
-              phone: parsed.data.phone,
-              message: parsed.data.message,
-            },
-          },
-        }),
-        supabase.functions.invoke("send-transactional-email", {
-          body: {
-            templateName: "contact-confirmation",
-            recipientEmail: parsed.data.email,
-            idempotencyKey: `${key}-customer`,
-            templateData: {
-              name: parsed.data.name,
-              message: parsed.data.message,
-            },
-          },
-        }),
-      ]);
-      if (ownerRes.error) throw ownerRes.error;
-      if (customerRes.error) console.error("customer auto-reply failed", customerRes.error);
+      // Client no longer talks to the raw email relay. The public
+      // `send-contact-email` edge function validates the payload server-side
+      // and invokes send-transactional-email with service-role credentials.
+      const { error } = await supabase.functions.invoke("send-contact-email", {
+        body: {
+          name: parsed.data.name,
+          email: parsed.data.email,
+          phone: parsed.data.phone,
+          message: parsed.data.message,
+        },
+      });
+      if (error) throw error;
       toast.success("Thanks! We'll reply within one business day.");
       setForm({ name: "", email: "", phone: "", message: "" });
     } catch (err) {
