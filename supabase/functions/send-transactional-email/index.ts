@@ -25,9 +25,54 @@ function generateToken(): string {
     .join('')
 }
 
-// Auth note: this function uses verify_jwt = true in config.toml, so Supabase's
-// gateway validates the caller's JWT (anon or service_role) before the request
-// reaches this code. No in-function auth check is needed.
+// Auth note: this function is trusted infrastructure — it renders branded
+// customer emails from caller-supplied templateData. The gateway JWT check
+// only proves the caller has *some* Supabase token (the public anon key
+// qualifies), which would let anyone spam/phish from our verified domain.
+// We therefore restrict callers in-function to either the service-role key
+// (server-to-server invokes from woo-webhook, send-contact-email, etc.) or
+// an authenticated admin user (used by the admin Order Emails console).
+async function assertTrustedCaller(
+  req: Request,
+  supabaseUrl: string,
+  anonKey: string,
+  serviceKey: string,
+): Promise<Response | null> {
+  const authHeader = req.headers.get('Authorization') ?? ''
+  if (!authHeader.startsWith('Bearer ')) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+  const token = authHeader.slice('Bearer '.length).trim()
+  // Fast path: server-to-server callers pass the service-role key directly.
+  if (token === serviceKey) return null
+
+  // Otherwise the caller must be a signed-in admin user.
+  const userClient = createClient(supabaseUrl, anonKey)
+  const { data: userData, error } = await userClient.auth.getUser(token)
+  if (error || !userData?.user || userData.user.is_anonymous) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+  const admin = createClient(supabaseUrl, serviceKey)
+  const { data: role } = await admin
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', userData.user.id)
+    .eq('role', 'admin')
+    .maybeSingle()
+  if (!role) {
+    return new Response(JSON.stringify({ error: 'Forbidden' }), {
+      status: 403,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    })
+  }
+  return null
+}
 
 Deno.serve(async (req) => {
   // Handle CORS preflight
@@ -37,8 +82,9 @@ Deno.serve(async (req) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
   const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')
 
-  if (!supabaseUrl || !supabaseServiceKey) {
+  if (!supabaseUrl || !supabaseServiceKey || !supabaseAnonKey) {
     console.error('Missing required environment variables')
     return new Response(
       JSON.stringify({ error: 'Server configuration error' }),
@@ -48,6 +94,16 @@ Deno.serve(async (req) => {
       }
     )
   }
+
+  // Gate BEFORE any body parsing / template lookup so abusive callers can't
+  // consume queue capacity or leak template-registry contents via 404s.
+  const gate = await assertTrustedCaller(
+    req,
+    supabaseUrl,
+    supabaseAnonKey,
+    supabaseServiceKey,
+  )
+  if (gate) return gate
 
   // Parse request body
   let templateName: string
