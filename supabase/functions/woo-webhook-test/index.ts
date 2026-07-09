@@ -2,6 +2,7 @@
 // so admins can verify the shared secret + signature verification pipeline
 // without touching the live Woo store.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { requireAdmin } from "../_shared/adminAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -30,6 +31,11 @@ async function signHmacSha256Base64(secret: string, message: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json(405, { error: "Method not allowed" });
+
+  // Admin-only: this diagnostic can trigger writes to sync_runs and a resync
+  // of a live product, so it must never be reachable with the public anon key.
+  const gate = await requireAdmin(req, corsHeaders);
+  if (gate instanceof Response) return gate;
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,

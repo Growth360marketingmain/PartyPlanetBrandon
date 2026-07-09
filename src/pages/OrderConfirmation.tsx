@@ -7,7 +7,6 @@ import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import EmptyState from "@/components/shop/EmptyState";
 import { readLastOrder, type StoredOrder } from "@/lib/woo/order-confirmation";
 import { useCart } from "@/lib/woo";
-import { supabase } from "@/integrations/supabase/client";
 
 const OrderConfirmation = () => {
   const [params] = useSearchParams();
@@ -30,78 +29,13 @@ const OrderConfirmation = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Fire-and-forget: send customer confirmation + owner alert once per order.
-  // Idempotency keys ensure the queue drops duplicates if the page re-mounts.
-  useEffect(() => {
-    if (!order) return;
-    const wooId = params.get("woo") ?? params.get("order_id") ?? params.get("order") ?? "";
-    const orderNumber = wooId || order.reference || "";
-    if (!orderNumber) return;
-    const sentKey = `pp-order-emails-sent-${orderNumber}`;
-    try {
-      if (window.sessionStorage.getItem(sentKey)) return;
-      window.sessionStorage.setItem(sentKey, "1");
-    } catch {
-      /* ignore storage errors */
-    }
-
-    const shippingAddress = order.shipping
-      ? [
-          order.shipping.address1,
-          order.shipping.address2,
-          `${order.shipping.city}, ${order.shipping.state} ${order.shipping.postcode}`,
-        ]
-          .filter(Boolean)
-          .join(", ")
-      : undefined;
-
-    const commonData = {
-      orderNumber,
-      customerName: `${order.contact.firstName} ${order.contact.lastName}`.trim(),
-      fulfillment: order.fulfillment,
-      pickupDate: order.pickup?.date,
-      pickupTime: order.pickup?.time,
-      deliveryDate: order.delivery?.date,
-      deliveryTime: order.delivery?.time,
-      shippingAddress,
-      items: order.items.map((i) => ({
-        name: i.name,
-        quantity: i.quantity,
-        price: i.price,
-        variantSummary: i.variantSummary,
-      })),
-      subtotal: order.subtotal,
-      discount: order.discount,
-      shipping: order.fee,
-      total: order.total,
-    } as const;
-
-    void supabase.functions
-      .invoke("send-transactional-email", {
-        body: {
-          templateName: "order-confirmation",
-          recipientEmail: order.contact.email,
-          idempotencyKey: `order-confirm-${orderNumber}`,
-          templateData: commonData,
-        },
-      })
-      .catch((e) => console.error("customer confirmation email failed", e));
-
-    void supabase.functions
-      .invoke("send-transactional-email", {
-        body: {
-          templateName: "new-order-owner",
-          idempotencyKey: `new-order-owner-${orderNumber}`,
-          templateData: {
-            ...commonData,
-            customerEmail: order.contact.email,
-            customerPhone: order.contact.phone,
-            notes: order.notes,
-          },
-        },
-      })
-      .catch((e) => console.error("owner alert email failed", e));
-  }, [order, params]);
+  // Note: customer confirmation + owner alert emails are sent by
+  // `woo-webhook` when Woo transitions the order into a "meaningful" status
+  // (processing/on-hold/completed/ready-for-pickup). We no longer fire them
+  // from the client — that path let anyone with the public anon key spoof
+  // branded transactional emails to arbitrary addresses via the shared
+  // send-transactional-email relay. Idempotency keys on the webhook side
+  // guarantee exactly-once delivery regardless of client behavior.
 
   const ref = params.get("ref") ?? order?.reference ?? "";
   const wooOrderId = params.get("woo") ?? params.get("order_id") ?? params.get("order") ?? "";
