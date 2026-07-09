@@ -31,6 +31,8 @@ project_id = "reqbruiygikwbtduuxpw"
     verify_jwt = false
   [functions.send-transactional-email]
     verify_jwt = true
+  [functions.send-contact-email]
+    verify_jwt = false
   [functions.woo-categories]
     verify_jwt = false
   [functions.woo-refresh-product]
