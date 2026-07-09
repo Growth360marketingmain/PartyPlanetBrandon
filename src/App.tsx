@@ -46,6 +46,7 @@ const AdminSyncStatus = lazy(() => import("./pages/admin/SyncStatus.tsx"));
 const AdminCategoryCoverage = lazy(() => import("./pages/admin/CategoryCoverage.tsx"));
 const AdminWebhookSecret = lazy(() => import("./pages/admin/WebhookSecret.tsx"));
 const AdminOrderEmails = lazy(() => import("./pages/admin/OrderEmails.tsx"));
+const AdminAIClassification = lazy(() => import("./pages/admin/AIClassification.tsx"));
 
 // Single QueryClient — also powers the WooGraphQL data layer in src/lib/woo.
 const queryClient = new QueryClient({
@@ -135,6 +136,7 @@ const App = () => (
             <Route path="/admin/category-coverage" element={<RequireAdmin><AdminCategoryCoverage /></RequireAdmin>} />
             <Route path="/admin/webhook-secret" element={<RequireAdmin><AdminWebhookSecret /></RequireAdmin>} />
             <Route path="/admin/order-emails" element={<RequireAdmin><AdminOrderEmails /></RequireAdmin>} />
+            <Route path="/admin/ai-classification" element={<RequireAdmin><AdminAIClassification /></RequireAdmin>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
