@@ -75,7 +75,7 @@ const SCALAR_FACETS = new Set([
 type Cfg = { facet_key: string; facet_label: string; display: string; position: number; options: Record<string, unknown> };
 
 const CACHE = new Map<string, { at: number; payload: unknown }>();
-const TTL = 120_000;
+const TTL = 15_000;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });

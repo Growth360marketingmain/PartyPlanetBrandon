@@ -12,8 +12,10 @@ const json = (status: number, body: unknown, extra?: Record<string, string>) =>
     headers: {
       ...corsHeaders,
       "Content-Type": "application/json",
-      // Browser + CDN caching for fast repeat category clicks
-      "Cache-Control": "public, max-age=60, s-maxage=600, stale-while-revalidate=3600",
+      // Short cache so Woo edits (stock, price, category assignments) surface
+      // within seconds. Webhooks refresh the DB immediately; this just keeps
+      // the storefront from serving multi-minute-old counts.
+      "Cache-Control": "public, max-age=15, s-maxage=15, stale-while-revalidate=60",
       ...(extra ?? {}),
     },
   });
@@ -21,7 +23,7 @@ const json = (status: number, body: unknown, extra?: Record<string, string>) =>
 // Memory cache (per edge instance) for hot category queries
 type CacheEntry = { at: number; payload: unknown };
 const CACHE = new Map<string, CacheEntry>();
-const CACHE_TTL_MS = 5 * 60_000;
+const CACHE_TTL_MS = 15_000;
 
 // Approved virtual groups change rarely — cache the full list per edge instance.
 let VG_CACHE: { at: number; rows: any[] } | null = null;
@@ -29,7 +31,7 @@ const VG_TTL_MS = 5 * 60_000;
 
 // Head-count cache keyed by scope signature (category filters + dept).
 const HEAD_COUNT_CACHE = new Map<string, { at: number; count: number }>();
-const HEAD_TTL_MS = 5 * 60_000;
+const HEAD_TTL_MS = 15_000;
 
 const SELECT_FIELDS =
   "id,woo_id,name,slug,product_type,stock_status,stock_quantity,manage_stock,backorders,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,variation_sizes,color_family,color_exact,balloon_type,clean_primary_category,clean_subcategory,clean_product_type,clean_color_family,clean_theme,clean_occasion,clean_character,clean_holiday,clean_balloon_type,clean_balloon_size,clean_audience,clean_pack_size";
