@@ -138,7 +138,7 @@ function ActionPill({
       </span>
 
       <span className="leading-[1.05]">
-        <span className="block text-[10px] font-extrabold uppercase tracking-[0.18em] text-foreground/45">
+        <span className="block text-[10px] font-extrabold uppercase tracking-[0.18em] text-foreground/70">
           {eyebrow}
         </span>
         <span className="block text-sm font-extrabold tracking-[-0.01em] text-party-green-deep tabular-nums">

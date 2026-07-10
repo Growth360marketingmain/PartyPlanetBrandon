@@ -69,7 +69,7 @@ const Footer = () => {
                 required
                 placeholder="Enter your email"
                 aria-label="Email address"
-                className="min-w-0 flex-1 rounded-md border border-foreground/20 bg-background px-4 py-2.5 text-[14px] text-foreground placeholder:text-foreground/45 focus:border-foreground/60 focus:outline-none"
+                className="min-w-0 flex-1 rounded-md border border-foreground/30 bg-background px-4 py-2.5 text-[14px] text-foreground placeholder:text-foreground/70 focus:border-foreground/60 focus:outline-none"
               />
               <button
                 type="submit"
