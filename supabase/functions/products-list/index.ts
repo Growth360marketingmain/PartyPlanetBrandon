@@ -787,9 +787,7 @@ Deno.serve(async (req) => {
         .eq("status", "publish")
         .in("catalog_visibility", ["visible", "catalog"])
         .neq("stock_status", "outofstock")
-        .not("hidden_from_filters", "is", true)
-        .not("category_slugs", "eq", "{}")
-        .not("category_slugs", "ov", "{uncategorized,Uncategorized}");
+        .not("hidden_from_filters", "is", true);
       if (departmentKey) {
         hq = hq.eq("clean_primary_category", departmentKey);
       }
