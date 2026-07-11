@@ -405,13 +405,7 @@ Deno.serve(async (req) => {
     let virtualRows: any[] = [];
     let hiddenWooIds: number[] = [];
     try {
-      // Run virtual-group lookup and the cross-category assignment lookup
-      // in parallel — they're independent and both feed the main query.
-      const [groups, assigned] = await Promise.all([
-        fetchApprovedVirtualGroups(supabase, slugFilter),
-        assignedWooIdsPromise,
-      ]);
-      assignedWooIds = assigned;
+      const groups = await fetchApprovedVirtualGroups(supabase, slugFilter);
       virtualRows = groups.map(virtualGroupToListRow);
       const ids = new Set<number>();
       for (const g of groups) {
@@ -422,102 +416,18 @@ Deno.serve(async (req) => {
       hiddenWooIds = Array.from(ids);
     } catch (e) {
       console.warn("[products-list] virtual group lookup failed", e);
-      try { assignedWooIds = await assignedWooIdsPromise; } catch { /* noop */ }
     }
 
-    const departmentKey = category && DEPARTMENT_MAP[category];
-  const costumeAudience = category ? COSTUME_AUDIENCE_FILTERS[category] : undefined;
     let q = supabase
       .from("v_storefront_products")
       .select(SELECT_FIELDS, countMode ? { count: countMode } : undefined)
       .eq("status", "publish")
       .in("catalog_visibility", ["visible", "catalog"])
-      .neq("stock_status", "outofstock")
-      // Phase 2: respect admin overrides — hidden products never appear.
-      .not("hidden_from_filters", "is", true);
-
-    // Department cutover: when the URL is a top-level department, scope
-    // by the normalized primary category from products_clean and skip the
-    // legacy Woo slug filter entirely (Woo categorization is unreliable).
-    if (departmentKey) {
-      q = q.eq("clean_primary_category", departmentKey);
-      slugFilter = null;
-    }
-
-    // Costume audience routing: mens/womens/kids sub-URLs → scope to
-    // Costumes dept + name/audience keyword match.
-    if (costumeAudience) {
-      q = q.eq("clean_primary_category", "Costumes");
-      q = q.filter("name", "imatch", costumeAudience.include);
-      if (costumeAudience.exclude) {
-        q = q.not("name", "imatch", costumeAudience.exclude);
-      }
-      slugFilter = null;
-    }
-
-    // Phase 3: apply override-driven clean taxonomy scoping.
-    if (slugOverride) {
-      if (slugOverride.parent_department) {
-        q = q.eq("clean_primary_category", slugOverride.parent_department);
-      }
-      if (slugOverride.clean_subcategory) {
-        q = q.eq("clean_subcategory", slugOverride.clean_subcategory);
-      }
-      const arrayCleanCols: Array<[string, string]> = [
-        ["clean_product_type", "clean_product_type"],
-        ["clean_color_family", "clean_color_family"],
-        ["clean_theme", "clean_theme"],
-        ["clean_occasion", "clean_occasion"],
-        ["clean_character", "clean_character"],
-        ["clean_holiday", "clean_holiday"],
-        ["clean_balloon_type", "clean_balloon_type"],
-        ["clean_balloon_size", "clean_balloon_size"],
-        ["clean_audience", "clean_audience"],
-      ];
-      const quote = (s: string) => `"${s.replace(/"/g, '\\"')}"`;
-      for (const [field, col] of arrayCleanCols) {
-        const vals: string[] = slugOverride[field] ?? [];
-        if (vals && vals.length) {
-          const inList = vals.map(quote).join(",");
-          q = q.in(col, vals);
-          void inList;
-        }
-      }
-      // 'replace' mode discards the Woo slug match; 'augment' keeps it
-      // so clean filters intersect with the Woo categorization.
-      if (slugOverride.match_mode === "replace") {
-        slugFilter = null;
-      }
-    }
+      .neq("stock_status", "outofstock");
 
     if (slugFilter) {
-      // Tier slugs (standard / super-shape / jumbo / jumbo-plus / airloonz-airwalker)
-      // are authoritative in `derived_category_slugs` — Woo's `category_slugs`
-      // for tiers is often wrong (e.g. a 36" balloon stuck in `jumbo-plus` in WP).
-      // Match tier slugs against derived only; match non-tier slugs against either.
-      const tierFilters = slugFilter.filter((s) => TIER_SLUGS.has(s));
-      const otherFilters = slugFilter.filter((s) => !TIER_SLUGS.has(s));
-      const quote = (s: string) => `"${s.replace(/"/g, '\\"')}"`;
-      const assignedClause = assignedWooIds.length
-        ? `,woo_id.in.(${assignedWooIds.join(",")})`
-        : "";
-      if (tierFilters.length && otherFilters.length) {
-        const tList = tierFilters.map(quote).join(",");
-        const oList = otherFilters.map(quote).join(",");
-        q = q
-          .filter("derived_category_slugs", "ov", `{${tList}}`)
-          .or(`category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}${assignedClause}`);
-      } else if (tierFilters.length) {
-        const tList = tierFilters.map(quote).join(",");
-        if (assignedClause) {
-          q = q.or(`derived_category_slugs.ov.{${tList}}${assignedClause}`);
-        } else {
-          q = q.filter("derived_category_slugs", "ov", `{${tList}}`);
-        }
-      } else {
-        const oList = otherFilters.map(quote).join(",");
-        q = q.or(`category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}${assignedClause}`);
-      }
+      // Strict Woo: match ONLY the product's Woo category_slugs.
+      q = q.overlaps("category_slugs", slugFilter);
     }
     // Hide builder-only products from storefront grids/search — but only
     // when the shopper isn't explicitly browsing a real storefront category.
