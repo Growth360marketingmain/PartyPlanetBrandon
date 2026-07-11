@@ -327,27 +327,13 @@ Deno.serve(async (req) => {
       return json(200, payload);
     }
 
-    // Category resolution → slug list
+    // Category resolution → slug list. Strict Woo-only: we resolve the URL
+    // slug against `woo_categories` and match against Woo's own
+    // `category_slugs` on the product. No overrides, no derived slugs, no
+    // manual assignments.
     let slugFilter: string[] | null = null;
     let resolvedCategory: { id: number; slug: string; name: string; product_count: number; descendant_product_count: number } | null = null;
-    // Phase 3: per-category sub drill-down overrides. When the URL slug
-    // maps to a row in `category_slug_overrides`, we apply its clean
-    // taxonomy filters on top of (or instead of) the Woo slug match.
-    let slugOverride: any = null;
-    // Parallelize the slug-override lookup with the primary category
-    // resolution — they only depend on the URL slug and are independent.
-    const slugOverridePromise = category
-      ? supabase
-          .from("category_slug_overrides")
-          .select("*")
-          .eq("url_slug", category)
-          .eq("enabled", true)
-          .maybeSingle()
-          .then((r) => r.data)
-      : Promise.resolve(null);
     if (categoriesList.length) {
-      slugOverride = await slugOverridePromise;
-      // Multi-category roll-up. Expand each to include descendants when requested.
       const set = new Set<string>(categoriesList);
       if (includeChildren) {
         const { data: cats } = await supabase
@@ -365,16 +351,11 @@ Deno.serve(async (req) => {
       }
       slugFilter = Array.from(set);
     } else if (category) {
-      const [catRes, ov] = await Promise.all([
-        supabase
-          .from("woo_categories")
-          .select("id,slug,name,product_count,descendant_product_count")
-          .eq("slug", category)
-          .maybeSingle(),
-        slugOverridePromise,
-      ]);
-      slugOverride = ov;
-      const { data: cat, error: cErr } = catRes;
+      const { data: cat, error: cErr } = await supabase
+        .from("woo_categories")
+        .select("id,slug,name,product_count,descendant_product_count")
+        .eq("slug", category)
+        .maybeSingle();
       if (cErr) throw cErr;
       if (cat) {
         resolvedCategory = cat;
@@ -389,52 +370,14 @@ Deno.serve(async (req) => {
           }
         }
       } else {
-        // Unknown to woo_categories. If it's a known derived slug (shape leaf
-        // or tier), let it through and filter against derived_category_slugs.
-        if (TIER_SLUGS.has(category) || DERIVED_LEAF_SLUGS.has(category)) {
-          slugFilter = [category];
-        } else if (DEPARTMENT_MAP[category]) {
-          // Department slug with no matching Woo category — fine, we'll
-          // route via clean_primary_category below.
-          slugFilter = null;
-        } else if (slugOverride) {
-          // Phase 3: no Woo category, but we have an editorial override
-          // that targets clean taxonomy fields. Let it through.
-          slugFilter = null;
-        } else {
-          const empty = { products: [], total: 0, page, per_page: perPage, elapsed_ms: Date.now() - t0, source: "db", category: null };
-          CACHE.set(cacheKey2, { at: Date.now(), payload: empty });
-          return json(200, empty);
-        }
+        // Strict Woo mode: URL slug does not correspond to any Woo category
+        // → nothing to show. This intentionally hides editorial/derived
+        // routes so the storefront only surfaces real Woo taxonomy.
+        const empty = { products: [], total: 0, page, per_page: perPage, elapsed_ms: Date.now() - t0, source: "db", category: null };
+        CACHE.set(cacheKey2, { at: Date.now(), payload: empty });
+        return json(200, empty);
       }
-    } else {
-      slugOverride = await slugOverridePromise;
     }
-
-    // Approved cross-category assignments. When the shopper opens a single
-    // resolved Woo category, also include products that have been approved
-    // for it via product_category_assignments (the cleanup layer's way of
-    // filling sparse categories without touching Woo).
-    let assignedWooIds: number[] = [];
-    const assignedWooIdsPromise: Promise<number[]> = (async () => {
-      if (!resolvedCategory) return [];
-      const catIds = [resolvedCategory.id];
-      if (includeChildren) {
-        const { data: descIds } = await supabase
-          .from("woo_categories")
-          .select("id")
-          .contains("ancestor_ids", [resolvedCategory.id]);
-        for (const d of descIds ?? []) catIds.push(d.id as number);
-      }
-      const { data: assigns } = await supabase
-        .from("product_category_assignments")
-        .select("woo_product_id")
-        .in("category_id", catIds)
-        .eq("approved", true);
-      return assigns?.length
-        ? Array.from(new Set(assigns.map((a) => Number(a.woo_product_id))))
-        : [];
-    })();
 
     // If the requested category itself is a hidden builder category, return
     // empty — these only exist for the bouquet builder pool.
