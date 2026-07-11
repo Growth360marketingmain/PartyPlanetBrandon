@@ -394,10 +394,8 @@ Deno.serve(async (req) => {
     const hasExtraFilters =
       featured || onSale || !!search ||
       minPrice != null || maxPrice != null ||
-      Object.keys(facetParams).length > 0 ||
-      !!COSTUME_AUDIENCE_FILTERS[category];
-    const hasTierScope = !!slugFilter?.some((s) => TIER_SLUGS.has(s));
-    const countMode: "exact" | "planned" | undefined = (hasExtraFilters || hasTierScope) ? "exact" : undefined;
+      Object.keys(facetParams).length > 0;
+    const countMode: "exact" | "planned" | undefined = hasExtraFilters ? "exact" : undefined;
 
     // ---- approved virtual groups for this scope ----
     // We hide every Woo product that's a "source" of an approved group from
@@ -589,7 +587,6 @@ Deno.serve(async (req) => {
     if (!hasExtraFilters) {
       const headKey = JSON.stringify({
         slugFilter,
-        departmentKey,
         browsingRealCategory,
         hiddenWooIds: hiddenWooIds.length,
       });
@@ -602,32 +599,11 @@ Deno.serve(async (req) => {
         .select("id", { count: "exact", head: true })
         .eq("status", "publish")
         .in("catalog_visibility", ["visible", "catalog"])
-        .neq("stock_status", "outofstock")
-        .not("hidden_from_filters", "is", true);
-      if (departmentKey) {
-        hq = hq.eq("clean_primary_category", departmentKey);
-      }
+        .neq("stock_status", "outofstock");
       if (!browsingRealCategory) {
         hq = hq.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
       }
-      if (slugFilter && !departmentKey) {
-        const tierFilters = slugFilter.filter((s) => TIER_SLUGS.has(s));
-        const otherFilters = slugFilter.filter((s) => !TIER_SLUGS.has(s));
-        const quote = (s: string) => `"${s.replace(/"/g, '\\"')}"`;
-        if (tierFilters.length && otherFilters.length) {
-          const tList = tierFilters.map(quote).join(",");
-          const oList = otherFilters.map(quote).join(",");
-          hq = hq
-            .filter("derived_category_slugs", "ov", `{${tList}}`)
-            .or(`category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`);
-        } else if (tierFilters.length) {
-          const tList = tierFilters.map(quote).join(",");
-          hq = hq.filter("derived_category_slugs", "ov", `{${tList}}`);
-        } else {
-          const oList = otherFilters.map(quote).join(",");
-          hq = hq.or(`category_slugs.ov.{${oList}},derived_category_slugs.ov.{${oList}}`);
-        }
-      }
+      if (slugFilter) hq = hq.overlaps("category_slugs", slugFilter);
       if (hiddenWooIds.length) hq = hq.not("woo_id", "in", `(${hiddenWooIds.join(",")})`);
       const { count: headCount } = await hq;
       total = headCount ?? 0;
