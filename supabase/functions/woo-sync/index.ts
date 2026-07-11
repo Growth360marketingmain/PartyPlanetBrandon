@@ -343,7 +343,7 @@ function mapProduct(p: any, catById: Map<number, any>, dict: Dictionaries, varia
     inflation_type: norm.inflation_type,
     tags_norm: norm.tags_norm,
     // search_text tsvector handled via SQL after upsert
-    derived_category_slugs: mergeDerived(p.name, category_slugs),
+    derived_category_slugs: [],
   };
 }
 
