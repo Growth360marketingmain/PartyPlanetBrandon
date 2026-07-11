@@ -36,46 +36,9 @@ const HEAD_TTL_MS = 15_000;
 const SELECT_FIELDS =
   "id,woo_id,name,slug,product_type,stock_status,stock_quantity,manage_stock,backorders,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,variation_sizes,color_family,color_exact,balloon_type,clean_primary_category,clean_subcategory,clean_product_type,clean_color_family,clean_theme,clean_occasion,clean_character,clean_holiday,clean_balloon_type,clean_balloon_size,clean_audience,clean_pack_size";
 
-// Phase 2: top-level shop URL slug → normalized primary department.
-// When the URL maps to a department, we filter on `clean_primary_category`
-// (normalized taxonomy from products_clean) instead of trusting Woo's
-// often-messy category assignments.
-const DEPARTMENT_MAP: Record<string, string> = {
-  balloons: "Balloons",
-  costumes: "Costumes",
-  tableware: "Tableware",
-  "themes-occasions": "Themes & Occasions",
-  seasonal: "Seasonal & Holiday",
-  "seasonal-holiday": "Seasonal & Holiday",
-  holidays: "Seasonal & Holiday",
-  "party-supplies": "Party Supplies",
-};
-
-// Costume subcategories (mens/womens/kids) are effectively empty in Woo — the
-// entire 1,100+ costume catalog sits directly on the parent "Costumes"
-// category. Route these URLs by scoping to the Costumes department and then
-// filtering by name/audience keywords so shoppers actually see products.
-const COSTUME_AUDIENCE_FILTERS: Record<
-  string,
-  { include: string; exclude?: string }
-> = {
-  "kids-costumes": {
-    include:
-      "\\y(kid|kids|child|children|childs|toddler|infant|baby|boy|boys|girl|girls|teen|youth|junior|jr)\\y",
-  },
-  "mens-costumes": {
-    include:
-      "\\y(men|mens|man|male|males|guy|guys|dad|father|husband|groom|king|prince|mr|sir|gentleman)\\y",
-    exclude:
-      "\\y(women|womens|woman|lady|ladies|female|girl|girls|kid|kids|child|children|childs|toddler|infant|baby)\\y",
-  },
-  "womens-costumes": {
-    include:
-      "\\y(women|womens|woman|lady|ladies|female|miss|mrs|queen|princess|bride|mom|mother|goddess|witch|nurse|flapper)\\y",
-    exclude:
-      "\\y(kid|kids|child|children|childs|toddler|infant|baby|girl|girls|boy|boys)\\y",
-  },
-};
+// Strict Woo source-of-truth: no department mapping or costume-audience
+// keyword routing. Category membership is decided exclusively by Woo's
+// category assignments on each product.
 
 // Mapping from the existing `f_*` array facet keys to their normalized
 // scalar column on the storefront view. When a shopper picks a value we
