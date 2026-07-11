@@ -187,7 +187,10 @@ function mapProduct(p: any, variations?: any[]) {
     date_created: p.date_created_gmt ? `${p.date_created_gmt}Z` : null,
     date_modified: p.date_modified_gmt ? `${p.date_modified_gmt}Z` : null,
     full_payload: p,
-    derived_category_slugs: mergeDerived(p.name, cats.map((c: any) => c.slug)),
+    // Woo is the sole source of truth for category membership. We intentionally
+    // clear any previously-derived category slugs so the storefront only ever
+    // shows a product in a category if Woo says it belongs there.
+    derived_category_slugs: [],
   };
 }
 
