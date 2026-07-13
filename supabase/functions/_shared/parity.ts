@@ -71,6 +71,7 @@ export type WooLite = {
  */
 export async function fetchAllWooProducts(perPage = 100): Promise<WooLite[]> {
   const out: WooLite[] = [];
+  const seen = new Set<number>();
   for (let page = 1; page < 500; page++) {
     const qs = new URLSearchParams({
       per_page: String(perPage),
@@ -85,8 +86,13 @@ export async function fetchAllWooProducts(perPage = 100): Promise<WooLite[]> {
       throw new Error(`Woo products page ${page} ${res.status}: ${text.slice(0, 300)}`);
     }
     const rows = (await res.json()) as WooLite[];
-    out.push(...rows);
-    if (rows.length < perPage) break;
+    if (!Array.isArray(rows) || rows.length === 0) break;
+    for (const r of rows) {
+      if (typeof r.id === "number" && !seen.has(r.id)) {
+        seen.add(r.id);
+        out.push(r);
+      }
+    }
   }
   return out;
 }
