@@ -150,15 +150,22 @@ Deno.serve(async (req) => {
     });
   }
   if (configRows.length) {
-    // Wipe old plan-derived rows for those slugs first, then insert.
-    const slugs = Array.from(new Set(configRows.map((r) => r.category_slug as string)));
-    // Chunk to avoid URL length issues
+    // Dedupe within the plan itself: many category paths collapse to the same
+    // leaf slug (e.g. multiple parents have a "kids-birthday" child). Keep the
+    // deepest / most specific note per (slug, facet).
+    const seen = new Map<string, Record<string, unknown>>();
+    for (const r of configRows) {
+      const key = `${r.category_slug}::${r.facet_key}`;
+      if (!seen.has(key)) seen.set(key, r);
+    }
+    const deduped = Array.from(seen.values());
+    const slugs = Array.from(new Set(deduped.map((r) => r.category_slug as string)));
     for (let i = 0; i < slugs.length; i += 100) {
       const batch = slugs.slice(i, i + 100);
       await supabase.from("category_filter_config").delete().in("category_slug", batch);
     }
-    for (let i = 0; i < configRows.length; i += 500) {
-      const batch = configRows.slice(i, i + 500);
+    for (let i = 0; i < deduped.length; i += 500) {
+      const batch = deduped.slice(i, i + 500);
       const { error } = await supabase.from("category_filter_config").insert(batch);
       if (error) return json(500, { error: `category_filter_config insert: ${error.message}` });
       stats.config_rows += batch.length;
