@@ -1,96 +1,110 @@
 ## Goal
 
-Guarantee that what Woo says is always what your storefront shows — same products, same counts, same visibility — with three layers of coverage:
+Four related payment reliability improvements:
 
-1. **On-demand audit page** for humans.
-2. **Regression test suite** run before shipping changes.
-3. **Continuous check** run automatically after every webhook and sync.
+1. Clearer, actionable failure/retry messaging in the Stripe checkout form.
+2. Automatic branded order-confirmation and payment-failed emails.
+3. Webhook validation ensuring Woo order status stays in sync with every Stripe outcome (succeeded / failed / canceled / refunded).
+4. An end-to-end checkout regression test that verifies cart → order → webhook → fulfillment consistency.
 
-## 1. Woo vs Storefront audit page
+---
 
-New admin route: `/admin/woo-audit` (protected by `RequireAdmin`).
+## 1. Checkout failure & retry UX (`src/components/checkout/StripePaymentForm.tsx`)
 
-New edge function `woo-audit` (service-role, admin-only) that:
-- Pulls the live Woo product ID list (paginated `/wp-json/wc/v3/products?status=publish&fields=id,categories,catalog_visibility,stock_status`).
-- Loads the local `products` + `products_clean` mirror.
-- Loads `woo_categories` with `descendant_product_count`.
-- Runs the exact same visibility filter used by `products-list` (published + `catalog_visibility` in visible/catalog + not `outofstock` + not `hidden_from_filters`) against BOTH sides.
-- Returns a JSON diff:
-  - `missing_locally`: Woo IDs published but absent from our DB.
-  - `extra_locally`: DB IDs no longer in Woo (should be pruned).
-  - `visibility_mismatch`: products where Woo status ≠ local status.
-  - `category_count_diff[]`: per top-level + child category
-    - `woo_slug`, `menu_count` (stored `descendant_product_count`)
-    - `shop_count` (live head-count from `v_storefront_products` with the same filters as `products-list`)
-    - `woo_published_count` (from Woo API for that category)
-    - `delta_menu_vs_shop`, `delta_shop_vs_woo`
-  - `summary`: totals, timestamps, any recent sync error.
+Today a Stripe error just renders `confirmError.message` in a red box. Improvements:
 
-The `/admin/woo-audit` page renders:
-- A header card: Woo total vs local total vs displayed total.
-- A category table sortable by delta, with a red row when any delta ≠ 0.
-- Two lists (collapsible) for `missing_locally` and `extra_locally` with a "Fix now" button that calls `woo-sync?kind=reconcile`.
-- A "Re-run audit" button.
+- Classify the Stripe error `code` / `decline_code` into a friendly category:
+  - `card_declined` (generic / `insufficient_funds` / `expired_card` / `incorrect_cvc` / `processing_error` / `authentication_required`) → specific human copy + "Try a different card" retry button.
+  - `payment_intent_authentication_failure` → "3D Secure check didn't complete" + retry.
+  - Network / `api_connection_error` / `api_error` → "We couldn't reach the payment network" + retry with exponential backoff hint.
+  - Amount mismatch (409 from `confirm-order-payment`) → "Your card was charged but the order total changed. Please contact the store — don't retry." (do NOT show retry button).
+  - Charged-but-not-finalized case (existing) → same non-retry copy, add store phone + order id.
+- Add a **Retry payment** button that resets `error`, `processing`, and re-mounts `PaymentElement` cleanly (via a `key={retryCount}` bump on the inner form) so Stripe re-collects details without a full page reload.
+- Persist the last failure reason to `sessionStorage` keyed by `orderId` so a refresh preserves context.
+- Log the failure category + `paymentIntent.id` to the browser console and to a new `checkout_failure_log` table (see §3) for observability.
 
-## 2. Regression test suite
+No changes to actual payment logic — only classification + UX.
 
-Add Vitest + Playwright coverage.
+## 2. Order confirmation & payment-failed emails
 
-### Vitest (fast, runs in CI on every push)
-`src/__tests__/storefront-parity.test.ts` — hits the deployed `woo-audit` endpoint (using the anon key + the currently-logged-in admin session token stored in an `.env.test`) and asserts:
-- `category_count_diff.every(d => d.delta_menu_vs_shop === 0)` — menu vs shop parity.
-- `missing_locally.length === 0` and `extra_locally.length === 0`.
-- For each top-level published category, `menu_count === shop_count`.
+Woo already has "New order" + "Customer processing order" transactional emails, but they're triggered by Woo itself and can be inconsistent when we drive status changes via REST. Add a Lovable-owned layer on top so shoppers always get a branded receipt.
 
-### Playwright (browser regression, run before releases)
-`e2e/shop-parity.spec.ts`:
-- For each top-level category, open the mega-menu dropdown and read the numeric badge on that item.
-- Navigate to the corresponding `/shop/<slug>` page and read the `"Showing X of Y"` total.
-- Assert `menu_badge === shop_total`.
-- Sample 5 random products from Woo's live list and assert each renders on the correct category page.
+Prereqs (already in place): email infra + `notify.partyplanetbrandon.com` domain + `send-transactional-email`.
 
-## 3. Continuous consistency check
+New templates under `supabase/functions/_shared/transactional-email-templates/`:
 
-New edge function `parity-check`:
-- Runs the same core diff as `woo-audit` but scoped to the categories affected by the trigger (or all when full-sync).
-- Writes results to a new table `parity_checks(id, run_at, source, ok, discrepancies jsonb, elapsed_ms)`.
-- If `ok === false`, calls `enqueue_email` to notify `OWNER_EMAIL` with a summary and links to the audit page.
+- `order-confirmation.tsx` — subject `"Order #{orderNumber} confirmed — Party Planet Brandon"`. Includes line items, subtotal, shipping, tax, total, fulfillment method (Local pickup at 939 Oakfield Dr, Brandon, FL 33511 / Shipping address), pickup instructions when applicable, and a note that all balloon sales are final.
+- `payment-failed.tsx` — subject `"We couldn't process your payment for order #{orderNumber}"`. Explains the failure category, tells shopper the order is on hold, links back to checkout with the order id so they can retry.
 
-Wire-in points (append, don't replace):
-- `woo-webhook` — after the existing `recompute_category_counts()` call, fire-and-forget `parity-check` with the changed product/category IDs.
-- `woo-sync` (`kind=reconcile` and `kind=products` completion) — same fire-and-forget.
-- `pg_cron` — hourly `parity-check-scheduled` as belt-and-suspenders.
+Register both in `_shared/transactional-email-templates/registry.ts`.
 
-Admin surfacing: `/admin/woo-audit` shows the last 20 `parity_checks` rows with green/red status.
+Triggers:
 
-## Technical details
+- **Success:** `confirm-order-payment` and the `payment_intent.succeeded` branch of `payments-webhook` both enqueue `order-confirmation` after Woo update succeeds. Idempotency key: `order-confirm-<orderId>-<piId>` — dedupes when both paths fire for the same intent.
+- **Failure:** the `failed` / `canceled` branches enqueue `payment-failed` with key `order-failed-<orderId>-<piId>`.
 
-**New database objects (migration)**
-- `parity_checks` table + RLS (admins read, service role write) + GRANTs.
-- Helper SQL view `v_storefront_category_counts` returning the head-count per category using the same filter set as `products-list` — so both the audit function and the continuous check use one source of truth for the "shop" number.
+Fetch order line items + totals via `wooFetch(/orders/<id>)` inside the send trigger so the email always reflects the authoritative Woo totals (not the client cart snapshot).
 
-**Edge function files**
-- `supabase/functions/woo-audit/index.ts` (admin-triggered, full diff)
-- `supabase/functions/parity-check/index.ts` (scoped/continuous)
-- Both share a `_shared/parity.ts` module that owns the visibility filter and Woo pagination helpers so the tests, audit UI, and continuous check can never drift.
+Owner notification: also send a plain internal alert to `OWNER_EMAIL` on every failed payment with amount, order id, and failure reason. Key: `owner-failed-<orderId>-<piId>`.
 
-**Frontend**
-- `src/pages/admin/WooAudit.tsx` + registered in `src/App.tsx`.
-- Small `useParityAudit()` hook that calls the function and caches for 60s.
-- Add link tile to the existing admin dashboard.
+## 3. Webhook validation & Woo status hardening
 
-**Testing infra**
-- Add Vitest config if not present (see setup instructions), add Playwright dev dep, add `playwright.config.ts` targeting `http://localhost:8080` and the Preview URL.
+Current `payments-webhook` handles success/failure/cancel but has a few gaps:
 
-**Cron**
-- One new pg_cron entry: `parity-check-hourly` at `7 * * * *`.
+- No handling for `charge.refunded`, `charge.dispute.created`, or `payment_intent.processing` (ACH pending). Add these:
+  - `payment_intent.processing` → set Woo status to `on-hold` with meta `_pp_stripe_pending=true` (ACH clearing).
+  - `charge.refunded` → set Woo status to `refunded`, store refund amount in meta.
+  - `charge.dispute.created` → set Woo status to `on-hold`, add order note flagging chargeback.
+- Add **event replay protection**: new table `stripe_webhook_events(id text pk = stripe event id, type text, received_at timestamptz, processed_at timestamptz, outcome text)`. Insert row before handling; skip if already `processed`. Prevents duplicate order-confirmation emails / status flips on Stripe retries.
+- Add **status transition guard** in `markOrderPaid` / `markOrderFailed`: read current Woo status first; refuse to move `completed`/`refunded` back to `processing`/`failed`. Log the skip.
+- Add **outcome logging** to a new `payment_events_log(id, woo_order_id, stripe_event_id, event_type, payment_intent_id, from_status, to_status, amount_cents, reason, created_at)` so admins can audit every status change.
+- Extend `extractWooOrderId` to also read `obj?.charges?.data?.[0]?.payment_intent?.metadata` and, as a last resort, `stripe.paymentIntents.retrieve(obj.payment_intent)` metadata — Stripe's charge object sometimes omits it.
+
+New admin route `/admin/payments-audit` lists recent `payment_events_log` rows with filters for status, order id, and outcome; makes webhook health visible.
+
+## 4. End-to-end checkout regression test
+
+Playwright spec `e2e/checkout-flow.spec.ts`:
+
+1. Seed cart via UI: add one in-stock latex balloon and one mylar (non-inflated) product.
+2. Go to `/checkout`, fill contact + address, choose **Local pickup**.
+3. Snapshot the displayed **cart totals** (subtotal / shipping / tax / total).
+4. Submit Stripe test card `4242 4242 4242 4242` via `PaymentElement` (iframe-safe fill using `page.frameLocator`).
+5. Wait for redirect to `/order-confirmation?...`.
+6. Read the created `orderId` from the URL, then via `supabase.functions.invoke("admin-fetch-order", { orderId })` (new small read-only helper — service-role authenticated) assert:
+   - Woo order total === displayed checkout total (to the cent).
+   - `status === "processing"`, `set_paid: true`, `transaction_id` starts with `pi_`.
+   - `_pp_stripe_payment_ref` meta present.
+7. Poll `payment_events_log` for a row with `event_type=payment_intent.succeeded` and matching `payment_intent_id` (proves webhook fired and was recorded).
+8. Poll `email_send_log` for a `sent` (or `pending`) row with `template_name=order-confirmation` and matching `metadata.orderId`.
+
+Second spec `e2e/checkout-decline.spec.ts` uses `4000 0000 0000 0002` and asserts:
+- Order ends in `failed` status.
+- `payment-failed` template shows up in `email_send_log`.
+- UI displays the friendly declined-card message and a working Retry button.
+
+Vitest companion `src/__tests__/webhook-status-map.test.ts`: unit tests the pure `mapStripeEventToWooStatus(event)` helper (extracted from `payments-webhook`) against fixtures for each event type incl. refund / dispute / processing / replay.
+
+---
+
+## Technical Details (for the technically inclined)
+
+- **New tables (migration):**
+  - `stripe_webhook_events` (idempotency ledger, service-role write, admin read).
+  - `payment_events_log` (audit trail, service-role write, admin read).
+  - `checkout_failure_log` (client-recorded failure categories, `insert` open to `anon` via edge function — never trust client-supplied auth data; log fields only).
+  All with RLS + explicit GRANTs per project conventions.
+- **New edge functions:**
+  - `log-checkout-failure` (client → `checkout_failure_log`).
+  - `admin-fetch-order` (test/admin only; verifies admin role via `has_role`).
+- **Modified edge functions (redeploy):** `payments-webhook`, `confirm-order-payment`, `create-pending-order` (if we need to stamp `_pp_customer_email` for reliable email lookup).
+- **Frontend:** `StripePaymentForm.tsx` (classification + retry), new `src/pages/admin/PaymentsAudit.tsx`, route wired in `App.tsx`.
+- **Email templates + registry** as listed above.
+- **Rollback:** all additive — drop the three tables, drop new edge functions, revert `StripePaymentForm.tsx`, remove template files + registry entries. Webhook handler changes are guarded by feature flag `PAYMENT_AUDIT_ENABLED` env var so they can be disabled without redeploy.
 
 ## Out of scope
 
-- Rewriting the current sync/webhook logic (already verified healthy).
-- Changing visibility rules (we mirror them, not decide them).
-- Fixing the stale `email_queue_service_role_key` used by the nightly reconcile — separate small task; I'll flag it in the audit output but not touch it here.
-
-## Rollback
-
-Every piece is additive. To revert: delete `parity_checks`, drop the two edge functions, unschedule the cron, remove the `/admin/woo-audit` route and tests. No changes to existing sync/webhook code paths beyond the fire-and-forget trigger, which is wrapped in try/catch so it can never affect Woo → DB writes.
+- Rewriting the WooCommerce → Stripe checkout URL flow.
+- Adding new payment methods (Apple Pay, Klarna, etc.).
+- Changing tax/shipping calculation logic.
+- Refund UI (only webhook-driven status sync is included).
