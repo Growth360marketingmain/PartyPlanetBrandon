@@ -37,19 +37,6 @@ function Stat({ label, value, ok }: { label: string; value: string; ok?: boolean
   );
 }
 
-type ResyncResult = {
-  ok: boolean;
-  woo_id?: number;
-  type?: string;
-  name?: string;
-  sku?: string;
-  price?: string;
-  stock_status?: string;
-  variations_synced?: number;
-  categories?: { id: number; slug: string; name: string }[];
-  error?: string;
-};
-
 type ProductRow = {
   id: string;
   woo_id: number;
@@ -74,7 +61,6 @@ type VariationRow = {
 export default function AdminDebug() {
   const [wooId, setWooId] = useState("");
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<ResyncResult | null>(null);
   const [product, setProduct] = useState<ProductRow | null>(null);
   const [variations, setVariations] = useState<VariationRow[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -167,7 +153,7 @@ export default function AdminDebug() {
   };
 
   const onLoadOnly = async () => {
-    setError(null); setResult(null); setProduct(null); setVariations([]);
+    setError(null); setProduct(null); setVariations([]);
     const id = Number(wooId.trim());
     if (!Number.isFinite(id) || id <= 0) { setError("Enter a valid Woo product ID."); return; }
     setBusy(true);
