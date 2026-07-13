@@ -1,11 +1,129 @@
 import { type FormEvent, useMemo, useState } from "react";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
-import { Loader2, CreditCard, AlertCircle } from "lucide-react";
+import { Loader2, CreditCard, AlertCircle, RefreshCw } from "lucide-react";
 import { getStripe } from "@/lib/stripe";
 import { supabase } from "@/integrations/supabase/client";
 import type { StripeEnv } from "@/lib/stripe";
 
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+type FailureCategory =
+  | "card_declined"
+  | "insufficient_funds"
+  | "expired_card"
+  | "incorrect_cvc"
+  | "processing_error"
+  | "authentication_required"
+  | "authentication_failure"
+  | "network_error"
+  | "amount_mismatch"
+  | "not_finalized"
+  | "unknown";
+
+interface ClassifiedError {
+  category: FailureCategory;
+  headline: string;
+  detail: string;
+  retryable: boolean;
+}
+
+const FRIENDLY: Record<FailureCategory, { headline: string; detail: string; retryable: boolean }> = {
+  card_declined: {
+    headline: "Your card was declined",
+    detail: "Your bank turned down this charge. Try a different card, or contact your bank to approve it and retry.",
+    retryable: true,
+  },
+  insufficient_funds: {
+    headline: "Not enough funds on the card",
+    detail: "This card doesn't have enough available balance to cover the order. Try another payment method.",
+    retryable: true,
+  },
+  expired_card: {
+    headline: "Card expired",
+    detail: "The card you entered has expired. Please use a different card.",
+    retryable: true,
+  },
+  incorrect_cvc: {
+    headline: "Security code didn't match",
+    detail: "Double-check the CVC on the back of your card and try again.",
+    retryable: true,
+  },
+  processing_error: {
+    headline: "Payment processor error",
+    detail: "Something went wrong on the payment network. Please try again in a moment.",
+    retryable: true,
+  },
+  authentication_required: {
+    headline: "Extra verification needed",
+    detail: "Your bank asked for extra verification. Please complete the check and retry.",
+    retryable: true,
+  },
+  authentication_failure: {
+    headline: "3D Secure check didn't complete",
+    detail: "The bank's identity check didn't finish. Try again, or use a different card.",
+    retryable: true,
+  },
+  network_error: {
+    headline: "Couldn't reach the payment network",
+    detail: "Check your internet connection and try again.",
+    retryable: true,
+  },
+  amount_mismatch: {
+    headline: "Order total changed",
+    detail: "Your card was charged, but the order total changed while paying. Please call the store before retrying.",
+    retryable: false,
+  },
+  not_finalized: {
+    headline: "Payment couldn't be finalized",
+    detail: "Your card was charged, but we couldn't finish marking the order paid. Please contact the store before trying again.",
+    retryable: false,
+  },
+  unknown: {
+    headline: "Payment couldn't be completed",
+    detail: "Something went wrong processing your payment. Please try again.",
+    retryable: true,
+  },
+};
+
+function classifyStripeError(err: any): ClassifiedError {
+  const code: string | undefined = err?.code ?? err?.decline_code;
+  const declineCode: string | undefined = err?.decline_code;
+  let category: FailureCategory = "unknown";
+  if (declineCode === "insufficient_funds" || code === "insufficient_funds") category = "insufficient_funds";
+  else if (code === "expired_card" || declineCode === "expired_card") category = "expired_card";
+  else if (code === "incorrect_cvc" || code === "invalid_cvc") category = "incorrect_cvc";
+  else if (code === "processing_error") category = "processing_error";
+  else if (code === "authentication_required") category = "authentication_required";
+  else if (code === "payment_intent_authentication_failure") category = "authentication_failure";
+  else if (code === "api_connection_error" || code === "api_error") category = "network_error";
+  else if (code === "card_declined" || err?.type === "card_error") category = "card_declined";
+  const friendly = FRIENDLY[category];
+  return { category, ...friendly, detail: err?.message ? `${friendly.detail}` : friendly.detail };
+}
+
+async function reportFailure(payload: {
+  orderId: number;
+  paymentIntentId?: string;
+  category: FailureCategory;
+  stripeCode?: string;
+  declineCode?: string;
+  message?: string;
+}) {
+  try {
+    await supabase.functions.invoke("log-checkout-failure", {
+      body: {
+        orderId: payload.orderId,
+        paymentIntentId: payload.paymentIntentId,
+        category: payload.category,
+        stripeCode: payload.stripeCode,
+        declineCode: payload.declineCode,
+        message: payload.message,
+      },
+    });
+  } catch (e) {
+    console.error("[checkout] log-checkout-failure failed", e);
+  }
+}
 
 interface Props {
   clientSecret: string;
@@ -21,17 +139,19 @@ const StripeCardForm = ({
   returnUrl,
   orderId,
   environment,
+  onRetry,
 }: {
   clientSecret: string;
   amountDisplay: string;
   returnUrl: string;
   orderId: number;
   environment: StripeEnv;
+  onRetry: () => void;
 }) => {
   const stripe = useStripe();
   const elements = useElements();
   const [processing, setProcessing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ClassifiedError | null>(null);
 
   const finalizeWooPayment = async (paymentIntentId: string) => {
     let lastError: unknown;
@@ -79,7 +199,16 @@ const StripeCardForm = ({
           console.error("[checkout] failed-payment finalization threw", e);
         }
       }
-      setError(confirmError?.message ?? "Payment failed. Please try another method.");
+      const classified = classifyStripeError(confirmError ?? {});
+      setError(classified);
+      reportFailure({
+        orderId,
+        paymentIntentId: failedPaymentIntentId,
+        category: classified.category,
+        stripeCode: (confirmError as any)?.code,
+        declineCode: (confirmError as any)?.decline_code,
+        message: confirmError?.message,
+      });
       setProcessing(false);
       return;
     }
@@ -93,9 +222,14 @@ const StripeCardForm = ({
         await finalizeWooPayment(paymentIntent.id);
       } catch (e) {
         console.error("[checkout] confirm-order-payment threw", e);
-        setError(
-          "Your card was charged, but we couldn't finish marking the order paid. Please call the store before trying again.",
-        );
+        const classified: ClassifiedError = { category: "not_finalized", ...FRIENDLY.not_finalized };
+        setError(classified);
+        reportFailure({
+          orderId,
+          paymentIntentId: paymentIntent.id,
+          category: "not_finalized",
+          message: e instanceof Error ? e.message : String(e),
+        });
         setProcessing(false);
         return;
       }
@@ -113,9 +247,35 @@ const StripeCardForm = ({
         }}
       />
       {error && (
-        <div className="flex gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-700">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
+        <div
+          role="alert"
+          data-testid="checkout-error"
+          data-error-category={error.category}
+          className="rounded-xl border border-red-200 bg-red-50 px-3 py-3 text-[12.5px] text-red-700"
+        >
+          <div className="flex gap-2">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <div className="space-y-1">
+              <div className="font-semibold">{error.headline}</div>
+              <div className="text-red-700/90">{error.detail}</div>
+              {!error.retryable && (
+                <div className="mt-1 text-red-800">Please call the store at (813) 689-5522 with order #{orderId}.</div>
+              )}
+            </div>
+          </div>
+          {error.retryable && (
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                onRetry();
+              }}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-red-700"
+            >
+              <RefreshCw className="h-3 w-3" />
+              Retry payment
+            </button>
+          )}
         </div>
       )}
       <button
@@ -136,6 +296,7 @@ const StripeCardForm = ({
 };
 
 export const StripePaymentForm = ({ clientSecret, amountDisplay, returnUrl, orderId, environment }: Props) => {
+  const [retryCount, setRetryCount] = useState(0);
   const options = useMemo(() => {
     return {
       clientSecret,
@@ -165,13 +326,14 @@ export const StripePaymentForm = ({ clientSecret, amountDisplay, returnUrl, orde
         </span>
       </div>
       <div className="px-5 py-5">
-        <Elements stripe={getStripe()} options={options}>
+        <Elements key={retryCount} stripe={getStripe()} options={options}>
           <StripeCardForm
             clientSecret={clientSecret}
             amountDisplay={amountDisplay}
             returnUrl={returnUrl}
             orderId={orderId}
             environment={environment}
+            onRetry={() => setRetryCount((n) => n + 1)}
           />
         </Elements>
       </div>
