@@ -25,6 +25,24 @@ const json = (status: number, body: unknown) =>
 
 const normalizeSecret = (value: string | null) => value?.trim() ?? "";
 
+// Fires the parity-check verifier without blocking the sync response.
+function triggerParityCheck(source: string) {
+  try {
+    const url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/parity-check`;
+    const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${key}`,
+      },
+      body: JSON.stringify({ source }),
+    }).catch((e) => console.warn("[woo-sync] parity-check trigger failed:", (e as Error).message));
+  } catch (e) {
+    console.warn("[woo-sync] parity-check schedule failed:", (e as Error).message);
+  }
+}
+
 function getStoreOrigin(raw: string): string | null {
   if (!raw) return null;
   try {
@@ -494,6 +512,7 @@ Deno.serve(async (req) => {
         ? Number((pruneRes[0] as any).deleted_count ?? 0)
         : 0;
 
+      triggerParityCheck("sync:reconcile");
       return json(200, {
         ok: true,
         kind,
@@ -804,6 +823,7 @@ Deno.serve(async (req) => {
       }
 
       const done = pageParam >= totalPages;
+      if (done) triggerParityCheck("sync:products");
       return json(200, {
         ok: true,
         kind,

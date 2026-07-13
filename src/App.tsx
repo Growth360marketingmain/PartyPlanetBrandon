@@ -37,6 +37,7 @@ const FAQs = lazy(() => import("./pages/FAQs.tsx"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe.tsx"));
 const HowToMakeBalloonBouquets = lazy(() => import("./pages/guides/HowToMakeBalloonBouquets.tsx"));
 const AdminAudit = lazy(() => import("./pages/admin/Audit.tsx"));
+const AdminWooAudit = lazy(() => import("./pages/admin/WooAudit.tsx"));
 const AdminDebug = lazy(() => import("./pages/admin/Debug.tsx"));
 const AdminBouquets = lazy(() => import("./pages/admin/Bouquets.tsx"));
 const AdminWooSetup = lazy(() => import("./pages/admin/WooSetup.tsx"));
@@ -123,6 +124,7 @@ const App = () => (
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/guides/how-to-make-balloon-bouquets" element={<HowToMakeBalloonBouquets />} />
             <Route path="/admin/audit" element={<RequireAdmin><AdminAudit /></RequireAdmin>} />
+            <Route path="/admin/woo-audit" element={<RequireAdmin><AdminWooAudit /></RequireAdmin>} />
             <Route path="/admin/debug" element={<RequireAdmin><AdminDebug /></RequireAdmin>} />
             <Route path="/admin/bouquets" element={<RequireAdmin><AdminBouquets /></RequireAdmin>} />
             <Route path="/admin/woo-setup" element={<RequireAdmin><AdminWooSetup /></RequireAdmin>} />

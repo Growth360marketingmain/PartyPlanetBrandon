@@ -3,6 +3,26 @@ import { deriveBirthdayCategories } from "../_shared/birthdayCharacterKeywords.t
 import { deriveMylarTierSlug, deriveShapeLeafSlugs } from "../_shared/mylarTierRules.ts";
 import { wooFetch } from "../_shared/woo.ts";
 
+// Fires the parity-check consistency verifier without blocking the webhook
+// response. Wrapped in a try/catch so nothing here can affect the Woo -> DB
+// write path.
+function triggerParityCheck(source: string) {
+  try {
+    const url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/parity-check`;
+    const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${key}`,
+      },
+      body: JSON.stringify({ source }),
+    }).catch((e) => console.warn("[woo-webhook] parity-check trigger failed:", (e as Error).message));
+  } catch (e) {
+    console.warn("[woo-webhook] parity-check schedule failed:", (e as Error).message);
+  }
+}
+
 function mergeDerived(name: string | null | undefined, categorySlugs: string[]): string[] {
   const set = new Set<string>(deriveBirthdayCategories(name));
   const tier = deriveMylarTierSlug({ name, categorySlugs });
@@ -349,6 +369,7 @@ Deno.serve(async (req) => {
           (e: unknown) => console.error("[woo-webhook] recompute failed:", e),
         );
       }
+      triggerParityCheck(`webhook:${topic}`);
     } else if (topic.startsWith("product_variation.")) {
       const parentId = payload?.parent_id ?? payload?.product_id;
       if (parentId) {

@@ -1,0 +1,1 @@
+ALTER VIEW public.v_storefront_category_counts SET (security_invoker = true);
