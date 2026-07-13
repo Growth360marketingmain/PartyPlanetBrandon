@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, AlertCircle, Loader2, RefreshCw, Activity } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2, RefreshCw, Activity, Webhook } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 
@@ -36,6 +36,28 @@ type Counts = {
   publishedProducts: number;
 };
 
+type WebhookTopicStatus = {
+  topic: string;
+  configured: boolean;
+  active_count: number;
+  inactive_count: number;
+  duplicate: boolean;
+  ids: number[];
+};
+
+type WebhookCoverage = {
+  ok: boolean;
+  error?: string;
+  expected_delivery_url: string;
+  total_store_webhooks?: number;
+  total_ours?: number;
+  required?: WebhookTopicStatus[];
+  optional?: WebhookTopicStatus[];
+  missing?: string[];
+  duplicates?: string[];
+  other_endpoints?: string[];
+};
+
 const phaseColor = (phase: string) => {
   if (phase === "done") return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
   if (phase === "running" || phase === "syncing") return "bg-blue-500/15 text-blue-700 dark:text-blue-400";
@@ -61,6 +83,8 @@ export default function SyncStatus() {
   const [tick, setTick] = useState(0);
   const [testResult, setTestResult] = useState<{ ok: boolean; status?: number; response_preview?: string; error?: string; tested_woo_id?: number } | null>(null);
   const [testing, setTesting] = useState(false);
+  const [coverage, setCoverage] = useState<WebhookCoverage | null>(null);
+  const [checkingCoverage, setCheckingCoverage] = useState(false);
 
   const loadAll = useCallback(async () => {
     const [s, r, p, c, pp] = await Promise.all([
@@ -125,6 +149,28 @@ export default function SyncStatus() {
     }
   };
 
+  const checkCoverage = useCallback(async () => {
+    setCheckingCoverage(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("woo-webhook-status", { body: {} });
+      if (error) throw error;
+      setCoverage(data as WebhookCoverage);
+    } catch (e: any) {
+      setCoverage({
+        ok: false,
+        error: e?.message ?? String(e),
+        expected_delivery_url: "",
+      });
+      toast.error("Failed to load webhook coverage");
+    } finally {
+      setCheckingCoverage(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    checkCoverage();
+  }, [checkCoverage]);
+
   const recent = runs.slice(0, 10);
   const last24h = runs.filter((r) => new Date(r.started_at).getTime() > Date.now() - 24 * 3600_000);
   const successes = last24h.filter((r) => r.status === "success").length;
@@ -149,6 +195,10 @@ export default function SyncStatus() {
           <Button variant="outline" size="sm" onClick={testWebhook} disabled={testing}>
             {testing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Activity className="w-4 h-4 mr-2" />}
             Test webhook
+          </Button>
+          <Button variant="outline" size="sm" onClick={checkCoverage} disabled={checkingCoverage}>
+            {checkingCoverage ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Webhook className="w-4 h-4 mr-2" />}
+            Recheck webhook coverage
           </Button>
           <Button size="sm" onClick={() => trigger("woo-sync-runner")} disabled={triggering !== null}>
             {triggering === "woo-sync-runner" ? (
@@ -184,6 +234,79 @@ export default function SyncStatus() {
           </div>
         </Card>
       )}
+
+      {/* Webhook coverage */}
+      <Card className="p-0 overflow-hidden">
+        <div className="px-4 py-3 border-b flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2 min-w-0">
+            <Webhook className="w-4 h-4 shrink-0" />
+            <div className="font-medium">WooCommerce webhook coverage</div>
+            {coverage && !coverage.error && (
+              coverage.ok
+                ? <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20">all required topics active</Badge>
+                : <Badge variant="destructive">{(coverage.missing?.length ?? 0) + (coverage.duplicates?.length ?? 0)} issue(s)</Badge>
+            )}
+          </div>
+          {coverage?.expected_delivery_url && (
+            <code className="text-[10px] text-muted-foreground truncate max-w-full">
+              {coverage.expected_delivery_url}
+            </code>
+          )}
+        </div>
+        <div className="p-4 space-y-3">
+          {!coverage ? (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="w-4 h-4 animate-spin" /> Checking webhooks configured in WooCommerce…
+            </div>
+          ) : coverage.error ? (
+            <div className="text-sm text-red-600 dark:text-red-400 break-all">{coverage.error}</div>
+          ) : (
+            <>
+              <div className="text-xs text-muted-foreground">
+                Reading from WooCommerce: {coverage.total_ours ?? 0} of {coverage.total_store_webhooks ?? 0} webhooks point at this site.
+              </div>
+
+              <div>
+                <div className="text-xs uppercase tracking-wide text-muted-foreground mb-2">Required topics</div>
+                <div className="grid gap-1.5 sm:grid-cols-2">
+                  {coverage.required?.map((t) => <TopicRow key={t.topic} t={t} required />)}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-xs uppercase tracking-wide text-muted-foreground mb-2 mt-2">
+                  Optional (require WP Webhooks plugin)
+                </div>
+                <div className="grid gap-1.5 sm:grid-cols-2">
+                  {coverage.optional?.map((t) => <TopicRow key={t.topic} t={t} />)}
+                </div>
+              </div>
+
+              {(coverage.missing?.length ?? 0) > 0 && (
+                <div className="rounded-md border border-red-500/40 bg-red-500/5 p-3 text-xs">
+                  <div className="font-medium text-red-700 dark:text-red-400 mb-1">
+                    Missing — add these in WooCommerce → Settings → Advanced → Webhooks
+                  </div>
+                  <ul className="list-disc pl-5 space-y-0.5 font-mono">
+                    {coverage.missing?.map((t) => <li key={t}>{t}</li>)}
+                  </ul>
+                </div>
+              )}
+
+              {(coverage.duplicates?.length ?? 0) > 0 && (
+                <div className="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-xs">
+                  <div className="font-medium text-amber-700 dark:text-amber-400 mb-1">
+                    Duplicate active webhooks — delete extras to avoid double-processing
+                  </div>
+                  <ul className="list-disc pl-5 space-y-0.5 font-mono">
+                    {coverage.duplicates?.map((t) => <li key={t}>{t}</li>)}
+                  </ul>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </Card>
 
       {loading && !state ? (
         <div className="flex items-center justify-center py-20">
