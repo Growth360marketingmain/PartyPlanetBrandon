@@ -512,6 +512,7 @@ Deno.serve(async (req) => {
         ? Number((pruneRes[0] as any).deleted_count ?? 0)
         : 0;
 
+      triggerParityCheck("sync:reconcile");
       return json(200, {
         ok: true,
         kind,
