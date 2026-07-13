@@ -115,13 +115,26 @@ async function enrichIfNeeded(obj: any, env: StripeEnv): Promise<any> {
   }
 }
 
-async function recordEvent(eventId: string, type: string): Promise<"new" | "duplicate"> {
+async function recordEvent(
+  eventId: string,
+  type: string,
+): Promise<"new" | "duplicate_pending" | "duplicate_processed"> {
   const sb = supa();
   const { error } = await sb
     .from("stripe_webhook_events")
     .insert({ id: eventId, type });
   if (error) {
-    if ((error as any).code === "23505") return "duplicate";
+    if ((error as any).code === "23505") {
+      // Row exists — decide whether prior attempt finished. If processed_at is
+      // null, a previous attempt threw before markEventProcessed (e.g. Woo was
+      // momentarily unavailable). Let Stripe's retry re-run the handler.
+      const { data } = await sb
+        .from("stripe_webhook_events")
+        .select("processed_at")
+        .eq("id", eventId)
+        .maybeSingle();
+      return data?.processed_at ? "duplicate_processed" : "duplicate_pending";
+    }
     console.error("[payments-webhook] recordEvent insert failed", error);
   }
   return "new";
@@ -152,9 +165,12 @@ async function handleEvent(event: any, env: StripeEnv) {
   const eventId = String(event?.id ?? "");
   if (eventId) {
     const dedupe = await recordEvent(eventId, event.type);
-    if (dedupe === "duplicate") {
-      console.log(`[payments-webhook] duplicate event ${eventId} (${event.type}) — skipping`);
+    if (dedupe === "duplicate_processed") {
+      console.log(`[payments-webhook] duplicate event ${eventId} (${event.type}) — already processed, skipping`);
       return;
+    }
+    if (dedupe === "duplicate_pending") {
+      console.log(`[payments-webhook] duplicate event ${eventId} (${event.type}) — previous attempt unfinished, reprocessing`);
     }
   }
 
