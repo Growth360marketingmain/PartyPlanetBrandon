@@ -220,28 +220,36 @@ Deno.serve(async (req) => {
       }
     }
   }
-  for (let i = 0; i < taxonomyRows.length; i += 500) {
-    const batch = taxonomyRows.slice(i, i + 500);
-    // Insert one row at a time skipping known duplicates. Case-insensitive
-    // unique index makes bulk upsert unreliable when the plan uses varied
-    // casing (e.g. "Baby Blue" vs "baby blue").
-    for (const row of batch) {
-      const { error } = await supabase.from("filter_taxonomy").insert(row);
-      if (error && !/duplicate/i.test(error.message)) {
-        return json(500, { error: `filter_taxonomy insert: ${error.message}` });
-      }
-      if (!error) stats.taxonomy_rows += 1;
-    }
+  // Bulk-friendly path: fetch existing (group, lower(value)) keys once, then
+  // insert only the missing rows. Handles the case-insensitive unique index.
+  const { data: existingTax } = await supabase.from("filter_taxonomy").select("filter_group,filter_value");
+  const existingTaxKeys = new Set<string>((existingTax ?? []).map((r: any) => `${r.filter_group}::${String(r.filter_value).toLowerCase()}`));
+  const taxToInsert = taxonomyRows.filter((r) => {
+    const k = `${r.filter_group}::${String(r.filter_value).toLowerCase()}`;
+    if (existingTaxKeys.has(k)) return false;
+    existingTaxKeys.add(k);
+    return true;
+  });
+  for (let i = 0; i < taxToInsert.length; i += 500) {
+    const batch = taxToInsert.slice(i, i + 500);
+    const { error } = await supabase.from("filter_taxonomy").insert(batch);
+    if (error) return json(500, { error: `filter_taxonomy insert: ${error.message}` });
+    stats.taxonomy_rows += batch.length;
   }
-  for (let i = 0; i < dictRows.length; i += 500) {
-    const batch = dictRows.slice(i, i + 500);
-    for (const row of batch) {
-      const { error } = await supabase.from("normalization_dictionary").insert(row);
-      if (error && !/duplicate/i.test(error.message)) {
-        return json(500, { error: `normalization_dictionary insert: ${error.message}` });
-      }
-      if (!error) stats.dict_rows += 1;
-    }
+
+  const { data: existingDict } = await supabase.from("normalization_dictionary").select("kind,raw_value");
+  const existingDictKeys = new Set<string>((existingDict ?? []).map((r: any) => `${r.kind}::${String(r.raw_value).toLowerCase()}`));
+  const dictToInsert = dictRows.filter((r) => {
+    const k = `${r.kind}::${String(r.raw_value).toLowerCase()}`;
+    if (existingDictKeys.has(k)) return false;
+    existingDictKeys.add(k);
+    return true;
+  });
+  for (let i = 0; i < dictToInsert.length; i += 500) {
+    const batch = dictToInsert.slice(i, i + 500);
+    const { error } = await supabase.from("normalization_dictionary").insert(batch);
+    if (error) return json(500, { error: `normalization_dictionary insert: ${error.message}` });
+    stats.dict_rows += batch.length;
   }
 
   // 3) Cleanup flags → review queue (pending).
