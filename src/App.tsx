@@ -124,6 +124,7 @@ const App = () => (
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/guides/how-to-make-balloon-bouquets" element={<HowToMakeBalloonBouquets />} />
             <Route path="/admin/audit" element={<RequireAdmin><AdminAudit /></RequireAdmin>} />
+            <Route path="/admin/woo-audit" element={<RequireAdmin><AdminWooAudit /></RequireAdmin>} />
             <Route path="/admin/debug" element={<RequireAdmin><AdminDebug /></RequireAdmin>} />
             <Route path="/admin/bouquets" element={<RequireAdmin><AdminBouquets /></RequireAdmin>} />
             <Route path="/admin/woo-setup" element={<RequireAdmin><AdminWooSetup /></RequireAdmin>} />
