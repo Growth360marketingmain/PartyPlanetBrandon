@@ -419,11 +419,16 @@ Deno.serve(async (req) => {
     );
     if (cErr || !claims?.claims?.sub) return json(401, { error: "Unauthorized" });
     triggeredBy = claims.claims.sub as string;
-    const { data: isAdmin } = await supabase.rpc("has_role", {
-      _user_id: triggeredBy,
-      _role: "admin",
-    });
-    if (!isAdmin) return json(403, { error: "Admins only" });
+    // Admin check via user_roles table (service-role client bypasses RLS).
+    // Previously called public.has_role RPC which was moved to the `private`
+    // schema and is no longer exposed via PostgREST.
+    const { data: roleRow } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", triggeredBy)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!roleRow) return json(403, { error: "Admins only" });
   }
 
   const origin = getStoreOrigin(Deno.env.get("WOO_STORE_URL") ?? "") ?? "";
