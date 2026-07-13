@@ -462,6 +462,42 @@ export type Database = {
         }
         Relationships: []
       }
+      checkout_failure_log: {
+        Row: {
+          category: string
+          created_at: string
+          decline_code: string | null
+          id: string
+          message: string | null
+          order_id: number | null
+          payment_intent_id: string | null
+          stripe_code: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          decline_code?: string | null
+          id?: string
+          message?: string | null
+          order_id?: number | null
+          payment_intent_id?: string | null
+          stripe_code?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          decline_code?: string | null
+          id?: string
+          message?: string | null
+          order_id?: number | null
+          payment_intent_id?: string | null
+          stripe_code?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       delivery_bookings: {
         Row: {
           address: string | null
@@ -837,6 +873,48 @@ export type Database = {
           ok?: boolean
           run_at?: string
           source?: string
+        }
+        Relationships: []
+      }
+      payment_events_log: {
+        Row: {
+          amount_cents: number | null
+          created_at: string
+          event_type: string
+          from_status: string | null
+          id: string
+          payment_intent_id: string | null
+          reason: string | null
+          source: string
+          stripe_event_id: string | null
+          to_status: string | null
+          woo_order_id: number | null
+        }
+        Insert: {
+          amount_cents?: number | null
+          created_at?: string
+          event_type: string
+          from_status?: string | null
+          id?: string
+          payment_intent_id?: string | null
+          reason?: string | null
+          source?: string
+          stripe_event_id?: string | null
+          to_status?: string | null
+          woo_order_id?: number | null
+        }
+        Update: {
+          amount_cents?: number | null
+          created_at?: string
+          event_type?: string
+          from_status?: string | null
+          id?: string
+          payment_intent_id?: string | null
+          reason?: string | null
+          source?: string
+          stripe_event_id?: string | null
+          to_status?: string | null
+          woo_order_id?: number | null
         }
         Relationships: []
       }
@@ -1290,6 +1368,33 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      stripe_webhook_events: {
+        Row: {
+          id: string
+          outcome: string | null
+          payload_summary: Json | null
+          processed_at: string | null
+          received_at: string
+          type: string
+        }
+        Insert: {
+          id: string
+          outcome?: string | null
+          payload_summary?: Json | null
+          processed_at?: string | null
+          received_at?: string
+          type: string
+        }
+        Update: {
+          id?: string
+          outcome?: string | null
+          payload_summary?: Json | null
+          processed_at?: string | null
+          received_at?: string
+          type?: string
         }
         Relationships: []
       }

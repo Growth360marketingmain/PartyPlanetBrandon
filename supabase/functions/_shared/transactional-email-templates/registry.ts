@@ -11,6 +11,8 @@ import { template as orderCancelled } from './order-cancelled.tsx'
 import { template as orderCancelledOwner } from './order-cancelled-owner.tsx'
 import { template as refundIssued } from './refund-issued.tsx'
 import { template as refundIssuedOwner } from './refund-issued-owner.tsx'
+import { template as paymentFailed } from './payment-failed.tsx'
+import { template as paymentFailedOwner } from './payment-failed-owner.tsx'
 
 export interface TemplateEntry {
   component: ComponentType<any> | ((props: any) => ReactElement)
@@ -34,4 +36,6 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'order-cancelled-owner': orderCancelledOwner,
   'refund-issued': refundIssued,
   'refund-issued-owner': refundIssuedOwner,
+  'payment-failed': paymentFailed,
+  'payment-failed-owner': paymentFailedOwner,
 }

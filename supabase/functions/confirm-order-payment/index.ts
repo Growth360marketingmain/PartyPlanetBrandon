@@ -1,4 +1,5 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
 import { wooFetch } from "../_shared/woo.ts";
 
@@ -38,6 +39,57 @@ function paymentFailureReason(intent: any) {
   return intent?.last_payment_error?.message
     ?? intent?.cancellation_reason
     ?? `Payment status: ${intent?.status ?? "unknown"}`;
+}
+
+async function sendPaymentFailedEmail(orderId: number, piId: string, reason: string) {
+  try {
+    const res = await wooFetch(`/orders/${orderId}`);
+    if (!res.ok) return;
+    const order = await res.json();
+    const email: string | undefined = order?.billing?.email ?? undefined;
+    if (!email) return;
+    const sb = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const total = Number(order?.total ?? 0);
+    const orderNumber = String(order?.number ?? orderId);
+    const firstName = String(order?.billing?.first_name ?? "").trim() || undefined;
+    const idKey = `order-failed-${orderId}-${piId}`;
+    await sb.functions.invoke("send-transactional-email", {
+      body: {
+        templateName: "payment-failed",
+        recipientEmail: email,
+        idempotencyKey: idKey,
+        templateData: {
+          customerName: firstName,
+          orderNumber,
+          amount: total,
+          reason,
+          retryUrl: `https://partyplanetbrandon.com/checkout?order=${orderId}`,
+        },
+      },
+    });
+    const owner = Deno.env.get("OWNER_EMAIL");
+    if (owner) {
+      await sb.functions.invoke("send-transactional-email", {
+        body: {
+          templateName: "payment-failed-owner",
+          recipientEmail: owner,
+          idempotencyKey: `owner-${idKey}`,
+          templateData: {
+            orderNumber,
+            amount: total,
+            reason,
+            customerEmail: email,
+            paymentIntentId: piId,
+          },
+        },
+      });
+    }
+  } catch (e) {
+    console.error("[confirm-order-payment] failed-email send threw", e);
+  }
 }
 
 // Fetch the authoritative Woo order total so we can compare it to what
@@ -136,6 +188,8 @@ Deno.serve(async (req) => {
         ],
       }, "failed");
       if (!updated.ok) return updated.response;
+      // Best-effort — do not block the response on email send.
+      sendPaymentFailedEmail(orderId, piId, reason).catch(() => {});
       return json({ ok: true, paymentStatus: intent.status, status: updated.order?.status ?? "failed" });
     }
 
