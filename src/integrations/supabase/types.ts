@@ -3082,8 +3082,6 @@ export type Database = {
     }
     Functions: {
       apply_product_overrides: { Args: { _woo_id: number }; Returns: undefined }
-      classify_all_products: { Args: never; Returns: number }
-      classify_product: { Args: { _woo_id: number }; Returns: undefined }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
@@ -3114,6 +3112,12 @@ export type Database = {
       normalize_to_taxonomy: {
         Args: { _group: string; _raw: string }
         Returns: string
+      }
+      prune_orphan_products: {
+        Args: { _live_woo_ids: number[] }
+        Returns: {
+          deleted_count: number
+        }[]
       }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
