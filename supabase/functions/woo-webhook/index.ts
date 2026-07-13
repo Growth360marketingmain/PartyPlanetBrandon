@@ -383,7 +383,17 @@ Deno.serve(async (req) => {
       }
       triggerParityCheck(`webhook:${topic}`);
     } else if (topic.startsWith("product_variation.") || topic.startsWith("variant.")) {
-      const parentId = payload?.parent_id ?? payload?.product_id;
+      const isDeleted = topic.endsWith(".deleted") || payload?.deleted;
+      let parentId = payload?.parent_id ?? payload?.product_id;
+      if (isDeleted && payload?.id) {
+        const { data: existing } = await supabase
+          .from("product_variations")
+          .select("woo_product_id")
+          .eq("woo_variation_id", Number(payload.id))
+          .maybeSingle();
+        if (!parentId && existing?.woo_product_id) parentId = existing.woo_product_id;
+        await supabase.from("product_variations").delete().eq("woo_variation_id", Number(payload.id));
+      }
       if (parentId) {
         const fresh = await wooReadJson<any>(`/products/${parentId}`);
         const synced = await syncProductVariations(supabase, parentId, null);
