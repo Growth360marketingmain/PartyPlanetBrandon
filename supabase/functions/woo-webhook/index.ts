@@ -369,6 +369,7 @@ Deno.serve(async (req) => {
           (e: unknown) => console.error("[woo-webhook] recompute failed:", e),
         );
       }
+      triggerParityCheck(`webhook:${topic}`);
     } else if (topic.startsWith("product_variation.")) {
       const parentId = payload?.parent_id ?? payload?.product_id;
       if (parentId) {
