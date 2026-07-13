@@ -222,15 +222,26 @@ Deno.serve(async (req) => {
   }
   for (let i = 0; i < taxonomyRows.length; i += 500) {
     const batch = taxonomyRows.slice(i, i + 500);
-    const { error } = await supabase.from("filter_taxonomy").upsert(batch, { onConflict: "filter_group,filter_value", ignoreDuplicates: true });
-    if (error) return json(500, { error: `filter_taxonomy upsert: ${error.message}` });
-    stats.taxonomy_rows += batch.length;
+    // Insert one row at a time skipping known duplicates. Case-insensitive
+    // unique index makes bulk upsert unreliable when the plan uses varied
+    // casing (e.g. "Baby Blue" vs "baby blue").
+    for (const row of batch) {
+      const { error } = await supabase.from("filter_taxonomy").insert(row);
+      if (error && !/duplicate/i.test(error.message)) {
+        return json(500, { error: `filter_taxonomy insert: ${error.message}` });
+      }
+      if (!error) stats.taxonomy_rows += 1;
+    }
   }
   for (let i = 0; i < dictRows.length; i += 500) {
     const batch = dictRows.slice(i, i + 500);
-    const { error } = await supabase.from("normalization_dictionary").upsert(batch, { onConflict: "kind,raw_value", ignoreDuplicates: true });
-    if (error) return json(500, { error: `normalization_dictionary upsert: ${error.message}` });
-    stats.dict_rows += batch.length;
+    for (const row of batch) {
+      const { error } = await supabase.from("normalization_dictionary").insert(row);
+      if (error && !/duplicate/i.test(error.message)) {
+        return json(500, { error: `normalization_dictionary insert: ${error.message}` });
+      }
+      if (!error) stats.dict_rows += 1;
+    }
   }
 
   // 3) Cleanup flags → review queue (pending).
