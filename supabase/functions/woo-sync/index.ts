@@ -823,6 +823,7 @@ Deno.serve(async (req) => {
       }
 
       const done = pageParam >= totalPages;
+      if (done) triggerParityCheck("sync:products");
       return json(200, {
         ok: true,
         kind,
