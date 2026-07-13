@@ -810,6 +810,36 @@ export type Database = {
         }
         Relationships: []
       }
+      parity_checks: {
+        Row: {
+          created_at: string
+          discrepancies: Json
+          elapsed_ms: number | null
+          id: string
+          ok: boolean
+          run_at: string
+          source: string
+        }
+        Insert: {
+          created_at?: string
+          discrepancies?: Json
+          elapsed_ms?: number | null
+          id?: string
+          ok: boolean
+          run_at?: string
+          source: string
+        }
+        Update: {
+          created_at?: string
+          discrepancies?: Json
+          elapsed_ms?: number | null
+          id?: string
+          ok?: boolean
+          run_at?: string
+          source?: string
+        }
+        Relationships: []
+      }
       product_variations: {
         Row: {
           attributes: Json
@@ -1502,6 +1532,17 @@ export type Database = {
           delivery_date?: string | null
           window_end?: string | null
           window_start?: string | null
+        }
+        Relationships: []
+      }
+      v_storefront_category_counts: {
+        Row: {
+          id: number | null
+          name: string | null
+          parent_id: number | null
+          shop_descendant_count: number | null
+          shop_direct_count: number | null
+          slug: string | null
         }
         Relationships: []
       }
