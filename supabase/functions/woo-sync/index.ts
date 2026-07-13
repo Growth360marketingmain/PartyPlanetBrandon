@@ -448,6 +448,62 @@ Deno.serve(async (req) => {
       return json(200, { ok: true, kind, duration_ms: Date.now() - startedAt });
     }
 
+    // ===== RECONCILE (delete orphans) =====
+    // Fetches every live product ID from Woo (all statuses), then deletes local
+    // `products` rows whose woo_id is no longer present. Also refreshes counts.
+    if (kind === "reconcile") {
+      const liveIds: number[] = [];
+      // Pull ids only via `_fields=id` to keep responses small.
+      // Include every status so we do not delete drafts/private that still exist in Woo.
+      const perPage = 100;
+      for (let page = 1; page <= 500; page++) {
+        const qs = new URLSearchParams({
+          per_page: String(perPage),
+          page: String(page),
+          status: "any",
+          _fields: "id",
+        });
+        const { url, headers } = buildWooRequest(origin, "products", qs);
+        const res = await fetch(url, { headers });
+        const text = await res.text();
+        if (!res.ok) {
+          throw new Error(`reconcile: Woo products page ${page} ${res.status}: ${text.slice(0, 300)}`);
+        }
+        const batch = JSON.parse(text) as Array<{ id: number }>;
+        if (!Array.isArray(batch) || batch.length === 0) break;
+        for (const b of batch) if (typeof b.id === "number") liveIds.push(b.id);
+        if (batch.length < perPage) break;
+      }
+
+      if (liveIds.length < 100) {
+        return json(400, {
+          error: `reconcile aborted: only ${liveIds.length} live ids returned from Woo; refusing to prune`,
+        });
+      }
+
+      const { data: pruneRes, error: pruneErr } = await supabase.rpc(
+        "prune_orphan_products",
+        { _live_woo_ids: liveIds },
+      );
+      if (pruneErr) throw new Error("prune_orphan_products: " + pruneErr.message);
+
+      // Refresh category counts + coverage after deleting orphans.
+      await supabase.rpc("recompute_category_counts").catch(() => null);
+      await supabase.rpc("refresh_category_coverage").catch(() => null);
+
+      const deleted = Array.isArray(pruneRes) && pruneRes.length
+        ? Number((pruneRes[0] as any).deleted_count ?? 0)
+        : 0;
+
+      return json(200, {
+        ok: true,
+        kind,
+        live_ids_from_woo: liveIds.length,
+        orphans_deleted: deleted,
+        duration_ms: Date.now() - startedAt,
+      });
+    }
+
     // ===== SAMPLE AUDIT (no writes) =====
     // Returns a representative cross-category sample with dictionary-driven
     // normalization so the user can review before applying to the full catalog.
