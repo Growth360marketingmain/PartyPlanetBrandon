@@ -655,6 +655,38 @@ Deno.serve(async (req) => {
             trackingUrl: row.tracking_url ?? undefined,
           }, `tracking-${orderId}-${row.shipping_tracking}`);
         }
+
+        // ---- Proactive stock refresh for order line items ----
+        // Woo emits product.updated when stock changes from an order, but
+        // delivery can lag or be dropped. Refresh each line-item product
+        // directly so counts/prices/stock on the storefront reflect the
+        // purchase within the same webhook round-trip. Realtime on
+        // public.products then pushes the update to open browsers.
+        const lineItems = Array.isArray(order?.line_items) ? order.line_items : [];
+        const productIds = Array.from(new Set(
+          lineItems.map((li: any) => Number(li?.product_id)).filter((n: number) => Number.isFinite(n) && n > 0),
+        ));
+        const refreshOne = async (pid: number) => {
+          try {
+            const fresh = await wooReadJson<any>(`/products/${pid}?_ts=${Date.now()}`);
+            let variations: any[] = [];
+            if (fresh?.type === "variable") {
+              const synced = await syncProductVariations(supabase, fresh.id, null);
+              variations = synced.variations;
+            }
+            await supabase.from("products").upsert(mapProduct(fresh, variations), { onConflict: "woo_id" });
+          } catch (e) {
+            console.warn(`[woo-webhook] post-order product ${pid} refresh failed:`, (e as Error).message);
+          }
+        };
+        const refreshAll = Promise.all(productIds.map(refreshOne));
+        // @ts-ignore - EdgeRuntime provided by Supabase edge runtime.
+        if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) {
+          // @ts-ignore
+          EdgeRuntime.waitUntil(refreshAll);
+        } else {
+          refreshAll.catch(() => {});
+        }
       }
     }
 
