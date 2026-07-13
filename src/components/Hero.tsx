@@ -129,7 +129,7 @@ const Hero = () => {
           {/* Right: Balloon Bouquets editorial card */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
-              href="/balloon-book"
+              href="/shop/balloons/bouquets"
               label="Build a bouquet"
               cta="Build a bouquet"
               backgroundClass="bg-[#f1e7d6]"
