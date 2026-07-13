@@ -37,16 +37,12 @@ const FAQs = lazy(() => import("./pages/FAQs.tsx"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe.tsx"));
 const HowToMakeBalloonBouquets = lazy(() => import("./pages/guides/HowToMakeBalloonBouquets.tsx"));
 const AdminAudit = lazy(() => import("./pages/admin/Audit.tsx"));
-const AdminClassification = lazy(() => import("./pages/admin/Classification.tsx"));
-const AdminVirtualGroups = lazy(() => import("./pages/admin/VirtualGroups.tsx"));
 const AdminDebug = lazy(() => import("./pages/admin/Debug.tsx"));
 const AdminBouquets = lazy(() => import("./pages/admin/Bouquets.tsx"));
 const AdminWooSetup = lazy(() => import("./pages/admin/WooSetup.tsx"));
 const AdminSyncStatus = lazy(() => import("./pages/admin/SyncStatus.tsx"));
-const AdminCategoryCoverage = lazy(() => import("./pages/admin/CategoryCoverage.tsx"));
 const AdminWebhookSecret = lazy(() => import("./pages/admin/WebhookSecret.tsx"));
 const AdminOrderEmails = lazy(() => import("./pages/admin/OrderEmails.tsx"));
-const AdminAIClassification = lazy(() => import("./pages/admin/AIClassification.tsx"));
 
 // Single QueryClient — also powers the WooGraphQL data layer in src/lib/woo.
 const queryClient = new QueryClient({
@@ -127,16 +123,12 @@ const App = () => (
             <Route path="/unsubscribe" element={<Unsubscribe />} />
             <Route path="/guides/how-to-make-balloon-bouquets" element={<HowToMakeBalloonBouquets />} />
             <Route path="/admin/audit" element={<RequireAdmin><AdminAudit /></RequireAdmin>} />
-            <Route path="/admin/classification" element={<RequireAdmin><AdminClassification /></RequireAdmin>} />
-            <Route path="/admin/virtual-groups" element={<RequireAdmin><AdminVirtualGroups /></RequireAdmin>} />
             <Route path="/admin/debug" element={<RequireAdmin><AdminDebug /></RequireAdmin>} />
             <Route path="/admin/bouquets" element={<RequireAdmin><AdminBouquets /></RequireAdmin>} />
             <Route path="/admin/woo-setup" element={<RequireAdmin><AdminWooSetup /></RequireAdmin>} />
             <Route path="/admin/sync-status" element={<RequireAdmin><AdminSyncStatus /></RequireAdmin>} />
-            <Route path="/admin/category-coverage" element={<RequireAdmin><AdminCategoryCoverage /></RequireAdmin>} />
             <Route path="/admin/webhook-secret" element={<RequireAdmin><AdminWebhookSecret /></RequireAdmin>} />
             <Route path="/admin/order-emails" element={<RequireAdmin><AdminOrderEmails /></RequireAdmin>} />
-            <Route path="/admin/ai-classification" element={<RequireAdmin><AdminAIClassification /></RequireAdmin>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

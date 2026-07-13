@@ -487,9 +487,8 @@ Deno.serve(async (req) => {
       );
       if (pruneErr) throw new Error("prune_orphan_products: " + pruneErr.message);
 
-      // Refresh category counts + coverage after deleting orphans.
+      // Refresh category counts after deleting orphans.
       try { await supabase.rpc("recompute_category_counts"); } catch { /* ignore */ }
-      try { await supabase.rpc("refresh_category_coverage"); } catch { /* ignore */ }
 
       const deleted = Array.isArray(pruneRes) && pruneRes.length
         ? Number((pruneRes[0] as any).deleted_count ?? 0)
