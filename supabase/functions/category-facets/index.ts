@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
     // 2) Load filter config (category-specific overrides root, root overrides "*")
     const { data: cfgRows } = await supabase
       .from("category_filter_config")
-      .select("category_slug,applies_to_root,facet_key,facet_label,display,position,enabled,options")
+      .select("category_slug,applies_to_root,facet_key,facet_label,display,position,enabled,options,suppressed_facets")
       .eq("enabled", true)
       .or(
         [
@@ -142,6 +142,7 @@ Deno.serve(async (req) => {
       );
 
     const byKey = new Map<string, Cfg>();
+    const suppressed = new Set<string>();
     // Priority: exact category > root > "*"
     const score = (r: { category_slug: string | null; applies_to_root: string | null }) =>
       r.category_slug === categorySlug && categorySlug ? 3 : r.applies_to_root === rootKey ? 2 : 1;
@@ -150,9 +151,14 @@ Deno.serve(async (req) => {
         facet_key: r.facet_key, facet_label: r.facet_label, display: r.display,
         position: r.position, options: (r.options as Record<string, unknown>) ?? {},
       });
+      const sf = (r as any).suppressed_facets as string[] | null;
+      if (Array.isArray(sf)) sf.forEach((k) => suppressed.add(k));
     }
     // Hard-disabled facets (per product decision): no brand, no exact-color, no on-sale toggle.
     const DISABLED = new Set(["brand", "color_exact", "on_sale"]);
+    // Category-driven suppression: hide filters the category already fixes
+    // (e.g. Color on Shop-by-Color pages, Size on 11 Inch Latex).
+    for (const s of suppressed) DISABLED.add(s);
     const facets: Cfg[] = Array.from(byKey.values())
       .filter((f) => !DISABLED.has(f.facet_key) && f.display !== "toggle")
       .sort((a, b) => a.position - b.position);

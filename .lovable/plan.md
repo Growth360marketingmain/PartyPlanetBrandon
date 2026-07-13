@@ -1,110 +1,124 @@
-## Goal
 
-Four related payment reliability improvements:
+# Automatic WooCommerce Category Filter System
 
-1. Clearer, actionable failure/retry messaging in the Stripe checkout form.
-2. Automatic branded order-confirmation and payment-failed emails.
-3. Webhook validation ensuring Woo order status stays in sync with every Stripe outcome (succeeded / failed / canceled / refunded).
-4. An end-to-end checkout regression test that verifies cart → order → webhook → fulfillment consistency.
+Goal: every category page shows only the sidebar filters approved for that category, with counts, hidden-empty values, chips, mobile drawer, and URL state. Woo stays the source of truth; Lovable only stores derived filter assignments keyed on the Woo product ID.
 
----
+## What already exists (reuse, don't rebuild)
 
-## 1. Checkout failure & retry UX (`src/components/checkout/StripePaymentForm.tsx`)
+- `products`, `product_variations` — Woo mirror (Woo `id` = `woo_id`).
+- `woo_categories` — category tree + counts.
+- `products_clean` — per-product derived filter columns (color, size, theme, etc.) with `confidence_score`, `needs_review`, `hidden_from_filters`, tied to `woo_product_id`.
+- `filter_taxonomy` — approved filter values per group with synonyms/slugs.
+- `normalization_dictionary` — raw → normalized mappings.
+- `normalization_unmapped` — unknown terms log.
+- `category_filter_config` — per-category sidebar config (already used by `category-facets` edge fn).
+- `woo-webhook` edge fn — already handles `product.*` / `product_variation.*` and refreshes `products`. Realtime is already enabled on `products`, `product_variations`, `woo_categories`.
 
-Today a Stripe error just renders `confirmError.message` in a red box. Improvements:
+## What's missing
 
-- Classify the Stripe error `code` / `decline_code` into a friendly category:
-  - `card_declined` (generic / `insufficient_funds` / `expired_card` / `incorrect_cvc` / `processing_error` / `authentication_required`) → specific human copy + "Try a different card" retry button.
-  - `payment_intent_authentication_failure` → "3D Secure check didn't complete" + retry.
-  - Network / `api_connection_error` / `api_error` → "We couldn't reach the payment network" + retry with exponential backoff hint.
-  - Amount mismatch (409 from `confirm-order-payment`) → "Your card was charged but the order total changed. Please contact the store — don't retry." (do NOT show retry button).
-  - Charged-but-not-finalized case (existing) → same non-retry copy, add store phone + order id.
-- Add a **Retry payment** button that resets `error`, `processing`, and re-mounts `PaymentElement` cleanly (via a `key={retryCount}` bump on the inner form) so Stripe re-collects details without a full page reload.
-- Persist the last failure reason to `sessionStorage` keyed by `orderId` so a refresh preserves context.
-- Log the failure category + `paymentIntent.id` to the browser console and to a new `checkout_failure_log` table (see §3) for observability.
+1. Config isn't loaded from the uploaded plan — populate `category_filter_config` for all 229 category paths + facet order from the "Category Filter Plan" sheet, and seed the attribute master + normalization synonyms from "Attribute Master" / "Filter Values".
+2. Webhook fires product upsert but does not automatically re-derive `products_clean` for that product. Missing an "extract + normalize + classify" step on product create/update.
+3. Sidebar in the frontend `Shop` grid does not read from `category_filter_config` — filters are ad-hoc / global. Needs a category-driven `Sidebar` renderer.
+4. No admin review queue UI for medium/low-confidence assignments.
+5. No admin dashboard with sync stats, missing filters, and manual reprocess buttons.
 
-No changes to actual payment logic — only classification + UX.
+## Plan
 
-## 2. Order confirmation & payment-failed emails
+### 1. Seed configuration from the uploaded xlsx (one-time import)
 
-Woo already has "New order" + "Customer processing order" transactional emails, but they're triggered by Woo itself and can be inconsistent when we drive status changes via REST. Add a Lovable-owned layer on top so shoppers always get a branded receipt.
+Migration + an admin edge fn `filter-config-import` that:
+- Reads `/mnt/user-uploads/ecommerce_category_sidebar_filter_plan.xlsx` server-side (bundled as JSON in the edge fn).
+- Upserts `category_filter_config` rows keyed by `category_slug` (Woo category slug) with `{facet_key, position, enabled}` derived from the plan (Filter 1..6 per row). Sets `applies_to_root` for root-level rules.
+- Upserts `filter_taxonomy` values and `normalization_dictionary` synonyms parsed from Attribute Master + Filter Values suggestions. Existing rows preserved via `on conflict (filter_group, filter_value)` and `(kind, raw_value)`.
+- Records cleanup flags (Cleanup Flags sheet) into the review queue so admins see the 63 pre-flagged products.
 
-Prereqs (already in place): email infra + `notify.partyplanetbrandon.com` domain + `send-transactional-email`.
+Rule enforcement stored in `category_filter_config`:
+- Character-specific category → suppress `character` facet.
+- Color-specific category (Shop by Color children) → suppress `color`.
+- Size-locked category (e.g., 11 Inch Latex) → suppress `size`.
+Drives the "hide filter that category already fixes" behavior.
 
-New templates under `supabase/functions/_shared/transactional-email-templates/`:
+### 2. Automatic per-product filter derivation
 
-- `order-confirmation.tsx` — subject `"Order #{orderNumber} confirmed — Party Planet Brandon"`. Includes line items, subtotal, shipping, tax, total, fulfillment method (Local pickup at 939 Oakfield Dr, Brandon, FL 33511 / Shipping address), pickup instructions when applicable, and a note that all balloon sales are final.
-- `payment-failed.tsx` — subject `"We couldn't process your payment for order #{orderNumber}"`. Explains the failure category, tells shopper the order is on hold, links back to checkout with the order id so they can retry.
+New edge fn `product-classify` (idempotent, POST `{woo_id}` or `{woo_ids: []}`):
+- Loads Woo product + variations from `products` / `product_variations` (already synced).
+- Signals scanned: name, short/long description, categories, tags, attributes (parent + variation), SKU, brand.
+- For each filter group used by any of the product's categories: match candidate raw values against `normalization_dictionary` (exact, slug, fuzzy via existing `pg_trgm`), then require the normalized value to exist in `filter_taxonomy`.
+- Confidence tiers:
+  - `>=0.85` high → write to `products_clean.clean_*` and mark not needing review.
+  - `0.55–0.85` medium → write value + `needs_review=true`, `review_reason`.
+  - `<0.55` low → do NOT write, log to `normalization_unmapped`, add review row without value.
+- Variation-level values (sizes, colors from variations) get aggregated into `products_clean.clean_secondary_categories` / `clean_size` / `clean_color_secondary` arrays so filters can match any variation.
+- Multi-category support: derivations are per product (not per category), and the sidebar chooses which of the product's derived values to show based on the category context.
 
-Register both in `_shared/transactional-email-templates/registry.ts`.
+Wire-in:
+- `woo-webhook` (`product.updated`, `product.created`, `product_variation.*`): after upserting the product, `EdgeRuntime.waitUntil(invoke("product-classify", { woo_id }))`.
+- Daily reconciliation (`woo-sync` kind=`reconcile`): after each batch, enqueue classify for changed IDs.
+- Deletion: on `product.deleted`, cascade-remove `products_clean` row (already tied to `woo_product_id`).
 
-Triggers:
+### 3. Category-driven sidebar on the storefront
 
-- **Success:** `confirm-order-payment` and the `payment_intent.succeeded` branch of `payments-webhook` both enqueue `order-confirmation` after Woo update succeeds. Idempotency key: `order-confirm-<orderId>-<piId>` — dedupes when both paths fire for the same intent.
-- **Failure:** the `failed` / `canceled` branches enqueue `payment-failed` with key `order-failed-<orderId>-<piId>`.
+- New helper `src/lib/filters/loadCategoryConfig.ts` — fetches `category_filter_config` for the current category path, falling back to nearest ancestor if the leaf has no explicit config.
+- New component `src/components/shop/CategorySidebar.tsx` — renders only the facets returned by config, in order, using data from `category-facets` edge fn (already exists). Features:
+  - Zero-count values hidden.
+  - Per-value product count.
+  - Multi-select checkboxes; single-select for Price range slider.
+  - Active-filter chips with individual remove + "Clear all".
+  - URL state via `useSearchParams`; sort preserved when filters change.
+  - Mobile: `Sheet` drawer trigger.
+  - No full page reload — React Query invalidation.
+- `Shop` page swaps its current filter panel for `<CategorySidebar categoryPath={...} />`.
+- Extend `category-facets` edge fn: accept the category path, join `products_clean` filtered by that category's product set, apply category-level facet suppression rules, and return `{facet_key, values: [{value,label,count}]}[]`.
 
-Fetch order line items + totals via `wooFetch(/orders/<id>)` inside the send trigger so the email always reflects the authoritative Woo totals (not the client cart snapshot).
+### 4. Admin review + control center
 
-Owner notification: also send a plain internal alert to `OWNER_EMAIL` on every failed payment with amount, order id, and failure reason. Key: `owner-failed-<orderId>-<piId>`.
+New route `/admin/filters`:
+- Dashboard: last sync, imported count, indexed count, review queue size, missing categories, missing values, duplicate values, webhook errors (from `sync_runs`).
+- Buttons: Manual Sync Product (by ID/SKU), Rebuild Category Filters, Full Catalog Reconciliation, Reclassify one/one-category/all.
+- Review queue table: product name, Woo ID, SKU, category, filter, suggested value, confidence, reason, actions (Approve → writes to `products_clean` and promotes synonym to `normalization_dictionary` with `source='admin'`, Edit, Ignore).
+- Deep-link "View in WooCommerce" using `WOO_STORE_URL` + Woo ID.
 
-## 3. Webhook validation & Woo status hardening
+### 5. Restrictions enforced in code
 
-Current `payments-webhook` handles success/failure/cancel but has a few gaps:
+Every write path double-checks:
+- Never `PUT`/`POST` back to Woo from classification.
+- Filter values written to `products_clean` must exist in `filter_taxonomy` for their group.
+- Category-config lookup refuses to render an unapproved filter for a category.
+- Approvals in the review queue only update Lovable tables, never Woo.
 
-- No handling for `charge.refunded`, `charge.dispute.created`, or `payment_intent.processing` (ACH pending). Add these:
-  - `payment_intent.processing` → set Woo status to `on-hold` with meta `_pp_stripe_pending=true` (ACH clearing).
-  - `charge.refunded` → set Woo status to `refunded`, store refund amount in meta.
-  - `charge.dispute.created` → set Woo status to `on-hold`, add order note flagging chargeback.
-- Add **event replay protection**: new table `stripe_webhook_events(id text pk = stripe event id, type text, received_at timestamptz, processed_at timestamptz, outcome text)`. Insert row before handling; skip if already `processed`. Prevents duplicate order-confirmation emails / status flips on Stripe retries.
-- Add **status transition guard** in `markOrderPaid` / `markOrderFailed`: read current Woo status first; refuse to move `completed`/`refunded` back to `processing`/`failed`. Log the skip.
-- Add **outcome logging** to a new `payment_events_log(id, woo_order_id, stripe_event_id, event_type, payment_intent_id, from_status, to_status, amount_cents, reason, created_at)` so admins can audit every status change.
-- Extend `extractWooOrderId` to also read `obj?.charges?.data?.[0]?.payment_intent?.metadata` and, as a last resort, `stripe.paymentIntents.retrieve(obj.payment_intent)` metadata — Stripe's charge object sometimes omits it.
+## Technical details
 
-New admin route `/admin/payments-audit` lists recent `payment_events_log` rows with filters for status, order id, and outcome; makes webhook health visible.
+### New / changed tables (single migration)
 
-## 4. End-to-end checkout regression test
+- `category_filter_config`: add columns `suppressed_facets text[]`, `category_path text`, `woo_category_id bigint` — bind by Woo category id, path, or root.
+- New `filter_review_queue`:
+  - `woo_product_id bigint`, `sku text`, `product_name text`, `category_path text`,
+  - `filter_group text`, `suggested_value text`, `confidence numeric`, `reason text`,
+  - `status text default 'pending'` (`pending|approved|edited|ignored`),
+  - `resolved_by uuid`, `resolved_at timestamptz`, standard timestamps.
+  - RLS: admin-only via `has_role(auth.uid(), 'admin')`; GRANTs to authenticated + service_role.
+- New `filter_sync_errors`: lightweight append log for classification failures (`woo_product_id`, `phase`, `error`, `created_at`).
 
-Playwright spec `e2e/checkout-flow.spec.ts`:
+### New edge functions
 
-1. Seed cart via UI: add one in-stock latex balloon and one mylar (non-inflated) product.
-2. Go to `/checkout`, fill contact + address, choose **Local pickup**.
-3. Snapshot the displayed **cart totals** (subtotal / shipping / tax / total).
-4. Submit Stripe test card `4242 4242 4242 4242` via `PaymentElement` (iframe-safe fill using `page.frameLocator`).
-5. Wait for redirect to `/order-confirmation?...`.
-6. Read the created `orderId` from the URL, then via `supabase.functions.invoke("admin-fetch-order", { orderId })` (new small read-only helper — service-role authenticated) assert:
-   - Woo order total === displayed checkout total (to the cent).
-   - `status === "processing"`, `set_paid: true`, `transaction_id` starts with `pi_`.
-   - `_pp_stripe_payment_ref` meta present.
-7. Poll `payment_events_log` for a row with `event_type=payment_intent.succeeded` and matching `payment_intent_id` (proves webhook fired and was recorded).
-8. Poll `email_send_log` for a `sent` (or `pending`) row with `template_name=order-confirmation` and matching `metadata.orderId`.
+- `filter-config-import` (admin) — one-shot importer for the xlsx plan.
+- `product-classify` (service-role, invoked from webhook + admin) — the normalization + assignment engine.
+- `filter-admin-stats` (admin) — dashboard metrics.
+- `filter-admin-review` (admin) — approve/edit/ignore endpoints.
 
-Second spec `e2e/checkout-decline.spec.ts` uses `4000 0000 0000 0002` and asserts:
-- Order ends in `failed` status.
-- `payment-failed` template shows up in `email_send_log`.
-- UI displays the friendly declined-card message and a working Retry button.
+### Frontend
 
-Vitest companion `src/__tests__/webhook-status-map.test.ts`: unit tests the pure `mapStripeEventToWooStatus(event)` helper (extracted from `payments-webhook`) against fixtures for each event type incl. refund / dispute / processing / replay.
+- `src/components/shop/CategorySidebar.tsx`, `src/components/shop/FilterChips.tsx`, `src/lib/filters/*`.
+- `src/pages/admin/FilterAdmin.tsx` + review-queue table components under `src/components/admin/filters/`.
+- Existing `useRealtimeStorefront` already invalidates the product query when `products` / `product_variations` / `woo_categories` change, so the sidebar auto-refreshes after webhook classification.
 
----
+### Rollout order
 
-## Technical Details (for the technically inclined)
-
-- **New tables (migration):**
-  - `stripe_webhook_events` (idempotency ledger, service-role write, admin read).
-  - `payment_events_log` (audit trail, service-role write, admin read).
-  - `checkout_failure_log` (client-recorded failure categories, `insert` open to `anon` via edge function — never trust client-supplied auth data; log fields only).
-  All with RLS + explicit GRANTs per project conventions.
-- **New edge functions:**
-  - `log-checkout-failure` (client → `checkout_failure_log`).
-  - `admin-fetch-order` (test/admin only; verifies admin role via `has_role`).
-- **Modified edge functions (redeploy):** `payments-webhook`, `confirm-order-payment`, `create-pending-order` (if we need to stamp `_pp_customer_email` for reliable email lookup).
-- **Frontend:** `StripePaymentForm.tsx` (classification + retry), new `src/pages/admin/PaymentsAudit.tsx`, route wired in `App.tsx`.
-- **Email templates + registry** as listed above.
-- **Rollback:** all additive — drop the three tables, drop new edge functions, revert `StripePaymentForm.tsx`, remove template files + registry entries. Webhook handler changes are guarded by feature flag `PAYMENT_AUDIT_ENABLED` env var so they can be disabled without redeploy.
-
-## Out of scope
-
-- Rewriting the WooCommerce → Stripe checkout URL flow.
-- Adding new payment methods (Apple Pay, Klarna, etc.).
-- Changing tax/shipping calculation logic.
-- Refund UI (only webhook-driven status sync is included).
+```text
+1. Migration: category_filter_config columns, filter_review_queue, filter_sync_errors.
+2. filter-config-import edge fn + one-shot invocation (seeds config, taxonomy, synonyms, cleanup flags).
+3. product-classify edge fn + hook into woo-webhook and woo-sync reconcile.
+4. Backfill: invoke product-classify for all existing products in batches.
+5. CategorySidebar + Shop integration.
+6. /admin/filters dashboard + review queue.
+```

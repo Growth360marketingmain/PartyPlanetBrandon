@@ -349,6 +349,18 @@ Deno.serve(async (req) => {
               .eq("woo_product_id", fresh.id);
           }
         }
+        // Auto-classify filter values for the newly synced product.
+        // Runs in background so the webhook 200s quickly.
+        // @ts-ignore
+        if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) {
+          // @ts-ignore
+          EdgeRuntime.waitUntil(
+            supabase.functions.invoke("product-classify", { body: { woo_id: fresh.id } })
+              .catch((e: unknown) => console.error("[woo-webhook] classify failed:", e)),
+          );
+        } else {
+          supabase.functions.invoke("product-classify", { body: { woo_id: fresh.id } }).catch(() => {});
+        }
       }
       // Recomputing category counts is slow and not needed to acknowledge
       // the webhook. Run it in the background so we return well within the
@@ -376,6 +388,16 @@ Deno.serve(async (req) => {
         const fresh = await wooReadJson<any>(`/products/${parentId}`);
         const synced = await syncProductVariations(supabase, parentId, null);
         await supabase.from("products").upsert(mapProduct(fresh, synced.variations), { onConflict: "woo_id" });
+        // Re-classify parent whenever a variation changes.
+        // @ts-ignore
+        if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) {
+          // @ts-ignore
+          EdgeRuntime.waitUntil(
+            supabase.functions.invoke("product-classify", { body: { woo_id: parentId } }).catch(() => {}),
+          );
+        } else {
+          supabase.functions.invoke("product-classify", { body: { woo_id: parentId } }).catch(() => {});
+        }
       }
     } else if (topic.startsWith("product_category.")) {
       const cats = await wooReadJson<any[]>(`/products/categories?per_page=100`).catch((e) => {

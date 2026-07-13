@@ -423,6 +423,7 @@ export type Database = {
       category_filter_config: {
         Row: {
           applies_to_root: string | null
+          category_path: string | null
           category_slug: string | null
           created_at: string
           display: string
@@ -430,12 +431,16 @@ export type Database = {
           facet_key: string
           facet_label: string
           id: string
+          notes: string | null
           options: Json
           position: number
+          suppressed_facets: string[]
           updated_at: string
+          woo_category_id: number | null
         }
         Insert: {
           applies_to_root?: string | null
+          category_path?: string | null
           category_slug?: string | null
           created_at?: string
           display?: string
@@ -443,12 +448,16 @@ export type Database = {
           facet_key: string
           facet_label: string
           id?: string
+          notes?: string | null
           options?: Json
           position?: number
+          suppressed_facets?: string[]
           updated_at?: string
+          woo_category_id?: number | null
         }
         Update: {
           applies_to_root?: string | null
+          category_path?: string | null
           category_slug?: string | null
           created_at?: string
           display?: string
@@ -456,9 +465,12 @@ export type Database = {
           facet_key?: string
           facet_label?: string
           id?: string
+          notes?: string | null
           options?: Json
           position?: number
+          suppressed_facets?: string[]
           updated_at?: string
+          woo_category_id?: number | null
         }
         Relationships: []
       }
@@ -645,6 +657,81 @@ export type Database = {
           id?: string
           token?: string
           used_at?: string | null
+        }
+        Relationships: []
+      }
+      filter_review_queue: {
+        Row: {
+          category_path: string | null
+          confidence: number | null
+          created_at: string
+          filter_group: string | null
+          id: string
+          product_name: string | null
+          reason: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          sku: string | null
+          status: string
+          suggested_value: string | null
+          updated_at: string
+          woo_product_id: number
+        }
+        Insert: {
+          category_path?: string | null
+          confidence?: number | null
+          created_at?: string
+          filter_group?: string | null
+          id?: string
+          product_name?: string | null
+          reason?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          sku?: string | null
+          status?: string
+          suggested_value?: string | null
+          updated_at?: string
+          woo_product_id: number
+        }
+        Update: {
+          category_path?: string | null
+          confidence?: number | null
+          created_at?: string
+          filter_group?: string | null
+          id?: string
+          product_name?: string | null
+          reason?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          sku?: string | null
+          status?: string
+          suggested_value?: string | null
+          updated_at?: string
+          woo_product_id?: number
+        }
+        Relationships: []
+      }
+      filter_sync_errors: {
+        Row: {
+          created_at: string
+          error: string | null
+          id: string
+          phase: string | null
+          woo_product_id: number | null
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          phase?: string | null
+          woo_product_id?: number | null
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          phase?: string | null
+          woo_product_id?: number | null
         }
         Relationships: []
       }
@@ -1761,6 +1848,13 @@ export type Database = {
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
         Returns: number
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
       }
       log_unmapped: {
         Args: {
