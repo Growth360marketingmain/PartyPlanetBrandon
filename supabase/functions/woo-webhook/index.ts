@@ -349,6 +349,18 @@ Deno.serve(async (req) => {
               .eq("woo_product_id", fresh.id);
           }
         }
+        // Auto-classify filter values for the newly synced product.
+        // Runs in background so the webhook 200s quickly.
+        // @ts-ignore
+        if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) {
+          // @ts-ignore
+          EdgeRuntime.waitUntil(
+            supabase.functions.invoke("product-classify", { body: { woo_id: fresh.id } })
+              .catch((e: unknown) => console.error("[woo-webhook] classify failed:", e)),
+          );
+        } else {
+          supabase.functions.invoke("product-classify", { body: { woo_id: fresh.id } }).catch(() => {});
+        }
       }
       // Recomputing category counts is slow and not needed to acknowledge
       // the webhook. Run it in the background so we return well within the
