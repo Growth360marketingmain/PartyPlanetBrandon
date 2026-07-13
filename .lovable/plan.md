@@ -1,70 +1,56 @@
-# Fix Product Categorization + Filters (Site-Wide)
 
-## The problem I found
+## What's actually broken (from the audit)
 
-- **4,548 products (38% of catalog)** sit in Woo's "Uncategorized" — they were never given real Woo categories, so our classifier has nothing to work with.
-- **6,816 products (57%)** are flagged `needs_review` in `products_clean`.
-- **2,612 products** landed in "Party Supplies" with **no subcategory** — that's why Costumes/Themes/Seasonal look sparse and Party Supplies is a dumping ground.
-- Subcategories like Superhero (2), Sports (4), Sweet 16 (5), Halloween (84) are clearly under-populated vs. what's really in the catalog.
+1. **`hidden_from_filters` column doesn't exist** on `products` or on `v_storefront_products`, but `products-list` filters on it. That's what's throwing `column p.hidden_from_filters does not exist` and driving 502s on the shop.
+2. **Orphaned products in our DB**: `products` has ~12,254 rows, Woo returns ~6,996 publish. Roughly 5,000+ ghost rows that were never deleted when Woo removed them — they can leak into categories, counts, and search.
+3. **Multiple sync paths write to `products`**: `woo-sync` (bulk), `woo-webhook` (live), `woo-refresh-product`, `woo-resync-product`, plus the `trg_products_auto_classify` trigger runs on every insert/update and re-derives attributes locally. This is the "other code messing things up" the user is worried about.
+4. **Legacy mapping tables still present** even though the strict-Woo scope removed their usage: `product_category_assignments`, `category_slug_overrides`, `virtual_product_groups`, plus edge functions `classification-apply`, `virtual-groups`, `category-coverage-admin`. They're dead weight and re-introduce risk.
+5. **Checkout + tax path is already Woo-authored** (`create-pending-order` posts to Woo and mirrors `order.total`, `total_tax`, `shipping_total`). Needs verification, not rework — plus small hardening around the recalc-down guard and pickup addresses.
+6. **Node 20 deprecation warnings** on every function boot — cosmetic now, will break later.
 
-The current classifier (`public.classify_product`) is pure regex on titles/tags. It's fast but blind — if a title says "Boys Ninja Costume Age 8" without the right keyword hits, it falls through to Party Supplies with no facets.
+## Plan
 
-## The fix
+### 1. Fix the shop crash (root cause of the 502s)
+- Add `hidden_from_filters BOOLEAN NOT NULL DEFAULT false` to `products` (this is the ONE admin-owned flag we keep — everything else comes from Woo).
+- Rebuild `v_storefront_products` to expose `hidden_from_filters` so `products-list` and count queries stop erroring.
+- Re-run `recompute_category_counts` and `refresh_category_coverage` (they already guard on `hidden_from_filters`).
 
-Replace the regex-only pass with an **AI classification pipeline** using Lovable AI (`google/gemini-2.5-flash` — free through Oct 13, cheap after). It reads the full product title + short description + existing tags and returns a strict JSON with every field the filters need.
+### 2. Make Woo the ONLY writer of product data
+- **Single ingestion path.** Keep `woo-webhook` (live changes) and `woo-sync` (nightly full sync + backfill). Delete `woo-refresh-product` and `woo-resync-product` so there are no ad-hoc mutators.
+- **Deletion sync.** In `woo-sync`, after pulling the full Woo product list, delete any `products` row whose `woo_id` is not in Woo anymore. This removes the ~5k orphans and keeps counts honest.
+- **Kill the local enrichment trigger.** Drop `trg_products_auto_classify` and the `classify_product` / `classify_all_products` functions. Any attribute we show must come from Woo fields, not local inference.
+- **Remove dead admin/rewrite paths.** Delete edge functions `classification-apply`, `virtual-groups`, `category-coverage-admin`, `woo-refresh-product`, `woo-resync-product`, and any admin UI buttons that call them. Drop the unused tables (`product_category_assignments`, `category_slug_overrides`, `virtual_product_groups*`, `classification_*`, `normalization_*`, `value_approvals*`, `bouquet_*` if unused by UI) — I'll list them for approval before dropping.
+- **Lock down writes at the DB.** Revoke INSERT/UPDATE/DELETE on `products` and `woo_categories` from `authenticated`; only `service_role` (edge functions running Woo sync) may write. Keep `hidden_from_filters` writable via a narrow admin RPC.
 
-### 1. New edge function: `classify-products-ai`
+### 3. Categories: Woo REST + webhooks are the only source
+- `woo-webhook` already handles `product.updated/created/deleted` and `product_category.*`. Verify all four topics are actually registered in Woo — if not, register them from `woo-webhooks-manage`.
+- Products' `category_ids` / `category_slugs` are set only from the Woo payload (already the case after strict-Woo). Confirm no code path is still re-deriving them.
+- Add a scheduled nightly `woo-sync` (pg_cron) so any missed webhook self-heals within 24 h.
 
-- Accepts `{ mode: "all" | "review" | "uncategorized" | "single", woo_id?, batch_size?, offset? }`.
-- Pulls products in batches of 25, sends one AI call per batch with a schema-enforced JSON response listing:
-  - `primary_category` (Balloons / Costumes / Tableware / Party Supplies / Themes & Occasions / Seasonal & Holiday)
-  - `subcategory`, `product_type`, `color_family` (+ secondary colors), `theme`, `occasion`, `holiday`, `audience`, `character`, `brand`, `size`, `material`, `pack_size`, `balloon_type`, `balloon_size`, `keywords`
-  - `confidence` (0–1)
-- Writes results directly to `products_clean` (bypasses the regex classifier), sets `needs_review=false` when confidence ≥ 0.7.
-- Respects existing `product_filter_overrides` (re-applies them after write).
-- Handles 429/402 from the AI gateway with backoff + surfaces status to caller.
-- Runs long jobs with `EdgeRuntime.waitUntil` and logs progress into a new lightweight `classification_runs` row.
+### 4. Checkout & payments verification (already Woo-authored, harden + test)
+- **Tax**: keep `woo-tax-preview` for the estimate, and keep `create-pending-order` mirroring Woo's `total_tax` verbatim. Add an assertion that `order.total_tax > 0` for FL destinations; if Woo returns $0 tax on a FL order, refuse to create the PaymentIntent and log a diagnostic so we catch Woo tax-rule regressions immediately instead of undercharging.
+- **Pickup address**: confirm `create-pending-order` always sends the store address (939 Oakfield Dr, Brandon, FL 33511) as billing/shipping for pickup orders so Woo's FL rate matches. This is per memory rules.
+- **Recalc-down guard**: already present (adds a reconciling fee_line). Add a test hook `woo-diag?scenario=tax_recalc` so we can smoke it.
+- **Webhook**: `payments-webhook` already marks Woo orders paid on `payment_intent.succeeded`. Verify it also handles `payment_intent.payment_failed` → set Woo order status to `failed` (not just leave pending).
+- **End-to-end Playwright test** using test card `4242…` to confirm: PaymentIntent created → paid via webhook → Woo order status flips to `processing` → confirmation page renders.
 
-### 2. Category assignment fallback
+### 5. Runtime hygiene
+- Bump `@supabase/supabase-js` imports in edge functions to a Node 22-compatible version (`npm:@supabase/supabase-js@2` with the latest patch) to silence the deprecation warnings before they become errors.
+- Delete `deno.lock` if present in `supabase/functions/` to avoid the known edge-runtime lockfile issue.
 
-For products still stuck in Woo "Uncategorized" after AI classification, insert rows into `product_category_assignments` so they show up on the correct shop category pages (the products-list edge function already reads that table).
+### 6. Deliverables & order of operations
+1. Migration: add `hidden_from_filters` column, rebuild view, drop classify trigger/functions, revoke write grants, add admin RPC.
+2. Edit `woo-sync` to do deletion reconciliation + schedule nightly cron.
+3. Delete legacy edge functions and (after user approval on the list) drop unused tables.
+4. Harden `create-pending-order` (FL tax assertion, pickup address) and `payments-webhook` (failure handler).
+5. Playwright E2E on checkout with a test card.
+6. Report before/after: product count in DB vs Woo, category counts, sample checkout receipt totals matching Woo.
 
-### 3. Filter facet population
+## Technical notes
+- Cron entry uses `pg_cron` + `net.http_post` to invoke `woo-sync` at 03:00 America/New_York.
+- `hidden_from_filters` stays on `products` (not a separate `product_admin_flags` table) so `v_storefront_products` doesn't need a join and the existing count functions keep working.
+- No changes to `src/integrations/supabase/client.ts` or auto-generated types beyond what the migration triggers.
+- Frontend impact is limited to removing admin buttons for the deleted functions; storefront pages unchanged.
 
-`products_clean` already has all facet columns (color, theme, occasion, character, audience, holiday, balloon_type/size, pack_size, material, price_range, availability). The AI pass fills the blanks so the sidebar filters actually have values to offer on every category page.
-
-### 4. Admin trigger UI
-
-Add a small panel on the existing admin classification page (or `/admin/classification`) with three buttons:
-- **Reclassify all products** (~12k, runs in background, ~20–40 min)
-- **Reclassify review queue only** (~6.8k)
-- **Reclassify Uncategorized only** (~4.5k)
-
-Shows live progress (count processed / total, current batch, errors).
-
-### 5. After the run
-
-- Re-run `refresh_category_coverage()` so category pages update their counts and visibility flags.
-- Verify a few sample subcategories (Superhero, Sports, Sweet 16, Halloween, Men's/Women's/Kids Costumes) return the expected volume.
-
-## Technical details
-
-- **Model**: `google/gemini-2.5-flash` via Lovable AI Gateway (`LOVABLE_API_KEY` already set). Structured output via `tools` + `tool_choice` for guaranteed JSON.
-- **Cost**: ~12,000 products / 25 per batch = ~480 calls. Flash pricing is negligible; free until Oct 13, 2026.
-- **Speed**: Batches run in parallel (concurrency 5) → ~15–30 min for full catalog.
-- **Idempotent**: Re-running only touches products where AI confidence beats existing confidence, or when explicitly re-forced.
-- **Safety**: Overrides in `product_filter_overrides` are re-applied via existing `apply_product_overrides` after each write, so any manual admin corrections survive.
-
-## Files touched
-
-- **New**: `supabase/functions/classify-products-ai/index.ts`
-- **New**: `src/pages/admin/AIClassification.tsx` (small admin trigger page) + route entry
-- **Edit**: `supabase/config.toml` (register the new function; verify_jwt=true, admin-gated)
-- **Migration**: none required — reuses existing `products_clean`, `classification_runs`, `product_category_assignments`.
-
-## What you'll see after
-
-- Costume subcategories (Men's / Women's / Kids) return hundreds to thousands of correctly-tagged items instead of relying on name-regex fallback.
-- Themes like Superhero, Sports, Sweet 16, Horror, Bachelorette fill out with the real inventory.
-- Every shop page shows working filter facets (color, theme, character, audience, price, availability) populated from real data.
-- Party Supplies stops being a catch-all — items move to their true category.
+## Confirm before I start
+I'll list the exact legacy tables I want to drop in the first build message and wait for your OK before dropping them. Everything else in step 1–5 I'll implement directly.
