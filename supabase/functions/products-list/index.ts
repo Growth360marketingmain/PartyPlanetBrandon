@@ -419,7 +419,8 @@ Deno.serve(async (req) => {
       .select(SELECT_FIELDS, countMode ? { count: countMode } : undefined)
       .eq("status", "publish")
       .in("catalog_visibility", ["visible", "catalog"])
-      .neq("stock_status", "outofstock");
+      .neq("stock_status", "outofstock")
+      .not("hidden_from_filters", "is", true);
 
     if (slugFilter) {
       // Strict Woo: match ONLY the product's Woo category_slugs.
@@ -597,7 +598,8 @@ Deno.serve(async (req) => {
         .select("id", { count: "exact", head: true })
         .eq("status", "publish")
         .in("catalog_visibility", ["visible", "catalog"])
-        .neq("stock_status", "outofstock");
+        .neq("stock_status", "outofstock")
+        .not("hidden_from_filters", "is", true);
       if (!browsingRealCategory) {
         hq = hq.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
       }
