@@ -382,7 +382,7 @@ Deno.serve(async (req) => {
         );
       }
       triggerParityCheck(`webhook:${topic}`);
-    } else if (topic.startsWith("product_variation.")) {
+    } else if (topic.startsWith("product_variation.") || topic.startsWith("variant.")) {
       const parentId = payload?.parent_id ?? payload?.product_id;
       if (parentId) {
         const fresh = await wooReadJson<any>(`/products/${parentId}`);
@@ -399,7 +399,7 @@ Deno.serve(async (req) => {
           supabase.functions.invoke("product-classify", { body: { woo_id: parentId } }).catch(() => {});
         }
       }
-    } else if (topic.startsWith("product_category.")) {
+    } else if (topic.startsWith("product_category.") || topic.startsWith("category.")) {
       const cats = await wooReadJson<any[]>(`/products/categories?per_page=100`).catch((e) => {
         console.warn(`[woo-webhook] categories refetch failed: ${(e as Error).message}`);
         return [] as any[];
