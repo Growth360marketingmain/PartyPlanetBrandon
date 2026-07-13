@@ -445,3 +445,22 @@ export default function SyncStatus() {
     </div>
   );
 }
+function TopicRow({ t, required }: { t: { topic: string; active_count: number; inactive_count: number; duplicate: boolean }; required?: boolean }) {
+  const ok = t.active_count > 0 && !t.duplicate;
+  const missing = t.active_count === 0;
+  return (
+    <div className="flex items-center gap-2 text-xs border rounded-md px-2 py-1.5">
+      {ok ? (
+        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+      ) : missing ? (
+        <AlertCircle className={`w-3.5 h-3.5 shrink-0 ${required ? "text-red-500" : "text-muted-foreground"}`} />
+      ) : (
+        <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+      )}
+      <code className="font-mono truncate flex-1">{t.topic}</code>
+      {t.duplicate && <Badge variant="secondary" className="text-[10px]">dup ×{t.active_count}</Badge>}
+      {t.inactive_count > 0 && <Badge variant="outline" className="text-[10px]">{t.inactive_count} inactive</Badge>}
+      {missing && required && <Badge variant="destructive" className="text-[10px]">missing</Badge>}
+    </div>
+  );
+}
