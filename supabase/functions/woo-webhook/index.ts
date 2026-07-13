@@ -388,6 +388,16 @@ Deno.serve(async (req) => {
         const fresh = await wooReadJson<any>(`/products/${parentId}`);
         const synced = await syncProductVariations(supabase, parentId, null);
         await supabase.from("products").upsert(mapProduct(fresh, synced.variations), { onConflict: "woo_id" });
+        // Re-classify parent whenever a variation changes.
+        // @ts-ignore
+        if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) {
+          // @ts-ignore
+          EdgeRuntime.waitUntil(
+            supabase.functions.invoke("product-classify", { body: { woo_id: parentId } }).catch(() => {}),
+          );
+        } else {
+          supabase.functions.invoke("product-classify", { body: { woo_id: parentId } }).catch(() => {});
+        }
       }
     } else if (topic.startsWith("product_category.")) {
       const cats = await wooReadJson<any[]>(`/products/categories?per_page=100`).catch((e) => {
