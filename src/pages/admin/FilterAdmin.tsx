@@ -37,22 +37,29 @@ export default function FilterAdmin() {
   const [reclassifyId, setReclassifyId] = useState("");
   const [reclassifySlug, setReclassifySlug] = useState("");
 
+  const call = useCallback(async (op: string, init?: RequestInit) => {
+    const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/filter-admin`;
+    const { data: session } = await supabase.auth.getSession();
+    const token = session.session?.access_token;
+    const res = await fetch(`${base}?op=${op}`, {
+      ...init,
+      headers: {
+        ...(init?.headers ?? {}),
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json();
+  }, []);
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [s, r] = await Promise.all([
-        supabase.functions.invoke("filter-admin", { method: "GET" as never }),
-        supabase.functions.invoke("filter-admin?op=review_list" as string, { method: "GET" as never }),
-      ]);
-      // Fallback using fetch directly because functions.invoke can't set query params.
-      const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/filter-admin`;
-      const { data: session } = await supabase.auth.getSession();
-      const token = session.session?.access_token;
       const [statsRes, listRes] = await Promise.all([
-        fetch(`${base}?op=stats`, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()),
-        fetch(`${base}?op=review_list&limit=200`, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()),
+        call("stats"),
+        call("review_list&limit=200"),
       ]);
-      void s; void r;
       setStats(statsRes);
       setItems(listRes.items ?? []);
     } catch (e) {
@@ -60,15 +67,14 @@ export default function FilterAdmin() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [call]);
 
   useEffect(() => { load(); }, [load]);
 
   const resolve = async (id: string, action: "approve" | "edit" | "ignore", edited?: string) => {
-    const { error } = await supabase.functions.invoke("filter-admin?op=resolve" as string, {
-      body: { id, action, edited_value: edited },
-    });
-    if (error) return toast.error(error.message);
+    try {
+      await call("resolve", { method: "POST", body: JSON.stringify({ id, action, edited_value: edited }) });
+    } catch (e) { return toast.error((e as Error).message); }
     toast.success(`Marked ${action}`);
     load();
   };
@@ -84,9 +90,10 @@ export default function FilterAdmin() {
 
   const reclassify = async (payload: Record<string, unknown>) => {
     setLoading(true);
-    const { data, error } = await supabase.functions.invoke("filter-admin?op=reclassify" as string, { body: payload });
+    let data: unknown;
+    try { data = await call("reclassify", { method: "POST", body: JSON.stringify(payload) }); }
+    catch (e) { setLoading(false); return toast.error((e as Error).message); }
     setLoading(false);
-    if (error) return toast.error(error.message);
     toast.success(`Reclassify enqueued: ${JSON.stringify(data)}`);
   };
 
