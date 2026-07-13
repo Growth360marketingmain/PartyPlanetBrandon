@@ -382,8 +382,18 @@ Deno.serve(async (req) => {
         );
       }
       triggerParityCheck(`webhook:${topic}`);
-    } else if (topic.startsWith("product_variation.")) {
-      const parentId = payload?.parent_id ?? payload?.product_id;
+    } else if (topic.startsWith("product_variation.") || topic.startsWith("variant.")) {
+      const isDeleted = topic.endsWith(".deleted") || payload?.deleted;
+      let parentId = payload?.parent_id ?? payload?.product_id;
+      if (isDeleted && payload?.id) {
+        const { data: existing } = await supabase
+          .from("product_variations")
+          .select("woo_product_id")
+          .eq("woo_variation_id", Number(payload.id))
+          .maybeSingle();
+        if (!parentId && existing?.woo_product_id) parentId = existing.woo_product_id;
+        await supabase.from("product_variations").delete().eq("woo_variation_id", Number(payload.id));
+      }
       if (parentId) {
         const fresh = await wooReadJson<any>(`/products/${parentId}`);
         const synced = await syncProductVariations(supabase, parentId, null);
@@ -399,7 +409,11 @@ Deno.serve(async (req) => {
           supabase.functions.invoke("product-classify", { body: { woo_id: parentId } }).catch(() => {});
         }
       }
-    } else if (topic.startsWith("product_category.")) {
+    } else if (topic.startsWith("product_category.") || topic.startsWith("category.")) {
+      const isDeleted = topic.endsWith(".deleted") || payload?.deleted;
+      if (isDeleted && payload?.id) {
+        await supabase.from("woo_categories").delete().eq("id", Number(payload.id));
+      }
       const cats = await wooReadJson<any[]>(`/products/categories?per_page=100`).catch((e) => {
         console.warn(`[woo-webhook] categories refetch failed: ${(e as Error).message}`);
         return [] as any[];
@@ -411,6 +425,28 @@ Deno.serve(async (req) => {
           image_url: c.image?.src ?? null, menu_order: c.menu_order ?? 0,
         }));
         await supabase.from("woo_categories").upsert(rows, { onConflict: "id" });
+        // Prune categories that no longer exist in Woo (covers deletes even
+        // when the delete event fires without a full-refresh peer).
+        const liveIds = cats.map((c: any) => Number(c.id)).filter(Number.isFinite);
+        if (liveIds.length > 0) {
+          const { data: existing } = await supabase.from("woo_categories").select("id");
+          const stale = (existing ?? [])
+            .map((r: any) => Number(r.id))
+            .filter((id) => !liveIds.includes(id));
+          if (stale.length > 0) {
+            await supabase.from("woo_categories").delete().in("id", stale);
+          }
+        }
+      }
+      // @ts-ignore
+      if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) {
+        // @ts-ignore
+        EdgeRuntime.waitUntil(
+          supabase.rpc("recompute_category_counts").then(
+            () => {},
+            (e: unknown) => console.error("[woo-webhook] recompute failed:", e),
+          ),
+        );
       }
     } else if (topic.startsWith("order.")) {
       // Order events: order.created, order.updated, order.deleted, order.restored

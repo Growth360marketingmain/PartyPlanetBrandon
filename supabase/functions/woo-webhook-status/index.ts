@@ -31,6 +31,15 @@ const OPTIONAL_TOPICS = [
   "product_variation.created",
   "product_variation.updated",
   "product_variation.deleted",
+  "category.created",
+  "category.updated",
+  "category.deleted",
+  "variant.created",
+  "variant.updated",
+  "variant.deleted",
+  "order_shipment.created",
+  "order_shipment.updated",
+  "order_shipment.deleted",
 ] as const;
 
 type WooWebhook = {
