@@ -488,9 +488,10 @@ Deno.serve(async (req) => {
           throw new Error(`reconcile: Woo products page ${page} ${res.status}: ${text.slice(0, 300)}`);
         }
         const batch = JSON.parse(text) as Array<{ id: number }>;
+        // Page-until-empty: Woo can return a short (<per_page) page mid-run when
+        // items on that page are filtered out. Only stop on a truly empty page.
         if (!Array.isArray(batch) || batch.length === 0) break;
         for (const b of batch) if (typeof b.id === "number") liveIds.push(b.id);
-        if (batch.length < perPage) break;
       }
 
       if (liveIds.length < 100) {
