@@ -680,6 +680,7 @@ Deno.serve(async (req) => {
     if (kind === "category-reconcile") {
       const SOFT_DEADLINE_MS = 220_000;
       const MAX_REFETCH_PER_RUN = 2000;
+      const onlyCategoryId = Number(url.searchParams.get("only_category_id") || "") || null;
 
       // 1) Load Woo category IDs (all pages).
       const rawCats = await fetchWooPaged(origin, "products/categories", 100);
@@ -729,6 +730,7 @@ Deno.serve(async (req) => {
       for (const cat of sortedCats) {
         if (Date.now() - startedAt > SOFT_DEADLINE_MS) break;
         if (dirty.size >= MAX_REFETCH_PER_RUN) break;
+        if (onlyCategoryId && cat.id !== onlyCategoryId) continue;
 
         const dbSet = dbByCat.get(cat.id) ?? new Set<number>();
         // Skip empty categories on both sides — nothing to reconcile.
