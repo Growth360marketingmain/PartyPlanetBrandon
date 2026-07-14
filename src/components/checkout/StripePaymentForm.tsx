@@ -5,7 +5,6 @@ import { getStripe } from "@/lib/stripe";
 import { supabase } from "@/integrations/supabase/client";
 import type { StripeEnv } from "@/lib/stripe";
 
-const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 const FUNCTIONS_BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 const FUNCTIONS_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 
@@ -199,29 +198,6 @@ const StripeCardForm = ({
   const elements = useElements();
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<ClassifiedError | null>(null);
-
-  const finalizeWooPayment = async (paymentIntentId: string) => {
-    let lastError: unknown;
-    for (let attempt = 1; attempt <= 3; attempt += 1) {
-      try {
-        const { error: confirmErr } = await withTimeout(
-          supabase.functions.invoke("confirm-order-payment", {
-            body: { orderId, paymentIntentId, environment },
-          }),
-          25_000,
-          "Order finalization",
-        );
-        if (!confirmErr) return;
-        lastError = confirmErr;
-        console.error(`[checkout] confirm-order-payment failed attempt ${attempt}`, confirmErr);
-      } catch (e) {
-        lastError = e;
-        console.error(`[checkout] confirm-order-payment threw attempt ${attempt}`, e);
-      }
-      if (attempt < 3) await wait(attempt * 900);
-    }
-    throw lastError instanceof Error ? lastError : new Error("Order payment finalization failed");
-  };
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
