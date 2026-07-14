@@ -59,7 +59,7 @@ const Shop = () => {
   const isRoot = activePath.length === 0;
   const rewritten = useMemo(() => rewriteCategoryPath(activePath), [activePath]);
 
-  const { catalog: liveCatalog } = useHydratedCatalog();
+  const { catalog: liveCatalog, loading: catalogLoading } = useHydratedCatalog();
   const chain = useMemo(() => findChainIn(liveCatalog, activePath), [liveCatalog, activePath]);
   const activeLeaf: Category | undefined = chain[chain.length - 1];
 
@@ -67,6 +67,12 @@ const Shop = () => {
   // If the chain lookup didn't fully resolve, try to locate the leaf slug
   // anywhere in the live catalog and redirect to its full ancestor path.
   const canonicalPath = useMemo(() => {
+    // Wait for the live Woo taxonomy before canonicalizing. Using the
+    // static CATALOG fallback here (e.g. mapping `/shop/kids-costumes` →
+    // `/shop/costumes/kids-costumes`) can race with the query-sync effect
+    // below and cause a Navigate loop that leaves the page blank when
+    // Woo's own taxonomy doesn't nest the slug the same way.
+    if (catalogLoading) return null;
     if (chain.length === activePath.length) return null;
     if (activePath.length !== 1) return null;
     const full = findChainToSlug(liveCatalog, activePath[0]);
@@ -75,7 +81,7 @@ const Shop = () => {
     if (target.length <= 1) return null;
     if (target.join("/") === activePath.join("/")) return null;
     return target;
-  }, [chain.length, activePath, liveCatalog]);
+  }, [catalogLoading, chain.length, activePath, liveCatalog]);
 
   const topSlug = activePath[0];
   const leafSlug = activePath[activePath.length - 1];
