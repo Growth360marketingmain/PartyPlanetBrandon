@@ -840,40 +840,84 @@ const Checkout = () => {
     });
 
     try {
-      const checkoutUrl = await withCheckoutTimeout(
-        resolveWooCheckoutUrl(items, {
-          fulfillment: method,
-          zip: form.postcode || zip,
-          contact,
-          shipping,
-          pickup,
-          delivery,
-          couponCode: coupon?.code,
-          deliveryFeeCents: isDelivery && quoteValid ? quote!.priceCents : 0,
-          shippingRate: isShip && selectedRate
-            ? {
-                rateId: selectedRate.rateId,
-                carrier: selectedRate.carrier,
-                service: selectedRate.service,
-                amountCents: Math.round(selectedRate.amount * 100),
-              }
-            : undefined,
-          notes: form.notes || undefined,
-          returnPath: returnUrl,
-        }),
-      );
-      if (!checkoutUrl || !/^https?:\/\//.test(checkoutUrl)) {
-        setSubmitError("We couldn't open secure checkout. Please try again or call the store at (813) 689-5522.");
+      if (!isPaymentsConfigured()) {
+        setSubmitError("Payments aren't configured on this site yet. Please call the store at (813) 689-5522 to complete your order.");
         setSubmitting(false);
         return;
       }
-      window.location.assign(checkoutUrl);
+      const environment = getStripeEnvironment();
+      // Create the Woo order (pending) + Stripe PaymentIntent in one call.
+      // Returns quickly now that stock validation runs in parallel.
+      const { data, error } = await withCheckoutTimeout(
+        supabase.functions.invoke("create-pending-order", {
+          body: {
+            items: items.map((i) => ({
+              productId: i.productId,
+              variationId: i.variationId,
+              quantity: i.quantity,
+            })),
+            contact,
+            shipping,
+            fulfillment: method,
+            pickup,
+            delivery,
+            couponCode: coupon?.code,
+            deliveryFeeCents: isDelivery && quoteValid ? quote!.priceCents : 0,
+            shippingRate: isShip && selectedRate
+              ? {
+                  rateId: selectedRate.rateId,
+                  carrier: selectedRate.carrier,
+                  service: selectedRate.service,
+                  amountCents: Math.round(selectedRate.amount * 100),
+                }
+              : undefined,
+            notes: form.notes || undefined,
+            expectedTotalCents: Math.round(total * 100),
+            payment: {
+              environment,
+              returnUrl: `${window.location.origin}/order-confirmation?ref=${encodeURIComponent(reference)}`,
+            },
+          },
+        }),
+        20_000,
+      );
+      if (error) throw error;
+      const payload = data as {
+        orderId?: number;
+        clientSecret?: string;
+        returnUrl?: string;
+        total?: number;
+        error?: string;
+      } | null;
+      if (!payload || payload.error) {
+        setSubmitError(payload?.error ?? "We couldn't start payment. Please try again or call the store at (813) 689-5522.");
+        setSubmitting(false);
+        return;
+      }
+      if (!payload.orderId || !payload.clientSecret || !payload.returnUrl) {
+        setSubmitError("Payment couldn't be initialized. Please try again or call the store at (813) 689-5522.");
+        setSubmitting(false);
+        return;
+      }
+      setPaymentState({
+        orderId: Number(payload.orderId),
+        clientSecret: payload.clientSecret,
+        returnUrl: payload.returnUrl,
+        amountDisplay: `$${Number(payload.total ?? total).toFixed(2)}`,
+        environment,
+      });
+      setSubmitting(false);
+      requestAnimationFrame(() => {
+        document
+          .querySelector('[data-section="stripe-payment"]')
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
     } catch (err) {
-      console.error("[checkout] Woo checkout handoff failed", err);
+      console.error("[checkout] create-pending-order failed", err);
       setSubmitError(
         err instanceof CheckoutSetupTimeoutError
-          ? "Secure checkout took too long to open. Please check your connection and try again — your card has not been charged."
-          : "We couldn't open secure checkout. Please try again or call the store at (813) 689-5522.",
+          ? "Setting up payment took too long. Please check your connection and try again — your card has not been charged."
+          : "We couldn't start payment. Please try again or call the store at (813) 689-5522.",
       );
       setSubmitting(false);
     }
