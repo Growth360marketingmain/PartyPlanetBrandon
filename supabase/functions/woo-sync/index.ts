@@ -257,6 +257,123 @@ async function mapLimit<T, R>(
   return results;
 }
 
+/**
+ * Enrich a batch of Woo product rows with their variations (bounded
+ * concurrency), upsert into `products`, then refresh the `product_variations`
+ * cache for that batch. Returns `{ productsSynced, variationsSynced }`.
+ *
+ * Used by both `kind=products` (full paginated cycle) and
+ * `kind=modified-since` (fast incremental catch-up) so behavior stays in sync.
+ */
+async function processProductsBatch(
+  supabase: any,
+  origin: string,
+  batch: any[],
+  catById: Map<number, any>,
+  dict: Dictionaries,
+  label: string,
+): Promise<{ productsSynced: number; variationsSynced: number }> {
+  if (batch.length === 0) return { productsSynced: 0, variationsSynced: 0 };
+
+  const enriched = await mapLimit(batch, 5, async (p) => {
+    let variations: any[] | undefined;
+    if (p.type === "variable") {
+      try {
+        variations = await fetchVariations(origin, p.id);
+      } catch (e) {
+        console.warn(`[woo-sync] variations fetch failed for ${p.id}:`, (e as Error).message);
+      }
+    }
+    return { row: mapProduct(p, catById, dict, variations), variations: variations ?? [] };
+  });
+
+  const productRows = enriched.map((e) => e.row);
+  const { error: pErr } = await supabase
+    .from("products")
+    .upsert(productRows, { onConflict: "woo_id" });
+  if (pErr) throw new Error(`product upsert (${label}): ${pErr.message}`);
+
+  let variationsSynced = 0;
+  try {
+    const wooIdsWithVars = enriched
+      .filter((e) => e.variations.length > 0)
+      .map((e) => e.row.woo_id);
+    const productIdMap = new Map<number, string>();
+    if (wooIdsWithVars.length > 0) {
+      const { data: pIds } = await supabase
+        .from("products")
+        .select("id, woo_id")
+        .in("woo_id", wooIdsWithVars);
+      for (const r of pIds ?? []) productIdMap.set(r.woo_id as number, r.id as string);
+    }
+    const num = (v: unknown) => {
+      const n = typeof v === "string" ? Number(v) : (typeof v === "number" ? v : NaN);
+      return Number.isFinite(n) ? n : null;
+    };
+    const variationRows: any[] = [];
+    const wooParentIds: number[] = [];
+    for (const { row, variations } of enriched) {
+      if (!variations || variations.length === 0) continue;
+      wooParentIds.push(row.woo_id);
+      const productId = productIdMap.get(row.woo_id) ?? null;
+      variations.forEach((v: any, idx: number) => {
+        const img = Array.isArray(v.image) ? v.image[0] : v.image;
+        variationRows.push({
+          woo_variation_id: v.id,
+          woo_product_id: row.woo_id,
+          product_id: productId,
+          sku: v.sku ?? null,
+          regular_price: num(v.regular_price),
+          sale_price: num(v.sale_price),
+          price: num(v.price),
+          on_sale: !!v.on_sale,
+          stock_status: v.stock_status ?? null,
+          stock_quantity: typeof v.stock_quantity === "number" ? v.stock_quantity : null,
+          manage_stock: !!v.manage_stock,
+          attributes: Array.isArray(v.attributes) ? v.attributes : [],
+          image_url: img?.src ?? null,
+          image_alt: img?.alt ?? null,
+          position: typeof v.menu_order === "number" ? v.menu_order : idx,
+          status: v.status ?? "publish",
+          date_modified: v.date_modified_gmt
+            ? new Date(`${v.date_modified_gmt}Z`).toISOString()
+            : (v.date_modified ? new Date(v.date_modified).toISOString() : null),
+          full_payload: v,
+        });
+      });
+    }
+    if (wooParentIds.length > 0) {
+      const currentSet = new Set<number>(
+        variationRows.map((v) => Number(v.woo_variation_id)),
+      );
+      const { data: existingRows } = await supabase
+        .from("product_variations")
+        .select("woo_variation_id")
+        .in("woo_product_id", wooParentIds);
+      const staleIds = (existingRows ?? [])
+        .map((r: any) => Number(r.woo_variation_id))
+        .filter((id: number) => !currentSet.has(id));
+      if (staleIds.length > 0) {
+        await supabase.from("product_variations").delete().in("woo_variation_id", staleIds);
+      }
+    }
+    if (variationRows.length > 0) {
+      const { error: vErr } = await supabase
+        .from("product_variations")
+        .upsert(variationRows, { onConflict: "woo_variation_id" });
+      if (vErr) {
+        console.warn(`[woo-sync] variation upsert (${label}): ${vErr.message}`);
+      } else {
+        variationsSynced = variationRows.length;
+      }
+    }
+  } catch (e) {
+    console.warn(`[woo-sync] variation sync error (${label}):`, (e as Error).message);
+  }
+
+  return { productsSynced: productRows.length, variationsSynced };
+}
+
 function deriveFromVariations(variations: any[]) {
   const prices: number[] = [];
   const regulars: number[] = [];
