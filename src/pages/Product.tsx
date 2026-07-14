@@ -613,7 +613,7 @@ const Product = () => {
         ]}
       />
       <Header />
-      <main className="pb-28 md:pb-16">
+      <main className="pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-16">
         <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-8">
           <div className="text-[12.5px]">
           <Breadcrumbs
@@ -1046,9 +1046,16 @@ const Product = () => {
         </div>
       </main>
 
-      {/* Mobile sticky add-to-cart */}
+      {/* Mobile sticky add-to-cart
+          Sits directly above the mobile tab bar (which is h-16 + safe-area).
+          Using calc(...) instead of `bottom-16` prevents the bar from overlapping
+          the iOS home-indicator safe-area portion of the tab bar (which caused
+          the appearance of the button "flickering up and down" as iOS Safari's
+          URL bar toggled during scroll). translateZ + will-change promote it to
+          its own compositor layer so scroll repaints don't jitter the button. */}
       <div
-        className="fixed inset-x-0 bottom-16 z-40 border-t border-border-subtle bg-background/95 px-3 py-3 shadow-[0_-8px_24px_-16px_hsl(var(--foreground)/0.28)] backdrop-blur md:hidden lg:hidden"
+        className="fixed inset-x-0 z-40 border-t border-border-subtle bg-background/95 px-3 py-3 shadow-[0_-8px_24px_-16px_hsl(var(--foreground)/0.28)] backdrop-blur md:hidden lg:hidden [transform:translateZ(0)] [will-change:transform] [contain:layout_paint]"
+        style={{ bottom: "calc(4rem + env(safe-area-inset-bottom))" }}
       >
         <div className="flex items-center gap-3">
           <div className="flex flex-col">
