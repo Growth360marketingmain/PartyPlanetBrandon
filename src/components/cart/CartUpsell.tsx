@@ -13,7 +13,7 @@ export const CartUpsell = ({ products, title = "Frequently added with your order
   const navigate = useNavigate();
   if (!products.length) return null;
   return (
-    <div className="rounded-[12px] bg-white p-3 ring-1 ring-black/[0.06]">
+    <div className="min-w-0 overflow-hidden rounded-[12px] bg-white p-3 ring-1 ring-black/[0.06]">
       <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/60">
         {title}
       </p>
