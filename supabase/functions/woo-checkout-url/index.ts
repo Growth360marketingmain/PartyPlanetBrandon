@@ -17,7 +17,11 @@ function storeCheckoutUrl() {
   const raw = (Deno.env.get("WOO_STORE_URL") ?? "").trim();
   if (!raw) throw new Error("Checkout is not configured");
   const url = new URL(raw);
-  return new URL("/checkout", `${url.protocol}//${url.host}`);
+  // Route to /cart instead of /checkout: Woo's `add-to-cart` query handler
+  // runs on the cart page and populates the session before the customer
+  // proceeds. Hitting /checkout directly with an unpopulated cart causes
+  // Woo to redirect to an empty cart page.
+  return new URL("/cart/", `${url.protocol}//${url.host}`);
 }
 
 function addIfPresent(url: URL, key: string, value: unknown) {
