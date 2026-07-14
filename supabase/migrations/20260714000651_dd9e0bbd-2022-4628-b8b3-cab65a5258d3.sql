@@ -1,0 +1,1 @@
+ALTER TABLE public.sync_state ADD COLUMN IF NOT EXISTS last_modified_sync_at timestamptz;

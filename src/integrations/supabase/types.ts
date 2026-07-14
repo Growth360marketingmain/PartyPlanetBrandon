@@ -1596,6 +1596,7 @@ export type Database = {
           id: number
           last_error: string | null
           last_error_page: number | null
+          last_modified_sync_at: string | null
           last_run_at: string | null
           last_success_at: string | null
           next_page: number
@@ -1609,6 +1610,7 @@ export type Database = {
           id?: number
           last_error?: string | null
           last_error_page?: number | null
+          last_modified_sync_at?: string | null
           last_run_at?: string | null
           last_success_at?: string | null
           next_page?: number
@@ -1622,6 +1624,7 @@ export type Database = {
           id?: number
           last_error?: string | null
           last_error_page?: number | null
+          last_modified_sync_at?: string | null
           last_run_at?: string | null
           last_success_at?: string | null
           next_page?: number
