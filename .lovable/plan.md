@@ -1,36 +1,31 @@
-## What's happening
+## Goal
+Make the payment button never sit on “Processing payment…” for 30+ seconds. If Stripe/bank confirmation is fast, redirect immediately. If it is slow or stuck, stop the spinner by 10 seconds and show a clear retry/help message.
 
-The site's viewport meta tag is set correctly, but a few things combine on real phones to make it look/feel "zoomed in" and force pinch-to-fit:
+## What I found
+- The current button can wait up to **45 seconds** during `stripe.confirmPayment`, which matches the screenshot behavior.
+- WooCommerce order finalization has already been moved into a background queue, so the visible spinner is now most likely the Stripe/bank confirmation step itself, not Woo order sync.
+- The backend health looks good: low memory, low connection usage, no obvious Cloud compute bottleneck.
 
-1. **Form inputs trigger iOS auto-zoom.** When Safari on iPhone focuses any `<input>` / `<textarea>` / `<select>` with a computed font-size under 16px, it automatically zooms the page in — and doesn't zoom back out when you're done. Several of our inputs (search bar, quantity stepper, checkout fields, contact form) use 12–14px on mobile, so tapping any of them permanently zooms the page.
-2. **A few pages overflow horizontally.** At 375px mobile width the product page body is 450px wide (~75px overflow), the balloon-menu hero is 383px, and About/Contact have off-canvas decorative blobs extending ~150px past the right edge. Even though `html/body` have `overflow-x: hidden`, the overflow can still cause Safari's shrink-to-fit and a "content is bigger than the screen" feel.
-3. **No global text-size-adjust safeguard for non-WebKit** and no `overflow-x: clip` (stronger than `hidden`) at the root, so decorative absolutes still stretch the layout.
+## Plan
+1. **Lower the payment-confirm timeout from 45s to 10s**
+   - After 10 seconds, the UI will stop spinning and show a safe message instead of trapping the customer.
+   - This does not cancel a payment that the bank/Stripe may still be resolving; it prevents the customer experience from hanging.
 
-## Fix plan
+2. **Improve stuck-payment recovery**
+   - If a timeout happens and a payment intent can be identified from the client secret, trigger the existing background finalization path so the backend can still reconcile the order if Stripe later confirms it.
+   - Keep the “do not retry if you may have been charged” warning for timeout cases.
 
-1. **Stop iOS auto-zoom on form inputs (root cause of "zoomed in and stuck")**
-   - In `src/index.css`, add a mobile-only rule so every `input`, `select`, and `textarea` has a minimum `font-size: 16px` at widths ≤ 640px. Visual sizing (padding/height) stays the same — only the text size floor changes, which is enough to stop Safari from zooming.
-   - Keep `-webkit-text-size-adjust: 100%` and add the unprefixed `text-size-adjust: 100%` so Chrome/Firefox mobile behave the same.
+3. **Make the button state feel faster and clearer**
+   - Change the button copy to a short “Confirming…” state and ensure it always returns control within 10 seconds on client/network hangs.
+   - Keep retry available only when safe.
 
-2. **Harden the page against horizontal overflow globally**
-   - In `src/index.css`, upgrade `html, body` from `overflow-x: hidden` to `overflow-x: clip` (stronger — decorative absolutes can no longer create a scrollable area) and add `max-width: 100vw` to `body` and `#root`.
-   - Confirm the viewport meta in `index.html` is untouched (`width=device-width, initial-scale=1, viewport-fit=cover`) and that `src/components/SEO.tsx` isn't overriding it via Helmet.
+4. **Check deployment hooks for the background worker**
+   - Verify the payment finalization worker is registered/deployed so successful payments can be marked paid after redirect.
+   - If needed, include the worker function in backend config so it can be invoked reliably.
 
-3. **Clip the pages that actually overflow at 375px**
-   - `src/pages/Product.tsx`: wrap the tabbed content / spec table area with `min-w-0 overflow-x-clip` so long titles or wide tables can't push the body past the viewport.
-   - `src/pages/BalloonMenu.tsx`: add `overflow-hidden` to the hero section that contains the `-inset-6` decorative blur.
-   - `src/pages/About.tsx` and `src/pages/Contact.tsx`: add `overflow-hidden` to the sections whose absolutely-positioned decorative gradient/blur blobs extend past the right edge.
+5. **Validate the flow**
+   - Run focused checks on the checkout payment component behavior.
+   - Test the relevant edge functions/logs after changes and confirm no function is waiting on Woo before redirect.
 
-4. **Verify with real phone widths**
-   - Drive Playwright at 320px, 375px, 414px, and 440px CSS widths across Home, Shop, a category page, a product page, Cart, About, Contact, Balloon Menu, Checkout, and Search. Assert `document.body.scrollWidth === document.documentElement.clientWidth` on each and that tapping the header search input on iOS emulation doesn't change `visualViewport.scale`.
-
-## Out of scope
-
-- No layout / design changes. Text sizing, spacing, and content stay the same — only the invisible mobile safeguards change.
-- Not disabling pinch-zoom (`user-scalable=no`), because that hurts accessibility.
-
-### Technical notes
-
-- The 16px input floor is applied only at `@media (max-width: 640px)` so desktop typography is unaffected.
-- `overflow-x: clip` has ~96% mobile browser support (all iOS Safari 16+, all modern Chrome/Firefox). Older Safari falls back to the existing `overflow-x: hidden` if we keep both declarations, which we will.
-- No component API changes; every edit is CSS or a wrapper class.
+## Expected result
+Customers should either be redirected after successful card confirmation or see a clear retry/help message within **10 seconds**, instead of losing confidence on an endless spinner.
