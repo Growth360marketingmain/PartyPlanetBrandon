@@ -8,6 +8,7 @@ import type { StripeEnv } from "@/lib/stripe";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const FUNCTIONS_BASE = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1` : "";
 const FUNCTIONS_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+const CARD_CONFIRM_TIMEOUT_MS = 45_000;
 
 // Race a promise against a timeout so a hung network/gateway call can't
 // leave the "Processing payment…" spinner up forever. Rejects with a
@@ -210,7 +211,7 @@ const StripeCardForm = ({
     let confirmError: any;
     let paymentIntent: any;
     try {
-      // Cap the Stripe call at 90s so a hung network / stuck 3DS iframe
+      // Cap the Stripe call so a hung network / stuck 3DS iframe
       // can't leave the shopper staring at a spinner indefinitely.
       const result = await withTimeout(
         stripe.confirmPayment({
@@ -219,7 +220,7 @@ const StripeCardForm = ({
           confirmParams: { return_url: returnUrl },
           redirect: "if_required",
         }),
-        90_000,
+        CARD_CONFIRM_TIMEOUT_MS,
         "Payment confirmation",
       );
       confirmError = result.error;
@@ -231,7 +232,7 @@ const StripeCardForm = ({
         category: "network_error",
         ...FRIENDLY.network_error,
         detail: isTimeout
-          ? "The payment is taking longer than expected. Check your connection and try again — if your card was already charged, please call the store before retrying."
+          ? "The bank or payment network did not respond fast enough. Please check your connection and try again — if your card was already charged, call the store before retrying."
           : FRIENDLY.network_error.detail,
       };
       setError(classified);
