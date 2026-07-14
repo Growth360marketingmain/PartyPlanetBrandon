@@ -1547,13 +1547,15 @@ const Checkout = () => {
 
                   <button
                     type="submit"
-                    disabled={submitting || hasBlockingItems}
+                    disabled={submitting || hasBlockingItems || !!paymentState}
                     className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting
-                      ? "Sending you to secure checkout…"
+                      ? "Preparing secure payment…"
                       : hasBlockingItems
                         ? "Finish item setup to continue"
+                        : paymentState
+                        ? "Complete payment above"
                         : isDelivery && !reservation
                         ? "Reserve delivery window"
                         : "Continue to payment"}
