@@ -815,8 +815,12 @@ Deno.serve(async (req) => {
         sinceIso = (st?.last_modified_sync_at as string | null) ??
           new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
       }
+      // Overlap the watermark by 5 minutes so a change happening right at the
+      // previous run's boundary (or one delayed by Woo's own indexing) is not
+      // missed. Upserts are idempotent so re-processing is harmless.
+      const overlappedMs = new Date(sinceIso).getTime() - 5 * 60 * 1000;
       // Woo expects UTC seconds precision without "Z".
-      const modifiedAfter = new Date(sinceIso).toISOString().replace(/\.\d{3}Z$/, "");
+      const modifiedAfter = new Date(overlappedMs).toISOString().replace(/\.\d{3}Z$/, "");
 
       // Category map + normalization dict shared across pages.
       const { data: catData } = await supabase
