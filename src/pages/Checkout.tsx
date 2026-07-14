@@ -26,7 +26,6 @@ import {
   useCart,
   useFulfillment,
   useUpsellProducts,
-  resolveWooCheckoutUrl,
   bouquetNeedsCustomization,
   mylarNeedsInflationChoice,
 } from "@/lib/woo";
@@ -36,6 +35,8 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { saveLastOrder } from "@/lib/woo/order-confirmation";
 import ShippingRatesPicker, { type ShippoRate } from "@/components/checkout/ShippingRatesPicker";
+import StripePaymentForm from "@/components/checkout/StripePaymentForm";
+import { getStripeEnvironment, isPaymentsConfigured, type StripeEnv } from "@/lib/stripe";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "@/hooks/use-toast";
