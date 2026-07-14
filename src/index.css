@@ -4,8 +4,7 @@
 
 @layer base {
   html, body {
-    overflow-x: hidden;      /* fallback for older Safari */
-    overflow-x: clip;        /* stronger: decorative absolutes can't create scroll */
+    overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -15,11 +14,13 @@
   }
 
   /* Cap the app root to the viewport width so no descendant can push the
-     document wider than the screen (which is what makes phones feel "zoomed
-     in" and forces a pinch-to-fit gesture). */
+     document wider than the screen. Use 100% (not 100vw) — on iOS Safari,
+     100vw includes the scrollbar and can visually push content off-screen,
+     which shoppers perceive as "zoomed in". */
   body,
   #root {
-    max-width: 100vw;
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   /* iOS Safari auto-zooms into any form field whose computed font-size is
