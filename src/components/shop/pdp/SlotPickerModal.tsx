@@ -187,7 +187,7 @@ export default function SlotPickerModal({
                     type="button"
                     onClick={() => onPick(item)}
                     className={
-                      "group relative flex flex-col gap-2 overflow-hidden rounded-2xl border bg-background p-2.5 text-left transition-all hover:-translate-y-0.5 " +
+                      "group relative flex flex-col gap-2 overflow-hidden rounded-2xl border bg-background p-2.5 text-left transition-all hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 " +
                       (selected
                         ? "border-foreground shadow-[0_8px_24px_-8px_hsl(var(--foreground)/0.35)] ring-2 ring-foreground"
                         : "border-border-subtle hover:border-foreground/50 hover:shadow-[0_8px_20px_-8px_hsl(var(--foreground)/0.22)]")
@@ -201,7 +201,7 @@ export default function SlotPickerModal({
                           aria-hidden="true"
                           loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-110"
+                          className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center px-2 text-center text-[11px] font-medium leading-tight text-foreground/70">
