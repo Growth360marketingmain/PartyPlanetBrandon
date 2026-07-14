@@ -613,7 +613,7 @@ const Product = () => {
         ]}
       />
       <Header />
-      <main className="pb-28 md:pb-16">
+      <main className="pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-16">
         <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-8">
           <div className="text-[12.5px]">
           <Breadcrumbs
