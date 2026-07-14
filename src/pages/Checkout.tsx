@@ -44,7 +44,7 @@ import { format, parseISO } from "date-fns";
 
 const DELIVERY_FEE = 12;
 const FORM_STORAGE_KEY = "pp-checkout-form-v1";
-const CHECKOUT_SETUP_TIMEOUT_MS = 30_000;
+const CHECKOUT_SETUP_TIMEOUT_MS = 10_000;
 
 class CheckoutSetupTimeoutError extends Error {
   constructor(message: string) {
@@ -860,7 +860,7 @@ const Checkout = () => {
       console.error("[checkout] Woo checkout handoff failed", err);
       setSubmitError(
         err instanceof CheckoutSetupTimeoutError
-          ? "Secure checkout is taking longer than expected. Please check your connection and try again — your card has not been charged."
+          ? "Secure checkout took too long to open. Please check your connection and try again — your card has not been charged."
           : "We couldn't open secure checkout. Please try again or call the store at (813) 689-5522.",
       );
       setSubmitting(false);
