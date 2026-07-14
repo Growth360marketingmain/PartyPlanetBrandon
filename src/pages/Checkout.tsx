@@ -46,6 +46,27 @@ import { format, parseISO } from "date-fns";
 
 const DELIVERY_FEE = 12;
 const FORM_STORAGE_KEY = "pp-checkout-form-v1";
+const CHECKOUT_SETUP_TIMEOUT_MS = 30_000;
+
+class CheckoutSetupTimeoutError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CheckoutSetupTimeoutError";
+  }
+}
+
+function withCheckoutTimeout<T>(promise: Promise<T>, ms = CHECKOUT_SETUP_TIMEOUT_MS): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(
+      () => reject(new CheckoutSetupTimeoutError("Checkout setup timed out")),
+      ms,
+    );
+    promise.then(
+      (value) => { window.clearTimeout(timer); resolve(value); },
+      (error) => { window.clearTimeout(timer); reject(error); },
+    );
+  });
+}
 
 const PICKUP_TIMES = [
   "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM",
@@ -829,36 +850,38 @@ const Checkout = () => {
     }
 
     try {
-      const { data, error } = await supabase.functions.invoke("create-pending-order", {
-        body: {
-          items: items.map((i) => ({
-            productId: i.productId,
-            variationId: i.variationId,
-            quantity: i.quantity,
-          })),
-          contact,
-          shipping,
-          fulfillment: method,
-          pickup,
-          delivery,
-          couponCode: coupon?.code,
-          deliveryFeeCents: isDelivery && quoteValid ? quote!.priceCents : 0,
-          shippingRate: isShip && selectedRate
-            ? {
-                rateId: selectedRate.rateId,
-                carrier: selectedRate.carrier,
-                service: selectedRate.service,
-                amountCents: Math.round(selectedRate.amount * 100),
-              }
-            : undefined,
-          notes: form.notes || undefined,
-          expectedTotalCents: Math.round(total * 100),
-          payment: {
-            environment: getStripeEnvironment(),
-            returnUrl,
+      const { data, error } = await withCheckoutTimeout(
+        supabase.functions.invoke("create-pending-order", {
+          body: {
+            items: items.map((i) => ({
+              productId: i.productId,
+              variationId: i.variationId,
+              quantity: i.quantity,
+            })),
+            contact,
+            shipping,
+            fulfillment: method,
+            pickup,
+            delivery,
+            couponCode: coupon?.code,
+            deliveryFeeCents: isDelivery && quoteValid ? quote!.priceCents : 0,
+            shippingRate: isShip && selectedRate
+              ? {
+                  rateId: selectedRate.rateId,
+                  carrier: selectedRate.carrier,
+                  service: selectedRate.service,
+                  amountCents: Math.round(selectedRate.amount * 100),
+                }
+              : undefined,
+            notes: form.notes || undefined,
+            expectedTotalCents: Math.round(total * 100),
+            payment: {
+              environment: getStripeEnvironment(),
+              returnUrl,
+            },
           },
-        },
-      });
+        }),
+      );
       const orderId = Number((data as any)?.orderId);
       const clientSecret = String((data as any)?.clientSecret ?? "");
       if (error || !Number.isFinite(orderId) || !clientSecret || (data as any)?.error) {
@@ -883,7 +906,11 @@ const Checkout = () => {
       setSubmitting(false);
     } catch (err) {
       console.error("[checkout] create-pending-order failed", err);
-      setSubmitError("We couldn't start your order. Please try again or call the store.");
+      setSubmitError(
+        err instanceof CheckoutSetupTimeoutError
+          ? "Checkout is taking longer than expected. Please check your connection and try again — your card has not been charged."
+          : "We couldn't start your order. Please try again or call the store.",
+      );
       setSubmitting(false);
     }
   };
