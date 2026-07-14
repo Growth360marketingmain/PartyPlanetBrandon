@@ -294,6 +294,17 @@ const Checkout = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  // On-site Stripe payment state. Populated after `create-pending-order`
+  // returns a Woo order id + Stripe PaymentIntent client secret; when set,
+  // the payment form takes over the summary column.
+  const [paymentState, setPaymentState] = useState<{
+    orderId: number;
+    clientSecret: string;
+    returnUrl: string;
+    amountDisplay: string;
+    environment: StripeEnv;
+  } | null>(null);
+
   // Promo state
   const [promoInput, setPromoInput] = useState("");
   const [promoError, setPromoError] = useState<string | null>(null);
