@@ -693,19 +693,30 @@ Deno.serve(async (req) => {
       }
 
       // 2) Load DB direct counts per category from products.category_ids.
-      const { data: dbProdRows } = await supabase
-        .from("products")
-        .select("woo_id,category_ids,status,catalog_visibility,stock_status")
-        .eq("status", "publish");
+      // Paginate: PostgREST caps rows per request, and we have thousands of
+      // products — a single .select() would silently truncate to ~1000 rows
+      // and make every category look mismatched.
       const dbByCat = new Map<number, Set<number>>();
-      for (const p of dbProdRows ?? []) {
-        const ids = Array.isArray(p.category_ids) ? p.category_ids : [];
-        for (const cid of ids) {
-          const n = Number(cid);
-          if (!Number.isFinite(n)) continue;
-          if (!dbByCat.has(n)) dbByCat.set(n, new Set());
-          dbByCat.get(n)!.add(Number(p.woo_id));
+      const PAGE = 1000;
+      for (let from = 0; ; from += PAGE) {
+        const { data: pageRows, error: pErr } = await supabase
+          .from("products")
+          .select("woo_id,category_ids")
+          .eq("status", "publish")
+          .order("woo_id", { ascending: true })
+          .range(from, from + PAGE - 1);
+        if (pErr) throw new Error("category-reconcile db read: " + pErr.message);
+        const rows = pageRows ?? [];
+        for (const p of rows) {
+          const ids = Array.isArray(p.category_ids) ? p.category_ids : [];
+          for (const cid of ids) {
+            const n = Number(cid);
+            if (!Number.isFinite(n)) continue;
+            if (!dbByCat.has(n)) dbByCat.set(n, new Set());
+            dbByCat.get(n)!.add(Number(p.woo_id));
+          }
         }
+        if (rows.length < PAGE) break;
       }
 
       // 3) For each Woo category, if the Woo count differs from our DB count,
