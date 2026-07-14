@@ -912,7 +912,7 @@ const Checkout = () => {
               <p className="mt-1 flex items-center gap-1.5 text-[13px] text-foreground/65">
                 <Lock className="h-3.5 w-3.5" /> Order #{payment.orderNumber} · ${payment.total.toFixed(2)} · Secured by Stripe
               </p>
-              <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+              <div className="mt-6 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
                 <StripePaymentForm
                   clientSecret={payment.clientSecret}
                   amountDisplay={`$${payment.total.toFixed(2)}`}
@@ -920,8 +920,8 @@ const Checkout = () => {
                   orderId={payment.orderId}
                   environment={getStripeEnvironment()}
                 />
-                <aside className="space-y-3">
-                  <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+                <aside className="min-w-0 space-y-3">
+                  <div className="min-w-0 rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                     <h2 className="text-[15px] font-bold text-foreground">Order #{payment.orderNumber}</h2>
                     <p className="mt-0.5 text-[11px] text-foreground/70">Totals verified against WooCommerce</p>
                     <dl className="mt-3 space-y-1.5 text-[13px]">
