@@ -76,7 +76,7 @@ export default function BouquetPreview({
               key={slot.key}
               aria-label={slot.item?.name ?? `${slot.label} — not selected`}
               className={
-                "group/thumb relative h-[76px] w-[76px] shrink-0 snap-start rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-all duration-300 hover:-translate-y-0.5 " +
+                "group/thumb relative h-[76px] w-[76px] shrink-0 snap-start rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-transform duration-300 ease-out will-change-transform hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 " +
                 (filled
                   ? "ring-2 ring-sage ring-offset-2 ring-offset-background"
                   : "ring-1 ring-border-subtle")
@@ -89,7 +89,7 @@ export default function BouquetPreview({
                     alt={slot.item.name}
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-cover animate-in fade-in zoom-in-95 duration-200"
+                  className="h-full w-full object-cover animate-in fade-in zoom-in-95 duration-200 motion-reduce:animate-none"
                   />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center text-foreground/35">
@@ -131,7 +131,7 @@ export default function BouquetPreview({
                   alt={productName}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center text-foreground/30">No image</div>
