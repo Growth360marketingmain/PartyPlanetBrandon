@@ -1,31 +1,52 @@
-## Goal
-Make the payment button never sit on “Processing payment…” for 30+ seconds. If Stripe/bank confirmation is fast, redirect immediately. If it is slow or stuck, stop the spinner by 10 seconds and show a clear retry/help message.
+## Recommendation
 
-## What I found
-- The current button can wait up to **45 seconds** during `stripe.confirmPayment`, which matches the screenshot behavior.
-- WooCommerce order finalization has already been moved into a background queue, so the visible spinner is now most likely the Stripe/bank confirmation step itself, not Woo order sync.
-- The backend health looks good: low memory, low connection usage, no obvious Cloud compute bottleneck.
+The fastest reliable fix is to switch the storefront checkout handoff to WooCommerce payment, instead of continuing to confirm Stripe card payments inside this React site.
 
-## Plan
-1. **Lower the payment-confirm timeout from 45s to 10s**
-   - After 10 seconds, the UI will stop spinning and show a safe message instead of trapping the customer.
-   - This does not cancel a payment that the bank/Stripe may still be resolving; it prevents the customer experience from hanging.
+Right now the site creates a WooCommerce pending order, creates a Stripe PaymentIntent separately, then tries to reconcile Stripe back to WooCommerce. That split flow is where the “processing” spinner and “couldn’t reach payment network” failures are coming from.
 
-2. **Improve stuck-payment recovery**
-   - If a timeout happens and a payment intent can be identified from the client secret, trigger the existing background finalization path so the backend can still reconcile the order if Stripe later confirms it.
-   - Keep the “do not retry if you may have been charged” warning for timeout cases.
+WooCommerce-hosted payment would let WooCommerce own the order + payment lifecycle in one place, using the payment gateway already configured on the WooCommerce store.
 
-3. **Make the button state feel faster and clearer**
-   - Change the button copy to a short “Confirming…” state and ensure it always returns control within 10 seconds on client/network hangs.
-   - Keep retry available only when safe.
+## What I would build
 
-4. **Check deployment hooks for the background worker**
-   - Verify the payment finalization worker is registered/deployed so successful payments can be marked paid after redirect.
-   - If needed, include the worker function in backend config so it can be invoked reliably.
+1. **Replace the inline Stripe payment step**
+   - Keep the current checkout form for cart, customer details, pickup/shipping/delivery, coupons, notes, and totals.
+   - On submit, create/prepare the WooCommerce cart/order handoff and send the customer to WooCommerce checkout/payment.
+   - Remove the failing embedded PaymentElement step from the customer path.
 
-5. **Validate the flow**
-   - Run focused checks on the checkout payment component behavior.
-   - Test the relevant edge functions/logs after changes and confirm no function is waiting on Woo before redirect.
+2. **Use the existing Woo checkout URL function as the payment handoff**
+   - Reuse and harden `woo-checkout-url` / `resolveWooCheckoutUrl`.
+   - Pass cart items, quantities, fulfillment choice, pickup/delivery time, coupon, customer info, shipping info, notes, and return URL.
+   - Show a short “Sending you to secure checkout…” state instead of a long payment spinner.
+
+3. **Make WooCommerce the source of truth for payment success**
+   - Payment is completed inside WooCommerce using the store’s configured payment gateway.
+   - Existing Woo webhooks continue syncing paid/processing/failed/refunded orders back to the site.
+   - The site’s order confirmation page can continue showing the returned/synced order.
+
+4. **Keep Stripe code but remove it from the active checkout path**
+   - Leave current Stripe functions/components in place for safety while switching traffic away from them.
+   - Stop calling `create-pending-order` with Stripe payment intent creation from the checkout page.
+   - Stop rendering `StripePaymentForm` for shoppers.
+
+5. **Improve fallback/error copy**
+   - If Woo handoff fails, show a clear message: “We couldn’t open secure checkout. Please try again or call the store.”
+   - Keep the store phone number visible.
+   - Do not show “couldn’t reach payment network” on the site anymore because payment network handling moves to WooCommerce.
+
+## What this requires outside Lovable
+
+WooCommerce must already have a working payment gateway enabled, such as WooPayments, Stripe for WooCommerce, Square, PayPal, etc. If that gateway is broken in WooCommerce, customers will still fail after being redirected there.
+
+If you want WooCommerce payment fully embedded inside this site without redirecting to Woo checkout, that is a much larger custom integration and usually not worth it. The stable approach is redirecting to WooCommerce’s own checkout/payment page.
+
+## Technical changes
+
+- Update `src/pages/Checkout.tsx` submit flow to call `resolveWooCheckoutUrl(...)` instead of creating a Stripe PaymentIntent.
+- Remove the active `payment` state branch from the normal checkout path or bypass it entirely.
+- Ensure `woo-checkout-url` supports all current checkout fields needed for fulfillment and prefill.
+- Keep local validation before handoff so invalid balloon options, fulfillment rules, missing contact fields, and stock checks still block checkout.
+- Verify the redirect URL generated by the backend and test the handoff from cart to Woo checkout.
 
 ## Expected result
-Customers should either be redirected after successful card confirmation or see a clear retry/help message within **10 seconds**, instead of losing confidence on an endless spinner.
+
+Customers should leave the site for WooCommerce payment within a few seconds, with no 30-second in-site payment spinner and no inline Stripe network error.

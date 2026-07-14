@@ -11,7 +11,6 @@ import {
 } from "@/lib/woo";
 import CartLineItem from "./CartLineItem";
 import CartUpsell from "./CartUpsell";
-import { getStripe, isPaymentsConfigured } from "@/lib/stripe";
 import { supabase } from "@/integrations/supabase/client";
 
 export const CartDrawer = () => {
@@ -29,11 +28,6 @@ export const CartDrawer = () => {
   useEffect(() => {
     if (!isOpen) return;
     import("@/pages/Checkout.tsx").catch(() => {/* best-effort */});
-    // Warm Stripe.js so the payment form mounts instantly on the
-    // payment step.
-    if (isPaymentsConfigured()) {
-      getStripe().catch(() => {/* best-effort */});
-    }
     // Warm the tax preview edge function (cold start ~800ms).
     supabase.functions
       .invoke("woo-tax-preview", {
