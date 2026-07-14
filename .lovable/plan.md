@@ -1,52 +1,54 @@
-## Recommendation
+## Goal
+Complete checkout on `partyplanetbrandon.com` using Stripe Elements. WooCommerce remains the system of record for inventory/fulfillment — orders are pushed to Woo, but payment happens on this site and the shopper never leaves.
 
-The fastest reliable fix is to switch the storefront checkout handoff to WooCommerce payment, instead of continuing to confirm Stripe card payments inside this React site.
+## Current state
+The backend for on-site Stripe checkout already exists but is NOT wired into the UI:
 
-Right now the site creates a WooCommerce pending order, creates a Stripe PaymentIntent separately, then tries to reconcile Stripe back to WooCommerce. That split flow is where the “processing” spinner and “couldn’t reach payment network” failures are coming from.
+- `create-pending-order` — creates a Woo order (status: pending) + a Stripe PaymentIntent, returns `clientSecret`.
+- `confirm-order-payment` + `process-woo-finalization` — mark the Woo order paid asynchronously (queue + cron safety net).
+- `StripePaymentForm.tsx` — Stripe Elements card form with proper error handling, 3DS support, timeout guard, and background finalization.
 
-WooCommerce-hosted payment would let WooCommerce own the order + payment lifecycle in one place, using the payment gateway already configured on the WooCommerce store.
+The problem: `src/pages/Checkout.tsx` still redirects to the WooCommerce checkout URL (`resolveWooCheckoutUrl` + `window.location.assign`). The Stripe path is dead code.
 
-## What I would build
+The "taking way too long / couldn't reach payment network" symptom stems from two issues:
+1. Sequential stock validation in `create-pending-order` (one Woo REST call per line item — can total 10–20s on 3+ items).
+2. Woo order creation and Stripe PaymentIntent creation run serially — the shopper waits for both before seeing a card form.
 
-1. **Replace the inline Stripe payment step**
-   - Keep the current checkout form for cart, customer details, pickup/shipping/delivery, coupons, notes, and totals.
-   - On submit, create/prepare the WooCommerce cart/order handoff and send the customer to WooCommerce checkout/payment.
-   - Remove the failing embedded PaymentElement step from the customer path.
+## What to build
 
-2. **Use the existing Woo checkout URL function as the payment handoff**
-   - Reuse and harden `woo-checkout-url` / `resolveWooCheckoutUrl`.
-   - Pass cart items, quantities, fulfillment choice, pickup/delivery time, coupon, customer info, shipping info, notes, and return URL.
-   - Show a short “Sending you to secure checkout…” state instead of a long payment spinner.
+### 1. Wire the on-site Stripe flow into Checkout.tsx
+Replace the "redirect to Woo checkout" branch of `handleSubmit` with:
 
-3. **Make WooCommerce the source of truth for payment success**
-   - Payment is completed inside WooCommerce using the store’s configured payment gateway.
-   - Existing Woo webhooks continue syncing paid/processing/failed/refunded orders back to the site.
-   - The site’s order confirmation page can continue showing the returned/synced order.
+1. Call `create-pending-order` with cart + shipping + `payment: { environment, returnUrl }`. Returns `orderId`, `clientSecret`, `returnUrl`.
+2. Render `<StripePaymentForm>` in a new "Payment" step of the stepper (component already exists, no new UI code).
+3. On success, `StripePaymentForm` already redirects to `returnUrl` (order confirmation page) and enqueues Woo finalization in the background.
 
-4. **Keep Stripe code but remove it from the active checkout path**
-   - Leave current Stripe functions/components in place for safety while switching traffic away from them.
-   - Stop calling `create-pending-order` with Stripe payment intent creation from the checkout page.
-   - Stop rendering `StripePaymentForm` for shoppers.
+Keep the existing form/validation/reservation logic — only the final submit branch changes.
 
-5. **Improve fallback/error copy**
-   - If Woo handoff fails, show a clear message: “We couldn’t open secure checkout. Please try again or call the store.”
-   - Keep the store phone number visible.
-   - Do not show “couldn’t reach payment network” on the site anymore because payment network handling moves to WooCommerce.
+### 2. Speed up `create-pending-order` (fix the timeouts)
+- Parallelize stock validation with `Promise.all` (biggest win — cuts 10–20s down to ~2s).
+- Create Stripe PaymentIntent in parallel with the local-mirror upsert (they don't depend on each other).
+- Add a 15s hard timeout wrapping the Woo order POST so the shopper gets a clear error instead of a hung request.
 
-## What this requires outside Lovable
+### 3. Fallback + safety
+- If `create-pending-order` fails, show an inline error with "call the store" fallback (already the pattern elsewhere).
+- Keep `withCheckoutTimeout` wrapper around the create call (already exists in Checkout.tsx).
+- Leave `resolveWooCheckoutUrl` and `woo-checkout-url` in place unused for one release cycle in case we need to fall back.
 
-WooCommerce must already have a working payment gateway enabled, such as WooPayments, Stripe for WooCommerce, Square, PayPal, etc. If that gateway is broken in WooCommerce, customers will still fail after being redirected there.
+## Files to change
+- `src/pages/Checkout.tsx` — swap the final submit branch to call `create-pending-order` and render `StripePaymentForm` inline as a new step.
+- `supabase/functions/create-pending-order/index.ts` — parallelize stock checks, add timeout on Woo POST.
+- No changes needed to: `StripePaymentForm.tsx`, `confirm-order-payment`, `process-woo-finalization`, webhook, `_shared/stripe.ts`.
 
-If you want WooCommerce payment fully embedded inside this site without redirecting to Woo checkout, that is a much larger custom integration and usually not worth it. The stable approach is redirecting to WooCommerce’s own checkout/payment page.
+## What stays the same
+- Cart, fulfillment, delivery quote/reserve, coupon, tax preview — no changes.
+- WooCommerce still holds inventory and receives every order as `pending` → auto-marked `processing` when payment webhook lands.
+- Order confirmation page (`/order-confirmation?woo=<id>`) unchanged.
 
-## Technical changes
+## Not doing
+- No WooCommerce Store API rewrite (Option 2 from earlier — the on-site Stripe path is already 90% built, faster to finish).
+- No Stripe Checkout hosted redirect (defeats the "stay on our domain" requirement).
+- No changes to product/cart pages.
 
-- Update `src/pages/Checkout.tsx` submit flow to call `resolveWooCheckoutUrl(...)` instead of creating a Stripe PaymentIntent.
-- Remove the active `payment` state branch from the normal checkout path or bypass it entirely.
-- Ensure `woo-checkout-url` supports all current checkout fields needed for fulfillment and prefill.
-- Keep local validation before handoff so invalid balloon options, fulfillment rules, missing contact fields, and stock checks still block checkout.
-- Verify the redirect URL generated by the backend and test the handoff from cart to Woo checkout.
-
-## Expected result
-
-Customers should leave the site for WooCommerce payment within a few seconds, with no 30-second in-site payment spinner and no inline Stripe network error.
+## Rollout
+Ship in one change. Sandbox test with 4242 4242 4242 4242, verify (a) order appears in Woo as `pending`, (b) webhook marks it `processing`, (c) shopper lands on order confirmation.
