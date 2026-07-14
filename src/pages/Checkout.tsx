@@ -686,8 +686,8 @@ const Checkout = () => {
     setPromoError(null);
   };
 
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (e?: React.FormEvent | React.MouseEvent) => {
+    e?.preventDefault();
     if (items.length === 0) return;
     setSubmitError(null);
     const unconfigured = items.filter(bouquetNeedsCustomization);
@@ -952,10 +952,8 @@ const Checkout = () => {
               />
             </div>
           ) : (
-            <form
-              onSubmit={onSubmit}
+            <div
               className="mt-8 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]"
-              noValidate
             >
               <div className="min-w-0 space-y-6">
                 {paymentState && (
@@ -1546,7 +1544,8 @@ const Checkout = () => {
                   </div>
 
                   <button
-                    type="submit"
+                    type="button"
+                    onClick={onSubmit}
                     disabled={submitting || hasBlockingItems || !!paymentState}
                     className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90 disabled:cursor-not-allowed disabled:opacity-60"
                   >
@@ -1579,7 +1578,7 @@ const Checkout = () => {
                   </ul>
                 </div>
               </aside>
-            </form>
+            </div>
           )}
           </>
         </div>
