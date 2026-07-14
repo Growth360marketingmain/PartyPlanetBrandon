@@ -35,6 +35,21 @@
     }
   }
 
+  /* Mobile safety net: CSS grid/flex children default to min-width:auto,
+     so a wide carousel, long product name, or checkout control can force the
+     whole column wider than the phone and look "zoomed in". Allow page
+     containers to shrink and keep media inside their parents. */
+  :where(main, section, article, aside, form, fieldset, nav, header, footer, .grid, .flex) > * {
+    min-width: 0;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
   /* Hide browser-native search clear button so our custom one is the only X */
   input[type="search"]::-webkit-search-cancel-button {
     -webkit-appearance: none;
