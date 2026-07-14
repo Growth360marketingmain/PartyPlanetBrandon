@@ -252,13 +252,13 @@ const StripeCardForm = ({
           : FRIENDLY.network_error.detail,
       };
       setError(classified);
-      reportFailure({
+      setProcessing(false);
+      void reportFailure({
         orderId,
         paymentIntentId: timeoutPaymentIntentId,
         category: "network_error",
         message: e instanceof Error ? e.message : String(e),
       });
-      setProcessing(false);
       return;
     }
 
@@ -274,7 +274,8 @@ const StripeCardForm = ({
       }
       const classified = classifyStripeError(confirmError ?? {});
       setError(classified);
-      reportFailure({
+      setProcessing(false);
+      void reportFailure({
         orderId,
         paymentIntentId: failedPaymentIntentId,
         category: classified.category,
@@ -282,7 +283,6 @@ const StripeCardForm = ({
         declineCode: (confirmError as any)?.decline_code,
         message: confirmError?.message,
       });
-      setProcessing(false);
       return;
     }
 
