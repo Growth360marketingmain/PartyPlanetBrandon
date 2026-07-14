@@ -790,6 +790,100 @@ Deno.serve(async (req) => {
       });
     }
 
+    // ===== MODIFIED-SINCE INCREMENTAL PASS =====
+    // Pulls only products modified after `?since=<iso>` (or the last
+    // successful modified-since watermark in sync_state). Loops pages until
+    // the batch is empty or the soft deadline is hit. Uses per_page=50 with
+    // orderby=modified,desc so the newest changes land first.
+    if (kind === "modified-since") {
+      const SOFT_DEADLINE_MS = 120_000;
+      const MAX_PAGES = 50;
+      const perPage = Math.min(
+        100,
+        Math.max(10, parseInt(url.searchParams.get("per_page") || "50", 10)),
+      );
+
+      // Watermark: explicit ?since= wins; otherwise read from sync_state, and
+      // fall back to 24h ago on first run.
+      let sinceIso = url.searchParams.get("since");
+      if (!sinceIso) {
+        const { data: st } = await supabase
+          .from("sync_state")
+          .select("last_modified_sync_at")
+          .eq("id", 1)
+          .single();
+        sinceIso = (st?.last_modified_sync_at as string | null) ??
+          new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      }
+      // Woo expects UTC seconds precision without "Z".
+      const modifiedAfter = new Date(sinceIso).toISOString().replace(/\.\d{3}Z$/, "");
+
+      // Category map + normalization dict shared across pages.
+      const { data: catData } = await supabase
+        .from("woo_categories")
+        .select("id,slug,name,ancestor_ids,ancestor_slugs,ancestor_names");
+      const catById = new Map<number, any>();
+      for (const c of catData ?? []) catById.set(c.id as number, c);
+      const dict = await loadDictionaries(supabase);
+
+      // Stamp the new watermark BEFORE fetching so we don't miss items
+      // modified while this run is executing.
+      const runStartedAtIso = new Date().toISOString();
+
+      let totalProducts = 0;
+      let totalVariations = 0;
+      const pagesLog: any[] = [];
+      for (let page = 1; page <= MAX_PAGES; page++) {
+        if (Date.now() - startedAt > SOFT_DEADLINE_MS) break;
+        const { batch, total, totalPages } = await fetchWooSinglePage(
+          origin,
+          "products",
+          page,
+          perPage,
+          {
+            status: "publish",
+            orderby: "modified",
+            order: "desc",
+            modified_after: modifiedAfter,
+          },
+        );
+        if (batch.length === 0) {
+          pagesLog.push({ page, count: 0, total_pages: totalPages });
+          break;
+        }
+        const { productsSynced, variationsSynced } = await processProductsBatch(
+          supabase,
+          origin,
+          batch,
+          catById,
+          dict,
+          `modified-since page ${page}`,
+        );
+        totalProducts += productsSynced;
+        totalVariations += variationsSynced;
+        pagesLog.push({ page, count: batch.length, total, total_pages: totalPages });
+        if (batch.length < perPage || page >= totalPages) break;
+      }
+
+      await supabase.from("sync_state").update({
+        last_modified_sync_at: runStartedAtIso,
+      }).eq("id", 1);
+
+      if (totalProducts > 0) triggerParityCheck("sync:modified-since");
+
+      return json(200, {
+        ok: true,
+        kind,
+        since: modifiedAfter,
+        watermark_new: runStartedAtIso,
+        per_page: perPage,
+        products_synced: totalProducts,
+        variations_synced: totalVariations,
+        pages: pagesLog,
+        duration_ms: Date.now() - startedAt,
+      });
+    }
+
     // ===== PRODUCTS BATCH (single page) =====
     if (kind === "products") {
       // Load category map (small) for ancestry/path mapping
