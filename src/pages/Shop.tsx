@@ -166,6 +166,15 @@ const Shop = () => {
     for (const [k, vals] of Object.entries(filters.facets)) {
       if (vals.length) next.set(`f_${k}`, vals.join(","));
     }
+    // Skip when the resulting query string is identical to what's already
+    // in the URL — writing the same string still calls history.replaceState
+    // with a stale-captured pathname and can undo an in-flight <Navigate>.
+    const nextStr = next.toString();
+    const currentStr =
+      typeof window !== "undefined"
+        ? window.location.search.replace(/^\?/, "")
+        : "";
+    if (nextStr === currentStr) return;
     setParams(next, { replace: true });
   }, [sort, perPage, view, page, filters, setParams]);
 
