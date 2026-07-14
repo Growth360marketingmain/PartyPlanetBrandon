@@ -8,7 +8,8 @@ import type { StripeEnv } from "@/lib/stripe";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const FUNCTIONS_BASE = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1` : "";
 const FUNCTIONS_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
-const CARD_CONFIRM_TIMEOUT_MS = 45_000;
+const CARD_CONFIRM_TIMEOUT_MS = 10_000;
+const TIMEOUT_RECONCILE_DELAY_SECONDS = 30;
 
 // Race a promise against a timeout so a hung network/gateway call can't
 // leave the "Processing payment…" spinner up forever. Rejects with a
@@ -31,6 +32,11 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
       (err) => { window.clearTimeout(timer); reject(err); },
     );
   });
+}
+
+function paymentIntentIdFromClientSecret(clientSecret: string): string | undefined {
+  const [id] = clientSecret.split("_secret_", 1);
+  return id?.startsWith("pi_") ? id : undefined;
 }
 
 type FailureCategory =
@@ -155,6 +161,7 @@ function finalizeOrderInBackground(payload: {
   orderId: number;
   paymentIntentId: string;
   environment: StripeEnv;
+  retryAfterSeconds?: number;
 }) {
   try {
     if (!FUNCTIONS_BASE || !FUNCTIONS_KEY) return;
@@ -228,16 +235,26 @@ const StripeCardForm = ({
     } catch (e) {
       console.error("[checkout] stripe.confirmPayment threw", e);
       const isTimeout = e instanceof PaymentTimeoutError;
+      const timeoutPaymentIntentId = isTimeout ? paymentIntentIdFromClientSecret(clientSecret) : undefined;
+      if (timeoutPaymentIntentId) {
+        finalizeOrderInBackground({
+          orderId,
+          paymentIntentId: timeoutPaymentIntentId,
+          environment,
+          retryAfterSeconds: TIMEOUT_RECONCILE_DELAY_SECONDS,
+        });
+      }
       const classified: ClassifiedError = {
         category: "network_error",
         ...FRIENDLY.network_error,
         detail: isTimeout
-          ? "The bank or payment network did not respond fast enough. Please check your connection and try again — if your card was already charged, call the store before retrying."
+          ? "The bank or payment network took too long to answer. We stopped this screen so it would not keep spinning. If your banking app or card account shows a charge, call the store with this order number before retrying."
           : FRIENDLY.network_error.detail,
       };
       setError(classified);
       reportFailure({
         orderId,
+        paymentIntentId: timeoutPaymentIntentId,
         category: "network_error",
         message: e instanceof Error ? e.message : String(e),
       });
@@ -326,7 +343,7 @@ const StripeCardForm = ({
         className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-[14px] font-bold text-background shadow-sm transition hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-        {processing ? "Processing payment…" : `Pay ${amountDisplay}`}
+        {processing ? "Confirming…" : `Pay ${amountDisplay}`}
       </button>
       {environment === "sandbox" && (
         <p className="text-center text-[11.5px] text-foreground/70">
