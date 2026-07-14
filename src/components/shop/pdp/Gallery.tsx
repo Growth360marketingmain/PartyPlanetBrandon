@@ -31,7 +31,7 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
                 style={{
                   ["--rest-rotate" as string]: `${restRotate}deg`,
                 }}
-                className={`group/thumb relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-transform duration-300 ease-out will-change-transform [transform:rotate(var(--rest-rotate))] hover:[transform:rotate(0deg)_translateY(-2px)] ${
+                className={`group/thumb relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-transform duration-300 ease-out will-change-transform [transform:rotate(var(--rest-rotate))] hover:[transform:rotate(0deg)_translateY(-2px)] motion-reduce:transition-none motion-reduce:transform-none motion-reduce:hover:transform-none ${
                   isActive
                     ? "ring-2 ring-sage ring-offset-2 ring-offset-background"
                     : "ring-1 ring-border-subtle hover:ring-foreground/40"
