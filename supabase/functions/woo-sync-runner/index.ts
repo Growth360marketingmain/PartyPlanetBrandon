@@ -156,6 +156,31 @@ Deno.serve(async (req) => {
     last_run_at: new Date().toISOString(),
   }).eq("id", 1);
 
+  // ===== INCREMENTAL: pull products modified since the last watermark =====
+  // Runs every invocation before the paginated full cycle so recent Woo edits
+  // (including bulk re-categorizations) propagate within one cron tick even
+  // when webhooks miss. Uses its own soft deadline inside woo-sync.
+  try {
+    const mr = await callWooSync({ kind: "modified-since" });
+    log.push({
+      step: "modified-since",
+      status: mr.status,
+      ok: mr.ok,
+      since: mr.body?.since,
+      products_synced: mr.body?.products_synced,
+      variations_synced: mr.body?.variations_synced,
+      ms: mr.body?.duration_ms,
+    });
+    // If the incremental pass touched anything, refresh category counts so the
+    // storefront reflects the new state without waiting for the full cycle.
+    if ((mr.body?.products_synced ?? 0) > 0) {
+      const rc = await callWooSync({ kind: "recompute" });
+      log.push({ step: "recompute(after-incremental)", status: rc.status, ok: rc.ok });
+    }
+  } catch (e) {
+    log.push({ step: "modified-since", error: (e as Error).message });
+  }
+
   // ===== CATEGORIES =====
   if (phase === "categories") {
     const r = await callWooSync({ kind: "categories" });
