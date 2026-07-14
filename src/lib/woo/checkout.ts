@@ -87,6 +87,15 @@ export const buildWooCheckoutUrl = (
   if (opts.pickup?.time) url.searchParams.set("pp_pickup_time", opts.pickup.time);
   if (opts.delivery?.date) url.searchParams.set("pp_delivery_date", opts.delivery.date);
   if (opts.delivery?.time) url.searchParams.set("pp_delivery_time", opts.delivery.time);
+  if (typeof opts.deliveryFeeCents === "number" && opts.deliveryFeeCents > 0) {
+    url.searchParams.set("pp_delivery_fee_cents", String(Math.round(opts.deliveryFeeCents)));
+  }
+  if (opts.shippingRate) {
+    url.searchParams.set("pp_shippo_rate_id", opts.shippingRate.rateId);
+    url.searchParams.set("pp_shipping_carrier", opts.shippingRate.carrier);
+    url.searchParams.set("pp_shipping_service", opts.shippingRate.service);
+    url.searchParams.set("pp_shipping_amount_cents", String(Math.round(opts.shippingRate.amountCents)));
+  }
   if (opts.couponCode) url.searchParams.set("coupon_code", opts.couponCode);
   if (opts.returnPath) {
     try {
