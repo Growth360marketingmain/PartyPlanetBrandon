@@ -22,15 +22,16 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
           {safeImages.map((src, i) => {
             const tilt = (i % 3) - 1; // -1, 0, 1 for a playful polaroid stagger
             const isActive = i === activeIndex;
+            const restRotate = isActive ? 0 : tilt * 1.8;
             return (
               <button
                 key={i}
                 type="button"
                 onClick={() => setActive(i)}
                 style={{
-                  transform: `rotate(${isActive ? 0 : tilt * 1.8}deg)`,
+                  ["--rest-rotate" as string]: `${restRotate}deg`,
                 }}
-                className={`group/thumb relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-all duration-300 hover:rotate-0 hover:-translate-y-0.5 ${
+                className={`group/thumb relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-transform duration-300 ease-out will-change-transform [transform:rotate(var(--rest-rotate))] hover:[transform:rotate(0deg)_translateY(-2px)] ${
                   isActive
                     ? "ring-2 ring-sage ring-offset-2 ring-offset-background"
                     : "ring-1 ring-border-subtle hover:ring-foreground/40"
@@ -48,13 +49,13 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
       )}
       <div className="group relative flex-1 overflow-hidden rounded-[18px] bg-bg-warm corner-sparkles shadow-[0_1px_2px_hsl(220_15%_20%/0.04),0_24px_50px_-26px_hsl(220_15%_20%/0.22)]">
         {/* Sale / new chip */}
-        <span className="pointer-events-none absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/80 shadow-[0_2px_8px_-2px_hsl(220_15%_20%/0.18)] backdrop-blur">
+        <span className="pointer-events-none absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/80 shadow-[0_2px_8px_-2px_hsl(220_15%_20%/0.18)]">
           <Sparkles className="h-3 w-3 text-sage" strokeWidth={2.25} />
           Party-ready
         </span>
         {/* Image counter */}
         {safeImages.length > 1 && (
-          <span className="pointer-events-none absolute bottom-4 right-4 z-10 rounded-full bg-foreground/85 px-2.5 py-1 text-[11px] font-medium tabular-nums text-background backdrop-blur">
+          <span className="pointer-events-none absolute bottom-4 right-4 z-10 rounded-full bg-foreground px-2.5 py-1 text-[11px] font-medium tabular-nums text-background">
             {activeIndex + 1} / {safeImages.length}
           </span>
         )}
@@ -63,7 +64,7 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
             src={hasImages ? safeImages[activeIndex] : null}
             alt={alt}
             size="hero"
-            imgClassName="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            imgClassName="h-full w-full object-contain transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         </div>
       </div>
