@@ -28,6 +28,13 @@ export interface CheckoutHandoffOpts {
     time?: string; // e.g. "10:00 AM - 12:00 PM"
   };
   couponCode?: string;
+  deliveryFeeCents?: number;
+  shippingRate?: {
+    rateId: string;
+    carrier: string;
+    service: string;
+    amountCents: number;
+  };
   returnPath?: string; // path on our site to send the customer back to
   notes?: string;
 }
@@ -116,6 +123,8 @@ export const resolveWooCheckoutUrl = async (
       pickup: opts.pickup,
       delivery: opts.delivery,
       couponCode: opts.couponCode,
+      deliveryFeeCents: opts.deliveryFeeCents,
+      shippingRate: opts.shippingRate,
       notes: opts.notes,
     };
     if (opts.returnPath) {
