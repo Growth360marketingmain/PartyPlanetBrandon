@@ -26,6 +26,11 @@ function addIfPresent(url: URL, key: string, value: unknown) {
   if (trimmed) url.searchParams.set(key, trimmed);
 }
 
+function addNumberIfPositive(url: URL, key: string, value: unknown) {
+  const n = Number(value ?? 0);
+  if (Number.isFinite(n) && n > 0) url.searchParams.set(key, String(Math.round(n)));
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -68,6 +73,14 @@ Deno.serve(async (req) => {
     addIfPresent(url, "pp_pickup_time", body.pickup && (body.pickup as Record<string, unknown>).time);
     addIfPresent(url, "pp_delivery_date", body.delivery && (body.delivery as Record<string, unknown>).date);
     addIfPresent(url, "pp_delivery_time", body.delivery && (body.delivery as Record<string, unknown>).time);
+    addNumberIfPositive(url, "pp_delivery_fee_cents", body.deliveryFeeCents);
+    if (body.shippingRate && typeof body.shippingRate === "object") {
+      const rate = body.shippingRate as Record<string, unknown>;
+      addIfPresent(url, "pp_shippo_rate_id", rate.rateId);
+      addIfPresent(url, "pp_shipping_carrier", rate.carrier);
+      addIfPresent(url, "pp_shipping_service", rate.service);
+      addNumberIfPositive(url, "pp_shipping_amount_cents", rate.amountCents);
+    }
     addIfPresent(url, "coupon_code", body.couponCode);
     addIfPresent(url, "order_comments", body.notes);
 
