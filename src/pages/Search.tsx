@@ -21,12 +21,24 @@ const SORT_OPTIONS: { label: string; value: NonNullable<Parameters<typeof usePro
 
 const Search = () => {
   const [params, setParams] = useSearchParams();
-  const initialQ = params.get("q") ?? "";
-  const initialSort = (params.get("sort") as any) ?? "featured";
-  const [query, setQuery] = useState(initialQ);
+  const urlQ = params.get("q") ?? "";
+  const urlSort = (params.get("sort") as any) ?? "featured";
+  const [query, setQuery] = useState(urlQ);
   const [sort, setSort] = useState<typeof SORT_OPTIONS[number]["value"]>(
-    SORT_OPTIONS.some((s) => s.value === initialSort) ? initialSort : "featured"
+    SORT_OPTIONS.some((s) => s.value === urlSort) ? urlSort : "featured"
   );
+
+  // Sync local state when the URL query/sort changes (e.g. navigating from
+  // one /search?q=foo result page to /search?q=bar via the header search).
+  useEffect(() => {
+    setQuery((prev) => (prev === urlQ ? prev : urlQ));
+  }, [urlQ]);
+  useEffect(() => {
+    const next = SORT_OPTIONS.some((s) => s.value === urlSort)
+      ? urlSort
+      : "featured";
+    setSort((prev) => (prev === next ? prev : next));
+  }, [urlSort]);
 
   // Debounce URL sync
   useEffect(() => {
@@ -34,10 +46,16 @@ const Search = () => {
       const next = new URLSearchParams();
       if (query.trim()) next.set("q", query.trim());
       if (sort && sort !== "featured") next.set("sort", sort);
-      setParams(next, { replace: true });
+      const currentQ = params.get("q") ?? "";
+      const currentSort = params.get("sort") ?? "";
+      const nextQ = next.get("q") ?? "";
+      const nextSort = next.get("sort") ?? "";
+      if (currentQ !== nextQ || currentSort !== nextSort) {
+        setParams(next, { replace: true });
+      }
     }, 200);
     return () => clearTimeout(t);
-  }, [query, sort, setParams]);
+  }, [query, sort, setParams, params]);
 
   const trimmed = query.trim();
   const { products, total } = useProducts({
