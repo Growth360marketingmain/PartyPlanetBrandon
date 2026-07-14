@@ -13,6 +13,7 @@ type Body = {
   orderId: number | string;
   paymentIntentId: string;
   environment: StripeEnv;
+  retryAfterSeconds?: number;
 };
 
 Deno.serve(async (req) => {
@@ -24,6 +25,7 @@ Deno.serve(async (req) => {
     const orderId = Number(body?.orderId);
     const piId = String(body?.paymentIntentId ?? "");
     const env = body?.environment;
+    const retryAfterSeconds = Math.max(0, Math.min(300, Number(body?.retryAfterSeconds ?? 0) || 0));
 
     if (!Number.isFinite(orderId) || orderId <= 0) return json({ error: "Invalid orderId" }, 400);
     if (!piId.startsWith("pi_")) return json({ error: "Invalid paymentIntentId" }, 400);
@@ -46,7 +48,7 @@ Deno.serve(async (req) => {
           payment_intent_id: piId,
           environment: env,
           status: "pending",
-          next_attempt_at: new Date().toISOString(),
+          next_attempt_at: new Date(Date.now() + retryAfterSeconds * 1000).toISOString(),
         },
         { onConflict: "order_id,payment_intent_id", ignoreDuplicates: true },
       );
