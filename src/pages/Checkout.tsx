@@ -26,6 +26,7 @@ import {
   useCart,
   useFulfillment,
   useUpsellProducts,
+  resolveWooCheckoutUrl,
   bouquetNeedsCustomization,
   mylarNeedsInflationChoice,
 } from "@/lib/woo";
@@ -34,10 +35,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { saveLastOrder } from "@/lib/woo/order-confirmation";
-import StripePaymentForm from "@/components/checkout/StripePaymentForm";
 import ShippingRatesPicker, { type ShippoRate } from "@/components/checkout/ShippingRatesPicker";
-import PaymentTestModeBanner from "@/components/PaymentTestModeBanner";
-import { getStripeEnvironment, isPaymentsConfigured } from "@/lib/stripe";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "@/hooks/use-toast";
@@ -255,19 +253,6 @@ type Reservation = {
   miles: number;
 };
 
-type PaymentState = {
-  orderId: number;
-  orderNumber: string;
-  clientSecret: string;
-  returnUrl: string;
-  total: number;
-  subtotal: number;
-  discountTotal: number;
-  shippingTotal: number;
-  taxTotal: number;
-  expectedTotal: number;
-};
-
 const Checkout = () => {
   const { items, subtotal, count, updateQuantity, removeItem } = useCart();
   const { method, setMethod, zip, deliveryEligible } = useFulfillment();
@@ -322,7 +307,6 @@ const Checkout = () => {
     DELIVERY_WINDOWS.map((w) => ({ ...w, available: true })),
   );
   const [slotsLoading, setSlotsLoading] = useState(false);
-  const [payment, setPayment] = useState<PaymentState | null>(null);
   const [reservation, setReservation] = useState<Reservation | null>(null);
 
   // Live shipping rates (Shippo)
@@ -843,73 +827,41 @@ const Checkout = () => {
       total,
     });
 
-    if (!isPaymentsConfigured()) {
-      setSubmitError("Payments aren't configured yet. Please contact the store to complete this order.");
-      setSubmitting(false);
-      return;
-    }
-
     try {
-      const { data, error } = await withCheckoutTimeout(
-        supabase.functions.invoke("create-pending-order", {
-          body: {
-            items: items.map((i) => ({
-              productId: i.productId,
-              variationId: i.variationId,
-              quantity: i.quantity,
-            })),
-            contact,
-            shipping,
-            fulfillment: method,
-            pickup,
-            delivery,
-            couponCode: coupon?.code,
-            deliveryFeeCents: isDelivery && quoteValid ? quote!.priceCents : 0,
-            shippingRate: isShip && selectedRate
-              ? {
-                  rateId: selectedRate.rateId,
-                  carrier: selectedRate.carrier,
-                  service: selectedRate.service,
-                  amountCents: Math.round(selectedRate.amount * 100),
-                }
-              : undefined,
-            notes: form.notes || undefined,
-            expectedTotalCents: Math.round(total * 100),
-            payment: {
-              environment: getStripeEnvironment(),
-              returnUrl,
-            },
-          },
+      const checkoutUrl = await withCheckoutTimeout(
+        resolveWooCheckoutUrl(items, {
+          fulfillment: method,
+          zip: form.postcode || zip,
+          contact,
+          shipping,
+          pickup,
+          delivery,
+          couponCode: coupon?.code,
+          deliveryFeeCents: isDelivery && quoteValid ? quote!.priceCents : 0,
+          shippingRate: isShip && selectedRate
+            ? {
+                rateId: selectedRate.rateId,
+                carrier: selectedRate.carrier,
+                service: selectedRate.service,
+                amountCents: Math.round(selectedRate.amount * 100),
+              }
+            : undefined,
+          notes: form.notes || undefined,
+          returnPath: returnUrl,
         }),
       );
-      const orderId = Number((data as any)?.orderId);
-      const clientSecret = String((data as any)?.clientSecret ?? "");
-      if (error || !Number.isFinite(orderId) || !clientSecret || (data as any)?.error) {
-        setSubmitError(
-          (data as any)?.error ?? "We couldn't start secure payment. Please try again or call the store.",
-        );
+      if (!checkoutUrl || !/^https?:\/\//.test(checkoutUrl)) {
+        setSubmitError("We couldn't open secure checkout. Please try again or call the store at (813) 689-5522.");
         setSubmitting(false);
         return;
       }
-      setPayment({
-        orderId,
-        orderNumber: String((data as any).orderNumber ?? orderId),
-        clientSecret,
-        returnUrl: String((data as any).returnUrl ?? returnUrl),
-        total: Number((data as any).total ?? total),
-        subtotal: Number((data as any).subtotal ?? subtotal),
-        discountTotal: Number((data as any).discountTotal ?? discount),
-        shippingTotal: Number((data as any).shippingTotal ?? fee),
-        taxTotal: Number((data as any).taxTotal ?? taxEstimate),
-        expectedTotal: total,
-      });
-      setSubmitting(false);
+      window.location.assign(checkoutUrl);
     } catch (err) {
-      console.error("[checkout] create-pending-order failed", err);
+      console.error("[checkout] Woo checkout handoff failed", err);
       setSubmitError(
         err instanceof CheckoutSetupTimeoutError
-          ? "Checkout is taking longer than expected. Please check your connection and try again — your card has not been charged."
-          : "We couldn't start your order. Please try again or call the store.",
+          ? "Secure checkout is taking longer than expected. Please check your connection and try again — your card has not been charged."
+          : "We couldn't open secure checkout. Please try again or call the store at (813) 689-5522.",
       );
       setSubmitting(false);
     }
@@ -920,71 +872,8 @@ const Checkout = () => {
   return (
     <div className="min-h-dvh w-full overflow-x-hidden bg-background">
       <Header />
-      {payment && <PaymentTestModeBanner />}
       <main>
         <div className="mx-auto w-full max-w-[1200px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-9 pb-16">
-          {payment ? (
-            <>
-              <Breadcrumbs
-                items={[
-                  { label: "Home", href: "/" },
-                  { label: "Cart", href: "/cart" },
-                  { label: "Checkout", href: "/checkout" },
-                  { label: "Payment" },
-                ]}
-              />
-              <h1 className="mt-3 text-[26px] sm:text-[30px] md:text-[36px] font-bold tracking-tight text-foreground">
-                Payment
-              </h1>
-              <p className="mt-1 flex items-center gap-1.5 text-[13px] text-foreground/65">
-                <Lock className="h-3.5 w-3.5" /> Order #{payment.orderNumber} · ${payment.total.toFixed(2)} · Secured by Stripe
-              </p>
-              <div className="mt-6 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-                <StripePaymentForm
-                  clientSecret={payment.clientSecret}
-                  amountDisplay={`$${payment.total.toFixed(2)}`}
-                  returnUrl={payment.returnUrl}
-                  orderId={payment.orderId}
-                  environment={getStripeEnvironment()}
-                />
-                <aside className="min-w-0 space-y-3">
-                  <div className="min-w-0 rounded-[12px] bg-card p-5 ring-1 ring-header-border">
-                    <h2 className="text-[15px] font-bold text-foreground">Order #{payment.orderNumber}</h2>
-                    <p className="mt-0.5 text-[11px] text-foreground/70">Totals verified against WooCommerce</p>
-                    <dl className="mt-3 space-y-1.5 text-[13px]">
-                      <div className="flex justify-between"><dt className="text-foreground/70">Subtotal</dt><dd className="tabular-nums">${payment.subtotal.toFixed(2)}</dd></div>
-                      {payment.discountTotal > 0 && (<div className="flex justify-between"><dt className="text-foreground/70">Promo</dt><dd className="tabular-nums text-sage">-${payment.discountTotal.toFixed(2)}</dd></div>)}
-                      <div className="flex justify-between"><dt className="text-foreground/70">{isPickup ? "Pickup" : isShip ? "Shipping" : "Delivery"}</dt><dd className="tabular-nums">{payment.shippingTotal === 0 ? "—" : `$${payment.shippingTotal.toFixed(2)}`}</dd></div>
-                      <div className="flex justify-between"><dt className="text-foreground/70">Tax</dt><dd className="tabular-nums">{payment.taxTotal === 0 ? "—" : `$${payment.taxTotal.toFixed(2)}`}</dd></div>
-                      <div className="mt-2 flex justify-between border-t border-header-border pt-2 text-[14px] font-bold"><dt>Total</dt><dd className="tabular-nums">${payment.total.toFixed(2)}</dd></div>
-                    </dl>
-                    {Math.abs(payment.total - payment.expectedTotal) > 0.02 && (
-                      <div className="mt-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[11.5px] text-amber-900">
-                        WooCommerce adjusted your total from ${payment.expectedTotal.toFixed(2)} to
-                        ${" "}${payment.total.toFixed(2)} (usually a tax/shipping recalculation). Your card will be charged the amount above.
-                      </div>
-                    )}
-                    {Math.abs(payment.total - payment.expectedTotal) <= 0.02 && (
-                      <p className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-medium text-sage">
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Matches WooCommerce
-                      </p>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setPayment(null)}
-                      className="mt-4 flex h-10 w-full items-center justify-center rounded-full border border-header-border text-[12.5px] font-semibold text-foreground/75 hover:bg-sage-soft"
-                    >
-                      Edit details
-                    </button>
-                  </div>
-                  <ul className="grid gap-1.5 px-1 text-[11.5px] text-foreground/60">
-                    <li className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-sage" /> Secure SSL checkout</li>
-                    <li className="flex items-center gap-1.5"><CreditCard className="h-3.5 w-3.5 text-sage" /> Card, Apple Pay & Google Pay accepted</li>
-                  </ul>
-                </aside>
-              </div>
-            </>
-          ) : (
           <>
           <Breadcrumbs
             items={[{ label: "Home", href: "/" }, { label: "Cart", href: "/cart" }, { label: "Checkout" }]}
@@ -1577,7 +1466,7 @@ const Checkout = () => {
                     className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting
-                      ? "Working…"
+                      ? "Sending you to secure checkout…"
                       : hasBlockingItems
                         ? "Finish item setup to continue"
                         : isDelivery && !reservation
@@ -1606,7 +1495,6 @@ const Checkout = () => {
             </form>
           )}
           </>
-          )}
         </div>
       </main>
       <Footer />
