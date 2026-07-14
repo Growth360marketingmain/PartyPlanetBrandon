@@ -17,7 +17,7 @@ export const WOO_CONSUMER_KEY: string | undefined = import.meta.env.VITE_WOO_CON
 export const WOO_CONSUMER_SECRET: string | undefined = import.meta.env.VITE_WOO_CONSUMER_SECRET;
 export const WOO_CHECKOUT_URL: string =
   (import.meta.env.VITE_WOO_CHECKOUT_URL as string | undefined) ??
-  `${STAGING_BASE}/checkout`;
+  `${STAGING_BASE}/cart/`;
 
 export const isWooConfigured = (): boolean =>
   typeof WOO_REST_URL === "string" && WOO_REST_URL.length > 0;
