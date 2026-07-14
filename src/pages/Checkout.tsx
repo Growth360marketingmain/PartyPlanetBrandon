@@ -958,6 +958,35 @@ const Checkout = () => {
               noValidate
             >
               <div className="min-w-0 space-y-6">
+                {paymentState && (
+                  <section
+                    data-section="stripe-payment"
+                    className="rounded-[12px] bg-card p-5 ring-1 ring-header-border"
+                  >
+                    <div className="mb-3 flex items-center justify-between">
+                      <div>
+                        <h2 className="text-[15px] font-bold text-foreground">Complete your payment</h2>
+                        <p className="mt-1 text-[12px] text-foreground/60">
+                          Order #{paymentState.orderId} — paid securely on this page.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setPaymentState(null)}
+                        className="text-[12px] font-medium text-foreground/60 underline hover:text-foreground"
+                      >
+                        Edit order
+                      </button>
+                    </div>
+                    <StripePaymentForm
+                      clientSecret={paymentState.clientSecret}
+                      amountDisplay={paymentState.amountDisplay}
+                      returnUrl={paymentState.returnUrl}
+                      orderId={paymentState.orderId}
+                      environment={paymentState.environment}
+                    />
+                  </section>
+                )}
                 {hasBlockingItems && (
                   <section
                     role="alert"
