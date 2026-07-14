@@ -6,7 +6,13 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   const secret = Deno.env.get('WOO_SYNC_SECRET') ?? '';
-  const url = `${Deno.env.get('SUPABASE_URL')}/functions/v1/woo-sync?kind=reconcile`;
+  const inUrl = new URL(req.url);
+  const kind = inUrl.searchParams.get('kind') || 'reconcile';
+  const passthrough = new URLSearchParams({ kind });
+  for (const [k, v] of inUrl.searchParams) {
+    if (k !== 'kind') passthrough.set(k, v);
+  }
+  const url = `${Deno.env.get('SUPABASE_URL')}/functions/v1/woo-sync?${passthrough.toString()}`;
   const res = await fetch(url, {
     method: 'POST',
     headers: {
