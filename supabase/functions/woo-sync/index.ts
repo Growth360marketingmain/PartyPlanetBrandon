@@ -234,6 +234,29 @@ async function fetchVariations(origin: string, productId: number): Promise<any[]
   return all;
 }
 
+/**
+ * Run `fn` over `items` with at most `concurrency` in flight at once. Used to
+ * parallelize per-product variation fetches without unbounded fan-out (which
+ * can hammer Woo and blow the 150s edge-function budget).
+ */
+async function mapLimit<T, R>(
+  items: T[],
+  concurrency: number,
+  fn: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let cursor = 0;
+  const workers = new Array(Math.min(concurrency, items.length)).fill(0).map(async () => {
+    while (true) {
+      const i = cursor++;
+      if (i >= items.length) return;
+      results[i] = await fn(items[i], i);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
 function deriveFromVariations(variations: any[]) {
   const prices: number[] = [];
   const regulars: number[] = [];
