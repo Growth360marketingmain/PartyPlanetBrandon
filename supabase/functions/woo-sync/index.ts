@@ -668,6 +668,182 @@ Deno.serve(async (req) => {
       });
     }
 
+    // ===== CATEGORY RECONCILE =====
+    // Woo does NOT bump `date_modified_gmt` when only a product's category
+    // taxonomy is edited (e.g. bulk category removal from the WP admin), so
+    // `modified-since` cannot catch those changes and the storefront serves
+    // stale category membership until the full ~356-page cycle wraps around.
+    //
+    // This pass compares each Woo category's current membership against ours,
+    // then re-syncs only the products whose membership disagrees. Cheap when
+    // nothing changed; fast when a handful of products moved.
+    if (kind === "category-reconcile") {
+      const SOFT_DEADLINE_MS = 120_000;
+      const MAX_REFETCH_PER_RUN = 400;
+
+      // 1) Load Woo category IDs (all pages).
+      const rawCats = await fetchWooPaged(origin, "products/categories", 100);
+      const wooCatById = new Map<number, { id: number; slug: string; count: number }>();
+      for (const c of rawCats) {
+        wooCatById.set(Number(c.id), {
+          id: Number(c.id),
+          slug: String(c.slug ?? ""),
+          count: Number(c.count ?? 0),
+        });
+      }
+
+      // 2) Load DB direct counts per category from products.category_ids.
+      // Paginate: PostgREST caps rows per request, and we have thousands of
+      // products — a single .select() would silently truncate to ~1000 rows
+      // and make every category look mismatched.
+      const dbByCat = new Map<number, Set<number>>();
+      const PAGE = 1000;
+      for (let from = 0; ; from += PAGE) {
+        const { data: pageRows, error: pErr } = await supabase
+          .from("products")
+          .select("woo_id,category_ids")
+          .eq("status", "publish")
+          .order("woo_id", { ascending: true })
+          .range(from, from + PAGE - 1);
+        if (pErr) throw new Error("category-reconcile db read: " + pErr.message);
+        const rows = pageRows ?? [];
+        for (const p of rows) {
+          const ids = Array.isArray(p.category_ids) ? p.category_ids : [];
+          for (const cid of ids) {
+            const n = Number(cid);
+            if (!Number.isFinite(n)) continue;
+            if (!dbByCat.has(n)) dbByCat.set(n, new Set());
+            dbByCat.get(n)!.add(Number(p.woo_id));
+          }
+        }
+        if (rows.length < PAGE) break;
+      }
+
+      // 3) For each Woo category, if the Woo count differs from our DB count,
+      //    fetch the current membership from Woo and diff.
+      const dirty = new Set<number>();
+      const mismatches: any[] = [];
+      // Sort by size ascending so tiny/edited categories are handled first —
+      // bulk edits usually touch smaller curated categories.
+      const sortedCats = [...wooCatById.values()].sort((a, b) => a.count - b.count);
+      for (const cat of sortedCats) {
+        if (Date.now() - startedAt > SOFT_DEADLINE_MS) break;
+        if (dirty.size >= MAX_REFETCH_PER_RUN) break;
+
+        const dbSet = dbByCat.get(cat.id) ?? new Set<number>();
+        // Allow ±2 slack: draft/unpublished states can drift the exact count
+        // even when membership is otherwise correct.
+        if (Math.abs(dbSet.size - cat.count) <= 2 && cat.count > 0) continue;
+        // Skip empty categories on both sides.
+        if (dbSet.size === 0 && cat.count === 0) continue;
+
+        // Fetch current Woo membership (IDs only, `status=publish` mirrors DB).
+        const wooIds = new Set<number>();
+        for (let page = 1; page <= 20; page++) {
+          if (Date.now() - startedAt > SOFT_DEADLINE_MS) break;
+          const qs = new URLSearchParams({
+            per_page: "100",
+            page: String(page),
+            category: String(cat.id),
+            status: "publish",
+            _fields: "id",
+          });
+          const { url, headers } = buildWooRequest(origin, "products", qs);
+          const res = await fetch(url, { headers });
+          const text = await res.text();
+          if (!res.ok) {
+            console.warn(`[category-reconcile] cat ${cat.id} page ${page} ${res.status}: ${text.slice(0, 200)}`);
+            break;
+          }
+          const batch = JSON.parse(text) as Array<{ id: number }>;
+          if (!Array.isArray(batch) || batch.length === 0) break;
+          for (const b of batch) if (typeof b.id === "number") wooIds.add(b.id);
+          if (batch.length < 100) break;
+        }
+
+        // Symmetric diff: any product where our membership disagrees needs a
+        // fresh pull from Woo so category_ids/category_slugs get corrected.
+        const missingFromDb: number[] = [];
+        for (const id of wooIds) if (!dbSet.has(id)) missingFromDb.push(id);
+        const staleInDb: number[] = [];
+        for (const id of dbSet) if (!wooIds.has(id)) staleInDb.push(id);
+
+        for (const id of missingFromDb) dirty.add(id);
+        for (const id of staleInDb) dirty.add(id);
+
+        mismatches.push({
+          category_id: cat.id,
+          slug: cat.slug,
+          woo_count: cat.count,
+          db_count: dbSet.size,
+          missing_from_db: missingFromDb.length,
+          stale_in_db: staleInDb.length,
+        });
+      }
+
+      // 4) Refetch each dirty product and re-upsert (drives category_slugs,
+      //    primary_category_slug, category_paths back into agreement).
+      const dirtyList = [...dirty].slice(0, MAX_REFETCH_PER_RUN);
+      let refetched = 0;
+      if (dirtyList.length > 0) {
+        const { data: catData } = await supabase
+          .from("woo_categories")
+          .select("id,slug,name,ancestor_ids,ancestor_slugs,ancestor_names");
+        const catById = new Map<number, any>();
+        for (const c of catData ?? []) catById.set(c.id as number, c);
+        const dict = await loadDictionaries(supabase);
+
+        const fresh = await mapLimit(dirtyList, 5, async (id) => {
+          try {
+            const qs = new URLSearchParams({});
+            const { url, headers } = buildWooRequest(origin, `products/${id}`, qs);
+            const res = await fetch(url, { headers });
+            if (!res.ok) return null;
+            return await res.json();
+          } catch {
+            return null;
+          }
+        });
+        const alive = fresh.filter((p): p is any => !!p && typeof p.id === "number");
+        const deleted = dirtyList.filter(
+          (id) => !alive.some((p) => Number(p.id) === Number(id)),
+        );
+        if (alive.length > 0) {
+          const res = await processProductsBatch(
+            supabase,
+            origin,
+            alive,
+            catById,
+            dict,
+            "category-reconcile",
+          );
+          refetched = res.productsSynced;
+        }
+        // Any dirty ID that Woo now returns 404 for is genuinely gone — remove
+        // it so category counts don't stay inflated forever.
+        if (deleted.length > 0) {
+          await supabase.from("product_variations").delete().in("woo_product_id", deleted);
+          await supabase.from("products").delete().in("woo_id", deleted);
+        }
+      }
+
+      // 5) Refresh category counts.
+      try { await supabase.rpc("recompute_category_counts"); } catch { /* ignore */ }
+
+      if (dirtyList.length > 0) triggerParityCheck("sync:category-reconcile");
+
+      return json(200, {
+        ok: true,
+        kind,
+        categories_scanned: wooCatById.size,
+        mismatched: mismatches.length,
+        products_refetched: refetched,
+        products_marked_dirty: dirtyList.length,
+        duration_ms: Date.now() - startedAt,
+        mismatches: mismatches.slice(0, 25),
+      });
+    }
+
     // ===== SAMPLE AUDIT (no writes) =====
     // Returns a representative cross-category sample with dictionary-driven
     // normalization so the user can review before applying to the full catalog.

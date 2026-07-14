@@ -202,6 +202,27 @@ Deno.serve(async (req) => {
     log.push({ step: "modified-since", error: (e as Error).message });
   }
 
+  // ===== CATEGORY MEMBERSHIP RECONCILE =====
+  // Woo does NOT bump `date_modified_gmt` when a product's category taxonomy
+  // is edited (e.g. bulk-remove from the WP admin), so `modified-since` misses
+  // those changes and the storefront serves stale category membership until
+  // the full ~356-page cycle wraps around. This diff-based pass catches them
+  // within one cron tick.
+  try {
+    const cr = await callWooSync({ kind: "category-reconcile" });
+    log.push({
+      step: "category-reconcile",
+      status: cr.status,
+      ok: cr.ok,
+      categories_scanned: cr.body?.categories_scanned,
+      mismatched: cr.body?.mismatched,
+      products_refetched: cr.body?.products_refetched,
+      ms: cr.body?.duration_ms,
+    });
+  } catch (e) {
+    log.push({ step: "category-reconcile", error: (e as Error).message });
+  }
+
   // ===== CATEGORIES =====
   if (phase === "categories") {
     const r = await callWooSync({ kind: "categories" });
