@@ -57,29 +57,33 @@ Deno.serve(async (req) => {
     if (!body?.items?.length) return json({ error: "Cart is empty" }, 400);
     if (!body.contact?.email) return json({ error: "Contact info required" }, 400);
 
-    // Validate stock for every line — pull each product and check stock_status / stock_quantity.
-    for (const line of body.items) {
-      const qty = Math.max(1, Math.floor(Number(line.quantity ?? 1)));
-      const id = line.variationId ? Number(line.variationId) : Number(line.productId);
-      if (!Number.isFinite(id)) return json({ error: "Invalid product id" }, 400);
-      try {
-        const path = line.variationId
-          ? `/products/${line.productId}/variations/${line.variationId}`
-          : `/products/${id}`;
-        const p = await wooJson<any>(path);
-        if (p.stock_status === "outofstock") {
-          return json({ error: `"${p.name ?? "An item"}" is out of stock.` }, 409);
+    // Validate stock for every line in parallel — sequential Woo REST calls
+    // were the main source of "checkout taking too long" timeouts (3-item
+    // carts routinely spent 10-20s here before even creating the order).
+    const stockChecks = await Promise.all(
+      body.items.map(async (line) => {
+        const qty = Math.max(1, Math.floor(Number(line.quantity ?? 1)));
+        const id = line.variationId ? Number(line.variationId) : Number(line.productId);
+        if (!Number.isFinite(id)) return { error: "Invalid product id", status: 400 };
+        try {
+          const path = line.variationId
+            ? `/products/${line.productId}/variations/${line.variationId}`
+            : `/products/${id}`;
+          const p = await wooJson<any>(path);
+          if (p.stock_status === "outofstock") {
+            return { error: `"${p.name ?? "An item"}" is out of stock.`, status: 409 };
+          }
+          if (p.manage_stock && typeof p.stock_quantity === "number" && p.stock_quantity < qty) {
+            return { error: `Only ${p.stock_quantity} of "${p.name ?? "an item"}" available.`, status: 409 };
+          }
+          return null;
+        } catch (_e) {
+          return { error: `Could not validate item ${id}.`, status: 502 };
         }
-        if (p.manage_stock && typeof p.stock_quantity === "number" && p.stock_quantity < qty) {
-          return json({
-            error: `Only ${p.stock_quantity} of "${p.name ?? "an item"}" available.`,
-          }, 409);
-        }
-      } catch (e) {
-        // If the product fetch fails (deleted, gateway error), surface a friendly error rather than silently creating the order.
-        return json({ error: `Could not validate item ${id}.` }, 502);
-      }
-    }
+      }),
+    );
+    const stockFail = stockChecks.find((r) => r !== null);
+    if (stockFail) return json({ error: stockFail.error }, stockFail.status);
 
     const isPickup = body.fulfillment === "pickup";
     const ship = body.shipping;
