@@ -414,11 +414,25 @@ Deno.serve(async (req) => {
       if (isDeleted && payload?.id) {
         await supabase.from("woo_categories").delete().eq("id", Number(payload.id));
       }
-      const cats = await wooReadJson<any[]>(`/products/categories?per_page=100`).catch((e) => {
-        console.warn(`[woo-webhook] categories refetch failed: ${(e as Error).message}`);
-        return [] as any[];
-      });
-      if (Array.isArray(cats) && cats.length > 0) {
+      // Paginate through ALL categories — Woo caps per_page at 100. A single
+      // unpaginated request would treat every category beyond page 1 as stale
+      // and delete them below.
+      const cats: any[] = [];
+      let fetchOk = true;
+      for (let page = 1; page <= 50; page++) {
+        const batch = await wooReadJson<any[]>(
+          `/products/categories?per_page=100&page=${page}`,
+        ).catch((e) => {
+          console.warn(`[woo-webhook] categories refetch failed p${page}: ${(e as Error).message}`);
+          fetchOk = false;
+          return [] as any[];
+        });
+        if (!fetchOk) break;
+        if (!Array.isArray(batch) || batch.length === 0) break;
+        cats.push(...batch);
+        if (batch.length < 100) break;
+      }
+      if (fetchOk && cats.length > 0) {
         const rows = cats.map((c: any) => ({
           id: c.id, name: c.name, slug: c.slug,
           parent_id: c.parent || null, description: c.description ?? null,
@@ -426,9 +440,11 @@ Deno.serve(async (req) => {
         }));
         await supabase.from("woo_categories").upsert(rows, { onConflict: "id" });
         // Prune categories that no longer exist in Woo (covers deletes even
-        // when the delete event fires without a full-refresh peer).
+        // when the delete event fires without a full-refresh peer). Safety
+        // floor: refuse to prune if the live list looks impossibly small,
+        // which would indicate a partial/failed fetch.
         const liveIds = cats.map((c: any) => Number(c.id)).filter(Number.isFinite);
-        if (liveIds.length > 0) {
+        if (liveIds.length >= 50) {
           const { data: existing } = await supabase.from("woo_categories").select("id");
           const stale = (existing ?? [])
             .map((r: any) => Number(r.id))
@@ -436,6 +452,8 @@ Deno.serve(async (req) => {
           if (stale.length > 0) {
             await supabase.from("woo_categories").delete().in("id", stale);
           }
+        } else {
+          console.warn(`[woo-webhook] skipping prune, live count too small (${liveIds.length})`);
         }
       }
       // @ts-ignore
