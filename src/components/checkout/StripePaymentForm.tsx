@@ -5,7 +5,8 @@ import { getStripe } from "@/lib/stripe";
 import { supabase } from "@/integrations/supabase/client";
 import type { StripeEnv } from "@/lib/stripe";
 
-const FUNCTIONS_BASE = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const FUNCTIONS_BASE = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1` : "";
 const FUNCTIONS_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 
 // Race a promise against a timeout so a hung network/gateway call can't
