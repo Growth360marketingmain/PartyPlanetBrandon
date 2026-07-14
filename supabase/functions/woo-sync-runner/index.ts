@@ -28,9 +28,9 @@ const INTER_BATCH_DELAY_MS = 300; // small breather between batches to avoid DB 
 
 // Per-page auto-tuning bounds and thresholds
 const PER_PAGE_MIN = 5;
-const PER_PAGE_MAX = 40; // capped so upsert bursts don't stack up statement-timeout risk
+const PER_PAGE_MAX = 50; // capped so upsert bursts don't stack up statement-timeout risk
 const FAST_MS = 4_000;   // batch under this → grow
-const SLOW_MS = 9_000;   // batch over this → shrink
+const SLOW_MS = 12_000;  // batch over this → shrink (loosened: variation fetches parallelized 5x)
 const GROW_STEP = 10;
 const SHRINK_STEP = 10;
 const FAILURE_DIVISOR = 2; // halve on failure
