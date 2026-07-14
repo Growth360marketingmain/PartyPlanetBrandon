@@ -678,8 +678,8 @@ Deno.serve(async (req) => {
     // then re-syncs only the products whose membership disagrees. Cheap when
     // nothing changed; fast when a handful of products moved.
     if (kind === "category-reconcile") {
-      const SOFT_DEADLINE_MS = 120_000;
-      const MAX_REFETCH_PER_RUN = 400;
+      const SOFT_DEADLINE_MS = 220_000;
+      const MAX_REFETCH_PER_RUN = 2000;
 
       // 1) Load Woo category IDs (all pages).
       const rawCats = await fetchWooPaged(origin, "products/categories", 100);
@@ -731,11 +731,11 @@ Deno.serve(async (req) => {
         if (dirty.size >= MAX_REFETCH_PER_RUN) break;
 
         const dbSet = dbByCat.get(cat.id) ?? new Set<number>();
-        // Allow ±2 slack: draft/unpublished states can drift the exact count
-        // even when membership is otherwise correct.
-        if (Math.abs(dbSet.size - cat.count) <= 2 && cat.count > 0) continue;
-        // Skip empty categories on both sides.
+        // Skip empty categories on both sides — nothing to reconcile.
         if (dbSet.size === 0 && cat.count === 0) continue;
+        // Otherwise ALWAYS diff membership. Count equality does not imply
+        // membership equality: a bulk edit can swap product A for product B
+        // and leave the count identical while our DB is wrong.
 
         // Fetch current Woo membership (IDs only, `status=publish` mirrors DB).
         const wooIds = new Set<number>();
