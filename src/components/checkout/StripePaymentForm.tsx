@@ -7,6 +7,29 @@ import type { StripeEnv } from "@/lib/stripe";
 
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
+// Race a promise against a timeout so a hung network/gateway call can't
+// leave the "Processing payment…" spinner up forever. Rejects with a
+// distinctive Error so callers can classify it as a network/timeout
+// failure instead of a generic Stripe error.
+class PaymentTimeoutError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PaymentTimeoutError";
+  }
+}
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(
+      () => reject(new PaymentTimeoutError(`${label} timed out after ${Math.round(ms / 1000)}s`)),
+      ms,
+    );
+    promise.then(
+      (value) => { window.clearTimeout(timer); resolve(value); },
+      (err) => { window.clearTimeout(timer); reject(err); },
+    );
+  });
+}
+
 type FailureCategory =
   | "card_declined"
   | "insufficient_funds"
@@ -156,16 +179,21 @@ const StripeCardForm = ({
   const finalizeWooPayment = async (paymentIntentId: string) => {
     let lastError: unknown;
     for (let attempt = 1; attempt <= 3; attempt += 1) {
-      const { error: confirmErr } = await supabase.functions.invoke("confirm-order-payment", {
-        body: {
-          orderId,
-          paymentIntentId,
-          environment,
-        },
-      });
-      if (!confirmErr) return;
-      lastError = confirmErr;
-      console.error(`[checkout] confirm-order-payment failed attempt ${attempt}`, confirmErr);
+      try {
+        const { error: confirmErr } = await withTimeout(
+          supabase.functions.invoke("confirm-order-payment", {
+            body: { orderId, paymentIntentId, environment },
+          }),
+          25_000,
+          "Order finalization",
+        );
+        if (!confirmErr) return;
+        lastError = confirmErr;
+        console.error(`[checkout] confirm-order-payment failed attempt ${attempt}`, confirmErr);
+      } catch (e) {
+        lastError = e;
+        console.error(`[checkout] confirm-order-payment threw attempt ${attempt}`, e);
+      }
       if (attempt < 3) await wait(attempt * 900);
     }
     throw lastError instanceof Error ? lastError : new Error("Order payment finalization failed");
@@ -178,12 +206,42 @@ const StripeCardForm = ({
     setProcessing(true);
     setError(null);
 
-    const { error: confirmError, paymentIntent } = await stripe.confirmPayment({
-      elements,
-      clientSecret,
-      confirmParams: { return_url: returnUrl },
-      redirect: "if_required",
-    });
+    let confirmError: any;
+    let paymentIntent: any;
+    try {
+      // Cap the Stripe call at 90s so a hung network / stuck 3DS iframe
+      // can't leave the shopper staring at a spinner indefinitely.
+      const result = await withTimeout(
+        stripe.confirmPayment({
+          elements,
+          clientSecret,
+          confirmParams: { return_url: returnUrl },
+          redirect: "if_required",
+        }),
+        90_000,
+        "Payment confirmation",
+      );
+      confirmError = result.error;
+      paymentIntent = result.paymentIntent;
+    } catch (e) {
+      console.error("[checkout] stripe.confirmPayment threw", e);
+      const isTimeout = e instanceof PaymentTimeoutError;
+      const classified: ClassifiedError = {
+        category: "network_error",
+        ...FRIENDLY.network_error,
+        detail: isTimeout
+          ? "The payment is taking longer than expected. Check your connection and try again — if your card was already charged, please call the store before retrying."
+          : FRIENDLY.network_error.detail,
+      };
+      setError(classified);
+      reportFailure({
+        orderId,
+        category: "network_error",
+        message: e instanceof Error ? e.message : String(e),
+      });
+      setProcessing(false);
+      return;
+    }
 
     // ACH (`us_bank_account`) settles asynchronously — Stripe returns
     // `processing` on a successful confirmation. Treat that as a success so
