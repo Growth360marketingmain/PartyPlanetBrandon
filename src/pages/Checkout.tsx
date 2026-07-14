@@ -982,10 +982,10 @@ const Checkout = () => {
           ) : (
             <form
               onSubmit={onSubmit}
-              className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]"
+              className="mt-8 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]"
               noValidate
             >
-              <div className="space-y-6">
+              <div className="min-w-0 space-y-6">
                 {hasBlockingItems && (
                   <section
                     role="alert"
@@ -1052,9 +1052,9 @@ const Checkout = () => {
                   </section>
                 )}
                 {/* Fulfillment method selector */}
-                <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+                <section className="min-w-0 overflow-hidden rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                   <h2 className="text-[15px] font-bold text-foreground">How do you want this?</h2>
-                  <p className="mt-1 text-[12.5px] text-foreground/60">
+                  <p className="mt-1 max-w-full text-[12.5px] leading-snug text-foreground/60">
                     Pickup is fastest. Local delivery is for balloon bouquets. Shipping uses live carrier rates.
                   </p>
                   <div className={cn("mt-4 grid gap-2",
@@ -1104,7 +1104,7 @@ const Checkout = () => {
                 </section>
 
                 {/* Contact */}
-                <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+                <section className="min-w-0 rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                   <h2 className="text-[15px] font-bold text-foreground">Contact information</h2>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <Field label="First name" error={errors.firstName} name="firstName">
@@ -1151,7 +1151,7 @@ const Checkout = () => {
                   />
                 ) : isShip ? (
                   <>
-                    <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+                    <section className="min-w-0 rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                       <h2 className="text-[15px] font-bold text-foreground">Shipping address</h2>
                       <div className="mt-4 grid gap-3 sm:grid-cols-2">
                         <Field label="Address" error={errors.address1} name="address1" className="sm:col-span-2">
@@ -1184,7 +1184,7 @@ const Checkout = () => {
                       </div>
                     </section>
 
-                    <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+                    <section className="min-w-0 rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                       <h2 className="flex items-center gap-2 text-[15px] font-bold text-foreground">
                         <Truck className="h-4 w-4 text-sage" /> Shipping method
                       </h2>
@@ -1218,7 +1218,7 @@ const Checkout = () => {
                   </>
                 ) : (
                   <>
-                    <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+                    <section className="min-w-0 rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                       <h2 className="text-[15px] font-bold text-foreground">Delivery address</h2>
                       <div className="mt-4 grid gap-3 sm:grid-cols-2">
                         <Field label="Address" error={errors.address1} name="address1" className="sm:col-span-2">
@@ -1362,7 +1362,7 @@ const Checkout = () => {
                 )}
 
                 {/* Notes */}
-                <section className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+                <section className="min-w-0 rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                   <h2 className="text-[15px] font-bold text-foreground">Order notes / gift message</h2>
                   <p className="mt-1 text-[12.5px] text-foreground/60">Optional — special instructions, gift note, etc.</p>
                   <textarea
@@ -1380,8 +1380,8 @@ const Checkout = () => {
                 )}
               </div>
 
-              <aside className="lg:sticky lg:top-28 lg:self-start space-y-4">
-                <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+              <aside className="min-w-0 space-y-4 lg:sticky lg:top-28 lg:self-start">
+                <div className="min-w-0 rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                   <h2 className="text-[16px] font-bold text-foreground">Order summary</h2>
                   <ul className="mt-4 space-y-3 max-h-[320px] overflow-y-auto pr-1">
                     {items.map((i) => {
