@@ -5,7 +5,9 @@ import { getStripe } from "@/lib/stripe";
 import { supabase } from "@/integrations/supabase/client";
 import type { StripeEnv } from "@/lib/stripe";
 
-const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const FUNCTIONS_BASE = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1` : "";
+const FUNCTIONS_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 
 // Race a promise against a timeout so a hung network/gateway call can't
 // leave the "Processing payment…" spinner up forever. Rejects with a
@@ -148,6 +150,28 @@ async function reportFailure(payload: {
   }
 }
 
+function finalizeOrderInBackground(payload: {
+  orderId: number;
+  paymentIntentId: string;
+  environment: StripeEnv;
+}) {
+  try {
+    if (!FUNCTIONS_BASE || !FUNCTIONS_KEY) return;
+    window.fetch(`${FUNCTIONS_BASE}/confirm-order-payment`, {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        apikey: FUNCTIONS_KEY,
+        Authorization: `Bearer ${FUNCTIONS_KEY}`,
+      },
+      body: JSON.stringify(payload),
+    }).catch((e) => console.error("[checkout] background order finalization failed", e));
+  } catch (e) {
+    console.error("[checkout] background order finalization could not start", e);
+  }
+}
+
 interface Props {
   clientSecret: string;
   amountDisplay: string;
@@ -175,29 +199,6 @@ const StripeCardForm = ({
   const elements = useElements();
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<ClassifiedError | null>(null);
-
-  const finalizeWooPayment = async (paymentIntentId: string) => {
-    let lastError: unknown;
-    for (let attempt = 1; attempt <= 3; attempt += 1) {
-      try {
-        const { error: confirmErr } = await withTimeout(
-          supabase.functions.invoke("confirm-order-payment", {
-            body: { orderId, paymentIntentId, environment },
-          }),
-          25_000,
-          "Order finalization",
-        );
-        if (!confirmErr) return;
-        lastError = confirmErr;
-        console.error(`[checkout] confirm-order-payment failed attempt ${attempt}`, confirmErr);
-      } catch (e) {
-        lastError = e;
-        console.error(`[checkout] confirm-order-payment threw attempt ${attempt}`, e);
-      }
-      if (attempt < 3) await wait(attempt * 900);
-    }
-    throw lastError instanceof Error ? lastError : new Error("Order payment finalization failed");
-  };
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -251,11 +252,7 @@ const StripeCardForm = ({
       const failedPaymentIntentId = paymentIntent?.id
         ?? (confirmError as { payment_intent?: { id?: string } } | undefined)?.payment_intent?.id;
       if (failedPaymentIntentId?.startsWith("pi_")) {
-        try {
-          await finalizeWooPayment(failedPaymentIntentId);
-        } catch (e) {
-          console.error("[checkout] failed-payment finalization threw", e);
-        }
+        finalizeOrderInBackground({ orderId, paymentIntentId: failedPaymentIntentId, environment });
       }
       const classified = classifyStripeError(confirmError ?? {});
       setError(classified);
@@ -271,26 +268,12 @@ const StripeCardForm = ({
       return;
     }
 
-    // For instant methods (card), mark the Woo order paid before redirecting.
-    // For ACH (`processing`), Stripe will finalize via webhook when the debit
-    // clears — we still send the shopper to the confirmation page so they
-    // get an email and a summary.
+    // For instant card payments, do not keep the shopper waiting on the
+    // WooCommerce/order-sync round trip. Stripe has already confirmed the
+    // charge; the webhook is the source of truth, and this best-effort
+    // background call gives the order an extra fast sync path.
     if (paymentIntent.status === "succeeded") {
-      try {
-        await finalizeWooPayment(paymentIntent.id);
-      } catch (e) {
-        console.error("[checkout] confirm-order-payment threw", e);
-        const classified: ClassifiedError = { category: "not_finalized", ...FRIENDLY.not_finalized };
-        setError(classified);
-        reportFailure({
-          orderId,
-          paymentIntentId: paymentIntent.id,
-          category: "not_finalized",
-          message: e instanceof Error ? e.message : String(e),
-        });
-        setProcessing(false);
-        return;
-      }
+      finalizeOrderInBackground({ orderId, paymentIntentId: paymentIntent.id, environment });
     }
 
     window.location.assign(returnUrl);
