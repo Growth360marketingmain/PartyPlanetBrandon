@@ -143,6 +143,27 @@ Deno.serve(async (req) => {
   let totalPages = stateRow.total_pages as number | null;
   let failedPages = (stateRow.failed_pages ?? []) as number[];
 
+  // ===== STALL RECOVERY =====
+  // If the full cycle has been in `products` or `recompute` for >2h without a
+  // successful batch, assume it's wedged (bad page, transient Woo outage, a
+  // deploy interrupted mid-cycle) and reset to `categories` so the next tick
+  // starts fresh. The incremental modified-since pass still runs below and
+  // keeps the storefront current in the meantime.
+  const lastSuccess = stateRow.last_success_at ? new Date(stateRow.last_success_at as string).getTime() : 0;
+  const stalledMs = Date.now() - lastSuccess;
+  if ((phase === "products" || phase === "recompute") && stalledMs > 2 * 60 * 60 * 1000) {
+    log.push({ step: "stall-recovery", prev_phase: phase, prev_page: nextPage, stalled_ms: stalledMs });
+    phase = "categories";
+    nextPage = 1;
+    totalPages = null;
+    failedPages = [];
+    perPage = 20;
+    await supabase.from("sync_state").update({
+      phase, next_page: nextPage, total_pages: null, failed_pages: [], per_page: perPage,
+      last_error: `stall-recovery: reset after ${Math.round(stalledMs/60000)}m without success`,
+    }).eq("id", 1);
+  }
+
   // If idle, kick off a new full cycle starting with categories
   if (phase === "idle" || phase === "done") {
     phase = "categories";
