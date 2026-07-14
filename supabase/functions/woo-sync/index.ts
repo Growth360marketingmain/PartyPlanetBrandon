@@ -739,8 +739,7 @@ Deno.serve(async (req) => {
       // For variable products, fetch variations so we can:
       //   (a) derive accurate min price + stock at the parent level, and
       //   (b) cache the real Woo variation rows in product_variations.
-      const enriched = await Promise.all(
-        batch.map(async (p) => {
+      const enriched = await mapLimit(batch, 5, async (p) => {
           let variations: any[] | undefined;
           if (p.type === "variable") {
             try {
@@ -750,8 +749,7 @@ Deno.serve(async (req) => {
             }
           }
           return { row: mapProduct(p, catById, dict, variations), variations: variations ?? [] };
-        }),
-      );
+      });
       const productRows = enriched.map((e) => e.row);
       const { error: pErr } = await supabase
         .from("products")
