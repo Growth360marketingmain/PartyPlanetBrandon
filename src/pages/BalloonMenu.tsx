@@ -68,7 +68,7 @@ const BalloonMenu = () => {
       </section>
 
       {/* Menu artifact */}
-      <section className="mx-auto w-full max-w-[1280px] px-4 md:px-6 pb-10">
+      <section className="mx-auto w-full max-w-[1280px] overflow-hidden px-4 md:px-6 pb-10">
         <div className="group relative">
           <div
             aria-hidden

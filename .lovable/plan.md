@@ -1,45 +1,36 @@
-## Diagnosis
+## What's happening
 
-I checked the DB directly against WooCommerce:
+The site's viewport meta tag is set correctly, but a few things combine on real phones to make it look/feel "zoomed in" and force pinch-to-fit:
 
-- Woo category **Women's Costumes** (id 1188) has **83 products**.
-- Our DB has **0** products in category 1188 and `product_count = 0` on that row.
-- Spot check: product 69676 "Adult's Womens Anime Cosplay Style Earrings" lives in Woo with categories `[1196 Accessories, 1171 Costumes, 1188 Womens Costumes]`, but our DB row has `category_ids = {15}` (Uncategorized) — a stale row from an old sync.
-- `sync_state`: phase = `products`, page 80 of **2135**, `per_page = 5`. Every batch takes >9s (mostly serial variation fetches), so the auto-tuner keeps `per_page` pinned at the floor.
+1. **Form inputs trigger iOS auto-zoom.** When Safari on iPhone focuses any `<input>` / `<textarea>` / `<select>` with a computed font-size under 16px, it automatically zooms the page in — and doesn't zoom back out when you're done. Several of our inputs (search bar, quantity stepper, checkout fields, contact form) use 12–14px on mobile, so tapping any of them permanently zooms the page.
+2. **A few pages overflow horizontally.** At 375px mobile width the product page body is 450px wide (~75px overflow), the balloon-menu hero is 383px, and About/Contact have off-canvas decorative blobs extending ~150px past the right edge. Even though `html/body` have `overflow-x: hidden`, the overflow can still cause Safari's shrink-to-fit and a "content is bigger than the screen" feel.
+3. **No global text-size-adjust safeguard for non-WebKit** and no `overflow-x: clip` (stronger than `hidden`) at the root, so decorative absolutes still stretch the layout.
 
-At ~80 products per 15-minute cron run vs ~10,675 total products, a full cycle would take ~30+ hours. That's why categories still look wrong even though webhooks are wired up — the last full cycle finished long ago on stale data, and no webhook fired for products whose categorization was fixed in Woo before the webhooks existed.
+## Fix plan
 
-## Fix
+1. **Stop iOS auto-zoom on form inputs (root cause of "zoomed in and stuck")**
+   - In `src/index.css`, add a mobile-only rule so every `input`, `select`, and `textarea` has a minimum `font-size: 16px` at widths ≤ 640px. Visual sizing (padding/height) stays the same — only the text size floor changes, which is enough to stop Safari from zooming.
+   - Keep `-webkit-text-size-adjust: 100%` and add the unprefixed `text-size-adjust: 100%` so Chrome/Firefox mobile behave the same.
 
-Two-part plan: (1) make sync fast enough to actually finish, and (2) add a "catch stragglers" incremental mode so category re-assignments propagate quickly without waiting for a full cycle.
+2. **Harden the page against horizontal overflow globally**
+   - In `src/index.css`, upgrade `html, body` from `overflow-x: hidden` to `overflow-x: clip` (stronger — decorative absolutes can no longer create a scrollable area) and add `max-width: 100vw` to `body` and `#root`.
+   - Confirm the viewport meta in `index.html` is untouched (`width=device-width, initial-scale=1, viewport-fit=cover`) and that `src/components/SEO.tsx` isn't overriding it via Helmet.
 
-### 1. Speed up the full-cycle sync (`supabase/functions/woo-sync/index.ts`)
+3. **Clip the pages that actually overflow at 375px**
+   - `src/pages/Product.tsx`: wrap the tabbed content / spec table area with `min-w-0 overflow-x-clip` so long titles or wide tables can't push the body past the viewport.
+   - `src/pages/BalloonMenu.tsx`: add `overflow-hidden` to the hero section that contains the `-inset-6` decorative blur.
+   - `src/pages/About.tsx` and `src/pages/Contact.tsx`: add `overflow-hidden` to the sections whose absolutely-positioned decorative gradient/blur blobs extend past the right edge.
 
-- Order products by `modified` desc when fetching from Woo (`orderby=modified&order=desc`), so recently edited items sync first — the womens-costumes fix propagates in the first few cron runs instead of at the end.
-- Parallelize variation fetches within a batch (currently `Promise.all` over `batch.map`, but each variable product still does a sequential `fetchVariations`; add a concurrency cap of ~5 with `Promise.allSettled` so a slow variation doesn't stall the whole page).
-- Raise `PER_PAGE_MAX` from 40 → 50 in `woo-sync-runner`, and relax `SLOW_MS` from 9s → 12s so per_page can actually grow past 5 once variation fetches are faster.
-
-### 2. Add an incremental "modified-since" pass (`woo-sync` + `woo-sync-runner`)
-
-- New kind: `kind=modified-since` that pulls `products?modified_after=<iso>&per_page=100&orderby=modified&order=desc` in a loop until the batch is empty or a soft deadline hits, upserting into `products` and refreshing `product_variations` for variables.
-- Track the last successful modified-since timestamp in a new `sync_state` column `last_modified_sync_at` (added via migration).
-- `woo-sync-runner` runs the modified-since pass at the start of every cron invocation *before* touching the paginated full cycle. This closes the gap when a webhook is briefly down or when categories get re-assigned in bulk in Woo.
-
-### 3. One-shot repair for the current stale state
-
-Kick a manual run with a widened `modified_after` (e.g. last 90 days) so all recently-touched products — including the womens-costumes members — repair immediately, then let the new steady-state incremental pass keep things fresh.
-
-After the repair finishes, call `kind=recompute` so `woo_categories.product_count` / `descendant_product_count` reflect reality.
-
-## Technical details
-
-- Schema change: `ALTER TABLE public.sync_state ADD COLUMN last_modified_sync_at timestamptz;` (migration tool).
-- `orderby=modified&order=desc` is a standard Woo REST param — safe with the existing gateway route.
-- Variation-fetch concurrency: wrap the inner loop in a small `pLimit(5)`-style helper (inline, no new dep) so a single slow product can't dominate the 150s edge-function budget.
-- Modified-since loop uses the same `mapProduct` + upsert path as `kind=products`, so no new normalization logic.
-- `woo-webhook` already handles product/category deletes, so no change there.
+4. **Verify with real phone widths**
+   - Drive Playwright at 320px, 375px, 414px, and 440px CSS widths across Home, Shop, a category page, a product page, Cart, About, Contact, Balloon Menu, Checkout, and Search. Assert `document.body.scrollWidth === document.documentElement.clientWidth` on each and that tapping the header search input on iOS emulation doesn't change `visualViewport.scale`.
 
 ## Out of scope
 
-- No changes to the storefront UI or category display logic — the sidebar and category pages already read live DB counts correctly; they just have stale input.
-- No change to the pg_cron cadence (stays at every 15 min).
+- No layout / design changes. Text sizing, spacing, and content stay the same — only the invisible mobile safeguards change.
+- Not disabling pinch-zoom (`user-scalable=no`), because that hurts accessibility.
+
+### Technical notes
+
+- The 16px input floor is applied only at `@media (max-width: 640px)` so desktop typography is unaffected.
+- `overflow-x: clip` has ~96% mobile browser support (all iOS Safari 16+, all modern Chrome/Firefox). Older Safari falls back to the existing `overflow-x: hidden` if we keep both declarations, which we will.
+- No component API changes; every edit is CSS or a wrapper class.

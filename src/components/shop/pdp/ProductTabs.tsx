@@ -41,7 +41,7 @@ export const ProductTabs = ({ product }: { product: Product }) => {
 
   return (
     <Tabs defaultValue="description" className="w-full">
-      <TabsList className="h-auto w-full justify-start gap-8 sm:gap-10 rounded-none border-b border-border-subtle bg-transparent p-0">
+      <TabsList className="h-auto w-full justify-start gap-8 sm:gap-10 overflow-x-auto rounded-none border-b border-border-subtle bg-transparent p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <TabsTrigger value="description" className={triggerCx}>Description</TabsTrigger>
         <TabsTrigger value="details" className={triggerCx}>Details</TabsTrigger>
         <TabsTrigger value="shipping" className={triggerCx}>Shipping &amp; returns</TabsTrigger>
