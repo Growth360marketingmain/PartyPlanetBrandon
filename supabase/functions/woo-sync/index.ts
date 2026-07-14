@@ -689,7 +689,14 @@ Deno.serve(async (req) => {
         pageParam,
         perPageParam,
         (() => {
-          const f: Record<string, string> = { status: "publish" };
+          const f: Record<string, string> = {
+            status: "publish",
+            // Sync newest / most recently modified products first so recent
+            // Woo edits (e.g. re-categorized items) propagate before we crawl
+            // the long tail of untouched historical products.
+            orderby: "modified",
+            order: "desc",
+          };
           const cat = url.searchParams.get("category");
           if (cat) f.category = cat;
           return f;
