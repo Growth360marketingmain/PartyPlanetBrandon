@@ -1600,7 +1600,7 @@ const Field = ({
   name?: string;
   children: React.ReactNode;
 }) => (
-  <div className={className} data-field={name}>
+  <div className={cn("min-w-0", className)} data-field={name}>
     <Label className="mb-1.5 block text-[12px] font-semibold text-foreground/75">{label}</Label>
     {children}
     {error && <p className="mt-1 text-[11.5px] font-medium text-badge-red">{error}</p>}
@@ -1679,15 +1679,15 @@ const DeliveryScheduleSection = ({
   return (
     <section
       className={cn(
-        "relative overflow-hidden rounded-[16px] bg-card p-5 sm:p-6 ring-1 ring-header-border transition",
+        "relative min-w-0 overflow-hidden rounded-[16px] bg-card p-4 sm:p-6 ring-1 ring-header-border transition",
         disabled && "opacity-70",
       )}
     >
       {/* soft top accent */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sage/40 to-transparent" />
 
-      <div className="flex items-start justify-between gap-3">
-        <div>
+      <div className="flex min-w-0 items-start justify-between gap-3">
+        <div className="min-w-0">
           <h2 className="flex items-center gap-2 text-[15px] font-bold tracking-tight text-foreground">
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-sage-soft text-sage ring-1 ring-sage/30">
               <CalendarDays className="h-3.5 w-3.5" />
@@ -1711,7 +1711,7 @@ const DeliveryScheduleSection = ({
 
       {/* Date chips */}
       <div className="mt-5">
-        <div className="flex items-baseline justify-between">
+        <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
           <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-foreground/70">
             {dateLabel}
           </Label>
@@ -1803,9 +1803,11 @@ const DeliveryScheduleSection = ({
         </div>
         {dateError && <p className="mt-1.5 text-[11.5px] font-medium text-badge-red">{dateError}</p>}
         {!disabled && (
-          <p className="mt-2.5 flex items-center gap-1.5 text-[12px] font-medium text-foreground/60">
-            <CalendarDays className="h-3.5 w-3.5 text-sage" />
-            Need a different date? Tap <span className="font-bold text-foreground/80">"Pick custom date"</span> above to choose any available day.
+          <p className="mt-2.5 flex min-w-0 items-start gap-1.5 text-[12px] font-medium leading-snug text-foreground/60">
+            <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage" />
+            <span className="min-w-0 flex-1">
+              Need a different date? Tap <span className="font-bold text-foreground/80">"Pick custom date"</span> above to choose any available day.
+            </span>
           </p>
         )}
       </div>
