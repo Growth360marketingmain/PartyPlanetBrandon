@@ -1,0 +1,232 @@
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
+import { wooFetch } from "../_shared/woo.ts";
+
+// Background worker that drains the woo_finalization_queue. It is invoked
+// both by confirm-order-payment (immediately after Stripe succeeds) and by
+// a cron safety-net every ~20s. Uses SKIP LOCKED semantics via a
+// status flip + timestamp guard so parallel invocations don't double-process.
+
+const BATCH_SIZE = 5;
+const MAX_ATTEMPTS = 6;
+const LOCK_TTL_MS = 60_000;
+
+function json(payload: unknown, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+function sb() {
+  return createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+}
+
+async function updateWooOrder(orderId: number, payload: Record<string, unknown>) {
+  const res = await wooFetch(`/orders/${orderId}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Woo PUT /orders/${orderId} ${res.status}: ${text.slice(0, 400)}`);
+  }
+  return await res.json();
+}
+
+async function fetchWooOrder(orderId: number) {
+  const res = await wooFetch(`/orders/${orderId}`);
+  if (!res.ok) return null;
+  try { return await res.json(); } catch { return null; }
+}
+
+function paymentFailureReason(intent: any) {
+  return intent?.last_payment_error?.message
+    ?? intent?.cancellation_reason
+    ?? `Payment status: ${intent?.status ?? "unknown"}`;
+}
+
+async function sendPaymentFailedEmail(orderId: number, piId: string, reason: string) {
+  try {
+    const order = await fetchWooOrder(orderId);
+    const email: string | undefined = order?.billing?.email ?? undefined;
+    if (!email) return;
+    const total = Number(order?.total ?? 0);
+    const orderNumber = String(order?.number ?? orderId);
+    const firstName = String(order?.billing?.first_name ?? "").trim() || undefined;
+    const idKey = `order-failed-${orderId}-${piId}`;
+    const client = sb();
+    await client.functions.invoke("send-transactional-email", {
+      body: {
+        templateName: "payment-failed",
+        recipientEmail: email,
+        idempotencyKey: idKey,
+        templateData: {
+          customerName: firstName,
+          orderNumber,
+          amount: total,
+          reason,
+          retryUrl: `https://partyplanetbrandon.com/checkout?order=${orderId}`,
+        },
+      },
+    });
+    const owner = Deno.env.get("OWNER_EMAIL");
+    if (owner) {
+      await client.functions.invoke("send-transactional-email", {
+        body: {
+          templateName: "payment-failed-owner",
+          recipientEmail: owner,
+          idempotencyKey: `owner-${idKey}`,
+          templateData: {
+            orderNumber, amount: total, reason,
+            customerEmail: email, paymentIntentId: piId,
+          },
+        },
+      });
+    }
+  } catch (e) {
+    console.error("[process-woo-finalization] failed-email send threw", e);
+  }
+}
+
+async function processJob(job: any) {
+  const orderId = Number(job.order_id);
+  const piId = String(job.payment_intent_id);
+  const env = job.environment as StripeEnv;
+
+  const stripe = createStripeClient(env);
+  const intent = await stripe.paymentIntents.retrieve(piId);
+
+  const metaOrderId = String(intent.metadata?.woo_order_id ?? "");
+  if (metaOrderId && Number(metaOrderId) !== orderId) {
+    throw new Error(`PaymentIntent ${piId} does not match order ${orderId}`);
+  }
+
+  if (intent.status === "succeeded") {
+    const capturedCents = Number(intent.amount_received ?? 0);
+    const wooOrder = await fetchWooOrder(orderId);
+    const wooTotal = Number(wooOrder?.total);
+    const wooTotalCents = Number.isFinite(wooTotal) && wooTotal > 0
+      ? Math.round(wooTotal * 100) : null;
+
+    if (wooTotalCents != null && capturedCents + 1 < wooTotalCents) {
+      await updateWooOrder(orderId, {
+        status: "on-hold",
+        set_paid: false,
+        meta_data: [
+          { key: "_pp_stripe_payment_ref", value: piId },
+          { key: "_pp_payment_amount_mismatch",
+            value: `captured=${capturedCents} expected=${wooTotalCents}` },
+        ],
+      });
+      return "amount_mismatch";
+    }
+
+    await updateWooOrder(orderId, {
+      status: "processing",
+      set_paid: true,
+      transaction_id: piId,
+      meta_data: [{ key: "_pp_stripe_payment_ref", value: piId }],
+    });
+    return "paid";
+  }
+
+  const shouldFail = intent.status === "requires_payment_method"
+    || intent.status === "canceled"
+    || Boolean(intent.last_payment_error);
+
+  if (shouldFail) {
+    const reason = paymentFailureReason(intent);
+    await updateWooOrder(orderId, {
+      status: "failed",
+      set_paid: false,
+      meta_data: [
+        { key: "_pp_stripe_payment_ref", value: piId },
+        { key: "_pp_payment_failure_reason", value: reason },
+      ],
+    });
+    sendPaymentFailedEmail(orderId, piId, reason).catch(() => {});
+    return "failed";
+  }
+
+  // Intermediate state (requires_action / processing / requires_capture).
+  // Leave the queue row; retry later. The Stripe webhook will also
+  // eventually reconcile.
+  throw new Error(`intent_not_final:${intent.status}`);
+}
+
+async function drainQueue() {
+  const client = sb();
+  const now = new Date().toISOString();
+  const lockCutoff = new Date(Date.now() - LOCK_TTL_MS).toISOString();
+
+  // Claim a batch: pending OR stuck-processing rows whose next_attempt_at has passed.
+  const { data: candidates, error: fetchErr } = await client
+    .from("woo_finalization_queue")
+    .select("id, order_id, payment_intent_id, environment, attempts")
+    .or(`status.eq.pending,and(status.eq.processing,locked_at.lt.${lockCutoff})`)
+    .lte("next_attempt_at", now)
+    .order("next_attempt_at", { ascending: true })
+    .limit(BATCH_SIZE);
+
+  if (fetchErr) throw new Error(`queue fetch failed: ${fetchErr.message}`);
+  if (!candidates || candidates.length === 0) return { processed: 0 };
+
+  const results: Array<{ id: string; outcome: string }> = [];
+
+  for (const row of candidates) {
+    // Atomic claim: only take it if still pending OR processing lock expired.
+    const { data: claim } = await client
+      .from("woo_finalization_queue")
+      .update({ status: "processing", locked_at: new Date().toISOString() })
+      .eq("id", row.id)
+      .or(`status.eq.pending,and(status.eq.processing,locked_at.lt.${lockCutoff})`)
+      .select("id")
+      .maybeSingle();
+    if (!claim) { results.push({ id: row.id, outcome: "skipped" }); continue; }
+
+    const attempts = (row.attempts ?? 0) + 1;
+    try {
+      const outcome = await processJob(row);
+      await client.from("woo_finalization_queue").update({
+        status: "completed",
+        attempts,
+        completed_at: new Date().toISOString(),
+        last_error: null,
+        locked_at: null,
+      }).eq("id", row.id);
+      results.push({ id: row.id, outcome });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      const giveUp = attempts >= MAX_ATTEMPTS && !msg.startsWith("intent_not_final:");
+      // Exponential backoff: 15s, 30s, 60s, 120s, 240s, 480s (max 8min)
+      const delayMs = Math.min(15_000 * 2 ** (attempts - 1), 480_000);
+      await client.from("woo_finalization_queue").update({
+        status: giveUp ? "failed" : "pending",
+        attempts,
+        last_error: msg.slice(0, 500),
+        next_attempt_at: new Date(Date.now() + delayMs).toISOString(),
+        locked_at: null,
+      }).eq("id", row.id);
+      results.push({ id: row.id, outcome: giveUp ? "failed" : "retry" });
+      console.error(`[process-woo-finalization] job ${row.id} attempt ${attempts} error: ${msg}`);
+    }
+  }
+
+  return { processed: results.length, results };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  try {
+    const out = await drainQueue();
+    return json({ ok: true, ...out });
+  } catch (e) {
+    console.error("[process-woo-finalization]", e);
+    return json({ ok: false, error: e instanceof Error ? e.message : String(e) }, 500);
+  }
+});
