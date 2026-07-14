@@ -8,7 +8,11 @@ import type { StripeEnv } from "@/lib/stripe";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const FUNCTIONS_BASE = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1` : "";
 const FUNCTIONS_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
-const CARD_CONFIRM_TIMEOUT_MS = 10_000;
+// Real card auth (esp. 3D Secure) commonly takes 15–25s. 10s was too
+// aggressive and produced false "couldn't reach payment network" errors
+// on perfectly good cards. 30s covers virtually all successful auths
+// while still preventing an infinite spinner.
+const CARD_CONFIRM_TIMEOUT_MS = 30_000;
 const TIMEOUT_RECONCILE_DELAY_SECONDS = 30;
 
 // Race a promise against a timeout so a hung network/gateway call can't
