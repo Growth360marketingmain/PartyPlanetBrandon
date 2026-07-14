@@ -113,7 +113,7 @@ export const SimilarProducts = ({ product, count = 3 }: Props) => {
             className="group inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-sage transition-colors hover:text-sage/80"
           >
             View more
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" />
           </Link>
         </div>
         <div className="grid grid-cols-3 gap-3 sm:gap-4">
@@ -123,7 +123,7 @@ export const SimilarProducts = ({ product, count = 3 }: Props) => {
               <Link
                 key={p.id}
                 to={`/product/${p.slug}`}
-                className="group flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-background transition-all hover:-translate-y-0.5 hover:border-sage/40 hover:shadow-[0_8px_24px_-12px_hsl(var(--sage)/0.35)]"
+                className="group flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-background transition-all hover:-translate-y-0.5 hover:border-sage/40 hover:shadow-[0_8px_24px_-12px_hsl(var(--sage)/0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 <div className="relative aspect-square w-full overflow-hidden bg-bg-warm">
                   <img
@@ -132,7 +132,7 @@ export const SimilarProducts = ({ product, count = 3 }: Props) => {
                     loading="lazy"
                     decoding="async"
                     sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 45vw"
-                    className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
                 </div>
                 <div className="flex flex-1 flex-col gap-1 p-2.5">
