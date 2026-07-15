@@ -83,15 +83,25 @@ export function useProductVariations(productId: string | number | undefined): Va
       }
     };
     load(true);
-    // Refresh on realtime invalidation and every 30s so variant stock/price
-    // stay live even without a socket connection.
+    // Refresh on realtime invalidation (Woo webhook -> DB -> supabase realtime)
+    // and once when the tab regains focus. No background polling.
     const refresh = () => { CACHE.delete(key); load(false); };
+    let lastFocusRefresh = 0;
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      const now = Date.now();
+      if (now - lastFocusRefresh < 60_000) return;
+      lastFocusRefresh = now;
+      refresh();
+    };
     window.addEventListener("storefront:invalidate", refresh);
-    const poll = window.setInterval(refresh, 30_000);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
     return () => {
       cancelled = true;
       window.removeEventListener("storefront:invalidate", refresh);
-      window.clearInterval(poll);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
     };
   }, [productId]);
 

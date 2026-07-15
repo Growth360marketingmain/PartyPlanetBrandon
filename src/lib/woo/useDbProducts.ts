@@ -233,11 +233,21 @@ export function useDbProductBySlug(slug: string | undefined): {
       productDetailInflight.delete(slug);
       setTick((n) => n + 1);
     };
+    let lastFocusBump = 0;
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      const now = Date.now();
+      if (now - lastFocusBump < 60_000) return;
+      lastFocusBump = now;
+      bump();
+    };
     window.addEventListener("storefront:invalidate", bump);
-    const poll = window.setInterval(bump, 30_000);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
     return () => {
       window.removeEventListener("storefront:invalidate", bump);
-      window.clearInterval(poll);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
     };
   }, [slug]);
   useEffect(() => {
