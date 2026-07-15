@@ -257,6 +257,125 @@ async function mapLimit<T, R>(
   return results;
 }
 
+type ProductRow = Record<string, unknown> & { woo_id: number; slug?: string | null };
+
+function isDuplicateSlugError(error: { code?: string; message?: string } | null | undefined): boolean {
+  const message = error?.message ?? "";
+  return error?.code === "23505" || message.includes("products_slug_key") || message.includes("duplicate key value");
+}
+
+function buildLegacySlug(slug: string | null | undefined, owner: string | number | null | undefined, attempt: number): string {
+  const base = String(slug || "product")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "product";
+  const suffix = owner ? `legacy-${owner}` : `legacy-${crypto.randomUUID().slice(0, 8)}`;
+  return attempt === 0 ? `${base}-${suffix}` : `${base}-${suffix}-${attempt + 1}`;
+}
+
+function dedupeProductRows(rows: ProductRow[]): ProductRow[] {
+  const byWooId = new Map<number, ProductRow>();
+  for (const row of rows) byWooId.set(row.woo_id, row);
+
+  const usedSlugs = new Map<string, number>();
+  for (const row of byWooId.values()) {
+    const slug = typeof row.slug === "string" ? row.slug.trim() : "";
+    if (!slug) continue;
+    const owner = usedSlugs.get(slug);
+    if (owner == null || owner === row.woo_id) {
+      usedSlugs.set(slug, row.woo_id);
+      continue;
+    }
+
+    const nextSlug = buildLegacySlug(slug, row.woo_id, 0);
+    console.warn(
+      `[woo-sync] duplicate incoming product slug "${slug}" for woo_id=${row.woo_id}; using "${nextSlug}"`,
+    );
+    row.slug = nextSlug;
+    usedSlugs.set(nextSlug, row.woo_id);
+  }
+  return Array.from(byWooId.values());
+}
+
+async function moveExistingSlugAside(supabase: any, existing: any, label: string): Promise<void> {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const nextSlug = buildLegacySlug(existing.slug, existing.woo_id ?? existing.id, attempt);
+    const { error } = await supabase
+      .from("products")
+      .update({ slug: nextSlug })
+      .eq("id", existing.id);
+
+    if (!error) {
+      console.warn(
+        `[woo-sync] resolved product slug collision (${label}): moved local woo_id=${existing.woo_id ?? "none"} from "${existing.slug}" to "${nextSlug}"`,
+      );
+      return;
+    }
+    if (!isDuplicateSlugError(error)) {
+      throw new Error(`product slug reconciliation (${label}): ${error.message}`);
+    }
+  }
+  throw new Error(`product slug reconciliation (${label}): could not move duplicate slug "${existing.slug}"`);
+}
+
+async function reconcileProductSlugs(supabase: any, rows: ProductRow[], label: string): Promise<void> {
+  const slugOwners = new Map<string, Set<number>>();
+  for (const row of rows) {
+    const slug = typeof row.slug === "string" ? row.slug.trim() : "";
+    if (!slug) continue;
+    if (!slugOwners.has(slug)) slugOwners.set(slug, new Set());
+    slugOwners.get(slug)!.add(row.woo_id);
+  }
+  const slugs = Array.from(slugOwners.keys());
+  if (slugs.length === 0) return;
+
+  const { data: existingRows, error } = await supabase
+    .from("products")
+    .select("id,woo_id,slug")
+    .in("slug", slugs);
+  if (error) throw new Error(`product slug lookup (${label}): ${error.message}`);
+
+  for (const existing of existingRows ?? []) {
+    const owners = slugOwners.get(existing.slug);
+    if (!owners || owners.has(Number(existing.woo_id))) continue;
+    await moveExistingSlugAside(supabase, existing, label);
+  }
+}
+
+async function upsertProductsWithSlugReconciliation(
+  supabase: any,
+  rows: ProductRow[],
+  label: string,
+): Promise<Set<number>> {
+  const productRows = dedupeProductRows(rows);
+  await reconcileProductSlugs(supabase, productRows, label);
+
+  const { error } = await supabase
+    .from("products")
+    .upsert(productRows, { onConflict: "woo_id" });
+  if (!error) return new Set(productRows.map((row) => row.woo_id));
+  if (!isDuplicateSlugError(error)) throw new Error(`product upsert (${label}): ${error.message}`);
+
+  console.warn(`[woo-sync] bulk product upsert hit slug collision (${label}); retrying row-by-row`);
+  const syncedWooIds = new Set<number>();
+  for (const row of productRows) {
+    try {
+      await reconcileProductSlugs(supabase, [row], label);
+      const { error: rowErr } = await supabase
+        .from("products")
+        .upsert(row, { onConflict: "woo_id" });
+      if (rowErr) throw rowErr;
+      syncedWooIds.add(row.woo_id);
+    } catch (rowError) {
+      console.warn(
+        `[woo-sync] skipped product woo_id=${row.woo_id} (${label}) after slug reconciliation failed:`,
+        (rowError as Error).message,
+      );
+    }
+  }
+  return syncedWooIds;
+}
+
 /**
  * Enrich a batch of Woo product rows with their variations (bounded
  * concurrency), upsert into `products`, then refresh the `product_variations`
@@ -287,15 +406,13 @@ async function processProductsBatch(
     return { row: mapProduct(p, catById, dict, variations), variations: variations ?? [] };
   });
 
-  const productRows = enriched.map((e) => e.row);
-  const { error: pErr } = await supabase
-    .from("products")
-    .upsert(productRows, { onConflict: "woo_id" });
-  if (pErr) throw new Error(`product upsert (${label}): ${pErr.message}`);
+  const productRows = enriched.map((e) => e.row as ProductRow);
+  const syncedWooIds = await upsertProductsWithSlugReconciliation(supabase, productRows, label);
+  const syncedEnriched = enriched.filter((e) => syncedWooIds.has(e.row.woo_id));
 
   let variationsSynced = 0;
   try {
-    const wooIdsWithVars = enriched
+    const wooIdsWithVars = syncedEnriched
       .filter((e) => e.variations.length > 0)
       .map((e) => e.row.woo_id);
     const productIdMap = new Map<number, string>();
@@ -312,7 +429,7 @@ async function processProductsBatch(
     };
     const variationRows: any[] = [];
     const wooParentIds: number[] = [];
-    for (const { row, variations } of enriched) {
+    for (const { row, variations } of syncedEnriched) {
       if (!variations || variations.length === 0) continue;
       wooParentIds.push(row.woo_id);
       const productId = productIdMap.get(row.woo_id) ?? null;
@@ -371,7 +488,7 @@ async function processProductsBatch(
     console.warn(`[woo-sync] variation sync error (${label}):`, (e as Error).message);
   }
 
-  return { productsSynced: productRows.length, variationsSynced };
+  return { productsSynced: syncedWooIds.size, variationsSynced };
 }
 
 function deriveFromVariations(variations: any[]) {
