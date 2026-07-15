@@ -1,53 +1,41 @@
-## Plan: reset checkout so customers pay on the Lovable frontend
+# Stop wasting credits on Woo polling
 
-We should not switch customers to the WooCommerce backend checkout. WooCommerce can remain the inventory/order system, while the frontend creates the Woo order in the background and collects payment on `partyplanetbrandon.com`.
+## What's currently burning credits
 
-### What I will reset
+Every one of these hits WooCommerce and/or an edge function on a timer, whether or not anything changed:
 
-1. **Remove the current fragile payment loop**
-   - Stop relying on the current nested/custom Stripe flow that creates a pending order first, then exposes a separate card form that can loop or fail unclearly.
-   - Keep customers on `/checkout` and never forward them to `backend.partyplanetbrandon.com` for payment.
+**Server-side cron jobs (biggest cost)**
+- `woo-sync-runner-15m` — every 15 min, pulls modified products from Woo
+- `woo-sync-runner-fallback` — every 15 min, same thing (redundant safety net)
+- `parity-check-hourly` — every hour, compares DB vs Woo counts
+- `woo-nightly-reconcile` — 3:15am daily, full reconcile
+- `process-woo-finalization` — every 20s, drains local order queue (not a Woo poll — keep)
 
-2. **Use Stripe’s hosted on-page Embedded Checkout instead of the custom card form**
-   - This still appears directly on your Lovable frontend.
-   - It is more reliable than our custom `PaymentElement` handling because Stripe owns the full payment UI, validation, bank verification, wallet support, and retry behavior inside the page.
-   - The customer stays on `partyplanetbrandon.com`; no backend Woo checkout redirect.
+**Browser polls (fires for every visitor, every tab)**
+- `useDbProducts.ts` — `setInterval(bump, 30_000)` re-queries product list every 30s
+- `useProductVariations.ts` — `setInterval(refresh, 30_000)` re-queries variations every 30s per PDP
 
-3. **Make one clean checkout session function**
-   - Create or replace the payment setup function so it:
-     - validates the cart,
-     - creates the pending WooCommerce order for inventory/order tracking,
-     - creates a Stripe Embedded Checkout session for the exact Woo order total,
-     - returns a `clientSecret` to the frontend.
-   - Store `woo_order_id`, order number, fulfillment method, and customer/order metadata on the Stripe session/payment so webhooks and order finalization can reliably match payment to Woo.
+The `woo-webhook` edge function already exists and is wired up to receive Woo product/order events, so the constant polling is redundant.
 
-4. **Keep WooCommerce as the backend inventory/order source**
-   - Woo still handles product IDs, variations, stock checks, coupons, tax/order totals, and final order status.
-   - The customer never sees Woo’s checkout domain.
+## Plan
 
-5. **Finalize orders through the existing backend worker/webhook safety net**
-   - When payment succeeds, the customer lands on the Lovable order confirmation page.
-   - The existing finalization worker/webhook updates the Woo order to paid/processing.
-   - If Woo is slow, the customer still gets a clear confirmation while backend retries finish the Woo update.
+1. **Disable the redundant Woo polling crons** — turn off jobs `7` (woo-sync-runner-15m) and `54` (woo-sync-runner-fallback) and `49` (parity-check-hourly). Keep `47` (nightly reconcile at 3:15am) as a once-a-day safety net in case a webhook is missed. Keep `66`/`68` (order-finalization queue drain) — that's local queue processing, not a Woo poll.
+2. **Remove the 30-second browser polls** in `src/lib/woo/useDbProducts.ts` and `src/lib/woo/useProductVariations.ts`. Data still refreshes via:
+   - the existing `storefront:invalidate` window event (fired by realtime + webhook),
+   - the Supabase realtime subscription in `StorefrontRealtime`,
+   - a one-time fetch when the component mounts or the tab regains focus.
+3. **Add a visibility/focus refetch** so returning to a tab pulls fresh data once, instead of every 30s while idle. Cheap and covers the "user left tab open for an hour" case.
+4. **Verify webhook coverage** by listing registered Woo webhooks via `woo-webhooks-manage` and confirming `product.created/updated/deleted` and `order.created/updated` are all active on the live store. If any are missing, re-register them so the site truly updates from Woo push events.
 
-6. **Improve customer-facing error handling**
-   - Replace generic payment errors with clear messages:
-     - payment setup failed,
-     - card declined,
-     - payment incomplete,
-     - Woo order could not be created,
-     - payment completed but order sync is pending.
-   - Add a visible order number/reference whenever one exists so the store can help the customer quickly.
+## Result
 
-7. **Verify the actual flow before calling it done**
-   - Run a browser test through cart → checkout → embedded payment render.
-   - Confirm there is no navigation to `backend.partyplanetbrandon.com`.
-   - Confirm the payment UI loads on the Lovable frontend and the return URL points to `/order-confirmation`.
+- No more 15-min or hourly Woo pulls.
+- No more per-visitor 30-second background queries.
+- Product/order changes still appear in near real time via the Woo → `woo-webhook` → DB → realtime → UI path.
+- One nightly reconcile remains as a belt-and-suspenders sweep for anything a webhook may have dropped.
 
-### Technical notes
+## Technical details
 
-- Replace custom `StripePaymentForm` usage with Stripe Embedded Checkout: `EmbeddedCheckoutProvider` + `EmbeddedCheckout`.
-- Keep using the managed Stripe gateway utility in backend functions; do not add direct Stripe secret keys.
-- Update `create-pending-order` or introduce a cleaner replacement function if needed, but keep the Woo order creation and Stripe checkout session setup in one server-side call.
-- Ensure payment-related function config keeps `verify_jwt = false` so checkout works for guest customers and CORS preflight does not block payment.
-- Leave product browsing and inventory sync untouched.
+- Cron changes will be a migration using `cron.alter_job(job_id, active := false)` for jobs 7, 49, 54.
+- Client hooks: delete the `setInterval` + `clearInterval` blocks; add `visibilitychange`/`focus` listener that calls the existing `bump`/`refresh` function once when the tab becomes visible again (debounced to at most once per 60s).
+- No changes to `woo-webhook`, order processing, checkout, or Stripe flows.
