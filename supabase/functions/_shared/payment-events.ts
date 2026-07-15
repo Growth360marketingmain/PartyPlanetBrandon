@@ -35,9 +35,15 @@ function reasonFor(obj: any, fallback: string): string {
   );
 }
 
+function paymentReference(obj: any): string | undefined {
+  if (typeof obj?.payment_intent === 'string') return obj.payment_intent;
+  if (typeof obj?.payment_intent?.id === 'string') return obj.payment_intent.id;
+  return String(obj?.id ?? '') || undefined;
+}
+
 export function mapStripeEventToWooOutcome(event: StripeEventShape): MappedOutcome {
   const obj = event.data?.object ?? {};
-  const ref = String(obj?.id ?? obj?.payment_intent ?? '') || undefined;
+  const ref = paymentReference(obj);
 
   switch (event.type) {
     case 'transaction.completed':

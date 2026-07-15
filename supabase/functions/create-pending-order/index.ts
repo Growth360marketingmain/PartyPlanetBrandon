@@ -48,6 +48,10 @@ function appendParam(url: string, key: string, value: string) {
   return `${url}${url.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}`;
 }
 
+function appendCheckoutSessionPlaceholder(url: string) {
+  return `${url}${url.includes("?") ? "&" : "?"}session_id={CHECKOUT_SESSION_ID}`;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -238,22 +242,47 @@ Deno.serve(async (req) => {
       const amount = dollarsToCents(order.total);
       if (amount < 50) return json({ error: "Order total too low for payment" }, 400);
 
-      const returnUrlWithOrder = appendParam(body.payment.returnUrl, "woo", String(order.id));
+      const returnUrlWithOrder = appendCheckoutSessionPlaceholder(
+        appendParam(
+          appendParam(body.payment.returnUrl, "woo", String(order.id)),
+          "env",
+          body.payment.environment,
+        ),
+      );
       const stripe = createStripeClient(body.payment.environment);
-      const intent = await stripe.paymentIntents.create({
-        amount,
-        currency: String(order.currency ?? "USD").toLowerCase(),
-        ...(body.contact.email && { receipt_email: body.contact.email }),
-        description: `Party Planet order #${orderNumber}`,
-        payment_method_types: ["card"],
-        metadata: {
-          woo_order_id: String(order.id),
-          order_number: orderNumber,
-          fulfillment: body.fulfillment,
+      const orderDescription = `Party Planet order #${orderNumber}`;
+      const paymentMetadata = {
+        woo_order_id: String(order.id),
+        order_number: orderNumber,
+        fulfillment: body.fulfillment,
+      };
+      const session = await stripe.checkout.sessions.create({
+        line_items: [
+          {
+            price_data: {
+              currency: String(order.currency ?? "USD").toLowerCase(),
+              product_data: { name: orderDescription },
+              unit_amount: amount,
+            },
+            quantity: 1,
+          },
+        ],
+        mode: "payment",
+        ui_mode: "embedded_page",
+        return_url: returnUrlWithOrder,
+        ...(body.contact.email && { customer_email: body.contact.email }),
+        payment_intent_data: {
+          description: orderDescription,
+          ...(body.contact.email && { receipt_email: body.contact.email }),
+          metadata: paymentMetadata,
         },
-      });
+        metadata: {
+          ...paymentMetadata,
+          checkout_source: "lovable_frontend",
+        },
+      } as any);
 
-      paymentClientSecret = intent.client_secret ?? null;
+      paymentClientSecret = session.client_secret ?? null;
       paymentReturnUrl = returnUrlWithOrder;
     }
 
