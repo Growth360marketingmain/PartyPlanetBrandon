@@ -1,6 +1,6 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { type StripeEnv } from "../_shared/stripe.ts";
+import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
 
 function json(payload: unknown, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -11,7 +11,8 @@ function json(payload: unknown, status = 200) {
 
 type Body = {
   orderId: number | string;
-  paymentIntentId: string;
+  paymentIntentId?: string;
+  checkoutSessionId?: string;
   environment: StripeEnv;
   retryAfterSeconds?: number;
 };
@@ -23,13 +24,28 @@ Deno.serve(async (req) => {
   try {
     const body = (await req.json()) as Body;
     const orderId = Number(body?.orderId);
-    const piId = String(body?.paymentIntentId ?? "");
+    let piId = String(body?.paymentIntentId ?? "");
+    const sessionId = String(body?.checkoutSessionId ?? "");
     const env = body?.environment;
     const retryAfterSeconds = Math.max(0, Math.min(300, Number(body?.retryAfterSeconds ?? 0) || 0));
 
     if (!Number.isFinite(orderId) || orderId <= 0) return json({ error: "Invalid orderId" }, 400);
-    if (!piId.startsWith("pi_")) return json({ error: "Invalid paymentIntentId" }, 400);
     if (env !== "sandbox" && env !== "live") return json({ error: "Invalid environment" }, 400);
+    if (!piId && sessionId.startsWith("cs_")) {
+      const stripe = createStripeClient(env);
+      const session = await stripe.checkout.sessions.retrieve(sessionId);
+      const sessionOrderId = String(session.metadata?.woo_order_id ?? "");
+      if (sessionOrderId && Number(sessionOrderId) !== orderId) {
+        return json({ error: "Session does not match order" }, 400);
+      }
+      piId = typeof session.payment_intent === "string"
+        ? session.payment_intent
+        : session.payment_intent?.id ?? "";
+      if (session.payment_status && session.payment_status !== "paid") {
+        return json({ ok: true, queued: false, paymentStatus: session.payment_status });
+      }
+    }
+    if (!piId.startsWith("pi_")) return json({ error: "Invalid paymentIntentId" }, 400);
 
     // Fast path: enqueue and return. All Woo work happens in
     // process-woo-finalization (background worker + cron safety net).

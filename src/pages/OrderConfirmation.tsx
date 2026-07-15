@@ -7,6 +7,7 @@ import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import EmptyState from "@/components/shop/EmptyState";
 import { readLastOrder, type StoredOrder } from "@/lib/woo/order-confirmation";
 import { useCart } from "@/lib/woo";
+import { supabase } from "@/integrations/supabase/client";
 
 const OrderConfirmation = () => {
   const [params] = useSearchParams();
@@ -39,6 +40,21 @@ const OrderConfirmation = () => {
 
   const ref = params.get("ref") ?? order?.reference ?? "";
   const wooOrderId = params.get("woo") ?? params.get("order_id") ?? params.get("order") ?? "";
+  const checkoutSessionId = params.get("session_id") ?? "";
+  const paymentEnv = params.get("env") ?? "";
+
+  useEffect(() => {
+    if (!wooOrderId || !checkoutSessionId.startsWith("cs_") || (paymentEnv !== "sandbox" && paymentEnv !== "live")) {
+      return;
+    }
+    supabase.functions.invoke("confirm-order-payment", {
+      body: {
+        orderId: wooOrderId,
+        checkoutSessionId,
+        environment: paymentEnv,
+      },
+    }).catch((e) => console.error("[order-confirmation] payment sync kick failed", e));
+  }, [wooOrderId, checkoutSessionId, paymentEnv]);
 
   const isPickup = order?.fulfillment === "pickup";
   const fulfillmentLine = useMemo(() => {

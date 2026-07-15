@@ -36,6 +36,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { saveLastOrder } from "@/lib/woo/order-confirmation";
 import ShippingRatesPicker, { type ShippoRate } from "@/components/checkout/ShippingRatesPicker";
 import StripePaymentForm from "@/components/checkout/StripePaymentForm";
+import PaymentTestModeBanner from "@/components/PaymentTestModeBanner";
 import { getStripeEnvironment, isPaymentsConfigured, type StripeEnv } from "@/lib/stripe";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -295,7 +296,7 @@ const Checkout = () => {
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   // On-site Stripe payment state. Populated after `create-pending-order`
-  // returns a Woo order id + Stripe PaymentIntent client secret; when set,
+  // returns a Woo order id + Stripe Embedded Checkout client secret; when set,
   // the payment form takes over the summary column.
   const [paymentState, setPaymentState] = useState<{
     orderId: number;
@@ -917,7 +918,9 @@ const Checkout = () => {
       setSubmitError(
         err instanceof CheckoutSetupTimeoutError
           ? "Setting up payment took too long. Please check your connection and try again — your card has not been charged."
-          : "We couldn't start payment. Please try again or call the store at (813) 689-5522.",
+          : err instanceof Error && err.message
+            ? `We couldn't start payment: ${err.message}`
+            : "We couldn't start payment. Please try again or call the store at (813) 689-5522.",
       );
       setSubmitting(false);
     }
@@ -927,6 +930,7 @@ const Checkout = () => {
 
   return (
     <div className="min-h-dvh w-full overflow-x-hidden bg-background">
+      <PaymentTestModeBanner />
       <Header />
       <main>
         <div className="mx-auto w-full max-w-[1200px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-9 pb-16">
