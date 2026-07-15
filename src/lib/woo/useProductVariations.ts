@@ -37,18 +37,26 @@ export function useProductVariations(productId: string | number | undefined): Va
     }
     const key = String(productId);
     let cancelled = false;
+    // Track whether we've completed at least one fetch for this productId.
+    // Background refreshes (30s poll, realtime invalidations) must NOT flip
+    // `loading` back to true — that made the variant skeleton flash every
+    // few seconds on every PDP, causing the layout to jump up and down.
+    let hasLoaded = false;
     const load = async (useCache: boolean) => {
       if (useCache) {
         const cached = CACHE.get(key);
         if (cached) {
           setState({ ...cached, loading: false, error: null });
+          hasLoaded = true;
           return;
         }
       }
       setState((s) => ({
         attributes: s.attributes,
         variations: s.variations,
-        loading: s.variations.length === 0,
+        // Only show the skeleton on the very first load. After that, keep the
+        // last-known data visible while we refetch in the background.
+        loading: !hasLoaded,
         error: null,
       }));
       try {
@@ -67,9 +75,11 @@ export function useProductVariations(productId: string | number | undefined): Va
         };
         CACHE.set(key, next);
         setState({ ...next, loading: false, error: data?.error ?? null });
+        hasLoaded = true;
       } catch (err) {
         if (cancelled) return;
         setState((s) => ({ attributes: s.attributes, variations: s.variations, loading: false, error: err instanceof Error ? err.message : "Failed" }));
+        hasLoaded = true;
       }
     };
     load(true);
