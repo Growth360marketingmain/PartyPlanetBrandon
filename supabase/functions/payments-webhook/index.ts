@@ -48,6 +48,19 @@ async function applyOutcome(
     console.error(`[payments-webhook] Woo update failed ${res.status}: ${body}`);
     throw new Error(`Woo update failed: ${res.status}`);
   }
+  // Mirror status change back to the local orders table so the customer
+  // confirmation page reflects it without polling Woo. Best-effort.
+  try {
+    await supa()
+      .from("orders")
+      .update({
+        status: outcome.targetStatus,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("woo_order_id", orderId);
+  } catch (e) {
+    console.error("[payments-webhook] local orders mirror update failed", e);
+  }
   return { from: fromStatus, to: outcome.targetStatus };
 }
 
