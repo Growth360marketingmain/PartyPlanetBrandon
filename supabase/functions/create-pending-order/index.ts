@@ -269,6 +269,10 @@ Deno.serve(async (req) => {
         ],
         mode: "payment",
         ui_mode: "embedded_page",
+        // Card only — Apple Pay & Google Pay are wallet variants of `card`
+        // and surface automatically on supported browsers/devices. This
+        // hides Link, Cash App, Klarna, Afterpay, ACH, etc.
+        payment_method_types: ["card"],
         return_url: returnUrlWithOrder,
         ...(body.contact.email && { customer_email: body.contact.email }),
         payment_intent_data: {
