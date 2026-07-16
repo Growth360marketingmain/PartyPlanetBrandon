@@ -1,41 +1,44 @@
-# Stop wasting credits on Woo polling
 
-## What's currently burning credits
+## 1. Helium clarity for latex bag products
 
-Every one of these hits WooCommerce and/or an edge function on a timer, whether or not anything changed:
+**Banner** — a slim sage/amber strip that appears on:
+- The latex category/shop pages (any route with category = `latex`)
+- Every latex-bag PDP
 
-**Server-side cron jobs (biggest cost)**
-- `woo-sync-runner-15m` — every 15 min, pulls modified products from Woo
-- `woo-sync-runner-fallback` — every 15 min, same thing (redundant safety net)
-- `parity-check-hourly` — every hour, compares DB vs Woo counts
-- `woo-nightly-reconcile` — 3:15am daily, full reconcile
-- `process-woo-finalization` — every 20s, drains local order queue (not a Woo poll — keep)
+Copy:
+> **Bags ship flat — helium not included.** Need them inflated for pickup? **Shop Balloon Bouquets →**
 
-**Browser polls (fires for every visitor, every tab)**
-- `useDbProducts.ts` — `setInterval(bump, 30_000)` re-queries product list every 30s
-- `useProductVariations.ts` — `setInterval(refresh, 30_000)` re-queries variations every 30s per PDP
+Clicking the link navigates to `/shop/bouquets`. Dismissible per-session so it doesn't nag repeat visitors.
 
-The `woo-webhook` edge function already exists and is wired up to receive Woo product/order events, so the constant polling is redundant.
+**Description note** — appended automatically (not stored in Woo) to the rendered description of every latex-bag / bulk professional-grade latex product on the PDP:
 
-## Plan
+> Helium not included. Latex balloons ship flat in the bag. For inflated balloons ready for pickup, shop our Balloon Bouquets.
 
-1. **Disable the redundant Woo polling crons** — turn off jobs `7` (woo-sync-runner-15m) and `54` (woo-sync-runner-fallback) and `49` (parity-check-hourly). Keep `47` (nightly reconcile at 3:15am) as a once-a-day safety net in case a webhook is missed. Keep `66`/`68` (order-finalization queue drain) — that's local queue processing, not a Woo poll.
-2. **Remove the 30-second browser polls** in `src/lib/woo/useDbProducts.ts` and `src/lib/woo/useProductVariations.ts`. Data still refreshes via:
-   - the existing `storefront:invalidate` window event (fired by realtime + webhook),
-   - the Supabase realtime subscription in `StorefrontRealtime`,
-   - a one-time fetch when the component mounts or the tab regains focus.
-3. **Add a visibility/focus refetch** so returning to a tab pulls fresh data once, instead of every 30s while idle. Cheap and covers the "user left tab open for an hour" case.
-4. **Verify webhook coverage** by listing registered Woo webhooks via `woo-webhooks-manage` and confirming `product.created/updated/deleted` and `order.created/updated` are all active on the live store. If any are missing, re-register them so the site truly updates from Woo push events.
+Detection reuses the existing `getProductProfile` / balloon-kind helpers already used in `ProductTabs.tsx` so we don't hand-list SKUs.
 
-## Result
+## 2. Hide the "Party City" Google review
 
-- No more 15-min or hourly Woo pulls.
-- No more per-visitor 30-second background queries.
-- Product/order changes still appear in near real time via the Woo → `woo-webhook` → DB → realtime → UI path.
-- One nightly reconcile remains as a belt-and-suspenders sweep for anything a webhook may have dropped.
+The middle review is pulled live from your Google Business Profile via the `google-reviews` edge function — we can't edit the actual Google review from the site. What we'll do:
 
-## Technical details
+- Add a text-based blocklist filter in `supabase/functions/google-reviews/index.ts` and the `useGoogleReviews` hook that drops any review whose text matches `party city` (case-insensitive).
+- The next review in the queue slides up into the middle slot automatically.
+- Clear the client cache key (`pp-google-reviews-v2`) by bumping it to `v3` so users see the fix immediately.
 
-- Cron changes will be a migration using `cron.alter_job(job_id, active := false)` for jobs 7, 49, 54.
-- Client hooks: delete the `setInterval` + `clearInterval` blocks; add `visibilitychange`/`focus` listener that calls the existing `bump`/`refresh` function once when the tab becomes visible again (debounced to at most once per 60s).
-- No changes to `woo-webhook`, order processing, checkout, or Stripe flows.
+Recommended follow-up (outside this plan): reply to the review on Google and politely ask them to correct the store name.
+
+## 3. "Weights sold separately" note on helium latex products
+
+Append the following line to the rendered PDP description of every helium-inflated latex product (single balloon, half-dozen, dozen deals, and any other pre-inflated latex SKU):
+
+> Balloon weights are sold separately.
+
+Detection: latex product + inflated/helium-filled indicator (same profile helpers used elsewhere for the "inflated = pickup only" logic). No Woo edits needed — appended at render time so future Woo syncs won't overwrite it.
+
+---
+
+### Technical notes
+
+- **New component**: `src/components/shop/HeliumNotIncludedBanner.tsx` — dismissible strip using existing sage tokens, `sessionStorage` for dismissal. Mounted in `Shop.tsx` (when the active category is latex) and in `Product.tsx` (when the product is a latex bag).
+- **PDP description append**: extend `ProductTabs.tsx` description block with two conditional lines derived from `getProductProfile(product)` — no new data model.
+- **Review filter**: single `BLOCKED_PATTERNS = [/party city/i]` array applied in both the edge function response builder and the client hook (defense in depth against stale caches). Bump `CACHE_KEY` in `useGoogleReviews.ts`.
+- **No backend schema, cart, checkout, pricing, or Woo sync changes.** Purely presentational.

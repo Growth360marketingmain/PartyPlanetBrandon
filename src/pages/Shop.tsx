@@ -30,6 +30,7 @@ import ShopToolbar, {
 } from "@/components/shop/ShopToolbar";
 import ShopProductCard from "@/components/shop/ShopProductCard";
 import TrustStrip from "@/components/shop/TrustStrip";
+import HeliumNotIncludedBanner from "@/components/shop/HeliumNotIncludedBanner";
 
 const VIEW_STORAGE_KEY = "pp-shop-view";
 
@@ -374,6 +375,7 @@ const Shop = () => {
       />
       <MobileAnnouncementBar />
       <Header />
+      {activePath.some((s) => /latex/i.test(s)) && <HeliumNotIncludedBanner />}
       <main>
         {/* Header: title + breadcrumb + top category grid */}
         <section className="w-full border-b border-foreground/10 bg-background">

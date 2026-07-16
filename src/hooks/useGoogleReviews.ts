@@ -14,8 +14,18 @@ const FALLBACK: GoogleReviewsData = {
   reviews: fallbackReviews.map((r) => ({ ...r, photoUrl: null, profileUrl: null })),
 };
 
-const CACHE_KEY = "pp-google-reviews-v2";
+const CACHE_KEY = "pp-google-reviews-v3";
 const CACHE_TTL = 1000 * 60 * 60; // 1 hour client cache
+
+// Client-side defense in depth: even if a stale server cache slips through,
+// drop any review mentioning a blocked term (e.g. wrong company name).
+const BLOCKED_PATTERNS: RegExp[] = [/party\s*city/i];
+const isBlocked = (text: string) => BLOCKED_PATTERNS.some((re) => re.test(text));
+
+const scrub = (payload: GoogleReviewsData): GoogleReviewsData => ({
+  ...payload,
+  reviews: (payload.reviews ?? []).filter((r) => !isBlocked(r.text ?? "")),
+});
 
 export function useGoogleReviews(): GoogleReviewsData {
   const [data, setData] = useState<GoogleReviewsData>(() => {
@@ -25,11 +35,11 @@ export function useGoogleReviews(): GoogleReviewsData {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Date.now() - parsed.at < CACHE_TTL && parsed.payload?.reviews?.length) {
-          return parsed.payload as GoogleReviewsData;
+          return scrub(parsed.payload as GoogleReviewsData);
         }
       }
     } catch {}
-    return FALLBACK;
+    return scrub(FALLBACK);
   });
 
   useEffect(() => {
@@ -38,9 +48,10 @@ export function useGoogleReviews(): GoogleReviewsData {
       try {
         const { data: res, error } = await supabase.functions.invoke("google-reviews");
         if (cancelled || error || !res?.reviews?.length) return;
-        setData(res as GoogleReviewsData);
+        const clean = scrub(res as GoogleReviewsData);
+        setData(clean);
         try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), payload: res }));
+          localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), payload: clean }));
         } catch {}
       } catch {}
     })();
