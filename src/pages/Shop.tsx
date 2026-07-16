@@ -30,6 +30,7 @@ import ShopToolbar, {
 } from "@/components/shop/ShopToolbar";
 import ShopProductCard from "@/components/shop/ShopProductCard";
 import TrustStrip from "@/components/shop/TrustStrip";
+import HeliumNotIncludedBanner from "@/components/shop/HeliumNotIncludedBanner";
 
 const VIEW_STORAGE_KEY = "pp-shop-view";
 
