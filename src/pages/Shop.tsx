@@ -375,6 +375,7 @@ const Shop = () => {
       />
       <MobileAnnouncementBar />
       <Header />
+      {activePath.some((s) => /latex/i.test(s)) && <HeliumNotIncludedBanner />}
       <main>
         {/* Header: title + breadcrumb + top category grid */}
         <section className="w-full border-b border-foreground/10 bg-background">
