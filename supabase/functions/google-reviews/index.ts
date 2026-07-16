@@ -3,6 +3,13 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 const PLACE_ID = 'ChIJMzmWV7vNwogRoC37byGXXLs'
 const API_KEY = Deno.env.get('GOOGLE_API_KEY') ?? ''
 
+// Reviews whose text matches any of these patterns are hidden from the site
+// (e.g. mistakenly naming a competitor). We can't edit the actual Google
+// review from here — reply on Google to ask the customer to correct it.
+const BLOCKED_PATTERNS: RegExp[] = [/party\s*city/i]
+
+const isBlocked = (text: string) => BLOCKED_PATTERNS.some((re) => re.test(text))
+
 type Cached = { at: number; payload: unknown }
 let cache: Cached | null = null
 const TTL_MS = 1000 * 60 * 60 * 6 // 6 hours
@@ -65,7 +72,10 @@ Deno.serve(async (req) => {
           `https://www.google.com/maps/place/?q=place_id:${PLACE_ID}`,
       },
       reviews: (data.reviews ?? [])
-        .filter((r) => (r.text?.text ?? r.originalText?.text ?? '').length > 0)
+        .filter((r) => {
+          const t = r.text?.text ?? r.originalText?.text ?? ''
+          return t.length > 0 && !isBlocked(t)
+        })
         .map((r) => {
           const name = r.authorAttribution?.displayName ?? 'Google user'
           return {
