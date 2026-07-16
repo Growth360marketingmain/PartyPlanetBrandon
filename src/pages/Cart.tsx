@@ -24,7 +24,8 @@ const Cart = () => {
   const navigate = useNavigate();
   const { items, subtotal, updateQuantity, removeItem, count } = useCart();
   const { method, zip, deliveryEligible } = useFulfillment();
-  const live = useLiveStock(items.map((i) => Number(i.productId)).filter(Number.isFinite));
+  // Realtime stock is limited to PDPs; cart uses cached stock values.
+  const live = useLiveStock([]);
   const upsells = useUpsellProducts(items, 8);
   const fee = method === "delivery" && deliveryEligible ? DELIVERY_FEE : 0;
 
