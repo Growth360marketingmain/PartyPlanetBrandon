@@ -93,6 +93,113 @@ async function sendPaymentFailedEmail(orderId: number, piId: string, reason: str
   }
 }
 
+// Sends order-confirmation to the customer and new-order-owner to OWNER_EMAIL
+// when Stripe finalizes an order. Mirrors the payload built by woo-webhook so
+// the shared idempotency keys guarantee exactly one send per order across
+// both code paths.
+async function sendOrderPlacedEmails(orderId: number) {
+  try {
+    const order = await fetchWooOrder(orderId);
+    if (!order) return;
+    const email: string | undefined = order?.billing?.email ?? undefined;
+    if (!email) return;
+    const orderNumber = String(order?.number ?? orderId);
+    const firstName = String(order?.billing?.first_name ?? "").trim() || undefined;
+    const fullName = [order?.billing?.first_name, order?.billing?.last_name]
+      .filter(Boolean).join(" ") || undefined;
+
+    const getMeta = (k: string) =>
+      Array.isArray(order?.meta_data)
+        ? (order.meta_data.find((m: any) => m?.key === k)?.value ?? null)
+        : null;
+
+    const items = (Array.isArray(order?.line_items) ? order.line_items : []).map((li: any) => {
+      const qty = Number(li?.quantity) || 0;
+      const lineTotal = Number(li?.total) || 0;
+      const unit = qty > 0 ? lineTotal / qty : Number(li?.price) || 0;
+      const variantSummary = Array.isArray(li?.meta_data)
+        ? li.meta_data
+            .filter((m: any) =>
+              m?.key &&
+              !String(m.key).startsWith("_") &&
+              m?.display_value != null &&
+              String(m.display_value).length < 120)
+            .map((m: any) => `${m.display_key ?? m.key}: ${m.display_value}`)
+            .join(" · ")
+        : undefined;
+      return {
+        name: String(li?.name ?? "Item"),
+        quantity: qty,
+        price: unit,
+        variantSummary: variantSummary || undefined,
+      };
+    });
+
+    const s = order?.shipping ?? {};
+    const shippingAddress = [
+      [s.address_1, s.address_2].filter(Boolean).join(" "),
+      [s.city, s.state, s.postcode].filter(Boolean).join(", "),
+      s.country,
+    ].filter((l) => l && String(l).trim().length > 0).join(" · ") || undefined;
+
+    const fulfillment = getMeta("pp_fulfillment");
+    const pickupDate = getMeta("pp_pickup_date");
+    const pickupTime = getMeta("pp_pickup_time");
+    const deliveryDate = getMeta("pp_delivery_date");
+    const deliveryTime = getMeta("pp_delivery_time");
+
+    const total = Number(order?.total ?? 0);
+    const subtotal = Number(order?.total ?? 0) - Number(order?.total_tax ?? 0)
+      - Number(order?.shipping_total ?? 0) + Number(order?.discount_total ?? 0);
+
+    const commonOrder = {
+      orderNumber,
+      fulfillment: fulfillment ? String(fulfillment) : undefined,
+      items,
+      subtotal,
+      discount: Number(order?.discount_total ?? 0),
+      shipping: Number(order?.shipping_total ?? 0),
+      tax: Number(order?.total_tax ?? 0),
+      total,
+      pickupDate: pickupDate ? String(pickupDate) : undefined,
+      pickupTime: pickupTime ? String(pickupTime) : undefined,
+      deliveryDate: deliveryDate ? String(deliveryDate) : undefined,
+      deliveryTime: deliveryTime ? String(deliveryTime) : undefined,
+      shippingAddress,
+    };
+
+    const client = sb();
+    await client.functions.invoke("send-transactional-email", {
+      body: {
+        templateName: "order-confirmation",
+        recipientEmail: email,
+        idempotencyKey: `order-confirmation-${orderId}`,
+        templateData: { ...commonOrder, customerName: firstName },
+      },
+    });
+
+    const owner = Deno.env.get("OWNER_EMAIL");
+    if (owner) {
+      await client.functions.invoke("send-transactional-email", {
+        body: {
+          templateName: "new-order-owner",
+          recipientEmail: owner,
+          idempotencyKey: `new-order-owner-${orderId}`,
+          templateData: {
+            ...commonOrder,
+            customerName: fullName,
+            customerEmail: email,
+            customerPhone: order?.billing?.phone ?? undefined,
+            notes: order?.customer_note || undefined,
+          },
+        },
+      });
+    }
+  } catch (e) {
+    console.error("[process-woo-finalization] order-placed email send threw", e);
+  }
+}
+
 async function processJob(job: any) {
   const orderId = Number(job.order_id);
   const piId = String(job.payment_intent_id);
@@ -132,6 +239,7 @@ async function processJob(job: any) {
       transaction_id: piId,
       meta_data: [{ key: "_pp_stripe_payment_ref", value: piId }],
     });
+    sendOrderPlacedEmails(orderId).catch(() => {});
     return "paid";
   }
 
