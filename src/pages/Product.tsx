@@ -30,6 +30,8 @@ import {
   useDbProductBySlug,
 } from "@/lib/woo";
 import { useLiveStock, isMylarBalloon, inflationTierForSize, inflationFeeForSize, INFLATION_TIER_LABEL } from "@/lib/woo";
+import { isLatexBagProduct } from "@/lib/woo";
+import HeliumNotIncludedBanner from "@/components/shop/HeliumNotIncludedBanner";
 import { useFulfillment } from "@/lib/woo";
 import InflationSelector, { type InflationChoice } from "@/components/shop/pdp/InflationSelector";
 import StockBadge from "@/components/shop/StockBadge";
