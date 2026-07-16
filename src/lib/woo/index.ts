@@ -39,3 +39,8 @@ export {
   INFLATION_TIER_LABEL,
   type InflationTier,
 } from "./mylar";
+export {
+  isLatexBalloon,
+  isLatexBagProduct,
+  isHeliumFilledLatex,
+} from "./latex";
