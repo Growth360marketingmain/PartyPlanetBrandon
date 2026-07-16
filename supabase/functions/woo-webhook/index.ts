@@ -643,13 +643,16 @@ Deno.serve(async (req) => {
             ...commonOrder,
             customerName: custName,
           }, `order-confirmation-${orderId}`);
-          await sendEmail("new-order-owner", "owner@internal.local", {
-            ...commonOrder,
-            customerName: row.customer_name ?? undefined,
-            customerEmail: customerEmail ?? undefined,
-            customerPhone,
-            notes,
-          }, `new-order-owner-${orderId}`);
+          const ownerEmail = Deno.env.get("OWNER_EMAIL");
+          if (ownerEmail) {
+            await sendEmail("new-order-owner", ownerEmail, {
+              ...commonOrder,
+              customerName: row.customer_name ?? undefined,
+              customerEmail: customerEmail ?? undefined,
+              customerPhone,
+              notes,
+            }, `new-order-owner-${orderId}`);
+          }
         }
 
         // Status transitions
