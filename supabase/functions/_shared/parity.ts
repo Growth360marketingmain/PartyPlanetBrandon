@@ -80,12 +80,7 @@ export async function fetchAllWooProducts(perPage = 100): Promise<WooLite[]> {
       _fields: "id,status,catalog_visibility,stock_status,categories",
     });
     const { url, headers } = wooRequest("products", qs);
-    const res = await fetch(url, { headers });
-    if (!res.ok) {
-      const text = await res.text();
-      throw new Error(`Woo products page ${page} ${res.status}: ${text.slice(0, 300)}`);
-    }
-    const rows = (await res.json()) as WooLite[];
+    const rows = await fetchPageWithRetry(url, headers, page);
     if (!Array.isArray(rows) || rows.length === 0) break;
     for (const r of rows) {
       if (typeof r.id === "number" && !seen.has(r.id)) {
@@ -95,6 +90,54 @@ export async function fetchAllWooProducts(perPage = 100): Promise<WooLite[]> {
     }
   }
   return out;
+}
+
+// Woo's REST API on partyplanetbrandon.com regularly returns 503 / connection
+// termination on deep pages. Retry each page with a short per-attempt timeout
+// and exponential backoff so one flaky page doesn't abort the whole parity
+// check. Only truly persistent failures propagate.
+async function fetchPageWithRetry(
+  url: string,
+  headers: Record<string, string>,
+  page: number,
+  maxAttempts = 4,
+  perAttemptTimeoutMs = 20_000,
+): Promise<WooLite[]> {
+  let lastErr: unknown = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), perAttemptTimeoutMs);
+    try {
+      const res = await fetch(url, { headers, signal: controller.signal });
+      if (res.ok) {
+        return (await res.json()) as WooLite[];
+      }
+      const text = await res.text().catch(() => "");
+      // Retry on transient upstream errors; fail fast on 4xx.
+      if (res.status >= 500 && res.status < 600) {
+        lastErr = new Error(
+          `Woo products page ${page} ${res.status}: ${text.slice(0, 200)}`,
+        );
+      } else {
+        throw new Error(
+          `Woo products page ${page} ${res.status}: ${text.slice(0, 300)}`,
+        );
+      }
+    } catch (e) {
+      lastErr = e;
+    } finally {
+      clearTimeout(timer);
+    }
+    if (attempt < maxAttempts) {
+      const backoff = 500 * 2 ** (attempt - 1) + Math.floor(Math.random() * 250);
+      await new Promise((r) => setTimeout(r, backoff));
+    }
+  }
+  throw new Error(
+    `Woo products page ${page} failed after ${maxAttempts} attempts: ${
+      (lastErr as Error)?.message ?? "unknown"
+    }`,
+  );
 }
 
 /**
