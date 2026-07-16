@@ -1,5 +1,6 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Product } from "@/lib/woo";
+import { isLatexBagProduct, isHeliumFilledLatex } from "@/lib/woo";
 import SpecTable from "./SpecTable";
 import ReviewsSection from "./ReviewsSection";
 import { getKeyBenefits, getProductProfile } from "./derived";
@@ -12,6 +13,8 @@ export const ProductTabs = ({ product }: { product: Product }) => {
   const benefits = getKeyBenefits(product);
   const profile = getProductProfile(product);
   const isBalloon = profile.kind === "balloon" || profile.kind === "bouquet";
+  const showHeliumNote = isLatexBagProduct(product);
+  const showWeightsNote = isHeliumFilledLatex(product);
 
   const policies = [
     isBalloon
@@ -60,6 +63,21 @@ export const ProductTabs = ({ product }: { product: Product }) => {
             {product.description && product.description !== product.shortDescription && (
               <p className="mt-5 text-[14.5px] leading-[1.75] text-foreground/70">
                 {product.description}
+              </p>
+            )}
+            {showHeliumNote && (
+              <p className="mt-5 rounded-xl border border-sage/25 bg-sage-soft/60 px-4 py-3 text-[14px] leading-[1.6] text-foreground/85">
+                <strong className="font-semibold text-foreground">Helium not included.</strong>{" "}
+                Latex balloons ship flat in the bag. For inflated balloons ready for pickup, shop our{" "}
+                <a href="/shop/bouquets" className="font-semibold text-sage underline underline-offset-2 hover:text-foreground">
+                  Balloon Bouquets
+                </a>
+                .
+              </p>
+            )}
+            {showWeightsNote && (
+              <p className="mt-3 text-[14px] leading-[1.6] text-foreground/75">
+                <strong className="font-semibold text-foreground">Balloon weights are sold separately.</strong>
               </p>
             )}
           </article>
