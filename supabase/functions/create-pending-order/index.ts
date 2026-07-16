@@ -7,6 +7,7 @@ type Line = {
   productId: string | number;
   variationId?: string | number;
   quantity: number;
+  customizations?: Array<{ key?: string; label?: string; value?: string; priceDelta?: number }>;
 };
 
 type Body = {
