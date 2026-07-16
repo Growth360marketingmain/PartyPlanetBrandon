@@ -161,6 +161,16 @@ Deno.serve(async (req) => {
         product_id: Number(l.productId),
         ...(l.variationId ? { variation_id: Number(l.variationId) } : {}),
         quantity: Math.max(1, Math.floor(Number(l.quantity ?? 1))),
+        ...(Array.isArray(l.customizations) && l.customizations.length > 0
+          ? {
+              meta_data: l.customizations
+                .filter((c) => c && (c.label || c.key) && c.value != null && String(c.value).length > 0)
+                .map((c) => ({
+                  key: String(c.label ?? c.key),
+                  value: String(c.value),
+                })),
+            }
+          : {}),
       })),
       shipping_lines,
       coupon_lines: body.couponCode ? [{ code: body.couponCode }] : [],
