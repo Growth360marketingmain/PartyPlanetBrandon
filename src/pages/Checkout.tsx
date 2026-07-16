@@ -856,6 +856,7 @@ const Checkout = () => {
               productId: i.productId,
               variationId: i.variationId,
               quantity: i.quantity,
+              customizations: i.customizations,
             })),
             contact,
             shipping,
