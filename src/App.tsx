@@ -92,9 +92,7 @@ const StorefrontRealtime = () => {
   useEffect(() => () => {
     if (timer.current !== null) window.clearTimeout(timer.current);
   }, []);
-  useRealtimeStorefront(isAdminRoute ? onChange : () => {});
-  // When not on admin, don't actually open a channel.
-  if (!isAdminRoute) return null;
+  useRealtimeStorefront(onChange, isAdminRoute);
   return null;
 };
 
