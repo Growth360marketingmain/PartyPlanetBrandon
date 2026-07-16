@@ -16,8 +16,9 @@ import { supabase } from "@/integrations/supabase/client";
 export const CartDrawer = () => {
   const navigate = useNavigate();
   const { isOpen, close, items, subtotal, count } = useCart();
-  // Subscribe to realtime stock for every product currently in the cart.
-  const live = useLiveStock(items.map((i) => Number(i.productId)).filter(Number.isFinite));
+  // Realtime stock is limited to PDPs to keep Cloud Realtime usage down;
+  // the cart drawer relies on cached values and the PDP hard-stop.
+  const live = useLiveStock([]);
   const upsells = useUpsellProducts(items, 6);
   const unconfiguredBouquets = items.filter(bouquetNeedsCustomization);
   const unsetMylars = items.filter(mylarNeedsInflationChoice);

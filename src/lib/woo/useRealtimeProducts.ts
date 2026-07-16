@@ -6,8 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
  * On any change, we clear in-memory list/detail caches and force the listening
  * components to refetch so storefront counts, stock, and metadata stay live.
  */
-export function useRealtimeStorefront(onChange: () => void): void {
+export function useRealtimeStorefront(onChange: () => void, enabled: boolean = true): void {
   useEffect(() => {
+    if (!enabled) return;
     const ch = supabase
       .channel("storefront-live")
       .on(
@@ -24,5 +25,5 @@ export function useRealtimeStorefront(onChange: () => void): void {
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [onChange]);
+  }, [onChange, enabled]);
 }

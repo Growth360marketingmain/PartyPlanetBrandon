@@ -1,5 +1,4 @@
 import type { Product } from "@/lib/woo";
-import { useLiveStock } from "@/lib/woo";
 import { cn } from "@/lib/utils";
 import ProductCard from "./ProductCard";
 import MobileProductCard from "@/components/mobile/MobileProductCard";
@@ -50,10 +49,10 @@ export const ProductGrid = ({
   const gridClass = gridClassByColumns[columns];
   const isMobile = useIsMobile();
 
-  const wooIds = products
-    .map((p) => Number(p.id))
-    .filter((n) => Number.isFinite(n) && n > 0);
-  const live = useLiveStock(wooIds);
+  // Realtime stock subscriptions on grids fan out to every visitor and drive
+  // Cloud Realtime credit usage. Grids show cached stock; live subscriptions
+  // are limited to PDPs where accuracy matters most.
+  const live: Record<number, { stockQuantity: number | null; stockStatus: string | null }> = {};
 
   if (isLoading) {
     const count = columns === 2 ? 4 : columns === 3 ? 6 : 8;

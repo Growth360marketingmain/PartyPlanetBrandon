@@ -58,6 +58,12 @@ const queryClient = new QueryClient({
 });
 
 const StorefrontRealtime = () => {
+  // Only subscribe to Cloud Realtime on admin routes. Every visitor otherwise
+  // opens `products` + `woo_categories` channels which was a top driver of
+  // Realtime credit usage. Storefront visitors get fresh data via React
+  // Query staleTime + navigation refetches instead.
+  const isAdminRoute =
+    typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
   // Debounce realtime invalidations so a burst of product/category writes
   // (e.g. a Woo sync updating many rows) doesn't refetch the entire query
   // cache on every row change — that made the UI feel like it was
@@ -86,7 +92,7 @@ const StorefrontRealtime = () => {
   useEffect(() => () => {
     if (timer.current !== null) window.clearTimeout(timer.current);
   }, []);
-  useRealtimeStorefront(onChange);
+  useRealtimeStorefront(onChange, isAdminRoute);
   return null;
 };
 
