@@ -30,7 +30,12 @@ const HEAD_COUNT_CACHE = new Map<string, { at: number; count: number }>();
 const HEAD_TTL_MS = 15_000;
 
 const SELECT_FIELDS =
-  "id,woo_id,name,slug,product_type,stock_status,stock_quantity,manage_stock,backorders,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,variation_sizes,color_family,color_exact,balloon_type,clean_primary_category,clean_subcategory,clean_product_type,clean_color_family,clean_theme,clean_occasion,clean_character,clean_holiday,clean_balloon_type,clean_balloon_size,clean_audience,clean_pack_size";
+  // Only columns the storefront card/list actually renders. `clean_*`,
+  // `variation_sizes`, etc. are used server-side as filter targets and do
+  // not need to travel back to the client — dropping them shrinks the
+  // planner's projection significantly and keeps wide-array queries under
+  // the Postgres statement_timeout budget under load.
+  "id,woo_id,name,slug,product_type,stock_status,stock_quantity,manage_stock,backorders,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,color_family,color_exact,balloon_type";
 
 // Strict Woo source-of-truth: no department mapping or costume-audience
 // keyword routing. Category membership is decided exclusively by Woo's
@@ -227,7 +232,12 @@ Deno.serve(async (req) => {
       featured || onSale || !!search ||
       minPrice != null || maxPrice != null ||
       Object.keys(facetParams).length > 0;
-    const countMode: "exact" | "planned" | undefined = hasExtraFilters ? "exact" : undefined;
+    // Exact counts on the wide storefront view with array-overlap filters
+    // are what trips Postgres statement_timeout under load (Warp "Thread
+    // killed by timeout manager" → 502 at the edge). Use a planner-estimate
+    // count instead — "Showing X of ~Y" is acceptable for filtered browses
+    // and keeps the query on a hot index path.
+    const countMode: "exact" | "planned" | undefined = hasExtraFilters ? "planned" : undefined;
 
     let q = supabase
       .from("v_storefront_products")
@@ -375,6 +385,19 @@ Deno.serve(async (req) => {
     // hidden builder products (toppers, weights, latex, etc.).
     let total = count ?? 0;
     if (!hasExtraFilters) {
+      // Prefer the precomputed category count when we're browsing a single
+      // real Woo category with no extra filters. It's already maintained by
+      // `recompute_category_counts()` and avoids a second wide scan.
+      if (
+        resolvedCategory &&
+        slugFilter &&
+        slugFilter.length === (includeChildren ? slugFilter.length : 1) &&
+        browsingRealCategory
+      ) {
+        total = includeChildren
+          ? (resolvedCategory.descendant_product_count ?? resolvedCategory.product_count ?? 0)
+          : (resolvedCategory.product_count ?? 0);
+      } else {
       const headKey = JSON.stringify({
         slugFilter,
         browsingRealCategory,
@@ -397,6 +420,7 @@ Deno.serve(async (req) => {
       const { count: headCount } = await hq;
       total = headCount ?? 0;
       HEAD_COUNT_CACHE.set(headKey, { at: Date.now(), count: total });
+      }
       }
     }
 
