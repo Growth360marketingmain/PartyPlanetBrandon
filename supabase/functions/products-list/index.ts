@@ -424,6 +424,22 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Guard against planner-estimate skew from `count=planned`. The estimate
+    // can under- or over-report actual matches, which would either hide the
+    // "next" page (stranding shoppers on page 1) or render empty trailing
+    // pages. Clamp using what we actually returned this page:
+    //   - if we returned a full page, there might be more → ensure at least
+    //     one more page exists so pagination stays reachable.
+    //   - if we returned a short/last page, we know the true tail exactly.
+    if (hasExtraFilters) {
+      const seen = (page - 1) * perPage + productRows.length;
+      if (productRows.length < perPage) {
+        total = seen;
+      } else {
+        total = Math.max(total, seen + 1);
+      }
+    }
+
     const totalCombined = total;
 
     const payload = {
