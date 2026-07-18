@@ -38,7 +38,7 @@ export const template = {
   component: NewOrderOwnerEmail,
   subject: (d: Props) => `🎉 New order #${d?.orderNumber ?? ''} · $${(d?.total ?? 0).toFixed(2)}`,
   displayName: 'New order alert (owner)',
-  to: Deno.env.get('OWNER_EMAIL') ?? 'info@partyplanetbrandon.com',
+  to: Deno.env.get('OWNER_EMAIL') ?? 'partyplanetbrandon@gmail.com',
   previewData: {
     orderNumber: '10248',
     customerName: 'Alex Rivera',
