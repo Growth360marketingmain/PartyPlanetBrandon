@@ -44,6 +44,107 @@ async function fetchWooOrder(orderId: number) {
   try { return await res.json(); } catch { return null; }
 }
 
+// Pushes a paid Woo order into Shippo's Orders tab so staff can buy a label
+// from the Shippo dashboard. Idempotent per Woo order via order_number. Skips
+// local-pickup fulfillment. Failure is non-fatal — we log and continue.
+async function pushShippoOrder(orderId: number) {
+  const SHIPPO_API_KEY = Deno.env.get("SHIPPO_API_KEY");
+  if (!SHIPPO_API_KEY) return;
+  try {
+    const order = await fetchWooOrder(orderId);
+    if (!order) return;
+
+    const getMeta = (k: string) =>
+      Array.isArray(order?.meta_data)
+        ? (order.meta_data.find((m: any) => m?.key === k)?.value ?? null)
+        : null;
+
+    const fulfillment = String(getMeta("pp_fulfillment") ?? "").toLowerCase();
+    if (fulfillment === "pickup" || fulfillment === "local_pickup") return;
+
+    const s = order?.shipping ?? {};
+    if (!s?.address_1 || !s?.city || !s?.state || !s?.postcode) return;
+
+    const orderNumber = String(order?.number ?? orderId);
+
+    // Idempotency: if this order_number is already in Shippo, don't recreate.
+    try {
+      const existing = await fetch(
+        `https://api.goshippo.com/orders/?order_number=${encodeURIComponent(orderNumber)}`,
+        { headers: { Authorization: `ShippoToken ${SHIPPO_API_KEY}` } },
+      );
+      if (existing.ok) {
+        const j = await existing.json();
+        if (Array.isArray(j?.results) && j.results.length > 0) return;
+      } else {
+        await existing.text();
+      }
+    } catch { /* fall through to create */ }
+
+    const lineItems = (Array.isArray(order?.line_items) ? order.line_items : []).map((li: any) => ({
+      title: String(li?.name ?? "Item").slice(0, 255),
+      quantity: Number(li?.quantity) || 1,
+      total_price: String(Number(li?.total ?? 0).toFixed(2)),
+      currency: String(order?.currency ?? "USD"),
+      sku: String(li?.sku ?? "").slice(0, 100) || undefined,
+      weight: "6",
+      weight_unit: "oz",
+    }));
+
+    const body = {
+      order_number: orderNumber,
+      order_status: "PAID",
+      to_address: {
+        name: [s.first_name, s.last_name].filter(Boolean).join(" ")
+          || `${order?.billing?.first_name ?? ""} ${order?.billing?.last_name ?? ""}`.trim()
+          || "Customer",
+        street1: String(s.address_1 ?? ""),
+        street2: String(s.address_2 ?? "") || undefined,
+        city: String(s.city ?? ""),
+        state: String(s.state ?? "").toUpperCase(),
+        zip: String(s.postcode ?? ""),
+        country: String(s.country ?? "US") || "US",
+        phone: String(order?.billing?.phone ?? "") || undefined,
+        email: String(order?.billing?.email ?? "") || undefined,
+      },
+      line_items: lineItems,
+      placed_at: new Date().toISOString(),
+      shipping_method: String(
+        (Array.isArray(order?.shipping_lines) && order.shipping_lines[0]?.method_title) || "",
+      ) || undefined,
+      shipping_cost: String(Number(order?.shipping_total ?? 0).toFixed(2)),
+      shipping_cost_currency: String(order?.currency ?? "USD"),
+      subtotal_price: String(
+        (Number(order?.total ?? 0)
+          - Number(order?.shipping_total ?? 0)
+          - Number(order?.total_tax ?? 0)).toFixed(2),
+      ),
+      total_price: String(Number(order?.total ?? 0).toFixed(2)),
+      total_tax: String(Number(order?.total_tax ?? 0).toFixed(2)),
+      currency: String(order?.currency ?? "USD"),
+      weight: "1",
+      weight_unit: "lb",
+    };
+
+    const res = await fetch("https://api.goshippo.com/orders/", {
+      method: "POST",
+      headers: {
+        Authorization: `ShippoToken ${SHIPPO_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+    const text = await res.text();
+    if (!res.ok) {
+      console.error(`[process-woo-finalization] shippo order push failed ${res.status}: ${text.slice(0, 400)}`);
+      return;
+    }
+    console.log(`[process-woo-finalization] shippo order created for ${orderNumber}`);
+  } catch (e) {
+    console.error("[process-woo-finalization] shippo push threw", e);
+  }
+}
+
 function paymentFailureReason(intent: any) {
   return intent?.last_payment_error?.message
     ?? intent?.cancellation_reason
@@ -240,6 +341,7 @@ async function processJob(job: any) {
       meta_data: [{ key: "_pp_stripe_payment_ref", value: piId }],
     });
     sendOrderPlacedEmails(orderId).catch(() => {});
+    pushShippoOrder(orderId).catch(() => {});
     return "paid";
   }
 
