@@ -23,8 +23,8 @@ const Index = () => {
           <RecommendedProducts />
           <PromoBanners />
           <WooProductCategorySection
-            title="Mylar Balloons"
-            category="mylar"
+            title="Latex Balloons"
+            category="latex"
             perPage={40}
             displayCount={4}
             sort="best_sellers"
