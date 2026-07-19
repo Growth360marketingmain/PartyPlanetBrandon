@@ -337,11 +337,26 @@ export function useDbProducts(opts: DbQueryOpts): State {
       try {
         const { rows, total, error } = await fetchProductList(opts);
         if (cancelled) return;
-        productListCache.set(key, { rows, total });
-        setState({ rows, total, loading: false, error });
+        if (rows.length > 0 || !error) {
+          productListCache.set(key, { rows, total });
+          lastGoodProductList = { rows, total };
+        }
+        const fallback = rows.length === 0 && error ? productListCache.get(key) ?? lastGoodProductList : null;
+        setState({
+          rows: fallback?.rows ?? rows,
+          total: fallback?.total ?? total,
+          loading: false,
+          error: fallback ? null : error,
+        });
       } catch (err) {
         if (cancelled) return;
-        setState({ rows: [], total: 0, loading: false, error: err instanceof Error ? err.message : "Failed" });
+        const fallback = productListCache.get(key) ?? lastGoodProductList;
+        setState({
+          rows: fallback?.rows ?? [],
+          total: fallback?.total ?? 0,
+          loading: false,
+          error: fallback ? null : err instanceof Error ? err.message : "Failed",
+        });
       }
     })();
     return () => { cancelled = true; };
@@ -354,6 +369,7 @@ export function useDbProducts(opts: DbQueryOpts): State {
 // ---- Product list cache + prefetch -------------------------------------------
 const productListCache = new Map<string, { rows: DbProductRow[]; total: number }>();
 const productListInflight = new Map<string, Promise<void>>();
+let lastGoodProductList: { rows: DbProductRow[]; total: number } | null = null;
 
 /** Drop all cached product lists and detail rows. Called by the realtime hook. */
 export function invalidateProductCaches(): void {
