@@ -20,6 +20,29 @@ const json = (status: number, body: unknown, extra?: Record<string, string>) =>
     },
   });
 
+const isTransientBackendError = (message: string) => {
+  const normalized = message.toLowerCase();
+  return (
+    normalized.includes("522") ||
+    normalized.includes("connection timed out") ||
+    normalized.includes("cloudflare") ||
+    normalized.includes("failed to fetch") ||
+    normalized.includes("networkerror") ||
+    normalized.includes("timeout") ||
+    normalized.includes("temporarily unavailable")
+  );
+};
+
+const safeErrorMessage = (message: string) => {
+  if (isTransientBackendError(message)) {
+    return "Product data is temporarily unavailable. Please retry in a moment.";
+  }
+  // Never return long upstream HTML/error pages to the browser. They trigger
+  // noisy runtime overlays and can blank the storefront even though the app is
+  // otherwise recoverable.
+  return message.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 500) || "Product list failed";
+};
+
 // Memory cache (per edge instance) for hot category queries
 type CacheEntry = { at: number; payload: unknown };
 const CACHE = new Map<string, CacheEntry>();
@@ -457,13 +480,34 @@ Deno.serve(async (req) => {
     CACHE.set(cacheKey2, { at: Date.now(), payload });
     return json(200, payload);
   } catch (err) {
-    const message =
+    const rawMessage =
       err instanceof Error
         ? err.message
         : typeof err === "object" && err !== null
           ? JSON.stringify(err)
           : String(err);
+    const message = safeErrorMessage(rawMessage);
     console.error("[products-list] error:", message);
+    if (isTransientBackendError(rawMessage)) {
+      return json(
+        200,
+        {
+          error: message,
+          transient: true,
+          products: [],
+          total: 0,
+          page,
+          per_page: perPage,
+          total_pages: 0,
+          elapsed_ms: Date.now() - t0,
+          source: "db",
+        },
+        {
+          "Cache-Control": "no-store",
+          "Retry-After": "5",
+        },
+      );
+    }
     return json(500, { error: message, products: [], total: 0 });
   }
 });
