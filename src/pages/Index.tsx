@@ -34,7 +34,7 @@ const Index = () => {
             category="birthday-balloons"
             perPage={40}
             displayCount={4}
-            sort="best_sellers"
+            sort="newest"
           />
           <WooProductCategorySection
             title="Balloon Bouquets"
