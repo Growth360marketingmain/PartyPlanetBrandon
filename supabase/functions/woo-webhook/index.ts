@@ -553,19 +553,45 @@ Deno.serve(async (req) => {
         const custName = firstName(row.customer_name);
         const orderNumber = row.order_number;
 
+        // Call send-transactional-email via direct fetch so we can surface
+        // the response body when it fails (supabase.functions.invoke swallows
+        // it) and retry once on transient 5xx / network errors. This prevents
+        // silent drops of status emails like order-completed / pickup-ready.
         const sendEmail = async (templateName: string, recipient: string, data: Record<string, unknown>, key: string) => {
-          try {
-            const { error } = await supabase.functions.invoke("send-transactional-email", {
-              body: {
-                templateName,
-                recipientEmail: recipient,
-                idempotencyKey: key,
-                templateData: data,
-              },
-            });
-            if (error) console.error(`[woo-webhook] ${templateName} send failed:`, error);
-          } catch (e) {
-            console.error(`[woo-webhook] ${templateName} invoke threw:`, e);
+          const url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/send-transactional-email`;
+          const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+          const payload = JSON.stringify({
+            templateName,
+            recipientEmail: recipient,
+            idempotencyKey: key,
+            templateData: data,
+          });
+          const attempt = async (): Promise<{ ok: boolean; status: number; body: string }> => {
+            try {
+              const res = await fetch(url, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${serviceKey}`,
+                  apikey: serviceKey,
+                },
+                body: payload,
+              });
+              const text = await res.text();
+              return { ok: res.ok, status: res.status, body: text };
+            } catch (e) {
+              return { ok: false, status: 0, body: String(e) };
+            }
+          };
+          let result = await attempt();
+          if (!result.ok && (result.status === 0 || result.status >= 500 || result.status === 429)) {
+            await new Promise((r) => setTimeout(r, 500));
+            result = await attempt();
+          }
+          if (!result.ok) {
+            console.error(
+              `[woo-webhook] ${templateName} send failed status=${result.status} body=${result.body.slice(0, 500)}`,
+            );
           }
         };
 
