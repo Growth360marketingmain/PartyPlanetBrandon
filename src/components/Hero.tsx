@@ -108,7 +108,7 @@ const Hero = () => {
           {/* Left: Back to School card */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
-              href="/shop/themes-occasions"
+              href="/shop/back-to-school"
               label="Shop Back to School"
               cta="Shop Back to School"
               backgroundClass="bg-[#0d3b2e]"
