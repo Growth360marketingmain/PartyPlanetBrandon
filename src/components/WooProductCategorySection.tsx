@@ -51,6 +51,7 @@ const WooProductCategorySection = ({
   const items: CategoryProduct[] = useMemo(
     () =>
       (shuffle ? [...products].sort(() => Math.random() - 0.5) : products)
+        .filter((p) => !!p.main_image_url)
         .slice(0, displayCount ?? perPage)
         .map((p) => {
         const sale = p.sale_price && Number(p.sale_price) > 0 ? Number(p.sale_price) : null;
