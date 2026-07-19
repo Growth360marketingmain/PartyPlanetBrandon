@@ -64,10 +64,9 @@ const Skeleton = () => (
 // ─── Component ────────────────────────────────────────────────────────────────
 
 const RecommendedProducts = () => {
-  // World Cup tie-in: pull from the Soccer category so the homepage
-  // reflects what shoppers are coming in for during the tournament.
+  // Pull Spider-Man products for the Recommended Products row.
   const { rows, loading } = useDbProducts({
-    category: "soccer",
+    category: "spiderman",
     includeChildren: true,
     sort: "featured",
     perPage: 8,
