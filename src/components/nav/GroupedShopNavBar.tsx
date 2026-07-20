@@ -470,6 +470,7 @@ function HubPanel({
   position,
   panelId,
   panelRef,
+  reducedMotion,
   onMouseEnter,
   onMouseLeave,
   onClose,
@@ -479,10 +480,49 @@ function HubPanel({
   position: { left: number; top: number; caret: number };
   panelId: string;
   panelRef: React.MutableRefObject<HTMLDivElement | null>;
+  reducedMotion: boolean;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onClose: () => void;
 }) {
+  // Keep the panel mounted at all times so switching hubs cross-fades content
+  // instead of remounting the subtree. Track the last non-null hub so the
+  // outgoing content stays visible during the close transition.
+  const [displayedHub, setDisplayedHub] = useState<LiveWooNode | null>(hub);
+  const [contentVisible, setContentVisible] = useState(false);
+  const swapTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (swapTimer.current) window.clearTimeout(swapTimer.current);
+    if (!hub) {
+      // Menu closing — keep displayed content for the fade-out.
+      return;
+    }
+    if (!displayedHub || displayedHub.slug === hub.slug) {
+      setDisplayedHub(hub);
+      setContentVisible(true);
+      return;
+    }
+    if (reducedMotion) {
+      setDisplayedHub(hub);
+      setContentVisible(true);
+      return;
+    }
+    // Cross-fade: fade out current, swap, fade back in.
+    setContentVisible(false);
+    swapTimer.current = window.setTimeout(() => {
+      setDisplayedHub(hub);
+      setContentVisible(true);
+    }, 120);
+    return () => {
+      if (swapTimer.current) window.clearTimeout(swapTimer.current);
+    };
+  }, [hub, displayedHub, reducedMotion]);
+
+  useEffect(() => {
+    if (isOpen) setContentVisible(true);
+  }, [isOpen]);
+
   return (
     <div
       ref={panelRef}
@@ -491,35 +531,53 @@ function HubPanel({
       onMouseLeave={onMouseLeave}
       role="region"
       aria-hidden={!isOpen}
-      aria-label={hub ? cleanName(hub.name) : undefined}
+      aria-label={displayedHub ? cleanName(displayedHub.name) : undefined}
       style={{
         top: position.top,
         left: position.left,
         width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
         maxHeight: `calc(100vh - ${position.top + 24}px)`,
-        transitionProperty: "opacity, transform, visibility",
-        transitionDuration: isOpen ? "320ms" : "180ms",
-        transitionTimingFunction: isOpen
-          ? "cubic-bezier(0.16, 1, 0.3, 1)"
-          : "cubic-bezier(0.4, 0, 0.2, 1)",
+        transition: reducedMotion
+          ? "none"
+          : `opacity ${TRANSITION_MS}ms ${EASE}, transform ${TRANSITION_MS}ms ${EASE}, visibility ${TRANSITION_MS}ms`,
         transformOrigin: `${position.caret}px top`,
         opacity: isOpen ? 1 : 0,
-        transform: isOpen ? "translateY(0) scale(1)" : "translateY(-10px) scale(0.97)",
+        transform: isOpen || reducedMotion ? "translateY(0)" : "translateY(-8px)",
         pointerEvents: isOpen ? "auto" : "none",
         visibility: isOpen ? "visible" : "hidden",
-        willChange: "opacity, transform",
+        willChange: isOpen ? "opacity, transform" : undefined,
       }}
-      className="fixed z-[9999] flex flex-col overflow-hidden rounded-[2rem] border border-black/[0.06] bg-white shadow-[0_34px_90px_-36px_rgba(15,23,42,0.38),0_10px_30px_-18px_rgba(15,23,42,0.16)] ring-1 ring-black/[0.025]"
+      className="fixed z-[9999] flex min-h-[420px] flex-col overflow-hidden rounded-[2rem] border border-black/[0.06] bg-white shadow-[0_34px_90px_-36px_rgba(15,23,42,0.38),0_10px_30px_-18px_rgba(15,23,42,0.16)] ring-1 ring-black/[0.025]"
     >
+      {/* Invisible hover bridge that fills the gap between the trigger row and
+          the panel. Only receives pointer events while open so diagonal cursor
+          moves keep the panel active. */}
+      {isOpen && (
+        <span
+          aria-hidden="true"
+          className="absolute -top-3 left-0 right-0 h-3"
+          style={{ pointerEvents: "auto" }}
+        />
+      )}
+
       {/* Caret pointing to active trigger */}
       <span
         aria-hidden="true"
-        style={{ left: position.caret }}
-        className="pointer-events-none absolute -top-[7px] -ml-[7px] h-3.5 w-3.5 rotate-45 rounded-[3px] border-l border-t border-black/[0.06] bg-white"
+        style={{
+          transform: `translateX(${position.caret - 7}px) rotate(45deg)`,
+          transition: reducedMotion ? "none" : `transform ${TRANSITION_MS}ms ${EASE}`,
+        }}
+        className="pointer-events-none absolute -top-[7px] left-0 h-3.5 w-3.5 rounded-[3px] border-l border-t border-black/[0.06] bg-white"
       />
-      {hub && (
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
-          <HubPanelBody hub={hub} onClose={onClose} />
+      {displayedHub && (
+        <div
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]"
+          style={{
+            opacity: contentVisible ? 1 : 0,
+            transition: reducedMotion ? "none" : `opacity 140ms ${EASE}`,
+          }}
+        >
+          <HubPanelBody hub={displayedHub} onClose={onClose} />
         </div>
       )}
     </div>
