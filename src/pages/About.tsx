@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 import StoreMap, { STORE_LOCATION, STORE_DIRECTIONS_URL } from "@/components/StoreMap";
 
-import storeMainImg from "@/assets/about/store-main.jpg";
+import storeMainAsset from "@/assets/about/store-exterior.jpg.asset.json";
 import gallery1Img from "@/assets/about/store-gallery-1.jpg";
 import gallery2Asset from "@/assets/about/store-gallery-latex-wall.jpg.asset.json";
 import gallery3Asset from "@/assets/about/store-gallery-kids-aisle.jpg.asset.json";
@@ -76,8 +76,8 @@ export default function About() {
         <section>
           <div className="overflow-hidden rounded-[20px] sm:rounded-[28px] ring-1 ring-foreground/10 shadow-pop">
             <img
-              src={storeMainImg}
-              alt="Inside Party Planet store showing colorful balloon arches and party supplies"
+              src={(storeMainAsset as unknown as { url: string }).url}
+              alt="Party Planet Brandon storefront exterior with bright blue and white building and signage"
               className="h-full w-full object-cover"
               loading="eager"
               width={1024}
