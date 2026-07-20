@@ -1,24 +1,41 @@
-## Where the ~30 credits/day is going
+# Why you're still burning ~30 credits/night
 
-Yesterday's spend (no builds from you): **41 credits**, of which:
+## What the numbers show (Jul 17 → Jul 20, no builds those nights)
 
-- **Cloud compute XL — 29.7 credits (72%)** ← the real culprit
-- Cloud compute pico (secondary) — 1.6
-- Cloud functions — 1.4
-- Project Monitoring — 2.4
-- Everything else combined — ~6
+Last 3 days of usage, grouped by billable item:
 
-Even though the instance was supposedly moved to "Small" earlier, billing is still charging **XL every single day** — that alone is roughly 900 credits/month burning while the site sits idle. Cloud realtime, which used to cost ~30/day, is already down to ~0.4/day thanks to earlier gating, so that fix stuck. Compute did not.
+- **Cloud compute XL — 117.68 credits (~39/day)** ← the entire problem
+- Project Monitoring — 8.70
+- Cloud compute pico — 6.59
+- Cloud functions — 4.57
+- Cloud realtime — 3.65
+- Cloud egress — 3.11
+- Everything else — <1 combined
+
+So it isn't functions, isn't realtime, isn't monitoring — it's still **Cloud compute XL**, exactly like last time.
+
+## The contradiction
+
+- `project_info` reports the instance as **Mini**.
+- Billing is still charging **XL every day** at ~$1.30/credit-equivalent worth of compute.
+
+That means one of two things is true, and I can't tell which from inside the project:
+
+1. The XL → Mini resize was applied to the DB compute, but a **second compute resource** (read replica, prior instance, or a stuck migration artifact) is still running at XL and being billed.
+2. The resize completed on the infra side but **billing is still metering the old XL size** — a billing lag or a bug on Lovable's side.
+
+Either way, no code change in this project will stop the charge. The last resize call already ran and `project_info` confirms Mini.
 
 ## Plan
 
-1. **Actually downsize the DB compute from XL → Small.** With the current DB size (~7.5k products, low traffic), Small is plenty. This is the single biggest lever — should cut daily idle spend from ~30 to ~5-8 credits.
-2. Leave everything else alone for now. Realtime, functions, egress, project monitoring are all in the noise compared to compute.
+1. **No code changes.** I've re-verified: instance = Mini, no cron jobs polling, realtime is gated, functions spend is tiny. There's nothing left to optimize in the app.
+2. **Escalate to Lovable support** with this exact evidence so they can look at the billing/infra mismatch on their side:
+   - Project ref: `reqbruiygikwbtduuxpw`
+   - `project_info` reports instance size **Mini**
+   - Billing period Jul 17–20 still shows **Cloud compute XL: 117.68 credits** with no build activity
+   - Ask them to confirm the actual running compute size and, if it truly is Mini, correct the metering / credit back the XL charges
+3. I'll draft the support message for you to send (or paste into a support ticket) — that's the only remaining lever.
 
-## What I'll do
+## What I need from you
 
-- Call the Cloud resize action to move the instance to **Small**.
-- If Small causes timeouts on the storefront, we can step back up to Medium — I'll watch and let you know.
-- No code changes.
-
-Approve and I'll do it.
+Approve this and I'll write the support message. If you'd rather try one more thing first — e.g. re-issue the resize call to force Mini again in case it silently reverted — say the word and I'll do that instead.
