@@ -239,7 +239,7 @@ export function WorkShowcase() {
                       decoding="async"
                       draggable={false}
                       pictureClassName="block h-full w-full"
-                      className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover/card:scale-[1.06]"
+                      className="h-full w-full object-cover transition-transform duration-1200 ease-out group-hover/card:scale-[1.06]"
                     />
                   </div>
 
