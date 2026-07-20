@@ -277,11 +277,11 @@ export const DELUXE_BOUQUET_RULE: BouquetRule = {
   star_count: 0,
   star_woo_ids: [],
   topper_pick_mode: "single",
-  topper_pool_labels: ["Super shape"],
+  topper_pool_labels: ['34" Number'],
   bag_included: true,
   fulfillment_modes: ["pickup", "delivery"],
   require_local_only: true,
-  topper_category_slugs: ["super-shape", "number-balloons"],
+  topper_category_slugs: ["number-balloons"],
   star_category_slugs: [],
   weight_category_slugs: ["balloon-weights"],
   latex_color_families: [

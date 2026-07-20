@@ -137,6 +137,21 @@ function filterImageless(items: SlotItem[]): SlotItem[] {
   return items.filter((p) => !!p.image);
 }
 
+/**
+ * Per-rule topper pool overrides. Some bouquets require a specific size
+ * within the topper category (e.g. Deluxe uses only 34" number balloons).
+ */
+const TOPPER_NAME_INCLUDE_BY_SLUG: Record<string, RegExp> = {
+  "2-deluxe-occasion-bouquet": /\b34["'']?\b|\b34[-\s]?inch\b/i,
+};
+
+function filterTopperPool(items: SlotItem[], productSlug: string): SlotItem[] {
+  const withImg = filterImageless(items);
+  const re = TOPPER_NAME_INCLUDE_BY_SLUG[productSlug];
+  if (!re) return withImg;
+  return withImg.filter((p) => re.test(p.name || ""));
+}
+
 function filterLatexPool(items: SlotItem[]): SlotItem[] {
   return items.filter((p) => {
     if (!p.image) return false;
@@ -361,7 +376,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
 
         if (cancelled) return;
         setItems({
-          topper: filterImageless(toppers),
+          topper: filterTopperPool(toppers, rule.product_slug),
           star: filterImageless(stars),
           weight: filterWeightPool(filterImageless(weights)),
           latex: filterLatexPool(latex),
