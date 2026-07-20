@@ -391,8 +391,9 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
     setPicker(null);
   };
   const addTopperSingle = (item: SlotItem) => {
-    if (selection.topper.length >= rule.topper_count) return;
-    const next = [...selection.topper, item].slice(0, rule.topper_count);
+    // Append when there's room; when at capacity (e.g. single-slot "Change"),
+    // drop the oldest so the new pick replaces it.
+    const next = [...selection.topper, item].slice(-rule.topper_count);
     set({ topper: next });
     if (next.length >= rule.topper_count) setPicker(null);
   };
@@ -403,7 +404,8 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
   };
 
   const addWeight = (item: SlotItem) => {
-    const next = [...selection.weight, item].slice(0, rule.weight_count);
+    // Same as topper: allow "Change" to replace when already at capacity.
+    const next = [...selection.weight, item].slice(-rule.weight_count);
     set({ weight: next });
     if (next.length >= rule.weight_count) setPicker(null);
   };
