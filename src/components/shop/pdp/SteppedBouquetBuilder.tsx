@@ -74,6 +74,7 @@ async function fetchProductsFromCategories(slugs: string[]): Promise<SlotItem[]>
     .from("products")
     .select("id, woo_id, name, main_image_url, price, sku, balloon_type, color_family, category_slugs")
     .eq("status", "publish")
+    .neq("stock_status", "outofstock")
     .overlaps("category_slugs", cleanSlugs)
     .order("name", { ascending: true })
     .limit(500);

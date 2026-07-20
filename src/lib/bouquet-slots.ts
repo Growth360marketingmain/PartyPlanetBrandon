@@ -79,7 +79,8 @@ export function useBouquetSlots() {
             const { data: prods } = await supabase
               .from("products")
               .select("id, woo_id, name, main_image_url, price, sku, color_family, color_exact")
-              .in("woo_id", ids);
+              .in("woo_id", ids)
+              .neq("stock_status", "outofstock");
             const map = new Map((prods ?? []).map((p: any) => [Number(p.woo_id), p]));
             out[slot.id] = ids
               .map((wid) => map.get(wid))
@@ -94,6 +95,7 @@ export function useBouquetSlots() {
             .select("id, woo_id, name, main_image_url, price, sku, balloon_type, color_family, color_exact")
             .eq("status", "publish")
             .in("catalog_visibility", ["visible", "catalog"])
+            .neq("stock_status", "outofstock")
             .limit(60);
           if (slot.slot_type === "topper" || slot.slot_type === "foil") {
             q = q.eq("balloon_type", "foil");
