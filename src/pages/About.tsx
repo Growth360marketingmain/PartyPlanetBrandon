@@ -8,14 +8,14 @@ import StoreMap, { STORE_LOCATION, STORE_DIRECTIONS_URL } from "@/components/Sto
 
 import storeMainImg from "@/assets/about/store-main.jpg";
 import gallery1Img from "@/assets/about/store-gallery-1.jpg";
-import gallery2Img from "@/assets/about/store-gallery-2.jpg";
 import gallery3Img from "@/assets/about/store-gallery-3.jpg";
+import gallery2Asset from "@/assets/about/store-gallery-latex-wall.jpg.asset.json";
 import team1Img from "@/assets/about/team-manager.png.asset.json";
 import team2Img from "@/assets/about/team-owner.png.asset.json";
 
 const GALLERY = [
   { src: gallery1Img, alt: "Party Planet storefront window display with colorful balloons" },
-  { src: gallery2Img, alt: "Hand-crafted balloon bouquet being tied with colorful ribbons" },
+  { src: (gallery2Asset as unknown as { url: string }).url, alt: "Wall of professional-grade Tuftex and Sempertex latex balloon bags in every color at Party Planet Brandon" },
   { src: gallery3Img, alt: "Bright aisles filled with party supplies and balloons" },
 ];
 
