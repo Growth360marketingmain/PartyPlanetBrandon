@@ -356,7 +356,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
             ? fetchProductsFromCategories(rule.star_category_slugs)
             : Promise.resolve([]),
           fetchProductsFromCategories(rule.weight_category_slugs),
-          fetchProductsFromCategories(rule.latex_category_slugs),
+          fetchProductsFromCategories(LATEX_CATEGORY_SLUGS_OVERRIDE),
         ]);
 
         if (cancelled) return;
