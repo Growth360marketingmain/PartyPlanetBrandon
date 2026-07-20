@@ -146,10 +146,11 @@ const TOPPER_NAME_INCLUDE_BY_SLUG: Record<string, RegExp> = {
 };
 
 function filterTopperPool(items: SlotItem[], productSlug: string): SlotItem[] {
-  const withImg = filterImageless(items);
+  // Keep items even without a main image — the picker renders a text tile so
+  // shoppers still see every in-stock topper option.
   const re = TOPPER_NAME_INCLUDE_BY_SLUG[productSlug];
-  if (!re) return withImg;
-  return withImg.filter((p) => re.test(p.name || ""));
+  if (!re) return items;
+  return items.filter((p) => re.test(p.name || ""));
 }
 
 function filterLatexPool(items: SlotItem[]): SlotItem[] {
