@@ -590,8 +590,6 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
 
   useEffect(() => {
     setQuery("");
-    const t = window.setTimeout(() => searchRef.current?.focus(), 80);
-    return () => window.clearTimeout(t);
   }, [hub.slug]);
 
   const q = query.trim().toLowerCase();
@@ -798,11 +796,7 @@ function TileGrid({
         const count = formatCount(tile.descendant_product_count);
 
         return (
-          <li
-            key={tile.slug}
-            className="animate-fade-in opacity-0 [animation-fill-mode:forwards]"
-            style={{ animationDelay: `${Math.min(publicTiles.indexOf(tile), 12) * 22}ms` }}
-          >
+          <li key={tile.slug}>
             <Link
               to={href}
               onClick={onClose}
