@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import {
   Check, ChevronDown, Loader2, Plus, Minus, X, Sparkles,
   ShoppingBasket, Scale, Wand2, CircleDot, Star, Truck, Store,
@@ -53,20 +53,44 @@ type Props = {
 type ItemKind = "topper" | "star" | "weight";
 type PickerKind = ItemKind | "latex";
 
+type ProductRow = {
+  id: string | number;
+  woo_id: string | number | null;
+  name: string | null;
+  main_image_url: string | null;
+  price: string | number | null;
+  sku: string | null;
+  balloon_type: string | null;
+  color_family: string[] | null;
+  category_slugs: string[] | null;
+};
+
 /** Live category fetch — pulls whatever Woo currently has in the given category slugs. */
 async function fetchProductsFromCategories(slugs: string[]): Promise<SlotItem[]> {
-  if (!slugs || slugs.length === 0) return [];
-  const { data } = await supabase
+  const cleanSlugs = [...new Set((slugs ?? []).map((slug) => slug.trim()).filter(Boolean))];
+  if (cleanSlugs.length === 0) return [];
+
+  const { data, error } = await supabase
     .from("products")
     .select("id, woo_id, name, main_image_url, price, sku, balloon_type, color_family, category_slugs")
     .eq("status", "publish")
-    .overlaps("category_slugs", slugs)
+    .overlaps("category_slugs", cleanSlugs)
     .order("name", { ascending: true })
     .limit(500);
-  return (data ?? []).map(toSlotItem);
+
+  if (error) {
+    throw new Error(`Unable to load products for ${cleanSlugs.join(", ")}: ${error.message}`);
+  }
+
+  const unique = new Map<string, SlotItem>();
+  for (const row of (data ?? []) as ProductRow[]) {
+    const item = toSlotItem(row);
+    if (item.woo_id > 0 && item.name) unique.set(item.id, item);
+  }
+  return [...unique.values()];
 }
 
-function toSlotItem(p: any): SlotItem {
+function toSlotItem(p: ProductRow): SlotItem {
   return {
     id: String(p.id),
     woo_id: Number(p.woo_id),
@@ -80,7 +104,7 @@ function toSlotItem(p: any): SlotItem {
 
 /** Keep only $1.99 weights so the bouquet builder shows the standard option set. */
 function filterWeightPool(items: SlotItem[]): SlotItem[] {
-  return items.filter((p) => p.price === 1.99);
+  return items.filter((p) => p.price != null && Math.abs(p.price - 1.99) < 0.005);
 }
 
 /** Exclude assortments, message/printed balloons, and items without an image from the latex pool. */
@@ -178,9 +202,9 @@ export function isSteppedSelectionComplete(rule: BouquetRule, sel: SteppedSelect
 
 /** Count of completed steps + total (mobile progress bar). */
 export function steppedProgress(rule: BouquetRule, sel: SteppedSelection): { done: number; total: number } {
-  const list = buildStepList(rule);
-  const done = list.filter((s) => s.kind !== "review" && isStepDone(s, rule, sel)).length;
-  return { done, total: list.length };
+  const requiredSteps = buildStepList(rule).filter((step) => step.kind !== "review");
+  const done = requiredSteps.filter((step) => isStepDone(step, rule, sel)).length;
+  return { done, total: requiredSteps.length };
 }
 
 /** Add-on price totals for cart pricing. */
@@ -203,6 +227,16 @@ export function steppedLatexGroups(sel: SteppedSelection): { item: SlotItem; cou
     if (g) g.count += 1; else m.set(it.id, { item: it, count: 1 });
   }
   return [...m.values()];
+}
+
+function groupSelection(items: SlotItem[]): { item: SlotItem; count: number }[] {
+  const groups = new Map<string, { item: SlotItem; count: number }>();
+  for (const item of items) {
+    const existing = groups.get(item.id);
+    if (existing) existing.count += 1;
+    else groups.set(item.id, { item, count: 1 });
+  }
+  return [...groups.values()];
 }
 
 /** Convert selection → cart line item meta. */
@@ -273,32 +307,69 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
     topper: [], star: [], weight: [], latex: [],
   });
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [picker, setPicker] = useState<{ kind: PickerKind; topperIndex?: number } | null>(null);
   const { setMethod: setGlobalMethod, setZip: setGlobalZip } = useFulfillment();
 
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      const [t, s, w, l] = await Promise.all([
-        fetchProductsFromCategories(rule.topper_category_slugs),
-        rule.star_count > 0
-          ? fetchProductsFromCategories(rule.star_category_slugs)
-          : Promise.resolve([]),
-        fetchProductsFromCategories(rule.weight_category_slugs),
-        fetchProductsFromCategories(rule.latex_category_slugs),
-      ]);
-      setItems({ topper: filterImageless(t), star: filterImageless(s), weight: filterWeightPool(filterImageless(w)), latex: filterLatexPool(l) });
-      setLoading(false);
-    })();
-  }, [
-    rule.topper_category_slugs.join(","),
-    rule.star_category_slugs.join(","),
-    rule.weight_category_slugs.join(","),
-    rule.latex_category_slugs.join(","),
-    rule.star_count,
-  ]);
+  const categoryKey = useMemo(
+    () => [
+      rule.topper_category_slugs.join(","),
+      rule.star_category_slugs.join(","),
+      rule.weight_category_slugs.join(","),
+      rule.latex_category_slugs.join(","),
+      String(rule.star_count),
+    ].join("|"),
+    [
+      rule.topper_category_slugs,
+      rule.star_category_slugs,
+      rule.weight_category_slugs,
+      rule.latex_category_slugs,
+      rule.star_count,
+    ],
+  );
 
-  const set = (patch: Partial<SteppedSelection>) => onChange({ ...selection, ...patch });
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadProducts() {
+      setLoading(true);
+      setLoadError(null);
+      try {
+        const [toppers, stars, weights, latex] = await Promise.all([
+          fetchProductsFromCategories(rule.topper_category_slugs),
+          rule.star_count > 0
+            ? fetchProductsFromCategories(rule.star_category_slugs)
+            : Promise.resolve([]),
+          fetchProductsFromCategories(rule.weight_category_slugs),
+          fetchProductsFromCategories(rule.latex_category_slugs),
+        ]);
+
+        if (cancelled) return;
+        setItems({
+          topper: filterImageless(toppers),
+          star: filterImageless(stars),
+          weight: filterWeightPool(filterImageless(weights)),
+          latex: filterLatexPool(latex),
+        });
+      } catch (error) {
+        if (cancelled) return;
+        setLoadError(error instanceof Error ? error.message : "Unable to load bouquet options.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void loadProducts();
+    return () => {
+      cancelled = true;
+    };
+  }, [categoryKey, reloadKey]);
+
+  const set = useCallback(
+    (patch: Partial<SteppedSelection>) => onChange({ ...selection, ...patch }),
+    [onChange, selection],
+  );
 
   // Hi-Float SKUs: treatment is baked into the price and cannot be toggled off.
   // Auto-select "on" the first time the builder mounts so the step never blocks
@@ -339,13 +410,17 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
 
   const addLatex = (item: SlotItem) => {
     if (selection.latex.length >= rule.latex_count) return;
+    const selectedStyles = new Set(selection.latex.map((picked) => picked.id));
+    if (!selectedStyles.has(item.id) && selectedStyles.size >= rule.max_latex_colors) return;
     set({ latex: [...selection.latex, item] });
     setPicker(null);
   };
   const setLatexQty = (item: SlotItem, qty: number) => {
-    const others = selection.latex.filter((p) => p.id !== item.id);
+    const others = selection.latex.filter((picked) => picked.id !== item.id);
+    const selectedStyles = new Set(others.map((picked) => picked.id));
+    if (qty > 0 && !selectedStyles.has(item.id) && selectedStyles.size >= rule.max_latex_colors) return;
     const cap = rule.latex_count - others.length;
-    const clamped = Math.max(0, Math.min(qty, cap));
+    const clamped = Math.max(0, Math.min(Math.floor(qty), cap));
     set({ latex: [...others, ...Array.from({ length: clamped }, () => item)] });
   };
 
@@ -355,16 +430,21 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
     setPicker(null);
   };
   const setStarQty = (item: SlotItem, qty: number) => {
-    const others = selection.stars.filter((p) => p.id !== item.id);
+    const others = selection.stars.filter((picked) => picked.id !== item.id);
     const cap = rule.star_count - others.length;
-    const clamped = Math.max(0, Math.min(qty, cap));
+    const clamped = Math.max(0, Math.min(Math.floor(qty), cap));
     set({ stars: [...others, ...Array.from({ length: clamped }, () => item)] });
   };
 
   /* ───── step list + previous-step active gating ───── */
 
   const steps = useMemo(() => buildStepList(rule), [rule]);
-  const stepsDone = steps.map((s) => isStepDone(s, rule, selection));
+  const stepsDone = useMemo(
+    () => steps.map((step) => isStepDone(step, rule, selection)),
+    [rule, selection, steps],
+  );
+  const starGroups = useMemo(() => groupSelection(selection.stars), [selection.stars]);
+  const latexGroups = useMemo(() => groupSelection(selection.latex), [selection.latex]);
 
   /* ───── render ───── */
 
@@ -389,7 +469,21 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         </div>
       )}
 
-      {!loading && steps.map((step, i) => {
+      {!loading && loadError && (
+        <div role="alert" className="rounded-2xl border border-destructive/25 bg-destructive/5 p-5 text-center">
+          <p className="text-sm font-semibold text-foreground">We couldn’t load the bouquet options.</p>
+          <p className="mt-1 text-xs text-foreground/65">{loadError}</p>
+          <button
+            type="button"
+            onClick={() => setReloadKey((value) => value + 1)}
+            className="mt-4 rounded-full bg-foreground px-4 py-2 text-xs font-semibold text-background transition-transform hover:-translate-y-0.5"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      {!loading && !loadError && steps.map((step, i) => {
         const n = i + 1;
         const done = stepsDone[i];
         const active = i === 0 || stepsDone[i - 1] || done;
@@ -422,14 +516,6 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         }
 
         if (step.kind === "star") {
-          const groups = (() => {
-            const m = new Map<string, { item: SlotItem; count: number }>();
-            for (const s of selection.stars) {
-              const g = m.get(s.id);
-              if (g) g.count += 1; else m.set(s.id, { item: s, count: 1 });
-            }
-            return [...m.values()];
-          })();
           const starIsStar = rule.star_category_slugs.some((s) => /\bstar\b/i.test(s));
           const starNoun = starIsStar ? "star" : "balloon";
           const starTitle = starIsStar ? "Pick your star balloons" : "Pick your standard mylars";
@@ -438,7 +524,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
               subtitle={`${selection.stars.length}/${rule.star_count} ${starNoun}${rule.star_count === 1 ? "" : "s"} · any color mix`}
               icon={<Star className="h-4 w-4" />} done={done} active={active}>
               <QtyPicker
-                groups={groups}
+                groups={starGroups}
                 totalSelected={selection.stars.length}
                 totalMax={rule.star_count}
                 maxStyles={rule.star_count}
@@ -451,20 +537,12 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         }
 
         if (step.kind === "latex") {
-          const groups = (() => {
-            const m = new Map<string, { item: SlotItem; count: number }>();
-            for (const s of selection.latex) {
-              const g = m.get(s.id);
-              if (g) g.count += 1; else m.set(s.id, { item: s, count: 1 });
-            }
-            return [...m.values()];
-          })();
           return (
             <Step key="latex" n={n} title="Pick your latex balloons"
               subtitle={`${selection.latex.length}/${rule.latex_count} balloons · up to ${rule.max_latex_colors} different style${rule.max_latex_colors === 1 ? "" : "s"}`}
               icon={<CircleDot className="h-4 w-4" />} done={done} active={active}>
               <QtyPicker
-                groups={groups}
+                groups={latexGroups}
                 totalSelected={selection.latex.length}
                 totalMax={rule.latex_count}
                 maxStyles={rule.max_latex_colors}
@@ -552,8 +630,8 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
 
         if (step.kind === "bag") {
           return (
-            <Step key="bag" n={n} title="Transport bag — included"
-              subtitle={`${rule.bag_count} bag${rule.bag_count === 1 ? "" : "s"} · +$${(rule.bag_unit_price * rule.bag_count).toFixed(2)} · Required`}
+            <Step key="bag" n={n} title="Required transport bag"
+              subtitle={`${rule.bag_count} bag${rule.bag_count === 1 ? "" : "s"} · +$${(rule.bag_unit_price * rule.bag_count).toFixed(2)} · Added automatically`}
               icon={<ShoppingBasket className="h-4 w-4" />} done active={active}>
               <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-sage/25 bg-sage-soft/40 px-4 py-4">
                 <div className="flex items-center gap-3.5">
@@ -650,8 +728,14 @@ function Step({
   n: number; title: string; subtitle: string; icon: React.ReactNode;
   done?: boolean; active?: boolean; children: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(true);
+  const contentId = useId();
   const muted = !active && !done;
+  const [open, setOpen] = useState(Boolean(active || done));
+
+  useEffect(() => {
+    if (active && !done) setOpen(true);
+  }, [active, done]);
+
   return (
     <div className={
       "overflow-hidden rounded-2xl border bg-background transition-all " +
@@ -659,9 +743,15 @@ function Step({
         : muted ? "border-border-subtle/70 opacity-60"
           : "border-sage/30 shadow-[0_4px_18px_-8px_hsl(var(--sage)/0.28)] ring-1 ring-sage/10")
     }>
-      <button type="button" onClick={() => setOpen((o) => !o)}
-        className={"flex w-full items-center gap-3.5 px-4 py-4 text-left transition-colors hover:bg-cream/30 " +
-          (open && !muted ? "border-b border-border-subtle/50" : "")}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={contentId}
+        disabled={muted}
+        onClick={() => setOpen((value) => !value)}
+        className={"flex w-full items-center gap-3.5 px-4 py-4 text-left transition-colors hover:bg-cream/30 disabled:cursor-not-allowed " +
+          (open && !muted ? "border-b border-border-subtle/50" : "")}
+      >
         <div className={
           "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[12.5px] font-semibold tabular-nums " +
           (done ? "bg-sage text-sage-foreground"
@@ -680,7 +770,10 @@ function Step({
         <ChevronDown className={"h-4 w-4 shrink-0 transition-transform " + (open ? "rotate-180 text-sage" : "text-foreground/35")} />
       </button>
       {open && (
-        <div className="bg-[linear-gradient(180deg,hsl(var(--background)),hsl(var(--cream)/0.2))] p-4 sm:p-5">
+        <div
+          id={contentId}
+          className="animate-in fade-in slide-in-from-top-1 bg-[linear-gradient(180deg,hsl(var(--background)),hsl(var(--cream)/0.2))] p-4 duration-200 sm:p-5"
+        >
           {children}
         </div>
       )}
@@ -706,7 +799,7 @@ function SinglePickCard({
   }
   return (
     <div className="group relative aspect-square w-full max-w-[180px] overflow-hidden rounded-2xl border border-foreground/15 bg-background shadow-[0_6px_22px_-12px_hsl(var(--foreground)/0.28)]">
-      {item.image ? <img src={item.image} alt="" className="h-full w-full object-contain p-3" />
+      {item.image ? <img src={item.image} alt={item.name} className="h-full w-full object-contain p-3" loading="lazy" />
         : <div className="flex h-full w-full items-center justify-center text-[10px] text-foreground/40">No image</div>}
       <div className="pointer-events-none absolute inset-0 flex items-end justify-center bg-[linear-gradient(180deg,transparent_55%,hsl(var(--foreground)/0.55))] opacity-0 transition-opacity group-hover:opacity-100">
         <div className="pointer-events-auto mb-3 flex items-center gap-1.5">
@@ -748,7 +841,7 @@ function PickGrid({
         }
         return (
           <div key={i} className="group relative aspect-square overflow-hidden rounded-xl border border-foreground/25 bg-background">
-            {item.image ? <img src={item.image} alt={item.name} className="h-full w-full object-contain p-2.5" />
+            {item.image ? <img src={item.image} alt={item.name} className="h-full w-full object-contain p-2.5" loading="lazy" />
               : <div className="flex h-full items-center justify-center text-[10px] text-foreground/40">No image</div>}
             <button type="button" aria-label="Remove" onClick={() => onRemove(i)}
               className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-background opacity-0 group-hover:opacity-100">
@@ -788,7 +881,7 @@ function QtyPicker({
             <li key={item.id}
               className="flex items-center gap-3.5 overflow-hidden rounded-2xl border border-foreground/15 bg-background p-2.5">
               <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-cream/30 ring-1 ring-border-subtle/70">
-                {item.image ? <img src={item.image} alt="" className="h-full w-full object-contain p-2" />
+                {item.image ? <img src={item.image} alt={item.name} className="h-full w-full object-contain p-2" loading="lazy" />
                   : <div className="flex h-full w-full items-center justify-center text-[10px] text-foreground/40">No image</div>}
               </div>
               <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
@@ -902,11 +995,16 @@ function FulfillmentStep({
           <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/70">
             <MapPin className="h-3 w-3" /> Delivery ZIP
           </label>
-          <input inputMode="numeric" placeholder="33602" value={zip}
+          <input
+            inputMode="numeric"
+            autoComplete="postal-code"
+            aria-describedby="delivery-zip-status"
+            placeholder="33602"
+            value={zip}
             onChange={(e) => onChange({ method: "delivery", zip: e.target.value.replace(/\D/g, "").slice(0, 5) })}
             className="mt-1.5 h-10 w-full rounded-md border border-border-subtle bg-background px-3 text-[14px] tabular-nums focus:border-sage focus:outline-none" />
           {zip.length === 5 && (
-            <p className={"mt-1.5 text-[11.5px] " + (eligible ? "text-sage" : "text-destructive")}>
+            <p id="delivery-zip-status" aria-live="polite" className={"mt-1.5 text-[11.5px] " + (eligible ? "text-sage" : "text-destructive")}>
               {eligible ? `We deliver to ${zip} — flat fee applied at checkout.` : `We don't deliver to ${zip} yet — choose pickup instead.`}
             </p>
           )}
