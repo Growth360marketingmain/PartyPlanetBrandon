@@ -10,7 +10,7 @@ import storeMainImg from "@/assets/about/store-main.jpg";
 import gallery1Img from "@/assets/about/store-gallery-1.jpg";
 import gallery2Img from "@/assets/about/store-gallery-2.jpg";
 import gallery3Img from "@/assets/about/store-gallery-3.jpg";
-import team1Img from "@/assets/about/team-1.jpg";
+import team1Img from "@/assets/about/team-manager.png.asset.json";
 import team2Img from "@/assets/about/team-owner.png.asset.json";
 
 const GALLERY = [
@@ -24,7 +24,7 @@ const TEAM = [
     name: "Sarah Mitchell",
     role: "Store Manager & Balloon Designer",
     bio: "Sarah has been with Party Planet since 2015. She leads our balloon design team and personally oversees every custom order to make sure it matches your vision perfectly.",
-    img: team1Img,
+    img: (team1Img as unknown as { url: string }).url,
   },
   {
     name: "David Chen",
