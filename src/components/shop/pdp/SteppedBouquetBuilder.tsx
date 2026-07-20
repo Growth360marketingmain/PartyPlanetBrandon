@@ -376,7 +376,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
 
         if (cancelled) return;
         setItems({
-          topper: filterImageless(toppers),
+          topper: filterTopperPool(toppers, rule.product_slug),
           star: filterImageless(stars),
           weight: filterWeightPool(filterImageless(weights)),
           latex: filterLatexPool(latex),
