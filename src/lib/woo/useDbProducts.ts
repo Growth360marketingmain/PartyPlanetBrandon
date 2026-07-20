@@ -339,9 +339,11 @@ export function useDbProducts(opts: DbQueryOpts): State {
         if (cancelled) return;
         if (rows.length > 0 || !error) {
           productListCache.set(key, { rows, total });
-          lastGoodProductList = { rows, total };
         }
-        const fallback = rows.length === 0 && error ? productListCache.get(key) ?? lastGoodProductList : null;
+        // Only fall back to a cached response for THIS exact query key. Never
+        // borrow another section's products — that would render unrelated
+        // items under the wrong heading.
+        const fallback = rows.length === 0 && error ? productListCache.get(key) ?? null : null;
         setState({
           rows: fallback?.rows ?? rows,
           total: fallback?.total ?? total,
@@ -350,7 +352,7 @@ export function useDbProducts(opts: DbQueryOpts): State {
         });
       } catch (err) {
         if (cancelled) return;
-        const fallback = productListCache.get(key) ?? lastGoodProductList;
+        const fallback = productListCache.get(key) ?? null;
         setState({
           rows: fallback?.rows ?? [],
           total: fallback?.total ?? 0,
@@ -369,7 +371,6 @@ export function useDbProducts(opts: DbQueryOpts): State {
 // ---- Product list cache + prefetch -------------------------------------------
 const productListCache = new Map<string, { rows: DbProductRow[]; total: number }>();
 const productListInflight = new Map<string, Promise<void>>();
-let lastGoodProductList: { rows: DbProductRow[]; total: number } | null = null;
 
 /** Drop all cached product lists and detail rows. Called by the realtime hook. */
 export function invalidateProductCaches(): void {
