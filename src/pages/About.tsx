@@ -11,7 +11,7 @@ import gallery1Img from "@/assets/about/store-gallery-1.jpg";
 import gallery2Img from "@/assets/about/store-gallery-2.jpg";
 import gallery3Img from "@/assets/about/store-gallery-3.jpg";
 import team1Img from "@/assets/about/team-1.jpg";
-import team2Img from "@/assets/about/team-2.jpg";
+import team2Img from "@/assets/about/team-owner.png.asset.json";
 
 const GALLERY = [
   { src: gallery1Img, alt: "Party Planet storefront window display with colorful balloons" },
@@ -30,7 +30,7 @@ const TEAM = [
     name: "David Chen",
     role: "Event Specialist & Floor Lead",
     bio: "David knows every inch of our inventory and helps customers find exactly what they need — from the perfect tableware set to a last-minute balloon bouquet.",
-    img: team2Img,
+    img: (team2Img as unknown as { url: string }).url,
   },
 ];
 
