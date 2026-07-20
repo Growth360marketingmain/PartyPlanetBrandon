@@ -299,6 +299,141 @@ const LOCKED_RULES: Record<number, BouquetRule> = {
   // that builds each rule, since ES module hoisting only lifts declarations.
 };
 
+/* ─────────────────  Mylar / number / super-shape bouquets  ───────────────── */
+
+type MenuBouquetSpec = {
+  id: string;
+  woo_product_id: number;
+  product_slug: string;
+  /** Topper pool category slug(s). Empty => no topper step. */
+  topper_slugs?: string[];
+  topper_count?: number;
+  topper_labels?: string[];
+  /** "Star" step doubles as a grouped-qty mylar picker when star_slugs=['mylar']. */
+  star_slugs?: string[];
+  star_count?: number;
+  latex_count?: number;
+  weight_count?: number;
+  /** Force treatment step off (e.g. bouquets with no latex). */
+  treatment_enabled?: boolean;
+};
+
+function makeMenuBouquetRule(spec: MenuBouquetSpec): BouquetRule {
+  const topperCount = spec.topper_count ?? 0;
+  const starCount = spec.star_count ?? 0;
+  const latexCount = spec.latex_count ?? 0;
+  const weightCount = spec.weight_count ?? 1;
+  const treatmentEnabled = spec.treatment_enabled ?? latexCount > 0;
+  const sequential = topperCount > 1;
+  return {
+    id: spec.id,
+    woo_product_id: spec.woo_product_id,
+    product_slug: spec.product_slug,
+    template_slug: null,
+    allowed_slot_keys: [
+      ...(topperCount ? ["topper"] : []),
+      ...(starCount ? ["star"] : []),
+      ...(latexCount ? ["latex"] : []),
+      "weight",
+      "bag",
+    ],
+    max_balloons: null,
+    min_balloons: null,
+    allowed_color_families: [],
+    allowed_balloon_types: [],
+    notes: null,
+    bag_woo_product_id: 53445,
+    bag_count: 1,
+    bag_unit_price: 1,
+    bag_required: true,
+    topper_count: topperCount,
+    latex_count: latexCount,
+    weight_count: weightCount,
+    max_latex_colors: 3,
+    topper_woo_ids: [],
+    latex_woo_ids: STANDARD_BOUQUET_RULE.latex_woo_ids,
+    weight_woo_ids: STANDARD_BOUQUET_RULE.weight_woo_ids,
+    treatment_enabled: treatmentEnabled,
+    treatment_flat_price: 0,
+    treatment_per_balloon_price: treatmentEnabled ? 0.6 : 0,
+    treatment_label: "Hi-Float treatment",
+    treatment_helper: "Treated balloons stay afloat up to 3 days. Untreated last 6–8 hours.",
+    description_md: null,
+    what_you_get: [],
+    reviews: [],
+    content_status: "approved",
+    content_generated_at: null,
+    enabled: true,
+    star_count: starCount,
+    star_woo_ids: [],
+    topper_pick_mode: sequential ? "sequential" : "single",
+    topper_pool_labels: spec.topper_labels ?? [],
+    bag_included: true,
+    fulfillment_modes: ["pickup", "delivery"],
+    require_local_only: true,
+    topper_category_slugs: spec.topper_slugs ?? [],
+    star_category_slugs: spec.star_slugs ?? [],
+    weight_category_slugs: ["balloon-weights"],
+    latex_color_families: STANDARD_BOUQUET_RULE.latex_color_families,
+    latex_category_slugs: latexCount > 0 ? ["11-inch"] : [],
+  };
+}
+
+/** #3 Special Occasion — 2 sequential supershape toppers + 8 latex + weight + bag. */
+export const SPECIAL_OCCASION_BOUQUET_RULE: BouquetRule = makeMenuBouquetRule({
+  id: "menu-3-special-occasion",
+  woo_product_id: 44056,
+  product_slug: "3-special-occasion-bouquet",
+  topper_slugs: ["super-shape"],
+  topper_count: 2,
+  topper_labels: ["Super shape #1", "Super shape #2"],
+  latex_count: 8,
+});
+
+/** #5 Milestone — 2 sequential number toppers + 2 star mylars + 8 latex + weight + bag. */
+export const MILESTONE_BOUQUET_RULE: BouquetRule = makeMenuBouquetRule({
+  id: "menu-5-milestone",
+  woo_product_id: 44068,
+  product_slug: "5-milestone-bouquet",
+  topper_slugs: ["number-balloons"],
+  topper_count: 2,
+  topper_labels: ["Number #1", "Number #2"],
+  star_slugs: ["star"],
+  star_count: 2,
+  latex_count: 8,
+});
+
+/** #6 Golden Age — 2 sequential number toppers + 8 mylars (grouped-qty) + weight + bag. No latex. */
+export const GOLDEN_AGE_BOUQUET_RULE: BouquetRule = makeMenuBouquetRule({
+  id: "menu-6-golden-age",
+  woo_product_id: 44072,
+  product_slug: "6-golden-age-bouquet",
+  topper_slugs: ["number-balloons"],
+  topper_count: 2,
+  topper_labels: ["Number #1", "Number #2"],
+  star_slugs: ["mylar"],
+  star_count: 8,
+  latex_count: 0,
+  treatment_enabled: false,
+});
+
+/** #25 Big Day Mylar Bundle — 25 mylars (grouped-qty) + 2 weights + bag. */
+export const BIG_DAY_MYLAR_BOUQUET_RULE: BouquetRule = makeMenuBouquetRule({
+  id: "menu-25-big-day-mylar",
+  woo_product_id: 44081,
+  product_slug: "25-big-day-latex-bundle",
+  star_slugs: ["mylar"],
+  star_count: 25,
+  latex_count: 0,
+  weight_count: 2,
+  treatment_enabled: false,
+});
+
+LOCKED_RULES[SPECIAL_OCCASION_BOUQUET_RULE.woo_product_id] = SPECIAL_OCCASION_BOUQUET_RULE;
+LOCKED_RULES[MILESTONE_BOUQUET_RULE.woo_product_id] = MILESTONE_BOUQUET_RULE;
+LOCKED_RULES[GOLDEN_AGE_BOUQUET_RULE.woo_product_id] = GOLDEN_AGE_BOUQUET_RULE;
+LOCKED_RULES[BIG_DAY_MYLAR_BOUQUET_RULE.woo_product_id] = BIG_DAY_MYLAR_BOUQUET_RULE;
+
 /**
  * LOCKED-IN latex-only bouquets (#15 – #22).
  *
@@ -416,10 +551,6 @@ const LATEX_ONLY_BOUQUET_SPECS: LatexOnlyRuleSpec[] = [
 
   // #24 Big Day Latex Bundle — 25 latex + 2 weights
   { id: "latex-only-24-big-day",            woo_product_id: 44070, product_slug: "24-big-day-latex-bundle-2",                            latex_count: 25, weight_count: 2 },
-
-  // #25 Big Day Mylar Bundle — configured as a latex bouquet per store owner:
-  // 25 latex + 2 weights + bag + optional Hi-Float, up to 3 colors.
-  { id: "latex-only-25-big-day-mylar",      woo_product_id: 44081, product_slug: "25-big-day-latex-bundle",                              latex_count: 25, weight_count: 2 },
 ];
 
 for (const spec of LATEX_ONLY_BOUQUET_SPECS) {
