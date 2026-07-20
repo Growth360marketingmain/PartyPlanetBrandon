@@ -111,6 +111,9 @@ function filterWeightPool(items: SlotItem[]): SlotItem[] {
 /** Exclude assortments, message/printed balloons, and items without an image from the latex pool. */
 const LATEX_EXCLUDE_PATTERNS = [
   /assort/i,
+  /assortment/i,
+  /\bmixed\b/i,
+  /\bvariety\b/i,
   /\bmulti[\s-]?pack\b/i,
   /happy birthday/i,
   /\bbirthday\b/i,
@@ -123,6 +126,13 @@ const LATEX_EXCLUDE_PATTERNS = [
   /graduat/i,
   /\bbaby\b.*(shower|boy|girl)/i,
 ];
+
+/**
+ * All bouquet builders must source latex from the 11-inch category only,
+ * regardless of what the rule row specifies. Store rule: latex = 11" only.
+ */
+const LATEX_CATEGORY_SLUGS_OVERRIDE = ["11-inch"];
+
 function filterImageless(items: SlotItem[]): SlotItem[] {
   return items.filter((p) => !!p.image);
 }
@@ -131,6 +141,9 @@ function filterLatexPool(items: SlotItem[]): SlotItem[] {
   return items.filter((p) => {
     if (!p.image) return false;
     const name = p.name || "";
+    // Hard-require 11-inch category tag if we have category info on the row.
+    const cats = (p as any).category_slugs;
+    if (Array.isArray(cats) && cats.length && !cats.includes("11-inch")) return false;
     return !LATEX_EXCLUDE_PATTERNS.some((re) => re.test(name));
   });
 }
@@ -343,7 +356,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
             ? fetchProductsFromCategories(rule.star_category_slugs)
             : Promise.resolve([]),
           fetchProductsFromCategories(rule.weight_category_slugs),
-          fetchProductsFromCategories(rule.latex_category_slugs),
+          fetchProductsFromCategories(LATEX_CATEGORY_SLUGS_OVERRIDE),
         ]);
 
         if (cancelled) return;
