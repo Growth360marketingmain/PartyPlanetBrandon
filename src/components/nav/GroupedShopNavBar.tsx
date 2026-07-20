@@ -30,11 +30,27 @@ import {
  * - No cheap/default WooCommerce dropdown styling
  */
 
-const OPEN_DELAY = 70;
-const CLOSE_DELAY = 180;
+const OPEN_DELAY = 60;
+const CLOSE_DELAY = 140;
+const TRANSITION_MS = 220;
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const PANEL_MAX_WIDTH = 1320;
 const VIEWPORT_PAD = 18;
+const PANEL_GAP = 6;
 const MAX_TOP_HUBS = 8;
+
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(mq.matches);
+    update();
+    mq.addEventListener?.("change", update);
+    return () => mq.removeEventListener?.("change", update);
+  }, []);
+  return reduced;
+}
 
 const HIDDEN_SLUGS = new Set([
   "uncategorized",
@@ -71,6 +87,7 @@ export const GroupedShopNavBar = () => {
 
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const [panelPosition, setPanelPosition] = useState({ left: 16, top: 0, caret: 32 });
+  const reducedMotion = usePrefersReducedMotion();
 
   const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
@@ -115,7 +132,7 @@ export const GroupedShopNavBar = () => {
 
     const triggerCenter = rect.left + rect.width / 2;
     const caret = Math.min(Math.max(triggerCenter - left, 28), panelWidth - 28);
-    setPanelPosition({ left, top: rect.bottom + 14, caret });
+    setPanelPosition({ left, top: rect.bottom + PANEL_GAP, caret });
   };
 
   const openMenu = (slug: string) => {
@@ -126,7 +143,9 @@ export const GroupedShopNavBar = () => {
 
   const scheduleOpen = (slug: string) => {
     clearTimers();
-    openTimer.current = window.setTimeout(() => openMenu(slug), OPEN_DELAY);
+    // If a panel is already open, switch instantly for a seamless feel.
+    const delay = openSlug ? 0 : OPEN_DELAY;
+    openTimer.current = window.setTimeout(() => openMenu(slug), delay);
   };
 
   const scheduleClose = () => {
@@ -180,27 +199,22 @@ export const GroupedShopNavBar = () => {
     if (!openSlug) return;
 
     const handleReposition = () => positionFor(openSlug);
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        positionFor(openSlug);
+      });
+    };
 
     window.addEventListener("resize", handleReposition);
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
       window.removeEventListener("resize", handleReposition);
-    };
-  }, [openSlug]);
-
-  // Lock page scroll while the mega menu is open so scrolling inside the
-  // panel does not shift the page underneath.
-  useEffect(() => {
-    if (!openSlug) return;
-    const { body } = document;
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-    const prevOverflow = body.style.overflow;
-    const prevPaddingRight = body.style.paddingRight;
-    body.style.overflow = "hidden";
-    if (scrollbarWidth > 0) body.style.paddingRight = `${scrollbarWidth}px`;
-    return () => {
-      body.style.overflow = prevOverflow;
-      body.style.paddingRight = prevPaddingRight;
+      window.removeEventListener("scroll", onScroll);
+      if (raf) window.cancelAnimationFrame(raf);
     };
   }, [openSlug]);
 
@@ -225,7 +239,6 @@ export const GroupedShopNavBar = () => {
       aria-label="Shop categories"
       className="relative hidden w-full items-center justify-between gap-3 bg-transparent px-0 py-1 font-sans lg:flex"
       onMouseEnter={clearTimers}
-      onMouseLeave={scheduleClose}
     >
       {/* Soft scrim behind the panel — pointer-events disabled so it never
           interferes with the hover bridge between trigger and panel. Outside
@@ -234,7 +247,7 @@ export const GroupedShopNavBar = () => {
         aria-hidden="true"
         style={{
           opacity: openSlug ? 1 : 0,
-          transition: "opacity 200ms cubic-bezier(0.4, 0, 0.2, 1)",
+          transition: `opacity ${TRANSITION_MS}ms ${EASE}`,
         }}
         className="pointer-events-none fixed inset-x-0 bottom-0 top-0 z-[9990] bg-foreground/[0.14]"
       />
@@ -262,6 +275,7 @@ export const GroupedShopNavBar = () => {
               else triggerRefs.current.delete(hub.slug);
             }}
             onMouseEnter={() => scheduleOpen(hub.slug)}
+            onMouseLeave={scheduleClose}
             onFocus={() => scheduleOpen(hub.slug)}
             onKeyDown={(e) => handleTriggerKey(e, hub.slug)}
             onClick={() => {
@@ -282,6 +296,7 @@ export const GroupedShopNavBar = () => {
         position={panelPosition}
         panelId={panelId}
         panelRef={panelRef}
+        reducedMotion={reducedMotion}
         onMouseEnter={clearTimers}
         onMouseLeave={scheduleClose}
         onClose={() => setOpenSlug(null)}
