@@ -1,111 +1,104 @@
+# Rebuild all balloon-bouquet builders to match the printed menu
 
-# Mega Menu Polish — Desktop `GroupedShopNavBar`
+## Current state (verified)
 
-Scope: `src/components/nav/GroupedShopNavBar.tsx` only. No changes to menu categories, links, header layout, mobile nav, branding, colors, or Header.tsx structure.
+- `SteppedBouquetBuilder.tsx` already drives a rule-based, category-sourced, live‑Woo builder: topper → stars → latex (with color/qty grouping, 3-color cap, exact-count) → treatment → weight → bag → fulfillment → review. Latex picks are grouped with +/- quantity controls and the "colors ≤ N + total = exact count" rule is already enforced.
+- Rules for `#1 Standard`, `#2 Deluxe Occasion`, and every latex-only bouquet (`#15–#25`) are already hardcoded as `LOCKED_RULES` in `src/lib/bouquet-rules.ts`, so they can't drift.
+- Bouquets **without** a locked rule fall back to the DB and today have `NULL` rules → the PDP falls back to the wrong (slot) builder or blocks add-to-cart.
 
-## What's wrong today
+Bouquets that are broken or generic today (verified against `bouquet_rules`):
+- `#3 Special Occasion Bouquet` (woo 44056) — needs 2 sequential supershapes + 8 latex
+- `#5 Milestone Bouquet` (woo 44068) — needs 2 sequential 34" numbers + 2 standard 18" mylars + 8 latex
+- `#6 Golden Age Bouquet` (woo 44072) — needs 2 sequential 34" numbers + 4 decorative mylars + 4 Happy Birthday mylars (**no latex step**)
+- `#7 Deluxe Mini Tower` (44047), `#8 Deluxe Birthday Package` (44040), `#9 Supreme Birthday Package` (44032), `#10 Celebrate Love Bouquet` (44074), `#11 Deluxe Balloon Centerpiece` (44083), `#12 Standard Centerpiece` (44034) — no rules at all
+- `#4 Picture Balloon Bouquet` (44036), `#14 Gender Reveal Balloon` (44038) — fixed designs; should be call-to-order, not a builder
+- `#25 Big Day Mylar Bundle` (44081) — currently configured as latex bundle; menu says **25 mylars**, not latex → wrong builder
 
-- **Scroll lock adds `padding-right` to `body`** when the menu opens. That is itself a layout shift — the whole page nudges left as the scrollbar is compensated. Violates "prevent layout shifts when the menu opens."
-- **14 px gap between trigger and panel** with no visual/hover bridge. Diagonal cursor moves fall between trigger and panel, triggering the 180 ms close timer.
-- **Timing inconsistent with the spec.** Open uses 320 ms `cubic-bezier(0.16,1,0.3,1)`, close uses 180 ms `cubic-bezier(0.4,0,0.2,1)`. Requested: ~220 ms both ways, `cubic-bezier(0.22,1,0.36,1)`.
-- **Content between hubs isn't cross‑faded.** Switching hubs swaps the whole `HubPanelBody`, which re-mounts search + tile staggered-fade animations and re-focuses the search field on every hover — causes visible "reset" between tabs.
-- **Autofocus of the in‑panel search input on every hub change** steals focus, scrolls the page, and can dismiss native browser autofill/other UI. Feels jumpy.
-- **Per‑tile staggered `animate-fade-in` (up to ~260 ms)** replays every time you switch hubs, which is what reads as "flicker/rebuild."
-- **`prefers-reduced-motion` is not respected.**
-- **Caret arrow + `-ml-[7px]` offset** shifts when hubs switch; caret position animates via `left`, which is a layout property. Minor but noticeable.
-- Open/close animation is applied to the whole panel including the caret, so during the fade there is a moment where nothing bridges the trigger and the panel — makes fast diagonal moves close it.
+## What we're going to change
 
-## Approach
+### Data / config (source of truth = `src/lib/bouquet-rules.ts`)
 
-Keep the current visual design and structure. Change only the interaction layer and the transition primitives.
+Add hardcoded `LOCKED_RULES` entries for every remaining menu package. All balloon pools come from **category slugs** (`topper_category_slugs`, `star_category_slugs`, `latex_category_slugs`, `weight_category_slugs`) so live Woo edits flow through automatically — no ID pinning.
 
-### 1. Central open state + single timer pair (already the shape, tighten it)
+Per package:
 
-- Keep one `openSlug` + one `openTimer` + one `closeTimer` at the `GroupedShopNavBar` level. No per‑submenu timers.
-- Constants:
-  - `OPEN_DELAY = 60ms` (hover intent)
-  - `CLOSE_DELAY = 140ms` (bridge grace)
-  - `TRANSITION_MS = 220ms`
-  - `EASE = "cubic-bezier(0.22, 1, 0.36, 1)"`
-- Moving between triggers while another is open should **switch instantly** (no close/reopen): if `openSlug` is already non‑null and the user hovers a new trigger, call `openMenu(newSlug)` immediately (no OPEN_DELAY). The panel stays mounted and its content cross‑fades.
+| # | Product (woo) | Toppers | Stars/Extra mylars | Latex | Weights | Notes |
+|---|---|---|---|---|---|---|
+| 3 | Special Occasion (44056) | 2 sequential supershape | — | 8 | 1 | topper pool = `super-shape`, sequential w/ labels `["Super shape #1","Super shape #2"]` |
+| 5 | Milestone (44068) | 2 sequential 34" numbers | 2 star mylars (`stars` step) | 8 | 1 | topper pool = `number-balloons` (34"), star pool = `star-mylars` / `18-inch-solid-mylar` (star shape) |
+| 6 | Golden Age (44072) | 2 sequential 34" numbers | **new** 2-step accent mylars: 4 decorative + 4 Happy Birthday | **0** | 1 | needs a new **`extra_mylar_steps`** rule field (see below) |
+| 7 | Deluxe Mini Tower (44047) | 1 supershape | — | 6 | 1 | mirrors #2 with slight variant |
+| 8 | Deluxe Birthday Package (44040) | 1 supershape | — | 6 | 1 | topper pool restricted to birthday supershapes |
+| 9 | Supreme Birthday (44032) | 2 sequential supershape | — | 8 | 1 | mirrors #3 with birthday topper filter |
+| 10 | Celebrate Love (44074) | 1 supershape (love/anniversary pool) | — | 6 | 1 | topper filter by category `love-anniversary` |
+| 11 | Deluxe Balloon Centerpiece (44083) | 1 supershape | — | 8 | 1 | |
+| 12 | Standard Centerpiece (44034) | 1 printed 18" mylar | — | 5 | 1 | topper pool = `standard-bouquet-toppers` / `18-inch-printed` |
+| 25 | Big Day Mylar (44081) | — | **25 mixed 18" solid mylars** (mylar-count step) | 0 | 2 | REBUILT: uses a new `mylar_count` step (heart/star/round) |
 
-### 2. Kill the hover‑bridge gap
+Call-to-order (no builder — remove from `isCustomizableBouquet`, add to `src/config/callToOrderProducts.ts`):
+- `#4 Picture Balloon Bouquet` (44036)
+- `#14 Gender Reveal Balloon` (44038)
 
-- Reduce visible offset from 14 px to 6 px.
-- Add an invisible bridge strip (`::before` on the panel or a sibling absolutely‑positioned div) that spans from the panel's top edge up to and slightly past the trigger row, with `pointer-events: auto`. Only present while `isOpen`. This eliminates the dead zone that currently closes the menu on diagonal cursor paths.
-- Reposition the caret so it sits flush against the panel edge and doesn't animate its `left` — use `transform: translateX()` instead so it's GPU‑only.
+### New rule fields (one migration on `bouquet_rules`)
 
-### 3. Panel transition matches the brief
-
-Panel styles become exactly:
+To handle #6 (two independent extra-mylar sub-pools) and #25 (grouped-quantity mylar step), extend the rule schema:
 
 ```
-opacity: isOpen ? 1 : 0;
-visibility: isOpen ? 'visible' : 'hidden';
-pointer-events: isOpen ? 'auto' : 'none';
-transform: isOpen ? 'translateY(0)' : 'translateY(-8px)';
-transition:
-  opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
-  transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-  visibility 220ms;
+extra_mylar_steps  jsonb   -- ordered list of { key, label, count, category_slugs[], balloon_types[] }
+mylar_count        integer -- when > 0, render a grouped-qty mylar step (like latex but no color cap)
+mylar_category_slugs text[]-- pool for mylar_count step
 ```
 
-Panel stays **mounted at all times** so the browser can transition `visibility` and doesn't remount subtree state. `will-change: opacity, transform` only while open.
+Both default to empty / 0 so existing rules are unaffected.
 
-### 4. Cross‑fade content between hubs, don't remount
+### Builder (`SteppedBouquetBuilder.tsx`)
 
-- Introduce a small `HubContent` inner wrapper keyed by `hub.slug` inside `HubPanelBody`.
-- Track a `displayedHub` state that lags `openHub`: when `openHub` changes, fade the current content out (120 ms), swap `displayedHub`, fade in (140 ms). Both use the same easing. Panel outer frame does not move.
-- Remove the per‑tile `animate-fade-in` stagger (or gate it behind first‑ever open of that hub via a `Set<string>` of seen slugs). This is what makes tabs feel like they "rebuild."
-- Remove the auto‑focus of the search input on hub change. Keep focus management only when the user opens the menu via keyboard (`ArrowDown` / `Enter` / `Space`) — then focus the first interactive element inside the panel, not the search input.
+The step engine already composes steps dynamically from the rule. Add three focused capabilities:
 
-### 5. Stable container height (no jumping)
+1. **Sequential topper labels** — already supported (`topper_pick_mode="sequential"` + `topper_pool_labels`). Use it for #3, #5, #6, #9. Enforce "each pick is a distinct product" only where called for; #5 and #6 must allow choosing the same digit twice when Woo has one SKU per number.
+2. **`extra_mylar_steps` renderer** — a generic single-pick-per-step (or grouped-qty when `count > 1`) loop that reads the array from the rule. Powers #5 (2 stars) and #6 (4 decorative + 4 Happy Birthday). Uses the same category-sourced product picker as topper.
+3. **`mylar_count` step** — grouped-qty picker that mirrors the current latex step (grouped cards with +/- controls, "N selected · M remaining", exact-count gate) **without** the 3-color-family cap. Powers #25.
 
-- Give the panel a minimum height (e.g. `min-h-[420px]`) sized to typical content so short categories don't collapse the frame.
-- When content swaps, animate the panel's `height` with `ResizeObserver` + a single `transition: height 220ms ...` on an inner wrapper — but only if the delta > ~24 px. Small deltas snap. This avoids the "grow/shrink jitter" between similarly sized hubs while still handling one very tall hub gracefully.
+Also:
+- Always filter product pools with: `main_image_url IS NOT NULL`, exclude `assorted-latex`, exclude `printed-latex` and `message-latex` unless the pool explicitly opts in via `allowed_balloon_types`. That filter lives in `fetchProductsFromCategories` so every step benefits.
+- Review step already renders every pick + qty + fulfillment + treatment + total. Extend it to also show the ordered digit sequence for #5/#6 so "18" vs "81" is unambiguous.
+- Add-to-cart meta already writes `customizations[]` with label + value + priceDelta + `woo_id`, `sku`, `image`, `name`. Confirmed compatible with the Woo order handler (`process-woo-finalization`) which forwards it as `meta_data`.
 
-### 6. Remove scroll‑lock side effects
+### PDP (`src/pages/Product.tsx`)
 
-- Drop the `document.body` overflow + padding‑right compensation entirely. It causes a visible page shift when the menu opens and again when it closes.
-- Replace with: panel's own `overflow-y: auto` (already present) plus `overscroll-behavior: contain` (already present). The full‑viewport scrim behind the panel already prevents accidental interactions.
-- Keep the fixed scrim, but on pointer‑down anywhere on it (outside the panel), close the menu. Currently the scrim is `pointer-events: none` — leaving that is fine because the global `pointerdown` listener already closes on outside click.
+No visual changes. Only:
+- Extend `isCustomizableBouquet` short-circuit to route #4 and #14 to `isCallToOrder` (already existing branch), and delete their DB rules (if any).
+- Remove the `VisualBouquetBuilder` fallback — every bouquet either has a locked rule or is call-to-order, so the slot fallback becomes dead code and gets deleted along with its imports/state.
 
-### 7. Reposition on scroll + resize
+### Admin (`src/pages/admin/Bouquets.tsx`)
 
-- Since we're removing scroll lock, add `window.scroll` (passive) listener while open to keep `top` and `left` in sync with the trigger. Use `requestAnimationFrame` throttling so we don't rerender each scroll tick.
-- Continue to reposition on `resize`.
+Add a visible "Locked" badge next to each product in the list when its `woo_id` exists in `LOCKED_RULES`, and disable rule editing for those rows (with copy: "This bouquet's rule is locked in code and cannot drift"). Non-locked bouquets still edit via DB row.
 
-### 8. Accessibility + reduced motion
+## Verification
 
-- Preserve current keyboard behavior (arrows across triggers, Escape closes and refocuses trigger, `aria-expanded`, `aria-controls`, `aria-haspopup`).
-- Add a `prefers-reduced-motion: reduce` check via `matchMedia`. When reduced‑motion is on:
-  - `TRANSITION_MS = 0`
-  - No `translateY` — only opacity + visibility toggles.
-  - No stagger, no height transition, no cross‑fade delay — swap immediately.
-- Ensure `visibility: hidden` while closed so the panel is out of the tab order.
+Playwright, headless, viewport 1280×1800, session already in `LOVABLE_BROWSER_*` if injected:
 
-### 9. Cleanup
+1. Visit each of `/product/1-standard-bouquet`, `/2-deluxe-occasion-bouquet`, `/3-special-occasion-bouquet`, `/5-milestone-bouquet`, `/6-golden-age-bouquet`, `/7-deluxe-mini-tower`, `/8-deluxe-birthday-package`, `/9-supreme-birthday-package`, `/10-celebrate-love-bouquet`, `/11-deluxe-balloon-centerpiece`, `/12-standard-centerpiece`, `/17-table-bouquet-c`, `/22-standard-half-dozen-latex-balloon-deal`, `/24-big-day-latex-bundle-2`, `/25-big-day-latex-bundle`.
+2. For each, screenshot the empty builder + a completed builder, confirm the exact step list matches the menu, and confirm add-to-cart is disabled until every step is complete.
+3. Assert `/product/4-picture-balloon-bouquet` and `/product/14-gender-reveal-balloon` show the standard PDP + "Call to order" (no builder).
+4. Add-to-cart on a full #5 Milestone flow; open the cart drawer; screenshot; confirm the two number picks, 8 latex with per-color qty, weight, treatment, bag, and fulfillment are all present in `customizations`.
+5. Run `tsgo` typecheck + full production build.
 
-- Remove the tile stagger delays (`animationDelay`) and the `animate-fade-in` class from tiles (they'll be inside the cross‑faded wrapper instead).
-- Remove `will-change` when the menu is closed to save GPU memory.
-- Remove the body `overflow` effect block entirely.
-- Delete the `mouseleave` on the outer `<nav>` scheduling a close — rely on the panel's own `onMouseLeave` and the bridge to handle it. This removes one source of "trigger loses hover for 1 frame → close scheduled → panel takes over → cancel" race.
-- Confirm no other component (Header.tsx, MobileNav.tsx) references removed helpers.
+## Technical details
 
-## Files to edit
+- Files touched:
+  - `src/lib/bouquet-rules.ts` — add 10 new locked rules + factory helpers for "supershape bouquet" / "milestone" / "golden age" / "big-day mylar" / "standard centerpiece" / "birthday supershape". Extend `BouquetRule` type with `extra_mylar_steps`, `mylar_count`, `mylar_category_slugs`.
+  - `src/components/shop/pdp/SteppedBouquetBuilder.tsx` — implement `extra_mylar_steps` renderer, `mylar_count` step, and pool image/assorted/printed filter.
+  - `src/config/callToOrderProducts.ts` — add slugs for #4 and #14.
+  - `src/pages/Product.tsx` — delete `VisualBouquetBuilder` fallback branch + its state (bouquetSlots, slotSelection, bouquetMissingSlots).
+  - `src/pages/admin/Bouquets.tsx` — add "Locked" badge + read-only guard.
+  - One migration to add three columns to `bouquet_rules` (nullable / defaulted).
+- No changes to checkout, Woo webhook, or Stripe flow.
+- All builder pools resolved by `category_slugs` — zero product-ID pinning in the new rules — so Woo inventory changes flow through automatically.
+- Prices come from live Woo (`price` in `products` table), never hardcoded. The only rule-side prices are `bag_unit_price` and `treatment_per_balloon_price`, which are already configurable per rule.
 
-- `src/components/nav/GroupedShopNavBar.tsx` — all changes.
-- No CSS / Tailwind config / other components touched.
+## Confirmations I need before building
 
-## Manual QA checklist (after build)
-
-- Fast horizontal sweep across all top hubs — panel stays mounted, content cross‑fades, no flicker.
-- Diagonal cursor from trigger down‑right into panel — panel does not close.
-- Leave panel, immediately return within ~140 ms — no close.
-- Scroll page while open — panel stays anchored below the trigger, does not detach.
-- Open near right edge of a 1280 px viewport — panel clamps inside viewport, caret still points at trigger.
-- Repeated open/close spam — no stuck panels, no leaked timers.
-- Keyboard: `Tab` to trigger, `Enter` opens, `Escape` closes and returns focus to trigger, arrow keys move between triggers.
-- Reduced‑motion enabled in OS — no transforms, instant show/hide.
-- Mobile widths (`<lg`) — nothing changes, `MobileNav` still owns nav.
-- Body has no residual `overflow: hidden` or `padding-right` after closing.
+1. **#4 Picture Balloon Bouquet** and **#14 Gender Reveal** → move to **call-to-order** (no builder). Correct? If not, tell me the exact steps you want.
+2. **#6 Golden Age** menu says "4 mylar + 4 Happy Birthday mylar" — do you want customers to pick each of the 4 decorative mylars from a category pool (e.g. `18-inch-decorative-mylar`), or grouped-qty like a mylar-count step? I'll default to **grouped-qty (like the latex step, no color cap)** unless you say otherwise.
+3. Confirm Woo category slugs for these pools exist (I'll query the DB and, if any are missing, rename to the closest match): `super-shape`, `number-balloons`, `18-inch-solid-mylar`, `star-mylars`, `happy-birthday-mylars`, `love-anniversary-toppers`, `birthday-supershape`, `standard-bouquet-toppers`. Any I should use different slugs for?
