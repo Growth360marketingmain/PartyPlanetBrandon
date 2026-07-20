@@ -320,6 +320,7 @@ function HubTrigger({
   panelId,
   setRef,
   onMouseEnter,
+  onMouseLeave,
   onFocus,
   onKeyDown,
   onClick,
@@ -330,6 +331,7 @@ function HubTrigger({
   panelId: string;
   setRef: (element: HTMLButtonElement | null) => void;
   onMouseEnter: () => void;
+  onMouseLeave: () => void;
   onFocus: () => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
   onClick: () => void;
@@ -347,6 +349,7 @@ function HubTrigger({
         type="button"
         role="menuitem"
         onMouseEnter={onMouseEnter}
+        onMouseLeave={onMouseLeave}
         onFocus={onFocus}
         onKeyDown={onKeyDown}
         onClick={onClick}
