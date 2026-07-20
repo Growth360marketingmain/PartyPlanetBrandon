@@ -551,10 +551,6 @@ const LATEX_ONLY_BOUQUET_SPECS: LatexOnlyRuleSpec[] = [
 
   // #24 Big Day Latex Bundle — 25 latex + 2 weights
   { id: "latex-only-24-big-day",            woo_product_id: 44070, product_slug: "24-big-day-latex-bundle-2",                            latex_count: 25, weight_count: 2 },
-
-  // #25 Big Day Mylar Bundle — configured as a latex bouquet per store owner:
-  // 25 latex + 2 weights + bag + optional Hi-Float, up to 3 colors.
-  { id: "latex-only-25-big-day-mylar",      woo_product_id: 44081, product_slug: "25-big-day-latex-bundle",                              latex_count: 25, weight_count: 2 },
 ];
 
 for (const spec of LATEX_ONLY_BOUQUET_SPECS) {
