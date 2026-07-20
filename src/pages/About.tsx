@@ -21,15 +21,15 @@ const GALLERY = [
 
 const TEAM = [
   {
-    name: "Sarah Mitchell",
+    name: "Christine",
     role: "Store Manager & Balloon Designer",
-    bio: "Sarah has been with Party Planet since 2015. She leads our balloon design team and personally oversees every custom order to make sure it matches your vision perfectly.",
+    bio: "",
     img: (team1Img as unknown as { url: string }).url,
   },
   {
-    name: "David Chen",
-    role: "Event Specialist & Floor Lead",
-    bio: "David knows every inch of our inventory and helps customers find exactly what they need — from the perfect tableware set to a last-minute balloon bouquet.",
+    name: "Patrick",
+    role: "STORE MANAGER & BALLOON DESIGNER",
+    bio: "",
     img: (team2Img as unknown as { url: string }).url,
   },
 ];
