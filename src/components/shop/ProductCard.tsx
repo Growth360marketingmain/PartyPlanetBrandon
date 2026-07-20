@@ -87,7 +87,7 @@ export const ProductCard = ({
   return (
     <div
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(15,30,25,0.04),0_10px_24px_-18px_rgba(15,30,25,0.18)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-sage/35 hover:shadow-[0_4px_10px_-4px_rgba(15,30,25,0.08),0_28px_56px_-24px_rgba(15,30,25,0.30)]",
+        "group flex h-full flex-col overflow-hidden rounded-xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(15,30,25,0.04),0_10px_24px_-18px_rgba(15,30,25,0.18)] transition-all duration-500 ease-pop hover:-translate-y-1 hover:border-sage/35 hover:shadow-[0_4px_10px_-4px_rgba(15,30,25,0.08),0_28px_56px_-24px_rgba(15,30,25,0.30)]",
         className,
       )}
       onMouseEnter={warm}

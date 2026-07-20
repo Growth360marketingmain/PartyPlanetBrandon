@@ -13,6 +13,13 @@ export default {
       },
     },
     extend: {
+      transitionDuration: {
+        1200: "1200ms",
+        1600: "1600ms",
+      },
+      transitionTimingFunction: {
+        pop: "cubic-bezier(0.16, 1, 0.3, 1)",
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
