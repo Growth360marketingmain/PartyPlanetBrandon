@@ -47,6 +47,15 @@ const safeErrorMessage = (message: string) => {
 type CacheEntry = { at: number; payload: unknown };
 const CACHE = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 15_000;
+// Stale cache fallback window: if the DB times out or errors, we'll return
+// a previously-successful payload up to this age so shoppers see products
+// instead of an empty grid while the backend recovers.
+const STALE_FALLBACK_MS = 10 * 60_000;
+// Hard per-request timeout on the main DB query. Well under Postgres
+// statement_timeout so we abort and return a graceful transient response
+// (or stale cache) before the edge worker itself gets killed by the host,
+// which is what surfaces as OPTIONS/GET 503s under load.
+const QUERY_TIMEOUT_MS = 8_000;
 
 // Head-count cache keyed by scope signature (category filters + dept).
 const HEAD_COUNT_CACHE = new Map<string, { at: number; count: number }>();
@@ -488,6 +497,17 @@ Deno.serve(async (req) => {
           : String(err);
     const message = safeErrorMessage(rawMessage);
     console.error("[products-list] error:", message);
+    // Stale-cache fallback: prefer serving a slightly-old good payload over
+    // an empty grid. Applies to both transient DB timeouts and unexpected
+    // errors so the storefront stays browsable while the backend recovers.
+    const stale = CACHE.get(cacheKey2) ?? CACHE.get(cacheKey);
+    if (stale && Date.now() - stale.at < STALE_FALLBACK_MS) {
+      return json(
+        200,
+        { ...(stale.payload as object), cached: true, stale: true },
+        { "Cache-Control": "no-store" },
+      );
+    }
     if (isTransientBackendError(rawMessage)) {
       return json(
         200,
