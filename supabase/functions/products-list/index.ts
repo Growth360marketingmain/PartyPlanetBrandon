@@ -384,7 +384,14 @@ Deno.serve(async (req) => {
 
     q = q.range((page - 1) * perPage, (page - 1) * perPage + perPage - 1);
 
-    const { data, error, count } = await q;
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), QUERY_TIMEOUT_MS);
+    let data, error, count;
+    try {
+      ({ data, error, count } = await q.abortSignal(abort.signal));
+    } finally {
+      clearTimeout(timer);
+    }
     if (error) {
       // Postgrest returns a 416-style "Requested range not satisfiable" when
       // page * perPage exceeds the row count. Treat that as an empty page
