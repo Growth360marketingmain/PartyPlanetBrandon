@@ -456,7 +456,16 @@ Deno.serve(async (req) => {
         hq = hq.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
       }
       if (slugFilter) hq = hq.overlaps("category_slugs", slugFilter);
-      const { count: headCount } = await hq;
+      const headAbort = new AbortController();
+      const headTimer = setTimeout(() => headAbort.abort(), 4_000);
+      let headCount: number | null = null;
+      try {
+        ({ count: headCount } = await hq.abortSignal(headAbort.signal));
+      } catch {
+        headCount = productRows.length; // fall back; UI still renders
+      } finally {
+        clearTimeout(headTimer);
+      }
       total = headCount ?? 0;
       HEAD_COUNT_CACHE.set(headKey, { at: Date.now(), count: total });
       }
