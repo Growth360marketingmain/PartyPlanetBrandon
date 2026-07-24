@@ -47,6 +47,15 @@ const safeErrorMessage = (message: string) => {
 type CacheEntry = { at: number; payload: unknown };
 const CACHE = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 15_000;
+// Stale cache fallback window: if the DB times out or errors, we'll return
+// a previously-successful payload up to this age so shoppers see products
+// instead of an empty grid while the backend recovers.
+const STALE_FALLBACK_MS = 10 * 60_000;
+// Hard per-request timeout on the main DB query. Well under Postgres
+// statement_timeout so we abort and return a graceful transient response
+// (or stale cache) before the edge worker itself gets killed by the host,
+// which is what surfaces as OPTIONS/GET 503s under load.
+const QUERY_TIMEOUT_MS = 8_000;
 
 // Head-count cache keyed by scope signature (category filters + dept).
 const HEAD_COUNT_CACHE = new Map<string, { at: number; count: number }>();
@@ -375,7 +384,14 @@ Deno.serve(async (req) => {
 
     q = q.range((page - 1) * perPage, (page - 1) * perPage + perPage - 1);
 
-    const { data, error, count } = await q;
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), QUERY_TIMEOUT_MS);
+    let data, error, count;
+    try {
+      ({ data, error, count } = await q.abortSignal(abort.signal));
+    } finally {
+      clearTimeout(timer);
+    }
     if (error) {
       // Postgrest returns a 416-style "Requested range not satisfiable" when
       // page * perPage exceeds the row count. Treat that as an empty page
@@ -440,7 +456,16 @@ Deno.serve(async (req) => {
         hq = hq.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
       }
       if (slugFilter) hq = hq.overlaps("category_slugs", slugFilter);
-      const { count: headCount } = await hq;
+      const headAbort = new AbortController();
+      const headTimer = setTimeout(() => headAbort.abort(), 4_000);
+      let headCount: number | null = null;
+      try {
+        ({ count: headCount } = await hq.abortSignal(headAbort.signal));
+      } catch {
+        headCount = productRows.length; // fall back; UI still renders
+      } finally {
+        clearTimeout(headTimer);
+      }
       total = headCount ?? 0;
       HEAD_COUNT_CACHE.set(headKey, { at: Date.now(), count: total });
       }
@@ -488,6 +513,17 @@ Deno.serve(async (req) => {
           : String(err);
     const message = safeErrorMessage(rawMessage);
     console.error("[products-list] error:", message);
+    // Stale-cache fallback: prefer serving a slightly-old good payload over
+    // an empty grid. Applies to both transient DB timeouts and unexpected
+    // errors so the storefront stays browsable while the backend recovers.
+    const stale = CACHE.get(cacheKey2) ?? CACHE.get(cacheKey);
+    if (stale && Date.now() - stale.at < STALE_FALLBACK_MS) {
+      return json(
+        200,
+        { ...(stale.payload as object), cached: true, stale: true },
+        { "Cache-Control": "no-store" },
+      );
+    }
     if (isTransientBackendError(rawMessage)) {
       return json(
         200,
