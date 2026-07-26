@@ -392,6 +392,21 @@ Deno.serve(async (req) => {
     } finally {
       clearTimeout(timer);
     }
+    // Retry once on transient DB errors (timeout/abort/connection reset)
+    // before falling through to the stale-cache path. A single fast retry
+    // absorbs the brief upstream blips (Cloudflare 522, pooled-connection
+    // resets) that were surfacing to shoppers as "temporarily unavailable".
+    if (error && isTransientBackendError((error as any).message ?? String(error))) {
+      const retryAbort = new AbortController();
+      const retryTimer = setTimeout(() => retryAbort.abort(), QUERY_TIMEOUT_MS);
+      try {
+        ({ data, error, count } = await q.abortSignal(retryAbort.signal));
+      } catch (retryErr) {
+        error = retryErr as any;
+      } finally {
+        clearTimeout(retryTimer);
+      }
+    }
     if (error) {
       // Postgrest returns a 416-style "Requested range not satisfiable" when
       // page * perPage exceeds the row count. Treat that as an empty page
