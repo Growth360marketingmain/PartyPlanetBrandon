@@ -99,8 +99,17 @@ Deno.serve(async (req) => {
   ]);
 
   if (ownerRes.error) {
-    console.error("send-contact-email: owner alert failed", ownerRes.error);
-    return jsonResponse(502, { error: "Failed to deliver contact message" });
+    // Non-fatal: don't lose the lead if the owner-alert send fails
+    // (suppressed address, template hiccup, transient auth). The submission
+    // is still logged here and, when possible, the customer auto-reply below
+    // confirms receipt. Owner can monitor email_send_log for missed alerts.
+    console.error("send-contact-email: owner alert failed (continuing)", {
+      error: ownerRes.error,
+      name,
+      email,
+      phone,
+      message,
+    });
   }
   if (customerRes.error) {
     // Non-fatal — owner still got the message.
