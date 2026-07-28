@@ -5,6 +5,7 @@ import { steppedLatexGroups } from "./SteppedBouquetBuilder";
 import type { BouquetTemplate } from "@/lib/bouquet-template";
 import BouquetTemplatePreview from "./BouquetTemplatePreview";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { proxifyImageUrl } from "@/lib/image-proxy";
 
 /**
  * Hero preview + "Your picks" thumbnail rail.
@@ -85,7 +86,7 @@ export default function BouquetPreview({
               <span className="relative block h-full w-full overflow-hidden rounded-[6px] bg-bg-warm">
                 {slot.item?.image ? (
                   <img
-                    src={slot.item.image}
+                    src={proxifyImageUrl(slot.item.image)}
                     alt={slot.item.name}
                     loading="lazy"
                     decoding="async"
@@ -127,7 +128,7 @@ export default function BouquetPreview({
             <div className="aspect-square w-full overflow-hidden">
               {fallbackImage ? (
                 <img
-                  src={fallbackImage}
+                  src={proxifyImageUrl(fallbackImage)}
                   alt={productName}
                   loading="lazy"
                   decoding="async"

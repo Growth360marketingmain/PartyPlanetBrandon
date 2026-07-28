@@ -3,20 +3,22 @@ import { useEffect, useRef } from "react";
 import type { BouquetTemplate, FilledSlot } from "@/lib/bouquet-template";
 import { assignSelectionToSlots } from "@/lib/bouquet-template";
 import type { SteppedSelection } from "./SteppedBouquetBuilder";
+import { proxifyImageUrl } from "@/lib/image-proxy";
 
 // Cache loaded HTMLImageElements across renders.
 const imageCache = new Map<string, Promise<HTMLImageElement>>();
 function loadImage(src: string): Promise<HTMLImageElement> {
-  let p = imageCache.get(src);
+  const resolved = proxifyImageUrl(src) ?? src;
+  let p = imageCache.get(resolved);
   if (p) return p;
   p = new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => resolve(img);
     img.onerror = reject;
-    img.src = src;
+    img.src = resolved;
   });
-  imageCache.set(src, p);
+  imageCache.set(resolved, p);
   return p;
 }
 
