@@ -40,6 +40,16 @@ Deno.serve(async (req) => {
     });
   }
 
+  // Legacy records sometimes reference /wp-content/ on the storefront domain.
+  // Rewrite those to the WordPress backend before fetching.
+  if (
+    (parsed.hostname === 'partyplanetbrandon.com' ||
+      parsed.hostname === 'www.partyplanetbrandon.com') &&
+    parsed.pathname.startsWith('/wp-content/')
+  ) {
+    parsed.hostname = 'backendpartyplanetbrandon.com';
+  }
+
   try {
     const upstream = await fetch(parsed.toString(), {
       headers: {
