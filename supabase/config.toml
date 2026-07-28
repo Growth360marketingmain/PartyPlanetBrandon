@@ -45,3 +45,5 @@ project_id = "reqbruiygikwbtduuxpw"
     verify_jwt = true
   [functions.woo-webhook]
     verify_jwt = false
+  [functions.image-proxy]
+    verify_jwt = false
