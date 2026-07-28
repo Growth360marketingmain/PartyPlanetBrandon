@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Camera, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { proxifyImageUrl } from "@/lib/image-proxy";
 
 type Props = {
   src?: string | null;
@@ -34,7 +35,8 @@ export const ProductImage = ({
   size = "card",
 }: Props) => {
   const [failed, setFailed] = useState(false);
-  const hasSrc = !!src && !failed;
+  const resolvedSrc = proxifyImageUrl(src);
+  const hasSrc = !!resolvedSrc && !failed;
 
   if (!hasSrc) {
     const iconSize =
@@ -114,7 +116,7 @@ export const ProductImage = ({
 
   return (
     <img
-      src={src!}
+      src={resolvedSrc!}
       alt={alt}
       loading={loading}
       fetchPriority={fetchPriority}
