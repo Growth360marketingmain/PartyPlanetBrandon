@@ -5,6 +5,7 @@ import { useCart } from "@/lib/woo";
 import { useDbProducts } from "@/lib/woo/useDbProducts";
 import { isCallToOrder, CALL_TO_ORDER_PHONE_TEL } from "@/config/callToOrderProducts";
 import { isCustomizableBouquet } from "@/lib/bouquet-customizer";
+import { proxifyImageUrl } from "@/lib/image-proxy";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -127,7 +128,7 @@ const RecommendedProducts = () => {
                   <div className="relative aspect-square w-full overflow-hidden">
                     {image && (
                       <img
-                        src={image}
+                        src={proxifyImageUrl(image)}
                         alt={product.name}
                         loading="lazy"
                         decoding="async"
