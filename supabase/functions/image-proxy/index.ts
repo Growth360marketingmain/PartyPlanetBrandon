@@ -51,16 +51,25 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const upstream = await fetch(parsed.toString(), {
-      headers: {
-        // Present as a real browser + same-origin referer to defeat
-        // hotlink protection on the WordPress host.
-        'User-Agent':
-          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
-        Referer: `${parsed.protocol}//${parsed.hostname}/`,
-        Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
-      },
-    });
+    const browserHeaders = {
+      'User-Agent':
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+      Referer: `${parsed.protocol}//${parsed.hostname}/`,
+      Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+    };
+
+    let upstream = await fetch(parsed.toString(), { headers: browserHeaders });
+
+    // Kinsta / WordPress hotlink protection blocks datacenter IPs with 403.
+    // Fall back to Jetpack Photon (i0.wp.com), which mirrors the file and
+    // is served from a CDN without the same block.
+    if (upstream.status === 403) {
+      const photonUrl = `https://i0.wp.com/${parsed.hostname}${parsed.pathname}${parsed.search}`;
+      const photon = await fetch(photonUrl, { headers: browserHeaders });
+      if (photon.ok && photon.body) {
+        upstream = photon;
+      }
+    }
 
     if (!upstream.ok || !upstream.body) {
       return new Response(
