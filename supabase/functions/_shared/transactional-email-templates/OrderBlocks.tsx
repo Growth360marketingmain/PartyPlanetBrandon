@@ -72,7 +72,7 @@ export const OrderMeta: React.FC<{ order: OrderSummary }> = ({ order }) => (
         <Text style={styles.value}>{order.shippingMethod}</Text>
       </>
     )}
-    {order.shippingAddress && (
+    {order.shippingAddress && order.fulfillment !== 'pickup' && (
       <>
         <Text style={styles.label}>
           {order.fulfillment === 'delivery' ? 'Deliver to' : 'Ship to'}
