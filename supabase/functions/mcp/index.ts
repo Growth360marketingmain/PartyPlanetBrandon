@@ -3,10 +3,10 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { defineMcp } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.26.1";
 
 // src/lib/mcp/tools/search-products.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { defineTool } from "npm:@lovable.dev/mcp-js@0.26.1";
 import { createClient } from "npm:@supabase/supabase-js@^2.105.3";
 import { z } from "npm:zod@^4.4.3";
 var search_products_default = defineTool({
@@ -50,7 +50,7 @@ var search_products_default = defineTool({
 });
 
 // src/lib/mcp/tools/get-product.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.26.1";
 import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.105.3";
 import { z as z2 } from "npm:zod@^4.4.3";
 var get_product_default = defineTool2({
@@ -87,7 +87,7 @@ var get_product_default = defineTool2({
 });
 
 // src/lib/mcp/tools/list-categories.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.26.1";
 import { createClient as createClient3 } from "npm:@supabase/supabase-js@^2.105.3";
 import { z as z3 } from "npm:zod@^4.4.3";
 var list_categories_default = defineTool3({
@@ -129,7 +129,7 @@ var list_categories_default = defineTool3({
 });
 
 // src/lib/mcp/tools/store-info.ts
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.20.0";
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.26.1";
 var store_info_default = defineTool4({
   name: "store_info",
   title: "Store info",
@@ -157,14 +157,19 @@ var store_info_default = defineTool4({
 });
 
 // src/lib/mcp/index.ts
+var projectRef = "reqbruiygikwbtduuxpw";
 var mcp_default = defineMcp({
   name: "party-planet-mcp",
   title: "Party Planet",
   version: "0.1.0",
   instructions: "Tools for Party Planet, a Tampa balloon and party supply shop. Use `store_info` for policies and fulfillment. Use `list_categories` to browse the catalog, `search_products` to find items by keyword, and `get_product` for full details on a specific product slug.",
+  auth: auth.oauth.issuer({
+    issuer: `https://${projectRef}.supabase.co/auth/v1`,
+    acceptedAudiences: "authenticated"
+  }),
   tools: [search_products_default, get_product_default, list_categories_default, store_info_default]
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.20.0/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.26.1/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));
