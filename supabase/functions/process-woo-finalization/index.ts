@@ -236,12 +236,16 @@ async function sendOrderPlacedEmails(orderId: number) {
       };
     });
 
-    const s = order?.shipping ?? {};
+    const sRaw = order?.shipping ?? {};
+    const s = (sRaw?.address_1 ? sRaw : order?.billing) ?? {};
     const shippingAddress = [
       [s.address_1, s.address_2].filter(Boolean).join(" "),
       [s.city, s.state, s.postcode].filter(Boolean).join(", "),
       s.country,
     ].filter((l) => l && String(l).trim().length > 0).join(" · ") || undefined;
+    const shippingMethod = Array.isArray(order?.shipping_lines) && order.shipping_lines.length > 0
+      ? String(order.shipping_lines[0]?.method_title ?? "") || undefined
+      : undefined;
 
     const fulfillment = getMeta("pp_fulfillment");
     const pickupDate = getMeta("pp_pickup_date");
@@ -267,6 +271,7 @@ async function sendOrderPlacedEmails(orderId: number) {
       deliveryDate: deliveryDate ? String(deliveryDate) : undefined,
       deliveryTime: deliveryTime ? String(deliveryTime) : undefined,
       shippingAddress,
+      shippingMethod,
     };
 
     const client = sb();

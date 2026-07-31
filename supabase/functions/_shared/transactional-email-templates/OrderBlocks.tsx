@@ -24,6 +24,7 @@ export interface OrderSummary {
   deliveryDate?: string
   deliveryTime?: string
   shippingAddress?: string
+  shippingMethod?: string
 }
 
 const fmt = (v: number | undefined) =>
@@ -57,7 +58,7 @@ export const OrderMeta: React.FC<{ order: OrderSummary }> = ({ order }) => (
         </Text>
       </>
     )}
-    {order.fulfillment === 'delivery' && (order.deliveryDate || order.deliveryTime) && (
+    {(order.deliveryDate || order.deliveryTime) && (
       <>
         <Text style={styles.label}>Delivery</Text>
         <Text style={styles.value}>
@@ -65,9 +66,17 @@ export const OrderMeta: React.FC<{ order: OrderSummary }> = ({ order }) => (
         </Text>
       </>
     )}
-    {order.fulfillment === 'shipping' && order.shippingAddress && (
+    {order.shippingMethod && (
       <>
-        <Text style={styles.label}>Shipping to</Text>
+        <Text style={styles.label}>Shipping method</Text>
+        <Text style={styles.value}>{order.shippingMethod}</Text>
+      </>
+    )}
+    {order.shippingAddress && (
+      <>
+        <Text style={styles.label}>
+          {order.fulfillment === 'delivery' ? 'Deliver to' : 'Ship to'}
+        </Text>
         <Text style={styles.value}>{order.shippingAddress}</Text>
       </>
     )}
