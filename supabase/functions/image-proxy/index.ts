@@ -58,16 +58,40 @@ Deno.serve(async (req) => {
       Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
     };
 
-    let upstream = await fetch(parsed.toString(), { headers: browserHeaders });
+    let upstream: Response;
+    try {
+      upstream = await fetch(parsed.toString(), { headers: browserHeaders });
+    } catch {
+      upstream = new Response(null, { status: 502 });
+    }
 
-    // Kinsta / WordPress hotlink protection blocks datacenter IPs with 403.
-    // Fall back to Jetpack Photon (i0.wp.com), which mirrors the file and
-    // is served from a CDN without the same block.
-    if (upstream.status === 403) {
+    // Kinsta / WordPress hotlink protection blocks datacenter IPs with 403,
+    // and the origin intermittently returns Cloudflare 5xx. In both cases
+    // fall back to Jetpack Photon (i0.wp.com), which mirrors the file on a CDN.
+    if (!upstream.ok) {
       const photonUrl = `https://i0.wp.com/${parsed.hostname}${parsed.pathname}${parsed.search}`;
-      const photon = await fetch(photonUrl, { headers: browserHeaders });
-      if (photon.ok && photon.body) {
-        upstream = photon;
+      for (let attempt = 0; attempt < 2 && !upstream.ok; attempt++) {
+        try {
+          const photon = await fetch(photonUrl, { headers: browserHeaders });
+          if (photon.ok && photon.body) {
+            upstream = photon;
+            break;
+          }
+        } catch {
+          // ignore and retry
+        }
+        // Second chance against the origin itself for transient 5xx.
+        if (upstream.status >= 500) {
+          try {
+            const retry = await fetch(parsed.toString(), { headers: browserHeaders });
+            if (retry.ok && retry.body) {
+              upstream = retry;
+              break;
+            }
+          } catch {
+            // ignore
+          }
+        }
       }
     }
 
