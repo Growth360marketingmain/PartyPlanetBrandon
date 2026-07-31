@@ -192,7 +192,23 @@ async function classifyOne(supabase: ReturnType<typeof createClient>, woo_id: nu
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json(405, { error: "method not allowed" });
-  const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const supabase = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey);
+
+  // Auth gate: only internal service-role callers (woo-webhook, filter-admin)
+  // or signed-in admins may trigger (re)classification.
+  const authHeader = req.headers.get("Authorization") ?? "";
+  if (!authHeader.startsWith("Bearer ")) return json(401, { error: "unauthorized" });
+  const token = authHeader.slice(7).trim();
+  if (token !== serviceKey) {
+    const { data: userData } = await supabase.auth.getUser(token);
+    const uid = userData?.user?.id;
+    if (!uid) return json(401, { error: "unauthorized" });
+    const { data: role } = await supabase
+      .from("user_roles").select("role").eq("user_id", uid).eq("role", "admin").maybeSingle();
+    if (!role) return json(403, { error: "forbidden" });
+  }
+
   let body: any = {};
   try { body = await req.json(); } catch { /* ignore */ }
   let ids: number[] = [];
