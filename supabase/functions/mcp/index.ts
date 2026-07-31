@@ -3,7 +3,7 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { defineMcp } from "npm:@lovable.dev/mcp-js@0.26.1";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.26.1";
 
 // src/lib/mcp/tools/search-products.ts
 import { defineTool } from "npm:@lovable.dev/mcp-js@0.26.1";
@@ -157,11 +157,16 @@ var store_info_default = defineTool4({
 });
 
 // src/lib/mcp/index.ts
+var projectRef = "reqbruiygikwbtduuxpw";
 var mcp_default = defineMcp({
   name: "party-planet-mcp",
   title: "Party Planet",
   version: "0.1.0",
   instructions: "Tools for Party Planet, a Tampa balloon and party supply shop. Use `store_info` for policies and fulfillment. Use `list_categories` to browse the catalog, `search_products` to find items by keyword, and `get_product` for full details on a specific product slug.",
+  auth: auth.oauth.issuer({
+    issuer: `https://${projectRef}.supabase.co/auth/v1`,
+    acceptedAudiences: "authenticated"
+  }),
   tools: [search_products_default, get_product_default, list_categories_default, store_info_default]
 });
 

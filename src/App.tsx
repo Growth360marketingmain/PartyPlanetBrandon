@@ -35,6 +35,8 @@ const Delivery = lazy(() => import("./pages/Delivery.tsx"));
 const CookieSettings = lazy(() => import("./pages/CookieSettings.tsx"));
 const FAQs = lazy(() => import("./pages/FAQs.tsx"));
 const Unsubscribe = lazy(() => import("./pages/Unsubscribe.tsx"));
+const Auth = lazy(() => import("./pages/Auth.tsx"));
+const OAuthConsent = lazy(() => import("./pages/OAuthConsent.tsx"));
 const HowToMakeBalloonBouquets = lazy(() => import("./pages/guides/HowToMakeBalloonBouquets.tsx"));
 const AdminAudit = lazy(() => import("./pages/admin/Audit.tsx"));
 const AdminWooAudit = lazy(() => import("./pages/admin/WooAudit.tsx"));
@@ -130,6 +132,8 @@ const App = () => (
             <Route path="/cookies" element={<CookieSettings />} />
             <Route path="/faqs" element={<FAQs />} />
             <Route path="/unsubscribe" element={<Unsubscribe />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
             <Route path="/guides/how-to-make-balloon-bouquets" element={<HowToMakeBalloonBouquets />} />
             <Route path="/admin/audit" element={<RequireAdmin><AdminAudit /></RequireAdmin>} />
             <Route path="/admin/woo-audit" element={<RequireAdmin><AdminWooAudit /></RequireAdmin>} />
