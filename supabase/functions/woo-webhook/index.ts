@@ -640,7 +640,8 @@ Deno.serve(async (req) => {
           const pickupTime = getMeta("pp_pickup_time");
           const deliveryDate = getMeta("pp_delivery_date");
           const deliveryTime = getMeta("pp_delivery_time");
-          const s = order?.shipping ?? {};
+          const sRaw = order?.shipping ?? {};
+          const s = (sRaw?.address_1 ? sRaw : order?.billing) ?? {};
           const shippingAddress = [
             [s.address_1, s.address_2].filter(Boolean).join(" "),
             [s.city, s.state, s.postcode].filter(Boolean).join(", "),
@@ -648,6 +649,10 @@ Deno.serve(async (req) => {
           ]
             .filter((line) => line && String(line).trim().length > 0)
             .join(" · ") || undefined;
+          const shippingMethod =
+            Array.isArray(order?.shipping_lines) && order.shipping_lines.length > 0
+              ? String(order.shipping_lines[0]?.method_title ?? "") || undefined
+              : undefined;
           const customerPhone = order?.billing?.phone ?? undefined;
           const notes = order?.customer_note || undefined;
           const commonOrder = {
@@ -664,6 +669,7 @@ Deno.serve(async (req) => {
             deliveryDate: deliveryDate ? String(deliveryDate) : undefined,
             deliveryTime: deliveryTime ? String(deliveryTime) : undefined,
             shippingAddress,
+            shippingMethod,
           };
           await sendEmail("order-confirmation", customerEmail, {
             ...commonOrder,
