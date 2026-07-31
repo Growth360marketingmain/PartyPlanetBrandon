@@ -80,14 +80,29 @@ Deno.serve(async (req) => {
   const stamp = Date.now();
   const key = `contact-${stamp}-${email}`;
 
-  const [ownerRes, customerRes] = await Promise.all([
+  // Durable fallback: persist the lead BEFORE attempting any email send, so a
+  // failed owner alert can never make the submission disappear.
+  const { data: savedRows, error: saveError } = await admin
+    .from("contact_submissions")
+    .insert({ name, email, phone: phone || null, message })
+    .select("id")
+    .maybeSingle();
+  if (saveError) {
+    console.error("send-contact-email: failed to persist submission", saveError);
+  }
+  const submissionId: string | null = savedRows?.id ?? null;
+
+  const sendOwnerAlert = (suffix: string) =>
     admin.functions.invoke("send-transactional-email", {
       body: {
         templateName: "new-contact-owner",
-        idempotencyKey: `${key}-owner`,
+        idempotencyKey: `${key}-owner${suffix}`,
         templateData: { name, email, phone: phone || "", message },
       },
-    }),
+    });
+
+  const [ownerFirst, customerRes] = await Promise.all([
+    sendOwnerAlert(""),
     admin.functions.invoke("send-transactional-email", {
       body: {
         templateName: "contact-confirmation",
@@ -98,23 +113,45 @@ Deno.serve(async (req) => {
     }),
   ]);
 
+  // One retry for transient owner-alert failures.
+  let ownerRes = ownerFirst;
   if (ownerRes.error) {
-    // Non-fatal: don't lose the lead if the owner-alert send fails
-    // (suppressed address, template hiccup, transient auth). The submission
-    // is still logged here and, when possible, the customer auto-reply below
-    // confirms receipt. Owner can monitor email_send_log for missed alerts.
-    console.error("send-contact-email: owner alert failed (continuing)", {
-      error: ownerRes.error,
-      name,
-      email,
-      phone,
-      message,
-    });
+    console.error("send-contact-email: owner alert failed, retrying", ownerRes.error);
+    ownerRes = await sendOwnerAlert("-retry");
   }
+
+  if (submissionId) {
+    const { error: updateError } = await admin
+      .from("contact_submissions")
+      .update({
+        owner_notified: !ownerRes.error,
+        owner_error: ownerRes.error ? String(ownerRes.error?.message ?? ownerRes.error) : null,
+      })
+      .eq("id", submissionId);
+    if (updateError) {
+      console.error("send-contact-email: failed to record owner alert status", updateError);
+    }
+  }
+
   if (customerRes.error) {
-    // Non-fatal — owner still got the message.
     console.error("send-contact-email: customer auto-reply failed", customerRes.error);
   }
 
-  return jsonResponse(200, { success: true });
+  if (ownerRes.error) {
+    console.error("send-contact-email: owner alert failed after retry", {
+      error: ownerRes.error,
+      submissionId,
+      name,
+      email,
+      phone,
+    });
+    // The lead is durably stored, so only fail the request when we could not
+    // both email the owner AND save the submission — otherwise the visitor
+    // would be told to resend a message we already have.
+    if (!submissionId) {
+      return jsonResponse(502, { error: "Failed to deliver contact message" });
+    }
+  }
+
+  return jsonResponse(200, { success: true, ownerNotified: !ownerRes.error });
 });
