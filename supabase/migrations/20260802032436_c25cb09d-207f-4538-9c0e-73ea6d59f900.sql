@@ -1,0 +1,1 @@
+DELETE FROM public.contact_submissions WHERE email IN ('diag+contact@example.com','diag2+contact@example.com');
