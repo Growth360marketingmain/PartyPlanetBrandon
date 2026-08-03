@@ -28,8 +28,17 @@ Deno.serve(async (req) => {
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    const GOOGLE_MAPS_API_KEY = Deno.env.get("GOOGLE_MAPS_API_KEY");
+    // The Google Maps connector provisions the key as GOOGLE_MAPS_API_KEY_1;
+    // accept the legacy/plain names too so the quote never 500s on naming.
+    const GOOGLE_MAPS_API_KEY =
+      Deno.env.get("GOOGLE_MAPS_API_KEY_1") ??
+      Deno.env.get("GOOGLE_MAPS_API_KEY") ??
+      Deno.env.get("GOOGLE_API_KEY");
     if (!LOVABLE_API_KEY || !GOOGLE_MAPS_API_KEY) {
+      console.error("delivery-quote missing config", {
+        hasLovable: !!LOVABLE_API_KEY,
+        hasMaps: !!GOOGLE_MAPS_API_KEY,
+      });
       return json({ error: "Delivery quoting is not configured" }, 500);
     }
 
