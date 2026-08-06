@@ -1851,7 +1851,7 @@ const DeliveryScheduleSection = ({
                 type="button"
                 role="radio"
                 aria-checked={active}
-                disabled={disabled || booked || slotsLoading}
+                disabled={disabled || booked || (slotsLoading && !slotList.length)}
                 onClick={() => onTime?.(s.value)}
                 className={cn(
                   "group relative flex flex-col items-start gap-1 rounded-[12px] border bg-background px-3 py-2.5 text-left transition",
