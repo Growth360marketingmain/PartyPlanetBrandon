@@ -566,10 +566,15 @@ const Checkout = () => {
     async (date: string, signal?: { cancelled: boolean }) => {
       const base = import.meta.env.VITE_SUPABASE_URL as string;
       const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+      const ctrl = new AbortController();
+      const timer = window.setTimeout(() => ctrl.abort(), 12000);
       try {
         const res = await fetch(
           `${base}/functions/v1/delivery-slots?date=${date}`,
-          { headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` } },
+          {
+            headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+            signal: ctrl.signal,
+          },
         );
         const data = await res.json();
         if (signal?.cancelled) return;
@@ -602,6 +607,8 @@ const Checkout = () => {
         }
       } catch {
         /* ignore */
+      } finally {
+        window.clearTimeout(timer);
       }
     },
     [],
@@ -612,10 +619,13 @@ const Checkout = () => {
     const signal = { cancelled: false };
     setSlotsLoading(true);
     loadSlots(form.deliveryDate, signal).finally(() => {
-      if (!signal.cancelled) setSlotsLoading(false);
+      // Always clear the spinner — even if this effect run was superseded —
+      // otherwise "Checking availability" spins forever and locks the windows.
+      setSlotsLoading(false);
     });
     return () => {
       signal.cancelled = true;
+      setSlotsLoading(false);
     };
   }, [form.deliveryDate, quoteValid, isPickup, loadSlots]);
 
@@ -1841,7 +1851,7 @@ const DeliveryScheduleSection = ({
                 type="button"
                 role="radio"
                 aria-checked={active}
-                disabled={disabled || booked || slotsLoading}
+                disabled={disabled || booked || (slotsLoading && !slotList.length)}
                 onClick={() => onTime?.(s.value)}
                 className={cn(
                   "group relative flex flex-col items-start gap-1 rounded-[12px] border bg-background px-3 py-2.5 text-left transition",
