@@ -92,9 +92,11 @@ export function isCustomizableBouquet(p: {
 
   if (!inBouquets) return false;
 
-  // In-category: tag/attribute flags simply confirm it; otherwise the
-  // universal bouquet template applies.
-  return true || hasCustomTag || hasCustomAttr;
+  // In-category: tag/attribute flags confirm it; otherwise the universal
+  // bouquet template applies to everything in the category.
+  void hasCustomTag;
+  void hasCustomAttr;
+  return true;
 }
 
 export function useCustomizerFields() {
