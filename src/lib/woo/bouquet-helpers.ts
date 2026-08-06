@@ -26,7 +26,12 @@ export function isBouquetCartItem(item: CartItem): boolean {
  * configured on the PDP before checkout.
  */
 export function bouquetNeedsCustomization(item: CartItem): boolean {
-  if (!isBouquetCartItem(item)) return false;
+  // Only products that actually live in a bouquets CATEGORY require the
+  // builder. Name-based matches (e.g. "… Balloon Bouquet" outside the
+  // category) check out like any other product.
+  const slugs = (item.categorySlugs ?? []).map((s) => String(s).toLowerCase());
+  const inBouquetCategory = slugs.some((s) => s.includes("bouquet"));
+  if (!inBouquetCategory) return false;
   return !item.customizations || item.customizations.length === 0;
 }
 
