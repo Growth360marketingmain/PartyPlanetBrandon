@@ -72,9 +72,9 @@ export function isCustomizableBouquet(p: {
     hasCustomAttr = String(v).toLowerCase() === "true" || v === true;
   }
 
-  if (hasCustomTag || hasCustomAttr) return true;
-
-  // Default: any product in the bouquets category gets the universal template.
+  // Category membership is the gate: ONLY products that live in a bouquets
+  // category can require customization. Anything outside it (even if tagged
+  // or attributed as customizable) checks out as a plain product.
   const slugs = [
     ...(p.category_slugs ?? []),
     ...(p.full_payload?.categories ?? []).map((c: any) => String(c?.slug ?? "")),
@@ -90,7 +90,13 @@ export function isCustomizableBouquet(p: {
     slugs.some((s) => s === "balloon-bouquets" || s === "bouquets" || s.includes("bouquet")) ||
     names.some((n) => n.includes("bouquet"));
 
-  return inBouquets;
+  if (!inBouquets) return false;
+
+  // In-category: tag/attribute flags confirm it; otherwise the universal
+  // bouquet template applies to everything in the category.
+  void hasCustomTag;
+  void hasCustomAttr;
+  return true;
 }
 
 export function useCustomizerFields() {
