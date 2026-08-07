@@ -19,6 +19,7 @@ import {
 
 import { accentForHub, HUB_NAV_IMAGES, type HubAccent } from "@/lib/nav/hubIcons";
 import { categoryIcon } from "@/components/nav/icons/categoryIconRegistry";
+import { colorSwatchBackground, isLightSwatch } from "@/components/nav/icons/colorSwatch";
 import { decodeEntities } from "@/lib/woo/decodeEntities";
 import {
   useLiveWooCategories,
