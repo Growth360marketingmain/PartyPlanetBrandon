@@ -424,8 +424,6 @@ const HubTrigger = memo(function HubTrigger({
   onClick: () => void;
 }) {
   const hasChildren = hub.children.some(isPublicNode);
-  const Icon = iconForHub(hub.slug);
-  const imageOverride = HUB_NAV_IMAGES[hub.slug.toLowerCase()];
   const decodedName = cleanName(hub.name);
   const accent: HubAccent = accentForHub(hub.slug, index);
 
@@ -446,40 +444,19 @@ const HubTrigger = memo(function HubTrigger({
         style={{
           // Colour-only transitions: no size or position change, so the row
           // never reflows when the active item changes.
-          backgroundColor: isOpen ? accent.tint : "transparent",
-          color: isOpen ? accent.ink : undefined,
-          boxShadow: isOpen ? `inset 0 0 0 1px ${accent.ring}` : "inset 0 0 0 1px transparent",
-          transition: "background-color 180ms ease-out, color 180ms ease-out, box-shadow 180ms ease-out",
+          backgroundColor: isOpen ? "rgba(15,23,42,0.035)" : "transparent",
+          transition: "background-color 180ms ease-out, color 180ms ease-out",
         }}
-        className={`group relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12.5px] font-semibold tracking-[-0.005em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-          isOpen ? "" : "text-foreground/75 hover:text-foreground hover:bg-black/[0.035]"
+        className={`group relative inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg px-3 text-[13.5px] font-semibold tracking-[-0.005em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+          isOpen ? "text-foreground" : "text-foreground/70 hover:text-foreground hover:bg-black/[0.025]"
         }`}
       >
-        <span
-          style={{ backgroundColor: imageOverride ? "transparent" : accent.dot, color: "#ffffff" }}
-          className={`grid h-5 w-5 place-items-center rounded-full transition-transform duration-200 ease-out group-hover:scale-110 ${
-            imageOverride ? "" : "shadow-[0_2px_6px_-2px_rgba(15,23,42,0.35)]"
-          }`}
-        >
-          {imageOverride ? (
-            <img
-              src={imageOverride}
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              className="h-5 w-5 object-contain"
-            />
-          ) : (
-            <Icon className="h-3 w-3" strokeWidth={2.4} aria-hidden="true" />
-          )}
-        </span>
-
         <span>{decodedName}</span>
 
         {hasChildren && (
           <ChevronDown
-            className="h-2.5 w-2.5 opacity-40"
-            strokeWidth={2.5}
+            className="h-3 w-3 opacity-35"
+            strokeWidth={2}
             aria-hidden="true"
             style={{
               transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
@@ -487,6 +464,17 @@ const HubTrigger = memo(function HubTrigger({
             }}
           />
         )}
+
+        {/* Understated active indicator */}
+        <span
+          aria-hidden="true"
+          style={{
+            backgroundColor: accent.ink,
+            transform: isOpen ? "scaleX(1)" : "scaleX(0)",
+            transition: `transform 200ms ${EASE}`,
+          }}
+          className="pointer-events-none absolute inset-x-2.5 bottom-0.5 h-[2px] origin-center rounded-full"
+        />
       </button>
     </li>
   );
