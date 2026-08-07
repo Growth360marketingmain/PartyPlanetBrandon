@@ -417,13 +417,11 @@ async function fetchProductList(opts: DbQueryOpts): Promise<{ rows: DbProductRow
     if (vals?.length) p.set(`f_${k}`, vals.join(","));
   }
   const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
-  const res = await fetch(`${base}?${p.toString()}`, {
-    headers: {
-      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-    },
-  });
+  const res = await fetchWithRetry(`${base}?${p.toString()}`);
   const data = await res.json().catch(() => ({}));
+  if (!res.ok && !Array.isArray(data?.products)) {
+    return { rows: [], total: 0, error: `Product list unavailable (${res.status})` };
+  }
   return {
     rows: Array.isArray(data?.products) ? data.products : [],
     total: Number(data?.total ?? 0),
