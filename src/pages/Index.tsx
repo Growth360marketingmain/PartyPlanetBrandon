@@ -14,7 +14,7 @@ const SectionFallback = () => <div className="min-h-[400px]" aria-hidden />;
 
 const Index = () => {
   return (
-    <div className="min-h-dvh w-full overflow-x-hidden bg-background">
+    <div className="min-h-dvh w-full bg-background">
       <Header />
       <main>
         <Hero />

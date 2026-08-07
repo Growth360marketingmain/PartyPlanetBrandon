@@ -6,7 +6,7 @@ import { ClipboardCheck, Smartphone, Truck, MapPin } from "lucide-react";
 
 const Delivery = () => {
   return (
-    <div className="min-h-dvh w-full overflow-x-hidden bg-background">
+    <div className="min-h-dvh w-full bg-background">
       <SEO
         title="Delivery & Local Pickup — Party Planet Brandon"
         description="Same-day and next-day balloon delivery around Brandon, FL and Tampa Bay. Local pickup available in-store at 939 Oakfield Dr. See rates, zones, and lead times."

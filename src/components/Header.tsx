@@ -8,6 +8,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 import { useCart } from "@/lib/woo";
 import LiveSearch from "@/components/search/LiveSearch";
@@ -170,6 +171,40 @@ function ActionPill({
 
 const Header = () => {
   const { count, subtotal, open: openCart } = useCart();
+  const headerRef = useRef<HTMLElement>(null);
+
+  // Publish the sticky header's actual height so mobile pinned menus can
+  // offset their sticky `top` and avoid overlapping the header.
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+
+    const updateHeight = () => {
+      const height = header.getBoundingClientRect().height;
+      document.documentElement.style.setProperty(
+        "--header-height",
+        `${height}px`
+      );
+    };
+
+    updateHeight();
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(updateHeight);
+      observer.observe(header);
+    } else {
+      window.addEventListener("resize", updateHeight);
+    }
+
+    return () => {
+      if (observer) {
+        observer.disconnect();
+      } else {
+        window.removeEventListener("resize", updateHeight);
+      }
+    };
+  }, []);
 
   const subtotalLabel = formatCurrency(subtotal);
 
@@ -180,6 +215,7 @@ const Header = () => {
 
   return (
     <header
+      ref={headerRef}
       className="
         sticky top-0 z-50 w-full bg-white text-foreground
         shadow-[0_10px_35px_-28px_rgba(15,23,42,0.55)]

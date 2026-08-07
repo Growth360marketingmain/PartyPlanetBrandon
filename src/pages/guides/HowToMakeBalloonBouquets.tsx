@@ -36,7 +36,7 @@ const HowToMakeBalloonBouquets = () => {
   };
 
   return (
-    <div className="min-h-dvh w-full overflow-x-hidden bg-background">
+    <div className="min-h-dvh w-full bg-background">
       <SEO
         title="How to Make a Balloon Bouquet — DIY Guide | Party Planet Brandon"
         description="Step-by-step DIY guide to making a professional balloon bouquet at home: sizes, colors, helium, ribbon lengths, and weighting tips from Party Planet Brandon."

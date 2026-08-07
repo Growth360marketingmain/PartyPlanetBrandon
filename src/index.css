@@ -4,7 +4,6 @@
 
 @layer base {
   html, body {
-    overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -14,12 +13,14 @@
   }
 
   /* Cap the app root to the viewport width so no descendant can push the
-     document wider than the screen. Use 100% (not 100vw) — on iOS Safari,
-     100vw includes the scrollbar and can visually push content off-screen,
-     which shoppers perceive as "zoomed in". */
+     document wider than the screen. Use overflow-x: clip on #root only
+     (not on html/body) so position:sticky on the header stays functional. */
   body,
   #root {
     max-width: 100%;
+  }
+
+  #root {
     overflow-x: clip;
   }
 
@@ -222,7 +223,6 @@ All colors MUST be HSL.
 
   html, body {
     @apply bg-background text-foreground;
-    overflow-x: hidden;
   }
 }
 

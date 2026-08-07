@@ -71,7 +71,7 @@ const Search = () => {
   );
 
   return (
-    <div className="min-h-dvh w-full overflow-x-hidden bg-background">
+    <div className="min-h-dvh w-full bg-background">
       <Header />
       <main>
         <section className="w-full bg-background">
