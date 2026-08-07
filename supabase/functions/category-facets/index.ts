@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import EDITORIAL_TO_WOO from "../_shared/editorialCategories.json" with { type: "json" };
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -201,15 +202,24 @@ Deno.serve(async (req) => {
       "clean_primary_category",
     ])).join(",");
 
+    // Editorial hubs (e.g. /shop/party-supplies) have no single Woo category;
+    // scope them to their mapped Woo slugs so facets reflect the hub, not the
+    // entire catalog.
+    if (!slugFilter && editorial) {
+      const aliases = (EDITORIAL_TO_WOO as Record<string, string[]>)[editorial]
+        ?? (EDITORIAL_TO_WOO as Record<string, string[]>)[rootKey];
+      if (aliases?.length) slugFilter = aliases;
+    }
+
     const departmentKey = categorySlug && DEPARTMENT_MAP[categorySlug];
-    let q = supabase
+    const buildQuery = () => {
+      let q = supabase
       .from("v_storefront_products")
       .select(colsWithClean)
       .eq("status", "publish")
       .in("catalog_visibility", ["visible", "catalog"])
       .neq("stock_status", "outofstock")
-      .not("hidden_from_filters", "is", true)
-      .limit(5000);
+      .not("hidden_from_filters", "is", true);
     if (departmentKey) {
       q = q.eq("clean_primary_category", departmentKey);
     } else if (slugFilter) {
@@ -242,11 +252,25 @@ Deno.serve(async (req) => {
       "balloon-weights",
       "balloon-weights-bouquet",
     ];
-    q = q.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
-    const { data: rows, error } = await q;
-    if (error) throw error;
+      q = q.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
+      return q;
+    };
 
-    const allRows = (rows ?? []) as Array<Record<string, unknown>>;
+    // PostgREST caps a single response at 1000 rows, which previously made
+    // facet counts reflect only the first page of a large category. Page
+    // through the full result set so every product contributes.
+    const PAGE = 1000;
+    const MAX_ROWS = 12000;
+    const allRows: Array<Record<string, unknown>> = [];
+    for (let from = 0; from < MAX_ROWS; from += PAGE) {
+      const { data: chunk, error } = await buildQuery()
+        .order("id", { ascending: true })
+        .range(from, from + PAGE - 1);
+      if (error) throw error;
+      const list = (chunk ?? []) as Array<Record<string, unknown>>;
+      allRows.push(...list);
+      if (list.length < PAGE) break;
+    }
 
     // Per-row pass/fail per filter dimension. Leave-one-out: when counting facet X,
     // exclude rowMatches[X] from the AND product so users can broaden a single facet
@@ -365,7 +389,7 @@ Deno.serve(async (req) => {
       category: resolvedCategory,
       root: rootKey,
       facets: facetsOut,
-      sample_size: rows?.length ?? 0,
+      sample_size: allRows.length,
     };
     CACHE.set(cacheKey, { at: Date.now(), payload });
     return json(200, payload);
