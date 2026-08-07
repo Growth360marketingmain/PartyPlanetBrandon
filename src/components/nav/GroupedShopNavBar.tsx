@@ -19,6 +19,7 @@ import {
 
 import { accentForHub, HUB_NAV_IMAGES, type HubAccent } from "@/lib/nav/hubIcons";
 import { categoryIcon } from "@/components/nav/icons/categoryIconRegistry";
+import { colorSwatchBackground, isLightSwatch } from "@/components/nav/icons/colorSwatch";
 import { decodeEntities } from "@/lib/woo/decodeEntities";
 import {
   useLiveWooCategories,
@@ -726,6 +727,7 @@ function TileGrid({
 
   if (publicTiles.length === 0) return null;
   const accent = accentForHub(hub.slug);
+  const isShopByColor = hub.slug.toLowerCase() === "shop-by-color";
 
   return (
     <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-3 gap-y-0.5 md:grid-cols-3 xl:grid-cols-4">
@@ -738,6 +740,7 @@ function TileGrid({
           ? categoryHref(hub.slug, parentSlug, tile.slug)
           : categoryHref(hub.slug, tile.slug);
         const count = formatCount(tile.descendant_product_count);
+        const swatchBg = isShopByColor ? colorSwatchBackground(tile.slug) : null;
 
         return (
           <li key={tile.slug}>
@@ -754,7 +757,16 @@ function TileGrid({
                 style={{ backgroundColor: accent.tint, color: accent.ink }}
                 className="grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-colors duration-200 group-hover/tile:brightness-[0.97]"
               >
-                {Icon ? (
+                {swatchBg ? (
+                  <span
+                    aria-hidden="true"
+                    className={`h-5 w-5 rounded-full shadow-sm ${isLightSwatch(tile.slug) ? "ring-1 ring-black/[0.12]" : ""}`}
+                    style={{
+                      background: swatchBg,
+                      boxShadow: isLightSwatch(tile.slug) ? "inset 0 0 0 1px rgba(0,0,0,0.08)" : "inset 0 1px 2px rgba(255,255,255,0.25)",
+                    }}
+                  />
+                ) : Icon ? (
                   <Icon className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden="true" />
                 ) : (
                   <span aria-hidden="true" className="text-[13px] font-semibold leading-none">
