@@ -1,4 +1,5 @@
 import {
+  memo,
   useCallback,
   useEffect,
   useId,
@@ -365,8 +366,7 @@ export const GroupedShopNavBar = () => {
                 aria-hidden="true"
                 className="pointer-events-none col-start-1 row-start-1 overflow-hidden"
                 style={{
-                  opacity: 0,
-                  transition: `opacity ${SWAP_MS}ms ${EASE}`,
+                  animation: `nav-layer-out ${SWAP_MS}ms ${EASE} both`,
                 }}
               >
                 <HubPanelBody hub={outgoingHub} onClose={closeNow} />
