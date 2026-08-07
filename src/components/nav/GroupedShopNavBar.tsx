@@ -1,4 +1,13 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -20,23 +29,29 @@ import {
 } from "@/lib/woo/useLiveWooCategories";
 
 /**
- * Premium desktop shop navigation.
+ * Premium desktop shop navigation (Shopify-style persistent mega menu).
  *
- * Goals:
- * - Smooth hover/click mega-menu behavior
- * - Better spacing and visual hierarchy
- * - Premium category tiles with icons and count badges
- * - Fixed dropdown positioning so parent wrappers do not clip it
- * - No cheap/default WooCommerce dropdown styling
+ * Architecture notes:
+ * - ONE mega-menu surface is mounted for the lifetime of the header. It is never
+ *   conditionally rendered. Open/close is purely opacity + transform +
+ *   pointer-events + visibility, so there is no mount/unmount churn on hover.
+ * - The panel is absolutely positioned against the nav (`top: 100%`), so it is
+ *   physically attached to the header. No fixed-position math, no scroll/resize
+ *   listeners, no per-hover `setState` for coordinates -> no repositioning jump.
+ * - Switching hubs cross-fades two stacked content layers inside the same
+ *   container; the container height animates between measured heights instead of
+ *   snapping.
+ * - A padded hover bridge sits between the trigger row and the card so diagonal
+ *   cursor movement never triggers a mouseleave.
  */
 
-const OPEN_DELAY = 60;
-const CLOSE_DELAY = 140;
-const TRANSITION_MS = 220;
-const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
-const PANEL_MAX_WIDTH = 1320;
-const VIEWPORT_PAD = 18;
-const PANEL_GAP = 6;
+const OPEN_DELAY = 100;
+const CLOSE_DELAY = 150;
+const OPEN_MS = 200;
+const CLOSE_MS = 140;
+const SWAP_MS = 170;
+const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
+const BRIDGE_PX = 10;
 const MAX_TOP_HUBS = 8;
 
 function usePrefersReducedMotion() {
@@ -84,74 +99,108 @@ function formatCount(count: number) {
 
 export const GroupedShopNavBar = () => {
   const { tree, loading, error } = useLiveWooCategories();
-
-  const [openSlug, setOpenSlug] = useState<string | null>(null);
-  const [panelPosition, setPanelPosition] = useState({ left: 16, top: 0, caret: 32 });
   const reducedMotion = usePrefersReducedMotion();
+
+  // `openSlug` is the only hover-driven state. It updates at most once per
+  // intent (never on raw mouse movement).
+  const [openSlug, setOpenSlug] = useState<string | null>(null);
+  // Content layers: `activeSlug` is what the panel currently shows, and
+  // `outgoingSlug` is the previous hub fading out during a swap.
+  const [activeSlug, setActiveSlug] = useState<string | null>(null);
+  const [outgoingSlug, setOutgoingSlug] = useState<string | null>(null);
+  const [panelHeight, setPanelHeight] = useState<number | null>(null);
 
   const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
+  const swapTimer = useRef<number | null>(null);
   const triggerRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const navRef = useRef<HTMLElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const activeLayerRef = useRef<HTMLDivElement | null>(null);
   const panelId = useId();
 
-  const hubs = useMemo(() => {
-    return tree.filter(isPublicHub).slice(0, MAX_TOP_HUBS);
-  }, [tree]);
+  const hubs = useMemo(() => tree.filter(isPublicHub).slice(0, MAX_TOP_HUBS), [tree]);
 
-  const openHub = useMemo(() => {
-    return hubs.find((hub) => hub.slug === openSlug) ?? null;
-  }, [hubs, openSlug]);
+  const hubBySlug = useMemo(() => {
+    const map = new Map<string, LiveWooNode>();
+    for (const hub of hubs) map.set(hub.slug, hub);
+    return map;
+  }, [hubs]);
 
-  const clearTimers = () => {
+  const activeHub = activeSlug ? hubBySlug.get(activeSlug) ?? null : null;
+  const outgoingHub = outgoingSlug ? hubBySlug.get(outgoingSlug) ?? null : null;
+  const isOpen = Boolean(openSlug && hubBySlug.has(openSlug));
+
+  const clearTimers = useCallback(() => {
     if (openTimer.current) window.clearTimeout(openTimer.current);
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
-
     openTimer.current = null;
     closeTimer.current = null;
-  };
+  }, []);
 
-  const positionFor = (slug: string) => {
-    const element = triggerRefs.current.get(slug);
-    if (!element) return;
+  const openMenu = useCallback(
+    (slug: string) => {
+      clearTimers();
+      setOpenSlug((current) => (current === slug ? current : slug));
+    },
+    [clearTimers]
+  );
 
-    const rect = element.getBoundingClientRect();
-    const viewportWidth = window.innerWidth;
-    const panelWidth = Math.min(PANEL_MAX_WIDTH, viewportWidth - VIEWPORT_PAD * 2);
+  const scheduleOpen = useCallback(
+    (slug: string) => {
+      clearTimers();
+      // Already open -> switch immediately so horizontal travel across the nav
+      // reads as one continuous surface.
+      if (openSlug) {
+        if (openSlug !== slug) setOpenSlug(slug);
+        return;
+      }
+      openTimer.current = window.setTimeout(() => setOpenSlug(slug), OPEN_DELAY);
+    },
+    [clearTimers, openSlug]
+  );
 
-    let left = rect.left;
-
-    if (left + panelWidth > viewportWidth - VIEWPORT_PAD) {
-      left = viewportWidth - VIEWPORT_PAD - panelWidth;
-    }
-
-    if (left < VIEWPORT_PAD) {
-      left = VIEWPORT_PAD;
-    }
-
-    const triggerCenter = rect.left + rect.width / 2;
-    const caret = Math.min(Math.max(triggerCenter - left, 28), panelWidth - 28);
-    setPanelPosition({ left, top: rect.bottom + PANEL_GAP, caret });
-  };
-
-  const openMenu = (slug: string) => {
-    clearTimers();
-    positionFor(slug);
-    setOpenSlug(slug);
-  };
-
-  const scheduleOpen = (slug: string) => {
-    clearTimers();
-    // If a panel is already open, switch instantly for a seamless feel.
-    const delay = openSlug ? 0 : OPEN_DELAY;
-    openTimer.current = window.setTimeout(() => openMenu(slug), delay);
-  };
-
-  const scheduleClose = () => {
+  const scheduleClose = useCallback(() => {
     clearTimers();
     closeTimer.current = window.setTimeout(() => setOpenSlug(null), CLOSE_DELAY);
-  };
+  }, [clearTimers]);
+
+  const closeNow = useCallback(() => {
+    clearTimers();
+    setOpenSlug(null);
+  }, [clearTimers]);
+
+  // Drive the content layers from `openSlug`. On close we intentionally keep the
+  // last hub mounted so the panel fades out with its content intact.
+  useEffect(() => {
+    if (!openSlug) return;
+    setActiveSlug((current) => {
+      if (current === openSlug) return current;
+      if (current) {
+        setOutgoingSlug(current);
+        if (swapTimer.current) window.clearTimeout(swapTimer.current);
+        swapTimer.current = window.setTimeout(() => setOutgoingSlug(null), SWAP_MS);
+      }
+      return openSlug;
+    });
+  }, [openSlug]);
+
+  // Measure the active layer so the container height animates instead of
+  // snapping between hubs with different content lengths.
+  useLayoutEffect(() => {
+    const node = activeLayerRef.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+
+    const measure = () => {
+      const next = node.offsetHeight;
+      setPanelHeight((prev) => (prev !== null && Math.abs(prev - next) < 1 ? prev : next));
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [activeSlug]);
 
   const focusHub = (slug: string) => {
     triggerRefs.current.get(slug)?.focus();
@@ -179,59 +228,47 @@ export const GroupedShopNavBar = () => {
   };
 
   useEffect(() => {
-    return () => clearTimers();
+    return () => {
+      if (openTimer.current) window.clearTimeout(openTimer.current);
+      if (closeTimer.current) window.clearTimeout(closeTimer.current);
+      if (swapTimer.current) window.clearTimeout(swapTimer.current);
+    };
   }, []);
 
   useEffect(() => {
+    if (!openSlug) return;
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && openSlug) {
-        const slug = openSlug;
-        setOpenSlug(null);
-        window.setTimeout(() => focusHub(slug), 0);
-      }
+      if (event.key !== "Escape") return;
+      const slug = openSlug;
+      closeNow();
+      window.setTimeout(() => focusHub(slug), 0);
     };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [openSlug]);
-
-  useEffect(() => {
-    if (!openSlug) return;
-
-    const handleReposition = () => positionFor(openSlug);
-    let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = window.requestAnimationFrame(() => {
-        raf = 0;
-        positionFor(openSlug);
-      });
-    };
-
-    window.addEventListener("resize", handleReposition);
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener("resize", handleReposition);
-      window.removeEventListener("scroll", onScroll);
-      if (raf) window.cancelAnimationFrame(raf);
-    };
-  }, [openSlug]);
-
-  useEffect(() => {
-    if (!openSlug) return;
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as Node | null;
       if (!target) return;
       if (navRef.current?.contains(target)) return;
       if (panelRef.current?.contains(target)) return;
-      setOpenSlug(null);
+      closeNow();
     };
 
+    window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
-    return () => window.removeEventListener("pointerdown", handlePointerDown);
-  }, [openSlug]);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [openSlug, closeNow]);
+
+  const transition = reducedMotion
+    ? "none"
+    : [
+        `opacity ${isOpen ? OPEN_MS : CLOSE_MS}ms ${EASE}`,
+        `transform ${isOpen ? OPEN_MS : CLOSE_MS}ms ${EASE}`,
+        `height ${OPEN_MS}ms ${EASE}`,
+        `visibility 0s linear ${isOpen ? 0 : CLOSE_MS}ms`,
+      ].join(", ");
 
   return (
     <nav
@@ -239,23 +276,22 @@ export const GroupedShopNavBar = () => {
       aria-label="Shop categories"
       className="relative hidden w-full items-center justify-between gap-3 bg-transparent px-0 py-1 font-sans lg:flex"
       onMouseEnter={clearTimers}
+      onMouseLeave={scheduleClose}
     >
-      {/* Soft scrim behind the panel — pointer-events disabled so it never
-          interferes with the hover bridge between trigger and panel. Outside
-          clicks are handled by the global pointerdown listener. */}
+      {/* Soft scrim behind the panel — never intercepts pointer events. */}
       <div
         aria-hidden="true"
         style={{
-          opacity: openSlug ? 1 : 0,
-          transition: `opacity ${TRANSITION_MS}ms ${EASE}`,
+          opacity: isOpen ? 1 : 0,
+          transition: reducedMotion ? "none" : `opacity ${isOpen ? OPEN_MS : CLOSE_MS}ms ${EASE}`,
         }}
-        className="pointer-events-none fixed inset-x-0 bottom-0 top-0 z-[9990] bg-foreground/[0.14]"
+        className="pointer-events-none fixed inset-0 z-[9990] bg-foreground/[0.14]"
       />
 
       <ul
         role="menubar"
         aria-label="Shop categories"
-        className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scroll-smooth snap-x snap-mandatory py-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:overflow-visible lg:snap-none lg:gap-1"
+        className="flex min-w-0 flex-1 items-center gap-1 py-0.5 lg:flex-wrap lg:gap-1"
       >
         {loading && hubs.length === 0 && <NavStatusItem label="Loading catalog..." />}
 
@@ -263,11 +299,11 @@ export const GroupedShopNavBar = () => {
           <NavStatusItem label={error ?? "Catalog coming soon"} />
         )}
 
-        {hubs.map((hub) => (
+        {hubs.map((hub, index) => (
           <HubTrigger
             key={hub.slug}
             hub={hub}
-            index={hubs.indexOf(hub)}
+            index={index}
             isOpen={openSlug === hub.slug}
             panelId={panelId}
             setRef={(element) => {
@@ -275,11 +311,10 @@ export const GroupedShopNavBar = () => {
               else triggerRefs.current.delete(hub.slug);
             }}
             onMouseEnter={() => scheduleOpen(hub.slug)}
-            onMouseLeave={scheduleClose}
-            onFocus={() => scheduleOpen(hub.slug)}
+            onFocus={() => openMenu(hub.slug)}
             onKeyDown={(e) => handleTriggerKey(e, hub.slug)}
             onClick={() => {
-              if (openSlug === hub.slug) setOpenSlug(null);
+              if (openSlug === hub.slug) closeNow();
               else openMenu(hub.slug);
             }}
           />
@@ -290,17 +325,71 @@ export const GroupedShopNavBar = () => {
 
       <StudioLinks />
 
-      <HubPanel
-        hub={openHub}
-        isOpen={Boolean(openHub)}
-        position={panelPosition}
-        panelId={panelId}
-        panelRef={panelRef}
-        reducedMotion={reducedMotion}
+      {/* ===== Persistent mega-menu surface (always mounted) ===== */}
+      <div
+        className="absolute inset-x-0 top-full z-[9999]"
+        style={{
+          paddingTop: BRIDGE_PX,
+          pointerEvents: isOpen ? "auto" : "none",
+        }}
         onMouseEnter={clearTimers}
         onMouseLeave={scheduleClose}
-        onClose={() => setOpenSlug(null)}
-      />
+      >
+        <div
+          ref={panelRef}
+          id={panelId}
+          role="region"
+          aria-hidden={!isOpen}
+          aria-label={activeHub ? cleanName(activeHub.name) : undefined}
+          style={{
+            height: panelHeight !== null ? panelHeight : undefined,
+            maxHeight: "calc(100vh - 190px)",
+            opacity: isOpen ? 1 : 0,
+            transform: reducedMotion
+              ? "none"
+              : isOpen
+                ? "translate3d(0,0,0)"
+                : "translate3d(0,-4px,0)",
+            visibility: isOpen ? "visible" : "hidden",
+            transition,
+            willChange: "opacity, transform, height",
+            contain: "paint",
+          }}
+          className="relative overflow-hidden rounded-[2rem] border border-black/[0.06] bg-white shadow-[0_34px_90px_-36px_rgba(15,23,42,0.38),0_10px_30px_-18px_rgba(15,23,42,0.16)] ring-1 ring-black/[0.025]"
+        >
+          {/* Stacked content layers: identical grid cell, so a swap never moves
+              anything horizontally and the height transition is the only motion. */}
+          <div className="grid h-full">
+            {outgoingHub && !reducedMotion && (
+              <div
+                key={`out-${outgoingHub.slug}`}
+                aria-hidden="true"
+                className="pointer-events-none col-start-1 row-start-1 overflow-hidden"
+                style={{
+                  animation: `nav-layer-out ${SWAP_MS}ms ${EASE} both`,
+                }}
+              >
+                <HubPanelBody hub={outgoingHub} onClose={closeNow} />
+              </div>
+            )}
+
+            {activeHub && (
+              <div
+                key={`in-${activeHub.slug}`}
+                className="col-start-1 row-start-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:thin]"
+                style={{
+                  maxHeight: "calc(100vh - 190px)",
+                  animation: reducedMotion ? undefined : `nav-layer-in ${SWAP_MS}ms ${EASE} both`,
+                }}
+              >
+                <div ref={activeLayerRef}>
+                  <HubPanelBody hub={activeHub} onClose={closeNow} />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
     </nav>
   );
 };
@@ -313,14 +402,13 @@ function NavStatusItem({ label }: { label: string }) {
   );
 }
 
-function HubTrigger({
+const HubTrigger = memo(function HubTrigger({
   hub,
   isOpen,
   index,
   panelId,
   setRef,
   onMouseEnter,
-  onMouseLeave,
   onFocus,
   onKeyDown,
   onClick,
@@ -331,7 +419,6 @@ function HubTrigger({
   panelId: string;
   setRef: (element: HTMLButtonElement | null) => void;
   onMouseEnter: () => void;
-  onMouseLeave: () => void;
   onFocus: () => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
   onClick: () => void;
@@ -343,13 +430,12 @@ function HubTrigger({
   const accent: HubAccent = accentForHub(hub.slug, index);
 
   return (
-    <li className="flex shrink-0 snap-start" role="none">
+    <li className="flex shrink-0" role="none">
       <button
         ref={setRef}
         type="button"
         role="menuitem"
         onMouseEnter={onMouseEnter}
-        onMouseLeave={onMouseLeave}
         onFocus={onFocus}
         onKeyDown={onKeyDown}
         onClick={onClick}
@@ -358,17 +444,20 @@ function HubTrigger({
         aria-controls={hasChildren ? panelId : undefined}
         aria-label={`Open ${decodedName} menu`}
         style={{
-          backgroundColor: isOpen ? accent.tint : undefined,
+          // Colour-only transitions: no size or position change, so the row
+          // never reflows when the active item changes.
+          backgroundColor: isOpen ? accent.tint : "transparent",
           color: isOpen ? accent.ink : undefined,
-          boxShadow: isOpen ? `inset 0 0 0 1px ${accent.ring}` : undefined,
+          boxShadow: isOpen ? `inset 0 0 0 1px ${accent.ring}` : "inset 0 0 0 1px transparent",
+          transition: "background-color 180ms ease-out, color 180ms ease-out, box-shadow 180ms ease-out",
         }}
-        className={`group relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12.5px] font-semibold tracking-[-0.005em] transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-          isOpen ? "" : "text-foreground/75 hover:-translate-y-0.5 hover:text-foreground"
+        className={`group relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-[12.5px] font-semibold tracking-[-0.005em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+          isOpen ? "" : "text-foreground/75 hover:text-foreground hover:bg-black/[0.035]"
         }`}
       >
         <span
           style={{ backgroundColor: imageOverride ? "transparent" : accent.dot, color: "#ffffff" }}
-          className={`grid h-5 w-5 place-items-center rounded-full transition-transform duration-200 group-hover:scale-110 ${
+          className={`grid h-5 w-5 place-items-center rounded-full transition-transform duration-200 ease-out group-hover:scale-110 ${
             imageOverride ? "" : "shadow-[0_2px_6px_-2px_rgba(15,23,42,0.35)]"
           }`}
         >
@@ -377,6 +466,7 @@ function HubTrigger({
               src={imageOverride}
               alt=""
               aria-hidden="true"
+              loading="lazy"
               className="h-5 w-5 object-contain"
             />
           ) : (
@@ -388,15 +478,19 @@ function HubTrigger({
 
         {hasChildren && (
           <ChevronDown
-            className={`h-2.5 w-2.5 opacity-40 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+            className="h-2.5 w-2.5 opacity-40"
             strokeWidth={2.5}
             aria-hidden="true"
+            style={{
+              transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
+              transition: `transform 180ms ${EASE}`,
+            }}
           />
         )}
       </button>
     </li>
   );
-}
+});
 
 function StudioLinks() {
   return (
@@ -461,126 +555,6 @@ function StudioCta({
       </span>
       <span className="relative z-10">{label}</span>
     </Link>
-  );
-}
-
-function HubPanel({
-  hub,
-  isOpen,
-  position,
-  panelId,
-  panelRef,
-  reducedMotion,
-  onMouseEnter,
-  onMouseLeave,
-  onClose,
-}: {
-  hub: LiveWooNode | null;
-  isOpen: boolean;
-  position: { left: number; top: number; caret: number };
-  panelId: string;
-  panelRef: React.MutableRefObject<HTMLDivElement | null>;
-  reducedMotion: boolean;
-  onMouseEnter: () => void;
-  onMouseLeave: () => void;
-  onClose: () => void;
-}) {
-  // Keep the panel mounted at all times so switching hubs cross-fades content
-  // instead of remounting the subtree. Track the last non-null hub so the
-  // outgoing content stays visible during the close transition.
-  const [displayedHub, setDisplayedHub] = useState<LiveWooNode | null>(hub);
-  const [contentVisible, setContentVisible] = useState(false);
-  const swapTimer = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (swapTimer.current) window.clearTimeout(swapTimer.current);
-    if (!hub) {
-      // Menu closing — keep displayed content for the fade-out.
-      return;
-    }
-    if (!displayedHub || displayedHub.slug === hub.slug) {
-      setDisplayedHub(hub);
-      setContentVisible(true);
-      return;
-    }
-    if (reducedMotion) {
-      setDisplayedHub(hub);
-      setContentVisible(true);
-      return;
-    }
-    // Cross-fade: fade out current, swap, fade back in.
-    setContentVisible(false);
-    swapTimer.current = window.setTimeout(() => {
-      setDisplayedHub(hub);
-      setContentVisible(true);
-    }, 120);
-    return () => {
-      if (swapTimer.current) window.clearTimeout(swapTimer.current);
-    };
-  }, [hub, displayedHub, reducedMotion]);
-
-  useEffect(() => {
-    if (isOpen) setContentVisible(true);
-  }, [isOpen]);
-
-  return (
-    <div
-      ref={panelRef}
-      id={panelId}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      role="region"
-      aria-hidden={!isOpen}
-      aria-label={displayedHub ? cleanName(displayedHub.name) : undefined}
-      style={{
-        top: position.top,
-        left: position.left,
-        width: `min(${PANEL_MAX_WIDTH}px, calc(100vw - ${VIEWPORT_PAD * 2}px))`,
-        maxHeight: `calc(100vh - ${position.top + 24}px)`,
-        transition: reducedMotion
-          ? "none"
-          : `opacity ${TRANSITION_MS}ms ${EASE}, transform ${TRANSITION_MS}ms ${EASE}, visibility ${TRANSITION_MS}ms`,
-        transformOrigin: `${position.caret}px top`,
-        opacity: isOpen ? 1 : 0,
-        transform: isOpen || reducedMotion ? "translateY(0)" : "translateY(-8px)",
-        pointerEvents: isOpen ? "auto" : "none",
-        visibility: isOpen ? "visible" : "hidden",
-        willChange: isOpen ? "opacity, transform" : undefined,
-      }}
-      className="fixed z-[9999] flex min-h-[420px] flex-col overflow-hidden rounded-[2rem] border border-black/[0.06] bg-white shadow-[0_34px_90px_-36px_rgba(15,23,42,0.38),0_10px_30px_-18px_rgba(15,23,42,0.16)] ring-1 ring-black/[0.025]"
-    >
-      {/* Invisible hover bridge that fills the gap between the trigger row and
-          the panel. Only receives pointer events while open so diagonal cursor
-          moves keep the panel active. */}
-      {isOpen && (
-        <span
-          aria-hidden="true"
-          className="absolute -top-3 left-0 right-0 h-3"
-          style={{ pointerEvents: "auto" }}
-        />
-      )}
-
-      {/* Caret pointing to active trigger */}
-      <span
-        aria-hidden="true"
-        style={{
-          transform: `translateX(${position.caret - 7}px) rotate(45deg)`,
-          transition: reducedMotion ? "none" : `transform ${TRANSITION_MS}ms ${EASE}`,
-        }}
-        className="pointer-events-none absolute -top-[7px] left-0 h-3.5 w-3.5 rounded-[3px] border-l border-t border-black/[0.06] bg-white"
-      />
-      {displayedHub && (
-        <div
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]"
-          style={{
-            opacity: contentVisible ? 1 : 0,
-            transition: reducedMotion ? "none" : `opacity 140ms ${EASE}`,
-          }}
-        >
-          <HubPanelBody hub={displayedHub} onClose={onClose} />
-        </div>
-      )}
-    </div>
   );
 }
 
