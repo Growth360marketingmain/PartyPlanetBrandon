@@ -282,14 +282,35 @@ export function useDbProductBySlug(slug: string | undefined): {
 const productDetailCache = new Map<string, Product>();
 const productDetailInflight = new Map<string, Promise<Product | null>>();
 
+/**
+ * The `products-list` edge function occasionally returns 503 (including on the
+ * CORS preflight) when its instance is cold or overloaded. Retry a couple of
+ * times with backoff so a transient edge-runtime blip doesn't blank the grid.
+ */
+async function fetchWithRetry(url: string, attempts = 3): Promise<Response> {
+  const headers = {
+    apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+    Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+  };
+  let lastErr: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const res = await fetch(url, { headers });
+      if (res.status < 500 && res.status !== 429) return res;
+      lastErr = new Error(`HTTP ${res.status}`);
+      if (i === attempts - 1) return res;
+    } catch (err) {
+      lastErr = err;
+      if (i === attempts - 1) throw err;
+    }
+    await new Promise((r) => setTimeout(r, 400 * 2 ** i + Math.random() * 200));
+  }
+  throw lastErr instanceof Error ? lastErr : new Error("Request failed");
+}
+
 async function fetchProductBySlug(slug: string): Promise<Product | null> {
   const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
-  const res = await fetch(`${base}?slug=${encodeURIComponent(slug)}`, {
-    headers: {
-      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-    },
-  });
+  const res = await fetchWithRetry(`${base}?slug=${encodeURIComponent(slug)}`);
   const data = await res.json().catch(() => ({}));
   const row = data?.product as DbProductDetail | null | undefined;
   const product = row ? detailRowToProduct(row) : null;
@@ -396,13 +417,11 @@ async function fetchProductList(opts: DbQueryOpts): Promise<{ rows: DbProductRow
     if (vals?.length) p.set(`f_${k}`, vals.join(","));
   }
   const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
-  const res = await fetch(`${base}?${p.toString()}`, {
-    headers: {
-      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-    },
-  });
+  const res = await fetchWithRetry(`${base}?${p.toString()}`);
   const data = await res.json().catch(() => ({}));
+  if (!res.ok && !Array.isArray(data?.products)) {
+    return { rows: [], total: 0, error: `Product list unavailable (${res.status})` };
+  }
   return {
     rows: Array.isArray(data?.products) ? data.products : [],
     total: Number(data?.total ?? 0),
