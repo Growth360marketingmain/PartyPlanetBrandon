@@ -270,7 +270,7 @@ const Shop = () => {
     editorial: editorialSlug,
     includeChildren: isLeafQuery || isLiveTopHub,
     selected: filters.facets,
-    onSale: filters.onSaleOnly,
+    onSale: isSaleHub ? true : filters.onSaleOnly,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
   });
