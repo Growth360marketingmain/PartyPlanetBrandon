@@ -284,12 +284,7 @@ const productDetailInflight = new Map<string, Promise<Product | null>>();
 
 async function fetchProductBySlug(slug: string): Promise<Product | null> {
   const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
-  const res = await fetch(`${base}?slug=${encodeURIComponent(slug)}`, {
-    headers: {
-      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-    },
-  });
+  const res = await fetchWithRetry(`${base}?slug=${encodeURIComponent(slug)}`);
   const data = await res.json().catch(() => ({}));
   const row = data?.product as DbProductDetail | null | undefined;
   const product = row ? detailRowToProduct(row) : null;
