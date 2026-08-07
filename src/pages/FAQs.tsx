@@ -181,7 +181,7 @@ const FAQs = () => {
   };
 
   return (
-    <div className="min-h-dvh w-full overflow-x-hidden bg-background">
+    <div className="min-h-dvh w-full bg-background">
       <SEO
         title="FAQs — Party Planet Brandon"
         description="Answers about balloons, delivery, pickup, orders, and party planning at Party Planet Brandon in Brandon, Florida."

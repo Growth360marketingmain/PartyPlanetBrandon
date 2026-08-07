@@ -36,7 +36,7 @@ const TEAM = [
 
 export default function About() {
   return (
-    <div className="min-h-dvh w-full overflow-x-hidden bg-background text-foreground selection:bg-sage/20">
+    <div className="min-h-dvh w-full bg-background text-foreground selection:bg-sage/20">
       <SEO
         title="About Party Planet Brandon — Local Party Supply Store"
         description="Family-owned party supply store and custom event decorator in Brandon, Florida. Meet our team, visit our store, and see what we do."

@@ -349,7 +349,7 @@ const Shop = () => {
   }
 
   return (
-    <div className="min-h-dvh w-full overflow-x-hidden bg-background">
+    <div className="min-h-dvh w-full bg-background">
       <SEO
         title={`${title} — Party Planet Brandon`}
         description={intro}
