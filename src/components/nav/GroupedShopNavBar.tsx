@@ -11,13 +11,10 @@ import {
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   ChevronDown,
   ClipboardList,
   Search,
-  Sparkles,
-  X,
 } from "lucide-react";
 
 import { iconForHub, accentForHub, HUB_NAV_IMAGES, type HubAccent } from "@/lib/nav/hubIcons";
@@ -285,7 +282,7 @@ export const GroupedShopNavBar = () => {
           opacity: isOpen ? 1 : 0,
           transition: reducedMotion ? "none" : `opacity ${isOpen ? OPEN_MS : CLOSE_MS}ms ${EASE}`,
         }}
-        className="pointer-events-none fixed inset-0 z-[9990] bg-foreground/[0.14]"
+        className="pointer-events-none fixed inset-0 z-[9990] bg-foreground/[0.06]"
       />
 
       <ul
@@ -328,13 +325,16 @@ export const GroupedShopNavBar = () => {
       {/* ===== Persistent mega-menu surface (always mounted) ===== */}
       <div
         className="absolute inset-x-0 top-full z-[9999]"
-        style={{
-          paddingTop: BRIDGE_PX,
-          pointerEvents: isOpen ? "auto" : "none",
-        }}
+        style={{ pointerEvents: isOpen ? "auto" : "none" }}
         onMouseEnter={clearTimers}
         onMouseLeave={scheduleClose}
       >
+        {/* Invisible pointer bridge — no visible whitespace. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0"
+          style={{ top: -BRIDGE_PX, height: BRIDGE_PX }}
+        />
         <div
           ref={panelRef}
           id={panelId}
@@ -355,7 +355,7 @@ export const GroupedShopNavBar = () => {
             willChange: "opacity, transform, height",
             contain: "paint",
           }}
-          className="relative overflow-hidden rounded-[2rem] border border-black/[0.06] bg-white shadow-[0_34px_90px_-36px_rgba(15,23,42,0.38),0_10px_30px_-18px_rgba(15,23,42,0.16)] ring-1 ring-black/[0.025]"
+          className="relative overflow-hidden rounded-b-[20px] border-x border-b border-black/[0.05] bg-white shadow-[0_12px_30px_rgba(15,23,42,0.08),0_2px_8px_rgba(15,23,42,0.04)]"
         >
           {/* Stacked content layers: identical grid cell, so a swap never moves
               anything horizontally and the height transition is the only motion. */}
