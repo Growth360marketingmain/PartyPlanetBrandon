@@ -6,8 +6,8 @@ import { ArrowUpRight } from "lucide-react";
 // the <Picture> helper renders as a full <picture> element.
 import heroBalloonsPicture from "@/assets/hero-balloons.jpg?w=480;768;1200;1600&format=avif;webp;jpg&as=picture";
 import heroBalloonsFallback from "@/assets/hero-balloons.jpg?w=1200&format=webp";
-import heroSpidermanPoster from "@/assets/hero-spiderman-poster.jpg.asset.json";
-import heroSpidermanVideo from "@/assets/hero-spiderman.mp4.asset.json";
+import heroSpidermanPoster from "@/assets/hero-spiderman-poster-v2.jpg.asset.json";
+import heroSpidermanVideo from "@/assets/hero-spiderman-v2.mp4.asset.json";
 import { Picture } from "@/components/ui/Picture";
 
 type HeroCardProps = {
