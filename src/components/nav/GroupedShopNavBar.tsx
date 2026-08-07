@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { accentForHub, HUB_NAV_IMAGES, type HubAccent } from "@/lib/nav/hubIcons";
-import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
+import { categoryIcon } from "@/components/nav/icons/categoryIconRegistry";
 import { decodeEntities } from "@/lib/woo/decodeEntities";
 import {
   useLiveWooCategories,
@@ -282,7 +282,7 @@ export const GroupedShopNavBar = () => {
           opacity: isOpen ? 1 : 0,
           transition: reducedMotion ? "none" : `opacity ${isOpen ? OPEN_MS : CLOSE_MS}ms ${EASE}`,
         }}
-        className="pointer-events-none fixed inset-0 z-[9990] bg-foreground/[0.06]"
+        className="pointer-events-none fixed inset-0 z-[9990] bg-foreground/[0.05]"
       />
 
       <ul
@@ -324,7 +324,7 @@ export const GroupedShopNavBar = () => {
 
       {/* ===== Persistent mega-menu surface (always mounted) ===== */}
       <div
-        className="absolute inset-x-0 top-full z-[9999]"
+        className="absolute inset-x-0 top-[calc(100%-1px)] z-[9999]"
         style={{ pointerEvents: isOpen ? "auto" : "none" }}
         onMouseEnter={clearTimers}
         onMouseLeave={scheduleClose}
@@ -355,7 +355,7 @@ export const GroupedShopNavBar = () => {
             willChange: "opacity, transform, height",
             contain: "paint",
           }}
-          className="relative overflow-hidden rounded-b-[20px] border-x border-b border-black/[0.05] bg-white shadow-[0_12px_30px_rgba(15,23,42,0.08),0_2px_8px_rgba(15,23,42,0.04)]"
+          className="relative overflow-hidden rounded-b-2xl border-x border-b border-t border-black/[0.05] bg-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.22)]"
         >
           {/* Stacked content layers: identical grid cell, so a swap never moves
               anything horizontally and the height transition is the only motion. */}
@@ -444,11 +444,16 @@ const HubTrigger = memo(function HubTrigger({
         style={{
           // Colour-only transitions: no size or position change, so the row
           // never reflows when the active item changes.
-          backgroundColor: isOpen ? "rgba(15,23,42,0.035)" : "transparent",
-          transition: "background-color 180ms ease-out, color 180ms ease-out",
+          backgroundColor: isOpen ? "#ffffff" : "transparent",
+          boxShadow: isOpen
+            ? "inset 1px 0 0 rgba(15,23,42,0.05), inset -1px 0 0 rgba(15,23,42,0.05), inset 0 1px 0 rgba(15,23,42,0.05)"
+            : "none",
+          transition: "background-color 180ms ease-out, color 180ms ease-out, box-shadow 180ms ease-out",
         }}
-        className={`group relative inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg px-3 text-[13.5px] font-semibold tracking-[-0.005em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-          isOpen ? "text-foreground" : "text-foreground/70 hover:text-foreground hover:bg-black/[0.025]"
+        className={`group relative inline-flex h-10 items-center gap-1 whitespace-nowrap px-3 text-[13.5px] font-semibold tracking-[-0.005em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+          isOpen
+            ? "rounded-t-xl rounded-b-none text-foreground"
+            : "rounded-lg text-foreground/70 hover:bg-black/[0.035] hover:text-foreground"
         }`}
       >
         <span>{decodedName}</span>
@@ -465,7 +470,8 @@ const HubTrigger = memo(function HubTrigger({
           />
         )}
 
-        {/* Understated active indicator */}
+        {/* Active connector: sits on the shared seam between the trigger and
+            the mega-menu surface so the two read as one plane. */}
         <span
           aria-hidden="true"
           style={{
@@ -473,7 +479,7 @@ const HubTrigger = memo(function HubTrigger({
             transform: isOpen ? "scaleX(1)" : "scaleX(0)",
             transition: `transform 200ms ${EASE}`,
           }}
-          className="pointer-events-none absolute inset-x-2.5 bottom-0.5 h-[2px] origin-center rounded-full"
+          className="pointer-events-none absolute inset-x-2 bottom-[-1px] h-[2px] origin-center rounded-full"
         />
       </button>
     </li>
@@ -724,7 +730,10 @@ function TileGrid({
   return (
     <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-3 gap-y-0.5 md:grid-cols-3 xl:grid-cols-4">
       {publicTiles.map((tile) => {
-        const Icon = subcategoryIcon(parentSlug ?? hub.slug, tile.slug);
+        // Only a deliberately-mapped, semantically accurate icon renders.
+        // Otherwise we fall back to a neutral text monogram.
+        const Icon = categoryIcon(tile.slug);
+        const monogram = cleanName(tile.name).replace(/[^A-Za-z0-9]/g, "").charAt(0).toUpperCase();
         const href = parentSlug
           ? categoryHref(hub.slug, parentSlug, tile.slug)
           : categoryHref(hub.slug, tile.slug);
@@ -743,9 +752,15 @@ function TileGrid({
             >
               <span
                 style={{ backgroundColor: accent.tint, color: accent.ink }}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] transition-colors duration-200"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-colors duration-200 group-hover/tile:brightness-[0.97]"
               >
-                <Icon className="h-[21px] w-[21px]" strokeWidth={1.8} aria-hidden="true" />
+                {Icon ? (
+                  <Icon className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden="true" />
+                ) : (
+                  <span aria-hidden="true" className="text-[13px] font-semibold leading-none">
+                    {monogram || "•"}
+                  </span>
+                )}
               </span>
 
               <span className="min-w-0 flex-1">
