@@ -6,8 +6,8 @@ import { ArrowUpRight } from "lucide-react";
 // the <Picture> helper renders as a full <picture> element.
 import heroBalloonsPicture from "@/assets/hero-balloons.jpg?w=480;768;1200;1600&format=avif;webp;jpg&as=picture";
 import heroBalloonsFallback from "@/assets/hero-balloons.jpg?w=1200&format=webp";
-import heroBackToSchoolPicture from "@/assets/hero-back-to-school-static.jpg?w=480;768;1200&format=avif;webp;jpg&as=picture";
-import heroBackToSchoolVideo from "@/assets/hero-back-to-school-v2.mp4.asset.json";
+import heroSpidermanPoster from "@/assets/hero-spiderman-poster.jpg.asset.json";
+import heroSpidermanVideo from "@/assets/hero-spiderman.mp4.asset.json";
 import { Picture } from "@/components/ui/Picture";
 
 type HeroCardProps = {
@@ -105,17 +105,17 @@ const Hero = () => {
 
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
         <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]">
-          {/* Left: Back to School card */}
+          {/* Left: Spider-Man themed card */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
-              href="/shop/back-to-school"
-              label="Shop Back to School"
-              cta="Shop Back to School"
-              backgroundClass="bg-[#0d3b2e]"
+              href="/shop/spiderman"
+              label="Shop Spider-Man"
+              cta="Shop Spider-Man"
+              backgroundClass="bg-[#0a1628]"
             >
               <video
-                src={heroBackToSchoolVideo.url}
-                poster={heroBackToSchoolPicture.img.src}
+                src={heroSpidermanVideo.url}
+                poster={heroSpidermanPoster.url}
                 autoPlay
                 muted
                 loop
