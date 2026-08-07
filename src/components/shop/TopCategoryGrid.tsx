@@ -35,6 +35,7 @@ const balloonsIcon = balloonsAsset.url;
 import cutlery2Asset from "@/assets/cutlery2.png.asset.json";
 const colorIcon = cutlery2Asset.url;
 import { useLiveWooCategories } from "@/lib/woo/useLiveWooCategories";
+import { colorSwatchBackground, isLightSwatch } from "@/components/nav/icons/colorSwatch";
 import { cn } from "@/lib/utils";
 
 export type TopCategoryItem = {
@@ -135,6 +136,9 @@ export const TopCategoryGrid = ({
       <div ref={emblaRef} className="overflow-hidden">
         <div className="flex gap-3 md:gap-4">
           {tops.map((cat) => {
+            const swatchBg = cat.href.includes("shop-by-color")
+              ? colorSwatchBackground(cat.slug)
+              : null;
             const iconVal = pickIcon(cat.name, cat.slug);
             const isImage = typeof iconVal === "object" && "src" in iconVal;
             const LucideIconComp = isImage ? undefined : (iconVal as LucideIcon);
@@ -145,7 +149,18 @@ export const TopCategoryGrid = ({
                 className="group flex h-[88px] w-[78%] shrink-0 items-center gap-4 rounded-2xl border border-header-border/70 bg-card px-4 shadow-[0_1px_2px_rgba(15,30,25,0.04),0_10px_24px_-18px_rgba(15,30,25,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:border-sage/40 hover:shadow-[0_4px_10px_-4px_rgba(15,30,25,0.08),0_20px_40px_-20px_rgba(15,30,25,0.25)] sm:w-[300px] md:w-[280px]"
               >
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-sage-soft/60 text-sage transition-colors group-hover:bg-sage/15">
-                  {isImage ? (
+                  {swatchBg ? (
+                    <span
+                      aria-hidden="true"
+                      className="h-8 w-8 rounded-full shadow-sm"
+                      style={{
+                        background: swatchBg,
+                        boxShadow: isLightSwatch(cat.slug)
+                          ? "inset 0 0 0 1px rgba(0,0,0,0.10)"
+                          : "inset 0 1px 2px rgba(255,255,255,0.25)",
+                      }}
+                    />
+                  ) : isImage ? (
                     <img
                       src={(iconVal as { src: string }).src}
                       alt={(iconVal as { alt: string }).alt}
