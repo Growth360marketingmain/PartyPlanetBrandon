@@ -17,7 +17,7 @@ import {
   Search,
 } from "lucide-react";
 
-import { iconForHub, accentForHub, HUB_NAV_IMAGES, type HubAccent } from "@/lib/nav/hubIcons";
+import { accentForHub, HUB_NAV_IMAGES, type HubAccent } from "@/lib/nav/hubIcons";
 import { subcategoryIcon } from "@/components/nav/icons/subcategoryIcon";
 import { decodeEntities } from "@/lib/woo/decodeEntities";
 import {
