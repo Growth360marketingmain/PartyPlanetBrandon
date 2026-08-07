@@ -1925,6 +1925,12 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
+      derive_facets_from_categories: {
+        Args: never
+        Returns: {
+          updated_rows: number
+        }[]
+      }
       derive_facets_from_text: {
         Args: never
         Returns: {
