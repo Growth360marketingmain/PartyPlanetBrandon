@@ -6,8 +6,8 @@ import { ArrowUpRight } from "lucide-react";
 // the <Picture> helper renders as a full <picture> element.
 import heroBalloonsPicture from "@/assets/hero-balloons.jpg?w=480;768;1200;1600&format=avif;webp;jpg&as=picture";
 import heroBalloonsFallback from "@/assets/hero-balloons.jpg?w=1200&format=webp";
-import heroSpidermanPoster from "@/assets/hero-spiderman-poster-v4.jpg.asset.json";
-import heroSpidermanVideo from "@/assets/hero-spiderman-v4.mp4.asset.json";
+import heroHalloweenPoster from "@/assets/hero-halloween-poster.jpg.asset.json";
+import heroHalloweenVideo from "@/assets/hero-halloween.mp4.asset.json";
 import { Picture } from "@/components/ui/Picture";
 
 type HeroCardProps = {
@@ -105,17 +105,17 @@ const Hero = () => {
 
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
         <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]">
-          {/* Left: Spider-Man themed card */}
+          {/* Left: Halloween themed card */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
-              href="/shop/spiderman"
-              label="Shop Spider-Man"
-              cta="Shop Spider-Man"
-              backgroundClass="bg-[#0a1628]"
+              href="/shop/halloween"
+              label="Shop Halloween"
+              cta="Shop Halloween"
+              backgroundClass="bg-[#0d0710]"
             >
               <video
-                src={heroSpidermanVideo.url}
-                poster={heroSpidermanPoster.url}
+                src={heroHalloweenVideo.url}
+                poster={heroHalloweenPoster.url}
                 autoPlay
                 muted
                 loop
