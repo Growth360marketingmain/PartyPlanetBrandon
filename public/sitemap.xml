@@ -3125,12 +3125,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://partyplanetbrandon.com/product/29-light-up-t-rex-bubble-sword</loc>
-    <lastmod>2026-07-13</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://partyplanetbrandon.com/product/emerald-green-plastic-table-cover-54x108</loc>
     <lastmod>2026-07-13</lastmod>
     <changefreq>weekly</changefreq>
@@ -3151,6 +3145,12 @@
   <url>
     <loc>https://partyplanetbrandon.com/product/metallic-turquoise-updating-5-inch-balloonia-50ct</loc>
     <lastmod>2026-07-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://partyplanetbrandon.com/product/29-light-up-t-rex-bubble-sword</loc>
+    <lastmod>2026-08-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -4885,6 +4885,12 @@
   <url>
     <loc>https://partyplanetbrandon.com/product/dusk-blue-sempertex-balloons-variety-pack-5-24-blue</loc>
     <lastmod>2026-07-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://partyplanetbrandon.com/product/red-handle-knight-sword</loc>
+    <lastmod>2026-08-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -27203,6 +27209,12 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://partyplanetbrandon.com/product/purple-laser-cut-half-mask</loc>
+    <lastmod>2026-08-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://partyplanetbrandon.com/product/classic-red-forks-24ct</loc>
     <lastmod>2026-07-18</lastmod>
     <changefreq>weekly</changefreq>
@@ -27211,12 +27223,6 @@
   <url>
     <loc>https://partyplanetbrandon.com/product/dora-deluxe-hat</loc>
     <lastmod>2026-08-07</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://partyplanetbrandon.com/product/purple-laser-cut-half-mask</loc>
-    <lastmod>2026-07-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -60227,13 +60233,13 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://partyplanetbrandon.com/product/body-paint-yellow</loc>
-    <lastmod>2026-07-13</lastmod>
+    <loc>https://partyplanetbrandon.com/product/gold-rhinestone-half-mask</loc>
+    <lastmod>2026-08-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://partyplanetbrandon.com/product/gold-rhinestone-half-mask</loc>
+    <loc>https://partyplanetbrandon.com/product/body-paint-yellow</loc>
     <lastmod>2026-07-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
