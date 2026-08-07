@@ -573,97 +573,82 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
     .filter(({ section, children }) => matches(section.name) || children.length > 0);
 
   const featured = [...flatAll, ...groupedAll].slice(0, 5);
+  const accent = accentForHub(hub.slug);
+  const heroImage = HUB_NAV_IMAGES[hub.slug.toLowerCase()];
   const nothingMatches = q.length > 0 && flat.length === 0 && grouped.length === 0;
 
   return (
-    <div className="grid grid-cols-1 overflow-visible rounded-[2rem] bg-white md:grid-cols-[280px_minmax(0,1fr)] lg:grid-cols-[300px_minmax(0,1fr)]">
-      <aside className="relative hidden border-r border-black/[0.06] bg-gradient-to-b from-sage-soft/30 via-white to-white px-7 py-7 md:block">
-        <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-sage/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -right-12 h-44 w-44 rounded-full bg-gold/10 blur-3xl" />
-
-        <div className="relative">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-black/[0.06] bg-white px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-foreground/50 shadow-sm">
-            <Sparkles className="h-3.5 w-3.5 text-sage" aria-hidden="true" />
-            Shop by category
-          </div>
-
-          <h4 className="text-[28px] font-black leading-none tracking-[-0.045em] text-foreground">
-            {cleanName(hub.name)}
-          </h4>
-
-          <p className="mt-3 text-[13px] leading-5 text-foreground/58">
-            Find the right products faster with clean categories and quick links.
-          </p>
-
-          <Link
-            to={categoryHref(hub.slug)}
-            onClick={onClose}
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-[12px] font-extrabold text-white shadow-[0_12px_26px_-18px_rgba(15,23,42,0.7)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-foreground/92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+    <div className="grid grid-cols-1 bg-white md:grid-cols-[26%_minmax(0,1fr)] lg:grid-cols-[27%_minmax(0,1fr)]">
+      {/* ===== Editorial left rail ===== */}
+      <aside className="relative hidden border-r border-black/[0.05] px-7 py-7 md:block">
+        {heroImage ? (
+          <div
+            className="relative mb-5 h-[170px] w-full overflow-hidden rounded-2xl"
+            style={{ background: `linear-gradient(160deg, ${accent.tint}, #ffffff)` }}
           >
-            Shop all {cleanName(hub.name)}
-            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" />
-          </Link>
+            <img
+              src={heroImage}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              className="absolute inset-0 m-auto h-[92px] w-[92px] object-contain drop-shadow-[0_10px_20px_rgba(15,23,42,0.14)]"
+            />
+          </div>
+        ) : (
+          <div
+            className="mb-5 h-[170px] w-full rounded-2xl"
+            style={{ background: `linear-gradient(160deg, ${accent.tint}, #ffffff)` }}
+            aria-hidden="true"
+          />
+        )}
 
-          {featured.length > 0 && (
-            <div className="mt-7 space-y-2">
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-foreground/42">
-                Popular sections
-              </p>
+        <h4 className="text-[30px] font-extrabold leading-[1.05] tracking-[-0.035em] text-foreground">
+          {cleanName(hub.name)}
+        </h4>
 
-              <div className="space-y-1.5">
-                {featured.map((item) => {
-                  const Icon = subcategoryIcon(hub.slug, item.slug);
-                  const count = formatCount(item.descendant_product_count);
+        <p className="mt-2 max-w-[26ch] text-[13px] leading-5 text-foreground/50">
+          Everything you need, organized so you can find it fast.
+        </p>
 
-                  return (
-                    <Link
-                      key={item.slug}
-                      to={categoryHref(hub.slug, item.slug)}
-                      onClick={onClose}
-                      className="group flex items-center gap-2.5 rounded-2xl border border-transparent bg-white/70 px-3 py-2.5 text-[12.5px] font-bold text-foreground/72 shadow-sm transition-all duration-200 hover:border-sage/15 hover:bg-white hover:text-foreground hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-sage-soft/65 text-sage transition-colors duration-200 group-hover:bg-sage group-hover:text-white">
-                        <Icon className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">{cleanName(item.name)}</span>
-                      {count && <span className="text-[11px] text-foreground/38 tabular-nums">{count}</span>}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </div>
+        <Link
+          to={categoryHref(hub.slug)}
+          onClick={onClose}
+          className="group mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-foreground transition-colors hover:text-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Shop all {cleanName(hub.name)}
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />
+        </Link>
+
+        {featured.length > 0 && (
+          <div className="mt-7">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/35">
+              Popular
+            </p>
+            <ul className="mt-2.5 space-y-0.5">
+              {featured.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    to={categoryHref(hub.slug, item.slug)}
+                    onClick={onClose}
+                    className="block truncate rounded-md py-1.5 text-[13px] font-medium text-foreground/65 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {cleanName(item.name)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </aside>
 
-      <div className="min-w-0 px-5 py-5 md:px-7 md:py-7">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-foreground/38">
-              Browse
-            </p>
-            <h5 className="mt-1 text-[15px] font-black tracking-[-0.02em] text-foreground">
-              Categories and subcategories
-            </h5>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close menu"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.06] bg-white text-foreground/70 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-black/[0.035] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Quick search */}
+      {/* ===== Category catalog ===== */}
+      <div className="min-w-0 px-5 py-6 md:px-8 md:py-7">
         <div className="mb-5">
           <label htmlFor={`hub-search-${hub.slug}`} className="sr-only">
             Search {cleanName(hub.name)}
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/35" strokeWidth={1.9} aria-hidden="true" />
             <input
               ref={searchRef}
               id={`hub-search-${hub.slug}`}
@@ -676,57 +661,45 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
                   setQuery("");
                 }
               }}
-              placeholder={`Search ${cleanName(hub.name)}…`}
+              placeholder={`Search in ${cleanName(hub.name)}...`}
               aria-label={`Search inside ${cleanName(hub.name)}`}
               autoComplete="off"
-              className="h-10 w-full rounded-2xl border border-black/[0.06] bg-white pl-10 pr-3 text-[13px] font-semibold text-foreground placeholder:text-foreground/40 shadow-sm transition-all duration-200 focus:border-sage/40 focus:outline-none focus:ring-2 focus:ring-sage/20"
+              className="h-11 w-full rounded-xl border border-black/[0.06] bg-black/[0.025] pl-11 pr-3 text-[13.5px] font-medium text-foreground placeholder:text-foreground/40 transition-colors duration-200 focus:border-sage/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/15"
             />
           </div>
         </div>
 
         {nothingMatches && (
-          <div className="rounded-2xl border border-dashed border-black/[0.08] bg-black/[0.015] px-4 py-6 text-center text-[13px] font-semibold text-foreground/70">
+          <div className="rounded-xl border border-dashed border-black/[0.08] px-4 py-6 text-center text-[13px] font-medium text-foreground/60">
             No matches for &ldquo;{query}&rdquo;.
           </div>
         )}
 
         {flat.length > 0 && (
-          <div className="mb-7">
+          <div className="mb-6">
             <TileGrid hub={hub} parentSlug={null} tiles={flat} onClose={onClose} />
           </div>
         )}
 
-        {grouped.map(({ section, children }, index) => {
-          const count = formatCount(section.descendant_product_count);
+        {grouped.map(({ section, children }, index) => (
+          <section key={section.slug} className={index === 0 && flat.length === 0 ? "" : "mt-6"}>
+            <div className="mb-2 flex items-baseline justify-between gap-4 border-b border-black/[0.05] pb-2">
+              <h6 className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/45">
+                {cleanName(section.name)}
+              </h6>
+              <Link
+                to={categoryHref(hub.slug, section.slug)}
+                onClick={onClose}
+                className="group inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-foreground/50 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                View all
+                <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />
+              </Link>
+            </div>
 
-          return (
-            <section key={section.slug} className={index === 0 && flat.length === 0 ? "" : "mt-7"}>
-              <div className="mb-3 flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <h6 className="truncate text-[12px] font-black uppercase tracking-[0.14em] text-foreground/52">
-                    {cleanName(section.name)}
-                  </h6>
-                  {count && (
-                    <p className="mt-0.5 text-[11.5px] font-semibold text-foreground/35">
-                      {count} products
-                    </p>
-                  )}
-                </div>
-
-                <Link
-                  to={categoryHref(hub.slug, section.slug)}
-                  onClick={onClose}
-                  className="group inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-extrabold text-foreground/58 transition-all duration-200 hover:bg-sage-soft/45 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  View all
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-                </Link>
-              </div>
-
-              <TileGrid hub={hub} parentSlug={section.slug} tiles={children} onClose={onClose} />
-            </section>
-          );
-        })}
+            <TileGrid hub={hub} parentSlug={section.slug} tiles={children} onClose={onClose} />
+          </section>
+        ))}
       </div>
     </div>
   );
@@ -749,7 +722,7 @@ function TileGrid({
   const accent = accentForHub(hub.slug);
 
   return (
-    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-3 gap-y-0.5 md:grid-cols-3 xl:grid-cols-4">
       {publicTiles.map((tile) => {
         const Icon = subcategoryIcon(parentSlug ?? hub.slug, tile.slug);
         const href = parentSlug
@@ -764,31 +737,33 @@ function TileGrid({
               onClick={onClose}
               style={{
                 ["--accent-tint" as any]: accent.tint,
-                ["--accent-ring" as any]: accent.ring,
+                ["--accent-ink" as any]: accent.ink,
               }}
-              className="group/tile relative flex min-h-[4.25rem] items-center gap-3 overflow-hidden rounded-2xl border border-black/[0.045] bg-white px-3 py-3 shadow-[0_8px_20px_-18px_rgba(15,23,42,0.45)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[var(--accent-ring)] hover:bg-[var(--accent-tint)] hover:shadow-[0_18px_34px_-22px_rgba(15,23,42,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group/tile flex min-h-[54px] items-center gap-3 rounded-xl px-2.5 py-2 transition-colors duration-200 hover:bg-black/[0.028] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/60 to-transparent opacity-0 transition-all duration-700 ease-out group-hover/tile:left-[120%] group-hover/tile:opacity-100"
-              />
-              <span
                 style={{ backgroundColor: accent.tint, color: accent.ink }}
-                className="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl transition-all duration-300 group-hover/tile:scale-110 group-hover/tile:rotate-[-4deg] group-hover/tile:shadow-md"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] transition-colors duration-200"
               >
-                <Icon className="h-[17px] w-[17px]" strokeWidth={2.2} aria-hidden="true" />
+                <Icon className="h-[21px] w-[21px]" strokeWidth={1.8} aria-hidden="true" />
               </span>
 
-              <span className="relative min-w-0 flex-1">
-                <span className="block text-[13px] font-extrabold leading-4 tracking-[-0.01em] text-foreground line-clamp-2">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13.5px] font-semibold leading-tight tracking-[-0.005em] text-foreground/85 transition-colors duration-200 group-hover/tile:text-foreground">
                   {cleanName(tile.name)}
                 </span>
                 {count && (
-                  <span className="mt-1 block text-[11.5px] font-semibold text-foreground/38 tabular-nums">
-                    {count} items
+                  <span className="mt-0.5 block text-[11px] font-normal text-foreground/35 tabular-nums">
+                    {count}
                   </span>
                 )}
               </span>
+
+              <ArrowRight
+                className="h-3.5 w-3.5 shrink-0 text-foreground/30 opacity-0 transition-all duration-200 group-hover/tile:translate-x-0.5 group-hover/tile:opacity-100"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
             </Link>
           </li>
         );
