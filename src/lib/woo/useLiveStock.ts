@@ -26,7 +26,7 @@ export function useLiveStock(wooIds: number[]): Record<number, LiveStock> {
     let cancelled = false;
     const load = async () => {
       const { data, error } = await supabase
-        .from("products")
+        .from("v_storefront_products")
         .select("woo_id, stock_quantity, stock_status")
         .in("woo_id", ids);
       if (cancelled || error || !data) return;
