@@ -179,7 +179,7 @@ Deno.serve(async (req) => {
     // Single-product lookup (PDP)
     if (slug) {
       const { data, error } = await supabase
-        .from("products")
+        .from("v_storefront_products")
         .select("*")
         .eq("slug", slug)
         .eq("status", "publish")
