@@ -1,0 +1,1 @@
+ALTER VIEW public.v_storefront_products SET (security_invoker = true);
