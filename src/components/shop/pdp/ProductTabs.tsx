@@ -61,7 +61,7 @@ export const ProductTabs = ({ product }: { product: Product }) => {
               {product.shortDescription}
             </p>
             {product.description && product.description !== product.shortDescription && (
-              <p className="mt-5 text-[14.5px] leading-[1.75] text-foreground/70">
+              <p className="mt-5 whitespace-pre-line text-[14.5px] leading-[1.75] text-foreground/70">
                 {product.description}
               </p>
             )}
