@@ -25,7 +25,7 @@ function imageIcon(src: string, label: string): CategoryIcon {
       decoding="async"
       className={className}
       style={{ objectFit: "contain" }}
-      {...(rest as Record<string, unknown>)}
+      {...(rest as any)}
     />
   );
   Icon.displayName = `MilestoneIcon(${label})`;
