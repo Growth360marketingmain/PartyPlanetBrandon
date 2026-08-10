@@ -107,6 +107,10 @@ export const GroupedShopNavBar = () => {
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [outgoingSlug, setOutgoingSlug] = useState<string | null>(null);
   const [panelHeight, setPanelHeight] = useState<number | null>(null);
+  // Space between the panel's top edge and the bottom of the viewport. The
+  // nav can sit anywhere vertically (announcement bar, sticky header, scroll
+  // position), so a fixed `100vh - Xpx` clamp cut categories off the bottom.
+  const [availableHeight, setAvailableHeight] = useState<number | null>(null);
 
   const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
@@ -199,6 +203,24 @@ export const GroupedShopNavBar = () => {
     observer.observe(node);
     return () => observer.disconnect();
   }, [activeSlug]);
+
+  // Keep the panel inside the viewport no matter where the header sits.
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    const measure = () => {
+      const node = panelRef.current;
+      if (!node) return;
+      const top = node.getBoundingClientRect().top;
+      setAvailableHeight(Math.max(280, window.innerHeight - top - 16));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure);
+    };
+  }, [isOpen, activeSlug]);
 
   const focusHub = (slug: string) => {
     triggerRefs.current.get(slug)?.focus();
@@ -343,8 +365,13 @@ export const GroupedShopNavBar = () => {
           aria-hidden={!isOpen}
           aria-label={activeHub ? cleanName(activeHub.name) : undefined}
           style={{
-            height: panelHeight !== null ? panelHeight : undefined,
-            maxHeight: "calc(100vh - 190px)",
+            height:
+              panelHeight !== null
+                ? availableHeight !== null
+                  ? Math.min(panelHeight, availableHeight)
+                  : panelHeight
+                : undefined,
+            maxHeight: availableHeight ?? undefined,
             opacity: isOpen ? 1 : 0,
             transform: reducedMotion
               ? "none"
@@ -379,7 +406,7 @@ export const GroupedShopNavBar = () => {
                 key={`in-${activeHub.slug}`}
                 className="col-start-1 row-start-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:thin]"
                 style={{
-                  maxHeight: "calc(100vh - 190px)",
+                  maxHeight: availableHeight ?? undefined,
                   animation: reducedMotion ? undefined : `nav-layer-in ${SWAP_MS}ms ${EASE} both`,
                 }}
               >
