@@ -3,6 +3,7 @@ import type { Product } from "@/lib/woo";
 import { isLatexBagProduct, isHeliumFilledLatex } from "@/lib/woo";
 import SpecTable from "./SpecTable";
 import ReviewsSection from "./ReviewsSection";
+import RichDescription from "./RichDescription";
 import { getKeyBenefits, getProductProfile } from "./derived";
 import { Truck, Store, ShieldCheck, RotateCcw, Check } from "lucide-react";
 
@@ -55,15 +56,17 @@ export const ProductTabs = ({ product }: { product: Product }) => {
 
       {/* DESCRIPTION */}
       <TabsContent value="description" className="mt-8 focus-visible:outline-none">
-        <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
-          <article className="max-w-[62ch]">
-            <p className="font-display text-[18px] sm:text-[19px] leading-[1.55] tracking-[-0.005em] text-foreground/85">
-              {product.shortDescription}
-            </p>
-            {product.description && product.description !== product.shortDescription && (
-              <p className="mt-5 whitespace-pre-line text-[14.5px] leading-[1.75] text-foreground/70">
-                {product.description}
+        <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr] lg:gap-16">
+          <article className="max-w-[68ch]">
+            {product.shortDescription && (
+              <p className="border-l-2 border-sage/40 pl-4 font-display text-[19px] sm:text-[21px] leading-[1.5] tracking-[-0.012em] text-foreground/90">
+                {product.shortDescription}
               </p>
+            )}
+            {product.description && (
+              <div className="mt-7">
+                <RichDescription text={product.description} omit={product.shortDescription} />
+              </div>
             )}
             {showHeliumNote && (
               <p className="mt-5 rounded-xl border border-sage/25 bg-sage-soft/60 px-4 py-3 text-[14px] leading-[1.6] text-foreground/85">
@@ -81,23 +84,25 @@ export const ProductTabs = ({ product }: { product: Product }) => {
               </p>
             )}
           </article>
-          <aside>
-            <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/70">
-              What you'll love
-            </h4>
-            <ul className="mt-3 space-y-2">
-              {benefits.map((b) => (
-                <li
-                  key={b}
-                  className="flex items-start gap-2.5 rounded-xl border border-border-subtle bg-card/60 px-3 py-2.5 text-[13px] leading-snug text-foreground/80"
-                >
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-sage/12 text-sage ring-1 ring-sage/15">
-                    <Check className="h-3 w-3" strokeWidth={2.5} />
-                  </span>
-                  <span>{b}</span>
-                </li>
-              ))}
-            </ul>
+          <aside className="lg:sticky lg:top-28 lg:self-start">
+            <div className="rounded-2xl border border-border-subtle bg-card/60 p-5">
+              <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/60">
+                What you'll love
+              </h4>
+              <ul className="mt-4 space-y-3.5">
+                {benefits.map((b) => (
+                  <li
+                    key={b}
+                    className="flex items-start gap-2.5 text-[13.5px] leading-[1.55] text-foreground/80"
+                  >
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sage/12 text-sage ring-1 ring-sage/15">
+                      <Check className="h-3 w-3" strokeWidth={2.5} />
+                    </span>
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </aside>
         </div>
       </TabsContent>
