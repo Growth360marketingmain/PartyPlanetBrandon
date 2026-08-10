@@ -38639,12 +38639,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://partyplanetbrandon.com/product/anime-gambler-ninja-boys-costume-large-7-8</loc>
-    <lastmod>2026-07-13</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://partyplanetbrandon.com/product/armwood-high-school-grad-cap-banner-6x68</loc>
     <lastmod>2026-07-13</lastmod>
     <changefreq>weekly</changefreq>
@@ -38677,6 +38671,12 @@
   <url>
     <loc>https://partyplanetbrandon.com/product/15-purple-cubez</loc>
     <lastmod>2026-07-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://partyplanetbrandon.com/product/anime-gambler-ninja-boys-costume-large-7-8</loc>
+    <lastmod>2026-08-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
