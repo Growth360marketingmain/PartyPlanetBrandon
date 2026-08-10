@@ -183,6 +183,11 @@ type DbProductDetail = DbProductRow & {
 
 export function detailRowToProduct(r: DbProductDetail): Product {
   const base = dbRowToProduct(r);
+  const payload = (r.full_payload ?? {}) as { description?: string | null; short_description?: string | null };
+  const longText = htmlToText(payload.description);
+  const shortText = htmlToText(r.short_description ?? payload.short_description ?? "");
+  const shortDescription = shortText || firstParagraph(longText);
+  const description = longText || shortDescription;
   if (r.virtual_group) {
     const opts: VirtualOption[] = r.virtual_group.options.map((o) => ({
       id: o.id,
@@ -204,11 +209,32 @@ export function detailRowToProduct(r: DbProductDetail): Product {
       ...base,
       isVirtualGroup: true,
       virtualOptions: opts,
-      shortDescription: r.short_description ?? "",
+      shortDescription,
+      description,
       sizes: opts.map((o) => o.optionLabel),
     };
   }
-  return { ...base, shortDescription: r.short_description ?? base.shortDescription };
+  return { ...base, shortDescription, description };
+}
+
+/** Convert WooCommerce description HTML into readable plain text. */
+function htmlToText(html: string | null | undefined): string {
+  if (!html) return "";
+  return decodeEntities(
+    html
+      .replace(/<\s*br\s*\/?\s*>/gi, "\n")
+      .replace(/<\/\s*(p|div|li|h[1-6])\s*>/gi, "\n\n")
+      .replace(/<\s*li[^>]*>/gi, "• ")
+      .replace(/<[^>]*>/g, ""),
+  )
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+}
+
+function firstParagraph(text: string): string {
+  if (!text) return "";
+  return text.split(/\n{2,}/)[0].trim();
 }
 
 export function useDbProductBySlug(slug: string | undefined): {
