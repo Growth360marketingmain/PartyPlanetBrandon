@@ -107,6 +107,10 @@ export const GroupedShopNavBar = () => {
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [outgoingSlug, setOutgoingSlug] = useState<string | null>(null);
   const [panelHeight, setPanelHeight] = useState<number | null>(null);
+  // Space between the panel's top edge and the bottom of the viewport. The
+  // nav can sit anywhere vertically (announcement bar, sticky header, scroll
+  // position), so a fixed `100vh - Xpx` clamp cut categories off the bottom.
+  const [availableHeight, setAvailableHeight] = useState<number | null>(null);
 
   const openTimer = useRef<number | null>(null);
   const closeTimer = useRef<number | null>(null);
@@ -199,6 +203,24 @@ export const GroupedShopNavBar = () => {
     observer.observe(node);
     return () => observer.disconnect();
   }, [activeSlug]);
+
+  // Keep the panel inside the viewport no matter where the header sits.
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    const measure = () => {
+      const node = panelRef.current;
+      if (!node) return;
+      const top = node.getBoundingClientRect().top;
+      setAvailableHeight(Math.max(280, window.innerHeight - top - 16));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure);
+    };
+  }, [isOpen, activeSlug]);
 
   const focusHub = (slug: string) => {
     triggerRefs.current.get(slug)?.focus();
@@ -343,8 +365,13 @@ export const GroupedShopNavBar = () => {
           aria-hidden={!isOpen}
           aria-label={activeHub ? cleanName(activeHub.name) : undefined}
           style={{
-            height: panelHeight !== null ? panelHeight : undefined,
-            maxHeight: "calc(100vh - 190px)",
+            height:
+              panelHeight !== null
+                ? availableHeight !== null
+                  ? Math.min(panelHeight, availableHeight)
+                  : panelHeight
+                : undefined,
+            maxHeight: availableHeight ?? undefined,
             opacity: isOpen ? 1 : 0,
             transform: reducedMotion
               ? "none"
@@ -379,7 +406,7 @@ export const GroupedShopNavBar = () => {
                 key={`in-${activeHub.slug}`}
                 className="col-start-1 row-start-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:thin]"
                 style={{
-                  maxHeight: "calc(100vh - 190px)",
+                  maxHeight: availableHeight ?? undefined,
                   animation: reducedMotion ? undefined : `nav-layer-in ${SWAP_MS}ms ${EASE} both`,
                 }}
               >
@@ -587,10 +614,10 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
   return (
     <div className="grid grid-cols-1 bg-white md:grid-cols-[26%_minmax(0,1fr)] lg:grid-cols-[27%_minmax(0,1fr)]">
       {/* ===== Editorial left rail ===== */}
-      <aside className="relative hidden border-r border-black/[0.05] px-7 py-7 md:block">
+      <aside className="relative hidden self-start border-r border-black/[0.05] px-6 py-6 md:sticky md:top-0 md:block">
         {heroImage ? (
           <div
-            className="relative mb-5 h-[170px] w-full overflow-hidden rounded-2xl"
+            className="relative mb-4 h-[128px] w-full overflow-hidden rounded-2xl"
             style={{ background: `linear-gradient(160deg, ${accent.tint}, #ffffff)` }}
           >
             <img
@@ -598,46 +625,46 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
               alt=""
               aria-hidden="true"
               loading="lazy"
-              className="absolute inset-0 m-auto h-[92px] w-[92px] object-contain drop-shadow-[0_10px_20px_rgba(15,23,42,0.14)]"
+              className="absolute inset-0 m-auto h-[76px] w-[76px] object-contain drop-shadow-[0_10px_20px_rgba(15,23,42,0.14)]"
             />
           </div>
         ) : (
           <div
-            className="mb-5 h-[170px] w-full rounded-2xl"
+            className="mb-4 h-[128px] w-full rounded-2xl"
             style={{ background: `linear-gradient(160deg, ${accent.tint}, #ffffff)` }}
             aria-hidden="true"
           />
         )}
 
-        <h4 className="text-[30px] font-extrabold leading-[1.05] tracking-[-0.035em] text-foreground">
+        <h4 className="text-[25px] font-extrabold leading-[1.05] tracking-[-0.035em] text-foreground">
           {cleanName(hub.name)}
         </h4>
 
-        <p className="mt-2 max-w-[26ch] text-[13px] leading-5 text-foreground/50">
+        <p className="mt-1.5 max-w-[26ch] text-[12.5px] leading-[1.45] text-foreground/50">
           Everything you need, organized so you can find it fast.
         </p>
 
         <Link
           to={categoryHref(hub.slug)}
           onClick={onClose}
-          className="group mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-foreground transition-colors hover:text-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="group mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-foreground transition-colors hover:text-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Shop all {cleanName(hub.name)}
           <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />
         </Link>
 
         {featured.length > 0 && (
-          <div className="mt-7">
+          <div className="mt-5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/35">
               Popular
             </p>
-            <ul className="mt-2.5 space-y-0.5">
+            <ul className="mt-2 space-y-0">
               {featured.map((item) => (
                 <li key={item.slug}>
                   <Link
                     to={categoryHref(hub.slug, item.slug)}
                     onClick={onClose}
-                    className="block truncate rounded-md py-1.5 text-[13px] font-medium text-foreground/65 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="block truncate rounded-md py-1 text-[12.5px] font-medium text-foreground/65 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {cleanName(item.name)}
                   </Link>
@@ -649,8 +676,8 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
       </aside>
 
       {/* ===== Category catalog ===== */}
-      <div className="min-w-0 px-5 py-6 md:px-8 md:py-7">
-        <div className="mb-5">
+      <div className="min-w-0 px-4 py-4 md:px-7 md:py-5">
+        <div className="sticky top-0 z-10 -mx-4 mb-3 bg-white/95 px-4 pb-3 backdrop-blur md:-mx-7 md:px-7">
           <label htmlFor={`hub-search-${hub.slug}`} className="sr-only">
             Search {cleanName(hub.name)}
           </label>
@@ -671,7 +698,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
               placeholder={`Search in ${cleanName(hub.name)}...`}
               aria-label={`Search inside ${cleanName(hub.name)}`}
               autoComplete="off"
-              className="h-11 w-full rounded-xl border border-black/[0.06] bg-black/[0.025] pl-11 pr-3 text-[13.5px] font-medium text-foreground placeholder:text-foreground/40 transition-colors duration-200 focus:border-sage/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/15"
+              className="h-10 w-full rounded-xl border border-black/[0.06] bg-black/[0.025] pl-11 pr-3 text-[13.5px] font-medium text-foreground placeholder:text-foreground/40 transition-colors duration-200 focus:border-sage/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/15"
             />
           </div>
         </div>
@@ -683,14 +710,14 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
         )}
 
         {flat.length > 0 && (
-          <div className="mb-6">
+          <div className="mb-4">
             <TileGrid hub={hub} parentSlug={null} tiles={flat} onClose={onClose} />
           </div>
         )}
 
         {grouped.map(({ section, children }, index) => (
-          <section key={section.slug} className={index === 0 && flat.length === 0 ? "" : "mt-6"}>
-            <div className="mb-2 flex items-baseline justify-between gap-4 border-b border-black/[0.05] pb-2">
+          <section key={section.slug} className={index === 0 && flat.length === 0 ? "" : "mt-4"}>
+            <div className="mb-1.5 flex items-baseline justify-between gap-4 border-b border-black/[0.05] pb-1.5">
               <h6 className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/45">
                 {cleanName(section.name)}
               </h6>
@@ -730,7 +757,7 @@ function TileGrid({
   const isShopByColor = hub.slug.toLowerCase() === "shop-by-color";
 
   return (
-    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-3 gap-y-0.5 md:grid-cols-3 xl:grid-cols-4">
+    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-2 gap-y-0 md:grid-cols-3 xl:grid-cols-4">
       {publicTiles.map((tile) => {
         // Only a deliberately-mapped, semantically accurate icon renders.
         // Otherwise we fall back to a neutral text monogram.
@@ -751,11 +778,11 @@ function TileGrid({
                 ["--accent-tint" as any]: accent.tint,
                 ["--accent-ink" as any]: accent.ink,
               }}
-              className="group/tile flex min-h-[54px] items-center gap-3 rounded-xl px-2.5 py-2 transition-colors duration-200 hover:bg-black/[0.028] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group/tile flex min-h-[42px] items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors duration-200 hover:bg-black/[0.028] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span
                 style={{ backgroundColor: accent.tint, color: accent.ink }}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-colors duration-200 group-hover/tile:brightness-[0.97]"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors duration-200 group-hover/tile:brightness-[0.97]"
               >
                 {swatchBg ? (
                   <span
@@ -767,7 +794,7 @@ function TileGrid({
                     }}
                   />
                 ) : Icon ? (
-                  <Icon className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden="true" />
+                  <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden="true" />
                 ) : (
                   <span aria-hidden="true" className="text-[13px] font-semibold leading-none">
                     {monogram || "•"}
@@ -780,7 +807,7 @@ function TileGrid({
                   {cleanName(tile.name)}
                 </span>
                 {count && (
-                  <span className="mt-0.5 block text-[11px] font-normal text-foreground/35 tabular-nums">
+                  <span className="block text-[10.5px] font-normal leading-tight text-foreground/35 tabular-nums">
                     {count}
                   </span>
                 )}
