@@ -25,6 +25,9 @@ export type CategoryIcon = ComponentType<
   Omit<SVGProps<SVGSVGElement>, "strokeWidth"> & { strokeWidth?: number | string }
 >;
 
+// eslint-disable-next-line import/first
+import { MILESTONE_ICONS } from "./milestoneIcons";
+
 /**
  * Deliberate, slug-keyed semantic icon registry.
  *
@@ -183,6 +186,10 @@ const REGISTRY: Record<string, CategoryIcon> = {
 
   // ---- Misc themed --------------------------------------------------
   "milestone-birthday": Cake,
+
+  // ---- Milestone ages (custom illustrated cake icons) -----------------
+  ...MILESTONE_ICONS,
+
   "sweet-treat": Candy,
   "tea-party": Coffee,
   cars: Car,
