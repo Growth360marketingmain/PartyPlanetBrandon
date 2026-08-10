@@ -123,7 +123,7 @@ export default function RichDescription({
         }
         if (block.kind === "list") {
           return (
-            <ul key={i} className="grid gap-2.5 sm:grid-cols-2">
+            <ul key={i} className="space-y-2.5">
               {block.items.map((item, j) => (
                 <li
                   key={j}
