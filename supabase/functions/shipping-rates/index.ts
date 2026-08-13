@@ -1,4 +1,5 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 // Live shipping rates via Shippo. We send a single shipment with one parcel
 // sized from the SHIPPABLE cart items (caller filters out inflated balloons /
@@ -7,6 +8,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 type Item = {
   productId: string | number;
   quantity: number;
+  variationId?: string | number | null;
   weightOz?: number;   // optional per-unit; falls back to 6oz / item
   lengthIn?: number;
   widthIn?: number;
@@ -41,6 +43,76 @@ const ORIGIN = {
 
 // Fallback parcel: 14 x 12 x 6 in, 2 lb when items have no dimensions.
 const FALLBACK_PARCEL = { length: 14, width: 12, height: 6, weightLb: 2 };
+
+// Woo stores weight in the store's unit (lbs for this store) and dimensions in inches.
+const num = (v: unknown): number | undefined => {
+  const n = Number(String(v ?? "").trim());
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+};
+
+/**
+ * Look up real per-unit weight/dimensions from the synced Woo payloads so the
+ * Shippo parcel reflects the actual products instead of a flat 6oz guess.
+ * Variation weight wins over the parent product when present.
+ */
+async function hydrateItems(items: Item[]): Promise<Item[]> {
+  try {
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+    const productIds = [...new Set(items.map((i) => Number(i.productId)).filter(Boolean))];
+    const variationIds = [
+      ...new Set(items.map((i) => Number(i.variationId)).filter(Boolean)),
+    ];
+
+    const [prodRes, varRes] = await Promise.all([
+      productIds.length
+        ? supabase.from("products").select("woo_id, full_payload").in("woo_id", productIds)
+        : Promise.resolve({ data: [] as any[] }),
+      variationIds.length
+        ? supabase
+            .from("product_variations")
+            .select("woo_variation_id, full_payload")
+            .in("woo_variation_id", variationIds)
+        : Promise.resolve({ data: [] as any[] }),
+    ]);
+
+    const dims = (payload: any) => ({
+      weightLb: num(payload?.weight),
+      lengthIn: num(payload?.dimensions?.length),
+      widthIn: num(payload?.dimensions?.width),
+      heightIn: num(payload?.dimensions?.height),
+    });
+    const byProduct = new Map<number, ReturnType<typeof dims>>();
+    for (const r of (prodRes as any).data ?? []) byProduct.set(Number(r.woo_id), dims(r.full_payload));
+    const byVariation = new Map<number, ReturnType<typeof dims>>();
+    for (const r of (varRes as any).data ?? []) {
+      byVariation.set(Number(r.woo_variation_id), dims(r.full_payload));
+    }
+
+    return items.map((i) => {
+      const v = i.variationId ? byVariation.get(Number(i.variationId)) : undefined;
+      const p = byProduct.get(Number(i.productId));
+      const src = {
+        weightLb: v?.weightLb ?? p?.weightLb,
+        lengthIn: v?.lengthIn ?? p?.lengthIn,
+        widthIn: v?.widthIn ?? p?.widthIn,
+        heightIn: v?.heightIn ?? p?.heightIn,
+      };
+      return {
+        ...i,
+        weightOz: i.weightOz ?? (src.weightLb ? src.weightLb * 16 : undefined),
+        lengthIn: i.lengthIn ?? src.lengthIn,
+        widthIn: i.widthIn ?? src.widthIn,
+        heightIn: i.heightIn ?? src.heightIn,
+      };
+    });
+  } catch (e) {
+    console.error("[shipping-rates] weight hydrate failed", e);
+    return items;
+  }
+}
 
 function json(payload: unknown, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -98,7 +170,8 @@ Deno.serve(async (req) => {
       return json({ error: "Destination address incomplete" }, 400);
     }
 
-    const parcel = buildParcel(body.items);
+    const hydrated = await hydrateItems(body.items);
+    const parcel = buildParcel(hydrated);
 
     const shippoBody = {
       address_from: ORIGIN,
