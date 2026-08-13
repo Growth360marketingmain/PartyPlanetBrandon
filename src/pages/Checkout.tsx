@@ -469,6 +469,7 @@ const Checkout = () => {
         body: {
           items: items.map((i) => ({
             productId: i.productId,
+            variationId: i.variationId,
             quantity: i.quantity,
           })),
           to: {
