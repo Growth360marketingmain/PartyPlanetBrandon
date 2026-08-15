@@ -7,6 +7,11 @@ interface StockBadgeProps {
   className?: string;
   /** Compact variant for product cards. */
   size?: "sm" | "md";
+  /**
+   * Woo's stock status. When it says the item is in stock, a 0/blank counter
+   * must not render "Sold out" — Woo allows unmanaged stock and backorders.
+   */
+  inStock?: boolean;
 }
 
 /**
@@ -21,8 +26,11 @@ export const StockBadge = ({
   manageStock = true,
   className,
   size = "sm",
+  inStock,
 }: StockBadgeProps) => {
   if (!manageStock || quantity == null) return null;
+  // In stock per Woo but no usable count → nothing meaningful to show.
+  if (inStock && quantity <= 0) return null;
 
   const base = cn(
     "inline-flex w-fit items-center gap-1 rounded-full font-bold uppercase tracking-[0.12em] tabular-nums",
