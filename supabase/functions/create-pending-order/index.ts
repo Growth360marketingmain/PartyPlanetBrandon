@@ -27,6 +27,12 @@ type Body = {
   };
   notes?: string;
   expectedTotalCents?: number;
+  expectedBreakdown?: {
+    subtotalCents?: number;
+    discountCents?: number;
+    taxCents?: number;
+    feeCents?: number;
+  };
   payment?: {
     environment: StripeEnv;
     returnUrl: string;
