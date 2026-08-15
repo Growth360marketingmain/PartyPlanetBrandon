@@ -27,6 +27,12 @@ type Body = {
   };
   notes?: string;
   expectedTotalCents?: number;
+  expectedBreakdown?: {
+    subtotalCents?: number;
+    discountCents?: number;
+    taxCents?: number;
+    feeCents?: number;
+  };
   payment?: {
     environment: StripeEnv;
     returnUrl: string;
@@ -193,16 +199,54 @@ Deno.serve(async (req) => {
       const wooCents = dollarsToCents(order.total);
       const diffCents = expectedCents - wooCents;
       if (diffCents >= 1) {
+        // Explain, in the Woo order itself, exactly what this line covers so
+        // staff never see an unexplained "Tax & fees adjustment".
+        const bd = body.expectedBreakdown ?? {};
+        const wooTaxCents = dollarsToCents(order.total_tax);
+        const wooShipCents = dollarsToCents(order.shipping_total);
+        const quotedTaxCents = Math.max(0, Math.floor(Number(bd.taxCents ?? 0)));
+        const quotedFeeCents = Math.max(0, Math.floor(Number(bd.feeCents ?? 0)));
+        const taxGap = Math.max(0, quotedTaxCents - wooTaxCents);
+        const shipGap = Math.max(0, quotedFeeCents - wooShipCents);
+        const parts: string[] = [];
+        if (taxGap > 0) parts.push(`sales tax $${(taxGap / 100).toFixed(2)}`);
+        if (shipGap > 0) {
+          parts.push(
+            `${body.fulfillment === "delivery" ? "local delivery" : "shipping"} $${(shipGap / 100).toFixed(2)}`,
+          );
+        }
+        const remainder = diffCents - taxGap - shipGap;
+        if (remainder >= 1) parts.push(`rounding $${(remainder / 100).toFixed(2)}`);
+        const feeName = parts.length
+          ? `Checkout adjustment — ${parts.join(" + ")} (charged at checkout, not calculated by Woo)`
+          : "Checkout adjustment — difference between the total the customer was charged and Woo's recalculated total";
+        const explanation = [
+          `Customer was charged $${(expectedCents / 100).toFixed(2)} at checkout.`,
+          `Woo recalculated $${(wooCents / 100).toFixed(2)}.`,
+          `This fee line adds the $${(diffCents / 100).toFixed(2)} difference so Woo matches Stripe.`,
+          `Checkout quote — subtotal $${((bd.subtotalCents ?? 0) / 100).toFixed(2)}, discount $${((bd.discountCents ?? 0) / 100).toFixed(2)}, tax $${(quotedTaxCents / 100).toFixed(2)}, shipping/delivery $${(quotedFeeCents / 100).toFixed(2)}.`,
+          `Woo returned — tax $${(wooTaxCents / 100).toFixed(2)}, shipping $${(wooShipCents / 100).toFixed(2)}.`,
+        ].join(" ");
         try {
           order = await wooJson<any>(`/orders/${order.id}`, {
             method: "PUT",
             body: JSON.stringify({
               fee_lines: [
                 {
-                  name: "Tax & fees adjustment",
+                  name: feeName,
                   total: (diffCents / 100).toFixed(2),
                   tax_status: "none",
+                  meta_data: [
+                    { key: "What this covers", value: explanation },
+                    { key: "Uncollected sales tax", value: `$${(taxGap / 100).toFixed(2)}` },
+                    { key: "Uncollected shipping/delivery", value: `$${(shipGap / 100).toFixed(2)}` },
+                  ],
                 },
+              ],
+              meta_data: [
+                { key: "_pp_adjustment_reason", value: explanation },
+                { key: "_pp_adjustment_cents", value: String(diffCents) },
+                { key: "_pp_checkout_total_cents", value: String(expectedCents) },
               ],
             }),
           });
