@@ -52,6 +52,11 @@ export const ShippingRatesPicker = ({
     );
   }
 
+  const sortedRates = rates
+    .map((rate) => ({ ...rate, amount: Number(rate.amount) }))
+    .filter((rate) => Number.isFinite(rate.amount) && rate.amount > 0)
+    .sort((a, b) => a.amount - b.amount);
+
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
@@ -68,7 +73,7 @@ export const ShippingRatesPicker = ({
         </button>
       </div>
       <ul role="radiogroup" className="grid gap-2">
-        {[...rates].sort((a, b) => a.amount - b.amount).map((r, idx) => {
+        {sortedRates.map((r, idx) => {
           const selected = r.rateId === selectedRateId;
           const cheapest = idx === 0;
           return (
