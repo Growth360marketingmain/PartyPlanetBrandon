@@ -156,6 +156,7 @@ export const ProductCard = ({
           <StockBadge
             quantity={effectiveStockQty}
             manageStock={product.manageStock ?? effectiveStockQty != null}
+            inStock={!isSoldOut}
           />
         </div>
         {isSoldOut ? (
