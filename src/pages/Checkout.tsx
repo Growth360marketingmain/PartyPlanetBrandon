@@ -903,6 +903,12 @@ const Checkout = () => {
               : undefined,
             notes: form.notes || undefined,
             expectedTotalCents: Math.round(total * 100),
+            expectedBreakdown: {
+              subtotalCents: Math.round(subtotal * 100),
+              discountCents: Math.round(discount * 100),
+              taxCents: Math.round(taxEstimate * 100),
+              feeCents: Math.round(fee * 100),
+            },
             payment: {
               environment,
               returnUrl: `${window.location.origin}/order-confirmation?ref=${encodeURIComponent(reference)}`,
