@@ -130,37 +130,60 @@ async function fillFromWoo(items: Item[]): Promise<Item[]> {
   )].slice(0, 20);
   if (!missing.length || !LOVABLE_API_KEY || !WOOCOMMERCE_API_KEY) return items;
 
-  const found = new Map<number, { weightLb?: number; lengthIn?: number; widthIn?: number; heightIn?: number }>();
+  type Dims = { weightLb?: number; lengthIn?: number; widthIn?: number; heightIn?: number };
+  const readDims = (p: any): Dims => ({
+    weightLb: num(p?.weight),
+    lengthIn: num(p?.dimensions?.length),
+    widthIn: num(p?.dimensions?.width),
+    heightIn: num(p?.dimensions?.height),
+  });
+  const headers = {
+    Authorization: `Bearer ${LOVABLE_API_KEY}`,
+    "X-Connection-Api-Key": WOOCOMMERCE_API_KEY,
+  };
+  const found = new Map<number, Dims>();
+  const foundVariation = new Map<number, Dims>();
   try {
     const res = await fetch(
       `https://connector-gateway.lovable.dev/woocommerce/products?include=${missing.join(",")}&per_page=${missing.length}`,
-      {
-        headers: {
-          Authorization: `Bearer ${LOVABLE_API_KEY}`,
-          "X-Connection-Api-Key": WOOCOMMERCE_API_KEY,
-        },
-        signal: AbortSignal.timeout(6000),
-      },
+      { headers, signal: AbortSignal.timeout(6000) },
     );
     if (!res.ok) {
       console.error(`[shipping-rates] woo lookup failed [${res.status}]: ${await res.text()}`);
       return items;
     }
-    for (const p of (await res.json()) as any[]) {
-      found.set(Number(p?.id), {
-        weightLb: num(p?.weight),
-        lengthIn: num(p?.dimensions?.length),
-        widthIn: num(p?.dimensions?.width),
-        heightIn: num(p?.dimensions?.height),
-      });
-    }
+    for (const p of (await res.json()) as any[]) found.set(Number(p?.id), readDims(p));
   } catch (e) {
     console.error("[shipping-rates] woo lookup error", e);
     return items;
   }
 
+  // Variations carry their own weight/dimensions in Woo and win over the parent.
+  const varTargets = items
+    .filter((i) => i.variationId && (!i.weightOz || !i.lengthIn))
+    .map((i) => ({ productId: Number(i.productId), variationId: Number(i.variationId) }))
+    .slice(0, 10);
+  await Promise.all(varTargets.map(async ({ productId, variationId }) => {
+    if (!productId || !variationId || foundVariation.has(variationId)) return;
+    try {
+      const res = await fetch(
+        `https://connector-gateway.lovable.dev/woocommerce/products/${productId}/variations/${variationId}`,
+        { headers, signal: AbortSignal.timeout(6000) },
+      );
+      if (!res.ok) {
+        console.error(`[shipping-rates] woo variation ${variationId} lookup failed [${res.status}]: ${await res.text()}`);
+        return;
+      }
+      foundVariation.set(variationId, readDims(await res.json()));
+    } catch (e) {
+      console.error("[shipping-rates] woo variation lookup error", e);
+    }
+  }));
+
   return items.map((i) => {
-    const w = found.get(Number(i.productId));
+    const v = i.variationId ? foundVariation.get(Number(i.variationId)) : undefined;
+    const p = found.get(Number(i.productId));
+    const w: Dims | undefined = (v?.weightLb || v?.lengthIn) ? { ...p, ...v } : p;
     if (!w) return i;
     return {
       ...i,
@@ -182,10 +205,17 @@ function json(payload: unknown, status = 200) {
 function buildParcel(items: Item[]) {
   let totalWeightOz = 0;
   let hasDims = false;
+  let allWeighed = true;
   let maxLen = 0, maxWidth = 0, sumHeight = 0;
   for (const i of items) {
     const qty = Math.max(1, Math.floor(Number(i.quantity ?? 1)));
-    totalWeightOz += (Number(i.weightOz) || 6) * qty;
+    const w = Number(i.weightOz);
+    if (Number.isFinite(w) && w > 0) {
+      totalWeightOz += w * qty;
+    } else {
+      allWeighed = false;
+      totalWeightOz += 6 * qty; // no weight in Woo — conservative per-unit guess
+    }
     if (i.lengthIn && i.widthIn && i.heightIn) {
       hasDims = true;
       maxLen = Math.max(maxLen, Number(i.lengthIn));
@@ -194,6 +224,9 @@ function buildParcel(items: Item[]) {
     }
   }
   const weightLb = Math.max(0.5, totalWeightOz / 16);
+  console.log(
+    `[shipping-rates] parcel weight=${weightLb.toFixed(2)}lb allWeighed=${allWeighed} hasDims=${hasDims}`,
+  );
   if (hasDims) {
     return {
       length: String(Math.max(6, Math.ceil(maxLen))),
@@ -204,12 +237,14 @@ function buildParcel(items: Item[]) {
       mass_unit: "lb",
     };
   }
+  // Real weights known but no dimensions: keep the true weight, only borrow the
+  // fallback box size. Never round a known weight up to the 2 lb placeholder.
   return {
     length: String(FALLBACK_PARCEL.length),
     width: String(FALLBACK_PARCEL.width),
     height: String(FALLBACK_PARCEL.height),
     distance_unit: "in",
-    weight: Math.max(weightLb, FALLBACK_PARCEL.weightLb).toFixed(2),
+    weight: (allWeighed ? weightLb : Math.max(weightLb, FALLBACK_PARCEL.weightLb)).toFixed(2),
     mass_unit: "lb",
   };
 }
