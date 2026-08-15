@@ -91,7 +91,7 @@ async function hydrateItems(items: Item[]): Promise<Item[]> {
       byVariation.set(Number(r.woo_variation_id), dims(r.full_payload));
     }
 
-    return items.map((i) => {
+    const hydrated = items.map((i) => {
       const v = i.variationId ? byVariation.get(Number(i.variationId)) : undefined;
       const p = byProduct.get(Number(i.productId));
       const src = {
@@ -108,10 +108,68 @@ async function hydrateItems(items: Item[]): Promise<Item[]> {
         heightIn: i.heightIn ?? src.heightIn,
       };
     });
+    // Anything still missing a weight: ask WooCommerce live (the synced copy
+    // can lag behind a weight the store just filled in).
+    return await fillFromWoo(hydrated);
   } catch (e) {
     console.error("[shipping-rates] weight hydrate failed", e);
     return items;
   }
+}
+
+/**
+ * Live WooCommerce lookup for items whose synced payload has no weight yet.
+ * Keeps rates accurate the moment a weight is entered in Woo, without waiting
+ * for the next catalog sync.
+ */
+async function fillFromWoo(items: Item[]): Promise<Item[]> {
+  const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+  const WOOCOMMERCE_API_KEY = Deno.env.get("WOOCOMMERCE_API_KEY");
+  const missing = [...new Set(
+    items.filter((i) => !i.weightOz || !i.lengthIn).map((i) => Number(i.productId)).filter(Boolean),
+  )].slice(0, 20);
+  if (!missing.length || !LOVABLE_API_KEY || !WOOCOMMERCE_API_KEY) return items;
+
+  const found = new Map<number, { weightLb?: number; lengthIn?: number; widthIn?: number; heightIn?: number }>();
+  try {
+    const res = await fetch(
+      `https://connector-gateway.lovable.dev/woocommerce/products?include=${missing.join(",")}&per_page=${missing.length}`,
+      {
+        headers: {
+          Authorization: `Bearer ${LOVABLE_API_KEY}`,
+          "X-Connection-Api-Key": WOOCOMMERCE_API_KEY,
+        },
+        signal: AbortSignal.timeout(6000),
+      },
+    );
+    if (!res.ok) {
+      console.error(`[shipping-rates] woo lookup failed [${res.status}]: ${await res.text()}`);
+      return items;
+    }
+    for (const p of (await res.json()) as any[]) {
+      found.set(Number(p?.id), {
+        weightLb: num(p?.weight),
+        lengthIn: num(p?.dimensions?.length),
+        widthIn: num(p?.dimensions?.width),
+        heightIn: num(p?.dimensions?.height),
+      });
+    }
+  } catch (e) {
+    console.error("[shipping-rates] woo lookup error", e);
+    return items;
+  }
+
+  return items.map((i) => {
+    const w = found.get(Number(i.productId));
+    if (!w) return i;
+    return {
+      ...i,
+      weightOz: i.weightOz ?? (w.weightLb ? w.weightLb * 16 : undefined),
+      lengthIn: i.lengthIn ?? w.lengthIn,
+      widthIn: i.widthIn ?? w.widthIn,
+      heightIn: i.heightIn ?? w.heightIn,
+    };
+  });
 }
 
 function json(payload: unknown, status = 200) {
