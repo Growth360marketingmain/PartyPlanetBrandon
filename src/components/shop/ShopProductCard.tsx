@@ -38,7 +38,9 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
   const requiresChoice = isVirtualGroup || needsCustomization || hasMultipleSizes || isMylar;
 
   const stockQty = product.stockQuantity ?? null;
-  const isSoldOut = !product.inStock || (stockQty != null && stockQty <= 0);
+  // Woo's stock status wins — a 0/blank counter on an "instock" product
+  // (unmanaged stock, backorders, aggregated variations) is still buyable.
+  const isSoldOut = !product.inStock;
 
   const warm = () => prefetchProductBySlug(product.slug);
   const stop = (e: React.MouseEvent) => {
