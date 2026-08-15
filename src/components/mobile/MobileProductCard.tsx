@@ -47,9 +47,10 @@ export const MobileProductCard = ({
       : product.stockQuantity ?? null;
   const effectiveStockStatus =
     liveStockStatus ?? (product.inStock ? "instock" : "outofstock");
-  const isSoldOut =
-    effectiveStockStatus === "outofstock" ||
-    (effectiveStockQty != null && effectiveStockQty <= 0);
+  // WooCommerce's stock status is authoritative: a product that Woo reports as
+  // "instock" stays buyable even when the counter is 0/blank (unmanaged stock,
+  // backorders, aggregate variation counts).
+  const isSoldOut = effectiveStockStatus === "outofstock";
   const lowStock =
     !isSoldOut && effectiveStockQty != null && effectiveStockQty > 0 && effectiveStockQty <= 3;
 

@@ -38,7 +38,9 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
   const requiresChoice = isVirtualGroup || needsCustomization || hasMultipleSizes || isMylar;
 
   const stockQty = product.stockQuantity ?? null;
-  const isSoldOut = !product.inStock || (stockQty != null && stockQty <= 0);
+  // Woo's stock status wins — a 0/blank counter on an "instock" product
+  // (unmanaged stock, backorders, aggregated variations) is still buyable.
+  const isSoldOut = !product.inStock;
 
   const warm = () => prefetchProductBySlug(product.slug);
   const stop = (e: React.MouseEvent) => {
@@ -188,7 +190,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
           <p className="line-clamp-2 hidden text-[13px] text-foreground/60 md:block">
             {product.shortDescription || ""}
           </p>
-          <StockBadge quantity={stockQty} manageStock={product.manageStock ?? stockQty != null} />
+          <StockBadge quantity={stockQty} manageStock={product.manageStock ?? stockQty != null} inStock={!isSoldOut} />
           <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
             {!isSoldOut && !callToOrder && !requiresChoice && QtyStepper}
             <div className="min-w-[160px] flex-1">{PrimaryAction}</div>
@@ -235,7 +237,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
         <p className="text-[15px] font-bold text-foreground tabular-nums">
           ${effectivePrice.toFixed(2)}
         </p>
-        <StockBadge quantity={stockQty} manageStock={product.manageStock ?? stockQty != null} />
+        <StockBadge quantity={stockQty} manageStock={product.manageStock ?? stockQty != null} inStock={!isSoldOut} />
         <div className="mt-auto flex flex-col gap-2 pt-1">
           {!isSoldOut && !callToOrder && !requiresChoice && (
             <div className="self-start">{QtyStepper}</div>

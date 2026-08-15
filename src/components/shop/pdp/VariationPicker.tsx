@@ -52,10 +52,10 @@ export const VariationPicker = ({
           anyUnmanaged: false,
         };
         prev.exists = true;
-        // A variation is "reachable" only when it's marked in-stock AND
-        // either has unmanaged stock or has a positive stockQuantity.
-        const positive = v.stockQuantity == null ? true : v.stockQuantity > 0;
-        if (v.inStock && positive) prev.reachable = true;
+        // Woo's per-variation stock status is authoritative — a variation Woo
+        // reports as in stock stays selectable even when the counter is 0 or
+        // blank (unmanaged stock / backorders).
+        if (v.inStock) prev.reachable = true;
         if (v.stockQuantity == null) {
           prev.anyUnmanaged = true;
         } else if (prev.stock != null) {
@@ -91,9 +91,8 @@ export const VariationPicker = ({
                 const reachable = !!m?.reachable;
                 const stock = m?.stock ?? null;
                 const isLow = reachable && stock != null && stock > 0 && stock <= 5;
-                // Treat zero-stock or non-reachable existing variations as sold out.
-                const oos =
-                  exists && (!reachable || (stock != null && stock <= 0));
+                // Only variations Woo marks out of stock are sold out.
+                const oos = exists && !reachable;
                 const tooltip = !exists
                   ? `${option} — unavailable with current selection`
                   : oos
@@ -145,7 +144,7 @@ export const VariationPicker = ({
             {selected && (() => {
               const m = meta.get(selected.toLowerCase());
               if (!m) return null;
-              if (!m.reachable || (m.stock != null && m.stock <= 0)) {
+              if (!m.reachable) {
                 return (
                   <p className="mt-2 text-[11.5px] font-medium text-destructive">Out of stock</p>
                 );

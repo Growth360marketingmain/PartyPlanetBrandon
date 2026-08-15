@@ -664,7 +664,12 @@ const Product = () => {
                     {profile.badge}
                   </span>
                   {displayedStockQty != null && (
-                    <StockBadge quantity={displayedStockQty} manageStock={true} size="md" />
+                    <StockBadge
+                      quantity={displayedStockQty}
+                      manageStock={true}
+                      size="md"
+                      inStock={activeInStock}
+                    />
                   )}
                   {displayedStockQty == null && !activeInStock && (
                     <span className="inline-flex items-center rounded-full bg-destructive/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-destructive ring-1 ring-destructive/20">
