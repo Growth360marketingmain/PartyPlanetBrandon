@@ -91,9 +91,8 @@ export const VariationPicker = ({
                 const reachable = !!m?.reachable;
                 const stock = m?.stock ?? null;
                 const isLow = reachable && stock != null && stock > 0 && stock <= 5;
-                // Treat zero-stock or non-reachable existing variations as sold out.
-                const oos =
-                  exists && (!reachable || (stock != null && stock <= 0));
+                // Only variations Woo marks out of stock are sold out.
+                const oos = exists && !reachable;
                 const tooltip = !exists
                   ? `${option} — unavailable with current selection`
                   : oos
@@ -145,7 +144,7 @@ export const VariationPicker = ({
             {selected && (() => {
               const m = meta.get(selected.toLowerCase());
               if (!m) return null;
-              if (!m.reachable || (m.stock != null && m.stock <= 0)) {
+              if (!m.reachable) {
                 return (
                   <p className="mt-2 text-[11.5px] font-medium text-destructive">Out of stock</p>
                 );
