@@ -56,7 +56,7 @@ export const ShippingRatesPicker = ({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <p className="text-[12px] font-semibold text-foreground/65">
-          Choose a shipping method
+          Choose a shipping method — cheapest selected by default
         </p>
         <button
           type="button"
@@ -68,8 +68,9 @@ export const ShippingRatesPicker = ({
         </button>
       </div>
       <ul role="radiogroup" className="grid gap-2">
-        {rates.map((r) => {
+        {[...rates].sort((a, b) => a.amount - b.amount).map((r, idx) => {
           const selected = r.rateId === selectedRateId;
+          const cheapest = idx === 0;
           return (
             <li key={r.rateId}>
               <button
@@ -95,6 +96,11 @@ export const ShippingRatesPicker = ({
                   <div className="min-w-0">
                     <p className="truncate text-[13.5px] font-semibold text-foreground">
                       {r.carrier} <span className="text-foreground/70 font-medium">· {r.service}</span>
+                      {cheapest && (
+                        <span className="ml-2 rounded-full bg-sage-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sage">
+                          Lowest
+                        </span>
+                      )}
                     </p>
                     <p className="text-[11.5px] text-foreground/70">
                       {r.estimatedDays != null
