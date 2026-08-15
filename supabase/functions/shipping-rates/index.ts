@@ -202,11 +202,24 @@ function json(payload: unknown, status = 200) {
   });
 }
 
-function buildParcel(items: Item[]) {
+// Standard boxes we actually ship in, smallest first. Cart contents are packed
+// by volume into the smallest box that fits; overflow rolls into more boxes.
+const BOXES = [
+  { length: 9, width: 6, height: 4 },
+  { length: 12, width: 9, height: 6 },
+  { length: 14, width: 12, height: 8 },
+  { length: 18, width: 14, height: 12 },
+  { length: 24, width: 18, height: 16 },
+];
+const PACK_EFFICIENCY = 0.7; // usable volume of a box after padding/void fill
+const MAX_BOX_WEIGHT_LB = 50; // keep parcels under carrier surcharge thresholds
+
+function buildParcels(items: Item[]) {
   let totalWeightOz = 0;
-  let hasDims = false;
   let allWeighed = true;
-  let maxLen = 0, maxWidth = 0, sumHeight = 0;
+  let totalVolume = 0;
+  let maxLen = 0, maxWidth = 0, maxHeight = 0;
+  let hasDims = false;
   for (const i of items) {
     const qty = Math.max(1, Math.floor(Number(i.quantity ?? 1)));
     const w = Number(i.weightOz);
@@ -218,35 +231,51 @@ function buildParcel(items: Item[]) {
     }
     if (i.lengthIn && i.widthIn && i.heightIn) {
       hasDims = true;
-      maxLen = Math.max(maxLen, Number(i.lengthIn));
-      maxWidth = Math.max(maxWidth, Number(i.widthIn));
-      sumHeight += Number(i.heightIn) * qty;
+      const l = Number(i.lengthIn), wd = Number(i.widthIn), h = Number(i.heightIn);
+      maxLen = Math.max(maxLen, l);
+      maxWidth = Math.max(maxWidth, wd);
+      maxHeight = Math.max(maxHeight, h);
+      totalVolume += l * wd * h * qty;
     }
   }
   const weightLb = Math.max(0.5, totalWeightOz / 16);
+
+  // Pick the smallest standard box whose padded capacity holds the cart volume
+  // AND whose walls fit the single largest item. Never stack heights.
+  const fitsItem = (b: typeof BOXES[number]) =>
+    Math.max(maxLen, maxWidth) <= Math.max(b.length, b.width) &&
+    Math.min(maxLen, maxWidth) <= Math.min(b.length, b.width) &&
+    maxHeight <= b.height;
+  const candidates = hasDims ? BOXES.filter(fitsItem) : BOXES;
+  const pool = candidates.length ? candidates : [BOXES[BOXES.length - 1]];
+  const box =
+    pool.find((b) => totalVolume <= b.length * b.width * b.height * PACK_EFFICIENCY) ??
+    pool[pool.length - 1];
+
+  const capacity = box.length * box.width * box.height * PACK_EFFICIENCY;
+  const byVolume = hasDims && totalVolume > 0 ? Math.ceil(totalVolume / capacity) : 1;
+  const byWeight = Math.ceil(weightLb / MAX_BOX_WEIGHT_LB);
+  const boxCount = Math.max(1, byVolume, byWeight);
+  const perBoxWeight = Math.max(0.5, weightLb / boxCount);
+
   console.log(
-    `[shipping-rates] parcel weight=${weightLb.toFixed(2)}lb allWeighed=${allWeighed} hasDims=${hasDims}`,
+    `[shipping-rates] weight=${weightLb.toFixed(2)}lb boxes=${boxCount} box=${box.length}x${box.width}x${box.height} allWeighed=${allWeighed} hasDims=${hasDims}`,
   );
-  if (hasDims) {
-    return {
-      length: String(Math.max(6, Math.ceil(maxLen))),
-      width: String(Math.max(6, Math.ceil(maxWidth))),
-      height: String(Math.max(2, Math.ceil(sumHeight))),
-      distance_unit: "in",
-      weight: weightLb.toFixed(2),
-      mass_unit: "lb",
-    };
-  }
-  // Real weights known but no dimensions: keep the true weight, only borrow the
-  // fallback box size. Never round a known weight up to the 2 lb placeholder.
-  return {
-    length: String(FALLBACK_PARCEL.length),
-    width: String(FALLBACK_PARCEL.width),
-    height: String(FALLBACK_PARCEL.height),
+  // Real weights known: use them as-is. Nothing weighed at all: fall back to the
+  // placeholder so we never quote a fictional featherweight package.
+  const shipWeight = allWeighed
+    ? perBoxWeight
+    : Math.max(perBoxWeight, FALLBACK_PARCEL.weightLb);
+
+  const parcel = {
+    length: String(box.length),
+    width: String(box.width),
+    height: String(box.height),
     distance_unit: "in",
-    weight: (allWeighed ? weightLb : Math.max(weightLb, FALLBACK_PARCEL.weightLb)).toFixed(2),
+    weight: shipWeight.toFixed(2),
     mass_unit: "lb",
   };
+  return Array.from({ length: boxCount }, () => ({ ...parcel }));
 }
 
 Deno.serve(async (req) => {
@@ -264,7 +293,7 @@ Deno.serve(async (req) => {
     }
 
     const hydrated = await hydrateItems(body.items);
-    const parcel = buildParcel(hydrated);
+    const parcels = buildParcels(hydrated);
 
     const shippoBody = {
       address_from: ORIGIN,
@@ -279,7 +308,7 @@ Deno.serve(async (req) => {
         phone: body.to.phone || "",
         email: body.to.email || "",
       },
-      parcels: [parcel],
+      parcels,
       async: false,
     };
 
