@@ -490,7 +490,10 @@ const Checkout = () => {
         return;
       }
       const rates: ShippoRate[] = Array.isArray(data?.rates) ? data.rates : [];
-      setShippingRates(rates);
+      const sorted = [...rates].sort((a, b) => a.amount - b.amount);
+      setShippingRates(sorted);
+      // Always default to the cheapest available rate, whatever the carrier.
+      setSelectedRate(sorted[0] ?? null);
       setShippingAddressKey(addressKey);
       if (data?.error && rates.length === 0) setShippingError(data.error);
     } catch (e) {
