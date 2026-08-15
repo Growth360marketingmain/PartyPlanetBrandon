@@ -91,7 +91,11 @@ const num = (v: unknown) => {
 // Read a Woo REST response via the connector gateway and fail loudly with
 // status + body preview when it isn't JSON (e.g. an HTML challenge page).
 async function wooReadJson<T = any>(path: string): Promise<T> {
-  const res = await wooFetch(path);
+  // Cache-bust every read. Woo/host page caching can hand back a snapshot
+  // taken moments before the save that triggered this webhook, which is how
+  // a freshly attached product photo ends up missing from our mirror.
+  const sep = path.includes("?") ? "&" : "?";
+  const res = await wooFetch(`${path}${sep}_cb=${Date.now()}`);
   const ct = res.headers.get("content-type") ?? "";
   const text = await res.text();
   if (!res.ok || !ct.includes("application/json")) {
