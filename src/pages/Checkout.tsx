@@ -490,7 +490,10 @@ const Checkout = () => {
         return;
       }
       const rates: ShippoRate[] = Array.isArray(data?.rates) ? data.rates : [];
-      const sorted = [...rates].sort((a, b) => a.amount - b.amount);
+      const sorted = rates
+        .map((rate) => ({ ...rate, amount: Number(rate.amount) }))
+        .filter((rate) => Number.isFinite(rate.amount) && rate.amount > 0)
+        .sort((a, b) => a.amount - b.amount);
       setShippingRates(sorted);
       // Always default to the cheapest available rate, whatever the carrier.
       setSelectedRate(sorted[0] ?? null);
@@ -515,6 +518,17 @@ const Checkout = () => {
     return () => window.clearTimeout(handle);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isShip, canFetchShipping, addressKey]);
+
+  // Shippo rate IDs change whenever a fresh shipment is quoted. Keep the
+  // checkout total pinned to the cheapest current quote rather than retaining
+  // an older or more expensive selection after refresh/re-render races.
+  useEffect(() => {
+    if (!isShip || shippingRates.length === 0) return;
+    const cheapest = shippingRates.reduce((best, rate) =>
+      rate.amount < best.amount ? rate : best,
+    );
+    if (selectedRate?.rateId !== cheapest.rateId) setSelectedRate(cheapest);
+  }, [isShip, shippingRates, selectedRate?.rateId]);
 
   // Auto-fetch delivery quote when address is complete + delivery method selected.
   const canQuoteDelivery =
