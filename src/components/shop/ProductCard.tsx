@@ -58,9 +58,9 @@ export const ProductCard = ({
   const effectiveStockQty =
     liveStockQuantity !== undefined ? liveStockQuantity : product.stockQuantity ?? null;
   const effectiveStockStatus = liveStockStatus ?? (product.inStock ? "instock" : "outofstock");
-  const isSoldOut =
-    effectiveStockStatus === "outofstock" ||
-    (effectiveStockQty != null && effectiveStockQty <= 0);
+  // Woo's stock status wins: if Woo says "instock", the product stays buyable
+  // even when the count is 0/blank (unmanaged stock, backorders, aggregates).
+  const isSoldOut = effectiveStockStatus === "outofstock";
 
   // When a card is shown under a size-filtered listing (e.g. /shop/.../5-inch
   // or ?f_size_norm=5%20inch), pre-select that size on the PDP so the user
