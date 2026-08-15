@@ -116,7 +116,7 @@ async function loadFromCache(productId: number): Promise<Payload | null> {
     name,
     options: Array.from(opts),
   }));
-  return synthesizeFallback({ attributes, variations, source: "cache" });
+  return normalizeAxes(synthesizeFallback({ attributes, variations, source: "cache" }));
 }
 
 Deno.serve(async (req) => {
@@ -290,7 +290,10 @@ Deno.serve(async (req) => {
 
     const payload = { attributes, variations: norm };
     CACHE.set(cacheKey, { at: Date.now(), payload });
-    return json(200, synthesizeFallback({ ...payload, source: "live" } as Payload));
+    return json(
+      200,
+      normalizeAxes(synthesizeFallback({ ...payload, source: "live" } as Payload)),
+    );
   } catch (err) {
     console.error("[product-variations] unhandled:", err instanceof Error ? err.message : String(err));
     // Never blank the PDP — return an empty payload so the buy box renders.
@@ -333,4 +336,77 @@ function synthesizeFallback<T extends { attributes: any[]; variations: any[]; so
     attributes: [{ name: "Option", options: newVars.map((v: any) => v.attributes.Option) }],
     variations: newVars,
   } as T;
+}
+
+/**
+ * Woo catalogs frequently contain "ghost" variations that only carry a
+ * secondary axis (e.g. a lone `Color: Purple` row on a product whose real
+ * choices live on `Variant`). Because the picker cross-filters selections,
+ * those ghosts make every real option look unavailable / sold out.
+ *
+ * We keep only the dominant attribute key-set (the axes most variations
+ * actually define), drop the ghost rows, and prune attribute axes that no
+ * remaining variation uses.
+ */
+function normalizeAxes<T extends { attributes: any[]; variations: any[] }>(p: T): T {
+  if (!p || !Array.isArray(p.variations) || p.variations.length < 2) return p;
+  const keyOf = (v: any) =>
+    Object.keys(v?.attributes ?? {})
+      .filter((k) => String(v.attributes[k] ?? "").trim())
+      .sort()
+      .join("|");
+  const counts = new Map<string, number>();
+  for (const v of p.variations) {
+    const k = keyOf(v);
+    if (!k) continue;
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  if (counts.size < 2) return p;
+  // Dominant = most variations; ties broken by the richer (more axes) set.
+  let dominant = "";
+  let best = -1;
+  for (const [k, n] of counts) {
+    const richer = k.split("|").length;
+    const score = n * 1000 + richer;
+    if (score > best) {
+      best = score;
+      dominant = k;
+    }
+  }
+  const domAxes = new Set(dominant.split("|").filter(Boolean));
+  const kept = p.variations.filter((v: any) => {
+    const keys = Object.keys(v?.attributes ?? {}).filter((k) =>
+      String(v.attributes[k] ?? "").trim(),
+    );
+    // Keep anything that defines every dominant axis (extra axes are fine).
+    return keys.length > 0 && Array.from(domAxes).every((a) => keys.includes(a));
+  });
+  if (kept.length === 0) return p;
+  const usedValues: Record<string, Set<string>> = {};
+  for (const v of kept) {
+    for (const axis of domAxes) {
+      const val = String(v.attributes?.[axis] ?? "").trim();
+      if (val) (usedValues[axis] ??= new Set()).add(val.toLowerCase());
+    }
+  }
+  const attributes = (p.attributes ?? [])
+    .filter((a: any) => domAxes.has(a?.name))
+    .map((a: any) => ({
+      name: a.name,
+      options: (a.options ?? []).filter((o: string) =>
+        usedValues[a.name]?.has(String(o).trim().toLowerCase()),
+      ),
+    }))
+    .filter((a: any) => a.options.length > 0);
+  // Strip non-dominant axes off the kept variations so matching stays exact.
+  const variations = kept.map((v: any) => {
+    const attrs: Record<string, string> = {};
+    for (const axis of domAxes) {
+      const val = String(v.attributes?.[axis] ?? "").trim();
+      if (val) attrs[axis] = val;
+    }
+    return { ...v, attributes: attrs };
+  });
+  if (attributes.length === 0) return p;
+  return { ...p, attributes, variations } as T;
 }
