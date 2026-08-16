@@ -519,16 +519,9 @@ const Checkout = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isShip, canFetchShipping, addressKey]);
 
-  // Shippo rate IDs change whenever a fresh shipment is quoted. Keep the
-  // checkout total pinned to the cheapest current quote rather than retaining
-  // an older or more expensive selection after refresh/re-render races.
-  useEffect(() => {
-    if (!isShip || shippingRates.length === 0) return;
-    const cheapest = shippingRates.reduce((best, rate) =>
-      rate.amount < best.amount ? rate : best,
-    );
-    if (selectedRate?.rateId !== cheapest.rateId) setSelectedRate(cheapest);
-  }, [isShip, shippingRates, selectedRate?.rateId]);
+  // The default-to-cheapest behavior is handled in fetchShippingRates when
+  // a fresh set of rates is returned; we intentionally do NOT auto-revert the
+  // user's choice here so buyers can pick a faster/upgraded option.
 
   // Auto-fetch delivery quote when address is complete + delivery method selected.
   const canQuoteDelivery =
