@@ -14,6 +14,19 @@ const json = (status: number, body: unknown) =>
 
 const normalizeSecret = (v: string | null) => v?.trim() ?? "";
 
+const parseJwtClaims = (token: string): Record<string, unknown> | null => {
+  try {
+    const part = token.split(".")[1];
+    if (!part) return null;
+    const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+    return JSON.parse(atob(padded));
+  } catch {
+    return null;
+  }
+};
+
+
 /**
  * woo-sync-runner
  * Drives the paginated batch sync via the woo-sync function.
