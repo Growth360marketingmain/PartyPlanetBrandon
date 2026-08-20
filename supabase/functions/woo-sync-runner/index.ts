@@ -77,14 +77,23 @@ Deno.serve(async (req) => {
 
   const cronSecret = normalizeSecret(Deno.env.get("WOO_SYNC_SECRET"));
   const requestSecret = normalizeSecret(req.headers.get("x-sync-secret"));
-  // Platform-level JWT verification (verify_jwt=true) ensures only valid
-  // Supabase JWTs (anon/service-role) can reach this function. We additionally
-  // accept x-sync-secret for manual curl-driven runs.
+  // Auth gate: internal sync secret, a service_role JWT (cron/worker), or a
+  // signed-in admin user. A bare anon-key Authorization header is NOT enough —
+  // otherwise any visitor could trigger/reset full catalog syncs.
   const isCronSecret = !!cronSecret && requestSecret === cronSecret;
-  const hasAuth = !!req.headers.get("Authorization");
-  if (!isCronSecret && !hasAuth) {
-    return json(401, { error: "Unauthorized" });
+  if (!isCronSecret) {
+    const authHeader = req.headers.get("Authorization") ?? "";
+    if (!authHeader.startsWith("Bearer ")) {
+      return json(401, { error: "Unauthorized" });
+    }
+    const token = authHeader.slice("Bearer ".length).trim();
+    const claims = parseJwtClaims(token);
+    if (claims?.role !== "service_role") {
+      const gate = await requireAdmin(req, corsHeaders);
+      if (gate instanceof Response) return gate;
+    }
   }
+
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
