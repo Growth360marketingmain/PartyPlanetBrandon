@@ -931,8 +931,12 @@ const Product = () => {
                       </p>
                     </li>
                   </ul>
+                  {inflation === "inflated" && (
+                    <InflationAccessoryUpsell excludeProductId={product.id} />
+                  )}
                 </section>
               )}
+
 
               {callToOrder ? (
                 <div className="border-t border-border-subtle pt-5 flex flex-col gap-2">
