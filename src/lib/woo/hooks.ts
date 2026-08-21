@@ -115,7 +115,7 @@ export const useUpsellProducts = (
     /(weight|ribbon|accessor|pump|tassel|streamer)/i.test(s),
   );
   const seedCategory =
-    (hasInflated ? "balloon-weights" : undefined) ??
+    (hasInflated ? "balloon-accessories" : undefined) ??
     accessoryCategory ??
     (hasBalloons ? "balloon-accessories" : undefined) ??
     cartItems[0]?.category ??
