@@ -94,21 +94,33 @@ export const useRelatedProducts = (
  * returns up to `count` related products, excluding anything already in cart.
  */
 export const useUpsellProducts = (
-  cartItems: Array<{ productId: string; category?: string; categorySlugs?: string[] }>,
+  cartItems: Array<{
+    productId: string;
+    category?: string;
+    categorySlugs?: string[];
+    variantSummary?: string;
+  }>,
   count = 6,
 ): Product[] => {
   const excludeIds = cartItems.map((i) => i.productId);
   // Prefer a "balloon accessory" category when the cart contains balloons.
   const allSlugs = cartItems.flatMap((i) => i.categorySlugs ?? (i.category ? [i.category] : []));
   const hasBalloons = allSlugs.some((s) => /balloon/i.test(s));
+  // Inflated balloons need a weight — surface weights first so shoppers
+  // aren't charged for one in store at pickup.
+  const hasInflated = cartItems.some((i) =>
+    /(^|[^-])\binflated\b/i.test((i.variantSummary ?? "").replace(/non-inflated/gi, "")),
+  );
   const accessoryCategory = allSlugs.find((s) =>
     /(weight|ribbon|accessor|pump|tassel|streamer)/i.test(s),
   );
   const seedCategory =
+    (hasInflated ? "balloon-weights" : undefined) ??
     accessoryCategory ??
     (hasBalloons ? "balloon-accessories" : undefined) ??
     cartItems[0]?.category ??
     cartItems[0]?.categorySlugs?.[0];
+
 
   const { rows: primary } = useDbProducts(
     seedCategory

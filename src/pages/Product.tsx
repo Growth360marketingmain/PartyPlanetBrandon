@@ -34,6 +34,8 @@ import { isLatexBagProduct } from "@/lib/woo";
 import HeliumNotIncludedBanner from "@/components/shop/HeliumNotIncludedBanner";
 import { useFulfillment } from "@/lib/woo";
 import InflationSelector, { type InflationChoice } from "@/components/shop/pdp/InflationSelector";
+import InflationAccessoryUpsell from "@/components/shop/pdp/InflationAccessoryUpsell";
+
 import StockBadge from "@/components/shop/StockBadge";
 import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
@@ -931,8 +933,12 @@ const Product = () => {
                       </p>
                     </li>
                   </ul>
+                  {inflation === "inflated" && (
+                    <InflationAccessoryUpsell excludeProductId={product.id} />
+                  )}
                 </section>
               )}
+
 
               {callToOrder ? (
                 <div className="border-t border-border-subtle pt-5 flex flex-col gap-2">
