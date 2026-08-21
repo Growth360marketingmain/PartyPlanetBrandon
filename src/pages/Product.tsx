@@ -34,6 +34,8 @@ import { isLatexBagProduct } from "@/lib/woo";
 import HeliumNotIncludedBanner from "@/components/shop/HeliumNotIncludedBanner";
 import { useFulfillment } from "@/lib/woo";
 import InflationSelector, { type InflationChoice } from "@/components/shop/pdp/InflationSelector";
+import InflationAccessoryUpsell from "@/components/shop/pdp/InflationAccessoryUpsell";
+
 import StockBadge from "@/components/shop/StockBadge";
 import { useWooProductBySlug } from "@/lib/woo/useWooProducts";
 import { wooToProduct } from "@/lib/woo/adapters";
