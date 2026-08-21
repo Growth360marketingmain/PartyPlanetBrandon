@@ -10,19 +10,41 @@ import { useCart } from "@/lib/woo";
  */
 export function InflationAccessoryUpsell({ excludeProductId }: { excludeProductId?: string }) {
   const { addItem } = useCart();
-  const { rows } = useDbProducts({
-    category: "balloon-weights",
+  // Weights live under the (visible) balloon-accessories category — the
+  // `balloon-weights` slug itself is builder-only and returns nothing.
+  const { rows: accessoryRows } = useDbProducts({
+    category: "balloon-accessories",
     includeChildren: true,
-    perPage: 12,
+    perPage: 60,
     sort: "featured",
   });
+  // Balloon transport / drop bags aren't in that category, so search for them.
+  const { rows: bagRows } = useDbProducts({ search: "balloon bag", perPage: 24 });
 
-  const products = rows
+  const weights = accessoryRows
     .map((r) => dbRowToProduct(r))
-    .filter((p) => p.inStock && p.id !== excludeProductId)
-    .slice(0, 8);
+    .filter((p) => p.inStock && p.id !== excludeProductId && /weight/i.test(p.name));
+
+  const bags = bagRows
+    .map((r) => dbRowToProduct(r))
+    .filter(
+      (p) =>
+        p.inStock &&
+        p.id !== excludeProductId &&
+        /bag/i.test(p.name) &&
+        /balloon/i.test(p.name) &&
+        !/gift bag/i.test(p.name),
+    );
+
+  const seen = new Set<string>();
+  const products = [...weights.slice(0, 8), ...bags.slice(0, 4)].filter((p) => {
+    if (seen.has(p.id)) return false;
+    seen.add(p.id);
+    return true;
+  });
 
   if (!products.length) return null;
+
 
   return (
     <section className="rounded-xl bg-sage-soft/30 p-3 ring-1 ring-header-border/60">
