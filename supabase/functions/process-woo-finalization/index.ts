@@ -160,32 +160,23 @@ async function sendPaymentFailedEmail(orderId: number, piId: string, reason: str
     const orderNumber = String(order?.number ?? orderId);
     const firstName = String(order?.billing?.first_name ?? "").trim() || undefined;
     const idKey = `order-failed-${orderId}-${piId}`;
-    const client = sb();
-    await client.functions.invoke("send-transactional-email", {
-      body: {
-        templateName: "payment-failed",
-        recipientEmail: email,
-        idempotencyKey: idKey,
-        templateData: {
-          customerName: firstName,
-          orderNumber,
-          amount: total,
-          reason,
-          retryUrl: `https://partyplanetbrandon.com/checkout?order=${orderId}`,
-        },
+    await sendAppEmail("payment-failed", email, {
+      idempotencyKey: idKey,
+      templateData: {
+        customerName: firstName,
+        orderNumber,
+        amount: total,
+        reason,
+        retryUrl: `https://partyplanetbrandon.com/checkout?order=${orderId}`,
       },
     });
     const owner = Deno.env.get("OWNER_EMAIL");
     if (owner) {
-      await client.functions.invoke("send-transactional-email", {
-        body: {
-          templateName: "payment-failed-owner",
-          recipientEmail: owner,
-          idempotencyKey: `owner-${idKey}`,
-          templateData: {
-            orderNumber, amount: total, reason,
-            customerEmail: email, paymentIntentId: piId,
-          },
+      await sendAppEmail("payment-failed-owner", owner, {
+        idempotencyKey: `owner-${idKey}`,
+        templateData: {
+          orderNumber, amount: total, reason,
+          customerEmail: email, paymentIntentId: piId,
         },
       });
     }
