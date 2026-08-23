@@ -5,6 +5,7 @@
 // data. This keeps send-transactional-email itself locked to trusted
 // callers (service-role / admin) while still letting the marketing site
 // send new-contact-owner + contact-confirmation emails.
+import { sendAppEmail } from "../_shared/transactional-email-templates/send-and-log.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
