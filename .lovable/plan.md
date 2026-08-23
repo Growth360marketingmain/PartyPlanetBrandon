@@ -1,53 +1,56 @@
+Connect products to Facebook/Instagram Shopping
+
 ## Goal
-Reduce the four non-build-mode credit buckets you flagged. Here's what's realistic for each.
+Push the store’s products from the WooCommerce catalog to Facebook and Instagram Shopping so customers can browse and buy there.
 
-## 1. Cloud compute XL — 369 credits (biggest win)
-You already resized to **Mini**, but billing still shows XL usage. That means the resize either didn't stick or is queued behind a support action.
+## Important context
+- There is **no Facebook or Instagram connector** in this Lovable workspace (neither App connector nor App User connector).
+- The single source of truth for products is the WooCommerce backend at `backendpartyplanetbrandon.com`. The Lovable frontend already reads from it via the linked WooCommerce connector.
+- The standard way to put WooCommerce products on Facebook/Instagram Shops is the official **Meta for WooCommerce** extension on the WordPress/WooCommerce backend. That plugin syncs the catalog to Meta Commerce Manager and does not require custom code in this Lovable project.
+- A custom Lovable Cloud → Meta Commerce Catalog sync could be built, but it is more complex and ongoing work.
 
-- Re-check current instance size via `db_health` / `project_info`.
-- If it still reports XL, trigger another resize down to **Micro or Small** (whichever is the smallest your traffic supports) and confirm the new size is live.
-- If it reports Mini/Small already but billing still shows XL, this is a billing-side issue only Lovable support can fix — I'll draft a short support message for you to send.
+## Recommended approach: Meta for WooCommerce plugin (backend)
 
-Expected savings: up to ~300+ credits/mo once actually on Small/Mini.
+1. **Confirm backend access**
+   - Verify you can log in as an admin to `backendpartyplanetbrandon.com/wp-admin`.
 
-## 2. Cloud realtime — 205 credits
-Realtime is billed per subscription-minute. Current usage:
-- `useLiveStock` on every PDP (public)
-- `useRealtimeStorefront` on `/admin/*` only (already gated)
-- `delivery_bookings` was just removed from the publication (security fix)
+2. **Install Meta for WooCommerce**
+   - In WordPress admin, go to **Plugins → Add New** and search for “Meta for WooCommerce”.
+   - Install and activate it.
 
-Reductions:
-- Replace `useLiveStock` on public PDPs with an **on-focus refetch** (revalidate stock when tab regains focus or user clicks Add-to-Cart) instead of an always-on subscription. Admins keep realtime.
-- Audit any remaining `supabase.channel(...)` calls and confirm they unmount cleanly.
+3. **Connect to Meta**
+   - In the new plugin settings, click **Get Started** and connect a Facebook Business account.
+   - Select or create a **Commerce Manager catalog** for Party Planet.
+   - Choose the Facebook Page and Instagram account you want to shop-enable.
 
-Expected savings: ~150–180 credits/mo.
+4. **Sync products**
+   - Choose the product categories to sync (or sync all).
+   - Map fields such as availability, condition, brand, and Google product category.
+   - Sync the catalog and confirm products appear in Meta Commerce Manager.
 
-## 3. Project Monitoring — 66 credits
-This is the background health/parity/sync monitoring. Options:
-- Lower parity-check cron further (currently every 6h → move to **daily** or **on-demand only**).
-- Disable any remaining scheduled health pings that duplicate what webhooks already tell us.
+5. **Enable checkout**
+   - In Commerce Manager, choose checkout on Facebook/Instagram or direct to website, depending on eligibility.
 
-Expected savings: ~40–50 credits/mo. Trade-off: slower to notice drift between Woo and the DB — webhooks still cover the normal path.
+## Alternative approach: custom Lovable Cloud sync (if plugin cannot be used)
 
-## 4. Cloud egress — 50 credits
-Egress is bytes leaving the DB/functions. Main drivers:
-- `products-list` response size
-- Image proxying (if any) through functions
+If the backend plugin cannot be installed (e.g., managed host restrictions), build the following:
 
-Reductions:
-- Trim `products-list` payload further (drop unused fields, cap description length for list views, keep full detail only on PDP fetch).
-- Confirm product images are served directly from the CDN, not proxied through an edge function.
+1. **New edge function: `meta-catalog-sync`**
+   - Read active products from WooCommerce via the existing linked connector.
+   - Transform them into Meta Commerce Catalog `Product` items.
+   - Push to `https://graph.facebook.com/vXX.X/{catalog_id}/products` using a Meta access token.
 
-Expected savings: ~15–25 credits/mo. Small bucket, low priority vs. #1 and #2.
+2. **Secrets required**
+   - `META_ACCESS_TOKEN` with `catalog_management` and `business_management` scopes.
+   - `META_CATALOG_ID` for the target catalog.
 
-## Suggested order
-1. Fix compute sizing (biggest lever, may need support).
-2. Swap `useLiveStock` subscription for on-focus refetch.
-3. Reduce monitoring cron cadence.
-4. Trim `products-list` payload.
+3. **Scheduler or webhook trigger**
+   - Add a cron or run-on-demand endpoint to keep the catalog current when WooCommerce products change.
 
-## Questions before I build
-- **Compute:** OK to try resizing to **Small** (or Micro) automatically? If it's already there, do you want me to draft the support message?
-- **Realtime stock on PDPs:** OK to drop the live subscription and refresh stock on tab focus + Add-to-Cart click instead? (Stock will be accurate at purchase, just not tick down in real time while you stare at the page.)
-- **Monitoring:** move parity check to **daily** or **off (on-demand only)**?
-- **Egress:** OK to trim list responses (shorter descriptions, fewer fields) as long as PDPs stay full?
+4. **Frontend badges**
+   - Add an Instagram/Facebook Shopping link in the footer or product pages to direct traffic to the shops.
+
+## Recommendation
+Proceed with the **Meta for WooCommerce plugin** on the backend first. It is the native, lowest-maintenance path, it is approved by Meta, and it keeps the WooCommerce catalog as the single source of truth.
+
+If backend access is not available, switch to the custom Lovable Cloud sync approach and build the `meta-catalog-sync` edge function.
