@@ -218,7 +218,7 @@ const OrderEmails = () => {
     }
     setSending(opt.templateName);
     try {
-      const { error } = await supabase.functions.invoke("send-transactional-email", {
+      const { error } = await supabase.functions.invoke("admin-send-order-email", {
         body: {
           templateName: opt.templateName,
           recipientEmail: order.email || "owner@internal.local",

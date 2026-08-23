@@ -5,6 +5,7 @@
 // data. This keeps send-transactional-email itself locked to trusted
 // callers (service-role / admin) while still letting the marketing site
 // send new-contact-owner + contact-confirmation emails.
+import { sendAppEmail } from "../_shared/transactional-email-templates/send-and-log.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
@@ -92,49 +93,30 @@ Deno.serve(async (req) => {
   }
   const submissionId: string | null = savedRows?.id ?? null;
 
-  // Call send-transactional-email via direct fetch with an explicit
-  // service-role Authorization header. supabase-js `functions.invoke` does
-  // not reliably forward the service-role key, so the trusted-caller gate in
-  // send-transactional-email rejected these calls with 401 and owner alerts
-  // were silently dropped. Direct fetch also lets us log the response body.
+  // Send through Lovable's managed email delivery. Suppression, retries, and
+  // rate limits are enforced server-side.
   const sendEmail = async (
-    body: Record<string, unknown>,
+    templateName: string,
+    recipient: string,
+    idempotencyKey: string,
+    templateData: Record<string, unknown>,
   ): Promise<{ error: { message: string } | null }> => {
-    try {
-      const res = await fetch(`${supabaseUrl}/functions/v1/send-transactional-email`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${serviceKey}`,
-          apikey: serviceKey,
-        },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) {
-        const text = await res.text().catch(() => "");
-        return { error: { message: `send-transactional-email ${res.status}: ${text.slice(0, 500)}` } };
-      }
-      return { error: null };
-    } catch (e) {
-      return { error: { message: String((e as Error)?.message ?? e) } };
-    }
+    const result = await sendAppEmail(templateName, recipient, { idempotencyKey, templateData });
+    if (result.sent) return { error: null };
+    return { error: { message: result.reason === "error" ? result.error : "recipient_suppressed" } };
   };
 
   const sendOwnerAlert = (suffix: string) =>
-    sendEmail({
-      templateName: "new-contact-owner",
-      idempotencyKey: `${key}-owner${suffix}`,
-      templateData: { name, email, phone: phone || "", message },
+    sendEmail("new-contact-owner", "", `${key}-owner${suffix}`, {
+      name,
+      email,
+      phone: phone || "",
+      message,
     });
 
   const [ownerFirst, customerRes] = await Promise.all([
     sendOwnerAlert(""),
-    sendEmail({
-      templateName: "contact-confirmation",
-      recipientEmail: email,
-      idempotencyKey: `${key}-customer`,
-      templateData: { name, message },
-    }),
+    sendEmail("contact-confirmation", email, `${key}-customer`, { name, message }),
   ]);
 
   // One retry for transient owner-alert failures.
