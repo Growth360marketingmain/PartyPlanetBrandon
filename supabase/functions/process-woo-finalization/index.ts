@@ -265,30 +265,21 @@ async function sendOrderPlacedEmails(orderId: number) {
       shippingMethod,
     };
 
-    const client = sb();
-    await client.functions.invoke("send-transactional-email", {
-      body: {
-        templateName: "order-confirmation",
-        recipientEmail: email,
-        idempotencyKey: `order-confirmation-${orderId}`,
-        templateData: { ...commonOrder, customerName: firstName },
-      },
+    await sendAppEmail("order-confirmation", email, {
+      idempotencyKey: `order-confirmation-${orderId}`,
+      templateData: { ...commonOrder, customerName: firstName },
     });
 
     const owner = Deno.env.get("OWNER_EMAIL");
     if (owner) {
-      await client.functions.invoke("send-transactional-email", {
-        body: {
-          templateName: "new-order-owner",
-          recipientEmail: owner,
-          idempotencyKey: `new-order-owner-${orderId}`,
-          templateData: {
-            ...commonOrder,
-            customerName: fullName,
-            customerEmail: email,
-            customerPhone: order?.billing?.phone ?? undefined,
-            notes: order?.customer_note || undefined,
-          },
+      await sendAppEmail("new-order-owner", owner, {
+        idempotencyKey: `new-order-owner-${orderId}`,
+        templateData: {
+          ...commonOrder,
+          customerName: fullName,
+          customerEmail: email,
+          customerPhone: order?.billing?.phone ?? undefined,
+          notes: order?.customer_note || undefined,
         },
       });
     }
