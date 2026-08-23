@@ -212,7 +212,7 @@ Deno.serve(async (req) => {
     const accessToken = requireEnv("META_ACCESS_TOKEN");
     const catalogId = requireEnv("META_CATALOG_ID");
     const url = new URL(req.url);
-    const perPage = Math.min(Math.max(parseInt(url.searchParams.get("per_page") || "50", 10), 100);
+    const perPage = Math.min(Math.max(parseInt(url.searchParams.get("per_page") || "50", 10), 1), 100);
     const page = Math.max(parseInt(url.searchParams.get("page") || "1", 10), 1);
     const dryRun = url.searchParams.get("dry_run") === "1";
 
