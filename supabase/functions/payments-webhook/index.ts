@@ -70,44 +70,33 @@ async function sendPaymentFailedEmails(orderId: number, outcome: MappedOutcome) 
   const total = Number(order?.total ?? 0);
   const orderNumber = String(order?.number ?? orderId);
   const firstName = String(order?.billing?.first_name ?? "").trim() || undefined;
-  const sb = supa();
   const idKey = `order-failed-${orderId}-${outcome.ref ?? "noref"}`;
   if (email) {
-    try {
-      await sb.functions.invoke("send-transactional-email", {
-        body: {
-          templateName: "payment-failed",
-          recipientEmail: email,
-          idempotencyKey: idKey,
-          templateData: {
-            customerName: firstName,
-            orderNumber,
-            amount: total,
-            reason: outcome.reason,
-            retryUrl: `https://partyplanetbrandon.com/checkout?order=${orderId}`,
-          },
-        },
-      });
-    } catch (e) { console.error("[payments-webhook] payment-failed customer email failed", e); }
+    const res = await sendAppEmail("payment-failed", email, {
+      idempotencyKey: idKey,
+      templateData: {
+        customerName: firstName,
+        orderNumber,
+        amount: total,
+        reason: outcome.reason,
+        retryUrl: `https://partyplanetbrandon.com/checkout?order=${orderId}`,
+      },
+    });
+    if (!res.sent) console.error("[payments-webhook] payment-failed customer email not sent", res.reason);
   }
   const owner = Deno.env.get("OWNER_EMAIL");
   if (owner) {
-    try {
-      await sb.functions.invoke("send-transactional-email", {
-        body: {
-          templateName: "payment-failed-owner",
-          recipientEmail: owner,
-          idempotencyKey: `owner-${idKey}`,
-          templateData: {
-            orderNumber,
-            amount: total,
-            reason: outcome.reason,
-            customerEmail: email,
-            paymentIntentId: outcome.ref,
-          },
-        },
-      });
-    } catch (e) { console.error("[payments-webhook] payment-failed owner email failed", e); }
+    const res = await sendAppEmail("payment-failed-owner", owner, {
+      idempotencyKey: `owner-${idKey}`,
+      templateData: {
+        orderNumber,
+        amount: total,
+        reason: outcome.reason,
+        customerEmail: email,
+        paymentIntentId: outcome.ref,
+      },
+    });
+    if (!res.sent) console.error("[payments-webhook] payment-failed owner email not sent", res.reason);
   }
 }
 
