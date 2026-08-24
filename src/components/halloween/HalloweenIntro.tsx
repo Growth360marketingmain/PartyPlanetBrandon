@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
  */
 
 const COOLDOWN_KEY = "pp_hw_intro_last_run";
-const COOLDOWN_MS = 90_000;
+const COOLDOWN_MS = 3_000;
 const TOTAL_MS = 5600;
 
 const EMBERS = Array.from({ length: 18 }, (_, i) => ({
@@ -32,6 +32,8 @@ export default function HalloweenIntro() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Only guard against instant double-runs (HMR / React strict remount) —
+    // otherwise it plays on every fresh page load.
     try {
       const last = Number(sessionStorage.getItem(COOLDOWN_KEY) || 0);
       if (last && Date.now() - last < COOLDOWN_MS) return;
