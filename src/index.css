@@ -580,3 +580,136 @@ All colors MUST be HSL.
   from { opacity: 1; }
   to { opacity: 0; }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+ * HALLOWEEN SEASONAL THEME (homepage only, scoped to .theme-halloween)
+ * Auto-applied through Oct 31 by useHalloweenSeason().
+ * ══════════════════════════════════════════════════════════════════ */
+
+.theme-halloween {
+  /* Halloween-only palette tokens */
+  --hw-bg: 270 42% 6%;
+  --hw-surface: 272 38% 10%;
+  --hw-orange: 26 100% 56%;
+  --hw-purple: 278 72% 60%;
+  --hw-toxic: 96 78% 52%;
+  --hw-ghost: 40 30% 94%;
+  --hw-bat: 268 20% 78%;
+  --hw-leaf: 28 78% 48%;
+  --hw-web: 40 22% 88%;
+  --hw-fog: 275 40% 80%;
+
+  /* Remap the shared design tokens so existing sections theme themselves */
+  --background: var(--hw-bg);
+  --foreground: var(--hw-ghost);
+  --card: 272 36% 12%;
+  --card-foreground: var(--hw-ghost);
+  --popover: 272 36% 12%;
+  --popover-foreground: var(--hw-ghost);
+  --muted: 272 26% 16%;
+  --muted-foreground: 275 16% 74%;
+  --secondary: 272 30% 15%;
+  --secondary-foreground: var(--hw-ghost);
+  --accent: 272 30% 16%;
+  --accent-foreground: var(--hw-ghost);
+  --border: 275 26% 22%;
+  --input: 275 26% 22%;
+  --ring: var(--hw-orange);
+  --primary: var(--hw-orange);
+  --primary-foreground: var(--hw-bg);
+  --bg-warm: 272 34% 9%;
+  --border-subtle: 275 24% 20%;
+  --sage: 278 60% 26%;
+  --sage-foreground: var(--hw-ghost);
+  --sage-soft: 275 34% 14%;
+  --cream-banner: 20 60% 20%;
+  --cream-banner-foreground: 40 60% 94%;
+  --gold: var(--hw-orange);
+  --gold-soft: 24 60% 18%;
+  --gradient-sage: linear-gradient(135deg, hsl(278 62% 34%), hsl(270 70% 18%));
+  --gradient-primary: linear-gradient(135deg, hsl(26 100% 56%), hsl(14 90% 46%));
+  --gradient-cream: linear-gradient(180deg, hsl(270 42% 7%), hsl(272 38% 10%));
+  --shadow-card: 0 1px 2px hsl(270 60% 2% / 0.5), 0 12px 30px -14px hsl(26 100% 50% / 0.22);
+  --shadow-card-hover: 0 4px 12px hsl(270 60% 2% / 0.55), 0 26px 56px -20px hsl(26 100% 50% / 0.34);
+
+  background-color: hsl(var(--hw-bg));
+  color: hsl(var(--hw-ghost));
+}
+
+/* Spooky section headings */
+.theme-halloween h2,
+.theme-halloween h3 {
+  text-shadow: 0 0 26px hsl(var(--hw-orange) / 0.28);
+}
+
+.theme-halloween .hw-heading-accent {
+  color: hsl(var(--hw-orange));
+}
+
+/* ── Effect keyframes ───────────────────────────────────────────── */
+@keyframes hw-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1deg); }
+  50% { transform: translate3d(18px, -26px, 0) rotate(2deg); }
+}
+
+@keyframes hw-bat-cross {
+  0% { transform: translate3d(-12vw, 0, 0); opacity: 0; }
+  8% { opacity: 0.7; }
+  50% { transform: translate3d(48vw, -14vh, 0); }
+  92% { opacity: 0.7; }
+  100% { transform: translate3d(112vw, 6vh, 0); opacity: 0; }
+}
+
+@keyframes hw-flap {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.55); }
+}
+
+@keyframes hw-fall {
+  0% { transform: translate3d(0, -6vh, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.5; }
+  100% { transform: translate3d(6vw, 108vh, 0) rotate(420deg); opacity: 0; }
+}
+
+@keyframes hw-fog-drift {
+  from { transform: translate3d(-45%, 0, 0); }
+  to { transform: translate3d(0%, 0, 0); }
+}
+
+@keyframes hw-glow-pulse {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+@keyframes hw-flicker {
+  0%, 100% { opacity: 1; text-shadow: 0 0 18px hsl(var(--hw-orange) / 0.75); }
+  42% { opacity: 0.86; }
+  46% { opacity: 1; }
+  62% { opacity: 0.78; text-shadow: 0 0 8px hsl(var(--hw-orange) / 0.4); }
+  66% { opacity: 1; }
+}
+
+.hw-float { animation: hw-float 24s ease-in-out infinite; will-change: transform; }
+.hw-bat { animation: hw-bat-cross 30s linear infinite; will-change: transform; }
+.hw-flap { animation: hw-flap 0.5s ease-in-out infinite; display: inline-block; }
+.hw-fall { animation: hw-fall 16s linear infinite; will-change: transform; }
+.hw-fog { animation: hw-fog-drift 48s linear infinite alternate; will-change: transform; }
+.hw-fog-rev { animation: hw-fog-drift 66s linear infinite alternate-reverse; will-change: transform; }
+.hw-glow { animation: hw-glow-pulse 7s ease-in-out infinite; }
+.hw-glow-slow { animation: hw-glow-pulse 12s ease-in-out infinite; }
+.hw-flicker { animation: hw-flicker 4.5s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-float,
+  .hw-bat,
+  .hw-flap,
+  .hw-fall,
+  .hw-fog,
+  .hw-fog-rev,
+  .hw-glow,
+  .hw-glow-slow,
+  .hw-flicker {
+    animation: none !important;
+  }
+}
