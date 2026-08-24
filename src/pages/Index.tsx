@@ -11,7 +11,7 @@ const PromoBanners = lazy(() => import("@/components/PromoBanners"));
 const WorkShowcase = lazy(() => import("@/components/WorkShowcase"));
 const CustomerReviews = lazy(() => import("@/components/CustomerReviews"));
 const HalloweenCountdownBar = lazy(() => import("@/components/halloween/HalloweenCountdownBar"));
-const SpiderDrop = lazy(() => import("@/components/halloween/SpiderDrop"));
+const HalloweenIntro = lazy(() => import("@/components/halloween/HalloweenIntro"));
 
 const SectionFallback = () => <div className="min-h-[400px]" aria-hidden />;
 
@@ -24,7 +24,7 @@ const Index = () => {
       {halloween.active && (
         <Suspense fallback={null}>
           <HalloweenCountdownBar />
-          <SpiderDrop />
+          <HalloweenIntro />
         </Suspense>
       )}
       <main>
