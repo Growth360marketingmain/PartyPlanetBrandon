@@ -3,7 +3,6 @@ import { useSearchParams, Link } from "react-router-dom";
 import { ArrowUpDown, Sparkles } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import SearchInput from "@/components/search/SearchInput";
 import SuggestedCategories from "@/components/search/SuggestedCategories";
 import ProductGrid from "@/components/shop/ProductGrid";
 import EmptyState from "@/components/shop/EmptyState";
@@ -79,7 +78,6 @@ const Search = () => {
             <h1 className="mb-4 text-[24px] font-bold tracking-tight text-foreground sm:text-[28px] md:text-[34px]">
               {trimmed ? `Results for “${trimmed}”` : "Search the shop"}
             </h1>
-            <SearchInput value={query} onChange={setQuery} autoFocus />
             {trimmed && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <p className="text-[13px] text-foreground/65">
