@@ -16,7 +16,7 @@ import { useEffect, useState } from "react";
 
 const COOLDOWN_KEY = "pp_hw_intro_last_run";
 const COOLDOWN_MS = 3_000;
-const TOTAL_MS = 7800;
+const TOTAL_MS = 6200;
 
 const EMBERS = Array.from({ length: 18 }, (_, i) => ({
   left: (i * 5.3 + (i % 4) * 7) % 96 + 2,
