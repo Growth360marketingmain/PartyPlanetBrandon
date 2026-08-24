@@ -54,7 +54,7 @@ const LeafSvg = () => (
 
 const SpookyBackdrop = () => {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-hw-bg">
       {/* Pumpkin glow behind the hero */}
       <div className="hw-glow absolute -top-24 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,hsl(var(--hw-orange)/0.30),transparent_75%)] blur-2xl" />
       <div className="hw-glow-slow absolute top-[38%] -left-40 h-[420px] w-[640px] rounded-full bg-[radial-gradient(closest-side,hsl(var(--hw-purple)/0.28),transparent_72%)] blur-3xl" />
