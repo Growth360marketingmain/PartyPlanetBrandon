@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
  */
 
 const COOLDOWN_KEY = "pp_hw_intro_last_run";
-const COOLDOWN_MS = 90_000;
+const COOLDOWN_MS = 3_000;
 const TOTAL_MS = 5600;
 
 const EMBERS = Array.from({ length: 18 }, (_, i) => ({
