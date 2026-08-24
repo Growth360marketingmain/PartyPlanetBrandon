@@ -67,7 +67,21 @@
   <meta property="og:description" content="Tampa Bay's party supply store and custom balloon decorator. Shop balloons, tableware, costumes, and book custom bouquets, arches, and columns in Brandon, FL." />
   <meta name="twitter:description" content="Tampa Bay's party supply store and custom balloon decorator. Shop balloons, tableware, costumes, and book custom bouquets, arches, and columns in Brandon, FL." />
   <meta property="og:url" content="https://partyplanetbrandon.com/" />
-  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" href="/favicon-halloween.png" />
+  <script>
+    (function() {
+      const now = new Date();
+      const m = now.getMonth();
+      const d = now.getDate();
+      const inHalloween = (m === 7 && d >= 1) || m === 8 || m === 9 || (m === 10 && d <= 31);
+      if (!inHalloween) {
+        document.querySelector('link[rel="icon"]').href = '/favicon.ico';
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(l => l.href = '/apple-touch-icon.png');
+      } else {
+        document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(l => l.href = '/apple-touch-icon-halloween.png');
+      }
+    })();
+  </script>
 
   <script type="application/ld+json">
     {
