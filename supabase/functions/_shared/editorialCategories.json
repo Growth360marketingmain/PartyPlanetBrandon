@@ -138,6 +138,12 @@
     "food-drink", "inflatable", "meme",
     "dc", "marvel", "animals"
   ],
+  "kids-costumes": [
+    "kids-costumes",
+    "boys-costumes", "girls-costumes", "baby-costumes", "toddler-costumes",
+    "infant-costumes", "childrens-costumes", "child-costumes", "tween-costumes",
+    "kids"
+  ],
   "themes-occasions": [
     "themes-occasions",
     "baby-shower", "bachelorette", "dr-seuss",
