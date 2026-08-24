@@ -12,6 +12,7 @@ const WorkShowcase = lazy(() => import("@/components/WorkShowcase"));
 const CustomerReviews = lazy(() => import("@/components/CustomerReviews"));
 const HalloweenCountdownBar = lazy(() => import("@/components/halloween/HalloweenCountdownBar"));
 const HalloweenIntro = lazy(() => import("@/components/halloween/HalloweenIntro"));
+const SpiderWebs = lazy(() => import("@/components/halloween/SpiderWebs"));
 
 const SectionFallback = () => <div className="min-h-[400px]" aria-hidden />;
 
