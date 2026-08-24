@@ -64,7 +64,7 @@ const SpookyBackdrop = () => {
       {ghosts.map((g, i) => (
         <span
           key={`ghost-${i}`}
-          className="hw-float absolute text-hw-ghost opacity-[0.16]"
+          className="hw-float absolute text-hw-ghost opacity-[0.10]"
           style={{
             left: g.left,
             top: g.top,

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { getHalloweenSeason, splitCountdown } from "@/lib/season/halloween";
+import pumpkinAsset from "@/assets/pumpkin.png.asset.json";
 
 const Unit = ({ value, label }: { value: number; label: string }) => (
   <span className="flex flex-col items-center leading-none">
@@ -27,13 +28,18 @@ const HalloweenCountdownBar = () => {
   return (
     <div className="relative z-10 border-y border-hw-orange/25 bg-hw-surface/80 backdrop-blur-sm">
       <div className="mx-auto flex w-full max-w-[1450px] flex-wrap items-center justify-center gap-x-4 gap-y-2 px-3 py-2.5 sm:px-6 sm:py-3">
+        <img
+          src={pumpkinAsset.url}
+          alt=""
+          aria-hidden
+          className="hw-glow h-6 w-6 sm:h-7 sm:w-7 object-contain drop-shadow-[0_0_12px_hsl(var(--hw-orange)/0.8)]"
+          loading="lazy"
+        />
         <p className="font-display text-[13px] sm:text-[15px] font-semibold tracking-tight text-hw-ghost">
           {season.isHalloweenDay ? (
-            <span className="hw-flicker text-hw-orange">Happy Halloween! 🎃</span>
+            <span className="hw-flicker text-hw-orange">Happy Halloween!</span>
           ) : (
-            <>
-              <span aria-hidden>🎃</span> Countdown to Halloween
-            </>
+            <>Countdown to Halloween</>
           )}
         </p>
 
