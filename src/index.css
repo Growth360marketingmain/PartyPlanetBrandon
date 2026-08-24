@@ -705,6 +705,20 @@ All colors MUST be HSL.
   66% { opacity: 1; }
 }
 
+@keyframes hw-witch-flight {
+  0%   { transform: translate3d(-120%, 14px, 0) scale(0.82); opacity: 0; }
+  2%   { opacity: 1; }
+  10%  { transform: translate3d(20vw, -12px, 0) scale(0.9); }
+  18%  { transform: translate3d(120vw, 8px, 0) scale(0.82); opacity: 1; }
+  19%  { opacity: 0; transform: translate3d(120vw, 8px, 0) scale(0.82); }
+  100% { opacity: 0; transform: translate3d(120vw, 8px, 0) scale(0.82); }
+}
+
+@keyframes hw-witch-cape {
+  0%, 100% { transform: scaleX(1) skewX(0deg); }
+  50%      { transform: scaleX(1.08) skewX(-6deg); }
+}
+
 .hw-float { animation: hw-float 24s ease-in-out infinite; will-change: transform; }
 .hw-bat { animation: hw-bat-cross 30s linear infinite; will-change: transform; }
 .hw-flap { animation: hw-flap 0.5s ease-in-out infinite; display: inline-block; }
@@ -715,6 +729,14 @@ All colors MUST be HSL.
 .hw-glow-slow { animation: hw-glow-pulse 12s ease-in-out infinite; }
 .hw-flicker { animation: hw-flicker 4.5s ease-in-out infinite; }
 
+.hw-witch-flight {
+  position: absolute;
+  top: 0.5rem;
+  left: 0;
+  animation: hw-witch-flight 55s linear infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hw-float,
   .hw-bat,
@@ -724,7 +746,8 @@ All colors MUST be HSL.
   .hw-fog-rev,
   .hw-glow,
   .hw-glow-slow,
-  .hw-flicker {
+  .hw-flicker,
+  .hw-witch-flight {
     animation: none !important;
   }
 }
@@ -733,3 +756,4 @@ All colors MUST be HSL.
   0%, 100% { transform: rotate(-3deg); }
   50% { transform: rotate(3deg); }
 }
+
