@@ -108,6 +108,7 @@ export default function SpiderDrop() {
             style={{
               width: 1.5,
               height: "160vh",
+              marginTop: "-160vh",
               background:
                 "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(226,232,240,0.5) 10%, rgba(248,250,252,0.9) 100%)",
               boxShadow: "0 0 4px rgba(255,255,255,0.4)",
