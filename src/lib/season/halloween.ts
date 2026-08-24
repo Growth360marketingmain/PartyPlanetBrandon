@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
  * Dev override: append `?halloween=1` to force on, `?halloween=0` to force off.
  */
 
-const HALLOWEEN_START_MONTH = 8; // September (0-indexed)
+const HALLOWEEN_START_MONTH = 7; // August (0-indexed)
 const HALLOWEEN_START_DAY = 1;
 
 export type HalloweenSeason = {
