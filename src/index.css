@@ -713,19 +713,3 @@ All colors MUST be HSL.
     animation: none !important;
   }
 }
-
-/* Let the spooky backdrop show through the homepage section surfaces */
-.theme-halloween main .bg-background,
-.theme-halloween main section.bg-background {
-  background-color: transparent;
-}
-
-.theme-halloween main .bg-white {
-  background-color: hsl(272 34% 13%);
-}
-
-/* PopularCategories pastel washes → haunted washes */
-.theme-halloween .bg-\[hsl\(12_60\%_97\%\)\]  { background-color: hsl(12 45% 14%); }
-.theme-halloween .bg-\[hsl\(210_60\%_97\%\)\] { background-color: hsl(258 45% 15%); }
-.theme-halloween .bg-\[hsl\(285_50\%_97\%\)\] { background-color: hsl(285 45% 15%); }
-.theme-halloween .bg-\[hsl\(140_45\%_97\%\)\] { background-color: hsl(96 35% 13%); }
