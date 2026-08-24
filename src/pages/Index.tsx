@@ -35,7 +35,7 @@ const Index = () => {
           <PromoBanners />
           <WooProductCategorySection
             title="Costumes"
-            category="costumes"
+            editorial="costume-outfits"
             perPage={40}
             displayCount={4}
             sort="best_sellers"
