@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 /**
  * Halloween season window helper.
  *
- * Active from Sept 1 through Oct 31, 11:59 PM Eastern (EDT = UTC-4),
+ * Active from Aug 1 through Oct 31, 11:59 PM Eastern (EDT = UTC-4),
  * i.e. it switches itself off at Nov 1, 04:00 UTC.
  *
  * Dev override: append `?halloween=1` to force on, `?halloween=0` to force off.
