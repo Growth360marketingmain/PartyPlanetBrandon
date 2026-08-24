@@ -29153,12 +29153,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://partyplanetbrandon.com/product/glow-accessories</loc>
-    <lastmod>2026-08-22</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://partyplanetbrandon.com/product/masterful-hocus-salem-witch-womens-costume-x-large-18-22</loc>
     <lastmod>2026-07-26</lastmod>
     <changefreq>weekly</changefreq>
@@ -29185,6 +29179,12 @@
   <url>
     <loc>https://partyplanetbrandon.com/product/buccaneer-skeleton-keys</loc>
     <lastmod>2026-07-13</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://partyplanetbrandon.com/product/glow-accessories</loc>
+    <lastmod>2026-08-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
