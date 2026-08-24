@@ -14,6 +14,8 @@ import { useCart } from "@/lib/woo";
 import LiveSearch from "@/components/search/LiveSearch";
 import BrandLogo from "@/components/brand/BrandLogo";
 import GroupedShopNavBar from "@/components/nav/GroupedShopNavBar";
+import FlyingWitch from "@/components/halloween/FlyingWitch";
+
 
 type UtilityLink = {
   label: string;
@@ -214,15 +216,18 @@ const Header = () => {
       : "Open cart, cart is empty";
 
   return (
-    <header
-      ref={headerRef}
-      className="
-        sticky top-0 z-50 w-full bg-white text-foreground
-        shadow-[0_10px_35px_-28px_rgba(15,23,42,0.55)]
-        backdrop-blur supports-[backdrop-filter]:bg-white/95
-      "
-      style={{ paddingTop: "env(safe-area-inset-top)" }}
-    >
+    <>
+      <FlyingWitch />
+      <header
+        ref={headerRef}
+        className="
+          sticky top-0 z-50 w-full bg-white text-foreground
+          shadow-[0_10px_35px_-28px_rgba(15,23,42,0.55)]
+          backdrop-blur supports-[backdrop-filter]:bg-white/95
+        "
+        style={{ paddingTop: "env(safe-area-inset-top)" }}
+      >
+
       {/* Utility bar */}
       <div
         className="
@@ -396,7 +401,9 @@ const Header = () => {
         </div>
       </div>
     </header>
+    </>
   );
+
 };
 
 export default Header;
