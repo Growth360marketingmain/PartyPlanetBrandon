@@ -1,5 +1,6 @@
 import { useHalloweenSeason } from "@/lib/season/halloween";
-import witchAsset from "@/assets/flying-witch.png.asset.json";
+import witchImage from "@/assets/flying-witch.png";
+
 
 /**
  * FlyingWitch — a small witch that periodically flies across the top of the page.
@@ -23,13 +24,14 @@ export default function FlyingWitch() {
       <div className="hw-witch-flight">
         <div className="hw-witch-bob">
           <img
-            src={witchAsset.url}
+            src={witchImage}
             alt=""
             aria-hidden="true"
             loading="lazy"
             decoding="async"
             className="h-14 w-auto select-none drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
           />
+
         </div>
       </div>
     </div>
