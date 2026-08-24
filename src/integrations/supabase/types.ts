@@ -1921,10 +1921,6 @@ export type Database = {
       }
     }
     Functions: {
-      delete_email: {
-        Args: { message_id: number; queue_name: string }
-        Returns: boolean
-      }
       derive_facets_from_categories: {
         Args: never
         Returns: {
@@ -1937,11 +1933,6 @@ export type Database = {
           updated_rows: number
         }[]
       }
-      email_queue_dispatch: { Args: never; Returns: undefined }
-      enqueue_email: {
-        Args: { payload: Json; queue_name: string }
-        Returns: number
-      }
       log_unmapped: {
         Args: {
           _kind: string
@@ -1951,15 +1942,6 @@ export type Database = {
         }
         Returns: undefined
       }
-      move_to_dlq: {
-        Args: {
-          dlq_name: string
-          message_id: number
-          payload: Json
-          source_queue: string
-        }
-        Returns: number
-      }
       normalize_to_taxonomy: {
         Args: { _group: string; _raw: string }
         Returns: string
@@ -1968,14 +1950,6 @@ export type Database = {
         Args: { _live_woo_ids: number[] }
         Returns: {
           deleted_count: number
-        }[]
-      }
-      read_email_batch: {
-        Args: { batch_size: number; queue_name: string; vt: number }
-        Returns: {
-          message: Json
-          msg_id: number
-          read_ct: number
         }[]
       }
       recompute_category_counts: { Args: never; Returns: undefined }
