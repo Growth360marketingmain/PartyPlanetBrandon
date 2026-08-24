@@ -359,7 +359,7 @@ export default function HalloweenIntro() {
             animation: `pp-hw-title ${TOTAL_MS}ms ease-in-out forwards`,
           }}
         >
-          Something wicked this way comes
+          Spooky Season has arrived at Party Planet
         </p>
       </div>
 
