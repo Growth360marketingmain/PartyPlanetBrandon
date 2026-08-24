@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import logo from "@/assets/party-planet-logo.png";
+import halloweenLogo from "@/assets/party-planet-logo-halloween.png";
+import { useHalloweenSeason } from "@/lib/season/halloween";
 
 type Size = "sm" | "default" | "lg";
 
@@ -9,6 +11,7 @@ interface BrandLogoProps {
   variant?: "light" | "dark";
   className?: string;
   asLink?: boolean;
+  forceHalloween?: boolean;
 }
 
 const SIZES: Record<Size, string> = {
@@ -17,10 +20,13 @@ const SIZES: Record<Size, string> = {
   lg: "h-32 sm:h-36 md:h-40 max-w-[380px] md:max-w-[440px]",
 };
 
-const BrandLogo = ({ size = "default", className = "", asLink = true }: BrandLogoProps) => {
+const BrandLogo = ({ size = "default", className = "", asLink = true, forceHalloween }: BrandLogoProps) => {
+  const halloween = useHalloweenSeason();
+  const activeLogo = forceHalloween || halloween.active ? halloweenLogo : logo;
+
   const img = (
     <img
-      src={logo}
+      src={activeLogo}
       alt="Party Planet"
       className={`${SIZES[size]} w-auto object-contain my-[-1rem] drop-shadow-[0_4px_12px_rgba(0,0,0,0.15)] transition-transform duration-300 ease-out group-hover:-translate-y-[2px] group-hover:rotate-[-2deg] ${className}`}
       draggable={false}
