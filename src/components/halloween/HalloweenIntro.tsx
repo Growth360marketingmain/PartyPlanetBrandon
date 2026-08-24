@@ -16,7 +16,7 @@ import { useEffect, useState } from "react";
 
 const COOLDOWN_KEY = "pp_hw_intro_last_run";
 const COOLDOWN_MS = 3_000;
-const TOTAL_MS = 5600;
+const TOTAL_MS = 7800;
 
 const EMBERS = Array.from({ length: 18 }, (_, i) => ({
   left: (i * 5.3 + (i % 4) * 7) % 96 + 2,
@@ -113,14 +113,13 @@ export default function HalloweenIntro() {
   100%     { opacity: 0; }
 }
 @keyframes pp-hw-title {
-  0%, 24%  { opacity: 0; letter-spacing: 0.9em; filter: blur(8px); }
-  36%      { opacity: 1; letter-spacing: 0.42em; filter: blur(0px); }
-  40%      { opacity: 0.35; }
-  44%      { opacity: 1; }
-  52%      { opacity: 0.6; }
-  58%      { opacity: 1; }
-  78%      { opacity: 1; letter-spacing: 0.42em; }
-  100%     { opacity: 0; letter-spacing: 0.7em; filter: blur(6px); }
+  0%, 24%  { opacity: 0; transform: translateY(10px) scale(0.98); filter: blur(6px); }
+  34%      { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+  42%      { opacity: 1; }
+  48%      { opacity: 0.72; }
+  54%      { opacity: 1; }
+  86%      { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+  100%     { opacity: 0; transform: translateY(-8px) scale(1.02); filter: blur(5px); }
 }
 @keyframes pp-hw-ember {
   0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(0.6); }
@@ -354,7 +353,7 @@ export default function HalloweenIntro() {
       {/* Beat 3b — the title, flickering like a failing bulb */}
       <div className="absolute inset-x-0 top-[58%] flex justify-center px-6">
         <p
-          className="text-center text-[11px] font-semibold uppercase text-orange-200 sm:text-sm md:text-base"
+          className="max-w-[min(86vw,720px)] text-center text-xl font-semibold text-orange-200 sm:text-2xl md:text-3xl"
           style={{
             textShadow: "0 0 18px rgba(255,120,20,0.55), 0 0 44px rgba(255,60,0,0.35)",
             animation: `pp-hw-title ${TOTAL_MS}ms ease-in-out forwards`,
