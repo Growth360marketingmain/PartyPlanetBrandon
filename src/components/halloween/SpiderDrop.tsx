@@ -10,7 +10,8 @@ import { useEffect, useState } from "react";
  * skipped entirely for reduced-motion users.
  */
 
-const SESSION_KEY = "pp_spider_walk_shown_v2";
+const COOLDOWN_KEY = "pp_spider_last_run";
+const COOLDOWN_MS = 60_000; // don't replay within a minute of client-side navigation
 const TRAVEL_MS = 9000;
 
 export default function SpiderDrop() {
@@ -20,8 +21,9 @@ export default function SpiderDrop() {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     try {
-      if (sessionStorage.getItem(SESSION_KEY)) return;
-      sessionStorage.setItem(SESSION_KEY, "1");
+      const last = Number(sessionStorage.getItem(COOLDOWN_KEY) || 0);
+      if (last && Date.now() - last < COOLDOWN_MS) return;
+      sessionStorage.setItem(COOLDOWN_KEY, String(Date.now()));
     } catch {
       /* private mode — just play it */
     }
