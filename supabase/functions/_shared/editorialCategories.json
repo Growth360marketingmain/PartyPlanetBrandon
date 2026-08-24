@@ -125,6 +125,19 @@
     "food-drink", "inflatable", "meme",
     "dc", "marvel", "animals"
   ],
+  "costume-outfits": [
+    "costumes",
+    "mens-costumes", "womens-costumes", "kids-costumes",
+    "horror-costumes", "funny-costumes", "superhero-costumes",
+    "movie-tv-costumes", "theme-costumes", "beach-tropical-costumes",
+    "decade-costumes", "pirate-medieval-costumes", "western-costumes",
+    "mardi-gras-costumes", "masquerade-costumes", "christmas-costumes",
+    "plus-size-costumes", "villain-costumes", "fantasy-costumes",
+    "clowns", "demons", "haunted-dolls", "movie-horror", "vampires", "zombies",
+    "hawaiian-luau-costumes", "lifeguard", "pirates",
+    "food-drink", "inflatable", "meme",
+    "dc", "marvel", "animals"
+  ],
   "themes-occasions": [
     "themes-occasions",
     "baby-shower", "bachelorette", "dr-seuss",

@@ -12,6 +12,8 @@ export type EditorialSlug =
   | "birthday"
   | "graduation"
   | "costumes"
+  | "costume-accessories"
+  | "costume-outfits"
   | "seasonal-holiday"
   | "party-supplies"
   | "themes-occasions"
