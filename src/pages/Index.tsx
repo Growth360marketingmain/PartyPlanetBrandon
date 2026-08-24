@@ -29,7 +29,14 @@ const Index = () => {
         </Suspense>
       )}
       <main>
-        <Hero />
+        <div className="relative">
+          {halloween.active && (
+            <Suspense fallback={null}>
+              <SpiderWebs />
+            </Suspense>
+          )}
+          <Hero />
+        </div>
         <PopularCategories />
         <Suspense fallback={<SectionFallback />}>
           <RecommendedProducts />
