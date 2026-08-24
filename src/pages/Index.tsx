@@ -24,6 +24,7 @@ const Index = () => {
       {halloween.active && (
         <Suspense fallback={null}>
           <HalloweenCountdownBar />
+          <SpiderDrop />
         </Suspense>
       )}
       <main>
