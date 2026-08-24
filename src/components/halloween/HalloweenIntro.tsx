@@ -32,6 +32,8 @@ export default function HalloweenIntro() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Only guard against instant double-runs (HMR / React strict remount) —
+    // otherwise it plays on every fresh page load.
     try {
       const last = Number(sessionStorage.getItem(COOLDOWN_KEY) || 0);
       if (last && Date.now() - last < COOLDOWN_MS) return;
