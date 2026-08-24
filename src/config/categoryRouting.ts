@@ -14,6 +14,7 @@ export type EditorialSlug =
   | "costumes"
   | "costume-accessories"
   | "costume-outfits"
+  | "kids-costumes"
   | "seasonal-holiday"
   | "party-supplies"
   | "themes-occasions"
