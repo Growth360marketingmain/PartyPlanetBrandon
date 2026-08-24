@@ -55,11 +55,11 @@ export default function FlyingWitch() {
           {/* Broom handle */}
           <path
             d="M86 84 L178 78 L180 82 L88 88 Z"
-            className="text-[#5a3a22]"
+            className="text-amber-900"
           />
 
           {/* Broom bristles */}
-          <g className="text-[#8b5a2b]">
+          <g className="text-amber-700">
             <path d="M178 78 L206 72 L208 76 L180 82 Z" />
             <path d="M180 80 L204 82 L202 86 L178 84 Z" />
             <path d="M179 81 L205 90 L203 94 L177 86 Z" />
@@ -69,7 +69,7 @@ export default function FlyingWitch() {
           <path
             d="M82 68 C60 68, 36 78, 14 74 C28 86, 54 88, 80 84 Z"
             className="text-foreground/70"
-            style={{ animation: "witch-cape 1.2s ease-in-out infinite" }}
+            style={{ animation: "hw-witch-cape 1.2s ease-in-out infinite" }}
           />
 
           {/* Subtle purple buckle / accent */}
