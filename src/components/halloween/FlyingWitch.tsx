@@ -29,7 +29,7 @@ export default function FlyingWitch() {
             aria-hidden="true"
             loading="lazy"
             decoding="async"
-            className="h-14 w-auto select-none drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
+            className="h-20 w-auto select-none drop-shadow-[0_8px_20px_rgba(0,0,0,0.55)]"
           />
 
         </div>
