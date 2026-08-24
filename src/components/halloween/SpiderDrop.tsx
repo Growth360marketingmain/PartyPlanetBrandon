@@ -1,22 +1,20 @@
 import { useEffect, useState } from "react";
 
 /**
- * SpiderDrop — a realistic-feeling spider that rappels down its silk thread
- * from the top-center of the viewport on first load, sways, dangles, then
- * climbs back up and disappears. Purely decorative, pointer-events: none.
+ * SpiderDrop — a realistic, creepy spider that lowers itself on a silk thread
+ * straight down the middle of the screen on first load. It travels from above
+ * the viewport all the way past the bottom edge (stop-and-go crawl rhythm, legs
+ * stepping, body rocking), then it's gone.
  *
- * Shows once per browser session and is skipped for reduced-motion users.
+ * Purely decorative: fixed, pointer-events none, once per browser session,
+ * skipped entirely for reduced-motion users.
  */
 
-const SESSION_KEY = "pp_spider_drop_shown";
-const DROP_MS = 3400;
-const HANG_MS = 3200;
-const CLIMB_MS = 2600;
-
-type Phase = "idle" | "drop" | "climb" | "done";
+const SESSION_KEY = "pp_spider_walk_shown_v2";
+const TRAVEL_MS = 9000;
 
 export default function SpiderDrop() {
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -28,16 +26,15 @@ export default function SpiderDrop() {
       /* private mode — just play it */
     }
 
-    const timers: number[] = [];
-    timers.push(window.setTimeout(() => setPhase("drop"), 500));
-    timers.push(window.setTimeout(() => setPhase("climb"), 500 + DROP_MS + HANG_MS));
-    timers.push(
-      window.setTimeout(() => setPhase("done"), 500 + DROP_MS + HANG_MS + CLIMB_MS),
-    );
-    return () => timers.forEach((t) => window.clearTimeout(t));
+    const start = window.setTimeout(() => setPlaying(true), 400);
+    const end = window.setTimeout(() => setPlaying(false), 400 + TRAVEL_MS + 200);
+    return () => {
+      window.clearTimeout(start);
+      window.clearTimeout(end);
+    };
   }, []);
 
-  if (phase === "idle" || phase === "done") return null;
+  if (!playing) return null;
 
   return (
     <div
@@ -46,140 +43,217 @@ export default function SpiderDrop() {
       style={{ contain: "strict" }}
     >
       <style>{`
-@keyframes pp-spider-rappel {
-  0%   { transform: translateY(-46vh); }
-  18%  { transform: translateY(-8vh); }
-  26%  { transform: translateY(-13vh); }
-  46%  { transform: translateY(6vh); }
-  54%  { transform: translateY(2vh); }
-  74%  { transform: translateY(16vh); }
-  82%  { transform: translateY(13vh); }
-  100% { transform: translateY(18vh); }
+/* Continuous top-to-bottom descent with a stop-and-go crawl rhythm */
+@keyframes pp-spider-descend {
+  0%   { transform: translate3d(0, -22vh, 0); }
+  8%   { transform: translate3d(0, -8vh, 0); }
+  12%  { transform: translate3d(0, -6vh, 0); }
+  22%  { transform: translate3d(0, 10vh, 0); }
+  26%  { transform: translate3d(0, 12vh, 0); }
+  38%  { transform: translate3d(0, 30vh, 0); }
+  42%  { transform: translate3d(0, 32vh, 0); }
+  55%  { transform: translate3d(0, 52vh, 0); }
+  59%  { transform: translate3d(0, 54vh, 0); }
+  72%  { transform: translate3d(0, 74vh, 0); }
+  76%  { transform: translate3d(0, 76vh, 0); }
+  100% { transform: translate3d(0, 125vh, 0); }
 }
-@keyframes pp-spider-climb {
-  0%   { transform: translateY(18vh); }
-  100% { transform: translateY(-50vh); }
-}
+/* Thread anchor sway — very subtle, like a real line under load */
 @keyframes pp-spider-sway {
-  0%, 100% { transform: rotate(-2.6deg); }
-  50%      { transform: rotate(2.6deg); }
+  0%, 100% { transform: rotate(-0.8deg); }
+  50%      { transform: rotate(0.8deg); }
 }
-@keyframes pp-spider-bob {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50%      { transform: translateY(4px) scale(1.015); }
+/* Body rocking as legs pull */
+@keyframes pp-spider-rock {
+  0%, 100% { transform: rotate(-3.5deg) translateY(0); }
+  25%      { transform: rotate(0deg) translateY(2px); }
+  50%      { transform: rotate(3.5deg) translateY(0); }
+  75%      { transform: rotate(0deg) translateY(2px); }
 }
-@keyframes pp-leg-left {
-  0%, 100% { transform: rotate(-4deg); }
-  50%      { transform: rotate(6deg); }
+/* Alternating gait: odd legs reach while even legs pull */
+@keyframes pp-gait-a {
+  0%, 100% { transform: rotate(-9deg) translateY(-1px); }
+  50%      { transform: rotate(9deg) translateY(2px); }
 }
-@keyframes pp-leg-right {
-  0%, 100% { transform: rotate(4deg); }
-  50%      { transform: rotate(-6deg); }
+@keyframes pp-gait-b {
+  0%, 100% { transform: rotate(9deg) translateY(2px); }
+  50%      { transform: rotate(-9deg) translateY(-1px); }
 }
-@keyframes pp-spider-fade {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
+@keyframes pp-eye-glow {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 1; }
+}
+@keyframes pp-spider-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
       `}</style>
 
-      {/* Pivot at top-center: the whole silk + spider sways from the anchor */}
       <div
         className="absolute left-1/2 top-0 -translate-x-1/2 origin-top"
         style={{
-          animation: "pp-spider-sway 4.6s ease-in-out infinite, pp-spider-fade 600ms ease-out both",
+          animation:
+            "pp-spider-sway 5.2s ease-in-out infinite, pp-spider-in 500ms ease-out both",
         }}
       >
         <div
           style={{
-            animation:
-              phase === "drop"
-                ? `pp-spider-rappel ${DROP_MS}ms cubic-bezier(0.33, 0.9, 0.28, 1) forwards`
-                : `pp-spider-climb ${CLIMB_MS}ms cubic-bezier(0.5, 0, 0.7, 0.4) forwards`,
+            animation: `pp-spider-descend ${TRAVEL_MS}ms cubic-bezier(0.42, 0, 0.58, 1) forwards`,
             willChange: "transform",
           }}
         >
-          {/* Silk thread */}
+          {/* Silk thread trailing up off-screen */}
           <div
             className="mx-auto"
             style={{
-              width: 1,
-              height: "52vh",
+              width: 1.5,
+              height: "160vh",
+              marginTop: "-160vh",
               background:
-                "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(226,232,240,0.55) 12%, rgba(241,245,249,0.85) 100%)",
-              boxShadow: "0 0 3px rgba(255,255,255,0.35)",
+                "linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(226,232,240,0.5) 10%, rgba(248,250,252,0.9) 100%)",
+              boxShadow: "0 0 4px rgba(255,255,255,0.4)",
             }}
           />
 
           {/* Spider */}
           <div
-            className="mx-auto -mt-[2px]"
-            style={{ animation: "pp-spider-bob 2.3s ease-in-out infinite", width: 92 }}
+            className="mx-auto -mt-[3px]"
+            style={{
+              width: 150,
+              transformOrigin: "50% 12%",
+              animation: "pp-spider-rock 1.15s ease-in-out infinite",
+            }}
           >
-            <svg viewBox="0 0 92 84" width="92" height="84" style={{ display: "block", overflow: "visible" }}>
+            <svg
+              viewBox="0 0 150 150"
+              width="150"
+              height="150"
+              style={{ display: "block", overflow: "visible" }}
+            >
               <defs>
-                <radialGradient id="pp-body" cx="38%" cy="30%" r="72%">
-                  <stop offset="0%" stopColor="#4b4b55" />
-                  <stop offset="55%" stopColor="#1c1c22" />
-                  <stop offset="100%" stopColor="#08080b" />
+                <radialGradient id="pp-abdomen" cx="36%" cy="26%" r="76%">
+                  <stop offset="0%" stopColor="#585863" />
+                  <stop offset="45%" stopColor="#22222a" />
+                  <stop offset="100%" stopColor="#050508" />
                 </radialGradient>
-                <radialGradient id="pp-head" cx="40%" cy="30%" r="70%">
-                  <stop offset="0%" stopColor="#3b3b45" />
-                  <stop offset="100%" stopColor="#101015" />
+                <radialGradient id="pp-thorax" cx="38%" cy="28%" r="72%">
+                  <stop offset="0%" stopColor="#4a4a56" />
+                  <stop offset="100%" stopColor="#0c0c11" />
                 </radialGradient>
-                <filter id="pp-soft" x="-40%" y="-40%" width="180%" height="180%">
-                  <feDropShadow dx="0" dy="2" stdDeviation="2.4" floodColor="#000" floodOpacity="0.45" />
+                <linearGradient id="pp-legGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#2a2a33" />
+                  <stop offset="100%" stopColor="#0a0a0e" />
+                </linearGradient>
+                <filter id="pp-shadow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="3.2" floodColor="#000" floodOpacity="0.5" />
                 </filter>
               </defs>
 
-              <g filter="url(#pp-soft)">
-                {/* Left legs */}
+              <g filter="url(#pp-shadow)">
+                {/* ---------- LEFT LEGS (jointed, hairy) ---------- */}
                 <g
                   style={{
-                    transformOrigin: "46px 34px",
-                    animation: "pp-leg-left 1.35s ease-in-out infinite",
+                    transformOrigin: "72px 58px",
+                    animation: "pp-gait-a 1.15s ease-in-out infinite",
                   }}
                   fill="none"
-                  stroke="#12121a"
+                  stroke="url(#pp-legGrad)"
                   strokeLinecap="round"
                 >
-                  <path d="M42 32 C28 22, 18 24, 8 14" strokeWidth="3.1" />
-                  <path d="M42 36 C26 32, 16 36, 5 32" strokeWidth="3.4" />
-                  <path d="M42 40 C27 42, 17 50, 8 52" strokeWidth="3.2" />
-                  <path d="M43 44 C30 50, 24 60, 16 68" strokeWidth="2.8" />
+                  <path d="M66 52 C48 30, 34 26, 12 14 L4 22" strokeWidth="4" />
+                  <path d="M66 60 C44 48, 28 50, 6 44 L2 54" strokeWidth="4.4" />
+                  <g stroke="#0b0b10" strokeWidth="1.2" opacity="0.85">
+                    <path d="M52 38 l-4 -6" /><path d="M40 32 l-3 -7" />
+                    <path d="M44 51 l-5 -5" /><path d="M28 48 l-4 -6" />
+                  </g>
                 </g>
-
-                {/* Right legs */}
                 <g
                   style={{
-                    transformOrigin: "46px 34px",
-                    animation: "pp-leg-right 1.35s ease-in-out infinite",
+                    transformOrigin: "72px 58px",
+                    animation: "pp-gait-b 1.15s ease-in-out infinite",
                   }}
                   fill="none"
-                  stroke="#12121a"
+                  stroke="url(#pp-legGrad)"
                   strokeLinecap="round"
                 >
-                  <path d="M50 32 C64 22, 74 24, 84 14" strokeWidth="3.1" />
-                  <path d="M50 36 C66 32, 76 36, 87 32" strokeWidth="3.4" />
-                  <path d="M50 40 C65 42, 75 50, 84 52" strokeWidth="3.2" />
-                  <path d="M49 44 C62 50, 68 60, 76 68" strokeWidth="2.8" />
+                  <path d="M67 68 C46 66, 28 76, 8 82 L4 94" strokeWidth="4.2" />
+                  <path d="M69 76 C52 84, 40 100, 26 116 L20 128" strokeWidth="3.6" />
+                  <g stroke="#0b0b10" strokeWidth="1.2" opacity="0.85">
+                    <path d="M44 70 l-5 5" /><path d="M26 78 l-5 5" />
+                    <path d="M52 86 l-6 3" /><path d="M36 104 l-6 3" />
+                  </g>
                 </g>
 
+                {/* ---------- RIGHT LEGS ---------- */}
+                <g
+                  style={{
+                    transformOrigin: "78px 58px",
+                    animation: "pp-gait-b 1.15s ease-in-out infinite",
+                  }}
+                  fill="none"
+                  stroke="url(#pp-legGrad)"
+                  strokeLinecap="round"
+                >
+                  <path d="M84 52 C102 30, 116 26, 138 14 L146 22" strokeWidth="4" />
+                  <path d="M84 60 C106 48, 122 50, 144 44 L148 54" strokeWidth="4.4" />
+                  <g stroke="#0b0b10" strokeWidth="1.2" opacity="0.85">
+                    <path d="M98 38 l4 -6" /><path d="M110 32 l3 -7" />
+                    <path d="M106 51 l5 -5" /><path d="M122 48 l4 -6" />
+                  </g>
+                </g>
+                <g
+                  style={{
+                    transformOrigin: "78px 58px",
+                    animation: "pp-gait-a 1.15s ease-in-out infinite",
+                  }}
+                  fill="none"
+                  stroke="url(#pp-legGrad)"
+                  strokeLinecap="round"
+                >
+                  <path d="M83 68 C104 66, 122 76, 142 82 L146 94" strokeWidth="4.2" />
+                  <path d="M81 76 C98 84, 110 100, 124 116 L130 128" strokeWidth="3.6" />
+                  <g stroke="#0b0b10" strokeWidth="1.2" opacity="0.85">
+                    <path d="M106 70 l5 5" /><path d="M124 78 l5 5" />
+                    <path d="M98 86 l6 3" /><path d="M114 104 l6 3" />
+                  </g>
+                </g>
+
+                {/* ---------- BODY ---------- */}
                 {/* Abdomen */}
-                <ellipse cx="46" cy="49" rx="16" ry="20" fill="url(#pp-body)" />
-                {/* Hourglass marking */}
+                <ellipse cx="75" cy="88" rx="23" ry="29" fill="url(#pp-abdomen)" />
+                {/* Abdomen hairs */}
+                <g stroke="#000" strokeWidth="1" opacity="0.5">
+                  <path d="M56 76 l-5 -3" /><path d="M54 90 l-6 0" /><path d="M57 104 l-5 4" />
+                  <path d="M94 76 l5 -3" /><path d="M96 90 l6 0" /><path d="M93 104 l5 4" />
+                  <path d="M75 118 l0 6" />
+                </g>
+                {/* Red hourglass */}
                 <path
-                  d="M46 42 l4.2 6 -4.2 3 -4.2-3 z M46 51 l4 6.5 -4 3.4 -4-3.4 z"
-                  fill="#b0121b"
-                  opacity="0.9"
+                  d="M75 76 l6 9 -6 4.5 -6-4.5 z M75 89 l5.6 9.5 -5.6 5 -5.6-5 z"
+                  fill="#a70f18"
+                  opacity="0.92"
                 />
                 {/* Cephalothorax */}
-                <ellipse cx="46" cy="31" rx="10.5" ry="9" fill="url(#pp-head)" />
-                {/* Eyes */}
-                <circle cx="42.4" cy="27.5" r="1.5" fill="#f8fafc" opacity="0.9" />
-                <circle cx="46" cy="26.6" r="1.2" fill="#f8fafc" opacity="0.75" />
-                <circle cx="49.6" cy="27.5" r="1.5" fill="#f8fafc" opacity="0.9" />
-                {/* Sheen */}
-                <ellipse cx="41" cy="43" rx="4" ry="6" fill="#ffffff" opacity="0.09" />
+                <ellipse cx="75" cy="57" rx="15" ry="13" fill="url(#pp-thorax)" />
+                {/* Fangs / pedipalps */}
+                <g stroke="#0a0a0e" strokeWidth="3" strokeLinecap="round">
+                  <path d="M70 68 C67 74, 66 78, 68 82" />
+                  <path d="M80 68 C83 74, 84 78, 82 82" />
+                </g>
+                {/* Eight glowing eyes */}
+                <g fill="#e11d2f" style={{ animation: "pp-eye-glow 2.4s ease-in-out infinite" }}>
+                  <circle cx="68" cy="51" r="2.4" />
+                  <circle cx="75" cy="49.5" r="2" />
+                  <circle cx="82" cy="51" r="2.4" />
+                  <circle cx="64.5" cy="56" r="1.6" />
+                  <circle cx="85.5" cy="56" r="1.6" />
+                  <circle cx="71" cy="45.5" r="1.3" />
+                  <circle cx="79" cy="45.5" r="1.3" />
+                  <circle cx="75" cy="54" r="1.2" />
+                </g>
+                {/* Wet sheen */}
+                <ellipse cx="66" cy="78" rx="5" ry="8" fill="#ffffff" opacity="0.08" />
+                <ellipse cx="70" cy="52" rx="4" ry="3" fill="#ffffff" opacity="0.07" />
               </g>
             </svg>
           </div>
