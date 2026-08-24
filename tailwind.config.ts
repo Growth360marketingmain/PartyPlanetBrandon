@@ -53,6 +53,18 @@ export default {
           purple: "hsl(var(--logo-purple))",
         },
         "badge-red": "hsl(var(--badge-red))",
+        hw: {
+          bg: "hsl(var(--hw-bg))",
+          surface: "hsl(var(--hw-surface))",
+          orange: "hsl(var(--hw-orange))",
+          purple: "hsl(var(--hw-purple))",
+          toxic: "hsl(var(--hw-toxic))",
+          ghost: "hsl(var(--hw-ghost))",
+          bat: "hsl(var(--hw-bat))",
+          leaf: "hsl(var(--hw-leaf))",
+          web: "hsl(var(--hw-web))",
+          fog: "hsl(var(--hw-fog))",
+        },
         "bg-warm": "hsl(var(--bg-warm))",
         "border-subtle": "hsl(var(--border-subtle))",
         gold: {
