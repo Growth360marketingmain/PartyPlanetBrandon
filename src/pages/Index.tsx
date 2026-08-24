@@ -41,8 +41,8 @@ const Index = () => {
             sort="best_sellers"
           />
           <WooProductCategorySection
-            title="Birthday Balloons"
-            category="birthday-balloons"
+            title="Halloween Balloons"
+            category="halloween-balloons"
             perPage={40}
             displayCount={4}
             sort="featured"
