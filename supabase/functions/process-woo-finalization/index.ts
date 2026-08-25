@@ -244,6 +244,7 @@ async function sendOrderPlacedEmails(orderId: number) {
     const pickupTime = getMeta("pp_pickup_time");
     const deliveryDate = getMeta("pp_delivery_date");
     const deliveryTime = getMeta("pp_delivery_time");
+    const policyAcceptedAt = getMeta("pp_policy_accepted_at");
 
     const total = Number(order?.total ?? 0);
     const subtotal = Number(order?.total ?? 0) - Number(order?.total_tax ?? 0)
@@ -264,6 +265,7 @@ async function sendOrderPlacedEmails(orderId: number) {
       deliveryTime: deliveryTime ? String(deliveryTime) : undefined,
       shippingAddress,
       shippingMethod,
+      policyAcceptedAt: policyAcceptedAt ? String(policyAcceptedAt) : undefined,
     };
 
     await sendAppEmail("order-confirmation", email, {

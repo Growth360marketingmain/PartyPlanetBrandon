@@ -615,6 +615,7 @@ Deno.serve(async (req) => {
           const pickupTime = getMeta("pp_pickup_time");
           const deliveryDate = getMeta("pp_delivery_date");
           const deliveryTime = getMeta("pp_delivery_time");
+          const policyAcceptedAt = getMeta("pp_policy_accepted_at");
           const sRaw = order?.shipping ?? {};
           const s = (sRaw?.address_1 ? sRaw : order?.billing) ?? {};
           const shippingAddress = [
@@ -645,6 +646,7 @@ Deno.serve(async (req) => {
             deliveryTime: deliveryTime ? String(deliveryTime) : undefined,
             shippingAddress,
             shippingMethod,
+            policyAcceptedAt: policyAcceptedAt ? String(policyAcceptedAt) : undefined,
           };
           await sendEmail("order-confirmation", customerEmail, {
             ...commonOrder,

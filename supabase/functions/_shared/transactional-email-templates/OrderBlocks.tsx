@@ -25,6 +25,18 @@ export interface OrderSummary {
   deliveryTime?: string
   shippingAddress?: string
   shippingMethod?: string
+  policyAcceptedAt?: string
+}
+
+export const PolicyStamp: React.FC<{ order: OrderSummary }> = ({ order }) => {
+  if (!order.policyAcceptedAt) return null
+  return (
+    <Text style={{ ...styles.p, fontSize: '12px', color: '#6b7280', marginTop: '14px' }}>
+      Return &amp; refund policy accepted on {order.policyAcceptedAt}. Balloons and custom items are
+      final sale; all other items may be returned within 10 days of pickup, delivery, or receipt,
+      unused and in original packaging.
+    </Text>
+  )
 }
 
 const fmt = (v: number | undefined) =>
