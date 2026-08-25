@@ -79,6 +79,10 @@ export async function sendTemplateEmail(
         label: templateName,
         idempotency_key: options.idempotencyKey || crypto.randomUUID(),
         reply_to: options.replyTo,
+        // Required by Lovable's email API for transactional sends. Stable per
+        // recipient so the hosted unsubscribe page resolves consistently.
+        unsubscribe_token: await unsubscribeToken(recipient),
+
       },
       { apiKey, sendUrl: Deno.env.get('LOVABLE_SEND_URL') }
     )
