@@ -1,0 +1,103 @@
+import { AlertTriangle, FileText } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { POLICY_BULLETS } from "@/lib/checkout/policy-consent";
+import type { CartItem } from "@/lib/woo/types";
+
+interface Props {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  finalSaleItems: CartItem[];
+  showError?: boolean;
+  className?: string;
+}
+
+export const PolicyAgreement = ({
+  checked,
+  onChange,
+  finalSaleItems,
+  showError,
+  className,
+}: Props) => {
+  return (
+    <div
+      className={cn(
+        "rounded-[12px] border p-4",
+        showError && !checked ? "border-badge-red bg-badge-red/5" : "border-header-border bg-card",
+        className,
+      )}
+    >
+      <h3 className="flex items-center gap-2 text-[13.5px] font-bold text-foreground">
+        <FileText className="h-4 w-4 text-sage" /> Return &amp; refund policy
+      </h3>
+      <ul className="mt-2 space-y-1 text-[12px] leading-relaxed text-foreground/75">
+        {POLICY_BULLETS.map((b) => (
+          <li key={b} className="flex gap-1.5">
+            <span aria-hidden className="text-foreground/40">
+              •
+            </span>
+            <span>{b}</span>
+          </li>
+        ))}
+      </ul>
+
+      {finalSaleItems.length > 0 && (
+        <div className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-2.5 text-[11.5px] text-amber-900">
+          <p className="flex items-start gap-1.5 font-semibold">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            These items in your order are final sale:
+          </p>
+          <ul className="mt-1 space-y-0.5 pl-5">
+            {finalSaleItems.map((i) => (
+              <li key={`${i.productId}-${i.variantSummary ?? ""}`} className="list-disc">
+                {i.name}
+                {i.quantity > 1 ? ` × ${i.quantity}` : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-[12.5px] leading-snug text-foreground">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 rounded border-header-border accent-sage"
+          aria-describedby="policy-agreement-help"
+        />
+        <span id="policy-agreement-help">
+          <span className="font-semibold">
+            I have read and agree to the Return &amp; Refund Policy.
+          </span>{" "}
+          I understand balloons and custom items are final sale, and all other items may be returned
+          within 10 days.{" "}
+          <a
+            href="/returns"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-sage underline"
+          >
+            Returns &amp; Refunds
+          </a>{" "}
+          ·{" "}
+          <a
+            href="/terms-of-service"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-sage underline"
+          >
+            Terms of Service
+          </a>
+        </span>
+      </label>
+
+      {showError && !checked && (
+        <p className="mt-2 text-[12px] font-medium text-badge-red">
+          Please accept the return policy to continue.
+        </p>
+      )}
+    </div>
+  );
+};
+
+export default PolicyAgreement;
