@@ -21,8 +21,6 @@ project_id = "reqbruiygikwbtduuxpw"
     verify_jwt = false
   [functions.payments-webhook]
     verify_jwt = false
-  [functions.email-selftest]
-    verify_jwt = false
   [functions.preview-transactional-email]
     verify_jwt = false
 
