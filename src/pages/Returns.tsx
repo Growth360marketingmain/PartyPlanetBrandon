@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import { Link } from "react-router-dom";
 
-const LAST_UPDATED = "July 2, 2026";
+const LAST_UPDATED = "August 25, 2026";
 
 const Returns = () => {
   return (
@@ -33,7 +33,25 @@ const Returns = () => {
             </p>
           </Section>
 
-          <Section title="Non-balloon party supplies">
+          <Section title="Costumes, animatronics & Halloween effects are final sale">
+            <p>
+              For health, safety, and hygiene reasons, the following are{" "}
+              <b>final sale — no returns, refunds, or exchanges</b>, opened or unopened:
+            </p>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5">
+              <li>Costumes and costume accessories</li>
+              <li>Wigs, masks, makeup, fangs, and cosmetic contact lenses</li>
+              <li>Props, animatronics, and other Halloween decor effects</li>
+              <li>Fog machines, fog juice / fog fluid, and haze machines</li>
+              <li>Fake / stage blood and similar special-effects liquids</li>
+            </ul>
+            <p className="mt-2">
+              If one of these items arrives damaged or defective, contact us within 48 hours of
+              pickup, delivery, or receipt with photos and we'll make it right.
+            </p>
+          </Section>
+
+          <Section title="Other party supplies">
             <ul className="list-disc space-y-2 pl-5">
               <li>
                 Unopened, unused party supplies in original packaging may be returned within{" "}
@@ -53,7 +71,14 @@ const Returns = () => {
           <Section title="Not eligible for return">
             <ul className="list-disc space-y-2 pl-5">
               <li>All balloons (latex, mylar/foil, bouquets).</li>
-              <li>Opened costume items, wigs, makeup, and personal-use accessories.</li>
+              <li>
+                Costumes, wigs, masks, makeup, fangs, and cosmetic contact lenses — opened or
+                unopened.
+              </li>
+              <li>
+                Props, animatronics, fog machines, fog juice, and fake blood or special-effects
+                liquids.
+              </li>
               <li>Custom, personalized, or clearance items.</li>
               <li>Seasonal items purchased after the holiday.</li>
             </ul>
