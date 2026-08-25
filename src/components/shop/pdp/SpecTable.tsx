@@ -66,7 +66,12 @@ export const SpecTable = ({ product }: { product: Product }) => {
         : "In stock"
       : "Out of stock",
   );
-  push("Returns", isBalloon || profile.kind === "custom" ? "Final sale" : "10 days, free");
+  push(
+    "Returns",
+    isBalloon || profile.kind === "custom" || isFinalSaleProduct(product)
+      ? "Final sale"
+      : "10 days, free",
+  );
 
   return (
     <div>

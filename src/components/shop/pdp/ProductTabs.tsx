@@ -5,6 +5,7 @@ import SpecTable from "./SpecTable";
 import ReviewsSection from "./ReviewsSection";
 import RichDescription from "./RichDescription";
 import { getKeyBenefits, getProductProfile } from "./derived";
+import { isFinalSaleProduct } from "@/lib/checkout/policy-consent";
 import { Truck, Store, ShieldCheck, RotateCcw, Check } from "lucide-react";
 
 const triggerCx =
@@ -14,6 +15,7 @@ export const ProductTabs = ({ product }: { product: Product }) => {
   const benefits = getKeyBenefits(product);
   const profile = getProductProfile(product);
   const isBalloon = profile.kind === "balloon" || profile.kind === "bouquet";
+  const isFinalSale = isBalloon || profile.kind === "custom" || isFinalSaleProduct(product);
   const showHeliumNote = isLatexBagProduct(product);
   const showWeightsNote = isHeliumFilledLatex(product);
 
@@ -35,10 +37,12 @@ export const ProductTabs = ({ product }: { product: Product }) => {
       body: "Ready in 2 hours at our Tampa, FL shop. We'll text you when it's set.",
     },
     {
-      icon: isBalloon ? ShieldCheck : RotateCcw,
-      title: isBalloon ? "Final sale" : "10-day returns",
-      body: isBalloon
-        ? "All balloon sales are final — no returns, refunds, or exchanges."
+      icon: isFinalSale ? ShieldCheck : RotateCcw,
+      title: isFinalSale ? "Final sale" : "10-day returns",
+      body: isFinalSale
+        ? isBalloon
+          ? "All balloon sales are final — no returns, refunds, or exchanges."
+          : "This item is final sale — no returns, refunds, or exchanges. Costumes, wigs, masks, props, animatronics, fog machines, fog juice, and fake blood can't be returned for health and safety reasons."
         : "Not the right fit? Send it back within 10 days for a full refund.",
     },
   ];

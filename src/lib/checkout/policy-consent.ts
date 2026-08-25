@@ -74,6 +74,28 @@ export const isFinalSaleItem = (item: CartItem): boolean => {
   return isFinalSaleText(haystack);
 };
 
+/** True when a storefront product falls under the all-sales-final rule. */
+export const isFinalSaleProduct = (p: {
+  name?: string;
+  slug?: string;
+  category?: string;
+  categoryLabel?: string;
+  categorySlugs?: string[];
+  categoryPaths?: string[];
+  shortDescription?: string;
+}): boolean =>
+  isFinalSaleText(
+    [
+      p.name ?? "",
+      p.slug ?? "",
+      p.category ?? "",
+      p.categoryLabel ?? "",
+      ...(p.categorySlugs ?? []),
+      ...(p.categoryPaths ?? []),
+      p.shortDescription ?? "",
+    ].join(" "),
+  );
+
 export const finalSaleItems = (items: CartItem[]): CartItem[] => items.filter(isFinalSaleItem);
 
 export interface PolicyConsentPayload {
