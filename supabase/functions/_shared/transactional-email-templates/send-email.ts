@@ -95,3 +95,15 @@ export async function sendTemplateEmail(
 
   return { sent: true }
 }
+
+/**
+ * Deterministic, non-reversible per-recipient unsubscribe token. Lovable's
+ * email API rejects transactional sends without one (`missing_unsubscribe`).
+ */
+async function unsubscribeToken(recipient: string): Promise<string> {
+  const data = new TextEncoder().encode(`${SENDER_DOMAIN}:${recipient.trim().toLowerCase()}`)
+  const digest = await crypto.subtle.digest('SHA-256', data)
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
