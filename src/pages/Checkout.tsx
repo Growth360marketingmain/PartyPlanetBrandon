@@ -37,6 +37,8 @@ import { saveLastOrder } from "@/lib/woo/order-confirmation";
 import ShippingRatesPicker, { type ShippoRate } from "@/components/checkout/ShippingRatesPicker";
 import StripePaymentForm from "@/components/checkout/StripePaymentForm";
 import PaymentTestModeBanner from "@/components/PaymentTestModeBanner";
+import PolicyAgreement from "@/components/checkout/PolicyAgreement";
+import { buildPolicyConsent, finalSaleItems } from "@/lib/checkout/policy-consent";
 import { getStripeEnvironment, isPaymentsConfigured, type StripeEnv } from "@/lib/stripe";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -294,6 +296,11 @@ const Checkout = () => {
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  // Return/final-sale policy consent — required before payment can start.
+  const [policyAccepted, setPolicyAccepted] = useState(false);
+  const [policyTouched, setPolicyTouched] = useState(false);
+  const finalSaleLines = useMemo(() => finalSaleItems(items), [items]);
 
   // On-site Stripe payment state. Populated after `create-pending-order`
   // returns a Woo order id + Stripe Embedded Checkout client secret; when set,
@@ -730,6 +737,16 @@ const Checkout = () => {
       );
       return;
     }
+    if (!policyAccepted) {
+      setPolicyTouched(true);
+      setSubmitError("Please accept the return policy to continue.");
+      requestAnimationFrame(() => {
+        document
+          .querySelector('[data-section="policy-agreement"]')
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      return;
+    }
     const schema = isPickup ? pickupSchema : isShip ? shipSchema : shippingSchema;
     const result = schema.safeParse(form);
     if (!result.success) {
@@ -902,6 +919,8 @@ const Checkout = () => {
               taxCents: Math.round(taxEstimate * 100),
               feeCents: Math.round(fee * 100),
             },
+            policyConsent: buildPolicyConsent(items),
+            orderReference: reference,
             payment: {
               environment,
               returnUrl: `${window.location.origin}/order-confirmation?ref=${encodeURIComponent(reference)}`,
@@ -1575,16 +1594,31 @@ const Checkout = () => {
                     <span className="text-[20px] font-bold tabular-nums">${total.toFixed(2)}</span>
                   </div>
 
+                  <div data-section="policy-agreement" className="mt-4">
+                    <PolicyAgreement
+                      checked={policyAccepted}
+                      onChange={(next) => {
+                        setPolicyAccepted(next);
+                        setPolicyTouched(true);
+                        if (next) setSubmitError(null);
+                      }}
+                      finalSaleItems={finalSaleLines}
+                      showError={policyTouched}
+                    />
+                  </div>
+
                   <button
                     type="button"
                     onClick={onSubmit}
-                    disabled={submitting || hasBlockingItems || !!paymentState}
+                    disabled={submitting || hasBlockingItems || !policyAccepted || !!paymentState}
                     className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting
                       ? "Preparing secure payment…"
                       : hasBlockingItems
                         ? "Finish item setup to continue"
+                        : !policyAccepted
+                        ? "Accept return policy to continue"
                         : paymentState
                         ? "Complete payment above"
                         : isDelivery && !reservation
