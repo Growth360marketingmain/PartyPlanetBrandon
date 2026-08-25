@@ -36,10 +36,10 @@ export const ProductTabs = ({ product }: { product: Product }) => {
     },
     {
       icon: isBalloon ? ShieldCheck : RotateCcw,
-      title: isBalloon ? "Final sale" : "Easy 30-day returns",
+      title: isBalloon ? "Final sale" : "10-day returns",
       body: isBalloon
         ? "All balloon sales are final — no returns, refunds, or exchanges."
-        : "Not the right fit? Send it back within 30 days for a full refund.",
+        : "Not the right fit? Send it back within 10 days for a full refund.",
     },
   ];
 
