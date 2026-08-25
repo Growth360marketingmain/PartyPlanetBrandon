@@ -510,6 +510,48 @@ export type Database = {
         }
         Relationships: []
       }
+      checkout_policy_consents: {
+        Row: {
+          accepted_at: string
+          agreement_text: string
+          created_at: string
+          customer_name: string | null
+          email: string | null
+          final_sale_items: Json
+          id: string
+          order_reference: string | null
+          policy_version: string
+          user_agent: string | null
+          woo_order_id: number | null
+        }
+        Insert: {
+          accepted_at?: string
+          agreement_text: string
+          created_at?: string
+          customer_name?: string | null
+          email?: string | null
+          final_sale_items?: Json
+          id?: string
+          order_reference?: string | null
+          policy_version: string
+          user_agent?: string | null
+          woo_order_id?: number | null
+        }
+        Update: {
+          accepted_at?: string
+          agreement_text?: string
+          created_at?: string
+          customer_name?: string | null
+          email?: string | null
+          final_sale_items?: Json
+          id?: string
+          order_reference?: string | null
+          policy_version?: string
+          user_agent?: string | null
+          woo_order_id?: number | null
+        }
+        Relationships: []
+      }
       contact_submissions: {
         Row: {
           created_at: string

@@ -37,6 +37,15 @@ type Body = {
     environment: StripeEnv;
     returnUrl: string;
   };
+  orderReference?: string;
+  policyConsent?: {
+    accepted?: boolean;
+    version?: string;
+    text?: string;
+    acceptedAt?: string;
+    userAgent?: string;
+    finalSaleItems?: Array<{ productId?: string; name?: string; quantity?: number }>;
+  };
 };
 
 function json(payload: unknown, status = 200) {
@@ -67,6 +76,23 @@ Deno.serve(async (req) => {
     const body = (await req.json()) as Body;
     if (!body?.items?.length) return json({ error: "Cart is empty" }, 400);
     if (!body.contact?.email) return json({ error: "Contact info required" }, 400);
+    // Return/final-sale policy consent is mandatory — this is the dispute record.
+    if (body.policyConsent?.accepted !== true) {
+      return json({ error: "You must accept the return & refund policy before paying." }, 400);
+    }
+    const consent = {
+      version: String(body.policyConsent.version ?? "unknown").slice(0, 60),
+      text: String(body.policyConsent.text ?? "").slice(0, 2000),
+      acceptedAt: (() => {
+        const raw = String(body.policyConsent.acceptedAt ?? "");
+        const d = raw ? new Date(raw) : new Date();
+        return Number.isFinite(d.getTime()) ? d.toISOString() : new Date().toISOString();
+      })(),
+      userAgent: String(body.policyConsent.userAgent ?? "").slice(0, 400) || null,
+      finalSaleItems: Array.isArray(body.policyConsent.finalSaleItems)
+        ? body.policyConsent.finalSaleItems.slice(0, 100)
+        : [],
+    };
 
     // Validate stock for every line in parallel — sequential Woo REST calls
     // were the main source of "checkout taking too long" timeouts (3-item
@@ -128,6 +154,10 @@ Deno.serve(async (req) => {
 
     const meta_data: Array<{ key: string; value: string }> = [
       { key: "pp_fulfillment", value: body.fulfillment },
+      { key: "pp_policy_accepted", value: "yes" },
+      { key: "pp_policy_accepted_at", value: consent.acceptedAt },
+      { key: "pp_policy_version", value: consent.version },
+      { key: "pp_policy_text", value: consent.text },
     ];
     if (body.pickup?.date) meta_data.push({ key: "pp_pickup_date", value: body.pickup.date });
     if (body.pickup?.time) meta_data.push({ key: "pp_pickup_time", value: body.pickup.time });
@@ -162,7 +192,12 @@ Deno.serve(async (req) => {
       set_paid: false,
       billing,
       shipping: shippingAddr,
-      customer_note: body.notes ?? "",
+      customer_note: [
+        `Return policy accepted ${consent.acceptedAt} (v${consent.version}).`,
+        body.notes ?? "",
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
       line_items: body.items.map((l) => ({
         product_id: Number(l.productId),
         ...(l.variationId ? { variation_id: Number(l.variationId) } : {}),
@@ -278,6 +313,18 @@ Deno.serve(async (req) => {
         total: Number(order.total ?? 0),
         meta: { line_items: order.line_items ?? [], shipping_lines: order.shipping_lines ?? [] },
       }, { onConflict: "woo_order_id" });
+
+      await sb.from("checkout_policy_consents").insert({
+        woo_order_id: Number(order.id),
+        order_reference: body.orderReference ?? String(order.number ?? order.id),
+        email: order.billing?.email ?? body.contact.email,
+        customer_name: `${body.contact.firstName} ${body.contact.lastName}`.trim() || null,
+        policy_version: consent.version,
+        agreement_text: consent.text,
+        accepted_at: consent.acceptedAt,
+        final_sale_items: consent.finalSaleItems,
+        user_agent: consent.userAgent,
+      });
     } catch (e) {
       console.error("[create-pending-order] local mirror failed", e);
     }

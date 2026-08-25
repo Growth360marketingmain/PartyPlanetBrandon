@@ -2,7 +2,7 @@
 import * as React from 'npm:react@18.3.1'
 import { Text } from 'npm:@react-email/components@0.0.22'
 import { EmailLayout, styles } from './EmailLayout.tsx'
-import { ItemList, OrderMeta, Totals, type OrderSummary } from './OrderBlocks.tsx'
+import { ItemList, OrderMeta, PolicyStamp, Totals, type OrderSummary } from './OrderBlocks.tsx'
 import type { TemplateEntry } from './registry.ts'
 
 interface Props extends OrderSummary {
@@ -18,6 +18,7 @@ const OrderConfirmationEmail = (props: Props) => (
     <OrderMeta order={props} />
     <ItemList items={props.items} />
     <Totals order={props} />
+    <PolicyStamp order={props} />
     <Text style={{ ...styles.p, marginTop: '18px' }}>
       Questions? Just reply to this email — we're here to help.
     </Text>
@@ -42,5 +43,6 @@ export const template = {
     shipping: 0,
     tax: 3.75,
     total: 57.25,
+    policyAcceptedAt: '2026-07-11 14:32 UTC',
   },
 } satisfies TemplateEntry

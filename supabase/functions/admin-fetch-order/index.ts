@@ -65,7 +65,13 @@ Deno.serve(async (req) => {
       transaction_id: wooOrder.transaction_id,
       date_paid: wooOrder.date_paid,
       billing_email: wooOrder.billing?.email,
-      meta_data: (wooOrder.meta_data ?? []).filter((m: any) => String(m?.key ?? "").startsWith("_pp_")),
+      meta_data: (wooOrder.meta_data ?? []).filter((m: any) => {
+        const key = String(m?.key ?? "");
+        return key.startsWith("_pp_") || key.startsWith("pp_policy_");
+      }),
+      policy_accepted_at:
+        (wooOrder.meta_data ?? []).find((m: any) => String(m?.key ?? "") === "pp_policy_accepted_at")
+          ?.value ?? null,
     },
     events: events ?? [],
   });
