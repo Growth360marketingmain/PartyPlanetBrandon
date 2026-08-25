@@ -1,5 +1,6 @@
 import type { Product } from "@/lib/woo";
 import { getProductProfile } from "./derived";
+import { isFinalSaleProduct } from "@/lib/checkout/policy-consent";
 
 const titleCase = (s: string) =>
   s
@@ -66,7 +67,12 @@ export const SpecTable = ({ product }: { product: Product }) => {
         : "In stock"
       : "Out of stock",
   );
-  push("Returns", isBalloon || profile.kind === "custom" ? "Final sale" : "10 days, free");
+  push(
+    "Returns",
+    isBalloon || profile.kind === "custom" || isFinalSaleProduct(product)
+      ? "Final sale"
+      : "10 days, free",
+  );
 
   return (
     <div>

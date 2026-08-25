@@ -69,8 +69,9 @@ export const PolicyAgreement = ({
           <span className="font-semibold">
             I have read and agree to the Return &amp; Refund Policy.
           </span>{" "}
-          I understand balloons and custom items are final sale, and all other items may be returned
-          within 10 days.{" "}
+          I understand balloons, costumes, wigs, masks, props, animatronics, fog machines, fog juice,
+          fake blood, and custom items are final sale, and all other items may be returned within
+          10 days.{" "}
           <a
             href="/returns"
             target="_blank"
