@@ -37,6 +37,15 @@ type Body = {
     environment: StripeEnv;
     returnUrl: string;
   };
+  orderReference?: string;
+  policyConsent?: {
+    accepted?: boolean;
+    version?: string;
+    text?: string;
+    acceptedAt?: string;
+    userAgent?: string;
+    finalSaleItems?: Array<{ productId?: string; name?: string; quantity?: number }>;
+  };
 };
 
 function json(payload: unknown, status = 200) {
@@ -67,6 +76,23 @@ Deno.serve(async (req) => {
     const body = (await req.json()) as Body;
     if (!body?.items?.length) return json({ error: "Cart is empty" }, 400);
     if (!body.contact?.email) return json({ error: "Contact info required" }, 400);
+    // Return/final-sale policy consent is mandatory — this is the dispute record.
+    if (body.policyConsent?.accepted !== true) {
+      return json({ error: "You must accept the return & refund policy before paying." }, 400);
+    }
+    const consent = {
+      version: String(body.policyConsent.version ?? "unknown").slice(0, 60),
+      text: String(body.policyConsent.text ?? "").slice(0, 2000),
+      acceptedAt: (() => {
+        const raw = String(body.policyConsent.acceptedAt ?? "");
+        const d = raw ? new Date(raw) : new Date();
+        return Number.isFinite(d.getTime()) ? d.toISOString() : new Date().toISOString();
+      })(),
+      userAgent: String(body.policyConsent.userAgent ?? "").slice(0, 400) || null,
+      finalSaleItems: Array.isArray(body.policyConsent.finalSaleItems)
+        ? body.policyConsent.finalSaleItems.slice(0, 100)
+        : [],
+    };
 
     // Validate stock for every line in parallel — sequential Woo REST calls
     // were the main source of "checkout taking too long" timeouts (3-item
