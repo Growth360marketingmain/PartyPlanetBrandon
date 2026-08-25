@@ -1,5 +1,6 @@
 import type { Product } from "@/lib/woo";
 import { getProductProfile } from "./derived";
+import { isFinalSaleProduct } from "@/lib/checkout/policy-consent";
 
 const titleCase = (s: string) =>
   s
