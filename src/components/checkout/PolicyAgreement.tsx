@@ -81,7 +81,7 @@ export const PolicyAgreement = ({
           </a>{" "}
           ·{" "}
           <a
-            href="/terms-of-service"
+            href="/terms"
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold text-sage underline"
