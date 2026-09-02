@@ -75,9 +75,35 @@ const PICKUP_TIMES = [
   "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM",
 ];
 
+// Store hours by weekday (0 = Sunday). Pickup slots must start at or after
+// `open` and at least one hour before `close` so staff can hand off the order.
+// Sunday the shop doesn't open until 11a and closes at 4p.
+const STORE_HOURS: Record<number, { open: number; close: number }> = {
+  0: { open: 11, close: 16 }, // Sunday 11a–4p
+  1: { open: 10, close: 19 },
+  2: { open: 10, close: 19 },
+  3: { open: 10, close: 19 },
+  4: { open: 10, close: 19 },
+  5: { open: 10, close: 19 },
+  6: { open: 10, close: 19 }, // Saturday 10a–7p
+};
+
+// Weekday for a plain "YYYY-MM-DD" string, free of timezone drift.
+function weekdayForISO(dateISO: string): number {
+  const [y, m, d] = dateISO.split("-").map(Number);
+  if (!y || !m || !d) return new Date().getDay();
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+function isPickupHourOpen(dateISO: string, hour: number): boolean {
+  const hours = STORE_HOURS[weekdayForISO(dateISO)] ?? { open: 10, close: 19 };
+  return hour >= hours.open && hour <= hours.close - 1;
+}
+
 // Minimum hours between "now" and the earliest same-day pickup slot the
 // shopper can pick — gives the store time to prep the order.
 const PICKUP_LEAD_HOURS = 1;
+
 
 // Returns { todayISO, currentHour } evaluated in the store's timezone
 // (America/New_York — Tampa, FL). Using the browser's local time would
@@ -664,10 +690,17 @@ const Checkout = () => {
   useEffect(() => {
     if (!isPickup) return;
     const check = () => {
-      const { todayISO: storeToday, currentHour } = storeNow();
-      if (form.pickupDate !== storeToday || !form.pickupTime) return;
+      if (!form.pickupTime) return;
       const slotHour = parsePickupHour(form.pickupTime);
-      if (Number.isFinite(slotHour) && slotHour < currentHour + PICKUP_LEAD_HOURS) {
+      if (!Number.isFinite(slotHour)) return;
+      // Outside the store's hours for that weekday (e.g. 10 AM on a Sunday).
+      if (!isPickupHourOpen(form.pickupDate, slotHour)) {
+        setForm((f) => ({ ...f, pickupTime: "" }));
+        return;
+      }
+      const { todayISO: storeToday, currentHour } = storeNow();
+      if (form.pickupDate !== storeToday) return;
+      if (slotHour < currentHour + PICKUP_LEAD_HOURS) {
         setForm((f) => ({ ...f, pickupTime: "" }));
       }
     };
@@ -675,6 +708,7 @@ const Checkout = () => {
     const interval = window.setInterval(check, 60_000);
     return () => window.clearInterval(interval);
   }, [isPickup, form.pickupDate, form.pickupTime]);
+
 
   const applyCoupon = async () => {
     const code = promoInput.trim();
@@ -1187,9 +1221,12 @@ const Checkout = () => {
                       const isSameDay = form.pickupDate === storeToday;
                       return PICKUP_TIMES.map((t) => {
                         const slotHour = parsePickupHour(t);
-                        const available = !isSameDay || slotHour >= currentHour + PICKUP_LEAD_HOURS;
+                        const openNow = isPickupHourOpen(form.pickupDate, slotHour);
+                        const available =
+                          openNow && (!isSameDay || slotHour >= currentHour + PICKUP_LEAD_HOURS);
                         return { value: t, label: t, available };
                       });
+
                     })()}
                     date={form.pickupDate}
                     time={form.pickupTime}
