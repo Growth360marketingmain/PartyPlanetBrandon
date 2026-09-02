@@ -1221,9 +1221,12 @@ const Checkout = () => {
                       const isSameDay = form.pickupDate === storeToday;
                       return PICKUP_TIMES.map((t) => {
                         const slotHour = parsePickupHour(t);
-                        const available = !isSameDay || slotHour >= currentHour + PICKUP_LEAD_HOURS;
+                        const openNow = isPickupHourOpen(form.pickupDate, slotHour);
+                        const available =
+                          openNow && (!isSameDay || slotHour >= currentHour + PICKUP_LEAD_HOURS);
                         return { value: t, label: t, available };
                       });
+
                     })()}
                     date={form.pickupDate}
                     time={form.pickupTime}
