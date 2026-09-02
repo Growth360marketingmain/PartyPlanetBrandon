@@ -75,9 +75,35 @@ const PICKUP_TIMES = [
   "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM",
 ];
 
+// Store hours by weekday (0 = Sunday). Pickup slots must start at or after
+// `open` and at least one hour before `close` so staff can hand off the order.
+// Sunday the shop doesn't open until 11a and closes at 4p.
+const STORE_HOURS: Record<number, { open: number; close: number }> = {
+  0: { open: 11, close: 16 }, // Sunday 11a–4p
+  1: { open: 10, close: 19 },
+  2: { open: 10, close: 19 },
+  3: { open: 10, close: 19 },
+  4: { open: 10, close: 19 },
+  5: { open: 10, close: 19 },
+  6: { open: 10, close: 19 }, // Saturday 10a–7p
+};
+
+// Weekday for a plain "YYYY-MM-DD" string, free of timezone drift.
+function weekdayForISO(dateISO: string): number {
+  const [y, m, d] = dateISO.split("-").map(Number);
+  if (!y || !m || !d) return new Date().getDay();
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+function isPickupHourOpen(dateISO: string, hour: number): boolean {
+  const hours = STORE_HOURS[weekdayForISO(dateISO)] ?? { open: 10, close: 19 };
+  return hour >= hours.open && hour <= hours.close - 1;
+}
+
 // Minimum hours between "now" and the earliest same-day pickup slot the
 // shopper can pick — gives the store time to prep the order.
 const PICKUP_LEAD_HOURS = 1;
+
 
 // Returns { todayISO, currentHour } evaluated in the store's timezone
 // (America/New_York — Tampa, FL). Using the browser's local time would
