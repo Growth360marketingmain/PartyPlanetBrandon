@@ -690,10 +690,17 @@ const Checkout = () => {
   useEffect(() => {
     if (!isPickup) return;
     const check = () => {
-      const { todayISO: storeToday, currentHour } = storeNow();
-      if (form.pickupDate !== storeToday || !form.pickupTime) return;
+      if (!form.pickupTime) return;
       const slotHour = parsePickupHour(form.pickupTime);
-      if (Number.isFinite(slotHour) && slotHour < currentHour + PICKUP_LEAD_HOURS) {
+      if (!Number.isFinite(slotHour)) return;
+      // Outside the store's hours for that weekday (e.g. 10 AM on a Sunday).
+      if (!isPickupHourOpen(form.pickupDate, slotHour)) {
+        setForm((f) => ({ ...f, pickupTime: "" }));
+        return;
+      }
+      const { todayISO: storeToday, currentHour } = storeNow();
+      if (form.pickupDate !== storeToday) return;
+      if (slotHour < currentHour + PICKUP_LEAD_HOURS) {
         setForm((f) => ({ ...f, pickupTime: "" }));
       }
     };
@@ -701,6 +708,7 @@ const Checkout = () => {
     const interval = window.setInterval(check, 60_000);
     return () => window.clearInterval(interval);
   }, [isPickup, form.pickupDate, form.pickupTime]);
+
 
   const applyCoupon = async () => {
     const code = promoInput.trim();
