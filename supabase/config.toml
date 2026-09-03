@@ -44,3 +44,5 @@ project_id = "reqbruiygikwbtduuxpw"
     verify_jwt = false
   [functions.image-proxy]
     verify_jwt = false
+  [functions.welcome-offer-claim]
+    verify_jwt = false
