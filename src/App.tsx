@@ -12,6 +12,8 @@ import { useRealtimeStorefront } from "@/lib/woo/useRealtimeProducts";
 import CartDrawer from "@/components/cart/CartDrawer";
 import MobileTabBar from "@/components/nav/MobileTabBar";
 import SkipLink from "@/components/a11y/SkipLink";
+import WelcomeOfferPopup from "@/components/marketing/WelcomeOfferPopup";
+
 import Index from "./pages/Index.tsx";
 import RequireAdmin from "./components/admin/RequireAdmin";
 
@@ -150,6 +152,8 @@ const App = () => (
           </div>
           <CartDrawer />
           <MobileTabBar />
+          <WelcomeOfferPopup />
+
         </BrowserRouter>
         </FulfillmentProvider>
       </CartProvider>
