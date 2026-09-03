@@ -22,6 +22,9 @@ const OrderConfirmation = () => {
       clear();
       try {
         window.localStorage.removeItem("pp-checkout-form-v1");
+        // Mark this browser as a returning customer so the new-customer
+        // welcome offer never appears again here.
+        window.localStorage.setItem("pp_has_ordered_v1", "1");
       } catch {
         /* ignore */
       }
