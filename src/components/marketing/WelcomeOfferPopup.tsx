@@ -155,7 +155,7 @@ export const WelcomeOfferPopup = () => {
 
   const copyCode = async () => {
     try {
-      await navigator.clipboard.writeText(PROMO_CODE);
+      await navigator.clipboard.writeText(promoCode);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -222,7 +222,7 @@ export const WelcomeOfferPopup = () => {
                 className="mt-2 flex w-full items-center justify-between gap-2 rounded-lg border border-dashed border-sage bg-sage-soft px-3 py-2.5 text-left"
               >
                 <span className="text-[16px] font-extrabold tracking-[0.08em] text-foreground">
-                  {PROMO_CODE}
+                  {promoCode}
                 </span>
                 <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-foreground/70">
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
