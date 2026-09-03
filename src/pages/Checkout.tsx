@@ -77,9 +77,9 @@ const PICKUP_TIMES = [
 
 // Store hours by weekday (0 = Sunday). Pickup slots must start at or after
 // `open` and at least one hour before `close` so staff can hand off the order.
-// Sunday the shop doesn't open until 11a; closing matches the rest of the week.
+// Sunday the shop opens at 11a and closes at 4p.
 const STORE_HOURS: Record<number, { open: number; close: number }> = {
-  0: { open: 11, close: 19 }, // Sunday 11a–7p
+  0: { open: 11, close: 16 }, // Sunday 11a–4p
   1: { open: 10, close: 19 },
   2: { open: 10, close: 19 },
   3: { open: 10, close: 19 },
