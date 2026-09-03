@@ -1752,6 +1752,66 @@ export type Database = {
         }
         Relationships: []
       }
+      welcome_offer_attempts: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          ip_hash: string
+          outcome: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          ip_hash: string
+          outcome: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          ip_hash?: string
+          outcome?: string
+        }
+        Relationships: []
+      }
+      welcome_offer_claims: {
+        Row: {
+          code: string
+          created_at: string
+          email: string
+          expires_at: string | null
+          id: string
+          ip_hash: string | null
+          redeemed: boolean
+          updated_at: string
+          woo_coupon_id: number | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          email: string
+          expires_at?: string | null
+          id?: string
+          ip_hash?: string | null
+          redeemed?: boolean
+          updated_at?: string
+          woo_coupon_id?: number | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          email?: string
+          expires_at?: string | null
+          id?: string
+          ip_hash?: string | null
+          redeemed?: boolean
+          updated_at?: string
+          woo_coupon_id?: number | null
+        }
+        Relationships: []
+      }
       woo_categories: {
         Row: {
           ancestor_ids: number[]
