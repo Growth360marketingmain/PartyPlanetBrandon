@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  */
 
 const STORAGE_KEY = "pp_welcome_offer_v1";
-const PROMO_CODE = "WELCOME10";
+export const CUSTOMER_FLAG_KEY = "pp_has_ordered_v1";
 const MIN_SPEND = 50;
 
 type State = "hidden" | "collapsed" | "open";
@@ -23,7 +23,7 @@ const emailSchema = z
   .email({ message: "Enter a valid email address" })
   .max(255, { message: "Email must be less than 255 characters" });
 
-type Stored = { status: "claimed" | "collapsed"; email?: string };
+type Stored = { status: "claimed" | "collapsed"; email?: string; code?: string };
 
 const readStored = (): Stored | null => {
   try {
@@ -42,30 +42,79 @@ const writeStored = (value: Stored) => {
   }
 };
 
+const isKnownCustomer = () => {
+  try {
+    return window.localStorage.getItem(CUSTOMER_FLAG_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
 export const WelcomeOfferPopup = () => {
   const stored = useMemo(() => (typeof window === "undefined" ? null : readStored()), []);
   const [state, setState] = useState<State>("hidden");
   const [claimed, setClaimed] = useState(stored?.status === "claimed");
+  const [promoCode, setPromoCode] = useState<string>(stored?.code ?? "");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
 
   // Delay the first appearance so it never competes with page load.
+  // Never show it to shoppers we already know are customers.
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.location.pathname.startsWith("/checkout")) return;
-    const alreadySeen = stored != null;
-    const t = window.setTimeout(
-      () => setState(alreadySeen ? "collapsed" : "open"),
-      alreadySeen ? 400 : 6000,
-    );
-    return () => window.clearTimeout(t);
+    if (isKnownCustomer() && stored?.status !== "claimed") return;
+
+    let cancelled = false;
+    let timer = 0;
+
+    const start = () => {
+      const alreadySeen = stored != null;
+      timer = window.setTimeout(
+        () => {
+          if (!cancelled) setState(alreadySeen ? "collapsed" : "open");
+        },
+        alreadySeen ? 400 : 6000,
+      );
+    };
+
+    // Signed-in shoppers with an order history are returning customers.
+    (async () => {
+      try {
+        const { data } = await supabase.auth.getUser();
+        const userEmail = data.user?.email;
+        if (userEmail) {
+          const { data: prior } = await supabase
+            .from("orders")
+            .select("id")
+            .ilike("email", userEmail)
+            .limit(1);
+          if (prior && prior.length > 0) {
+            try {
+              window.localStorage.setItem(CUSTOMER_FLAG_KEY, "1");
+            } catch {
+              /* ignore */
+            }
+            if (stored?.status !== "claimed") return;
+          }
+        }
+      } catch {
+        /* offer stays available; the server re-checks on claim */
+      }
+      if (!cancelled) start();
+    })();
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [stored]);
 
   const collapse = () => {
     setState("collapsed");
-    writeStored({ status: claimed ? "claimed" : "collapsed" });
+    writeStored({ status: claimed ? "claimed" : "collapsed", code: promoCode || undefined });
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -77,22 +126,36 @@ export const WelcomeOfferPopup = () => {
     }
     setError(null);
     setSubmitting(true);
-    const { error: insertError } = await supabase
-      .from("email_signups")
-      .insert({ email: parsed.data.toLowerCase(), source: "welcome_popup" });
+    const normalized = parsed.data.toLowerCase();
+    const { data, error: fnError } = await supabase.functions.invoke("welcome-offer-claim", {
+      body: { email: normalized },
+    });
     setSubmitting(false);
-    // A duplicate email still means they're on the list — treat as success.
-    if (insertError && insertError.code !== "23505") {
+
+    if (fnError || !data) {
       setError("Something went wrong. Please try again.");
       return;
     }
+    if (!data.ok) {
+      setError(data.error ?? "This offer isn't available for that email.");
+      if (data.reason === "existing_customer" || data.reason === "already_used") {
+        try {
+          window.localStorage.setItem(CUSTOMER_FLAG_KEY, "1");
+        } catch {
+          /* ignore */
+        }
+      }
+      return;
+    }
+    setPromoCode(data.code);
     setClaimed(true);
-    writeStored({ status: "claimed", email: parsed.data.toLowerCase() });
+    writeStored({ status: "claimed", email: normalized, code: data.code });
   };
+
 
   const copyCode = async () => {
     try {
-      await navigator.clipboard.writeText(PROMO_CODE);
+      await navigator.clipboard.writeText(promoCode);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -159,7 +222,7 @@ export const WelcomeOfferPopup = () => {
                 className="mt-2 flex w-full items-center justify-between gap-2 rounded-lg border border-dashed border-sage bg-sage-soft px-3 py-2.5 text-left"
               >
                 <span className="text-[16px] font-extrabold tracking-[0.08em] text-foreground">
-                  {PROMO_CODE}
+                  {promoCode}
                 </span>
                 <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-foreground/70">
                   {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
