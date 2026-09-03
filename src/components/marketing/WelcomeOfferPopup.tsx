@@ -50,6 +50,22 @@ const isKnownCustomer = () => {
   }
 };
 
+/**
+ * Scheduled go-live: the offer stays completely hidden until this date.
+ * Add `?welcomeoffer=1` to any URL to preview it before launch.
+ */
+const LAUNCH_AT = new Date("2026-09-14T04:00:00Z"); // Sept 14, 2026, 12:00 AM ET
+
+const isLive = () => {
+  if (typeof window === "undefined") return false;
+  try {
+    if (new URLSearchParams(window.location.search).get("welcomeoffer") === "1") return true;
+  } catch {
+    /* ignore */
+  }
+  return Date.now() >= LAUNCH_AT.getTime();
+};
+
 export const WelcomeOfferPopup = () => {
   const stored = useMemo(() => (typeof window === "undefined" ? null : readStored()), []);
   const [state, setState] = useState<State>("hidden");
@@ -64,8 +80,10 @@ export const WelcomeOfferPopup = () => {
   // Never show it to shoppers we already know are customers.
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (!isLive()) return;
     if (window.location.pathname.startsWith("/checkout")) return;
     if (isKnownCustomer() && stored?.status !== "claimed") return;
+
 
     let cancelled = false;
     let timer = 0;
