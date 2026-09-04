@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { ArrowUpRight, Heart, Instagram, MessageCircle } from "lucide-react";
 
 // Responsive next-gen variants (AVIF/WebP/JPEG) via vite-imagetools.
-// Carousel cards are 260–360px wide, so we generate 320/480/720 for 1x/2x screens.
+// Carousel cards are 280–360px wide, so we generate 320/480/720 for 1x/2x screens.
 import arch from "@/assets/work/balloon-arch-pastel.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
 import bouquet from "@/assets/work/balloon-bouquet-gold.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
 import sage from "@/assets/work/balloon-wall-sage.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
@@ -154,45 +154,27 @@ export function WorkShowcase() {
       {/* Header */}
       <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 pt-20 md:pt-28">
         <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
-          <div className="max-w-2xl">
-            <p className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.25em] text-foreground/70">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sage opacity-70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-sage" />
-              </span>
-              Live from the studio
+          <div className="max-w-2xl space-y-3">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sage">
+              Follow the magic @{INSTAGRAM_HANDLE}
             </p>
             <h2
               id="our-work-heading"
-              className="mt-4 font-display font-light leading-[0.95] tracking-tight text-foreground"
-              style={{ fontSize: "clamp(40px, 6vw, 72px)" }}
+              className="font-display text-4xl font-extrabold tracking-tight text-foreground md:text-5xl"
             >
-              Our work, <span className="italic text-sage">in real time.</span>
+              Live from the studio
             </h2>
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-foreground/65">
-              A continuous feed of the arches, garlands, and bouquets we're
-              installing across Brandon and the Tampa bay — straight from
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="ml-1 font-semibold text-foreground underline-offset-4 hover:underline"
-              >
-                @{INSTAGRAM_HANDLE}
-              </a>
-              .
-            </p>
           </div>
 
           <a
             href={INSTAGRAM_URL}
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-foreground px-5 py-3 text-[13px] font-semibold text-background transition-colors hover:bg-sage hover:text-sage-foreground"
+            className="group inline-flex shrink-0 items-center gap-3 rounded-full bg-foreground px-6 py-3.5 text-sm font-bold text-background shadow-xl shadow-foreground/5 transition-all duration-300 hover:bg-sage hover:text-sage-foreground hover:shadow-sage/20"
           >
-            <Instagram className="h-4 w-4" />
-            Follow @{INSTAGRAM_HANDLE}
-            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <Instagram className="h-5 w-5 transition-transform duration-300 group-hover:rotate-12" />
+            <span>Follow on Instagram</span>
+            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
         </div>
       </div>
@@ -218,7 +200,7 @@ export function WorkShowcase() {
               return (
               <li
                 key={`${post.src.img.src}-${i}`}
-                className="relative w-[260px] shrink-0 sm:w-[300px] md:w-[340px] lg:w-[360px]"
+                className="relative w-[280px] shrink-0 snap-start sm:w-[300px] md:w-[340px] lg:w-[360px]"
                 aria-hidden={isClone ? true : undefined}
                 {...(isClone ? { inert: "" as unknown as undefined } : {})}
               >
@@ -228,49 +210,49 @@ export function WorkShowcase() {
                   rel="noreferrer"
                   draggable={false}
                   tabIndex={isClone ? -1 : undefined}
-                  className="group/card relative block overflow-hidden rounded-[20px] bg-card shadow-[0_2px_8px_-4px_rgba(15,23,42,0.08),0_24px_48px_-28px_rgba(15,23,42,0.35)] ring-1 ring-foreground/[0.06] transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_4px_12px_-4px_rgba(15,23,42,0.1),0_36px_60px_-28px_rgba(15,23,42,0.45)] hover:ring-foreground/[0.12]"
+                  className="group/card relative block h-[380px] overflow-hidden rounded-[2rem] bg-card shadow-card ring-1 ring-foreground/[0.06] transition-all duration-500 ease-out hover:-translate-y-2 hover:shadow-card-hover hover:ring-foreground/[0.12] md:h-[420px] md:rounded-[2.5rem]"
                 >
-                  <div className="aspect-square w-full overflow-hidden bg-foreground/5">
+                  <div className="absolute inset-0 overflow-hidden bg-foreground/5">
                     <Picture
                       source={post.src}
                       alt={post.caption}
-                      sizes="(min-width: 1024px) 360px, (min-width: 640px) 300px, 260px"
+                      sizes="(min-width: 1024px) 360px, (min-width: 640px) 300px, 280px"
                       loading="lazy"
                       decoding="async"
                       draggable={false}
                       pictureClassName="block h-full w-full"
-                      className="h-full w-full object-cover transition-transform duration-1200 ease-out group-hover/card:scale-[1.06]"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-110"
                     />
                   </div>
 
-                  {/* Post-style footer */}
-                  <div className="flex items-center justify-between gap-3 px-4 py-3.5">
-                    <div className="flex items-center gap-2 text-foreground">
-                      <Instagram className="h-4 w-4 text-foreground/70" />
-                      <span className="text-[12px] font-semibold tracking-tight">
-                        @{INSTAGRAM_HANDLE}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3 text-[12px] font-medium tabular-nums text-foreground/65">
-                      <span className="inline-flex items-center gap-1">
-                        <Heart className="h-3.5 w-3.5" />
-                        {formatCount(post.likes)}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <MessageCircle className="h-3.5 w-3.5" />
-                        {formatCount(post.comments)}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Caption overlay on hover */}
+                  {/* Gradient overlay */}
                   <div
                     aria-hidden
-                    className="pointer-events-none absolute inset-x-0 top-0 h-2/3 bg-gradient-to-b from-black/65 via-black/15 to-transparent opacity-0 transition-opacity duration-300 group-hover/card:opacity-100"
+                    className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60 transition-opacity duration-300 group-hover/card:opacity-90"
                   />
-                  <p className="pointer-events-none absolute inset-x-0 top-0 line-clamp-2 px-4 pt-4 text-[13px] font-medium leading-snug text-background opacity-0 transition-opacity duration-300 group-hover/card:opacity-100">
-                    {post.caption}
-                  </p>
+
+                  {/* Bottom content */}
+                  <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end p-6 text-background md:p-8">
+                    <div className="transform translate-y-2 transition-transform duration-300 group-hover/card:translate-y-0">
+                      <p className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] opacity-80">
+                        <Instagram className="h-3.5 w-3.5" />
+                        @{INSTAGRAM_HANDLE}
+                      </p>
+                      <p className="line-clamp-2 text-lg font-bold leading-tight md:text-xl">
+                        {post.caption}
+                      </p>
+                      <div className="mt-3 flex items-center gap-4 text-[12px] font-medium tabular-nums opacity-80">
+                        <span className="inline-flex items-center gap-1">
+                          <Heart className="h-3.5 w-3.5" />
+                          {formatCount(post.likes)}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          {formatCount(post.comments)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </a>
               </li>
               );
