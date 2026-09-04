@@ -1,0 +1,2 @@
+REVOKE EXECUTE ON FUNCTION public.enqueue_missing_product_descriptions(integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.enqueue_missing_product_descriptions(integer) TO service_role;
