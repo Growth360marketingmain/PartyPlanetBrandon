@@ -14,9 +14,11 @@ import { useEffect, useState } from "react";
  * fully skipped for reduced-motion users.
  */
 
-const COOLDOWN_KEY = "pp_hw_intro_last_run";
-const COOLDOWN_MS = 3_000;
 const TOTAL_MS = 6200;
+
+// Module-level flag: persists across in-app navigation (component remounts)
+// but resets on a real browser refresh, so the intro plays once per page load.
+let introHasPlayed = false;
 
 const EMBERS = Array.from({ length: 18 }, (_, i) => ({
   left: (i * 5.3 + (i % 4) * 7) % 96 + 2,
@@ -32,15 +34,8 @@ export default function HalloweenIntro() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // Only guard against instant double-runs (HMR / React strict remount) —
-    // otherwise it plays on every fresh page load.
-    try {
-      const last = Number(sessionStorage.getItem(COOLDOWN_KEY) || 0);
-      if (last && Date.now() - last < COOLDOWN_MS) return;
-      sessionStorage.setItem(COOLDOWN_KEY, String(Date.now()));
-    } catch {
-      /* private mode — just play */
-    }
+    if (introHasPlayed) return;
+    introHasPlayed = true;
     const start = window.setTimeout(() => setPlaying(true), 250);
     const end = window.setTimeout(() => setPlaying(false), 250 + TOTAL_MS + 300);
     return () => {
