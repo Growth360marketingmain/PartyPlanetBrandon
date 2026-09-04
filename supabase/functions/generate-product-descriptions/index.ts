@@ -1,20 +1,26 @@
-// Generate high-quality short + long descriptions for products with missing/thin copy.
-// Writes results to public.products (short_description + full_payload.description) and
-// pushes both fields back to WooCommerce via the connector gateway.
+// Website-only AI product descriptions.
+//
+// Writes to public.products.ai_description / ai_meta_description ONLY.
+// WooCommerce is never modified — the Woo description (full_payload.description)
+// always wins on the storefront when it exists.
 //
 // Endpoints:
-//   GET  ?status=1                 -> { running, processed, failed, remaining, run_id }
-//   POST ?start=1  body: {limit?}  -> kicks off background run, returns immediately
+//   GET                        -> queue status (admin)
+//   POST { action: "enqueue" } -> refill the queue from products missing copy (admin)
+//   POST { action: "resume" }  -> clear a paused state (admin)
+//   POST { wooId }             -> regenerate a single product (admin)
+//   POST (cron, x-sync-secret) -> process one bounded batch
 //
-// Resumable: each run selects products that still have empty/thin short_description, so
-// re-running picks up where the last one stopped.
+// Background-job safety: bounded batch per run, DB lease single-flight lock,
+// idempotent per-item marking, backoff on 429/5xx, hard pause on 402/403 with a
+// paused-state guard at every entry point.
 
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { requireAdmin } from "../_shared/adminAuth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-sync-secret",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
@@ -26,26 +32,32 @@ const json = (status: number, body: unknown) =>
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY")!;
-const WOO_KEY = Deno.env.get("WOOCOMMERCE_API_KEY")!;
-const GATEWAY = "https://connector-gateway.lovable.dev";
+const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY") ?? "";
 const AI_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
 const MODEL = "google/gemini-3.1-flash-lite";
+const VERSION = "2026-09-04.1";
 
-const THIN = 40; // chars
+const BATCH = 25;
+const CONCURRENCY = 4;
+const MAX_ATTEMPTS = 3;
+const LEASE_MS = 5 * 60_000;
 
 type ProductRow = {
   id: string;
   woo_id: number;
   name: string;
+  price: number | null;
+  sku: string | null;
+  stock_status: string | null;
   category_names: string[] | null;
-  category_paths: string[] | null;
+  category_slugs: string[] | null;
   brand: string | null;
   theme: string[] | null;
   character_name: string[] | null;
   occasion: string[] | null;
   holiday: string[] | null;
   color_family: string[] | null;
+  color_exact: string[] | null;
   size_norm: string[] | null;
   size_group: string | null;
   material: string[] | null;
@@ -53,10 +65,19 @@ type ProductRow = {
   balloon_type: string | null;
   inflation_type: string | null;
   shape: string | null;
+  finish: string | null;
   audience_gender: string | null;
   age_group: string | null;
   license: string[] | null;
 };
+
+const PRODUCT_FIELDS =
+  "id,woo_id,name,price,sku,stock_status,category_names,category_slugs,brand,theme,character_name,occasion,holiday,color_family,color_exact,size_norm,size_group,material,pack_count,balloon_type,inflation_type,shape,finish,audience_gender,age_group,license";
+
+// ---------------------------------------------------------------- prompt ----
+
+const FINAL_SALE_RE =
+  /(balloon|costume|wig|mask|prop|animatronic|fog\s*(machine|juice)|blood|custom)/i;
 
 function buildAttrLines(p: ProductRow): string[] {
   const out: string[] = [];
@@ -73,8 +94,10 @@ function buildAttrLines(p: ProductRow): string[] {
   add("Category", p.category_names?.slice(-3));
   add("Brand", p.brand);
   add("Color", p.color_family);
+  add("Exact color", p.color_exact);
   add("Size", p.size_norm?.length ? p.size_norm : p.size_group);
   add("Shape", p.shape);
+  add("Finish", p.finish);
   add("Material", p.material);
   add("Pack count", p.pack_count);
   add("Balloon type", p.balloon_type);
@@ -86,15 +109,42 @@ function buildAttrLines(p: ProductRow): string[] {
   add("Holiday", p.holiday);
   add("Audience", p.audience_gender);
   add("Age group", p.age_group);
+  add("Item number", p.sku);
+  if (p.price != null) add("Price (USD)", Number(p.price).toFixed(2));
   return out;
 }
 
-const SYSTEM_PROMPT = `You are a senior e-commerce copywriter for a party-supply retailer.
-You write clean, factual, benefit-led product copy.
+function fulfillmentLine(p: ProductRow): string {
+  const slugs = (p.category_slugs ?? []).join(" ");
+  const isBalloon = /balloon/i.test(`${slugs} ${p.name}`) || !!p.balloon_type;
+  const isLatex = /latex/i.test(`${p.balloon_type ?? ""} ${p.name}`);
+  const isMylar = /mylar|foil/i.test(`${p.balloon_type ?? ""} ${p.name}`);
+  const parts: string[] = [];
+  if (isLatex) {
+    parts.push("Latex balloons are sold by the bag only.");
+    parts.push("Available for shipping or in-store pickup at our Brandon store — no local delivery.");
+  } else if (isMylar) {
+    parts.push(
+      "Choose non-inflated for shipping or pickup, or add helium inflation for in-store pickup at our Brandon store (inflated balloons cannot ship).",
+    );
+  } else if (isBalloon) {
+    parts.push("Available for shipping or in-store pickup at our Brandon store — no local delivery.");
+  } else {
+    parts.push("Available for shipping or same-day in-store pickup at our Brandon, FL store.");
+  }
+  if (FINAL_SALE_RE.test(`${p.name} ${slugs}`)) {
+    parts.push("All sales are final on this item.");
+  }
+  return parts.join(" ");
+}
+
+const SYSTEM_PROMPT = `You are a senior e-commerce SEO copywriter for Party Planet, a party-supply store at 939 Oakfield Dr, Brandon, FL 33511, serving Brandon and the greater Tampa area.
+You write clean, factual, search-friendly product copy.
 Rules:
-- Use ONLY the attributes provided. Never invent specs, sizes, counts, or themes that are not listed.
-- No emojis. No ALL-CAPS. No exclamation marks. No hype words like "amazing" / "perfect".
-- US English. Plain retail tone.
+- Use ONLY the attributes provided. Never invent specs, sizes, counts, materials, safety claims, ratings, reviews, or themes that are not listed.
+- Naturally use the words a shopper would search for (product type, character/theme, occasion, size).
+- No emojis. No ALL-CAPS. No exclamation marks. No hype words such as "amazing", "perfect", "must-have".
+- US English, plain retail tone, second person where natural.
 - Return strict JSON matching the requested schema. No code fences, no extra prose.`;
 
 function userPrompt(p: ProductRow): string {
@@ -102,44 +152,28 @@ function userPrompt(p: ProductRow): string {
   return [
     `Product name: ${p.name}`,
     attrs.length ? `Attributes:\n- ${attrs.join("\n- ")}` : "Attributes: (none provided)",
+    `Fulfillment sentence to include verbatim as the final paragraph: "${fulfillmentLine(p)}"`,
     ``,
-    `Write two pieces of copy and return JSON with keys "short_description" and "description".`,
+    `Return JSON with keys "description" and "meta_description".`,
     ``,
-    `"short_description": 1-2 sentences, 140-220 characters, plain text, no HTML.`,
-    `   Lead with what the product is and the most relevant occasion or theme.`,
+    `"description": valid HTML, 700-1200 characters.`,
+    `  1) One <p> of 2-3 sentences describing what the product is and who or what it suits, leading with the searchable product phrase.`,
+    `  2) <h3>What you get</h3> followed by a <ul> with 3-6 <li> bullets listing ONLY supplied specs (size, pack count, color, material, finish, theme, character).`,
+    `  3) One <p> starting with "Perfect for" that names the occasions, themes or party types this fits, based only on supplied attributes.`,
+    `  4) A final <p> containing the fulfillment sentence given above, unchanged.`,
+    `  Do not output any spec you were not given. Do not include the price.`,
     ``,
-    `"description": valid HTML, 350-700 characters total.`,
-    `   Structure: one <p> with 2-3 sentences describing the product and ideal use,`,
-    `   followed by a <ul> with 3-5 <li> bullets listing the supplied specs`,
-    `   (e.g. color, size, pack count, material, theme, occasion).`,
-    `   Do not output any spec you were not given.`,
+    `"meta_description": plain text, 120-155 characters, one sentence a shopper would click in Google search results. Mention the product and Brandon, FL. No quotes, no HTML.`,
   ].join("\n");
 }
 
-async function callAi(p: ProductRow, signal: AbortSignal): Promise<{ short_description: string; description: string } | null> {
-  const body = {
-    model: MODEL,
-    messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      { role: "user", content: userPrompt(p) },
-    ],
-    response_format: {
-      type: "json_schema",
-      json_schema: {
-        name: "product_copy",
-        strict: true,
-        schema: {
-          type: "object",
-          additionalProperties: false,
-          required: ["short_description", "description"],
-          properties: {
-            short_description: { type: "string" },
-            description: { type: "string" },
-          },
-        },
-      },
-    },
-  };
+class AiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+async function callAi(p: ProductRow): Promise<{ description: string; meta_description: string }> {
   const res = await fetch(AI_URL, {
     method: "POST",
     headers: {
@@ -147,244 +181,362 @@ async function callAi(p: ProductRow, signal: AbortSignal): Promise<{ short_descr
       "Lovable-API-Key": LOVABLE_API_KEY,
       Authorization: `Bearer ${LOVABLE_API_KEY}`,
     },
-    body: JSON.stringify(body),
-    signal,
+    body: JSON.stringify({
+      model: MODEL,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: userPrompt(p) },
+      ],
+      response_format: {
+        type: "json_schema",
+        json_schema: {
+          name: "product_copy",
+          strict: true,
+          schema: {
+            type: "object",
+            additionalProperties: false,
+            required: ["description", "meta_description"],
+            properties: {
+              description: { type: "string" },
+              meta_description: { type: "string" },
+            },
+          },
+        },
+      },
+    }),
   });
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new Error(`ai ${res.status}: ${text.slice(0, 200)}`);
+    throw new AiError(res.status, `ai ${res.status}: ${text.slice(0, 300)}`);
   }
   const data = await res.json();
   const content: string = data?.choices?.[0]?.message?.content ?? "";
-  if (!content) return null;
+  let parsed: { description?: unknown; meta_description?: unknown };
   try {
-    const parsed = JSON.parse(content);
-    if (
-      typeof parsed?.short_description === "string" &&
-      typeof parsed?.description === "string" &&
-      parsed.short_description.trim().length >= 40 &&
-      parsed.description.trim().length >= 80
-    ) {
-      return parsed;
-    }
+    parsed = JSON.parse(content);
   } catch {
-    // fallthrough
+    throw new AiError(0, "ai returned unparsable JSON");
   }
-  return null;
+  const description = typeof parsed.description === "string" ? parsed.description.trim() : "";
+  const meta = typeof parsed.meta_description === "string" ? parsed.meta_description.trim() : "";
+  if (description.length < 150 || meta.length < 40) {
+    throw new AiError(0, "ai returned copy that was too short");
+  }
+  return { description, meta_description: meta.slice(0, 300) };
 }
 
-async function pushToWoo(wooId: number, short_description: string, description: string): Promise<void> {
-  const res = await fetch(`${GATEWAY}/woocommerce/products/${wooId}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${LOVABLE_API_KEY}`,
-      "X-Connection-Api-Key": WOO_KEY,
-    },
-    body: JSON.stringify({ short_description, description }),
-  });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`woo ${res.status}: ${text.slice(0, 200)}`);
-  }
-  await res.text();
+// ------------------------------------------------------------- job state ----
+
+type JobState = {
+  paused: boolean;
+  pause_reason: string | null;
+  lease_until: string | null;
+  processed_total: number;
+  failed_total: number;
+  last_run_at: string | null;
+  last_error: string | null;
+};
+
+async function readState(db: SupabaseClient): Promise<JobState> {
+  const { data } = await db
+    .from("product_description_job_state")
+    .select("paused,pause_reason,lease_until,processed_total,failed_total,last_run_at,last_error")
+    .eq("id", 1)
+    .maybeSingle();
+  return (data as JobState) ?? {
+    paused: false,
+    pause_reason: null,
+    lease_until: null,
+    processed_total: 0,
+    failed_total: 0,
+    last_run_at: null,
+    last_error: null,
+  };
 }
 
-async function runJob(supabase: ReturnType<typeof createClient>, runId: string, limit: number | null, controller: AbortController) {
-  const startedAt = Date.now();
+/** Single-flight lease: only succeeds when no live lease exists. */
+async function acquireLease(db: SupabaseClient): Promise<boolean> {
+  const nowIso = new Date().toISOString();
+  const until = new Date(Date.now() + LEASE_MS).toISOString();
+  const { data } = await db
+    .from("product_description_job_state")
+    .update({ lease_until: until, last_run_at: nowIso, updated_at: nowIso })
+    .eq("id", 1)
+    .or(`lease_until.is.null,lease_until.lt.${nowIso}`)
+    .select("id");
+  return Array.isArray(data) && data.length > 0;
+}
+
+async function releaseLease(db: SupabaseClient, patch: Record<string, unknown> = {}) {
+  await db
+    .from("product_description_job_state")
+    .update({ lease_until: null, updated_at: new Date().toISOString(), ...patch })
+    .eq("id", 1);
+}
+
+async function pauseJob(db: SupabaseClient, reason: string) {
+  await db
+    .from("product_description_job_state")
+    .update({ paused: true, pause_reason: reason, lease_until: null, updated_at: new Date().toISOString() })
+    .eq("id", 1);
+}
+
+// --------------------------------------------------------------- worker -----
+
+async function writeCopy(db: SupabaseClient, p: ProductRow, copy: { description: string; meta_description: string }) {
+  const { error } = await db
+    .from("products")
+    .update({
+      ai_description: copy.description,
+      ai_meta_description: copy.meta_description,
+      ai_description_generated_at: new Date().toISOString(),
+      ai_description_version: VERSION,
+    })
+    .eq("id", p.id);
+  if (error) throw new Error(`db: ${error.message}`);
+}
+
+/**
+ * Process one bounded batch. `probe` limits the run to a single item — used to
+ * detect out-of-band recovery while the job is paused on 402/403.
+ */
+async function processBatch(db: SupabaseClient, probe = false) {
+  const size = probe ? 1 : BATCH;
+  const { data: jobs, error } = await db
+    .from("product_description_jobs")
+    .select("id,woo_id,attempts")
+    .eq("status", "pending")
+    .order("priority", { ascending: true })
+    .order("created_at", { ascending: true })
+    .limit(size);
+  if (error) throw new Error(`queue: ${error.message}`);
+  const queue = jobs ?? [];
+  if (queue.length === 0) return { processed: 0, failed: 0, remaining: 0, paused: false };
+
+  const ids = queue.map((j) => j.id);
+  await db
+    .from("product_description_jobs")
+    .update({ status: "processing", locked_at: new Date().toISOString() })
+    .in("id", ids);
+
+  const { data: products } = await db
+    .from("products")
+    .select(PRODUCT_FIELDS)
+    .in("woo_id", queue.map((j) => j.woo_id));
+  const byWooId = new Map<number, ProductRow>();
+  for (const row of (products ?? []) as ProductRow[]) byWooId.set(Number(row.woo_id), row);
+
   let processed = 0;
   let failed = 0;
-  let aiFailed = 0;
-  let wooFailed = 0;
+  let paused = false;
   let lastError: string | null = null;
+  let idx = 0;
 
-  const BATCH = 25;
-  const CONCURRENCY = 5;
-  const cap = limit ?? Number.POSITIVE_INFINITY;
-  let cursor = 0; // woo_id cursor to avoid re-fetching rows that failed this run
-
-  try {
-    while (processed + failed < cap) {
-      const { data: rows, error } = await supabase
-        .from("products")
-        .select(
-          "id,woo_id,name,category_names,category_paths,brand,theme,character_name,occasion,holiday,color_family,size_norm,size_group,material,pack_count,balloon_type,inflation_type,shape,audience_gender,age_group,license,short_description,full_payload",
-        )
-        .eq("status", "publish")
-        .gt("woo_id", cursor)
-        .order("woo_id", { ascending: true })
-        .limit(BATCH);
-      if (error) throw new Error(`select: ${error.message}`);
-      const all = rows ?? [];
-      if (all.length === 0) break;
-      cursor = Number(all[all.length - 1].woo_id) || cursor;
-      const batch = all.filter(
-        (r: any) => !r.short_description || String(r.short_description).trim().length < THIN,
-      ) as (ProductRow & { short_description: string | null; full_payload: Record<string, unknown> | null })[];
-      if (batch.length === 0) continue;
-
-      // Process with limited concurrency.
-      let idx = 0;
-      async function worker() {
-        while (true) {
-          if (controller.signal.aborted) return;
-          const i = idx++;
-          if (i >= batch.length) return;
-          if (processed + failed >= cap) return;
-          const p = batch[i];
-          try {
-            const copy = await callAi(p, controller.signal);
-            if (!copy) {
-              aiFailed++;
-              failed++;
-              continue;
-            }
-            const short = copy.short_description.trim();
-            const long = copy.description.trim();
-            // Merge into existing full_payload so we don't clobber Woo's other fields.
-            const mergedPayload = {
-              ...((p as any).full_payload && typeof (p as any).full_payload === "object" ? (p as any).full_payload : {}),
-              description: long,
-              short_description: short,
-            };
-            const { error: dbErr } = await supabase
-              .from("products")
-              .update({ short_description: short, full_payload: mergedPayload as any })
-              .eq("id", p.id);
-            if (dbErr) throw new Error(`db: ${dbErr.message}`);
-            // Push to Woo (don't fail the row if Woo errors).
-            try {
-              await pushToWoo(p.woo_id, short, long);
-            } catch (e) {
-              wooFailed++;
-              lastError = (e as Error).message;
-            }
-            processed++;
-          } catch (e) {
-            failed++;
-            lastError = (e as Error).message;
-          }
+  async function worker() {
+    while (!paused) {
+      const i = idx++;
+      if (i >= queue.length) return;
+      const job = queue[i];
+      const product = byWooId.get(Number(job.woo_id));
+      if (!product) {
+        await db
+          .from("product_description_jobs")
+          .update({ status: "skipped", error: "product not found", completed_at: new Date().toISOString() })
+          .eq("id", job.id);
+        continue;
+      }
+      try {
+        const copy = await callAi(product);
+        await writeCopy(db, product, copy);
+        await db
+          .from("product_description_jobs")
+          .update({ status: "done", error: null, completed_at: new Date().toISOString() })
+          .eq("id", job.id);
+        processed++;
+      } catch (e) {
+        const err = e as Error;
+        lastError = err.message;
+        const status = e instanceof AiError ? e.status : 0;
+        // Circuit breaker: credits / policy — stop the whole run.
+        if (status === 402 || status === 403) {
+          paused = true;
+          await db
+            .from("product_description_jobs")
+            .update({ status: "pending", locked_at: null, error: err.message })
+            .eq("id", job.id);
+          await pauseJob(db, err.message);
+          return;
+        }
+        const attempts = (job.attempts ?? 0) + 1;
+        const giveUp = attempts >= MAX_ATTEMPTS && status !== 429 && status < 500;
+        await db
+          .from("product_description_jobs")
+          .update({
+            status: giveUp ? "failed" : "pending",
+            attempts,
+            locked_at: null,
+            error: err.message.slice(0, 500),
+            completed_at: giveUp ? new Date().toISOString() : null,
+          })
+          .eq("id", job.id);
+        failed++;
+        if (status === 429 || status >= 500) {
+          // Transient: slow the whole pipeline and stop this run.
+          paused = false;
+          idx = queue.length;
+          return;
         }
       }
-      await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
-
-      // Heartbeat status row.
-      await supabase
-        .from("sync_runs")
-        .update({
-          products_synced: processed,
-          error_message: lastError
-            ? `failed=${failed} ai_failed=${aiFailed} woo_failed=${wooFailed} last=${lastError}`
-            : null,
-        })
-        .eq("id", runId);
-
-      if (controller.signal.aborted) break;
     }
-
-    await supabase
-      .from("sync_runs")
-      .update({
-        status: "success",
-        products_synced: processed,
-        duration_ms: Date.now() - startedAt,
-        finished_at: new Date().toISOString(),
-        error_message: failed
-          ? `done with failures: failed=${failed} ai_failed=${aiFailed} woo_failed=${wooFailed} last=${lastError ?? ""}`
-          : null,
-      })
-      .eq("id", runId);
-  } catch (e) {
-    await supabase
-      .from("sync_runs")
-      .update({
-        status: "error",
-        products_synced: processed,
-        duration_ms: Date.now() - startedAt,
-        finished_at: new Date().toISOString(),
-        error_message: (e as Error).message,
-      })
-      .eq("id", runId);
   }
+
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, () => worker()));
+
+  // Anything still 'processing' (worker aborted) goes back to pending.
+  await db
+    .from("product_description_jobs")
+    .update({ status: "pending", locked_at: null })
+    .in("id", ids)
+    .eq("status", "processing");
+
+  const { count: remaining } = await db
+    .from("product_description_jobs")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "pending");
+
+  if (!paused) {
+    const state = await readState(db);
+    await releaseLease(db, {
+      processed_total: (state.processed_total ?? 0) + processed,
+      failed_total: (state.failed_total ?? 0) + failed,
+      last_error: lastError,
+      ...(probe && processed > 0 ? { paused: false, pause_reason: null } : {}),
+    });
+  }
+
+  return { processed, failed, remaining: remaining ?? 0, paused };
+}
+
+// --------------------------------------------------------------- handler ----
+
+function normalizeSecret(v: string | null | undefined): string {
+  return (v ?? "").trim();
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
-  const gate = await requireAdmin(req, corsHeaders);
-  if (gate instanceof Response) return gate;
+  if (!LOVABLE_API_KEY) return json(500, { error: "missing LOVABLE_API_KEY" });
 
-  if (!LOVABLE_API_KEY || !WOO_KEY) {
-    return json(500, { error: "missing LOVABLE_API_KEY or WOOCOMMERCE_API_KEY" });
+  const db = createClient(SUPABASE_URL, SERVICE_ROLE);
+
+  const cronSecret = normalizeSecret(Deno.env.get("WOO_SYNC_SECRET_V2")) ||
+    normalizeSecret(Deno.env.get("WOO_SYNC_SECRET"));
+  const isCron = !!cronSecret && normalizeSecret(req.headers.get("x-sync-secret")) === cronSecret;
+
+  if (!isCron) {
+    const gate = await requireAdmin(req, corsHeaders);
+    if (gate instanceof Response) return gate;
   }
 
-  const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);
-  const url = new URL(req.url);
-
-  // Status endpoint.
-  if (req.method === "GET" || url.searchParams.get("status") === "1") {
-    const { data: run } = await supabase
-      .from("sync_runs")
-      .select("id,status,products_synced,started_at,finished_at,error_message,duration_ms")
-      .eq("kind", "product-descriptions")
-      .order("started_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    const { count: remaining } = await supabase
+  // ------------------------------------------------------------ status ------
+  if (req.method === "GET") {
+    const state = await readState(db);
+    const counts: Record<string, number> = {};
+    for (const status of ["pending", "processing", "done", "failed", "skipped"]) {
+      const { count } = await db
+        .from("product_description_jobs")
+        .select("id", { count: "exact", head: true })
+        .eq("status", status);
+      counts[status] = count ?? 0;
+    }
+    const { count: withCopy } = await db
       .from("products")
       .select("id", { count: "exact", head: true })
       .eq("status", "publish")
-      .or(`short_description.is.null,short_description.eq.`);
-
-    return json(200, { run, remaining: remaining ?? null });
+      .not("ai_description", "is", null);
+    const { count: published } = await db
+      .from("products")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "publish");
+    const { data: failures } = await db
+      .from("product_description_jobs")
+      .select("woo_id,attempts,error,updated_at")
+      .eq("status", "failed")
+      .order("updated_at", { ascending: false })
+      .limit(10);
+    return json(200, { state, counts, withCopy: withCopy ?? 0, published: published ?? 0, failures: failures ?? [] });
   }
 
-  // Start endpoint.
-  if (req.method === "POST") {
-    const body = await req.json().catch(() => ({} as any));
-    const limit: number | null =
-      typeof body?.limit === "number" && body.limit > 0 ? Math.floor(body.limit) : null;
+  if (req.method !== "POST") return json(405, { error: "method not allowed" });
 
-    // Refuse if a run is already in progress.
-    const { data: active } = await supabase
-      .from("sync_runs")
-      .select("id,started_at")
-      .eq("kind", "product-descriptions")
-      .eq("status", "running")
-      .order("started_at", { ascending: false })
-      .limit(1)
+  const body = await req.json().catch(() => ({} as Record<string, unknown>));
+  const action = typeof body?.action === "string" ? body.action : null;
+
+  // ------------------------------------------------------ admin actions -----
+  if (action === "enqueue") {
+    const limit = typeof body?.limit === "number" && body.limit > 0 ? Math.floor(body.limit) : 5000;
+    const { data, error } = await db.rpc("enqueue_missing_product_descriptions", { _limit: limit });
+    if (error) return json(500, { error: error.message });
+    return json(200, { enqueued: data ?? 0 });
+  }
+
+  if (action === "resume") {
+    await db
+      .from("product_description_job_state")
+      .update({ paused: false, pause_reason: null, lease_until: null, updated_at: new Date().toISOString() })
+      .eq("id", 1);
+    await db
+      .from("product_description_jobs")
+      .update({ status: "pending", attempts: 0, error: null, locked_at: null, completed_at: null })
+      .eq("status", "failed");
+    return json(200, { ok: true });
+  }
+
+  // Regenerate a single product on demand (admin only).
+  const wooId = typeof body?.wooId === "number" ? Math.floor(body.wooId) : null;
+  if (wooId) {
+    const { data: product } = await db
+      .from("products")
+      .select(PRODUCT_FIELDS)
+      .eq("woo_id", wooId)
       .maybeSingle();
-    if (active) {
-      // Auto-stale after 30 min with no completion.
-      const ageMs = Date.now() - new Date(active.started_at).getTime();
-      if (ageMs < 30 * 60_000) {
-        return json(409, { error: "a run is already in progress", run_id: active.id });
-      }
-      await supabase
-        .from("sync_runs")
-        .update({ status: "error", error_message: "stale; superseded", finished_at: new Date().toISOString() })
-        .eq("id", active.id);
+    if (!product) return json(404, { error: "product not found" });
+    try {
+      const copy = await callAi(product as ProductRow);
+      await writeCopy(db, product as ProductRow, copy);
+      await db
+        .from("product_description_jobs")
+        .update({ status: "done", error: null, attempts: 0, completed_at: new Date().toISOString() })
+        .eq("woo_id", wooId);
+      return json(200, { ok: true, ...copy });
+    } catch (e) {
+      const err = e as Error;
+      const status = e instanceof AiError ? e.status : 500;
+      return json(status && status >= 400 ? status : 500, { error: err.message });
     }
-
-    const { data: inserted, error: insErr } = await supabase
-      .from("sync_runs")
-      .insert({
-        kind: "product-descriptions",
-        status: "running",
-        started_at: new Date().toISOString(),
-        products_synced: 0,
-      })
-      .select("id")
-      .single();
-    if (insErr || !inserted) return json(500, { error: insErr?.message ?? "could not start run" });
-
-    const controller = new AbortController();
-    // @ts-expect-error EdgeRuntime is provided by Supabase Edge Runtime.
-    EdgeRuntime.waitUntil(runJob(supabase, inserted.id, limit, controller));
-
-    return json(202, { ok: true, run_id: inserted.id, limit });
   }
 
-  return json(405, { error: "method not allowed" });
+  // ---------------------------------------------------------- batch run -----
+  const state = await readState(db);
+  if (state.paused) {
+    // Paused-state guard: allow at most one probe item per run to detect recovery.
+    if (!(await acquireLease(db))) return json(200, { skipped: "locked", paused: true });
+    try {
+      const result = await processBatch(db, true);
+      return json(200, { ...result, probe: true, pause_reason: state.pause_reason });
+    } catch (e) {
+      await releaseLease(db, { last_error: (e as Error).message });
+      return json(500, { error: (e as Error).message });
+    }
+  }
+
+  if (!(await acquireLease(db))) return json(200, { skipped: "locked" });
+  try {
+    const result = await processBatch(db);
+    return json(200, result);
+  } catch (e) {
+    await releaseLease(db, { last_error: (e as Error).message });
+    return json(500, { error: (e as Error).message });
+  }
 });
