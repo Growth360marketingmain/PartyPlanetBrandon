@@ -21,6 +21,8 @@ type Props = {
   shuffle?: boolean;
   /** How many cards to show (defaults to perPage). */
   displayCount?: number;
+  /** If provided, only products whose name contains one of these terms (case-insensitive) are shown. */
+  nameIncludes?: string[];
 };
 
 /**
