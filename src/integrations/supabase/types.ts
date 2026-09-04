@@ -1101,6 +1101,87 @@ export type Database = {
         }
         Relationships: []
       }
+      product_description_job_state: {
+        Row: {
+          failed_total: number
+          id: number
+          last_error: string | null
+          last_run_at: string | null
+          lease_owner: string | null
+          lease_until: string | null
+          pause_reason: string | null
+          paused: boolean
+          processed_total: number
+          updated_at: string
+        }
+        Insert: {
+          failed_total?: number
+          id?: number
+          last_error?: string | null
+          last_run_at?: string | null
+          lease_owner?: string | null
+          lease_until?: string | null
+          pause_reason?: string | null
+          paused?: boolean
+          processed_total?: number
+          updated_at?: string
+        }
+        Update: {
+          failed_total?: number
+          id?: number
+          last_error?: string | null
+          last_run_at?: string | null
+          lease_owner?: string | null
+          lease_until?: string | null
+          pause_reason?: string | null
+          paused?: boolean
+          processed_total?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      product_description_jobs: {
+        Row: {
+          attempts: number
+          completed_at: string | null
+          created_at: string
+          error: string | null
+          id: string
+          locked_at: string | null
+          priority: number
+          product_id: string | null
+          status: string
+          updated_at: string
+          woo_id: number
+        }
+        Insert: {
+          attempts?: number
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          locked_at?: string | null
+          priority?: number
+          product_id?: string | null
+          status?: string
+          updated_at?: string
+          woo_id: number
+        }
+        Update: {
+          attempts?: number
+          completed_at?: string | null
+          created_at?: string
+          error?: string | null
+          id?: string
+          locked_at?: string | null
+          priority?: number
+          product_id?: string | null
+          status?: string
+          updated_at?: string
+          woo_id?: number
+        }
+        Relationships: []
+      }
       product_variations: {
         Row: {
           attributes: Json
@@ -1191,6 +1272,10 @@ export type Database = {
       products: {
         Row: {
           age_group: string | null
+          ai_description: string | null
+          ai_description_generated_at: string | null
+          ai_description_version: string | null
+          ai_meta_description: string | null
           attribute_sources: Json
           audience_gender: string | null
           backorders: string | null
@@ -1260,6 +1345,10 @@ export type Database = {
         }
         Insert: {
           age_group?: string | null
+          ai_description?: string | null
+          ai_description_generated_at?: string | null
+          ai_description_version?: string | null
+          ai_meta_description?: string | null
           attribute_sources?: Json
           audience_gender?: string | null
           backorders?: string | null
@@ -1329,6 +1418,10 @@ export type Database = {
         }
         Update: {
           age_group?: string | null
+          ai_description?: string | null
+          ai_description_generated_at?: string | null
+          ai_description_version?: string | null
+          ai_meta_description?: string | null
           attribute_sources?: Json
           audience_gender?: string | null
           backorders?: string | null
@@ -2055,6 +2148,10 @@ export type Database = {
         Returns: {
           updated_rows: number
         }[]
+      }
+      enqueue_missing_product_descriptions: {
+        Args: { _limit?: number }
+        Returns: number
       }
       log_unmapped: {
         Args: {
