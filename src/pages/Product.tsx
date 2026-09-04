@@ -573,9 +573,12 @@ const Product = () => {
   )
     .replace(/\s+/g, " ")
     .trim();
-  const seoDescription = seoRawDescription
-    ? `${seoRawDescription.slice(0, 155).trim()}${seoRawDescription.length > 155 ? "…" : ""}`
-    : `Shop ${product.name} at Party Planet Brandon in Brandon, FL. Party supplies, balloons and decor with in-store pickup, local delivery, and shipping.`;
+  const seoMeta = String((product as any).metaDescription || "").replace(/\s+/g, " ").trim();
+  const seoDescription = seoMeta
+    ? seoMeta.slice(0, 160).trim()
+    : seoRawDescription
+      ? `${seoRawDescription.slice(0, 155).trim()}${seoRawDescription.length > 155 ? "…" : ""}`
+      : `Shop ${product.name} at Party Planet Brandon in Brandon, FL. Party supplies, balloons and decor with in-store pickup, local delivery, and shipping.`;
   const seoTitle = `${product.name} | ${product.categoryLabel} | Party Planet Brandon`;
   const seoImage = (product.images ?? [])[0] ?? null;
   const seoPriceValidUntil = new Date(Date.now() + 1000 * 60 * 60 * 24 * 180)
