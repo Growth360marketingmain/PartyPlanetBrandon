@@ -21,6 +21,11 @@ const Index = () => {
 
   return (
     <div className="min-h-dvh w-full bg-background">
+      <SEO
+        title="Halloween Animatronics, Costumes & Balloons | Party Planet Brandon FL"
+        description="Shop Halloween animatronics, animated props, costumes, masks and balloon decor at Party Planet in Brandon, FL. In-store pickup, local delivery and nationwide shipping."
+        path="/"
+      />
       <Header />
       {halloween.active && (
         <Suspense fallback={null}>
