@@ -100,7 +100,7 @@ const Hero = () => {
   return (
     <section aria-labelledby={headingId} className="w-full bg-background">
       <h1 id={headingId} className="sr-only">
-        Party Planet Brandon — Party Supplies &amp; Custom Balloon Decor in Brandon, FL
+        Halloween Animatronics, Costumes &amp; Balloons at Party Planet Brandon, FL
       </h1>
 
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
