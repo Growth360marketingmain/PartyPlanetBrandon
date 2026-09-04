@@ -39,6 +39,10 @@ const FAQs = lazy(() => import("./pages/FAQs.tsx"));
 const Auth = lazy(() => import("./pages/Auth.tsx"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent.tsx"));
 const HowToMakeBalloonBouquets = lazy(() => import("./pages/guides/HowToMakeBalloonBouquets.tsx"));
+const BalloonBouquetsTampa = lazy(() => import("./pages/landing/BalloonBouquetsTampa.tsx"));
+const HeliumBalloonFilling = lazy(() => import("./pages/landing/HeliumBalloonFilling.tsx"));
+const BalloonDecor = lazy(() => import("./pages/landing/BalloonDecor.tsx"));
+
 const AdminAudit = lazy(() => import("./pages/admin/Audit.tsx"));
 const AdminWooAudit = lazy(() => import("./pages/admin/WooAudit.tsx"));
 const AdminDebug = lazy(() => import("./pages/admin/Debug.tsx"));
