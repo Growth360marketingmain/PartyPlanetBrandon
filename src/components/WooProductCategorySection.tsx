@@ -40,6 +40,7 @@ const WooProductCategorySection = ({
   sort = "featured",
   shuffle = false,
   displayCount,
+  nameIncludes,
 }: Props) => {
   const editorialList = editorial ? EDITORIAL_TO_WOO[editorial as EditorialSlug] : undefined;
   const { rows: products, loading, error } = useDbProducts({
@@ -54,6 +55,11 @@ const WooProductCategorySection = ({
     () =>
       (shuffle ? [...products].sort(() => Math.random() - 0.5) : products)
         .filter((p) => !!p.main_image_url)
+        .filter((p) => {
+          if (!nameIncludes || nameIncludes.length === 0) return true;
+          const name = p.name.toLowerCase();
+          return nameIncludes.some((term) => name.includes(term.toLowerCase()));
+        })
         .slice(0, displayCount ?? perPage)
         .map((p) => {
         const sale = p.sale_price && Number(p.sale_price) > 0 ? Number(p.sale_price) : null;
@@ -66,7 +72,7 @@ const WooProductCategorySection = ({
           href: `/product/${p.slug}`,
         };
       }),
-    [products, shuffle, displayCount, perPage],
+    [products, shuffle, displayCount, perPage, nameIncludes],
   );
 
   if (loading && items.length === 0) {
