@@ -218,10 +218,12 @@ export function detailRowToProduct(r: DbProductDetail): Product {
       virtualOptions: opts,
       shortDescription,
       description,
+      descriptionHtml,
+      metaDescription,
       sizes: opts.map((o) => o.optionLabel),
     };
   }
-  return { ...base, shortDescription, description };
+  return { ...base, shortDescription, description, descriptionHtml, metaDescription };
 }
 
 /** Convert WooCommerce description HTML into readable plain text. */
