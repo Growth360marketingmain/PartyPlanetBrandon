@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import Header from "@/components/Header";
+import SEO from "@/components/SEO";
 import Hero from "@/components/Hero";
 import PopularCategories from "@/components/PopularCategories";
 import Footer from "@/components/Footer";
