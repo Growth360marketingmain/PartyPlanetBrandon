@@ -647,8 +647,11 @@ Deno.serve(async (req) => {
 
   // Authorization: admins only OR cron secret header
   const cronSecret = normalizeSecret(Deno.env.get("WOO_SYNC_SECRET"));
+  const cronSecretV2 = normalizeSecret(Deno.env.get("WOO_SYNC_SECRET_V2"));
   const requestSyncSecret = normalizeSecret(req.headers.get("x-sync-secret"));
-  const isCron = !!cronSecret && requestSyncSecret === cronSecret;
+  const isCron = !!requestSyncSecret &&
+    ((!!cronSecret && requestSyncSecret === cronSecret) ||
+      (!!cronSecretV2 && requestSyncSecret === cronSecretV2));
   let triggeredBy: string | null = null;
   // Allow service-role bearer (used by pg_cron / internal triggers)
   const authHeaderRaw = req.headers.get("Authorization") ?? "";

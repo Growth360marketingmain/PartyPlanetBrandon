@@ -77,11 +77,14 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const cronSecret = normalizeSecret(Deno.env.get("WOO_SYNC_SECRET"));
+  const cronSecretV2 = normalizeSecret(Deno.env.get("WOO_SYNC_SECRET_V2"));
   const requestSecret = normalizeSecret(req.headers.get("x-sync-secret"));
   // Auth gate: internal sync secret, a service_role JWT (cron/worker), or a
   // signed-in admin user. A bare anon-key Authorization header is NOT enough —
   // otherwise any visitor could trigger/reset full catalog syncs.
-  const isCronSecret = !!cronSecret && requestSecret === cronSecret;
+  const isCronSecret = !!requestSecret &&
+    ((!!cronSecret && requestSecret === cronSecret) ||
+      (!!cronSecretV2 && requestSecret === cronSecretV2));
   if (!isCronSecret) {
     const authHeader = req.headers.get("Authorization") ?? "";
     if (!authHeader.startsWith("Bearer ")) {
@@ -108,7 +111,7 @@ Deno.serve(async (req) => {
     const qs = new URLSearchParams(params).toString();
     const res = await fetch(`${wooSyncUrl}?${qs}`, {
       method: "POST",
-      headers: { "x-sync-secret": cronSecret },
+      headers: { "x-sync-secret": cronSecretV2 || cronSecret },
     });
     const text = await res.text();
     let body: any;
