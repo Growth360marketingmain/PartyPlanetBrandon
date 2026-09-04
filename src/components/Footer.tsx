@@ -35,7 +35,11 @@ const HELP: LinkItem[] = [
   { label: "Returns & Refunds", href: "/returns" },
   { label: "FAQs", href: "/faqs" },
   { label: "About", href: "/about" },
+  { label: "Balloon Bouquets in Tampa", href: "/balloon-bouquets-tampa" },
+  { label: "Helium Balloon Filling", href: "/helium-balloon-filling-brandon" },
+  { label: "Balloon Arches & Decor", href: "/balloon-decor-arches-columns" },
 ];
+
 
 const SOCIALS = [
   { Icon: Facebook, label: "Facebook", href: "https://www.facebook.com/partyplanetbrandon/" },

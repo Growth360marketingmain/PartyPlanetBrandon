@@ -34,6 +34,10 @@ const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/balloon-menu", changefreq: "monthly", priority: "0.7" },
   { path: "/color-chart", changefreq: "yearly", priority: "0.4" },
   { path: "/guides/how-to-make-balloon-bouquets", changefreq: "monthly", priority: "0.6" },
+  { path: "/balloon-bouquets-tampa", changefreq: "monthly", priority: "0.8" },
+  { path: "/helium-balloon-filling-brandon", changefreq: "monthly", priority: "0.8" },
+  { path: "/balloon-decor-arches-columns", changefreq: "monthly", priority: "0.8" },
+
   { path: "/unsubscribe", changefreq: "yearly", priority: "0.1" },
 ];
 
