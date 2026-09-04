@@ -62,7 +62,7 @@ const BalloonBouquetsTampa = () => {
               { "@type": "City", name: "Riverview" },
               { "@type": "City", name: "Valrico" },
               { "@type": "City", name: "Lithia" },
-appended
+{ "@type": "City", name: "Seffner" },
             ],
             url: "https://partyplanetbrandon.com/balloon-bouquets-tampa",
           },
