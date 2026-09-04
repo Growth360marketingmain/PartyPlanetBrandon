@@ -65,7 +65,7 @@ const Skeleton = () => (
 // ─── Component ────────────────────────────────────────────────────────────────
 
 const RecommendedProducts = () => {
-  // Pull Halloween animatronics products for the Recommended Products row.
+  // Pull Halloween animatronics products for the Featured Products row.
   const { rows, loading } = useDbProducts({
     category: "halloween-animatronics",
     includeChildren: true,
@@ -87,12 +87,12 @@ const RecommendedProducts = () => {
       <div className="mx-auto w-full max-w-[1280px] px-4 py-16 sm:px-6 sm:py-20 md:px-8 md:py-24">
 
         <div className="mb-8 flex flex-col items-start gap-3 sm:mb-10">
-          <span className="eyebrow text-foreground/70">Hand-picked for you</span>
+          <span className="eyebrow text-foreground/70">Shop animatronics</span>
           <h2
             id="recommended-products-heading"
             className="font-display text-[28px] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground sm:text-[36px] md:text-[44px]"
           >
-            Recommended Products
+            Featured Products
           </h2>
         </div>
 
