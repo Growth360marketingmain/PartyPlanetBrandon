@@ -40,11 +40,12 @@ const Index = () => {
         <PopularCategories />
         <Suspense fallback={<SectionFallback />}>
           <WooProductCategorySection
-            title="Animatronics & Props"
+            title="Animatronics"
             category="decorations-props-animatronics"
             perPage={40}
             displayCount={4}
             sort="best_sellers"
+            nameIncludes={["animated", "animatronic"]}
           />
           <RecommendedProducts />
           <PromoBanners />
