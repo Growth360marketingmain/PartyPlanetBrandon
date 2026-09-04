@@ -157,6 +157,8 @@ export function dbRowToProduct(r: DbProductRow, opts?: { matchedSize?: string })
 type DbProductDetail = DbProductRow & {
   short_description?: string | null;
   full_payload?: any;
+  ai_description?: string | null;
+  ai_meta_description?: string | null;
   virtual_group?: {
     id: string;
     display_name: string;
@@ -184,10 +186,15 @@ type DbProductDetail = DbProductRow & {
 export function detailRowToProduct(r: DbProductDetail): Product {
   const base = dbRowToProduct(r);
   const payload = (r.full_payload ?? {}) as { description?: string | null; short_description?: string | null };
-  const longText = htmlToText(payload.description);
+  const wooHtml = (payload.description ?? "").trim();
+  // WooCommerce copy always wins; the AI-written copy is the fallback.
+  const descriptionHtml = wooHtml || (r.ai_description ?? "").trim();
+  const longText = htmlToText(descriptionHtml);
   const shortText = htmlToText(r.short_description ?? payload.short_description ?? "");
   const shortDescription = shortText || firstParagraph(longText);
   const description = longText || shortDescription;
+  const metaDescription = (r.ai_meta_description ?? "").trim() || undefined;
+
   if (r.virtual_group) {
     const opts: VirtualOption[] = r.virtual_group.options.map((o) => ({
       id: o.id,
@@ -211,10 +218,12 @@ export function detailRowToProduct(r: DbProductDetail): Product {
       virtualOptions: opts,
       shortDescription,
       description,
+      descriptionHtml,
+      metaDescription,
       sizes: opts.map((o) => o.optionLabel),
     };
   }
-  return { ...base, shortDescription, description };
+  return { ...base, shortDescription, description, descriptionHtml, metaDescription };
 }
 
 /** Convert WooCommerce description HTML into readable plain text. */
