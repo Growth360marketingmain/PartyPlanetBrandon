@@ -567,20 +567,37 @@ const Product = () => {
     return true;
   };
 
+  // --- SEO: build title / description / product schema from the real Woo data ---
+  const seoRawDescription = String(
+    (product as any).shortDescription || (product as any).description || "",
+  )
+    .replace(/\s+/g, " ")
+    .trim();
+  const seoDescription = seoRawDescription
+    ? `${seoRawDescription.slice(0, 155).trim()}${seoRawDescription.length > 155 ? "…" : ""}`
+    : `Shop ${product.name} at Party Planet Brandon in Brandon, FL. Party supplies, balloons and decor with in-store pickup, local delivery, and shipping.`;
+  const seoTitle = `${product.name} | ${product.categoryLabel} | Party Planet Brandon`;
+  const seoImage = (product.images ?? [])[0] ?? null;
+  const seoPriceValidUntil = new Date(Date.now() + 1000 * 60 * 60 * 24 * 180)
+    .toISOString()
+    .slice(0, 10);
+
   return (
     <div className="min-h-dvh w-full bg-background">
       <SEO
-        title={`${product.name} — Party Planet Brandon`}
-        description={`Shop ${product.name} at Party Planet Brandon. Party supplies, balloons, and decor with local pickup, delivery, and shipping.`}
+        title={seoTitle}
+        description={seoDescription}
         path={`/product/${product.slug}`}
+        image={seoImage}
+        type="product"
         jsonLd={[
           {
             "@context": "https://schema.org",
             "@type": "Product",
             name: product.name,
             image: product.images ?? [],
-            description: `${product.name} at Party Planet Brandon.`,
-            sku: product.slug,
+            description: seoRawDescription || `${product.name} at Party Planet Brandon.`,
+            sku: (product as any).sku || product.slug,
             category: product.categoryLabel,
             brand: { "@type": "Brand", name: "Party Planet Brandon" },
             offers: {
@@ -588,12 +605,16 @@ const Product = () => {
               url: `https://partyplanetbrandon.com/product/${product.slug}`,
               priceCurrency: "USD",
               price: Number(effectivePrice ?? product.price ?? 0).toFixed(2),
+              priceValidUntil: seoPriceValidUntil,
+              itemCondition: "https://schema.org/NewCondition",
               availability:
                 (product as any).stockStatus === "outofstock"
                   ? "https://schema.org/OutOfStock"
                   : "https://schema.org/InStock",
+              seller: { "@type": "Organization", name: "Party Planet Brandon" },
             },
           },
+
           {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
