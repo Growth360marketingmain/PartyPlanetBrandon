@@ -65,7 +65,7 @@ const Skeleton = () => (
 // ─── Component ────────────────────────────────────────────────────────────────
 
 const RecommendedProducts = () => {
-  // Pull Halloween animatronics products for the Recommended Products row.
+  // Pull Halloween animatronics products for the Featured Products row.
   const { rows, loading } = useDbProducts({
     category: "halloween-animatronics",
     includeChildren: true,
