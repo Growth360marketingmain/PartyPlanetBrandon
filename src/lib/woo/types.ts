@@ -45,6 +45,10 @@ export interface Product {
   images: string[]; // urls or imported assets
   shortDescription: string;
   description: string;
+  /** HTML description written for the site when WooCommerce has none. */
+  descriptionHtml?: string;
+  /** Search-snippet copy generated alongside `descriptionHtml`. */
+  metaDescription?: string;
   variants?: VariantGroup[];
   inStock: boolean;
   isNew?: boolean;
