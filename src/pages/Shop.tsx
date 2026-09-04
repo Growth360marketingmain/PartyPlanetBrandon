@@ -351,11 +351,37 @@ const Shop = () => {
   return (
     <div className="min-h-dvh w-full bg-background">
       <SEO
-        title={`${title} — Party Planet Brandon`}
-        description={intro}
+        title={`${title} in Brandon, FL | Party Planet Brandon`}
+        description={`${intro} Shop ${title.toLowerCase()} at Party Planet Brandon — in-store pickup in Brandon, FL, local delivery across Tampa Bay, and nationwide shipping.`.slice(
+          0,
+          300,
+        )}
         path={isRoot ? "/shop" : `/shop/${activePath.join("/")}`}
-        jsonLd={{
-          "@context": "https://schema.org",
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: title,
+            description: intro,
+            url: `https://partyplanetbrandon.com${isRoot ? "/shop" : `/shop/${activePath.join("/")}`}`,
+            isPartOf: {
+              "@type": "WebSite",
+              name: "Party Planet Brandon",
+              url: "https://partyplanetbrandon.com",
+            },
+            mainEntity: {
+              "@type": "ItemList",
+              numberOfItems: products.length,
+              itemListElement: products.slice(0, 24).map((p, i) => ({
+                "@type": "ListItem",
+                position: i + 1,
+                name: p.name,
+                url: `https://partyplanetbrandon.com/product/${p.slug}`,
+              })),
+            },
+          },
+          {
+
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: "https://partyplanetbrandon.com/" },
