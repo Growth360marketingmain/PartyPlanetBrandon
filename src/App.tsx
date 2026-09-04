@@ -139,6 +139,10 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
             <Route path="/guides/how-to-make-balloon-bouquets" element={<HowToMakeBalloonBouquets />} />
+            <Route path="/balloon-bouquets-tampa" element={<BalloonBouquetsTampa />} />
+            <Route path="/helium-balloon-filling-brandon" element={<HeliumBalloonFilling />} />
+            <Route path="/balloon-decor-arches-columns" element={<BalloonDecor />} />
+
             <Route path="/admin/audit" element={<RequireAdmin><AdminAudit /></RequireAdmin>} />
             <Route path="/admin/woo-audit" element={<RequireAdmin><AdminWooAudit /></RequireAdmin>} />
             <Route path="/admin/debug" element={<RequireAdmin><AdminDebug /></RequireAdmin>} />
