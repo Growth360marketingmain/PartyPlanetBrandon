@@ -40,7 +40,7 @@ const Index = () => {
         <PopularCategories />
         <Suspense fallback={<SectionFallback />}>
           <WooProductCategorySection
-            title="Animatronics"
+            title="Halloween Animatronics & Animated Props"
             category="decorations-props-animatronics"
             perPage={40}
             displayCount={4}
@@ -50,14 +50,14 @@ const Index = () => {
           <RecommendedProducts />
           <PromoBanners />
           <WooProductCategorySection
-            title="Kids Costumes"
+            title="Kids Halloween Costumes"
             editorial="kids-costumes"
             perPage={40}
             displayCount={4}
             sort="best_sellers"
           />
           <WooProductCategorySection
-            title="Halloween Balloons"
+            title="Halloween Balloons & Decorations"
             category="halloween-balloons"
             perPage={40}
             displayCount={4}
