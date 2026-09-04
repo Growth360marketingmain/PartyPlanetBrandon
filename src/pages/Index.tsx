@@ -39,18 +39,18 @@ const Index = () => {
         </div>
         <PopularCategories />
         <Suspense fallback={<SectionFallback />}>
+          <WooProductCategorySection
+            title="Animatronics & Props"
+            category="decorations-props-animatronics"
+            perPage={40}
+            displayCount={4}
+            sort="best_sellers"
+          />
           <RecommendedProducts />
           <PromoBanners />
           <WooProductCategorySection
             title="Kids Costumes"
             editorial="kids-costumes"
-            perPage={40}
-            displayCount={4}
-            sort="best_sellers"
-          />
-          <WooProductCategorySection
-            title="Animatronics & Props"
-            category="decorations-props-animatronics"
             perPage={40}
             displayCount={4}
             sort="best_sellers"
