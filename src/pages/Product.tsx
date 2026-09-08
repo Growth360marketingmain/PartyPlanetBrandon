@@ -20,6 +20,8 @@ import CostumeSizeGuide from "@/components/shop/pdp/CostumeSizeGuide";
 import { guessSizeGroup, isCostumeSized } from "@/lib/costume-sizing";
 
 import SimilarProducts from "@/components/shop/pdp/SimilarProducts";
+import SnapshotRow from "@/components/shop/SnapshotRow";
+import { recordProductView, useRecentlyViewed } from "@/lib/product-memory";
 import PdpSkeleton from "@/components/shop/pdp/PdpSkeleton";
 import { getProductProfile } from "@/components/shop/pdp/derived";
 import {
@@ -98,6 +100,20 @@ const Product = () => {
     }, 800);
     return () => window.clearTimeout(t);
   }, []);
+
+  // Remember this product locally so shoppers can pick up where they left off.
+  useEffect(() => {
+    if (!product?.slug) return;
+    recordProductView({
+      slug: product.slug,
+      name: product.name,
+      image: product.images?.[0] ?? "",
+      price: product.salePrice ?? product.price,
+      compareAtPrice: product.salePrice ? product.price : null,
+    });
+  }, [product?.slug, product?.name, product?.price, product?.salePrice]);
+
+  const recentlyViewed = useRecentlyViewed(product?.slug);
   const related = useRelatedProducts(product, 5);
   const { products: allProducts } = useProducts({ perPage: 24 });
   const { addItem, close: closeCart } = useCart();
@@ -1094,8 +1110,11 @@ const Product = () => {
             </section>
           )}
 
-          {/* Recently viewed / Related */}
+          {/* Related */}
           <SimilarProducts product={product} />
+
+          {/* Recently viewed on this device */}
+          <SnapshotRow items={recentlyViewed} title="Recently viewed" />
 
         </div>
       </main>

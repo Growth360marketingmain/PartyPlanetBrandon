@@ -5,6 +5,7 @@ import Hero from "@/components/Hero";
 import PopularCategories from "@/components/PopularCategories";
 import Footer from "@/components/Footer";
 import WooProductCategorySection from "@/components/WooProductCategorySection";
+import RecentlyViewedSection from "@/components/shop/RecentlyViewedSection";
 import { useHalloweenSeason } from "@/lib/season/halloween";
 
 const RecommendedProducts = lazy(() => import("@/components/RecommendedProducts"));
@@ -44,6 +45,7 @@ const Index = () => {
           <Hero />
         </div>
         <PopularCategories />
+        <RecentlyViewedSection />
         <Suspense fallback={<SectionFallback />}>
           <WooProductCategorySection
             title="Halloween Animatronics & Animated Props"

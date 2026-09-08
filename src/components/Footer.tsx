@@ -34,9 +34,17 @@ const HELP: LinkItem[] = [
   { label: "Delivery", href: "/delivery" },
   { label: "Returns & Refunds", href: "/returns" },
   { label: "Costume Size Guide", href: "/size-guide" },
+  { label: "Party Planning Guides", href: "/guides" },
+  { label: "Saved Items", href: "/favorites" },
   { label: "FAQs", href: "/faqs" },
   { label: "About", href: "/about" },
+];
+
+const LOCAL: LinkItem[] = [
+  { label: "Party Store in Brandon, FL", href: "/party-store-brandon-fl" },
   { label: "Balloon Bouquets in Tampa", href: "/balloon-bouquets-tampa" },
+  { label: "Balloon Delivery in Tampa", href: "/balloon-delivery-tampa" },
+  { label: "Halloween Costumes in Tampa", href: "/halloween-costumes-tampa" },
   { label: "Helium Balloon Filling", href: "/helium-balloon-filling-brandon" },
   { label: "Balloon Arches & Decor", href: "/balloon-decor-arches-columns" },
 ];
@@ -144,6 +152,20 @@ const Footer = () => {
             </ul>
           </div>
         </div>
+
+        {/* ── Local services ── */}
+        <nav aria-label="Local services" className="mt-10 border-t border-foreground/10 pt-6">
+          <h3 className="text-[14px] font-bold text-foreground">Serving Brandon & Tampa</h3>
+          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
+            {LOCAL.map((item) => (
+              <li key={item.label}>
+                <Link to={item.href} className="text-foreground/75 transition-colors hover:text-foreground hover:underline underline-offset-4">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         {/* ── Bottom bar ── */}
         <div className="mt-12 border-t border-foreground/15 pt-6 md:mt-16">

@@ -39,10 +39,21 @@ const CookieSettings = lazy(() => import("./pages/CookieSettings.tsx"));
 const FAQs = lazy(() => import("./pages/FAQs.tsx"));
 const Auth = lazy(() => import("./pages/Auth.tsx"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent.tsx"));
+const Favorites = lazy(() => import("./pages/Favorites.tsx"));
+const GuidesHub = lazy(() => import("./pages/guides/GuidesHub.tsx"));
 const HowToMakeBalloonBouquets = lazy(() => import("./pages/guides/HowToMakeBalloonBouquets.tsx"));
+const HowManyBalloonsForAnArch = lazy(() => import("./pages/guides/HowManyBalloonsForAnArch.tsx"));
+const HowLongDoHeliumBalloonsLast = lazy(() => import("./pages/guides/HowLongDoHeliumBalloonsLast.tsx"));
+const KidsBirthdayPartyChecklist = lazy(() => import("./pages/guides/KidsBirthdayPartyChecklist.tsx"));
+const GenderRevealPartyIdeas = lazy(() => import("./pages/guides/GenderRevealPartyIdeas.tsx"));
+const HalloweenDecoratingIdeas = lazy(() => import("./pages/guides/HalloweenDecoratingIdeas.tsx"));
+const HowToPickACostumeSize = lazy(() => import("./pages/guides/HowToPickACostumeSize.tsx"));
 const BalloonBouquetsTampa = lazy(() => import("./pages/landing/BalloonBouquetsTampa.tsx"));
 const HeliumBalloonFilling = lazy(() => import("./pages/landing/HeliumBalloonFilling.tsx"));
 const BalloonDecor = lazy(() => import("./pages/landing/BalloonDecor.tsx"));
+const PartyStoreBrandon = lazy(() => import("./pages/landing/PartyStoreBrandon.tsx"));
+const HalloweenCostumesTampa = lazy(() => import("./pages/landing/HalloweenCostumesTampa.tsx"));
+const BalloonDeliveryTampa = lazy(() => import("./pages/landing/BalloonDeliveryTampa.tsx"));
 
 const AdminAudit = lazy(() => import("./pages/admin/Audit.tsx"));
 const AdminWooAudit = lazy(() => import("./pages/admin/WooAudit.tsx"));
@@ -140,7 +151,18 @@ const App = () => (
             <Route path="/faqs" element={<FAQs />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
+            <Route path="/favorites" element={<Favorites />} />
+            <Route path="/guides" element={<GuidesHub />} />
             <Route path="/guides/how-to-make-balloon-bouquets" element={<HowToMakeBalloonBouquets />} />
+            <Route path="/guides/how-many-balloons-for-an-arch" element={<HowManyBalloonsForAnArch />} />
+            <Route path="/guides/how-long-do-helium-balloons-last" element={<HowLongDoHeliumBalloonsLast />} />
+            <Route path="/guides/kids-birthday-party-checklist" element={<KidsBirthdayPartyChecklist />} />
+            <Route path="/guides/gender-reveal-party-ideas" element={<GenderRevealPartyIdeas />} />
+            <Route path="/guides/halloween-decorating-ideas" element={<HalloweenDecoratingIdeas />} />
+            <Route path="/guides/how-to-pick-a-costume-size" element={<HowToPickACostumeSize />} />
+            <Route path="/party-store-brandon-fl" element={<PartyStoreBrandon />} />
+            <Route path="/halloween-costumes-tampa" element={<HalloweenCostumesTampa />} />
+            <Route path="/balloon-delivery-tampa" element={<BalloonDeliveryTampa />} />
             <Route path="/balloon-bouquets-tampa" element={<BalloonBouquetsTampa />} />
             <Route path="/helium-balloon-filling-brandon" element={<HeliumBalloonFilling />} />
             <Route path="/balloon-decor-arches-columns" element={<BalloonDecor />} />
