@@ -1092,6 +1092,170 @@ Deno.serve(async (req) => {
       });
     }
 
+    // ===== FINGERPRINT SPOT CHECK =====
+    // Rolling, cheap diff of the whole catalog. Each run pulls a few pages of
+    // lightweight product fields (price/stock/status/categories/modified) in
+    // id order, compares them against our rows, and re-pulls ONLY the products
+    // that disagree. A cursor in sync_state advances every run so the entire
+    // catalog is verified on a predictable rotation, independent of the slow
+    // full cycle. Catches Woo edits that never bump date_modified (bulk edits,
+    // POS/Lightspeed imports, category moves).
+    if (kind === "fingerprint") {
+      const SOFT_DEADLINE_MS = 90_000;
+      const perPage = Math.min(100, Math.max(20, parseInt(url.searchParams.get("per_page") || "100", 10)));
+      const maxPages = Math.min(20, Math.max(1, parseInt(url.searchParams.get("pages") || "6", 10)));
+
+      const { data: st } = await supabase
+        .from("sync_state")
+        .select("fingerprint_page, fingerprint_cycle_started_at")
+        .eq("id", 1)
+        .single();
+      let page = Math.max(1, Number(st?.fingerprint_page ?? 1));
+      let cycleStarted = (st?.fingerprint_cycle_started_at as string | null) ?? new Date().toISOString();
+
+      const dirty = new Set<number>();
+      let scanned = 0;
+      let totalPages = 0;
+      let wrapped = false;
+      const pagesLog: any[] = [];
+
+      const num = (v: unknown): number | null => {
+        if (v === null || v === undefined || v === "") return null;
+        const n = Number(v);
+        return Number.isFinite(n) ? n : null;
+      };
+
+      for (let i = 0; i < maxPages; i++) {
+        if (Date.now() - startedAt > SOFT_DEADLINE_MS) break;
+        let res: { batch: any[]; totalPages: number; total: number };
+        try {
+          res = await fetchWooSinglePage(origin, "products", page, perPage, {
+            orderby: "id",
+            order: "asc",
+            status: "publish",
+            _fields:
+              "id,status,catalog_visibility,price,regular_price,sale_price,stock_status,stock_quantity,date_modified_gmt,categories",
+          });
+        } catch (e) {
+          pagesLog.push({ page, error: (e as Error).message.slice(0, 200) });
+          break;
+        }
+        totalPages = res.totalPages || totalPages;
+        if (res.batch.length === 0) {
+          wrapped = true;
+          page = 1;
+          cycleStarted = new Date().toISOString();
+          break;
+        }
+
+        const ids = res.batch.map((p: any) => Number(p.id)).filter(Number.isFinite);
+        const { data: rows } = await supabase
+          .from("products")
+          .select("woo_id,status,catalog_visibility,price,regular_price,sale_price,stock_status,stock_quantity,date_modified,category_ids")
+          .in("woo_id", ids);
+        const byId = new Map<number, any>();
+        for (const r of rows ?? []) byId.set(Number(r.woo_id), r);
+
+        for (const p of res.batch) {
+          scanned += 1;
+          const id = Number(p.id);
+          const row = byId.get(id);
+          if (!row) {
+            dirty.add(id);
+            continue;
+          }
+          const wooCats = (Array.isArray(p.categories) ? p.categories : [])
+            .map((c: any) => Number(c.id))
+            .filter(Number.isFinite)
+            .sort((a: number, b: number) => a - b)
+            .join(",");
+          const dbCats = (Array.isArray(row.category_ids) ? row.category_ids : [])
+            .map((c: any) => Number(c))
+            .filter(Number.isFinite)
+            .sort((a: number, b: number) => a - b)
+            .join(",");
+          const wooModified = p.date_modified_gmt ? new Date(`${p.date_modified_gmt}Z`).getTime() : null;
+          const dbModified = row.date_modified ? new Date(row.date_modified as string).getTime() : null;
+
+          const differs =
+            (p.status ?? null) !== (row.status ?? null) ||
+            (p.catalog_visibility ?? null) !== (row.catalog_visibility ?? null) ||
+            num(p.price) !== num(row.price) ||
+            num(p.regular_price) !== num(row.regular_price) ||
+            num(p.sale_price) !== num(row.sale_price) ||
+            (p.stock_status ?? null) !== (row.stock_status ?? null) ||
+            num(p.stock_quantity) !== num(row.stock_quantity) ||
+            wooCats !== dbCats ||
+            (wooModified !== null && dbModified !== null && Math.abs(wooModified - dbModified) > 60_000);
+
+          if (differs) dirty.add(id);
+        }
+
+        pagesLog.push({ page, count: res.batch.length, total_pages: res.totalPages });
+
+        if (totalPages && page >= totalPages) {
+          wrapped = true;
+          page = 1;
+          cycleStarted = new Date().toISOString();
+          break;
+        }
+        page += 1;
+      }
+
+      // Re-pull the products that disagreed.
+      let repaired = 0;
+      const dirtyList = [...dirty].slice(0, 400);
+      if (dirtyList.length > 0) {
+        const { data: catData } = await supabase
+          .from("woo_categories")
+          .select("id,slug,name,ancestor_ids,ancestor_slugs,ancestor_names");
+        const catById = new Map<number, any>();
+        for (const c of catData ?? []) catById.set(c.id as number, c);
+        const dict = await loadDictionaries(supabase);
+
+        const fresh = await mapLimit(dirtyList, 5, async (id) => {
+          try {
+            const { url: u, headers } = buildWooRequest(origin, `products/${id}`, new URLSearchParams({}));
+            const r = await fetch(u, { headers, signal: AbortSignal.timeout(20_000) });
+            if (!r.ok) return null;
+            return await r.json();
+          } catch {
+            return null;
+          }
+        });
+        const alive = fresh.filter((p): p is any => !!p && typeof p.id === "number");
+        if (alive.length > 0) {
+          const out = await processProductsBatch(supabase, origin, alive, catById, dict, "fingerprint");
+          repaired = out.productsSynced;
+        }
+      }
+
+      await supabase.from("sync_state").update({
+        fingerprint_page: page,
+        fingerprint_last_at: new Date().toISOString(),
+        fingerprint_cycle_started_at: cycleStarted,
+        fingerprint_total_pages: totalPages || null,
+        fingerprint_dirty_last: dirtyList.length,
+      }).eq("id", 1);
+
+      if (repaired > 0) {
+        try { await supabase.rpc("recompute_category_counts"); } catch { /* ignore */ }
+      }
+
+      return json(200, {
+        ok: true,
+        kind,
+        scanned,
+        dirty: dirtyList.length,
+        repaired,
+        next_page: page,
+        total_pages: totalPages || null,
+        wrapped,
+        pages: pagesLog,
+        duration_ms: Date.now() - startedAt,
+      });
+    }
+
     // ===== MODIFIED-SINCE INCREMENTAL PASS =====
     // Pulls only products modified after `?since=<iso>` (or the last
     // successful modified-since watermark in sync_state). Loops pages until
