@@ -294,7 +294,7 @@ export const GroupedShopNavBar = () => {
     <nav
       ref={navRef}
       aria-label="Shop categories"
-      className="relative hidden w-full items-center justify-between gap-3 bg-transparent px-0 py-1 font-sans lg:flex"
+      className="relative hidden w-full items-center gap-3 bg-transparent px-0 py-1 font-sans lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
       onMouseEnter={clearTimers}
       onMouseLeave={scheduleClose}
     >
