@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { useSearchParams, Link } from "react-router-dom";
-import { ArrowUpDown, Sparkles } from "lucide-react";
+import { ArrowUpDown, Sparkles, FileText, TrendingUp, ArrowRight } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SuggestedCategories from "@/components/search/SuggestedCategories";
@@ -8,6 +8,8 @@ import ProductGrid from "@/components/shop/ProductGrid";
 import EmptyState from "@/components/shop/EmptyState";
 import { useProducts } from "@/lib/woo";
 import { suggestCorrection } from "@/lib/search/search-utils";
+import { suggestPages } from "@/lib/search/pages";
+import { usePopularSearches, logSearch } from "@/lib/search/popular";
 import { cn } from "@/lib/utils";
 
 const SORT_OPTIONS: { label: string; value: NonNullable<Parameters<typeof useProducts>[0]["sort"]> }[] = [
