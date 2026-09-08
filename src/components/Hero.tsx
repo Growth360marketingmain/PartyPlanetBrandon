@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 // Responsive next-gen variants (AVIF → WebP → JPEG) generated at build
@@ -6,9 +6,11 @@ import { ArrowUpRight } from "lucide-react";
 // the <Picture> helper renders as a full <picture> element.
 import heroBalloonsPicture from "@/assets/hero-balloons.jpg?w=480;768;1200;1600&format=avif;webp;jpg&as=picture";
 import heroBalloonsFallback from "@/assets/hero-balloons.jpg?w=1200&format=webp";
-import heroHalloweenPoster from "@/assets/hero-halloween-poster.jpg.asset.json";
-import heroHalloweenVideo from "@/assets/hero-halloween.mp4.asset.json";
 import { Picture } from "@/components/ui/Picture";
+
+// Compressed, self-hosted hero clip (1.3 MB, was 32 MB) + light poster.
+const HERO_VIDEO_SRC = "/media/hero-halloween.mp4";
+const HERO_POSTER_SRC = "/media/hero-halloween-poster.jpg";
 
 type HeroCardProps = {
   href: string;
@@ -73,6 +75,71 @@ function HeroCard({
   );
 }
 
+/**
+ * Poster-first hero video: the clip is only fetched once the card is
+ * actually on screen (and never on data-saver / reduced-motion setups),
+ * so the initial page load stays light.
+ */
+function HeroVideo() {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const saveData = (navigator as Navigator & {
+      connection?: { saveData?: boolean };
+    }).connection?.saveData;
+    const reduceMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (saveData || reduceMotion) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldLoad(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={containerRef} className="absolute inset-0">
+      <img
+        src={HERO_POSTER_SRC}
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        decoding="async"
+        className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
+      />
+      {shouldLoad && (
+        <video
+          src={HERO_VIDEO_SRC}
+          poster={HERO_POSTER_SRC}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="none"
+          className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
+        />
+      )}
+    </div>
+  );
+}
+
 const Hero = () => {
   const headingId = useId();
 
@@ -113,16 +180,7 @@ const Hero = () => {
               cta="Shop Halloween"
               backgroundClass="bg-[#0d0710]"
             >
-              <video
-                src={heroHalloweenVideo.url}
-                poster={heroHalloweenPoster.url}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
-              />
+              <HeroVideo />
             </HeroCard>
           </div>
 
