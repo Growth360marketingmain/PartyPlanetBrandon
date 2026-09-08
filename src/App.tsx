@@ -134,6 +134,7 @@ const App = () => (
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<TermsOfService />} />
             <Route path="/returns" element={<Returns />} />
+            <Route path="/size-guide" element={<SizeGuide />} />
             <Route path="/delivery" element={<Delivery />} />
             <Route path="/cookies" element={<CookieSettings />} />
             <Route path="/faqs" element={<FAQs />} />
