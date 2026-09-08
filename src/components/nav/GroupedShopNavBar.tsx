@@ -510,7 +510,7 @@ const HubTrigger = memo(function HubTrigger({
   );
 });
 
-function StudioLinks() {
+export function StudioLinks() {
   return (
     <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
       <StudioCta
