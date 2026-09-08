@@ -20,6 +20,8 @@ import CostumeSizeGuide from "@/components/shop/pdp/CostumeSizeGuide";
 import { guessSizeGroup, isCostumeSized } from "@/lib/costume-sizing";
 
 import SimilarProducts from "@/components/shop/pdp/SimilarProducts";
+import SnapshotRow from "@/components/shop/SnapshotRow";
+import { recordProductView, useRecentlyViewed } from "@/lib/product-memory";
 import PdpSkeleton from "@/components/shop/pdp/PdpSkeleton";
 import { getProductProfile } from "@/components/shop/pdp/derived";
 import {
