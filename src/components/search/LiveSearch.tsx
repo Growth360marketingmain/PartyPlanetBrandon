@@ -275,8 +275,43 @@ const LiveSearch = ({
   // Build flat list of selectable items for keyboard nav
   const productItems = trimmed ? productResults : [];
   const categoryItems = trimmed ? suggestCategories(trimmed) : [];
+  const pageItems = trimmed ? suggestPages(trimmed) : [];
   const recentItems = !trimmed ? recent.slice(0, 5) : [];
   const popularItems = !trimmed ? popularProducts : [];
+  const popularTerms = usePopularSearches();
+
+  // Voice search (Chrome / Safari on mobile)
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef<any>(null);
+  const voiceSupported =
+    typeof window !== "undefined" &&
+    Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+
+  const startVoice = useCallback(() => {
+    const Ctor =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!Ctor) return;
+    try {
+      const rec = new Ctor();
+      recognitionRef.current = rec;
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onresult = (e: any) => {
+        const said = e?.results?.[0]?.[0]?.transcript ?? "";
+        if (said) {
+          setQuery(said);
+          setOpen(true);
+        }
+      };
+      rec.onend = () => setListening(false);
+      rec.onerror = () => setListening(false);
+      setListening(true);
+      rec.start();
+    } catch {
+      setListening(false);
+    }
+  }, []);
 
   const selectableCount =
     productItems.length + categoryItems.length + recentItems.length;
