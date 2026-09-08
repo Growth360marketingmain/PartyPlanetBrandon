@@ -341,6 +341,12 @@ export const GroupedShopNavBar = () => {
         ))}
       </ul>
 
+      {/* Balloon Book / Balloon Menu — right side of the main bar. The grid's
+          symmetric side columns keep the categories centered without overlap. */}
+      <div className="flex justify-end lg:col-start-3 lg:row-start-1">
+        <StudioLinks />
+      </div>
+
       {/* ===== Persistent mega-menu surface (always mounted) ===== */}
       <div
         className="absolute inset-x-0 top-[calc(100%-1px)] z-[9999]"
