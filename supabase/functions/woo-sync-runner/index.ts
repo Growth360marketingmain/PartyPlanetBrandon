@@ -177,24 +177,30 @@ Deno.serve(async (req) => {
   let totalPages = stateRow.total_pages as number | null;
   let failedPages = (stateRow.failed_pages ?? []) as number[];
 
-  // ===== STALL RECOVERY =====
+  // ===== STALL RECOVERY (resume, do not restart) =====
   // If the full cycle has been in `products` or `recompute` for >2h without a
-  // successful batch, assume it's wedged (bad page, transient Woo outage, a
-  // deploy interrupted mid-cycle) and reset to `categories` so the next tick
-  // starts fresh. The incremental modified-since pass still runs below and
-  // keeps the storefront current in the meantime.
+  // successful batch, it is wedged on a specific page. Previously we reset to
+  // page 1, which meant the cycle NEVER finished and late pages were never
+  // compared. Now we quarantine the wedged page, drop per_page to the floor,
+  // and RESUME from the next page so the cycle actually completes.
   const lastSuccess = stateRow.last_success_at ? new Date(stateRow.last_success_at as string).getTime() : 0;
   const stalledMs = Date.now() - lastSuccess;
+  let quarantined = ((stateRow as any).quarantined_pages ?? []) as number[];
   if ((phase === "products" || phase === "recompute") && stalledMs > 2 * 60 * 60 * 1000) {
-    log.push({ step: "stall-recovery", prev_phase: phase, prev_page: nextPage, stalled_ms: stalledMs });
-    phase = "categories";
-    nextPage = 1;
-    totalPages = null;
-    failedPages = [];
-    perPage = 20;
+    log.push({ step: "stall-recovery", phase, page: nextPage, stalled_ms: stalledMs, action: "quarantine+resume" });
+    if (phase === "products") {
+      if (!quarantined.includes(nextPage)) quarantined = [...quarantined, nextPage].slice(-50);
+      nextPage += 1;
+      perPage = PER_PAGE_MIN;
+      if (totalPages && nextPage > totalPages) {
+        phase = "recompute";
+        nextPage = 1;
+      }
+    }
     await supabase.from("sync_state").update({
-      phase, next_page: nextPage, total_pages: null, failed_pages: [], per_page: perPage,
-      last_error: `stall-recovery: reset after ${Math.round(stalledMs/60000)}m without success`,
+      phase, next_page: nextPage, per_page: perPage, quarantined_pages: quarantined,
+      last_success_at: new Date().toISOString(),
+      last_error: `stall-recovery: quarantined page and resumed after ${Math.round(stalledMs/60000)}m`,
     }).eq("id", 1);
   }
 
@@ -257,6 +263,29 @@ Deno.serve(async (req) => {
     log.push({ step: "category-reconcile", error: (e as Error).message });
   }
 
+  // ===== FINGERPRINT SPOT CHECK =====
+  // Rolling cheap diff over the whole catalog (price/stock/status/categories),
+  // independent of the slow full cycle. Catches Woo/Lightspeed edits that never
+  // bump date_modified.
+  try {
+    const fp = await callWooSync({ kind: "fingerprint", pages: "6", per_page: "100" });
+    log.push({
+      step: "fingerprint",
+      status: fp.status,
+      ok: fp.ok,
+      scanned: fp.body?.scanned,
+      dirty: fp.body?.dirty,
+      repaired: fp.body?.repaired,
+      next_page: fp.body?.next_page,
+      total_pages: fp.body?.total_pages,
+      ms: fp.body?.duration_ms,
+    });
+  } catch (e) {
+    log.push({ step: "fingerprint", error: (e as Error).message });
+  }
+
+
+
   // ===== CATEGORIES =====
   if (phase === "categories") {
     const r = await callWooSync({ kind: "categories" });
@@ -277,7 +306,20 @@ Deno.serve(async (req) => {
   // ===== PRODUCTS (loop several batches) =====
   if (phase === "products") {
     let batches = 0;
+    const failCounts = new Map<number, number>();
     while (batches < MAX_BATCHES_PER_RUN && (Date.now() - startedAt) < SOFT_DEADLINE_MS) {
+      // Skip pages already quarantined for repeatedly wedging the cycle.
+      if (quarantined.includes(nextPage)) {
+        log.push({ step: "products", page: nextPage, skipped: "quarantined" });
+        nextPage += 1;
+        if (totalPages && nextPage > totalPages) {
+          phase = "recompute";
+          await supabase.from("sync_state").update({ phase, next_page: nextPage }).eq("id", 1);
+          break;
+        }
+        await supabase.from("sync_state").update({ next_page: nextPage }).eq("id", 1);
+        continue;
+      }
       const batchStartedPerPage = perPage;
       const r = await callWooSync({
         kind: "products",
@@ -301,17 +343,26 @@ Deno.serve(async (req) => {
       perPage = tuned.next;
 
       if (!r.ok) {
-        // On timeout/overload we shrank per_page above — retry same page next batch.
-        // On other failures, advance so we don't get stuck.
+        // On timeout/overload we shrank per_page above — retry the same page,
+        // but only a couple of times. A page that keeps wedging gets
+        // quarantined so it can never stall the whole cycle again; the
+        // fingerprint pass still covers those products.
+        const failedPage = nextPage;
         const shrank = isTimeoutOrOverloadError(r.status, r.body);
-        if (!shrank) {
-          if (!failedPages.includes(nextPage)) failedPages.push(nextPage);
+        const count = (failCounts.get(failedPage) ?? 0) + 1;
+        failCounts.set(failedPage, count);
+        if (!failedPages.includes(failedPage)) failedPages.push(failedPage);
+        if (!shrank || count >= 3) {
+          if (count >= 3 && !quarantined.includes(failedPage)) {
+            quarantined = [...quarantined, failedPage].slice(-50);
+          }
           nextPage += 1;
         }
         await supabase.from("sync_state").update({
-          last_error: `products page ${nextPage}@${batchStartedPerPage}: ${JSON.stringify(r.body).slice(0, 500)}`,
-          last_error_page: nextPage,
+          last_error: `products page ${failedPage}@${batchStartedPerPage}: ${JSON.stringify(r.body).slice(0, 500)}`,
+          last_error_page: failedPage,
           failed_pages: failedPages,
+          quarantined_pages: quarantined,
           next_page: nextPage,
           per_page: perPage,
         }).eq("id", 1);
@@ -350,6 +401,9 @@ Deno.serve(async (req) => {
       await supabase.from("sync_state").update({
         phase: "done",
         next_page: 1,
+        failed_pages: [],
+        quarantined_pages: [],
+        full_cycle_completed_at: new Date().toISOString(),
         last_success_at: new Date().toISOString(),
       }).eq("id", 1);
     } else {
