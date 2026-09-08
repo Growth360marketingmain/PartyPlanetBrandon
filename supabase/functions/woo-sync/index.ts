@@ -1124,6 +1124,21 @@ Deno.serve(async (req) => {
         const n = Number(v);
         return Number.isFinite(n) ? n : null;
       };
+      // Woo sends "" for "no sale price"; we store 0. Treat both as "unset".
+      const money = (v: unknown): number => {
+        const n = num(v);
+        return n === null ? 0 : n;
+      };
+      // Only flag a price difference when Woo actually reports a price and the
+      // amounts really differ (guards against Woo returning "" for variable
+      // parents while we store the derived min price).
+      const priceDiffers = (wooVal: unknown, dbVal: unknown): boolean => {
+        const a = num(wooVal);
+        if (a === null) return false;
+        const b = num(dbVal);
+        if (b === null) return true;
+        return Math.abs(a - b) > 0.005;
+      };
 
       for (let i = 0; i < maxPages; i++) {
         if (Date.now() - startedAt > SOFT_DEADLINE_MS) break;
