@@ -152,7 +152,7 @@ async function fetchWooSinglePage(
   const maxAttempts = 4;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      res = await fetch(url, { headers });
+      res = await fetch(url, { headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     } catch (e) {
       if (attempt === maxAttempts) throw e;
       await new Promise((r) => setTimeout(r, attempt * 750));
@@ -223,7 +223,7 @@ async function fetchVariations(origin: string, productId: number): Promise<any[]
   for (let page = 1; page <= 10; page++) {
     const qs = new URLSearchParams({ per_page: "100", page: String(page) });
     const { url, headers } = buildWooRequest(origin, `products/${productId}/variations`, qs);
-    const res = await fetch(url, { headers });
+    const res = await fetch(url, { headers, signal: AbortSignal.timeout(20_000) });
     const contentType = res.headers.get("content-type") ?? "";
     const text = await res.text();
     if (!res.ok) throw new Error(`Woo variations ${productId} page ${page} ${res.status}: ${text.slice(0, 300)}`);
