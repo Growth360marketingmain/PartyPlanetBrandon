@@ -71,6 +71,63 @@ const Search = () => {
     [trimmed]
   );
 
+  const pageHits = useMemo(() => (trimmed ? suggestPages(trimmed, 4) : []), [trimmed]);
+  const popularTerms = usePopularSearches();
+
+  // Log the search term (debounced by the URL sync above).
+  useEffect(() => {
+    if (!trimmed) return;
+    const t = setTimeout(() => logSearch(trimmed, total), 900);
+    return () => clearTimeout(t);
+  }, [trimmed, total]);
+
+  const pagesBlock = pageHits.length > 0 && (
+    <div className="rounded-2xl border border-header-border bg-white p-4 sm:p-5">
+      <div className="mb-3 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/50">
+        <FileText className="h-3.5 w-3.5" />
+        Help & info
+      </div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {pageHits.map((pg) => (
+          <Link
+            key={pg.href}
+            to={pg.href}
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-sage-soft/40"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sage-soft/60">
+              <FileText className="h-4 w-4 text-foreground/60" />
+            </span>
+            <span className="flex-1">
+              <span className="block text-[14px] font-semibold text-foreground">{pg.title}</span>
+              <span className="block text-[12px] text-foreground/55">{pg.description}</span>
+            </span>
+            <ArrowRight className="h-4 w-4 text-foreground/30" />
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+
+  const trendingBlock = popularTerms.length > 0 && (
+    <div>
+      <div className="mb-3 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/50">
+        <TrendingUp className="h-3.5 w-3.5" />
+        Trending searches
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {popularTerms.map((term) => (
+          <Link
+            key={term}
+            to={`/search?q=${encodeURIComponent(term)}`}
+            className="inline-flex items-center rounded-full border border-header-border bg-white px-4 py-2 text-[13px] font-semibold text-foreground transition-colors hover:bg-sage-soft/60"
+          >
+            {term}
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-dvh w-full bg-background">
       <Header />
