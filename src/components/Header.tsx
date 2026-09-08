@@ -13,7 +13,7 @@ import { useEffect, useRef } from "react";
 import { useCart } from "@/lib/woo";
 import LiveSearch from "@/components/search/LiveSearch";
 import BrandLogo from "@/components/brand/BrandLogo";
-import GroupedShopNavBar from "@/components/nav/GroupedShopNavBar";
+import GroupedShopNavBar, { StudioLinks } from "@/components/nav/GroupedShopNavBar";
 import FlyingWitch from "@/components/halloween/FlyingWitch";
 
 
