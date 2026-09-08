@@ -17,6 +17,8 @@ import {
   ShoppingBag,
   Star,
   Sparkles,
+  FileText,
+  Mic,
   X,
 } from "lucide-react";
 import { useCart, isMylarBalloon } from "@/lib/woo";
@@ -24,6 +26,8 @@ import { useProducts } from "@/lib/woo";
 import { cn } from "@/lib/utils";
 import { suggestCorrection } from "@/lib/search/search-utils";
 import { getRecent, pushRecent } from "@/lib/search/recent";
+import { usePopularSearches, logSearch } from "@/lib/search/popular";
+import { suggestPages } from "@/lib/search/pages";
 import { prefetchProductBySlug } from "@/lib/woo/useDbProducts";
 import type { Product } from "@/lib/woo";
 
@@ -271,8 +275,43 @@ const LiveSearch = ({
   // Build flat list of selectable items for keyboard nav
   const productItems = trimmed ? productResults : [];
   const categoryItems = trimmed ? suggestCategories(trimmed) : [];
+  const pageItems = trimmed ? suggestPages(trimmed) : [];
   const recentItems = !trimmed ? recent.slice(0, 5) : [];
   const popularItems = !trimmed ? popularProducts : [];
+  const popularTerms = usePopularSearches();
+
+  // Voice search (Chrome / Safari on mobile)
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef<any>(null);
+  const voiceSupported =
+    typeof window !== "undefined" &&
+    Boolean((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+
+  const startVoice = useCallback(() => {
+    const Ctor =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!Ctor) return;
+    try {
+      const rec = new Ctor();
+      recognitionRef.current = rec;
+      rec.lang = "en-US";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onresult = (e: any) => {
+        const said = e?.results?.[0]?.[0]?.transcript ?? "";
+        if (said) {
+          setQuery(said);
+          setOpen(true);
+        }
+      };
+      rec.onend = () => setListening(false);
+      rec.onerror = () => setListening(false);
+      setListening(true);
+      rec.start();
+    } catch {
+      setListening(false);
+    }
+  }, []);
 
   const selectableCount =
     productItems.length + categoryItems.length + recentItems.length;
@@ -368,8 +407,12 @@ const LiveSearch = ({
   const showCategories = trimmed && categoryItems.length > 0;
   const showRecent = !trimmed && recentItems.length > 0;
   const showPopular = !trimmed && popularItems.length > 0;
+  const showPages = trimmed && pageItems.length > 0;
   const showEmpty =
-    trimmed && productItems.length === 0 && categoryItems.length === 0;
+    trimmed &&
+    productItems.length === 0 &&
+    categoryItems.length === 0 &&
+    pageItems.length === 0;
 
   let globalIndex = 0;
 
@@ -385,6 +428,7 @@ const LiveSearch = ({
           e.preventDefault();
           if (!trimmed) return;
           addRecentSearch(trimmed);
+          logSearch(trimmed, productTotal);
           navigate(`/search?q=${encodeURIComponent(trimmed)}`);
           setOpen(false);
         }}
@@ -431,6 +475,21 @@ const LiveSearch = ({
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         )}
+        {voiceSupported && (
+          <button
+            type="button"
+            onClick={startVoice}
+            aria-label="Search by voice"
+            className={cn(
+              "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors",
+              listening
+                ? "bg-badge-red text-white"
+                : "text-foreground/45 hover:bg-sage-soft hover:text-foreground"
+            )}
+          >
+            <Mic className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
       </form>
 
       {/* Dropdown */}
@@ -440,7 +499,7 @@ const LiveSearch = ({
           onKeyDown={handleKeyDown}
           role="listbox"
           aria-label="Search suggestions"
-          className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[70vh] overflow-y-auto rounded-2xl border border-header-border bg-white shadow-[0_16px_48px_-12px_rgba(0,0,0,0.18)]"
+          className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[min(78vh,640px)] overflow-y-auto overscroll-contain rounded-2xl border border-header-border bg-white shadow-[0_16px_48px_-12px_rgba(0,0,0,0.18)]"
         >
           {/* Recent searches */}
           {showRecent && (
@@ -463,6 +522,34 @@ const LiveSearch = ({
                     className="inline-flex items-center gap-1.5 rounded-full bg-sage-soft/50 px-3 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-sage-soft"
                   >
                     <Clock className="h-3 w-3 text-foreground/40" />
+                    {term}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Trending searches (no query) */}
+          {!trimmed && popularTerms.length > 0 && (
+            <section className="px-4 pt-4">
+              <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/50">
+                <TrendingUp className="h-3.5 w-3.5" />
+                Trending searches
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {popularTerms.map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    onClick={() => {
+                      setQuery(term);
+                      addRecentSearch(term);
+                      logSearch(term);
+                      navigate(`/search?q=${encodeURIComponent(term)}`);
+                      setOpen(false);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-header-border bg-white px-3 py-1.5 text-[12px] font-semibold text-foreground transition-colors hover:bg-sage-soft/60"
+                  >
                     {term}
                   </button>
                 ))}
@@ -554,6 +641,42 @@ const LiveSearch = ({
                     </Link>
                   );
                 })}
+              </div>
+            </section>
+          )}
+
+          {/* Helpful pages */}
+          {showPages && (
+            <section className="px-4 pt-4">
+              <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/50">
+                <FileText className="h-3.5 w-3.5" />
+                Help & info
+              </div>
+              <div className="flex flex-col">
+                {pageItems.map((pg) => (
+                  <Link
+                    key={pg.href}
+                    to={pg.href}
+                    onClick={() => {
+                      addRecentSearch(trimmed);
+                      setOpen(false);
+                    }}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-sage-soft/30"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sage-soft/60">
+                      <FileText className="h-4 w-4 text-foreground/60" />
+                    </span>
+                    <span className="flex-1">
+                      <span className="block text-[14px] font-medium text-foreground">
+                        {pg.title}
+                      </span>
+                      <span className="block text-[12px] text-foreground/55">
+                        {pg.description}
+                      </span>
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 text-foreground/30" />
+                  </Link>
+                ))}
               </div>
             </section>
           )}

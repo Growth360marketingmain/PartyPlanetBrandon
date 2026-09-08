@@ -1647,6 +1647,27 @@ export type Database = {
         }
         Relationships: []
       }
+      search_queries: {
+        Row: {
+          created_at: string
+          id: string
+          query: string
+          results: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          query: string
+          results?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          query?: string
+          results?: number | null
+        }
+        Relationships: []
+      }
       stripe_webhook_events: {
         Row: {
           id: string
@@ -2158,6 +2179,7 @@ export type Database = {
       }
     }
     Functions: {
+      build_search_tsquery: { Args: { q: string }; Returns: unknown }
       derive_facets_from_categories: {
         Args: never
         Returns: {
@@ -2187,6 +2209,17 @@ export type Database = {
         Args: { _group: string; _raw: string }
         Returns: string
       }
+      popular_searches: {
+        Args: { days?: number; max_results?: number }
+        Returns: {
+          hits: number
+          query: string
+        }[]
+      }
+      products_search_text_value: {
+        Args: { p: Database["public"]["Tables"]["products"]["Row"] }
+        Returns: unknown
+      }
       prune_orphan_products: {
         Args: { _live_woo_ids: number[] }
         Returns: {
@@ -2194,6 +2227,13 @@ export type Database = {
         }[]
       }
       recompute_category_counts: { Args: never; Returns: undefined }
+      search_product_ids: {
+        Args: { max_results?: number; q: string }
+        Returns: {
+          id: string
+          rank: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
