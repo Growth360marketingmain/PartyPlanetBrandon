@@ -13,7 +13,7 @@ import { useEffect, useRef } from "react";
 import { useCart } from "@/lib/woo";
 import LiveSearch from "@/components/search/LiveSearch";
 import BrandLogo from "@/components/brand/BrandLogo";
-import GroupedShopNavBar, { StudioLinks } from "@/components/nav/GroupedShopNavBar";
+import GroupedShopNavBar from "@/components/nav/GroupedShopNavBar";
 import FlyingWitch from "@/components/halloween/FlyingWitch";
 
 
@@ -254,8 +254,6 @@ const Header = () => {
           </div>
 
           <div className="flex items-center gap-4">
-            <StudioLinks />
-
             <nav aria-label="Helpful links" className="flex items-center gap-1">
             {utilityLinks.map(({ label, href, Icon }) => (
               <a
