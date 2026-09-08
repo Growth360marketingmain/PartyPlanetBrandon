@@ -407,8 +407,12 @@ const LiveSearch = ({
   const showCategories = trimmed && categoryItems.length > 0;
   const showRecent = !trimmed && recentItems.length > 0;
   const showPopular = !trimmed && popularItems.length > 0;
+  const showPages = trimmed && pageItems.length > 0;
   const showEmpty =
-    trimmed && productItems.length === 0 && categoryItems.length === 0;
+    trimmed &&
+    productItems.length === 0 &&
+    categoryItems.length === 0 &&
+    pageItems.length === 0;
 
   let globalIndex = 0;
 
