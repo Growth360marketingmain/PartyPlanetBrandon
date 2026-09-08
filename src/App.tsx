@@ -33,6 +33,7 @@ const BalloonMenu = lazy(() => import("./pages/BalloonMenu.tsx"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy.tsx"));
 const TermsOfService = lazy(() => import("./pages/TermsOfService.tsx"));
 const Returns = lazy(() => import("./pages/Returns.tsx"));
+const SizeGuide = lazy(() => import("./pages/SizeGuide.tsx"));
 const Delivery = lazy(() => import("./pages/Delivery.tsx"));
 const CookieSettings = lazy(() => import("./pages/CookieSettings.tsx"));
 const FAQs = lazy(() => import("./pages/FAQs.tsx"));
@@ -133,6 +134,7 @@ const App = () => (
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/terms" element={<TermsOfService />} />
             <Route path="/returns" element={<Returns />} />
+            <Route path="/size-guide" element={<SizeGuide />} />
             <Route path="/delivery" element={<Delivery />} />
             <Route path="/cookies" element={<CookieSettings />} />
             <Route path="/faqs" element={<FAQs />} />
