@@ -115,16 +115,7 @@ const Hero = () => {
               cta="Shop Halloween"
               backgroundClass="bg-[#0d0710]"
             >
-              <video
-                src={heroHalloweenVideo.url}
-                poster={heroHalloweenPoster.url}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
-              />
+              <HeroVideo />
             </HeroCard>
           </div>
 
