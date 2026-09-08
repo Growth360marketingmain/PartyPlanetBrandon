@@ -343,17 +343,26 @@ Deno.serve(async (req) => {
       perPage = tuned.next;
 
       if (!r.ok) {
-        // On timeout/overload we shrank per_page above — retry same page next batch.
-        // On other failures, advance so we don't get stuck.
+        // On timeout/overload we shrank per_page above — retry the same page,
+        // but only a couple of times. A page that keeps wedging gets
+        // quarantined so it can never stall the whole cycle again; the
+        // fingerprint pass still covers those products.
+        const failedPage = nextPage;
         const shrank = isTimeoutOrOverloadError(r.status, r.body);
-        if (!shrank) {
-          if (!failedPages.includes(nextPage)) failedPages.push(nextPage);
+        const count = (failCounts.get(failedPage) ?? 0) + 1;
+        failCounts.set(failedPage, count);
+        if (!failedPages.includes(failedPage)) failedPages.push(failedPage);
+        if (!shrank || count >= 3) {
+          if (count >= 3 && !quarantined.includes(failedPage)) {
+            quarantined = [...quarantined, failedPage].slice(-50);
+          }
           nextPage += 1;
         }
         await supabase.from("sync_state").update({
-          last_error: `products page ${nextPage}@${batchStartedPerPage}: ${JSON.stringify(r.body).slice(0, 500)}`,
-          last_error_page: nextPage,
+          last_error: `products page ${failedPage}@${batchStartedPerPage}: ${JSON.stringify(r.body).slice(0, 500)}`,
+          last_error_page: failedPage,
           failed_pages: failedPages,
+          quarantined_pages: quarantined,
           next_page: nextPage,
           per_page: perPage,
         }).eq("id", 1);
