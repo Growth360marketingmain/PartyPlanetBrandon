@@ -284,7 +284,7 @@ Deno.serve(async (req) => {
       for (const attempt of attempts) {
         const { data: ranked, error: rankErr } = await supabase.rpc("search_product_ids", {
           q: attempt,
-          max_results: 600,
+          max_results: 240,
         });
         if (rankErr) {
           console.error("[products-list] search rpc failed:", rankErr.message);
@@ -421,7 +421,7 @@ Deno.serve(async (req) => {
     q = relevanceSearch
       // Relevance mode pulls the whole (already capped) match set as bare ids
       // so we can order it by search rank before paginating.
-      ? q.limit(600)
+      ? q.limit(240)
       : q.range((page - 1) * perPage, (page - 1) * perPage + perPage - 1);
 
 
