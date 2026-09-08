@@ -401,6 +401,9 @@ Deno.serve(async (req) => {
       await supabase.from("sync_state").update({
         phase: "done",
         next_page: 1,
+        failed_pages: [],
+        quarantined_pages: [],
+        full_cycle_completed_at: new Date().toISOString(),
         last_success_at: new Date().toISOString(),
       }).eq("id", 1);
     } else {
