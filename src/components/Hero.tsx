@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 // Responsive next-gen variants (AVIF → WebP → JPEG) generated at build
@@ -6,9 +6,11 @@ import { ArrowUpRight } from "lucide-react";
 // the <Picture> helper renders as a full <picture> element.
 import heroBalloonsPicture from "@/assets/hero-balloons.jpg?w=480;768;1200;1600&format=avif;webp;jpg&as=picture";
 import heroBalloonsFallback from "@/assets/hero-balloons.jpg?w=1200&format=webp";
-import heroHalloweenPoster from "@/assets/hero-halloween-poster.jpg.asset.json";
-import heroHalloweenVideo from "@/assets/hero-halloween.mp4.asset.json";
 import { Picture } from "@/components/ui/Picture";
+
+// Compressed, self-hosted hero clip (1.3 MB, was 32 MB) + light poster.
+const HERO_VIDEO_SRC = "/media/hero-halloween.mp4";
+const HERO_POSTER_SRC = "/media/hero-halloween-poster.jpg";
 
 type HeroCardProps = {
   href: string;
