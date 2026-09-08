@@ -17,6 +17,8 @@ import {
   ShoppingBag,
   Star,
   Sparkles,
+  FileText,
+  Mic,
   X,
 } from "lucide-react";
 import { useCart, isMylarBalloon } from "@/lib/woo";
@@ -24,6 +26,8 @@ import { useProducts } from "@/lib/woo";
 import { cn } from "@/lib/utils";
 import { suggestCorrection } from "@/lib/search/search-utils";
 import { getRecent, pushRecent } from "@/lib/search/recent";
+import { usePopularSearches, logSearch } from "@/lib/search/popular";
+import { suggestPages } from "@/lib/search/pages";
 import { prefetchProductBySlug } from "@/lib/woo/useDbProducts";
 import type { Product } from "@/lib/woo";
 
