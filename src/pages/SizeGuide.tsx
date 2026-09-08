@@ -9,7 +9,7 @@ const SizeGuide = () => (
     <SEO
       title="Costume Size Guide | Party Planet Brandon"
       description="Find your costume size fast. Approximate infant, toddler, kids, women's and men's costume measurements in inches, plus how to measure at home."
-      canonical="https://partyplanetbrandon.com/size-guide"
+      path="/size-guide"
     />
     <Header />
     <main>
