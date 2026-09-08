@@ -1195,9 +1195,9 @@ Deno.serve(async (req) => {
           const differs =
             (p.status ?? null) !== (row.status ?? null) ||
             (p.catalog_visibility ?? null) !== (row.catalog_visibility ?? null) ||
-            num(p.price) !== num(row.price) ||
-            num(p.regular_price) !== num(row.regular_price) ||
-            num(p.sale_price) !== num(row.sale_price) ||
+            priceDiffers(p.price, row.price) ||
+            priceDiffers(p.regular_price, row.regular_price) ||
+            Math.abs(money(p.sale_price) - money(row.sale_price)) > 0.005 ||
             (p.stock_status ?? null) !== (row.stock_status ?? null) ||
             num(p.stock_quantity) !== num(row.stock_quantity) ||
             wooCats !== dbCats ||
