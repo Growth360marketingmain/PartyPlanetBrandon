@@ -18,7 +18,7 @@ export default function FlyingWitch() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-[60] hidden h-32 overflow-visible md:block"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[60] hidden h-32 max-w-full overflow-x-clip md:block"
       style={{ contain: "layout style" }}
     >
       <div className="hw-witch-flight">
