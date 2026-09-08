@@ -263,6 +263,29 @@ Deno.serve(async (req) => {
     log.push({ step: "category-reconcile", error: (e as Error).message });
   }
 
+  // ===== FINGERPRINT SPOT CHECK =====
+  // Rolling cheap diff over the whole catalog (price/stock/status/categories),
+  // independent of the slow full cycle. Catches Woo/Lightspeed edits that never
+  // bump date_modified.
+  try {
+    const fp = await callWooSync({ kind: "fingerprint", pages: "6", per_page: "100" });
+    log.push({
+      step: "fingerprint",
+      status: fp.status,
+      ok: fp.ok,
+      scanned: fp.body?.scanned,
+      dirty: fp.body?.dirty,
+      repaired: fp.body?.repaired,
+      next_page: fp.body?.next_page,
+      total_pages: fp.body?.total_pages,
+      ms: fp.body?.duration_ms,
+    });
+  } catch (e) {
+    log.push({ step: "fingerprint", error: (e as Error).message });
+  }
+
+
+
   // ===== CATEGORIES =====
   if (phase === "categories") {
     const r = await callWooSync({ kind: "categories" });
