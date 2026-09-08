@@ -46,6 +46,9 @@ const WooProductCategorySection = ({
   search,
 }: Props) => {
   const editorialList = editorial ? EDITORIAL_TO_WOO[editorial as EditorialSlug] : undefined;
+  const target = displayCount ?? perPage;
+
+  // Primary (optionally search-scoped) pool.
   const { rows: products, loading, error } = useDbProducts({
     category: !editorialList ? category : undefined,
     categories: editorialList,
@@ -55,29 +58,51 @@ const WooProductCategorySection = ({
     perPage,
   });
 
-  const items: CategoryProduct[] = useMemo(
-    () =>
-      (shuffle ? [...products].sort(() => Math.random() - 0.5) : products)
-        .filter((p) => !!p.main_image_url)
-        .filter((p) => {
-          if (!nameIncludes || nameIncludes.length === 0) return true;
-          const name = p.name.toLowerCase();
-          return nameIncludes.some((term) => name.includes(term.toLowerCase()));
-        })
-        .slice(0, displayCount ?? perPage)
-        .map((p) => {
-        const sale = p.sale_price && Number(p.sale_price) > 0 ? Number(p.sale_price) : null;
-        const reg = Number(p.regular_price ?? 0) || Number(p.price ?? 0) || 0;
-        const display = sale ?? reg;
-        return {
-          name: p.name,
-          image: p.main_image_url ?? "",
-          priceRange: display ? `$${display.toFixed(2)}` : "",
-          href: `/product/${p.slug}`,
-        };
-      }),
-    [products, shuffle, displayCount, perPage, nameIncludes],
-  );
+  // Backup pool from the same category without the search term, so a row never
+  // collapses to fewer cards when search/sort results shift.
+  const needsBackup = !!(search || (nameIncludes && nameIncludes.length > 0));
+  const { rows: backupProducts } = useDbProducts({
+    category: !editorialList && needsBackup ? category : undefined,
+    categories: needsBackup ? editorialList : undefined,
+    includeChildren: true,
+    sort,
+    perPage: needsBackup ? Math.max(perPage, 60) : 1,
+  });
+
+  const items: CategoryProduct[] = useMemo(() => {
+    const seen = new Set<string>();
+    const pool = [...products, ...(needsBackup ? backupProducts : [])].filter((p) => {
+      if (!p.main_image_url || seen.has(p.slug)) return false;
+      seen.add(p.slug);
+      return true;
+    });
+    const ordered = shuffle ? [...pool].sort(() => Math.random() - 0.5) : pool;
+
+    const matchesName = (name: string) =>
+      !nameIncludes ||
+      nameIncludes.length === 0 ||
+      nameIncludes.some((term) => name.toLowerCase().includes(term.toLowerCase()));
+
+    const preferred = ordered.filter((p) => matchesName(p.name));
+    // Top up with the rest of the category so the row always fills its grid.
+    const filled =
+      preferred.length >= target
+        ? preferred
+        : [...preferred, ...ordered.filter((p) => !matchesName(p.name))];
+
+    return filled.slice(0, target).map((p) => {
+      const sale = p.sale_price && Number(p.sale_price) > 0 ? Number(p.sale_price) : null;
+      const reg = Number(p.regular_price ?? 0) || Number(p.price ?? 0) || 0;
+      const display = sale ?? reg;
+      return {
+        name: p.name,
+        image: p.main_image_url ?? "",
+        priceRange: display ? `$${display.toFixed(2)}` : "",
+        href: `/product/${p.slug}`,
+      };
+    });
+  }, [products, backupProducts, needsBackup, shuffle, target, nameIncludes]);
+
 
   if (loading && items.length === 0) {
     return (
