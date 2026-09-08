@@ -429,6 +429,14 @@ const Shop = () => {
                 )}
               </p>
             </div>
+            {isCostumeCategory && (
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border-subtle bg-card/70 px-4 py-3">
+                <p className="text-[13px] leading-snug text-foreground/70">
+                  Costume sizing runs different from everyday clothing — check the measurements before you pick a size.
+                </p>
+                <CostumeSizeGuide defaultGroup={costumeSizeGroup} />
+              </div>
+            )}
             {isRoot ? (
               <div className="mt-6 md:mt-8">
                 <TopCategoryGrid />
