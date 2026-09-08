@@ -306,7 +306,20 @@ Deno.serve(async (req) => {
   // ===== PRODUCTS (loop several batches) =====
   if (phase === "products") {
     let batches = 0;
+    const failCounts = new Map<number, number>();
     while (batches < MAX_BATCHES_PER_RUN && (Date.now() - startedAt) < SOFT_DEADLINE_MS) {
+      // Skip pages already quarantined for repeatedly wedging the cycle.
+      if (quarantined.includes(nextPage)) {
+        log.push({ step: "products", page: nextPage, skipped: "quarantined" });
+        nextPage += 1;
+        if (totalPages && nextPage > totalPages) {
+          phase = "recompute";
+          await supabase.from("sync_state").update({ phase, next_page: nextPage }).eq("id", 1);
+          break;
+        }
+        await supabase.from("sync_state").update({ next_page: nextPage }).eq("id", 1);
+        continue;
+      }
       const batchStartedPerPage = perPage;
       const r = await callWooSync({
         kind: "products",
