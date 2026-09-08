@@ -645,6 +645,42 @@ const LiveSearch = ({
             </section>
           )}
 
+          {/* Helpful pages */}
+          {showPages && (
+            <section className="px-4 pt-4">
+              <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/50">
+                <FileText className="h-3.5 w-3.5" />
+                Help & info
+              </div>
+              <div className="flex flex-col">
+                {pageItems.map((pg) => (
+                  <Link
+                    key={pg.href}
+                    to={pg.href}
+                    onClick={() => {
+                      addRecentSearch(trimmed);
+                      setOpen(false);
+                    }}
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-sage-soft/30"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sage-soft/60">
+                      <FileText className="h-4 w-4 text-foreground/60" />
+                    </span>
+                    <span className="flex-1">
+                      <span className="block text-[14px] font-medium text-foreground">
+                        {pg.title}
+                      </span>
+                      <span className="block text-[12px] text-foreground/55">
+                        {pg.description}
+                      </span>
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 text-foreground/30" />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Popular when no query */}
           {showPopular && (
             <section className="px-4 pt-4">
