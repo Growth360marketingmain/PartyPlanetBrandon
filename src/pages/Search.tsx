@@ -171,6 +171,7 @@ const Search = () => {
           <div className="mx-auto w-full max-w-[1450px] px-3 py-6 sm:px-4 sm:py-8 md:px-6 md:py-10">
             {!trimmed ? (
               <div className="flex flex-col gap-10">
+                {trendingBlock}
                 <SuggestedCategories />
                 <div>
                   <h2 className="mb-5 text-[20px] font-bold tracking-tight text-foreground sm:text-[22px] md:text-[26px]">
@@ -195,6 +196,7 @@ const Search = () => {
                     </p>
                   </div>
                 )}
+                {pagesBlock}
                 <EmptyState
                   emoji="🔍"
                   title="No results found"
@@ -202,6 +204,7 @@ const Search = () => {
                   ctaLabel="Browse all products"
                   ctaHref="/shop"
                 />
+                {trendingBlock}
                 <SuggestedCategories heading="Try one of these" />
                 <div>
                   <h2 className="mb-5 text-[20px] font-bold tracking-tight text-foreground sm:text-[22px] md:text-[26px]">
@@ -226,6 +229,7 @@ const Search = () => {
                     </p>
                   </div>
                 )}
+                {pagesBlock && <div className="mb-6">{pagesBlock}</div>}
                 <ProductGrid products={products} />
               </>
             )}
