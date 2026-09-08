@@ -1,4 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { expandSearchQuery, fallbackQueries } from "../_shared/search-synonyms.ts";
+
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -271,13 +273,55 @@ Deno.serve(async (req) => {
     // and keeps the query on a hot index path.
     const countMode: "exact" | "planned" | undefined = hasExtraFilters ? "planned" : undefined;
 
+    // Ranked full-text search. Resolve the best-matching product ids first
+    // (relevance ranking, typo tolerance, matches on category / theme /
+    // character / colour / SKU) and then apply the normal storefront filters
+    // to that set so facets, price and category filters keep working.
+    let rankedIds: string[] | null = null;
+    let searchUsed: string | null = null;
+    if (search) {
+      const attempts = [expandSearchQuery(search), ...fallbackQueries(search)];
+      for (const attempt of attempts) {
+        const { data: ranked, error: rankErr } = await supabase.rpc("search_product_ids", {
+          q: attempt,
+          max_results: 600,
+        });
+        if (rankErr) {
+          console.error("[products-list] search rpc failed:", rankErr.message);
+          break;
+        }
+        const ids = ((ranked ?? []) as { id: string }[]).map((r) => r.id);
+        if (ids.length > 0) {
+          rankedIds = ids;
+          searchUsed = attempt;
+          break;
+        }
+      }
+      if (!rankedIds || rankedIds.length === 0) {
+        const empty = {
+          products: [], total: 0, page, per_page: perPage, total_pages: 0,
+          category: resolvedCategory, elapsed_ms: Date.now() - t0,
+          source: "db", count_mode: "exact", search_used: null,
+        };
+        CACHE.set(cacheKey2, { at: Date.now(), payload: empty });
+        return json(200, empty);
+      }
+    }
+
+    const relevanceSearch = !!rankedIds && ["popular", "featured", "relevance"].includes(sort);
+    let relevanceTotal = 0;
+
     let q = supabase
       .from("v_storefront_products")
-      .select(SELECT_FIELDS, countMode ? { count: countMode } : undefined)
+      .select(
+        relevanceSearch ? "id" : SELECT_FIELDS,
+        countMode && !relevanceSearch ? { count: countMode } : undefined,
+      )
       .eq("status", "publish")
       .in("catalog_visibility", ["visible", "catalog"])
       .neq("stock_status", "outofstock")
       .not("hidden_from_filters", "is", true);
+
 
     if (slugFilter) {
       // Strict Woo: match ONLY the product's Woo category_slugs.
@@ -296,19 +340,11 @@ Deno.serve(async (req) => {
     if (featured) q = q.eq("featured", true);
     if (onSale) q = q.eq("on_sale", true);
     if (saleHub) q = q.eq("on_sale", true);
-    if (search) {
-      // Tokenized search: every word in the query must appear in either
-      // the product name or SKU (case-insensitive). This makes multi-word
-      // queries like "happy birthday balloon" match products regardless of
-      // word order, and lets the dropdown find products live as the
-      // shopper types.
-      const cleaned = search.replace(/[,()*%]/g, " ").trim();
-      const tokens = cleaned.split(/\s+/).filter((t) => t.length > 0).slice(0, 6);
-      for (const token of tokens) {
-        const safe = token.replace(/[\\]/g, "\\\\");
-        q = q.or(`name.ilike.%${safe}%,sku.ilike.%${safe}%`);
-      }
+    if (rankedIds) {
+      // Restrict to the ranked match set resolved above.
+      q = q.in("id", rankedIds);
     }
+
     if (minPrice != null && !Number.isNaN(minPrice)) q = q.gte("price", minPrice);
     if (maxPrice != null && !Number.isNaN(maxPrice)) q = q.lte("price", maxPrice);
     for (const [key, vals] of Object.entries(facetParams)) {
@@ -382,7 +418,12 @@ Deno.serve(async (req) => {
              .order("date_created", { ascending: false, nullsFirst: false });
     }
 
-    q = q.range((page - 1) * perPage, (page - 1) * perPage + perPage - 1);
+    q = relevanceSearch
+      // Relevance mode pulls the whole (already capped) match set as bare ids
+      // so we can order it by search rank before paginating.
+      ? q.limit(600)
+      : q.range((page - 1) * perPage, (page - 1) * perPage + perPage - 1);
+
 
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), QUERY_TIMEOUT_MS);
@@ -429,15 +470,33 @@ Deno.serve(async (req) => {
       }
       throw error;
     }
-    const productRows = data ?? [];
+    let productRows: any[] = data ?? [];
+    if (relevanceSearch) {
+      const matched = new Set((productRows as { id: string }[]).map((r) => r.id));
+      const ordered = rankedIds!.filter((id) => matched.has(id));
+      relevanceTotal = ordered.length;
+      const pageIds = ordered.slice((page - 1) * perPage, (page - 1) * perPage + perPage);
+      if (pageIds.length === 0) {
+        productRows = [];
+      } else {
+        const { data: rows2, error: err2 } = await supabase
+          .from("v_storefront_products")
+          .select(SELECT_FIELDS)
+          .in("id", pageIds);
+        if (err2) throw err2;
+        const byId = new Map((rows2 ?? []).map((r: any) => [r.id, r]));
+        productRows = pageIds.map((id) => byId.get(id)).filter(Boolean);
+      }
+    }
     const merged = productRows;
+
 
     // Always run a head-only exact count that mirrors the row query's
     // visibility filters — including the builder-only category exclusion —
     // so "Showing X of Y" matches the actual storefront grid. Precomputed
     // category counts can't be trusted here because they still include the
     // hidden builder products (toppers, weights, latex, etc.).
-    let total = count ?? 0;
+    let total = relevanceSearch ? relevanceTotal : (count ?? 0);
     if (!hasExtraFilters) {
       // Prefer the precomputed category count when we're browsing a single
       // real Woo category with no extra filters. It's already maintained by
@@ -494,7 +553,7 @@ Deno.serve(async (req) => {
     //   - if we returned a full page, there might be more → ensure at least
     //     one more page exists so pagination stays reachable.
     //   - if we returned a short/last page, we know the true tail exactly.
-    if (hasExtraFilters) {
+    if (hasExtraFilters && !relevanceSearch) {
       const seen = (page - 1) * perPage + productRows.length;
       if (productRows.length < perPage) {
         total = seen;
@@ -515,6 +574,8 @@ Deno.serve(async (req) => {
       elapsed_ms: Date.now() - t0,
       source: "db",
       count_mode: countMode ?? (resolvedCategory ? "precomputed" : "none"),
+      search_used: searchUsed,
+
     };
     console.log(`[products-list] ${cacheKey} → ${payload.products.length}/${payload.total} in ${payload.elapsed_ms}ms`);
     CACHE.set(cacheKey2, { at: Date.now(), payload });
