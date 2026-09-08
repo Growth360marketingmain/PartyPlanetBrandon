@@ -177,24 +177,30 @@ Deno.serve(async (req) => {
   let totalPages = stateRow.total_pages as number | null;
   let failedPages = (stateRow.failed_pages ?? []) as number[];
 
-  // ===== STALL RECOVERY =====
+  // ===== STALL RECOVERY (resume, do not restart) =====
   // If the full cycle has been in `products` or `recompute` for >2h without a
-  // successful batch, assume it's wedged (bad page, transient Woo outage, a
-  // deploy interrupted mid-cycle) and reset to `categories` so the next tick
-  // starts fresh. The incremental modified-since pass still runs below and
-  // keeps the storefront current in the meantime.
+  // successful batch, it is wedged on a specific page. Previously we reset to
+  // page 1, which meant the cycle NEVER finished and late pages were never
+  // compared. Now we quarantine the wedged page, drop per_page to the floor,
+  // and RESUME from the next page so the cycle actually completes.
   const lastSuccess = stateRow.last_success_at ? new Date(stateRow.last_success_at as string).getTime() : 0;
   const stalledMs = Date.now() - lastSuccess;
+  let quarantined = ((stateRow as any).quarantined_pages ?? []) as number[];
   if ((phase === "products" || phase === "recompute") && stalledMs > 2 * 60 * 60 * 1000) {
-    log.push({ step: "stall-recovery", prev_phase: phase, prev_page: nextPage, stalled_ms: stalledMs });
-    phase = "categories";
-    nextPage = 1;
-    totalPages = null;
-    failedPages = [];
-    perPage = 20;
+    log.push({ step: "stall-recovery", phase, page: nextPage, stalled_ms: stalledMs, action: "quarantine+resume" });
+    if (phase === "products") {
+      if (!quarantined.includes(nextPage)) quarantined = [...quarantined, nextPage].slice(-50);
+      nextPage += 1;
+      perPage = PER_PAGE_MIN;
+      if (totalPages && nextPage > totalPages) {
+        phase = "recompute";
+        nextPage = 1;
+      }
+    }
     await supabase.from("sync_state").update({
-      phase, next_page: nextPage, total_pages: null, failed_pages: [], per_page: perPage,
-      last_error: `stall-recovery: reset after ${Math.round(stalledMs/60000)}m without success`,
+      phase, next_page: nextPage, per_page: perPage, quarantined_pages: quarantined,
+      last_success_at: new Date().toISOString(),
+      last_error: `stall-recovery: quarantined page and resumed after ${Math.round(stalledMs/60000)}m`,
     }).eq("id", 1);
   }
 
