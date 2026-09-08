@@ -294,7 +294,7 @@ export const GroupedShopNavBar = () => {
     <nav
       ref={navRef}
       aria-label="Shop categories"
-      className="relative hidden w-full items-center gap-3 bg-transparent px-0 py-1 font-sans lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+      className="relative hidden w-full items-center justify-center gap-3 bg-transparent px-0 py-1 font-sans lg:flex lg:flex-wrap"
       onMouseEnter={clearTimers}
       onMouseLeave={scheduleClose}
     >
@@ -311,7 +311,7 @@ export const GroupedShopNavBar = () => {
       <ul
         role="menubar"
         aria-label="Shop categories"
-        className="flex min-w-0 items-center gap-1 py-0.5 lg:col-start-2 lg:flex-wrap lg:gap-1"
+        className="flex min-w-0 items-center justify-center gap-1 py-0.5 lg:flex-wrap lg:gap-1"
       >
         {loading && hubs.length === 0 && <NavStatusItem label="Loading catalog..." />}
 
@@ -341,11 +341,9 @@ export const GroupedShopNavBar = () => {
         ))}
       </ul>
 
-      {/* Balloon Book / Balloon Menu — right side of the main bar. The grid's
-          symmetric side columns keep the categories centered without overlap. */}
-      <div className="flex justify-end lg:col-start-3 lg:row-start-1">
-        <StudioLinks />
-      </div>
+      {/* Balloon Book / Balloon Menu — part of the centered main-bar group,
+          directly after the category triggers. */}
+      <StudioLinks />
 
       {/* ===== Persistent mega-menu surface (always mounted) ===== */}
       <div
