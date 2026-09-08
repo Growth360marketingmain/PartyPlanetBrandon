@@ -253,7 +253,10 @@ const Header = () => {
             </span>
           </div>
 
-          <nav aria-label="Helpful links" className="flex items-center gap-1">
+          <div className="flex items-center gap-4">
+            <StudioLinks />
+
+            <nav aria-label="Helpful links" className="flex items-center gap-1">
             {utilityLinks.map(({ label, href, Icon }) => (
               <a
                 key={label}
