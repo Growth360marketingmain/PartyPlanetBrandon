@@ -929,6 +929,13 @@ const Product = () => {
                 </section>
               )}
 
+              {showCostumeSizeGuide && (
+                <div className="pt-1">
+                  <CostumeSizeGuide defaultGroup={costumeSizeGroup} />
+                </div>
+              )}
+
+
               {isMylar && !isCustomBouquet && (
                 <section className="flex flex-col gap-3 border-t border-border-subtle pt-5">
                   <InflationSelector
