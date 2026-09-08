@@ -33,6 +33,7 @@ const HELP: LinkItem[] = [
   { label: "Contact", href: "/contact" },
   { label: "Delivery", href: "/delivery" },
   { label: "Returns & Refunds", href: "/returns" },
+  { label: "Costume Size Guide", href: "/size-guide" },
   { label: "FAQs", href: "/faqs" },
   { label: "About", href: "/about" },
   { label: "Balloon Bouquets in Tampa", href: "/balloon-bouquets-tampa" },
