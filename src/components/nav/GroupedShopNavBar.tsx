@@ -341,11 +341,6 @@ export const GroupedShopNavBar = () => {
         ))}
       </ul>
 
-      <div className="hidden items-center gap-1.5 lg:col-start-3 lg:flex lg:justify-self-end">
-        <div className="mx-1 hidden h-6 w-px bg-black/[0.06] lg:block" aria-hidden="true" />
-        <StudioLinks />
-      </div>
-
       {/* ===== Persistent mega-menu surface (always mounted) ===== */}
       <div
         className="absolute inset-x-0 top-[calc(100%-1px)] z-[9999]"
