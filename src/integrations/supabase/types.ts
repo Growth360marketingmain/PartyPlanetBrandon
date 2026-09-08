@@ -1782,6 +1782,12 @@ export type Database = {
       sync_state: {
         Row: {
           failed_pages: number[]
+          fingerprint_cycle_started_at: string | null
+          fingerprint_dirty_last: number
+          fingerprint_last_at: string | null
+          fingerprint_page: number
+          fingerprint_total_pages: number | null
+          full_cycle_completed_at: string | null
           id: number
           last_error: string | null
           last_error_page: number | null
@@ -1791,11 +1797,18 @@ export type Database = {
           next_page: number
           per_page: number
           phase: string
+          quarantined_pages: number[]
           total_pages: number | null
           updated_at: string
         }
         Insert: {
           failed_pages?: number[]
+          fingerprint_cycle_started_at?: string | null
+          fingerprint_dirty_last?: number
+          fingerprint_last_at?: string | null
+          fingerprint_page?: number
+          fingerprint_total_pages?: number | null
+          full_cycle_completed_at?: string | null
           id?: number
           last_error?: string | null
           last_error_page?: number | null
@@ -1805,11 +1818,18 @@ export type Database = {
           next_page?: number
           per_page?: number
           phase?: string
+          quarantined_pages?: number[]
           total_pages?: number | null
           updated_at?: string
         }
         Update: {
           failed_pages?: number[]
+          fingerprint_cycle_started_at?: string | null
+          fingerprint_dirty_last?: number
+          fingerprint_last_at?: string | null
+          fingerprint_page?: number
+          fingerprint_total_pages?: number | null
+          full_cycle_completed_at?: string | null
           id?: number
           last_error?: string | null
           last_error_page?: number | null
@@ -1819,6 +1839,7 @@ export type Database = {
           next_page?: number
           per_page?: number
           phase?: string
+          quarantined_pages?: number[]
           total_pages?: number | null
           updated_at?: string
         }
