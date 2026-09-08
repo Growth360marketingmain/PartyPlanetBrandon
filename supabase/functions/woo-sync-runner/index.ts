@@ -109,10 +109,18 @@ Deno.serve(async (req) => {
 
   const callWooSync = async (params: Record<string, string>) => {
     const qs = new URLSearchParams(params).toString();
-    const res = await fetch(`${wooSyncUrl}?${qs}`, {
-      method: "POST",
-      headers: { "x-sync-secret": cronSecretV2 || cronSecret },
-    });
+    let res: Response;
+    try {
+      res = await fetch(`${wooSyncUrl}?${qs}`, {
+        method: "POST",
+        headers: { "x-sync-secret": cronSecretV2 || cronSecret },
+        // Client-side deadline so one wedged batch can't consume the whole
+        // runner invocation and take the cron tick down with a 504.
+        signal: AbortSignal.timeout(60_000),
+      });
+    } catch (e) {
+      return { ok: false, status: 504, body: { error: `woo-sync call aborted: ${(e as Error).message}` } };
+    }
     const text = await res.text();
     let body: any;
     try { body = JSON.parse(text); } catch { body = { raw: text }; }

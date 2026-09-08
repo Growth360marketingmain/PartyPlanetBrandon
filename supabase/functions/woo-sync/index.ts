@@ -141,6 +141,10 @@ async function fetchWooSinglePage(
   // Retry transient upstream failures (503 / 502 / 504) with backoff so a
   // brief WooCommerce hiccup mid-pagination doesn't abort the whole sync.
   const TRANSIENT = new Set([502, 503, 504]);
+  // Hard client-side deadline per upstream request. Without this a slow Woo
+  // origin can hang a single page fetch until the whole edge invocation is
+  // killed (504), which is what made the cron cycle stall repeatedly.
+  const REQUEST_TIMEOUT_MS = 20_000;
   let res: Response;
   let text = "";
   let contentType = "";
@@ -148,7 +152,7 @@ async function fetchWooSinglePage(
   const maxAttempts = 4;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      res = await fetch(url, { headers });
+      res = await fetch(url, { headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     } catch (e) {
       if (attempt === maxAttempts) throw e;
       await new Promise((r) => setTimeout(r, attempt * 750));
@@ -219,7 +223,7 @@ async function fetchVariations(origin: string, productId: number): Promise<any[]
   for (let page = 1; page <= 10; page++) {
     const qs = new URLSearchParams({ per_page: "100", page: String(page) });
     const { url, headers } = buildWooRequest(origin, `products/${productId}/variations`, qs);
-    const res = await fetch(url, { headers });
+    const res = await fetch(url, { headers, signal: AbortSignal.timeout(20_000) });
     const contentType = res.headers.get("content-type") ?? "";
     const text = await res.text();
     if (!res.ok) throw new Error(`Woo variations ${productId} page ${page} ${res.status}: ${text.slice(0, 300)}`);

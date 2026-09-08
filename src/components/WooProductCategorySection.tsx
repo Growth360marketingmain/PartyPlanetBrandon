@@ -23,6 +23,8 @@ type Props = {
   displayCount?: number;
   /** If provided, only products whose name contains one of these terms (case-insensitive) are shown. */
   nameIncludes?: string[];
+  /** Server-side name/description search term, applied before paging. */
+  search?: string;
 };
 
 /**
@@ -41,12 +43,14 @@ const WooProductCategorySection = ({
   shuffle = false,
   displayCount,
   nameIncludes,
+  search,
 }: Props) => {
   const editorialList = editorial ? EDITORIAL_TO_WOO[editorial as EditorialSlug] : undefined;
   const { rows: products, loading, error } = useDbProducts({
     category: !editorialList ? category : undefined,
     categories: editorialList,
     includeChildren: true,
+    search,
     sort,
     perPage,
   });

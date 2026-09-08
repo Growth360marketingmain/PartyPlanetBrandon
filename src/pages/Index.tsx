@@ -48,9 +48,10 @@ const Index = () => {
           <WooProductCategorySection
             title="Halloween Animatronics & Animated Props"
             category="decorations-props-animatronics"
-            perPage={250}
+            perPage={24}
             displayCount={4}
             sort="best_sellers"
+            search="animated"
             nameIncludes={["animated", "animatronic"]}
           />
           <RecommendedProducts />
