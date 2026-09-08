@@ -16,6 +16,8 @@ import QuantityStepper from "@/components/shop/pdp/QuantityStepper";
 import Highlights from "@/components/shop/pdp/Highlights";
 import PaymentBadges from "@/components/shop/pdp/PaymentBadges";
 import ProductTabs from "@/components/shop/pdp/ProductTabs";
+import CostumeSizeGuide from "@/components/shop/pdp/CostumeSizeGuide";
+import { guessSizeGroup, isCostumeSized } from "@/lib/costume-sizing";
 
 import SimilarProducts from "@/components/shop/pdp/SimilarProducts";
 import PdpSkeleton from "@/components/shop/pdp/PdpSkeleton";
@@ -383,6 +385,13 @@ const Product = () => {
       : hasRealVariations && (!allRequiredSelected || !matchedVariation || !matchedVariation.inStock);
   const ctaDisabled = baseCtaDisabled || inflationChoiceMissing;
   const profile = getProductProfile(product);
+  const costumeSizeInput = {
+    name: product.name,
+    categoryNames: product.categoryNames,
+    categorySlugs: product.categorySlugs,
+  };
+  const showCostumeSizeGuide = profile.kind === "costume" || isCostumeSized(costumeSizeInput);
+  const costumeSizeGroup = guessSizeGroup(costumeSizeInput);
   const FulfillIcon =
     profile.fulfillment.tone === "rental"
       ? Wrench
