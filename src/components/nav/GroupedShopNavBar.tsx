@@ -294,7 +294,7 @@ export const GroupedShopNavBar = () => {
     <nav
       ref={navRef}
       aria-label="Shop categories"
-      className="relative hidden w-full items-center justify-between gap-3 bg-transparent px-0 py-1 font-sans lg:flex"
+      className="relative hidden w-full items-center gap-3 bg-transparent px-0 py-1 font-sans lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
       onMouseEnter={clearTimers}
       onMouseLeave={scheduleClose}
     >
@@ -311,7 +311,7 @@ export const GroupedShopNavBar = () => {
       <ul
         role="menubar"
         aria-label="Shop categories"
-        className="flex min-w-0 flex-1 items-center gap-1 py-0.5 lg:flex-wrap lg:gap-1"
+        className="flex min-w-0 items-center gap-1 py-0.5 lg:col-start-2 lg:flex-wrap lg:gap-1"
       >
         {loading && hubs.length === 0 && <NavStatusItem label="Loading catalog..." />}
 
@@ -340,10 +340,6 @@ export const GroupedShopNavBar = () => {
           />
         ))}
       </ul>
-
-      <div className="mx-1 hidden h-6 w-px bg-black/[0.06] lg:block" aria-hidden="true" />
-
-      <StudioLinks />
 
       {/* ===== Persistent mega-menu surface (always mounted) ===== */}
       <div
@@ -514,7 +510,7 @@ const HubTrigger = memo(function HubTrigger({
   );
 });
 
-function StudioLinks() {
+export function StudioLinks() {
   return (
     <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
       <StudioCta
