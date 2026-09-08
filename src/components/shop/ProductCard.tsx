@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { ShoppingBag, Heart, Layers, Phone } from "lucide-react";
-import { useState } from "react";
+
 import type { Product } from "@/lib/woo";
 import { useCart, isMylarBalloon, prefetchProductBySlug } from "@/lib/woo";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,7 @@ import {
   CALL_TO_ORDER_PHONE_TEL,
 } from "@/config/callToOrderProducts";
 import { isCustomizableBouquet } from "@/lib/bouquet-customizer";
+import { useFavorite } from "@/lib/product-memory";
 
 interface ProductCardProps {
   product: Product;
@@ -34,8 +35,14 @@ export const ProductCard = ({
   liveStockStatus,
 }: ProductCardProps) => {
   const { addItem } = useCart();
-  const [wished, setWished] = useState(false);
   const effectivePrice = product.salePrice ?? product.price;
+  const { isFavorite: wished, toggle: toggleWished } = useFavorite({
+    slug: product.slug,
+    name: product.name,
+    image: product.images[0] ?? "",
+    price: effectivePrice,
+    compareAtPrice: product.salePrice ? product.price : null,
+  });
   const sizes = product.sizes ?? [];
   const sizeBadge =
     product.matchedSize ??
@@ -101,10 +108,10 @@ export const ProductCard = ({
       >
         <button
           type="button"
-          aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
+          aria-label={wished ? "Remove from saved items" : "Save for later"}
           onClick={(e) => {
             stop(e);
-            setWished((w) => !w);
+            toggleWished();
           }}
           className={cn(
             "absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-card/95 text-foreground/70 ring-1 ring-foreground/10 backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:text-badge-red",

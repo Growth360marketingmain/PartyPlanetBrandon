@@ -7,6 +7,7 @@ import { ProductImage } from "@/components/shop/ProductImage";
 import { Stars } from "@/components/shop/Stars";
 import { StockBadge } from "@/components/shop/StockBadge";
 import { isCustomizableBouquet } from "@/lib/bouquet-customizer";
+import { useFavorite } from "@/lib/product-memory";
 import {
   isCallToOrder,
   CALL_TO_ORDER_PHONE_TEL,
@@ -23,9 +24,15 @@ type Props = {
 export const ShopProductCard = ({ product, variant = "grid", priority }: Props) => {
   const { addItem } = useCart();
   const [qty, setQty] = useState(1);
-  const [wished, setWished] = useState(false);
 
   const effectivePrice = product.salePrice ?? product.price;
+  const { isFavorite: wished, toggle: toggleWished } = useFavorite({
+    slug: product.slug,
+    name: product.name,
+    image: product.images[0] ?? "",
+    price: effectivePrice,
+    compareAtPrice: product.salePrice ? product.price : null,
+  });
   const pdpHref = product.matchedSize
     ? `/product/${product.slug}?size=${encodeURIComponent(product.matchedSize)}`
     : `/product/${product.slug}`;
@@ -133,10 +140,10 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
   const WishlistBtn = (
     <button
       type="button"
-      aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
+      aria-label={wished ? "Remove from saved items" : "Save for later"}
       onClick={(e) => {
         stop(e);
-        setWished((w) => !w);
+        toggleWished();
       }}
       className={cn(
         "inline-flex h-9 w-9 items-center justify-center rounded-full bg-card/95 text-foreground/70 ring-1 ring-foreground/10 backdrop-blur-sm transition-all hover:scale-110 hover:text-badge-red",
