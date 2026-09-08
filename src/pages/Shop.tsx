@@ -31,6 +31,8 @@ import ShopToolbar, {
 import ShopProductCard from "@/components/shop/ShopProductCard";
 import TrustStrip from "@/components/shop/TrustStrip";
 import HeliumNotIncludedBanner from "@/components/shop/HeliumNotIncludedBanner";
+import CostumeSizeGuide from "@/components/shop/pdp/CostumeSizeGuide";
+import { guessSizeGroup } from "@/lib/costume-sizing";
 
 const VIEW_STORAGE_KEY = "pp-shop-view";
 
@@ -58,6 +60,8 @@ const Shop = () => {
     [pathname],
   );
   const isRoot = activePath.length === 0;
+  const isCostumeCategory = activePath.some((s) => /costume|dress-up|cosplay/i.test(s));
+  const costumeSizeGroup = guessSizeGroup({ categorySlugs: activePath });
   const rewritten = useMemo(() => rewriteCategoryPath(activePath), [activePath]);
 
   const { catalog: liveCatalog, loading: catalogLoading } = useHydratedCatalog();
