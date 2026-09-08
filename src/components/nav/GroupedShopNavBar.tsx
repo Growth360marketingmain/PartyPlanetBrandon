@@ -311,7 +311,7 @@ export const GroupedShopNavBar = () => {
       <ul
         role="menubar"
         aria-label="Shop categories"
-        className="flex min-w-0 flex-1 items-center gap-1 py-0.5 lg:flex-wrap lg:gap-1"
+        className="flex min-w-0 items-center gap-1 py-0.5 lg:col-start-2 lg:flex-wrap lg:gap-1"
       >
         {loading && hubs.length === 0 && <NavStatusItem label="Loading catalog..." />}
 
