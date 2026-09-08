@@ -141,6 +141,10 @@ async function fetchWooSinglePage(
   // Retry transient upstream failures (503 / 502 / 504) with backoff so a
   // brief WooCommerce hiccup mid-pagination doesn't abort the whole sync.
   const TRANSIENT = new Set([502, 503, 504]);
+  // Hard client-side deadline per upstream request. Without this a slow Woo
+  // origin can hang a single page fetch until the whole edge invocation is
+  // killed (504), which is what made the cron cycle stall repeatedly.
+  const REQUEST_TIMEOUT_MS = 20_000;
   let res: Response;
   let text = "";
   let contentType = "";
