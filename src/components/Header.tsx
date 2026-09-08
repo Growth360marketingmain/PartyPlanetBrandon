@@ -1,4 +1,6 @@
 import {
+  BookOpen,
+  Heart,
   HelpCircle,
   Info,
   Palette,
@@ -24,6 +26,8 @@ type UtilityLink = {
 };
 
 const utilityLinks: UtilityLink[] = [
+  { label: "Saved Items", href: "/favorites", Icon: Heart },
+  { label: "Party Guides", href: "/guides", Icon: BookOpen },
   { label: "Color Chart", href: "/color-chart", Icon: Palette },
   { label: "Contact", href: "/contact", Icon: Phone },
   { label: "FAQs", href: "/faqs", Icon: HelpCircle },
