@@ -529,6 +529,34 @@ const LiveSearch = ({
             </section>
           )}
 
+          {/* Trending searches (no query) */}
+          {!trimmed && popularTerms.length > 0 && (
+            <section className="px-4 pt-4">
+              <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/50">
+                <TrendingUp className="h-3.5 w-3.5" />
+                Trending searches
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {popularTerms.map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    onClick={() => {
+                      setQuery(term);
+                      addRecentSearch(term);
+                      logSearch(term);
+                      navigate(`/search?q=${encodeURIComponent(term)}`);
+                      setOpen(false);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-header-border bg-white px-3 py-1.5 text-[12px] font-semibold text-foreground transition-colors hover:bg-sage-soft/60"
+                  >
+                    {term}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Products */}
           {showProducts && (
             <section className="px-4 pt-4">
