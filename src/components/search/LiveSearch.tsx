@@ -475,6 +475,21 @@ const LiveSearch = ({
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         )}
+        {voiceSupported && (
+          <button
+            type="button"
+            onClick={startVoice}
+            aria-label="Search by voice"
+            className={cn(
+              "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors",
+              listening
+                ? "bg-badge-red text-white"
+                : "text-foreground/45 hover:bg-sage-soft hover:text-foreground"
+            )}
+          >
+            <Mic className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
       </form>
 
       {/* Dropdown */}
@@ -484,7 +499,7 @@ const LiveSearch = ({
           onKeyDown={handleKeyDown}
           role="listbox"
           aria-label="Search suggestions"
-          className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[70vh] overflow-y-auto rounded-2xl border border-header-border bg-white shadow-[0_16px_48px_-12px_rgba(0,0,0,0.18)]"
+          className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[min(78vh,640px)] overflow-y-auto overscroll-contain rounded-2xl border border-header-border bg-white shadow-[0_16px_48px_-12px_rgba(0,0,0,0.18)]"
         >
           {/* Recent searches */}
           {showRecent && (
