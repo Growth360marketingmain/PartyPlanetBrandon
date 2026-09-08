@@ -428,6 +428,7 @@ const LiveSearch = ({
           e.preventDefault();
           if (!trimmed) return;
           addRecentSearch(trimmed);
+          logSearch(trimmed, productTotal);
           navigate(`/search?q=${encodeURIComponent(trimmed)}`);
           setOpen(false);
         }}
