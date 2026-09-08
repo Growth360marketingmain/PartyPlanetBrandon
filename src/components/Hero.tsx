@@ -75,6 +75,71 @@ function HeroCard({
   );
 }
 
+/**
+ * Poster-first hero video: the clip is only fetched once the card is
+ * actually on screen (and never on data-saver / reduced-motion setups),
+ * so the initial page load stays light.
+ */
+function HeroVideo() {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const saveData = (navigator as Navigator & {
+      connection?: { saveData?: boolean };
+    }).connection?.saveData;
+    const reduceMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (saveData || reduceMotion) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldLoad(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={containerRef} className="absolute inset-0">
+      <img
+        src={HERO_POSTER_SRC}
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        decoding="async"
+        className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
+      />
+      {shouldLoad && (
+        <video
+          src={HERO_VIDEO_SRC}
+          poster={HERO_POSTER_SRC}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="none"
+          className={`absolute inset-0 h-full w-full object-cover object-center ${mediaMotion}`}
+        />
+      )}
+    </div>
+  );
+}
+
 const Hero = () => {
   const headingId = useId();
 
