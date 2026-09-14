@@ -170,9 +170,35 @@ Deno.serve(async (req) => {
     // Category-driven suppression: hide filters the category already fixes
     // (e.g. Color on Shop-by-Color pages, Size on 11 Inch Latex).
     for (const s of suppressed) DISABLED.add(s);
-    const facets: Cfg[] = Array.from(byKey.values())
+    let facets: Cfg[] = Array.from(byKey.values())
       .filter((f) => !DISABLED.has(f.facet_key) && f.display !== "toggle")
       .sort((a, b) => a.position - b.position);
+
+    // Search results (and any listing without a curated config) get a generic
+    // set so shoppers still get real filters instead of an empty panel.
+    // Groups with 0-1 options are dropped client-side.
+    if (facets.length === 0) {
+      const GENERIC: Array<[string, string, string]> = [
+        ["color_family", "Color", "swatches"],
+        ["size_norm", "Size", "chips"],
+        ["product_type_norm", "Product type", "checkboxes"],
+        ["theme", "Theme", "chips"],
+        ["occasion", "Occasion", "chips"],
+        ["character_name", "Character", "chips"],
+        ["age_group", "Age", "chips"],
+        ["audience_gender", "Gender", "chips"],
+        ["balloon_type", "Balloon type", "chips"],
+        ["material", "Material", "chips"],
+        ["price", "Price", "range"],
+      ];
+      facets = GENERIC.filter(([k]) => !DISABLED.has(k)).map(([key, label, display], i) => ({
+        facet_key: key,
+        facet_label: label,
+        display,
+        position: i,
+        options: {},
+      }));
+    }
 
     // 3) Compute value counts within the current product set
     let slugFilter: string[] | null = null;
