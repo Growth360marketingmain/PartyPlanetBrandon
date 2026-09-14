@@ -312,7 +312,7 @@ Deno.serve(async (req) => {
     // filtered queries we now ask Postgres for an EXACT count so the
     // "Showing X of Y" text always matches what the user actually filtered.
     const hasExtraFilters =
-      featured || onSale || !!search ||
+      featured || onSale || !!search || inStockOnly ||
       minPrice != null || maxPrice != null ||
       Object.keys(facetParams).length > 0;
     // Exact counts on the wide storefront view with array-overlap filters
