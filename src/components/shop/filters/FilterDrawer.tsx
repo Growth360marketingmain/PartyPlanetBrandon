@@ -47,12 +47,12 @@ export const FilterDrawer = ({
         <Button
           type="button"
           aria-label={activeCount > 0 ? `Open filters, ${activeCount} applied` : "Open product filters"}
-          className="relative h-10 shrink-0 whitespace-nowrap rounded-xl bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground shadow-soft hover:bg-primary/90 lg:hidden"
+          className="relative h-11 shrink-0 gap-2 whitespace-nowrap rounded-lg bg-foreground px-4 text-[13.5px] font-bold tracking-tight text-background shadow-none hover:bg-foreground/90 lg:hidden"
         >
           <SlidersHorizontal className="h-4 w-4" />
           Filters
           {activeCount > 0 && (
-            <span className="inline-flex h-[19px] min-w-[19px] items-center justify-center rounded-md bg-primary-foreground px-1 text-[11px] font-bold text-primary">
+            <span className="inline-flex h-[19px] min-w-[19px] items-center justify-center rounded-[4px] bg-background px-1 text-[11px] font-bold text-foreground">
               {activeCount}
             </span>
           )}
@@ -60,7 +60,7 @@ export const FilterDrawer = ({
       </SheetTrigger>
       <SheetContent
         side="bottom"
-        className="flex h-[88vh] max-h-[88vh] flex-col gap-0 rounded-t-3xl border-t border-header-border/60 bg-background p-0 shadow-[0_-12px_40px_-12px_rgba(15,30,25,0.25)]"
+        className="flex h-[92vh] max-h-[92vh] flex-col gap-0 rounded-t-2xl border-t border-foreground/10 bg-background p-0 shadow-[0_-12px_40px_-12px_rgba(15,30,25,0.25)]"
       >
         {/* Drag handle */}
         <div className="pointer-events-none flex flex-none justify-center pt-2.5">
@@ -69,10 +69,10 @@ export const FilterDrawer = ({
 
         {/* Header — the built-in × close button is rendered by SheetContent */}
         <header className="flex flex-none items-center justify-between gap-3 px-5 pb-3 pt-2.5 pr-12">
-          <SheetTitle className="font-display text-[18px] font-semibold tracking-tight text-foreground">
-            Filter Products
+          <SheetTitle className="font-display text-[17px] font-bold uppercase tracking-[0.08em] text-foreground">
+            Filters
             {activeCount > 0 && (
-              <span className="ml-2 inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-sage px-1.5 text-[11px] font-bold text-sage-foreground">
+              <span className="ml-2 inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-[4px] bg-foreground px-1.5 text-[11px] font-bold text-background">
                 {activeCount}
               </span>
             )}
@@ -105,14 +105,14 @@ export const FilterDrawer = ({
             type="button"
             onClick={onReset}
             disabled={activeCount === 0}
-            className="inline-flex h-12 flex-none items-center justify-center rounded-full border border-header-border/80 bg-card px-5 text-[13px] font-semibold text-foreground/75 transition-all hover:border-sage hover:text-sage disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-12 flex-none items-center justify-center rounded-lg border border-foreground/15 bg-background px-5 text-[13px] font-bold text-foreground/75 transition-all hover:border-foreground/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
           >
             Clear all
           </button>
           <SheetClose asChild>
             <button
               type="button"
-              className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-sage px-4 text-[14px] font-bold tracking-tight text-sage-foreground shadow-[0_8px_22px_-10px_hsl(var(--sage)/0.6)] transition-transform active:scale-[0.98]"
+              className="inline-flex h-12 flex-1 items-center justify-center rounded-lg bg-foreground px-4 text-[14px] font-bold tracking-tight text-background transition-transform active:scale-[0.99]"
             >
               Show {resultCount.toLocaleString()} {resultCount === 1 ? "product" : "products"}
             </button>
