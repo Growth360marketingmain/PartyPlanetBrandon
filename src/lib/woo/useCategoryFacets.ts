@@ -82,6 +82,8 @@ export function useCategoryFacets(opts: {
         if (minPrice != null) params.set("min", String(minPrice));
         if (maxPrice != null) params.set("max", String(maxPrice));
         if (search) params.set("q", search);
+        if (inStockOnly) params.set("stock", "1");
+        if (withDepartment) params.set("with_department", "1");
         const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/category-facets`;
         const res = await fetch(`${base}?${params.toString()}`, {
           headers: {

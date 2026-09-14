@@ -28,6 +28,14 @@ export const ActiveFilterChips = ({
     });
   }
 
+  if (value.inStockOnly) {
+    chips.push({
+      key: "in_stock",
+      label: "In stock",
+      onRemove: () => onChange({ ...value, inStockOnly: false }),
+    });
+  }
+
   if (value.minPrice != null) {
     chips.push({
       key: "min_price",
