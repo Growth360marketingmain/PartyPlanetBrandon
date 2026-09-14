@@ -58,6 +58,9 @@ const STALE_FALLBACK_MS = 10 * 60_000;
 // (or stale cache) before the edge worker itself gets killed by the host,
 // which is what surfaces as OPTIONS/GET 503s under load.
 const QUERY_TIMEOUT_MS = 8_000;
+// Upper bound on the ranked search match set. Broad queries ("balloons")
+// must stay pageable, so this has to be comfortably above one page.
+const SEARCH_MAX_RESULTS = 1_000;
 
 // Head-count cache keyed by scope signature (category filters + dept).
 const HEAD_COUNT_CACHE = new Map<string, { at: number; count: number }>();
