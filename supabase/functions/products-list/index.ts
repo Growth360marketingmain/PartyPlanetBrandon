@@ -698,7 +698,7 @@ Deno.serve(async (req) => {
           ? JSON.stringify(err)
           : String(err);
     const message = safeErrorMessage(rawMessage);
-    console.error("[products-list] error:", message);
+    console.error(`[products-list] ${reqId} error:`, message, cacheKey);
     // Stale-cache fallback: prefer serving a slightly-old good payload over
     // an empty grid. Applies to both transient DB timeouts and unexpected
     // errors so the storefront stays browsable while the backend recovers.
@@ -715,6 +715,8 @@ Deno.serve(async (req) => {
         200,
         {
           error: message,
+          request_id: reqId,
+
           transient: true,
           products: [],
           total: 0,
