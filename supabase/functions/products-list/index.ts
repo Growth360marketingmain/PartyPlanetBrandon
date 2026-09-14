@@ -185,6 +185,10 @@ Deno.serve(async (req) => {
     "balloon_type","inflation_type","size_group","shape","finish",
     "audience_gender","age_group","brand","season","decade",
     "indoor_outdoor","placement","reusable_disposable","product_type_norm","pack_count",
+    // Virtual facet: department = normalized primary category on the view.
+    // Used by the search page so shoppers can narrow "balloons" results to
+    // one department without leaving the results list.
+    "department",
   ];
   const facetParams: Record<string, string[]> = {};
   for (const key of [...ARRAY_FACETS, ...SCALAR_FACETS]) {
@@ -196,11 +200,15 @@ Deno.serve(async (req) => {
   }
   const minPrice = params.get("min_price") ? Number(params.get("min_price")) : undefined;
   const maxPrice = params.get("max_price") ? Number(params.get("max_price")) : undefined;
+  // Availability filter. Out-of-stock products are always hidden; this
+  // additionally drops backorder-only items so "In stock only" means
+  // "ready to buy right now".
+  const inStockOnly = params.get("in_stock") === "1";
 
   // ONE cache key for both reads and writes. This used to be split into
   // `cacheKey` / `cacheKey`, and the PDP path wrote under the first while the
   // read checked the second — so single-product responses were never cached.
-  const cacheKey = JSON.stringify({ slug, category, categoriesList, includeChildren, featured, onSale, search, sort, page, perPage, facetParams, minPrice, maxPrice });
+  const cacheKey = JSON.stringify({ slug, category, categoriesList, includeChildren, featured, onSale, search, sort, page, perPage, facetParams, minPrice, maxPrice, inStockOnly });
   if (!refresh) {
     const hit = CACHE.get(cacheKey);
     if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
@@ -304,7 +312,7 @@ Deno.serve(async (req) => {
     // filtered queries we now ask Postgres for an EXACT count so the
     // "Showing X of Y" text always matches what the user actually filtered.
     const hasExtraFilters =
-      featured || onSale || !!search ||
+      featured || onSale || !!search || inStockOnly ||
       minPrice != null || maxPrice != null ||
       Object.keys(facetParams).length > 0;
     // Exact counts on the wide storefront view with array-overlap filters
@@ -389,6 +397,7 @@ Deno.serve(async (req) => {
     if (featured) q = q.eq("featured", true);
     if (onSale) q = q.eq("on_sale", true);
     if (saleHub) q = q.eq("on_sale", true);
+    if (inStockOnly) q = q.eq("stock_status", "instock");
     if (!rankedIds && search) {
       // Ranking unavailable (RPC error) → fall back to the previous tokenized
       // name/SKU matching so search still returns products.
@@ -421,6 +430,9 @@ Deno.serve(async (req) => {
         }
       } else if (key === "pack_count") {
         q = q.in(key, vals.map((v) => Number(v)).filter((n) => !Number.isNaN(n)));
+      } else if (key === "department") {
+        // Virtual facet — the normalized primary category column.
+        q = q.in("clean_primary_category", vals);
       } else if (SCALAR_FACET_CLEAN_COLUMN[key]) {
         const cleanCol = SCALAR_FACET_CLEAN_COLUMN[key];
         const inList = vals.map((v) => `"${v.replace(/"/g, '\\"')}"`).join(",");

@@ -9,15 +9,29 @@ import {
 import { cn } from "@/lib/utils";
 import { COLOR_FILTERS } from "@/config/catalog";
 import type { FacetConfig } from "@/lib/woo/useCategoryFacets";
+import { DEFAULT_OPEN_FACETS } from "@/lib/shop/facet-display";
 
 /** Dynamic, category-driven filter state. */
 export type DynamicFiltersState = {
   minPrice?: number;
   maxPrice?: number;
   onSaleOnly?: boolean;
+  /** Hide backorder-only items — "ready to buy right now". */
+  inStockOnly?: boolean;
   /** facet_key -> selected raw values */
   facets: Record<string, string[]>;
 };
+
+/** Count of applied filters — shared by every control that shows a badge. */
+export function countActiveFilters(value: DynamicFiltersState): number {
+  let n = 0;
+  if (value.onSaleOnly) n += 1;
+  if (value.inStockOnly) n += 1;
+  if (value.minPrice != null) n += 1;
+  if (value.maxPrice != null) n += 1;
+  for (const vals of Object.values(value.facets ?? {})) n += vals.length;
+  return n;
+}
 
 const COLOR_HEX = new Map<string, string>();
 for (const c of COLOR_FILTERS) {
@@ -146,7 +160,19 @@ export const DynamicFilterSidebar = ({
   onReset: () => void;
   loading?: boolean;
 }) => {
-  const [openIds, setOpenIds] = useState<string[]>([]);
+  // `null` = untouched, so the most useful groups start open. Once the shopper
+  // opens/closes anything we respect their choice exactly.
+  const [openIds, setOpenIds] = useState<string[] | null>(null);
+  const effectiveOpenIds = useMemo(() => {
+    if (openIds) return openIds;
+    const present = new Set(facets.map((f) => f.facet_key));
+    const auto = DEFAULT_OPEN_FACETS.filter((k) => present.has(k));
+    // Also open any group that already has a selection applied.
+    for (const [k, vals] of Object.entries(value.facets ?? {})) {
+      if (vals.length && present.has(k) && !auto.includes(k)) auto.push(k);
+    }
+    return auto;
+  }, [openIds, facets, value.facets]);
 
   // Per-facet inline search query (Theme, Character, Brand…)
   const [queries, setQueries] = useState<Record<string, string>>({});
@@ -213,6 +239,37 @@ export const DynamicFilterSidebar = ({
             </p>
           )}
         </>
+      );
+    }
+
+    if (f.facet_key === "availability" || f.display === "availability") {
+      const checked = !!value.inStockOnly;
+      return (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          onClick={() => onChange({ ...value, inStockOnly: !checked })}
+          className={cn(
+            "group flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition-colors",
+            checked ? "bg-sage-soft/70 text-foreground" : "text-foreground/80 hover:bg-sage-soft/40",
+          )}
+        >
+          <span className="flex items-center gap-2.5">
+            <span
+              aria-hidden
+              className={cn(
+                "grid h-[18px] w-[18px] flex-none place-items-center rounded-[5px] border transition-all duration-150",
+                checked
+                  ? "border-sage bg-sage text-sage-foreground shadow-[0_2px_6px_-2px_hsl(var(--sage)/0.5)]"
+                  : "border-foreground/25 bg-background group-hover:border-sage/60",
+              )}
+            >
+              {checked && <CheckIcon className="h-3 w-3" strokeWidth={3} />}
+            </span>
+            <span>In stock only</span>
+          </span>
+        </button>
       );
     }
 
@@ -357,7 +414,7 @@ export const DynamicFilterSidebar = ({
   return (
     <Accordion
       type="multiple"
-      value={openIds}
+      value={effectiveOpenIds}
       onValueChange={setOpenIds}
       className="divide-y divide-header-border/50"
     >

@@ -98,9 +98,16 @@ Deno.serve(async (req) => {
   const minPrice = url.searchParams.get("min") ? Number(url.searchParams.get("min")) : null;
   const maxPrice = url.searchParams.get("max") ? Number(url.searchParams.get("max")) : null;
   const searchQ = (url.searchParams.get("q") || "").trim().toLowerCase();
+  // Availability: out-of-stock is always excluded; this also drops
+  // backorder-only items so counts match an "In stock only" product list.
+  const inStockOnly = url.searchParams.get("stock") === "1";
+  // Search results have no single category, so the search page asks for a
+  // synthetic "Department" facet built from the normalized primary category.
+  const wantDepartment = url.searchParams.get("with_department") === "1";
 
   const cacheKey = JSON.stringify({
     categorySlug, editorial, includeChildren, selected, onSale, minPrice, maxPrice, searchQ,
+    inStockOnly, wantDepartment,
   });
   if (!refresh) {
     const hit = CACHE.get(cacheKey);
@@ -163,9 +170,35 @@ Deno.serve(async (req) => {
     // Category-driven suppression: hide filters the category already fixes
     // (e.g. Color on Shop-by-Color pages, Size on 11 Inch Latex).
     for (const s of suppressed) DISABLED.add(s);
-    const facets: Cfg[] = Array.from(byKey.values())
+    let facets: Cfg[] = Array.from(byKey.values())
       .filter((f) => !DISABLED.has(f.facet_key) && f.display !== "toggle")
       .sort((a, b) => a.position - b.position);
+
+    // Search results (and any listing without a curated config) get a generic
+    // set so shoppers still get real filters instead of an empty panel.
+    // Groups with 0-1 options are dropped client-side.
+    if (facets.length === 0) {
+      const GENERIC: Array<[string, string, string]> = [
+        ["color_family", "Color", "swatches"],
+        ["size_norm", "Size", "chips"],
+        ["product_type_norm", "Product type", "checkboxes"],
+        ["theme", "Theme", "chips"],
+        ["occasion", "Occasion", "chips"],
+        ["character_name", "Character", "chips"],
+        ["age_group", "Age", "chips"],
+        ["audience_gender", "Gender", "chips"],
+        ["balloon_type", "Balloon type", "chips"],
+        ["material", "Material", "chips"],
+        ["price", "Price", "range"],
+      ];
+      facets = GENERIC.filter(([k]) => !DISABLED.has(k)).map(([key, label, display], i) => ({
+        facet_key: key,
+        facet_label: label,
+        display,
+        position: i,
+        options: {},
+      }));
+    }
 
     // 3) Compute value counts within the current product set
     let slugFilter: string[] | null = null;
@@ -223,6 +256,7 @@ Deno.serve(async (req) => {
       .in("catalog_visibility", ["visible", "catalog"])
       .neq("stock_status", "outofstock")
       .not("hidden_from_filters", "is", true);
+    if (inStockOnly) q = q.eq("stock_status", "instock");
     if (departmentKey) {
       q = q.eq("clean_primary_category", departmentKey);
     } else if (slugFilter) {
@@ -270,7 +304,7 @@ Deno.serve(async (req) => {
         .order("id", { ascending: true })
         .range(from, from + PAGE - 1);
       if (error) throw error;
-      const list = (chunk ?? []) as Array<Record<string, unknown>>;
+      const list = (chunk ?? []) as unknown as Array<Record<string, unknown>>;
       allRows.push(...list);
       if (list.length < PAGE) break;
     }
@@ -284,7 +318,9 @@ Deno.serve(async (req) => {
     const matchFacet = (row: Record<string, unknown>, key: string, vals: string[]): boolean => {
       if (!vals.length) return true;
       const collect: string[] = [];
-      const v = row[key];
+      // `department` is a virtual facet backed by the normalized primary
+      // category column, so read that instead of a same-named column.
+      const v = key === "department" ? row["clean_primary_category"] : row[key];
       if (Array.isArray(v)) collect.push(...v.map(String));
       else if (v != null) collect.push(String(v));
       // Phase 2: union the normalized clean column value into the
@@ -366,9 +402,21 @@ Deno.serve(async (req) => {
           if (Array.isArray(vs)) vs.forEach(pushVal);
         }
       }
+      // Virtual "Department" bucket (search page only).
+      if (wantDepartment && passesAllExcept(m, "department")) {
+        const dept = row["clean_primary_category"];
+        if (dept != null && String(dept)) {
+          const s = String(dept);
+          (counts.department ??= {})[s] = (counts.department[s] ?? 0) + 1;
+        }
+      }
     }
 
-    const facetsOut = facets.flatMap((f) => {
+    type FacetOut = Cfg & {
+      values: { value: string; count: number }[];
+      range: { min: number; max: number } | null;
+    };
+    const facetsOut: FacetOut[] = facets.flatMap((f): FacetOut[] => {
       if (f.facet_key === "price") {
         if (priceMin === Infinity) return []; // hide if no products
         return [{ ...f, values: [], range: { min: Math.floor(priceMin), max: Math.ceil(priceMax) } }];
@@ -387,6 +435,25 @@ Deno.serve(async (req) => {
       if (values.length === 0) return [];
       return [{ ...f, values, range: null }];
     });
+
+    if (wantDepartment) {
+      const sel = new Set(selected.department ?? []);
+      const values = Object.entries(counts.department ?? {})
+        .filter(([value, count]) => count > 0 || sel.has(value))
+        .map(([value, count]) => ({ value, count }))
+        .sort((a, b) => b.count - a.count);
+      if (values.length > 1 || sel.size) {
+        facetsOut.unshift({
+          facet_key: "department",
+          facet_label: "Department",
+          display: "chips",
+          position: -1,
+          options: {},
+          values,
+          range: null,
+        });
+      }
+    }
 
     const payload = {
       category: resolvedCategory,

@@ -14,6 +14,8 @@ import DynamicFilterSidebar, {
 import ShopSidebar from "@/components/shop/ShopSidebar";
 import FilterDrawer from "@/components/shop/filters/FilterDrawer";
 import { type SortValue } from "@/components/shop/filters/SortDropdown";
+import QuickFilterBar from "@/components/shop/filters/QuickFilterBar";
+import ActiveFilterChips from "@/components/shop/filters/ActiveFilterChips";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
 import { useCategoryFacets } from "@/lib/woo/useCategoryFacets";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
@@ -22,6 +24,7 @@ import { rewriteCategoryPath } from "@/config/categoryRedirects";
 import { categoryHref, type Category } from "@/config/catalog";
 import { useHydratedCatalog, findChainIn, findChainToSlug } from "@/lib/woo/useWooCategories";
 import { shopPageMetaFor } from "@/lib/shop/category-config";
+import { prepareFacets } from "@/lib/shop/facet-display";
 import TopCategoryGrid, { type TopCategoryItem } from "@/components/shop/TopCategoryGrid";
 import ShopToolbar, {
   type PerPage,
@@ -125,6 +128,7 @@ const Shop = () => {
     }
     return {
       onSaleOnly: params.get("sale") === "1",
+      inStockOnly: params.get("stock") === "1",
       minPrice: params.get("min") ? Number(params.get("min")) : undefined,
       maxPrice: params.get("max") ? Number(params.get("max")) : undefined,
       facets,
@@ -166,6 +170,7 @@ const Shop = () => {
     if (view !== "grid") next.set("view", view);
     if (page > 1) next.set("page", String(page));
     if (filters.onSaleOnly) next.set("sale", "1");
+    if (filters.inStockOnly) next.set("stock", "1");
     if (filters.minPrice != null) next.set("min", String(filters.minPrice));
     if (filters.maxPrice != null) next.set("max", String(filters.maxPrice));
     for (const [k, vals] of Object.entries(filters.facets)) {
@@ -209,6 +214,7 @@ const Shop = () => {
     perPage: isBouquetsLeaf && sort === "featured" ? 200 : perPage,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
+    inStockOnly: filters.inStockOnly,
     facets: filters.facets,
   });
 
@@ -277,21 +283,21 @@ const Shop = () => {
     onSale: isSaleHub ? true : filters.onSaleOnly,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
+    inStockOnly: filters.inStockOnly,
   });
 
-  // Strict per-category facet allowlist.
+  // Curated per-category allowlist when one exists; otherwise show whatever
+  // filters the products in this list actually support.
   const allowed = useMemo(() => allowedFacetKeys(activePath), [activePath]);
   const filteredFacetConfig = useMemo(
     () =>
-      facetConfig
-        .filter((f) => allowed.has(f.facet_key))
-        .map((f) => {
-          const valueAllow = allowedFacetValues(activePath, f.facet_key);
-          if (!valueAllow || !("values" in f) || !Array.isArray(f.values)) return f;
-          return { ...f, values: f.values.filter((v) => valueAllow.has(v.value)) };
-        }),
+      prepareFacets(facetConfig, {
+        allowed,
+        valueAllow: (key) => allowedFacetValues(activePath, key),
+      }),
     [facetConfig, allowed, activePath],
   );
+
 
   const reset = () => {
     setFilters({ facets: {} });
@@ -488,6 +494,26 @@ const Shop = () => {
                     />
                   }
                 />
+
+                {/* Phones/tablets: one-tap filters + the applied ones, so the
+                    full filter sheet is optional rather than required. */}
+                <div className="lg:hidden">
+                  <QuickFilterBar
+                    value={filters}
+                    onChange={setFilters}
+                    facets={filteredFacetConfig}
+                    className="mb-3"
+                  />
+                  <div className="mb-4">
+                    <ActiveFilterChips
+                      value={filters}
+                      onChange={setFilters}
+                      facets={filteredFacetConfig}
+                    />
+                  </div>
+                </div>
+
+
 
                 {loading && products.length === 0 ? (
                   <div

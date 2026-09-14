@@ -80,6 +80,8 @@ export type DbQueryOpts = {
   perPage?: number;
   minPrice?: number;
   maxPrice?: number;
+  /** Only items ready to buy right now (drops backorder-only). */
+  inStockOnly?: boolean;
   /** facet_key -> selected values */
   facets?: Record<string, string[]>;
 };
@@ -496,6 +498,7 @@ async function fetchProductList(opts: DbQueryOpts): Promise<{ rows: DbProductRow
   if (opts.perPage) p.set("per_page", String(opts.perPage));
   if (opts.minPrice != null) p.set("min_price", String(opts.minPrice));
   if (opts.maxPrice != null) p.set("max_price", String(opts.maxPrice));
+  if (opts.inStockOnly) p.set("in_stock", "1");
   for (const [k, vals] of Object.entries(opts.facets ?? {})) {
     if (vals?.length) p.set(`f_${k}`, vals.join(","));
   }

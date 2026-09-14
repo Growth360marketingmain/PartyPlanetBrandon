@@ -29,8 +29,15 @@ export function useCategoryFacets(opts: {
   minPrice?: number;
   maxPrice?: number;
   search?: string;
+  /** Count only items ready to buy right now. */
+  inStockOnly?: boolean;
+  /** Ask for the synthetic "Department" group (used on the search page). */
+  withDepartment?: boolean;
 }): State {
-  const { category, editorial, includeChildren, selected, onSale, minPrice, maxPrice, search } = opts;
+  const {
+    category, editorial, includeChildren, selected, onSale, minPrice, maxPrice, search,
+    inStockOnly, withDepartment,
+  } = opts;
   const selectedKey = JSON.stringify(
     Object.entries(selected ?? {})
       .filter(([, v]) => v && v.length)
@@ -46,6 +53,8 @@ export function useCategoryFacets(opts: {
     minPrice ?? "",
     maxPrice ?? "",
     search ?? "",
+    inStockOnly ? "stk" : "",
+    withDepartment ? "dept" : "",
   ].join("|");
   const [state, setState] = useState<State>(() => ({
     facets: cache.get(key) ?? [],
@@ -73,6 +82,8 @@ export function useCategoryFacets(opts: {
         if (minPrice != null) params.set("min", String(minPrice));
         if (maxPrice != null) params.set("max", String(maxPrice));
         if (search) params.set("q", search);
+        if (inStockOnly) params.set("stock", "1");
+        if (withDepartment) params.set("with_department", "1");
         const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/category-facets`;
         const res = await fetch(`${base}?${params.toString()}`, {
           headers: {

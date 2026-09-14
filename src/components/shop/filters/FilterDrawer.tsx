@@ -6,7 +6,10 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import DynamicFilterSidebar, { type DynamicFiltersState } from "./DynamicFilterSidebar";
+import DynamicFilterSidebar, {
+  countActiveFilters,
+  type DynamicFiltersState,
+} from "./DynamicFilterSidebar";
 import CategorySidebar from "@/components/shop/CategorySidebar";
 import type { FacetConfig } from "@/lib/woo/useCategoryFacets";
 
@@ -35,11 +38,7 @@ export const FilterDrawer = ({
   facets: FacetConfig[];
   loading?: boolean;
 }) => {
-  const activeCount =
-    (value.onSaleOnly ? 1 : 0) +
-    (value.minPrice != null ? 1 : 0) +
-    (value.maxPrice != null ? 1 : 0) +
-    Object.values(value.facets).reduce((n, a) => n + a.length, 0);
+  const activeCount = countActiveFilters(value);
 
   return (
     <Sheet>

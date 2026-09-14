@@ -46,18 +46,22 @@ export const ShopToolbar = ({
       <div className="flex flex-wrap items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
         {filterSlot}
 
-        <p className="hidden min-w-0 flex-1 truncate text-[13px] text-foreground/65 sm:block">
+        {/* Result count — always visible, compact on phones so shoppers
+            always know how many items their filters returned. */}
+        <p className="min-w-0 flex-1 truncate text-[12.5px] text-foreground/65 sm:text-[13px]">
           {loading ? (
-            <span className="inline-block h-4 w-40 animate-pulse rounded bg-sage-soft/60 align-middle" />
+            <span className="inline-block h-4 w-28 animate-pulse rounded bg-sage-soft/60 align-middle sm:w-40" />
           ) : total === 0 ? (
             <>No products</>
           ) : (
             <>
-              Showing{" "}
-              <strong className="font-semibold text-foreground tabular-nums">
-                {start.toLocaleString()}–{end.toLocaleString()}
-              </strong>{" "}
-              of{" "}
+              <span className="hidden sm:inline">
+                Showing{" "}
+                <strong className="font-semibold text-foreground tabular-nums">
+                  {start.toLocaleString()}–{end.toLocaleString()}
+                </strong>{" "}
+                of{" "}
+              </span>
               <strong className="font-semibold text-foreground tabular-nums">
                 {total.toLocaleString()}
               </strong>{" "}
