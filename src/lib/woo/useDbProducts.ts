@@ -314,8 +314,51 @@ export function useDbProductBySlug(slug: string | undefined): {
 // ---- Lightweight product-detail prefetch cache --------------------------------
 // Backs both useDbProductBySlug and prefetchProductBySlug so hovering a product
 // card warms the PDP request and navigation feels instant.
-const productDetailCache = new Map<string, Product>();
+/**
+ * Bounded, expiring in-memory cache.
+ *
+ * The previous plain `Map` caches never expired and never evicted, so (a) one
+ * bad/empty response could pin a section to "no products" for the rest of the
+ * session and (b) every category + filter + search term a shopper typed added
+ * a permanent entry, which shows up as sluggishness on phones during long
+ * browsing sessions. TTL keeps data fresh; the size cap drops the oldest
+ * entries (Map preserves insertion order).
+ */
+class BoundedCache<V> {
+  private store = new Map<string, { at: number; value: V }>();
+  constructor(private ttlMs: number, private maxEntries: number) {}
+  get(key: string): V | undefined {
+    const hit = this.store.get(key);
+    if (!hit) return undefined;
+    if (Date.now() - hit.at > this.ttlMs) {
+      this.store.delete(key);
+      return undefined;
+    }
+    return hit.value;
+  }
+  has(key: string): boolean {
+    return this.get(key) !== undefined;
+  }
+  set(key: string, value: V): void {
+    this.store.delete(key);
+    this.store.set(key, { at: Date.now(), value });
+    while (this.store.size > this.maxEntries) {
+      const oldest = this.store.keys().next().value;
+      if (oldest === undefined) break;
+      this.store.delete(oldest);
+    }
+  }
+  delete(key: string): void {
+    this.store.delete(key);
+  }
+  clear(): void {
+    this.store.clear();
+  }
+}
+
+const productDetailCache = new BoundedCache<Product>(60_000, 150);
 const productDetailInflight = new Map<string, Promise<Product | null>>();
+
 
 /**
  * The `products-list` edge function occasionally returns 503 (including on the
@@ -393,7 +436,10 @@ export function useDbProducts(opts: DbQueryOpts): State {
       try {
         const { rows, total, error } = await fetchProductList(opts);
         if (cancelled) return;
-        if (rows.length > 0 || !error) {
+        // Only remember genuinely good responses. Caching an errored or empty
+        // payload used to freeze a category/search page on "no products" for
+        // the whole session even after the backend recovered.
+        if (!error && rows.length > 0) {
           productListCache.set(key, { rows, total });
         }
         // Only fall back to a cached response for THIS exact query key. Never
@@ -406,6 +452,7 @@ export function useDbProducts(opts: DbQueryOpts): State {
           loading: false,
           error: fallback ? null : error,
         });
+
       } catch (err) {
         if (cancelled) return;
         const fallback = productListCache.get(key) ?? null;
@@ -425,8 +472,9 @@ export function useDbProducts(opts: DbQueryOpts): State {
 }
 
 // ---- Product list cache + prefetch -------------------------------------------
-const productListCache = new Map<string, { rows: DbProductRow[]; total: number }>();
+const productListCache = new BoundedCache<{ rows: DbProductRow[]; total: number }>(60_000, 200);
 const productListInflight = new Map<string, Promise<void>>();
+
 
 /** Drop all cached product lists and detail rows. Called by the realtime hook. */
 export function invalidateProductCaches(): void {
@@ -454,14 +502,27 @@ async function fetchProductList(opts: DbQueryOpts): Promise<{ rows: DbProductRow
   const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
   const res = await fetchWithRetry(`${base}?${p.toString()}`);
   const data = await res.json().catch(() => ({}));
-  if (!res.ok && !Array.isArray(data?.products)) {
-    return { rows: [], total: 0, error: `Product list unavailable (${res.status})` };
+  // A failed response is a failure even when its body happens to carry an
+  // (empty) products array — otherwise the real error never surfaces and the
+  // shelf just looks empty. `requestId` makes the failure traceable in logs.
+  if (!res.ok) {
+    const requestId = res.headers.get("x-request-id") ?? "";
+    const detail = typeof data?.error === "string" ? ` ${data.error}` : "";
+    console.error(
+      `[products-list] HTTP ${res.status}${requestId ? ` (req ${requestId})` : ""}${detail}`,
+    );
+    return {
+      rows: [],
+      total: 0,
+      error: `Product list unavailable (${res.status}${requestId ? `, ref ${requestId}` : ""})`,
+    };
   }
   return {
     rows: Array.isArray(data?.products) ? data.products : [],
     total: Number(data?.total ?? 0),
     error: data?.error ?? null,
   };
+
 }
 
 /** Warm the cache for a category landing (page 1, default sort, no filters). */

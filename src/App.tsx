@@ -12,6 +12,8 @@ import { useRealtimeStorefront } from "@/lib/woo/useRealtimeProducts";
 import CartDrawer from "@/components/cart/CartDrawer";
 import MobileTabBar from "@/components/nav/MobileTabBar";
 import SkipLink from "@/components/a11y/SkipLink";
+import ErrorBoundary from "@/components/ErrorBoundary";
+
 import WelcomeOfferPopup from "@/components/marketing/WelcomeOfferPopup";
 
 import Index from "./pages/Index.tsx";
@@ -128,8 +130,10 @@ const App = () => (
           <ScrollToTop />
           <SkipLink />
           <div id="main-content" tabIndex={-1} className="outline-none">
+          <ErrorBoundary>
           <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>
           <Routes>
+
             <Route path="/" element={<Index />} />
             <Route path="/shop/*" element={<Shop />} />
             <Route path="/product/:slug" element={<Product />} />
@@ -181,6 +185,8 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
+          </ErrorBoundary>
+
           </div>
           <CartDrawer />
           <MobileTabBar />

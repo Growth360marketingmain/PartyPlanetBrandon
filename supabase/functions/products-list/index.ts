@@ -6,6 +6,9 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
+  // So the storefront can read the correlation id off a failed response.
+  "Access-Control-Expose-Headers": "x-request-id",
+
 };
 
 const json = (status: number, body: unknown, extra?: Record<string, string>) =>
@@ -64,6 +67,30 @@ const SEARCH_MAX_RESULTS = 1_000;
 
 // Head-count cache keyed by scope signature (category filters + dept).
 const HEAD_COUNT_CACHE = new Map<string, { at: number; count: number }>();
+
+// Both in-memory caches are keyed by the full query shape, so every unique
+// filter/search/page combination from every shopper added a permanent entry —
+// unbounded growth inside a single edge instance, which is what previously
+// surfaced as timeouts and 503s under load. Cap them with oldest-first
+// eviction (Map preserves insertion order).
+const CACHE_MAX_ENTRIES = 500;
+const evictOldest = (m: Map<string, unknown>, max: number) => {
+  while (m.size > max) {
+    const oldest = m.keys().next().value;
+    if (oldest === undefined) break;
+    m.delete(oldest);
+  }
+};
+const cachePut = (key: string, payload: unknown) => {
+  CACHE.delete(key);
+  CACHE.set(key, { at: Date.now(), payload });
+  evictOldest(CACHE, CACHE_MAX_ENTRIES);
+};
+const headCountPut = (key: string, count: number) => {
+  HEAD_COUNT_CACHE.delete(key);
+  HEAD_COUNT_CACHE.set(key, { at: Date.now(), count });
+  evictOldest(HEAD_COUNT_CACHE, CACHE_MAX_ENTRIES);
+};
 const HEAD_TTL_MS = 15_000;
 
 const SELECT_FIELDS =
@@ -170,16 +197,22 @@ Deno.serve(async (req) => {
   const minPrice = params.get("min_price") ? Number(params.get("min_price")) : undefined;
   const maxPrice = params.get("max_price") ? Number(params.get("max_price")) : undefined;
 
-  const cacheKey = JSON.stringify({ slug, category, includeChildren, featured, onSale, search, sort, page, perPage, facetParams, minPrice, maxPrice });
-  const cacheKey2 = JSON.stringify({ slug, category, categoriesList, includeChildren, featured, onSale, search, sort, page, perPage, facetParams, minPrice, maxPrice });
+  // ONE cache key for both reads and writes. This used to be split into
+  // `cacheKey` / `cacheKey`, and the PDP path wrote under the first while the
+  // read checked the second — so single-product responses were never cached.
+  const cacheKey = JSON.stringify({ slug, category, categoriesList, includeChildren, featured, onSale, search, sort, page, perPage, facetParams, minPrice, maxPrice });
   if (!refresh) {
-    const hit = CACHE.get(cacheKey2);
+    const hit = CACHE.get(cacheKey);
     if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
       return json(200, { ...(hit.payload as object), cached: true });
     }
   }
 
+  // Short correlation id so a shopper-visible failure can be traced straight
+  // to its log line.
+  const reqId = crypto.randomUUID().slice(0, 8);
   const t0 = Date.now();
+
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -202,7 +235,7 @@ Deno.serve(async (req) => {
       const isInStock = data?.stock_status !== "outofstock";
       const visible = data && isInStock ? data : null;
       const payload = { product: visible, products: visible ? [visible] : [], elapsed_ms: Date.now() - t0, source: "db" };
-      CACHE.set(cacheKey, { at: Date.now(), payload });
+      cachePut(cacheKey, payload);
       return json(200, payload);
     }
 
@@ -253,7 +286,7 @@ Deno.serve(async (req) => {
         // → nothing to show. This intentionally hides editorial/derived
         // routes so the storefront only surfaces real Woo taxonomy.
         const empty = { products: [], total: 0, page, per_page: perPage, elapsed_ms: Date.now() - t0, source: "db", category: null };
-        CACHE.set(cacheKey2, { at: Date.now(), payload: empty });
+        cachePut(cacheKey, empty);
         return json(200, empty);
       }
     }
@@ -262,7 +295,7 @@ Deno.serve(async (req) => {
     // empty — these only exist for the bouquet builder pool.
     if (slugFilter && slugFilter.every((s) => HIDDEN_BUILDER_SLUGS.includes(s))) {
       const empty = { products: [], total: 0, page, per_page: perPage, elapsed_ms: Date.now() - t0, source: "db", category: null };
-      CACHE.set(cacheKey2, { at: Date.now(), payload: empty });
+      cachePut(cacheKey, empty);
       return json(200, empty);
     }
 
@@ -313,7 +346,7 @@ Deno.serve(async (req) => {
           category: resolvedCategory, elapsed_ms: Date.now() - t0,
           source: "db", count_mode: "exact", search_used: null,
         };
-        CACHE.set(cacheKey2, { at: Date.now(), payload: empty });
+        cachePut(cacheKey, empty);
         return json(200, empty);
       }
     }
@@ -538,7 +571,7 @@ Deno.serve(async (req) => {
           source: "db",
           count_mode: countMode ?? (resolvedCategory ? "precomputed" : "none"),
         };
-        CACHE.set(cacheKey2, { at: Date.now(), payload });
+        cachePut(cacheKey, payload);
         return json(200, payload);
       }
       throw error;
@@ -613,7 +646,7 @@ Deno.serve(async (req) => {
         clearTimeout(headTimer);
       }
       total = headCount ?? 0;
-      HEAD_COUNT_CACHE.set(headKey, { at: Date.now(), count: total });
+      headCountPut(headKey, total);
       }
       }
     }
@@ -636,12 +669,19 @@ Deno.serve(async (req) => {
 
     const totalCombined = total;
 
+    // Final pagination guard. Counts can come from precomputed category totals
+    // or a planner estimate, either of which may over-report and offer a
+    // "next" page that renders nothing. If this page came back short, it is
+    // the last page — never advertise anything past it.
+    let totalPages = totalCombined ? Math.ceil(totalCombined / perPage) : 0;
+    if (merged.length < perPage) totalPages = Math.min(totalPages, page);
+
     const payload = {
       products: merged,
       total: totalCombined,
       page,
       per_page: perPage,
-      total_pages: totalCombined ? Math.ceil(totalCombined / perPage) : 0,
+      total_pages: totalPages,
       category: resolvedCategory,
       elapsed_ms: Date.now() - t0,
       source: "db",
@@ -649,8 +689,9 @@ Deno.serve(async (req) => {
       search_used: searchUsed,
 
     };
-    console.log(`[products-list] ${cacheKey} → ${payload.products.length}/${payload.total} in ${payload.elapsed_ms}ms`);
-    CACHE.set(cacheKey2, { at: Date.now(), payload });
+    console.log(`[products-list] ${reqId} ${cacheKey} → ${payload.products.length}/${payload.total} in ${payload.elapsed_ms}ms`);
+
+    cachePut(cacheKey, payload);
     return json(200, payload);
   } catch (err) {
     const rawMessage =
@@ -660,11 +701,11 @@ Deno.serve(async (req) => {
           ? JSON.stringify(err)
           : String(err);
     const message = safeErrorMessage(rawMessage);
-    console.error("[products-list] error:", message);
+    console.error(`[products-list] ${reqId} error:`, message, cacheKey);
     // Stale-cache fallback: prefer serving a slightly-old good payload over
     // an empty grid. Applies to both transient DB timeouts and unexpected
     // errors so the storefront stays browsable while the backend recovers.
-    const stale = CACHE.get(cacheKey2) ?? CACHE.get(cacheKey);
+    const stale = CACHE.get(cacheKey);
     if (stale && Date.now() - stale.at < STALE_FALLBACK_MS) {
       return json(
         200,
@@ -677,6 +718,8 @@ Deno.serve(async (req) => {
         200,
         {
           error: message,
+          request_id: reqId,
+
           transient: true,
           products: [],
           total: 0,
@@ -689,9 +732,15 @@ Deno.serve(async (req) => {
         {
           "Cache-Control": "no-store",
           "Retry-After": "5",
+          "x-request-id": reqId,
         },
       );
     }
-    return json(500, { error: message, products: [], total: 0 });
+    return json(
+      500,
+      { error: message, request_id: reqId, products: [], total: 0 },
+      { "x-request-id": reqId },
+    );
+
   }
 });
