@@ -230,6 +230,7 @@ Deno.serve(async (req) => {
       .in("catalog_visibility", ["visible", "catalog"])
       .neq("stock_status", "outofstock")
       .not("hidden_from_filters", "is", true);
+    if (inStockOnly) q = q.eq("stock_status", "instock");
     if (departmentKey) {
       q = q.eq("clean_primary_category", departmentKey);
     } else if (slugFilter) {
