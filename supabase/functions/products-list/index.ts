@@ -279,15 +279,17 @@ Deno.serve(async (req) => {
     // to that set so facets, price and category filters keep working.
     let rankedIds: string[] | null = null;
     let searchUsed: string | null = null;
+    let rankFailed = false;
     if (search) {
       const attempts = [expandSearchQuery(search), ...fallbackQueries(search)];
       for (const attempt of attempts) {
         const { data: ranked, error: rankErr } = await supabase.rpc("search_product_ids", {
           q: attempt,
-          max_results: 240,
+          max_results: SEARCH_MAX_RESULTS,
         });
         if (rankErr) {
           console.error("[products-list] search rpc failed:", rankErr.message);
+          rankFailed = true;
           break;
         }
         const ids = ((ranked ?? []) as { id: string }[]).map((r) => r.id);
@@ -297,7 +299,7 @@ Deno.serve(async (req) => {
           break;
         }
       }
-      if (!rankedIds || rankedIds.length === 0) {
+      if (!rankFailed && (!rankedIds || rankedIds.length === 0)) {
         const empty = {
           products: [], total: 0, page, per_page: perPage, total_pages: 0,
           category: resolvedCategory, elapsed_ms: Date.now() - t0,
