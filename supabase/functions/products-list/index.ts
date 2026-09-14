@@ -430,6 +430,9 @@ Deno.serve(async (req) => {
         }
       } else if (key === "pack_count") {
         q = q.in(key, vals.map((v) => Number(v)).filter((n) => !Number.isNaN(n)));
+      } else if (key === "department") {
+        // Virtual facet — the normalized primary category column.
+        q = q.in("clean_primary_category", vals);
       } else if (SCALAR_FACET_CLEAN_COLUMN[key]) {
         const cleanCol = SCALAR_FACET_CLEAN_COLUMN[key];
         const inList = vals.map((v) => `"${v.replace(/"/g, '\\"')}"`).join(",");
