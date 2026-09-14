@@ -42,7 +42,7 @@ export const ShopToolbar = ({
   const end = Math.min(page * perPage, total);
 
   return (
-    <div className="sticky top-14 z-20 mb-4 overflow-hidden rounded-2xl border border-header-border/70 bg-card/95 backdrop-blur-md shadow-[0_1px_2px_rgba(15,30,25,0.04),0_10px_30px_-20px_rgba(15,30,25,0.18)] md:top-16">
+    <div className="sticky top-[var(--header-height,0px)] z-40 mb-4 overflow-hidden rounded-2xl border border-header-border/70 bg-card/95 backdrop-blur-md shadow-[0_1px_2px_rgba(15,30,25,0.04),0_10px_30px_-20px_rgba(15,30,25,0.18)] lg:top-24 lg:z-20">
       <div className="flex flex-wrap items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
         {filterSlot}
 
