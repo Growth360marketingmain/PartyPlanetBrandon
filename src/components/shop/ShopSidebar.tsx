@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import DynamicFilterSidebar, {
+  countActiveFilters,
   type DynamicFiltersState,
 } from "@/components/shop/filters/DynamicFilterSidebar";
 import ActiveFilterChips from "@/components/shop/filters/ActiveFilterChips";
