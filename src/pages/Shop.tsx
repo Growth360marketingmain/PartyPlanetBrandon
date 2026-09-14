@@ -125,6 +125,7 @@ const Shop = () => {
     }
     return {
       onSaleOnly: params.get("sale") === "1",
+      inStockOnly: params.get("stock") === "1",
       minPrice: params.get("min") ? Number(params.get("min")) : undefined,
       maxPrice: params.get("max") ? Number(params.get("max")) : undefined,
       facets,
@@ -166,6 +167,7 @@ const Shop = () => {
     if (view !== "grid") next.set("view", view);
     if (page > 1) next.set("page", String(page));
     if (filters.onSaleOnly) next.set("sale", "1");
+    if (filters.inStockOnly) next.set("stock", "1");
     if (filters.minPrice != null) next.set("min", String(filters.minPrice));
     if (filters.maxPrice != null) next.set("max", String(filters.maxPrice));
     for (const [k, vals] of Object.entries(filters.facets)) {
@@ -209,6 +211,7 @@ const Shop = () => {
     perPage: isBouquetsLeaf && sort === "featured" ? 200 : perPage,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
+    inStockOnly: filters.inStockOnly,
     facets: filters.facets,
   });
 
