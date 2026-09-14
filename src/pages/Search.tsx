@@ -17,6 +17,7 @@ import { type SortValue } from "@/components/shop/filters/SortDropdown";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
 import { useCategoryFacets } from "@/lib/woo/useCategoryFacets";
 import { prepareFacets } from "@/lib/shop/facet-display";
+import { collectRawMaps, expandWithMaps } from "@/lib/shop/facet-normalize";
 import { useProducts } from "@/lib/woo";
 import { suggestCorrection } from "@/lib/search/search-utils";
 import { suggestPages } from "@/lib/search/pages";
@@ -113,6 +114,14 @@ const Search = () => {
     return () => clearTimeout(t);
   }, [trimmed, sort, perPage, page, filters, setParams]);
 
+  // Merged filter options ("Costumes" = Costume + Costumes) expand back to the
+  // underlying catalog values before we query.
+  const [rawMaps, setRawMaps] = useState<Record<string, Record<string, string[]>>>({});
+  const queryFacets = useMemo(
+    () => expandWithMaps(rawMaps, filters.facets),
+    [rawMaps, filters.facets],
+  );
+
   const { rows, total, loading } = useDbProducts({
     search: trimmed,
     sort: sortMap[sort] ?? "featured",
@@ -122,13 +131,13 @@ const Search = () => {
     inStockOnly: filters.inStockOnly,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
-    facets: filters.facets,
+    facets: queryFacets,
   });
   const products = useMemo(() => rows.map((r) => dbRowToProduct(r)), [rows]);
 
   const { facets: facetConfig, loading: facetsLoading } = useCategoryFacets({
     search: trimmed || undefined,
-    selected: filters.facets,
+    selected: queryFacets,
     onSale: filters.onSaleOnly,
     inStockOnly: filters.inStockOnly,
     minPrice: filters.minPrice,
@@ -138,6 +147,16 @@ const Search = () => {
   // Search spans the whole catalog, so there's no curated allowlist — show the
   // filters the matching products actually support.
   const preparedFacets = useMemo(() => prepareFacets(facetConfig), [facetConfig]);
+
+  useEffect(() => {
+    const next = collectRawMaps(preparedFacets);
+    if (Object.keys(next).length === 0) return;
+    setRawMaps((prev) => {
+      const merged = { ...prev };
+      for (const [k, m] of Object.entries(next)) merged[k] = { ...(prev[k] ?? {}), ...m };
+      return merged;
+    });
+  }, [preparedFacets]);
 
   const reset = () => {
     setFilters({ facets: {} });

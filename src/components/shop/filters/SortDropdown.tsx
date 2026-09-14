@@ -1,3 +1,4 @@
+import { ArrowUpDown } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -20,15 +21,15 @@ export type SortValue =
   | "rating";
 
 const options: { value: SortValue; label: string }[] = [
-  { value: "featured", label: "Featured" },
+  { value: "featured", label: "Most relevant" },
   { value: "best-sellers", label: "Best sellers" },
-  { value: "newest", label: "Newest" },
+  { value: "in-stock", label: "In stock first" },
   { value: "price-asc", label: "Price: Low to high" },
   { value: "price-desc", label: "Price: High to low" },
+  { value: "on-sale", label: "Sale items" },
+  { value: "newest", label: "Newest" },
   { value: "name-asc", label: "Name: A–Z" },
   { value: "name-desc", label: "Name: Z–A" },
-  { value: "in-stock", label: "In stock first" },
-  { value: "on-sale", label: "Sale items" },
   { value: "updated", label: "Recently updated" },
 ];
 
@@ -40,11 +41,17 @@ export const SortDropdown = ({
   onChange: (v: SortValue) => void;
 }) => (
   <Select value={value} onValueChange={(v) => onChange(v as SortValue)}>
-    <SelectTrigger className="h-10 w-[128px] rounded-xl border-header-border/80 bg-muted/55 text-[13px] font-medium shadow-none transition-colors hover:border-foreground/30 sm:w-[180px]">
-      <span className="mr-1 hidden text-foreground/55 sm:inline">Sort by</span>
-      <SelectValue placeholder="Featured" />
+    <SelectTrigger
+      aria-label="Sort products"
+      className="h-11 w-[142px] gap-1.5 rounded-lg border-foreground/12 bg-background px-3 text-[13px] font-semibold text-foreground shadow-none transition-colors hover:border-foreground/30 focus:ring-2 focus:ring-sage/20 sm:w-[210px]"
+    >
+      <ArrowUpDown className="hidden h-3.5 w-3.5 flex-none text-foreground/45 sm:block" />
+      <span className="hidden text-foreground/50 sm:inline">Sort</span>
+      <span className="min-w-0 flex-1 truncate text-left">
+        <SelectValue placeholder="Most relevant" />
+      </span>
     </SelectTrigger>
-    <SelectContent>
+    <SelectContent className="rounded-lg">
       {options.map((o) => (
         <SelectItem key={o.value} value={o.value} className="text-[13px] font-medium">
           {o.label}

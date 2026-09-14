@@ -42,8 +42,8 @@ export const ShopToolbar = ({
   const end = Math.min(page * perPage, total);
 
   return (
-    <div className="sticky top-[var(--header-height,0px)] z-40 mb-4 border-y border-header-border/80 bg-card/95 backdrop-blur-md lg:top-24 lg:z-20">
-      <div className="flex min-h-14 items-center gap-3 px-1 py-2.5 sm:px-2 lg:px-4">
+    <div className="sticky top-[var(--header-height,0px)] z-40 mb-4 border-b border-foreground/10 bg-background/95 backdrop-blur-md lg:top-24 lg:z-20">
+      <div className="flex min-h-14 items-center gap-3 px-0.5 py-2.5 sm:px-1 lg:px-2">
         <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground/65">
           {loading ? (
             <span className="inline-block h-4 w-28 animate-pulse rounded bg-sage-soft/60 align-middle sm:w-40" />
@@ -71,7 +71,7 @@ export const ShopToolbar = ({
 
           {/* Per-page selector */}
           <Select value={String(perPage)} onValueChange={(v) => setPerPage(Number(v) as PerPage)}>
-            <SelectTrigger className="hidden h-10 w-[104px] rounded-xl border-header-border/80 bg-muted/55 text-[13px] font-medium shadow-none transition-colors hover:border-foreground/30 sm:flex">
+            <SelectTrigger className="hidden h-11 w-[108px] rounded-lg border-foreground/12 bg-background text-[13px] font-semibold shadow-none transition-colors hover:border-foreground/30 sm:flex">
               <span className="mr-1 text-foreground/55">Show</span>
               <SelectValue />
             </SelectTrigger>
@@ -85,14 +85,14 @@ export const ShopToolbar = ({
           </Select>
 
           {/* View toggle */}
-          <div className="hidden h-10 items-center rounded-xl border border-header-border/80 bg-muted/55 p-1 sm:inline-flex">
+          <div className="hidden h-11 items-center rounded-lg border border-foreground/12 bg-background p-1 sm:inline-flex">
             <button
               type="button"
               onClick={() => setView("grid")}
               aria-label="Grid view"
               aria-pressed={view === "grid"}
               className={cn(
-                "inline-flex h-8 w-8 items-center justify-center rounded-full transition-all",
+                "inline-flex h-8 w-8 items-center justify-center rounded-md transition-all",
                 view === "grid"
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-foreground/70 hover:text-foreground",
@@ -106,7 +106,7 @@ export const ShopToolbar = ({
               aria-label="List view"
               aria-pressed={view === "list"}
               className={cn(
-                "inline-flex h-8 w-8 items-center justify-center rounded-full transition-all",
+                "inline-flex h-8 w-8 items-center justify-center rounded-md transition-all",
                 view === "list"
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-foreground/70 hover:text-foreground",
