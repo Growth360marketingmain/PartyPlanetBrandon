@@ -414,7 +414,7 @@ export const DynamicFilterSidebar = ({
   return (
     <Accordion
       type="multiple"
-      value={openIds}
+      value={effectiveOpenIds}
       onValueChange={setOpenIds}
       className="divide-y divide-header-border/50"
     >
