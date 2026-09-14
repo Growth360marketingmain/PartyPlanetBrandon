@@ -278,7 +278,7 @@ Deno.serve(async (req) => {
         .order("id", { ascending: true })
         .range(from, from + PAGE - 1);
       if (error) throw error;
-      const list = (chunk ?? []) as Array<Record<string, unknown>>;
+      const list = (chunk ?? []) as unknown as Array<Record<string, unknown>>;
       allRows.push(...list);
       if (list.length < PAGE) break;
     }
@@ -386,7 +386,11 @@ Deno.serve(async (req) => {
       }
     }
 
-    const facetsOut = facets.flatMap((f) => {
+    type FacetOut = Cfg & {
+      values: { value: string; count: number }[];
+      range: { min: number; max: number } | null;
+    };
+    const facetsOut: FacetOut[] = facets.flatMap((f): FacetOut[] => {
       if (f.facet_key === "price") {
         if (priceMin === Infinity) return []; // hide if no products
         return [{ ...f, values: [], range: { min: Math.floor(priceMin), max: Math.ceil(priceMax) } }];
