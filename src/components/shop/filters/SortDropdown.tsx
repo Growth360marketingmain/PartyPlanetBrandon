@@ -43,11 +43,13 @@ export const SortDropdown = ({
   <Select value={value} onValueChange={(v) => onChange(v as SortValue)}>
     <SelectTrigger
       aria-label="Sort products"
-      className="h-11 w-[136px] rounded-lg border-foreground/12 bg-background text-[13px] font-semibold text-foreground shadow-none transition-colors hover:border-foreground/30 focus:ring-2 focus:ring-sage/20 sm:w-[196px]"
+      className="h-11 w-[142px] gap-1.5 rounded-lg border-foreground/12 bg-background px-3 text-[13px] font-semibold text-foreground shadow-none transition-colors hover:border-foreground/30 focus:ring-2 focus:ring-sage/20 sm:w-[210px]"
     >
-      <ArrowUpDown className="mr-1.5 h-3.5 w-3.5 flex-none text-foreground/45" />
-      <span className="mr-1 hidden text-foreground/50 sm:inline">Sort</span>
-      <SelectValue placeholder="Most relevant" />
+      <ArrowUpDown className="hidden h-3.5 w-3.5 flex-none text-foreground/45 sm:block" />
+      <span className="hidden text-foreground/50 sm:inline">Sort</span>
+      <span className="min-w-0 flex-1 truncate text-left">
+        <SelectValue placeholder="Most relevant" />
+      </span>
     </SelectTrigger>
     <SelectContent className="rounded-lg">
       {options.map((o) => (
