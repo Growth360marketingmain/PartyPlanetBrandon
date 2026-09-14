@@ -9,6 +9,7 @@ import {
 import { cn } from "@/lib/utils";
 import { COLOR_FILTERS } from "@/config/catalog";
 import type { FacetConfig } from "@/lib/woo/useCategoryFacets";
+import { DEFAULT_OPEN_FACETS } from "@/lib/shop/facet-display";
 
 /** Dynamic, category-driven filter state. */
 export type DynamicFiltersState = {
