@@ -22,6 +22,7 @@ import { rewriteCategoryPath } from "@/config/categoryRedirects";
 import { categoryHref, type Category } from "@/config/catalog";
 import { useHydratedCatalog, findChainIn, findChainToSlug } from "@/lib/woo/useWooCategories";
 import { shopPageMetaFor } from "@/lib/shop/category-config";
+import { prepareFacets } from "@/lib/shop/facet-display";
 import TopCategoryGrid, { type TopCategoryItem } from "@/components/shop/TopCategoryGrid";
 import ShopToolbar, {
   type PerPage,
