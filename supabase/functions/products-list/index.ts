@@ -434,7 +434,7 @@ Deno.serve(async (req) => {
     q = relevanceSearch
       // Relevance mode pulls the whole (already capped) match set as bare ids
       // so we can order it by search rank before paginating.
-      ? q.limit(240)
+      ? q.limit(SEARCH_MAX_RESULTS)
       : q.range((page - 1) * perPage, (page - 1) * perPage + perPage - 1);
 
 
