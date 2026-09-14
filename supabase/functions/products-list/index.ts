@@ -397,6 +397,7 @@ Deno.serve(async (req) => {
     if (featured) q = q.eq("featured", true);
     if (onSale) q = q.eq("on_sale", true);
     if (saleHub) q = q.eq("on_sale", true);
+    if (inStockOnly) q = q.eq("stock_status", "instock");
     if (!rankedIds && search) {
       // Ranking unavailable (RPC error) → fall back to the previous tokenized
       // name/SKU matching so search still returns products.
