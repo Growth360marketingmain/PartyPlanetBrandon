@@ -313,19 +313,25 @@ Deno.serve(async (req) => {
       }
     }
 
-    const relevanceSearch = !!rankedIds && ["popular", "featured", "relevance"].includes(sort);
+    // When the ranked match set is available we resolve the full filtered set
+    // of ids first (in URL-safe chunks) and paginate that, so broad searches
+    // report a correct total and stay pageable past the first page.
+    const idSetSearch = !!rankedIds;
+    const relevanceSearch = idSetSearch;
     let relevanceTotal = 0;
 
+    const buildQuery = (select: string, withCount: boolean) => {
     let q = supabase
       .from("v_storefront_products")
       .select(
-        relevanceSearch ? "id" : SELECT_FIELDS,
-        countMode && !relevanceSearch ? { count: countMode } : undefined,
+        select,
+        withCount && countMode ? { count: countMode } : undefined,
       )
       .eq("status", "publish")
       .in("catalog_visibility", ["visible", "catalog"])
       .neq("stock_status", "outofstock")
       .not("hidden_from_filters", "is", true);
+
 
 
     if (slugFilter) {
