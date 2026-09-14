@@ -729,9 +729,15 @@ Deno.serve(async (req) => {
         {
           "Cache-Control": "no-store",
           "Retry-After": "5",
+          "x-request-id": reqId,
         },
       );
     }
-    return json(500, { error: message, products: [], total: 0 });
+    return json(
+      500,
+      { error: message, request_id: reqId, products: [], total: 0 },
+      { "x-request-id": reqId },
+    );
+
   }
 });
