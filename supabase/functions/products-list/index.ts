@@ -205,7 +205,11 @@ Deno.serve(async (req) => {
     }
   }
 
+  // Short correlation id so a shopper-visible failure can be traced straight
+  // to its log line.
+  const reqId = crypto.randomUUID().slice(0, 8);
   const t0 = Date.now();
+
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -662,12 +666,19 @@ Deno.serve(async (req) => {
 
     const totalCombined = total;
 
+    // Final pagination guard. Counts can come from precomputed category totals
+    // or a planner estimate, either of which may over-report and offer a
+    // "next" page that renders nothing. If this page came back short, it is
+    // the last page — never advertise anything past it.
+    let totalPages = totalCombined ? Math.ceil(totalCombined / perPage) : 0;
+    if (merged.length < perPage) totalPages = Math.min(totalPages, page);
+
     const payload = {
       products: merged,
       total: totalCombined,
       page,
       per_page: perPage,
-      total_pages: totalCombined ? Math.ceil(totalCombined / perPage) : 0,
+      total_pages: totalPages,
       category: resolvedCategory,
       elapsed_ms: Date.now() - t0,
       source: "db",
@@ -675,7 +686,8 @@ Deno.serve(async (req) => {
       search_used: searchUsed,
 
     };
-    console.log(`[products-list] ${cacheKey} → ${payload.products.length}/${payload.total} in ${payload.elapsed_ms}ms`);
+    console.log(`[products-list] ${reqId} ${cacheKey} → ${payload.products.length}/${payload.total} in ${payload.elapsed_ms}ms`);
+
     cachePut(cacheKey, payload);
     return json(200, payload);
   } catch (err) {
