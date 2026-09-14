@@ -322,6 +322,8 @@ Deno.serve(async (req) => {
     // of ids first (in URL-safe chunks) and paginate that, so broad searches
     // report a correct total and stay pageable past the first page.
     const idSetSearch = !!rankedIds;
+    const browsingRealCategory =
+      slugFilter && slugFilter.some((s) => !HIDDEN_BUILDER_SLUGS.includes(s));
     const relevanceSearch = idSetSearch;
     let relevanceTotal = 0;
 
