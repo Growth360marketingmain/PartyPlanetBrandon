@@ -292,7 +292,9 @@ Deno.serve(async (req) => {
     const matchFacet = (row: Record<string, unknown>, key: string, vals: string[]): boolean => {
       if (!vals.length) return true;
       const collect: string[] = [];
-      const v = row[key];
+      // `department` is a virtual facet backed by the normalized primary
+      // category column, so read that instead of a same-named column.
+      const v = key === "department" ? row["clean_primary_category"] : row[key];
       if (Array.isArray(v)) collect.push(...v.map(String));
       else if (v != null) collect.push(String(v));
       // Phase 2: union the normalized clean column value into the
