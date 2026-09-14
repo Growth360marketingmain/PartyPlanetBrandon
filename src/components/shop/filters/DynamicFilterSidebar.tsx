@@ -159,7 +159,19 @@ export const DynamicFilterSidebar = ({
   onReset: () => void;
   loading?: boolean;
 }) => {
-  const [openIds, setOpenIds] = useState<string[]>([]);
+  // `null` = untouched, so the most useful groups start open. Once the shopper
+  // opens/closes anything we respect their choice exactly.
+  const [openIds, setOpenIds] = useState<string[] | null>(null);
+  const effectiveOpenIds = useMemo(() => {
+    if (openIds) return openIds;
+    const present = new Set(facets.map((f) => f.facet_key));
+    const auto = DEFAULT_OPEN_FACETS.filter((k) => present.has(k));
+    // Also open any group that already has a selection applied.
+    for (const [k, vals] of Object.entries(value.facets ?? {})) {
+      if (vals.length && present.has(k) && !auto.includes(k)) auto.push(k);
+    }
+    return auto;
+  }, [openIds, facets, value.facets]);
 
   // Per-facet inline search query (Theme, Character, Brand…)
   const [queries, setQueries] = useState<Record<string, string>>({});
