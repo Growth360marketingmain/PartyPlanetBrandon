@@ -515,6 +515,7 @@ Deno.serve(async (req) => {
         clearTimeout(retryTimer);
       }
     }
+    }
     if (error) {
       // Postgrest returns a 416-style "Requested range not satisfiable" when
       // page * perPage exceeds the row count. Treat that as an empty page
