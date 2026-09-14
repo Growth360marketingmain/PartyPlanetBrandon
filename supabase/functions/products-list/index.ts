@@ -433,17 +433,68 @@ Deno.serve(async (req) => {
         q = q.order("total_sales", { ascending: false, nullsFirst: false })
              .order("date_created", { ascending: false, nullsFirst: false });
     }
+      return q;
+    };
 
-    q = relevanceSearch
-      // Relevance mode pulls the whole (already capped) match set as bare ids
-      // so we can order it by search rank before paginating.
-      ? q.limit(SEARCH_MAX_RESULTS)
-      : q.range((page - 1) * perPage, (page - 1) * perPage + perPage - 1);
+    // Compare rows for the search path, where ordering happens in memory over
+    // the resolved match set. Relevance sorts keep the database rank order.
+    const num = (v: unknown) => (v == null ? 0 : Number(v) || 0);
+    const time = (v: unknown) => (v ? Date.parse(String(v)) || 0 : 0);
+    const searchCmp = (a: any, b: any): number => {
+      switch (sort) {
+        case "newest": return time(b.date_created) - time(a.date_created);
+        case "price_asc": return num(a.price) - num(b.price);
+        case "price_desc": return num(b.price) - num(a.price);
+        case "name_asc": return String(a.name ?? "").localeCompare(String(b.name ?? ""));
+        case "name_desc": return String(b.name ?? "").localeCompare(String(a.name ?? ""));
+        case "in_stock":
+          return (a.stock_status === "instock" ? 0 : 1) - (b.stock_status === "instock" ? 0 : 1)
+            || num(b.total_sales) - num(a.total_sales);
+        case "on_sale":
+          return (b.on_sale ? 1 : 0) - (a.on_sale ? 1 : 0) || num(b.total_sales) - num(a.total_sales);
+        case "updated": return time(b.date_modified) - time(a.date_modified);
+        case "best_sellers": return num(b.total_sales) - num(a.total_sales);
+        default: return 0; // relevance order from the ranking function
+      }
+    };
 
-
+    let data, error, count;
+    if (idSetSearch) {
+      // Resolve the filtered match set in chunks small enough to keep each
+      // PostgREST request URL well inside limits (1000 uuids in one `in()`
+      // filter produces a ~37 KB URL and is rejected as a Bad Request).
+      const CHUNK = 120;
+      const chunks: string[][] = [];
+      for (let i = 0; i < rankedIds!.length; i += CHUNK) {
+        chunks.push(rankedIds!.slice(i, i + CHUNK));
+      }
+      const rankOf = new Map(rankedIds!.map((id, i) => [id, i]));
+      try {
+        const results = await Promise.all(
+          chunks.map(async (chunk) => {
+            const cq = buildQuery(SEARCH_LIGHT_FIELDS, false).in("id", chunk).limit(CHUNK);
+            const ab = new AbortController();
+            const t = setTimeout(() => ab.abort(), QUERY_TIMEOUT_MS);
+            try {
+              const { data: rows, error: err } = await cq.abortSignal(ab.signal);
+              if (err) throw err;
+              return (rows ?? []) as any[];
+            } finally {
+              clearTimeout(t);
+            }
+          }),
+        );
+        const rows = results.flat();
+        rows.sort((a, b) => searchCmp(a, b) || (rankOf.get(a.id) ?? 0) - (rankOf.get(b.id) ?? 0));
+        data = rows;
+      } catch (e) {
+        error = e as any;
+      }
+    } else {
+    const q = buildQuery(SELECT_FIELDS, true)
+      .range((page - 1) * perPage, (page - 1) * perPage + perPage - 1);
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), QUERY_TIMEOUT_MS);
-    let data, error, count;
     try {
       ({ data, error, count } = await q.abortSignal(abort.signal));
     } finally {
