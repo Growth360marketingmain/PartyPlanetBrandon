@@ -74,6 +74,11 @@ const SELECT_FIELDS =
   // the Postgres statement_timeout budget under load.
   "id,woo_id,name,slug,product_type,stock_status,stock_quantity,manage_stock,backorders,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,color_family,color_exact,balloon_type";
 
+// Minimal projection used while resolving the search match set: just the
+// id plus the columns any sort needs, so a 1000-row match set stays cheap.
+const SEARCH_LIGHT_FIELDS =
+  "id,name,price,on_sale,featured,stock_status,total_sales,date_created,date_modified";
+
 // Strict Woo source-of-truth: no department mapping or costume-audience
 // keyword routing. Category membership is decided exclusively by Woo's
 // category assignments on each product.
