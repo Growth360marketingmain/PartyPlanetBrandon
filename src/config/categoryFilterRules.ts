@@ -176,10 +176,18 @@ export function allowedFacetValues(
 /**
  * Resolve the allowed facet keys for the current path.
  * `activePath` is the segments under /shop, e.g. ["balloons","latex"].
+ *
+ * Returns `null` when no curated rule matches. `null` means "no allowlist" —
+ * the storefront then shows whatever filters the products in that list
+ * actually support (see `prepareFacets`), instead of collapsing to the old
+ * colour+price minimum, which made most categories and /shop look unfiltered.
  */
-export function allowedFacetKeys(activePath: string[]): Set<string> {
+export function allowedFacetKeys(activePath: string[]): Set<string> | null {
   const leaf = activePath[activePath.length - 1];
   const root = activePath[0];
-  const keys = LEAF_RULES[leaf] ?? ROOT_RULES[root] ?? DEFAULT_RULES;
-  return new Set<string>(keys);
+  const keys = LEAF_RULES[leaf] ?? ROOT_RULES[root];
+  return keys ? new Set<string>(keys) : null;
 }
+
+/** Kept for reference/back-compat: the old minimal fallback set. */
+export const MINIMAL_FACET_KEYS: Set<string> = new Set(DEFAULT_RULES);
