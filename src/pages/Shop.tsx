@@ -19,7 +19,13 @@ import ActiveFilterChips from "@/components/shop/filters/ActiveFilterChips";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
 import { useCategoryFacets } from "@/lib/woo/useCategoryFacets";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
-import { allowedFacetKeys, allowedFacetValues } from "@/config/categoryFilterRules";
+import { allowedFacetKeys, allowedFacetValues, deniedFacetValues } from "@/config/categoryFilterRules";
+import {
+  collectRawMaps,
+  expandWithMaps,
+  HALLOWEEN_COLOR_PRIORITY,
+  HALLOWEEN_TYPE_PRIORITY,
+} from "@/lib/shop/facet-normalize";
 import { rewriteCategoryPath } from "@/config/categoryRedirects";
 import { categoryHref, type Category } from "@/config/catalog";
 import { useHydratedCatalog, findChainIn, findChainToSlug } from "@/lib/woo/useWooCategories";
@@ -201,6 +207,14 @@ const Shop = () => {
       ? EDITORIAL_TO_WOO[editorialSlug]
       : undefined;
 
+  // Shoppers pick merged options ("Costumes" covers Costume + Costumes); the
+  // backend still filters on the underlying catalog values, so expand first.
+  const [rawMaps, setRawMaps] = useState<Record<string, Record<string, string[]>>>({});
+  const queryFacets = useMemo(
+    () => expandWithMaps(rawMaps, filters.facets),
+    [rawMaps, filters.facets],
+  );
+
   const { rows, total, loading } = useDbProducts({
     category: queryCategory,
     categories: queryCategories,
@@ -215,7 +229,7 @@ const Shop = () => {
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
     inStockOnly: filters.inStockOnly,
-    facets: filters.facets,
+    facets: queryFacets,
   });
 
   // Size facet emphasis (from facet OR route like /balloons/latex/5-inch).
@@ -279,7 +293,7 @@ const Shop = () => {
     category: queryCategory,
     editorial: editorialSlug,
     includeChildren: isLeafQuery || isLiveTopHub,
-    selected: filters.facets,
+    selected: queryFacets,
     onSale: isSaleHub ? true : filters.onSaleOnly,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
@@ -289,14 +303,40 @@ const Shop = () => {
   // Curated per-category allowlist when one exists; otherwise show whatever
   // filters the products in this list actually support.
   const allowed = useMemo(() => allowedFacetKeys(activePath), [activePath]);
+  const isHalloween = useMemo(
+    () => activePath.some((s) => /halloween/i.test(s)),
+    [activePath],
+  );
   const filteredFacetConfig = useMemo(
     () =>
       prepareFacets(facetConfig, {
         allowed,
         valueAllow: (key) => allowedFacetValues(activePath, key),
+        valueDeny: (key) => deniedFacetValues(activePath, key),
+        valuePriority: (key) => {
+          if (!isHalloween) return null;
+          if (key === "color_family") return HALLOWEEN_COLOR_PRIORITY;
+          if (key === "product_type_norm") return HALLOWEEN_TYPE_PRIORITY;
+          return null;
+        },
       }),
-    [facetConfig, allowed, activePath],
+    [facetConfig, allowed, activePath, isHalloween],
   );
+
+  // Remember canonical -> raw value mappings so selections keep expanding even
+  // after the facet payload is refetched with the selection applied.
+  useEffect(() => {
+    const next = collectRawMaps(filteredFacetConfig);
+    if (Object.keys(next).length === 0) return;
+    setRawMaps((prev) => {
+      const merged = { ...prev };
+      for (const [k, m] of Object.entries(next)) {
+        merged[k] = { ...(prev[k] ?? {}), ...m };
+      }
+      return merged;
+    });
+  }, [filteredFacetConfig]);
+
 
 
   const reset = () => {

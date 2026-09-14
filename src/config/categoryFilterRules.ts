@@ -74,7 +74,10 @@ const LEAF_RULES: Record<string, FacetKey[]> = {
   "baby-shower": ["product_type_norm", "audience_gender", "color_family", "theme", "material", "placement", "price"],
   bachelorette: ["product_type_norm", "color_family", "finish", "audience_gender", "placement", "price"],
   // Seasonal / holidays leaves
-  halloween: ["product_type_norm", "theme", "color_family", "audience_gender", "size_norm", "finish", "price"],
+  halloween: [
+    "product_type_norm", "age_group", "audience_gender", "size_norm",
+    "character_name", "theme", "color_family", "price", "on_sale",
+  ],
   christmas: ["product_type_norm", "theme", "color_family", "material", "finish", "placement", "price"],
   "valentines-day": ["product_type_norm", "theme", "color_family", "shape", "finish", "price"],
   "valentines": ["product_type_norm", "theme", "color_family", "shape", "finish", "price"],
@@ -187,6 +190,43 @@ export function allowedFacetKeys(activePath: string[]): Set<string> | null {
   const root = activePath[0];
   const keys = LEAF_RULES[leaf] ?? ROOT_RULES[root];
   return keys ? new Set<string>(keys) : null;
+}
+
+/**
+ * Values that must never show inside a seasonal/holiday category. Products get
+ * tagged with several occasions in Woo, so a Halloween list would otherwise
+ * offer "Birthday", "Christmas" or "Luau" as theme options.
+ */
+const OTHER_SEASON_VALUES = [
+  "christmas", "xmas", "easter", "thanksgiving", "valentine", "valentines",
+  "valentine's day", "st patrick", "st patrick's day", "st. patrick's day",
+  "st patricks day", "new year", "new years", "new year's eve", "hanukkah",
+  "fourth of july", "4th of july", "patriotic", "independence day",
+  "mardi gras", "gasparilla", "cinco de mayo", "luau", "hawaiian", "tropical",
+  "birthday", "baby shower", "gender reveal", "graduation", "wedding",
+  "bridal shower", "bachelorette", "anniversary", "retirement",
+  "back to school", "football", "sports", "mother's day", "father's day",
+  "communion", "quinceanera", "fiesta",
+];
+
+const LEAF_FACET_VALUE_DENYLIST: Record<string, Partial<Record<FacetKey, string[]>>> = {
+  halloween: {
+    theme: OTHER_SEASON_VALUES,
+    occasion: OTHER_SEASON_VALUES,
+    holiday: OTHER_SEASON_VALUES,
+    tags_norm: OTHER_SEASON_VALUES,
+  },
+};
+
+/** Lowercased values to hide for this path + facet, or null. */
+export function deniedFacetValues(
+  activePath: string[],
+  facetKey: string,
+): Set<string> | null {
+  const leaf = activePath[activePath.length - 1];
+  const rules = leaf ? LEAF_FACET_VALUE_DENYLIST[leaf] : undefined;
+  const list = rules?.[facetKey as FacetKey];
+  return list ? new Set(list.map((v) => v.toLowerCase())) : null;
 }
 
 /** Kept for reference/back-compat: the old minimal fallback set. */

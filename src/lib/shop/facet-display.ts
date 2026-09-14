@@ -1,4 +1,5 @@
 import type { FacetConfig } from "@/lib/woo/useCategoryFacets";
+import { mergeFacet, FACET_LABEL_OVERRIDES } from "@/lib/shop/facet-normalize";
 
 /**
  * Shared filter-panel preparation for Shop and Search.
@@ -77,11 +78,15 @@ export function prepareFacets(
     allowed?: Set<string> | null;
     /** Per-facet value allowlist lookup. */
     valueAllow?: (facetKey: string) => Set<string> | null;
+    /** Per-facet value denylist lookup (lowercased values). */
+    valueDeny?: (facetKey: string) => Set<string> | null;
+    /** Per-facet preferred value order. */
+    valuePriority?: (facetKey: string) => string[] | null;
     /** Add the synthetic availability group. */
     includeAvailability?: boolean;
   } = {},
 ): FacetConfig[] {
-  const { allowed, valueAllow, includeAvailability = true } = opts;
+  const { allowed, valueAllow, valueDeny, valuePriority, includeAvailability = true } = opts;
 
   const prepared = facets
     .filter((f) => (allowed ? allowed.has(f.facet_key) : true))
@@ -89,6 +94,18 @@ export function prepareFacets(
       const allow = valueAllow?.(f.facet_key);
       if (!allow || !Array.isArray(f.values)) return f;
       return { ...f, values: f.values.filter((v) => allow.has(v.value)) };
+    })
+    // Merge duplicate/plural spellings into one option per idea, drop the
+    // values this category shouldn't offer, and order the useful ones first.
+    .map((f) =>
+      mergeFacet(f, {
+        deny: valueDeny?.(f.facet_key) ?? null,
+        priority: valuePriority?.(f.facet_key) ?? null,
+      }),
+    )
+    .map((f) => {
+      const label = FACET_LABEL_OVERRIDES[f.facet_key];
+      return label ? { ...f, facet_label: label } : f;
     })
     .filter((f) => {
       if (ALWAYS_KEEP.has(f.facet_key)) return true;
