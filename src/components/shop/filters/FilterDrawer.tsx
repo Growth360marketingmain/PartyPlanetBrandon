@@ -47,12 +47,12 @@ export const FilterDrawer = ({
         <Button
           type="button"
           aria-label={activeCount > 0 ? `Open filters, ${activeCount} applied` : "Open product filters"}
-          className="relative h-11 shrink-0 whitespace-nowrap rounded-full bg-sage px-5 text-[14px] font-bold text-sage-foreground shadow-[0_6px_18px_-8px_hsl(var(--sage)/0.7)] hover:bg-party-green lg:hidden"
+          className="relative h-10 shrink-0 whitespace-nowrap rounded-xl bg-primary px-3.5 text-[13px] font-semibold text-primary-foreground shadow-soft hover:bg-primary/90 lg:hidden"
         >
           <SlidersHorizontal className="h-4 w-4" />
           Filters
           {activeCount > 0 && (
-            <span className="inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-sage-foreground px-1.5 text-[11px] font-bold text-sage">
+            <span className="inline-flex h-[19px] min-w-[19px] items-center justify-center rounded-md bg-primary-foreground px-1 text-[11px] font-bold text-primary">
               {activeCount}
             </span>
           )}

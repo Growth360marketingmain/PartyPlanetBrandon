@@ -42,13 +42,9 @@ export const ShopToolbar = ({
   const end = Math.min(page * perPage, total);
 
   return (
-    <div className="sticky top-[var(--header-height,0px)] z-40 mb-4 overflow-hidden rounded-2xl border border-header-border/70 bg-card/95 backdrop-blur-md shadow-[0_1px_2px_rgba(15,30,25,0.04),0_10px_30px_-20px_rgba(15,30,25,0.18)] lg:top-24 lg:z-20">
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3">
-        {filterSlot}
-
-        {/* Result count — always visible, compact on phones so shoppers
-            always know how many items their filters returned. */}
-        <p className="min-w-0 flex-1 truncate text-[12.5px] text-foreground/65 sm:text-[13px]">
+    <div className="sticky top-[var(--header-height,0px)] z-40 mb-4 border-y border-header-border/80 bg-card/95 backdrop-blur-md lg:top-24 lg:z-20">
+      <div className="flex min-h-14 items-center gap-3 px-1 py-2.5 sm:px-2 lg:px-4">
+        <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground/65">
           {loading ? (
             <span className="inline-block h-4 w-28 animate-pulse rounded bg-sage-soft/60 align-middle sm:w-40" />
           ) : total === 0 ? (
@@ -70,11 +66,13 @@ export const ShopToolbar = ({
           )}
         </p>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          {filterSlot}
+
           {/* Per-page selector */}
           <Select value={String(perPage)} onValueChange={(v) => setPerPage(Number(v) as PerPage)}>
-            <SelectTrigger className="h-10 w-[110px] rounded-full border-header-border/80 bg-card text-[13px] font-medium shadow-soft transition-colors hover:border-sage/50">
-              <span className="mr-1 text-foreground/70">Show:</span>
+            <SelectTrigger className="hidden h-10 w-[104px] rounded-xl border-header-border/80 bg-muted/55 text-[13px] font-medium shadow-none transition-colors hover:border-foreground/30 sm:flex">
+              <span className="mr-1 text-foreground/55">Show</span>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -87,7 +85,7 @@ export const ShopToolbar = ({
           </Select>
 
           {/* View toggle */}
-          <div className="hidden h-10 items-center rounded-full border border-header-border/80 bg-card p-1 shadow-soft sm:inline-flex">
+          <div className="hidden h-10 items-center rounded-xl border border-header-border/80 bg-muted/55 p-1 sm:inline-flex">
             <button
               type="button"
               onClick={() => setView("grid")}
@@ -96,7 +94,7 @@ export const ShopToolbar = ({
               className={cn(
                 "inline-flex h-8 w-8 items-center justify-center rounded-full transition-all",
                 view === "grid"
-                  ? "bg-sage text-sage-foreground shadow-sm"
+                  ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-foreground/70 hover:text-foreground",
               )}
             >
@@ -110,7 +108,7 @@ export const ShopToolbar = ({
               className={cn(
                 "inline-flex h-8 w-8 items-center justify-center rounded-full transition-all",
                 view === "list"
-                  ? "bg-sage text-sage-foreground shadow-sm"
+                  ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-foreground/70 hover:text-foreground",
               )}
             >

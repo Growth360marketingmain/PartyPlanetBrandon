@@ -235,14 +235,15 @@ const Search = () => {
       <main>
         <section className="w-full bg-background">
           <div className="mx-auto w-full max-w-[1450px] px-3 pt-6 sm:px-4 sm:pt-8 md:px-6 md:pt-10">
-            <h1 className="text-[24px] font-bold tracking-tight text-foreground sm:text-[28px] md:text-[34px]">
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Product search</p>
+            <h1 className="font-display text-[26px] font-semibold leading-tight tracking-normal text-foreground sm:text-[30px] md:text-[36px]">
               {trimmed ? `Results for “${trimmed}”` : "Search the shop"}
             </h1>
           </div>
         </section>
 
         <section className="w-full bg-background">
-          <div className="mx-auto w-full max-w-[1450px] px-3 pb-14 pt-5 sm:px-4 md:px-6 md:pb-20 md:pt-6">
+          <div className="mx-auto w-full max-w-[1450px] px-3 pb-14 pt-4 sm:px-4 md:px-6 md:pb-20 md:pt-5">
             {!trimmed ? (
               <div className="flex flex-col gap-10">
                 {trendingBlock}
