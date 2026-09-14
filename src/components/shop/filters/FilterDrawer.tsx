@@ -6,7 +6,10 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import DynamicFilterSidebar, { type DynamicFiltersState } from "./DynamicFilterSidebar";
+import DynamicFilterSidebar, {
+  countActiveFilters,
+  type DynamicFiltersState,
+} from "./DynamicFilterSidebar";
 import CategorySidebar from "@/components/shop/CategorySidebar";
 import type { FacetConfig } from "@/lib/woo/useCategoryFacets";
 
