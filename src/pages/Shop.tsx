@@ -280,21 +280,21 @@ const Shop = () => {
     onSale: isSaleHub ? true : filters.onSaleOnly,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
+    inStockOnly: filters.inStockOnly,
   });
 
-  // Strict per-category facet allowlist.
+  // Curated per-category allowlist when one exists; otherwise show whatever
+  // filters the products in this list actually support.
   const allowed = useMemo(() => allowedFacetKeys(activePath), [activePath]);
   const filteredFacetConfig = useMemo(
     () =>
-      facetConfig
-        .filter((f) => allowed.has(f.facet_key))
-        .map((f) => {
-          const valueAllow = allowedFacetValues(activePath, f.facet_key);
-          if (!valueAllow || !("values" in f) || !Array.isArray(f.values)) return f;
-          return { ...f, values: f.values.filter((v) => valueAllow.has(v.value)) };
-        }),
+      prepareFacets(facetConfig, {
+        allowed,
+        valueAllow: (key) => allowedFacetValues(activePath, key),
+      }),
     [facetConfig, allowed, activePath],
   );
+
 
   const reset = () => {
     setFilters({ facets: {} });
