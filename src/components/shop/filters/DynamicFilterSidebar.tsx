@@ -209,8 +209,33 @@ export const DynamicFilterSidebar = ({
     const selected = value.facets[f.facet_key] ?? [];
 
     if (f.facet_key === "price") {
+      const bands: { label: string; min?: number; max?: number }[] = [
+        { label: "Under $10", max: 10 },
+        { label: "$10 – $25", min: 10, max: 25 },
+        { label: "$25 – $50", min: 25, max: 50 },
+        { label: "$50+", min: 50 },
+      ];
+      const bandActive = (b: { min?: number; max?: number }) =>
+        value.minPrice === b.min && value.maxPrice === b.max;
       return (
         <>
+          <div className="mb-3 grid grid-cols-2 gap-1.5">
+            {bands.map((b) => (
+              <Chip
+                key={b.label}
+                active={bandActive(b)}
+                onClick={() =>
+                  onChange(
+                    bandActive(b)
+                      ? { ...value, minPrice: undefined, maxPrice: undefined }
+                      : { ...value, minPrice: b.min, maxPrice: b.max },
+                  )
+                }
+              >
+                <span className="w-full text-center">{b.label}</span>
+              </Chip>
+            ))}
+          </div>
           <div className="flex items-center gap-2">
             {(["min", "max"] as const).map((edge) => (
               <label key={edge} className="flex flex-1 flex-col gap-1">
