@@ -58,6 +58,9 @@ const STALE_FALLBACK_MS = 10 * 60_000;
 // (or stale cache) before the edge worker itself gets killed by the host,
 // which is what surfaces as OPTIONS/GET 503s under load.
 const QUERY_TIMEOUT_MS = 8_000;
+// Upper bound on the ranked search match set. Broad queries ("balloons")
+// must stay pageable, so this has to be comfortably above one page.
+const SEARCH_MAX_RESULTS = 1_000;
 
 // Head-count cache keyed by scope signature (category filters + dept).
 const HEAD_COUNT_CACHE = new Map<string, { at: number; count: number }>();
@@ -70,6 +73,11 @@ const SELECT_FIELDS =
   // planner's projection significantly and keeps wide-array queries under
   // the Postgres statement_timeout budget under load.
   "id,woo_id,name,slug,product_type,stock_status,stock_quantity,manage_stock,backorders,price,regular_price,sale_price,on_sale,featured,main_image_url,main_image_alt,category_ids,category_slugs,category_names,category_paths,primary_category_id,primary_category_slug,date_created,size_norm,color_family,color_exact,balloon_type";
+
+// Minimal projection used while resolving the search match set: just the
+// id plus the columns any sort needs, so a 1000-row match set stays cheap.
+const SEARCH_LIGHT_FIELDS =
+  "id,name,price,on_sale,featured,stock_status,total_sales,date_created,date_modified";
 
 // Strict Woo source-of-truth: no department mapping or costume-audience
 // keyword routing. Category membership is decided exclusively by Woo's
@@ -279,15 +287,17 @@ Deno.serve(async (req) => {
     // to that set so facets, price and category filters keep working.
     let rankedIds: string[] | null = null;
     let searchUsed: string | null = null;
+    let rankFailed = false;
     if (search) {
       const attempts = [expandSearchQuery(search), ...fallbackQueries(search)];
       for (const attempt of attempts) {
         const { data: ranked, error: rankErr } = await supabase.rpc("search_product_ids", {
           q: attempt,
-          max_results: 240,
+          max_results: SEARCH_MAX_RESULTS,
         });
         if (rankErr) {
           console.error("[products-list] search rpc failed:", rankErr.message);
+          rankFailed = true;
           break;
         }
         const ids = ((ranked ?? []) as { id: string }[]).map((r) => r.id);
@@ -297,7 +307,7 @@ Deno.serve(async (req) => {
           break;
         }
       }
-      if (!rankedIds || rankedIds.length === 0) {
+      if (!rankFailed && (!rankedIds || rankedIds.length === 0)) {
         const empty = {
           products: [], total: 0, page, per_page: perPage, total_pages: 0,
           category: resolvedCategory, elapsed_ms: Date.now() - t0,
@@ -308,19 +318,27 @@ Deno.serve(async (req) => {
       }
     }
 
-    const relevanceSearch = !!rankedIds && ["popular", "featured", "relevance"].includes(sort);
+    // When the ranked match set is available we resolve the full filtered set
+    // of ids first (in URL-safe chunks) and paginate that, so broad searches
+    // report a correct total and stay pageable past the first page.
+    const idSetSearch = !!rankedIds;
+    const browsingRealCategory =
+      slugFilter && slugFilter.some((s) => !HIDDEN_BUILDER_SLUGS.includes(s));
+    const relevanceSearch = idSetSearch;
     let relevanceTotal = 0;
 
+    const buildQuery = (select: string, withCount: boolean) => {
     let q = supabase
       .from("v_storefront_products")
       .select(
-        relevanceSearch ? "id" : SELECT_FIELDS,
-        countMode && !relevanceSearch ? { count: countMode } : undefined,
+        select,
+        withCount && countMode ? { count: countMode } : undefined,
       )
       .eq("status", "publish")
       .in("catalog_visibility", ["visible", "catalog"])
       .neq("stock_status", "outofstock")
       .not("hidden_from_filters", "is", true);
+
 
 
     if (slugFilter) {
@@ -332,17 +350,20 @@ Deno.serve(async (req) => {
     // Many products live in BOTH a builder pool (e.g. balloon-numbers-toppers)
     // AND a real storefront category (e.g. number-balloons); those should
     // appear when the shopper opens the storefront category.
-    const browsingRealCategory =
-      slugFilter && slugFilter.some((s) => !HIDDEN_BUILDER_SLUGS.includes(s));
     if (!browsingRealCategory) {
       q = q.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
     }
     if (featured) q = q.eq("featured", true);
     if (onSale) q = q.eq("on_sale", true);
     if (saleHub) q = q.eq("on_sale", true);
-    if (rankedIds) {
-      // Restrict to the ranked match set resolved above.
-      q = q.in("id", rankedIds);
+    if (!rankedIds && search) {
+      // Ranking unavailable (RPC error) → fall back to the previous tokenized
+      // name/SKU matching so search still returns products.
+      for (const tok of search.split(/\s+/).filter(Boolean).slice(0, 6)) {
+        const safe = tok.replace(/[%,()]/g, " ").trim();
+        if (!safe) continue;
+        q = q.or(`name.ilike.%${safe}%,sku.ilike.%${safe}%`);
+      }
     }
 
     if (minPrice != null && !Number.isNaN(minPrice)) q = q.gte("price", minPrice);
@@ -417,17 +438,68 @@ Deno.serve(async (req) => {
         q = q.order("total_sales", { ascending: false, nullsFirst: false })
              .order("date_created", { ascending: false, nullsFirst: false });
     }
+      return q;
+    };
 
-    q = relevanceSearch
-      // Relevance mode pulls the whole (already capped) match set as bare ids
-      // so we can order it by search rank before paginating.
-      ? q.limit(240)
-      : q.range((page - 1) * perPage, (page - 1) * perPage + perPage - 1);
+    // Compare rows for the search path, where ordering happens in memory over
+    // the resolved match set. Relevance sorts keep the database rank order.
+    const num = (v: unknown) => (v == null ? 0 : Number(v) || 0);
+    const time = (v: unknown) => (v ? Date.parse(String(v)) || 0 : 0);
+    const searchCmp = (a: any, b: any): number => {
+      switch (sort) {
+        case "newest": return time(b.date_created) - time(a.date_created);
+        case "price_asc": return num(a.price) - num(b.price);
+        case "price_desc": return num(b.price) - num(a.price);
+        case "name_asc": return String(a.name ?? "").localeCompare(String(b.name ?? ""));
+        case "name_desc": return String(b.name ?? "").localeCompare(String(a.name ?? ""));
+        case "in_stock":
+          return (a.stock_status === "instock" ? 0 : 1) - (b.stock_status === "instock" ? 0 : 1)
+            || num(b.total_sales) - num(a.total_sales);
+        case "on_sale":
+          return (b.on_sale ? 1 : 0) - (a.on_sale ? 1 : 0) || num(b.total_sales) - num(a.total_sales);
+        case "updated": return time(b.date_modified) - time(a.date_modified);
+        case "best_sellers": return num(b.total_sales) - num(a.total_sales);
+        default: return 0; // relevance order from the ranking function
+      }
+    };
 
-
+    let data, error, count;
+    if (idSetSearch) {
+      // Resolve the filtered match set in chunks small enough to keep each
+      // PostgREST request URL well inside limits (1000 uuids in one `in()`
+      // filter produces a ~37 KB URL and is rejected as a Bad Request).
+      const CHUNK = 120;
+      const chunks: string[][] = [];
+      for (let i = 0; i < rankedIds!.length; i += CHUNK) {
+        chunks.push(rankedIds!.slice(i, i + CHUNK));
+      }
+      const rankOf = new Map(rankedIds!.map((id, i) => [id, i]));
+      try {
+        const results = await Promise.all(
+          chunks.map(async (chunk) => {
+            const cq = buildQuery(SEARCH_LIGHT_FIELDS, false).in("id", chunk).limit(CHUNK);
+            const ab = new AbortController();
+            const t = setTimeout(() => ab.abort(), QUERY_TIMEOUT_MS);
+            try {
+              const { data: rows, error: err } = await cq.abortSignal(ab.signal);
+              if (err) throw err;
+              return (rows ?? []) as any[];
+            } finally {
+              clearTimeout(t);
+            }
+          }),
+        );
+        const rows = results.flat();
+        rows.sort((a, b) => searchCmp(a, b) || (rankOf.get(a.id) ?? 0) - (rankOf.get(b.id) ?? 0));
+        data = rows;
+      } catch (e) {
+        error = e as any;
+      }
+    } else {
+    const q = buildQuery(SELECT_FIELDS, true)
+      .range((page - 1) * perPage, (page - 1) * perPage + perPage - 1);
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), QUERY_TIMEOUT_MS);
-    let data, error, count;
     try {
       ({ data, error, count } = await q.abortSignal(abort.signal));
     } finally {
@@ -447,6 +519,7 @@ Deno.serve(async (req) => {
       } finally {
         clearTimeout(retryTimer);
       }
+    }
     }
     if (error) {
       // Postgrest returns a 416-style "Requested range not satisfiable" when
@@ -472,8 +545,7 @@ Deno.serve(async (req) => {
     }
     let productRows: any[] = data ?? [];
     if (relevanceSearch) {
-      const matched = new Set((productRows as { id: string }[]).map((r) => r.id));
-      const ordered = rankedIds!.filter((id) => matched.has(id));
+      const ordered = (productRows as { id: string }[]).map((r) => r.id);
       relevanceTotal = ordered.length;
       const pageIds = ordered.slice((page - 1) * perPage, (page - 1) * perPage + perPage);
       if (pageIds.length === 0) {
