@@ -11,6 +11,7 @@ import DynamicFilterSidebar, {
   type DynamicFiltersState,
 } from "./DynamicFilterSidebar";
 import CategorySidebar from "@/components/shop/CategorySidebar";
+import { Button } from "@/components/ui/button";
 import type { FacetConfig } from "@/lib/woo/useCategoryFacets";
 
 /**
@@ -43,18 +44,19 @@ export const FilterDrawer = ({
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <button
+        <Button
           type="button"
-          className="relative inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-header-border bg-card px-4 text-[13px] font-semibold text-foreground shadow-sm transition-all hover:border-sage hover:bg-sage-soft/60 lg:hidden"
+          aria-label={activeCount > 0 ? `Open filters, ${activeCount} applied` : "Open product filters"}
+          className="relative h-11 shrink-0 whitespace-nowrap rounded-full bg-sage px-5 text-[14px] font-bold text-sage-foreground shadow-[0_6px_18px_-8px_hsl(var(--sage)/0.7)] hover:bg-party-green lg:hidden"
         >
           <SlidersHorizontal className="h-4 w-4" />
-          Filter
+          Filters
           {activeCount > 0 && (
-            <span className="inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-sage px-1.5 text-[11px] font-bold text-sage-foreground">
+            <span className="inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-sage-foreground px-1.5 text-[11px] font-bold text-sage">
               {activeCount}
             </span>
           )}
-        </button>
+        </Button>
       </SheetTrigger>
       <SheetContent
         side="bottom"
