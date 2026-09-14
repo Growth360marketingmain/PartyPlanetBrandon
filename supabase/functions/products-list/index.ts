@@ -348,6 +348,14 @@ Deno.serve(async (req) => {
     if (rankedIds) {
       // Restrict to the ranked match set resolved above.
       q = q.in("id", rankedIds);
+    } else if (search) {
+      // Ranking unavailable (RPC error) → fall back to the previous tokenized
+      // name/SKU matching so search still returns products.
+      for (const tok of search.split(/\s+/).filter(Boolean).slice(0, 6)) {
+        const safe = tok.replace(/[%,()]/g, " ").trim();
+        if (!safe) continue;
+        q = q.or(`name.ilike.%${safe}%,sku.ilike.%${safe}%`);
+      }
     }
 
     if (minPrice != null && !Number.isNaN(minPrice)) q = q.gte("price", minPrice);
