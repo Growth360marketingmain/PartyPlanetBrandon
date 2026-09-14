@@ -376,6 +376,14 @@ Deno.serve(async (req) => {
           if (Array.isArray(vs)) vs.forEach(pushVal);
         }
       }
+      // Virtual "Department" bucket (search page only).
+      if (wantDepartment && passesAllExcept(m, "department")) {
+        const dept = row["clean_primary_category"];
+        if (dept != null && String(dept)) {
+          const s = String(dept);
+          (counts.department ??= {})[s] = (counts.department[s] ?? 0) + 1;
+        }
+      }
     }
 
     const facetsOut = facets.flatMap((f) => {
@@ -397,6 +405,25 @@ Deno.serve(async (req) => {
       if (values.length === 0) return [];
       return [{ ...f, values, range: null }];
     });
+
+    if (wantDepartment) {
+      const sel = new Set(selected.department ?? []);
+      const values = Object.entries(counts.department ?? {})
+        .filter(([value, count]) => count > 0 || sel.has(value))
+        .map(([value, count]) => ({ value, count }))
+        .sort((a, b) => b.count - a.count);
+      if (values.length > 1 || sel.size) {
+        facetsOut.unshift({
+          facet_key: "department",
+          facet_label: "Department",
+          display: "chips",
+          position: -1,
+          options: {},
+          values,
+          range: null,
+        });
+      }
+    }
 
     const payload = {
       category: resolvedCategory,
