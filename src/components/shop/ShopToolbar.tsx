@@ -92,7 +92,7 @@ export const ShopToolbar = ({
               aria-label="Grid view"
               aria-pressed={view === "grid"}
               className={cn(
-                "inline-flex h-8 w-8 items-center justify-center rounded-full transition-all",
+                "inline-flex h-8 w-8 items-center justify-center rounded-md transition-all",
                 view === "grid"
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-foreground/70 hover:text-foreground",
@@ -106,7 +106,7 @@ export const ShopToolbar = ({
               aria-label="List view"
               aria-pressed={view === "list"}
               className={cn(
-                "inline-flex h-8 w-8 items-center justify-center rounded-full transition-all",
+                "inline-flex h-8 w-8 items-center justify-center rounded-md transition-all",
                 view === "list"
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-foreground/70 hover:text-foreground",
