@@ -14,6 +14,8 @@ import DynamicFilterSidebar, {
 import ShopSidebar from "@/components/shop/ShopSidebar";
 import FilterDrawer from "@/components/shop/filters/FilterDrawer";
 import { type SortValue } from "@/components/shop/filters/SortDropdown";
+import QuickFilterBar from "@/components/shop/filters/QuickFilterBar";
+import ActiveFilterChips from "@/components/shop/filters/ActiveFilterChips";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
 import { useCategoryFacets } from "@/lib/woo/useCategoryFacets";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
@@ -492,6 +494,26 @@ const Shop = () => {
                     />
                   }
                 />
+
+                {/* Phones/tablets: one-tap filters + the applied ones, so the
+                    full filter sheet is optional rather than required. */}
+                <div className="lg:hidden">
+                  <QuickFilterBar
+                    value={filters}
+                    onChange={setFilters}
+                    facets={filteredFacetConfig}
+                    className="mb-3"
+                  />
+                  <div className="mb-4">
+                    <ActiveFilterChips
+                      value={filters}
+                      onChange={setFilters}
+                      facets={filteredFacetConfig}
+                    />
+                  </div>
+                </div>
+
+
 
                 {loading && products.length === 0 ? (
                   <div
