@@ -15,9 +15,22 @@ export type DynamicFiltersState = {
   minPrice?: number;
   maxPrice?: number;
   onSaleOnly?: boolean;
+  /** Hide backorder-only items — "ready to buy right now". */
+  inStockOnly?: boolean;
   /** facet_key -> selected raw values */
   facets: Record<string, string[]>;
 };
+
+/** Count of applied filters — shared by every control that shows a badge. */
+export function countActiveFilters(value: DynamicFiltersState): number {
+  let n = 0;
+  if (value.onSaleOnly) n += 1;
+  if (value.inStockOnly) n += 1;
+  if (value.minPrice != null) n += 1;
+  if (value.maxPrice != null) n += 1;
+  for (const vals of Object.values(value.facets ?? {})) n += vals.length;
+  return n;
+}
 
 const COLOR_HEX = new Map<string, string>();
 for (const c of COLOR_FILTERS) {
