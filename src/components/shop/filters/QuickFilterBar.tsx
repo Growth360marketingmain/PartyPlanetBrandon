@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import type { DynamicFiltersState } from "./DynamicFilterSidebar";
 import type { FacetConfig } from "@/lib/woo/useCategoryFacets";
 import { prettyFacetValue } from "@/lib/shop/facet-display";
@@ -70,26 +71,27 @@ export const QuickFilterBar = ({
     );
 
   const chip = (key: string, label: string, active: boolean, onClick: () => void) => (
-    <button
+    <Button
       key={key}
       type="button"
+      variant="outline"
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex h-9 flex-none items-center rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors",
+        "h-9 flex-none rounded-xl border px-3.5 text-[12.5px] font-medium shadow-none transition-colors",
         active
-          ? "border-sage bg-sage text-sage-foreground"
-          : "border-header-border/80 bg-card text-foreground/75 hover:border-sage/50 hover:text-foreground",
+          ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
+          : "border-header-border/90 bg-card text-foreground/65 hover:border-foreground/30 hover:bg-muted/55 hover:text-foreground",
       )}
     >
       {label}
-    </button>
+    </Button>
   );
 
   return (
     <div
       className={cn(
-        "-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-4 sm:px-4",
+        "-mx-3 flex gap-2 overflow-x-auto border-b border-header-border/70 px-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-4 sm:px-4",
         className,
       )}
     >
