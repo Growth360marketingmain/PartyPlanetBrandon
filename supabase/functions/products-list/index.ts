@@ -540,8 +540,7 @@ Deno.serve(async (req) => {
     }
     let productRows: any[] = data ?? [];
     if (relevanceSearch) {
-      const matched = new Set((productRows as { id: string }[]).map((r) => r.id));
-      const ordered = rankedIds!.filter((id) => matched.has(id));
+      const ordered = (productRows as { id: string }[]).map((r) => r.id);
       relevanceTotal = ordered.length;
       const pageIds = ordered.slice((page - 1) * perPage, (page - 1) * perPage + perPage);
       if (pageIds.length === 0) {
