@@ -242,6 +242,37 @@ export const DynamicFilterSidebar = ({
       );
     }
 
+    if (f.facet_key === "availability" || f.display === "availability") {
+      const checked = !!value.inStockOnly;
+      return (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          onClick={() => onChange({ ...value, inStockOnly: !checked })}
+          className={cn(
+            "group flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition-colors",
+            checked ? "bg-sage-soft/70 text-foreground" : "text-foreground/80 hover:bg-sage-soft/40",
+          )}
+        >
+          <span className="flex items-center gap-2.5">
+            <span
+              aria-hidden
+              className={cn(
+                "grid h-[18px] w-[18px] flex-none place-items-center rounded-[5px] border transition-all duration-150",
+                checked
+                  ? "border-sage bg-sage text-sage-foreground shadow-[0_2px_6px_-2px_hsl(var(--sage)/0.5)]"
+                  : "border-foreground/25 bg-background group-hover:border-sage/60",
+              )}
+            >
+              {checked && <CheckIcon className="h-3 w-3" strokeWidth={3} />}
+            </span>
+            <span>In stock only</span>
+          </span>
+        </button>
+      );
+    }
+
     if (f.facet_key === "on_sale" || f.display === "toggle") {
       const checked = !!value.onSaleOnly;
       return (
