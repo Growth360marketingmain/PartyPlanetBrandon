@@ -348,8 +348,6 @@ Deno.serve(async (req) => {
     // Many products live in BOTH a builder pool (e.g. balloon-numbers-toppers)
     // AND a real storefront category (e.g. number-balloons); those should
     // appear when the shopper opens the storefront category.
-    const browsingRealCategory =
-      slugFilter && slugFilter.some((s) => !HIDDEN_BUILDER_SLUGS.includes(s));
     if (!browsingRealCategory) {
       q = q.not("category_slugs", "ov", `{${HIDDEN_BUILDER_SLUGS.join(",")}}`);
     }
