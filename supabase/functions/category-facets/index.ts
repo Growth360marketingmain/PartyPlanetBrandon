@@ -98,9 +98,16 @@ Deno.serve(async (req) => {
   const minPrice = url.searchParams.get("min") ? Number(url.searchParams.get("min")) : null;
   const maxPrice = url.searchParams.get("max") ? Number(url.searchParams.get("max")) : null;
   const searchQ = (url.searchParams.get("q") || "").trim().toLowerCase();
+  // Availability: out-of-stock is always excluded; this also drops
+  // backorder-only items so counts match an "In stock only" product list.
+  const inStockOnly = url.searchParams.get("stock") === "1";
+  // Search results have no single category, so the search page asks for a
+  // synthetic "Department" facet built from the normalized primary category.
+  const wantDepartment = url.searchParams.get("with_department") === "1";
 
   const cacheKey = JSON.stringify({
     categorySlug, editorial, includeChildren, selected, onSale, minPrice, maxPrice, searchQ,
+    inStockOnly, wantDepartment,
   });
   if (!refresh) {
     const hit = CACHE.get(cacheKey);
