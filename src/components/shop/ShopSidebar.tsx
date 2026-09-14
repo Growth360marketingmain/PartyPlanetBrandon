@@ -29,19 +29,7 @@ export const ShopSidebar = ({
   facets,
   facetsLoading,
 }: ShopSidebarProps) => {
-  const activeFilterCount = useMemo(() => {
-    let count = 0;
-
-    if (filters.onSaleOnly) count += 1;
-    if (filters.minPrice != null) count += 1;
-    if (filters.maxPrice != null) count += 1;
-
-    for (const selectedValues of Object.values(filters.facets)) {
-      count += selectedValues.length;
-    }
-
-    return count;
-  }, [filters]);
+  const activeFilterCount = useMemo(() => countActiveFilters(filters), [filters]);
 
   const hasActiveFilters = activeFilterCount > 0;
   const hasFacets = facets.length > 0;

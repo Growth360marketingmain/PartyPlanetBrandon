@@ -35,11 +35,7 @@ export const FilterDrawer = ({
   facets: FacetConfig[];
   loading?: boolean;
 }) => {
-  const activeCount =
-    (value.onSaleOnly ? 1 : 0) +
-    (value.minPrice != null ? 1 : 0) +
-    (value.maxPrice != null ? 1 : 0) +
-    Object.values(value.facets).reduce((n, a) => n + a.length, 0);
+  const activeCount = countActiveFilters(value);
 
   return (
     <Sheet>
