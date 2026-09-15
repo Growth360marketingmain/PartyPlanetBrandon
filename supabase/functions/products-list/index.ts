@@ -675,7 +675,7 @@ Deno.serve(async (req) => {
         total = hcHit.count;
       } else {
       let hq = supabase
-        .from("v_storefront_products")
+        .from(listSource)
         .select("id", { count: "exact", head: true })
         .eq("status", "publish")
         .in("catalog_visibility", ["visible", "catalog"])
