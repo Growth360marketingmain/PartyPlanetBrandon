@@ -35,6 +35,24 @@ const singularize = (s: string) => {
 };
 
 /**
+ * Only singularize the last word of a multi-word value ("star wars" would
+ * otherwise be treated as one token), and never invent a spelling: unless the
+ * singular form is actually present in the same facet's value list, keep the
+ * value exactly as the catalog spells it. That's what stops real values like
+ * "Christmas", "Star Wars" and "Jumbo Plus" from being shown as "Christma",
+ * "Star War" and "Jumbo Plu".
+ */
+const singularizePhrase = (s: string, present?: Set<string>) => {
+  const low = s.toLowerCase().trim();
+  const parts = low.split(" ");
+  const last = parts[parts.length - 1];
+  const sing = singularize(last);
+  if (sing === last) return low;
+  const candidate = [...parts.slice(0, -1), sing].join(" ");
+  return present?.has(candidate) ? candidate : low;
+};
+
+/**
  * Product-type buckets. Keys are singularized lowercase raw values; values are
  * the shopper-facing bucket label.
  */
