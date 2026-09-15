@@ -1,0 +1,2 @@
+REVOKE EXECUTE ON FUNCTION public.sync_storefront_snapshot_products() FROM anon, authenticated, PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.sync_storefront_snapshot_children() FROM anon, authenticated, PUBLIC;
