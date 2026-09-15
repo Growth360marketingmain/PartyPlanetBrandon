@@ -635,7 +635,7 @@ Deno.serve(async (req) => {
         productRows = [];
       } else {
         const { data: rows2, error: err2 } = await supabase
-          .from("v_storefront_products")
+          .from(listSource)
           .select(SELECT_FIELDS)
           .in("id", pageIds);
         if (err2) throw err2;
