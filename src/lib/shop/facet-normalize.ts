@@ -94,19 +94,28 @@ bucket("Invitations & Cards", ["invitation", "invitations", "card", "cards", "th
 bucket("Piñatas & Games", ["pinata", "pinatas", "piñata", "game", "games", "activity", "activities"]);
 bucket("Gift Wrap & Bags", ["gift bag", "gift bags", "gift wrap", "wrapping paper", "tissue paper", "bow", "bows", "ribbon"]);
 
-/** The canonical shopper-facing label for one raw facet value. */
-export function canonicalFacetValue(facetKey: string, raw: string): string {
-  const cleaned = raw.replace(/[-_]+/g, " ").trim();
+/**
+ * The canonical shopper-facing label for one raw facet value.
+ *
+ * `present` is the set of every cleaned lowercase value the same facet offers;
+ * a plural is only folded into its singular when that singular really exists.
+ */
+export function canonicalFacetValue(
+  facetKey: string,
+  raw: string,
+  present?: Set<string>,
+): string {
+  const cleaned = raw.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
   if (!cleaned) return raw;
-  const sing = singularize(cleaned);
+  const low = cleaned.toLowerCase();
 
   if (facetKey === "product_type_norm" || facetKey === "tags_norm") {
-    const b = TYPE_BUCKETS[sing];
+    const b = TYPE_BUCKETS[low] ?? TYPE_BUCKETS[singularize(low)];
     if (b) return b;
   }
 
-  // Generic: merge singular/plural spellings of the same value.
-  return titleCase(sing);
+  // Merge singular/plural spellings only when both really appear.
+  return titleCase(singularizePhrase(low, present));
 }
 
 /** Values we never want to show for a facet, regardless of category. */
