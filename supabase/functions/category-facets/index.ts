@@ -383,8 +383,10 @@ Deno.serve(async (req) => {
       m.__sale = !onSale || row.on_sale === true;
       m.__search =
         !searchQ ||
-        String(row.name ?? "").toLowerCase().includes(searchQ) ||
-        String(row.sku ?? "").toLowerCase().includes(searchQ);
+        (rankedSet
+          ? rankedSet.has(String(row.id))
+          : String(row.name ?? "").toLowerCase().includes(searchQ) ||
+            String(row.sku ?? "").toLowerCase().includes(searchQ));
       matches[i] = m;
     }
 
