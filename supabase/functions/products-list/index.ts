@@ -594,7 +594,9 @@ Deno.serve(async (req) => {
     // resets) that were surfacing to shoppers as "temporarily unavailable".
     if (error && isTransientBackendError((error as any).message ?? String(error))) {
       const retryAbort = new AbortController();
-      const retryTimer = setTimeout(() => retryAbort.abort(), QUERY_TIMEOUT_MS);
+      // Fresh, slightly wider budget: the first attempt has usually warmed
+      // the caches, so a brief slow moment shouldn't blank the grid.
+      const retryTimer = setTimeout(() => retryAbort.abort(), Math.round(QUERY_TIMEOUT_MS * 1.5));
       try {
         ({ data, error, count } = await q.abortSignal(retryAbort.signal));
       } catch (retryErr) {
