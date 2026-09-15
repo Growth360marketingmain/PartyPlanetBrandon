@@ -404,9 +404,11 @@ Deno.serve(async (req) => {
     const relevanceSearch = idSetSearch;
     let relevanceTotal = 0;
 
+    const listSource = await resolveListSource(supabase);
+
     const buildQuery = (select: string, withCount: boolean) => {
     let q = supabase
-      .from("v_storefront_products")
+      .from(listSource)
       .select(
         select,
         withCount && countMode ? { count: countMode } : undefined,
