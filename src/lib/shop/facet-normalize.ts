@@ -35,6 +35,24 @@ const singularize = (s: string) => {
 };
 
 /**
+ * Only singularize the last word of a multi-word value ("star wars" would
+ * otherwise be treated as one token), and never invent a spelling: unless the
+ * singular form is actually present in the same facet's value list, keep the
+ * value exactly as the catalog spells it. That's what stops real values like
+ * "Christmas", "Star Wars" and "Jumbo Plus" from being shown as "Christma",
+ * "Star War" and "Jumbo Plu".
+ */
+const singularizePhrase = (s: string, present?: Set<string>) => {
+  const low = s.toLowerCase().trim();
+  const parts = low.split(" ");
+  const last = parts[parts.length - 1];
+  const sing = singularize(last);
+  if (sing === last) return low;
+  const candidate = [...parts.slice(0, -1), sing].join(" ");
+  return present?.has(candidate) ? candidate : low;
+};
+
+/**
  * Product-type buckets. Keys are singularized lowercase raw values; values are
  * the shopper-facing bucket label.
  */
@@ -76,19 +94,28 @@ bucket("Invitations & Cards", ["invitation", "invitations", "card", "cards", "th
 bucket("Piñatas & Games", ["pinata", "pinatas", "piñata", "game", "games", "activity", "activities"]);
 bucket("Gift Wrap & Bags", ["gift bag", "gift bags", "gift wrap", "wrapping paper", "tissue paper", "bow", "bows", "ribbon"]);
 
-/** The canonical shopper-facing label for one raw facet value. */
-export function canonicalFacetValue(facetKey: string, raw: string): string {
-  const cleaned = raw.replace(/[-_]+/g, " ").trim();
+/**
+ * The canonical shopper-facing label for one raw facet value.
+ *
+ * `present` is the set of every cleaned lowercase value the same facet offers;
+ * a plural is only folded into its singular when that singular really exists.
+ */
+export function canonicalFacetValue(
+  facetKey: string,
+  raw: string,
+  present?: Set<string>,
+): string {
+  const cleaned = raw.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
   if (!cleaned) return raw;
-  const sing = singularize(cleaned);
+  const low = cleaned.toLowerCase();
 
   if (facetKey === "product_type_norm" || facetKey === "tags_norm") {
-    const b = TYPE_BUCKETS[sing];
+    const b = TYPE_BUCKETS[low] ?? TYPE_BUCKETS[singularize(low)];
     if (b) return b;
   }
 
-  // Generic: merge singular/plural spellings of the same value.
-  return titleCase(sing);
+  // Merge singular/plural spellings only when both really appear.
+  return titleCase(singularizePhrase(low, present));
 }
 
 /** Values we never want to show for a facet, regardless of category. */
@@ -111,11 +138,18 @@ export function mergeFacet(
   }
   const deny = opts.deny ?? null;
   const byCanonical = new Map<string, { value: string; count: number; raw: string[] }>();
+  // Every spelling this facet actually offers, so plural folding can only pick
+  // a form that exists in the catalog.
+  const present = new Set(
+    facet.values.map((v) =>
+      v.value.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim().toLowerCase(),
+    ),
+  );
 
   for (const v of facet.values) {
     const low = v.value.toLowerCase().trim();
     if (GLOBAL_VALUE_DENY.has(low.replace(/[/_-]+/g, " "))) continue;
-    const canonical = canonicalFacetValue(facet.facet_key, v.value);
+    const canonical = canonicalFacetValue(facet.facet_key, v.value, present);
     if (deny && (deny.has(canonical.toLowerCase()) || deny.has(low))) continue;
     const hit = byCanonical.get(canonical);
     if (hit) {

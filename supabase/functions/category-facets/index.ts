@@ -293,20 +293,50 @@ Deno.serve(async (req) => {
       return q;
     };
 
+    // Search results come from the ranked search function (typo tolerance,
+    // synonyms, keywords), so the filter panel has to be built from exactly
+    // that match set — a plain name/SKU substring match would show counts for
+    // a different set of products, or no filters at all for loose spellings.
+    let rankedIds: string[] | null = null;
+    if (searchQ) {
+      const { data: ranked, error: rankErr } = await supabase.rpc("search_product_ids", {
+        q: searchQ,
+        max_results: 1000,
+      });
+      if (rankErr) {
+        console.error("[category-facets] search rpc failed:", rankErr.message);
+      } else {
+        const ids = ((ranked ?? []) as { id: string }[]).map((r) => r.id);
+        if (ids.length > 0) rankedIds = ids;
+      }
+    }
+    const rankedSet = rankedIds ? new Set(rankedIds) : null;
+
     // PostgREST caps a single response at 1000 rows, which previously made
     // facet counts reflect only the first page of a large category. Page
     // through the full result set so every product contributes.
     const PAGE = 1000;
     const MAX_ROWS = 12000;
     const allRows: Array<Record<string, unknown>> = [];
-    for (let from = 0; from < MAX_ROWS; from += PAGE) {
-      const { data: chunk, error } = await buildQuery()
-        .order("id", { ascending: true })
-        .range(from, from + PAGE - 1);
-      if (error) throw error;
-      const list = (chunk ?? []) as unknown as Array<Record<string, unknown>>;
-      allRows.push(...list);
-      if (list.length < PAGE) break;
+    if (rankedIds) {
+      // Scoped scan: only the matched products, in URL-safe id batches.
+      const CHUNK = 120;
+      for (let i = 0; i < rankedIds.length; i += CHUNK) {
+        const batch = rankedIds.slice(i, i + CHUNK);
+        const { data: chunk, error } = await buildQuery().in("id", batch).limit(CHUNK);
+        if (error) throw error;
+        allRows.push(...((chunk ?? []) as unknown as Array<Record<string, unknown>>));
+      }
+    } else {
+      for (let from = 0; from < MAX_ROWS; from += PAGE) {
+        const { data: chunk, error } = await buildQuery()
+          .order("id", { ascending: true })
+          .range(from, from + PAGE - 1);
+        if (error) throw error;
+        const list = (chunk ?? []) as unknown as Array<Record<string, unknown>>;
+        allRows.push(...list);
+        if (list.length < PAGE) break;
+      }
     }
 
     // Per-row pass/fail per filter dimension. Leave-one-out: when counting facet X,
@@ -353,8 +383,10 @@ Deno.serve(async (req) => {
       m.__sale = !onSale || row.on_sale === true;
       m.__search =
         !searchQ ||
-        String(row.name ?? "").toLowerCase().includes(searchQ) ||
-        String(row.sku ?? "").toLowerCase().includes(searchQ);
+        (rankedSet
+          ? rankedSet.has(String(row.id))
+          : String(row.name ?? "").toLowerCase().includes(searchQ) ||
+            String(row.sku ?? "").toLowerCase().includes(searchQ));
       matches[i] = m;
     }
 
