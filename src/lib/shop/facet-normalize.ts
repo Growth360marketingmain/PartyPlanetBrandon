@@ -138,11 +138,18 @@ export function mergeFacet(
   }
   const deny = opts.deny ?? null;
   const byCanonical = new Map<string, { value: string; count: number; raw: string[] }>();
+  // Every spelling this facet actually offers, so plural folding can only pick
+  // a form that exists in the catalog.
+  const present = new Set(
+    facet.values.map((v) =>
+      v.value.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim().toLowerCase(),
+    ),
+  );
 
   for (const v of facet.values) {
     const low = v.value.toLowerCase().trim();
     if (GLOBAL_VALUE_DENY.has(low.replace(/[/_-]+/g, " "))) continue;
-    const canonical = canonicalFacetValue(facet.facet_key, v.value);
+    const canonical = canonicalFacetValue(facet.facet_key, v.value, present);
     if (deny && (deny.has(canonical.toLowerCase()) || deny.has(low))) continue;
     const hit = byCanonical.get(canonical);
     if (hit) {
