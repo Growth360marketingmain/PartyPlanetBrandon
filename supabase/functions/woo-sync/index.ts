@@ -322,6 +322,32 @@ async function moveExistingSlugAside(supabase: any, existing: any, label: string
   throw new Error(`product slug reconciliation (${label}): could not move duplicate slug "${existing.slug}"`);
 }
 
+const SLUG_LOOKUP_CHUNK = 25;
+
+async function lookupSlugOwners(
+  supabase: any,
+  slugChunk: string[],
+  label: string,
+): Promise<any[]> {
+  let lastMessage = "unknown error";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id,woo_id,slug")
+        .in("slug", slugChunk);
+      if (!error) return data ?? [];
+      lastMessage = error.message ?? String(error);
+    } catch (e) {
+      // Transport-level failures (Deno fetch "error sending request") surface
+      // as thrown TypeErrors rather than a PostgREST error object.
+      lastMessage = (e as Error).message ?? String(e);
+    }
+    await new Promise((r) => setTimeout(r, 250 * Math.pow(2, attempt)));
+  }
+  throw new Error(`product slug lookup (${label}): ${lastMessage}`);
+}
+
 async function reconcileProductSlugs(supabase: any, rows: ProductRow[], label: string): Promise<void> {
   const slugOwners = new Map<string, Set<number>>();
   for (const row of rows) {
@@ -333,18 +359,19 @@ async function reconcileProductSlugs(supabase: any, rows: ProductRow[], label: s
   const slugs = Array.from(slugOwners.keys());
   if (slugs.length === 0) return;
 
-  const { data: existingRows, error } = await supabase
-    .from("products")
-    .select("id,woo_id,slug")
-    .in("slug", slugs);
-  if (error) throw new Error(`product slug lookup (${label}): ${error.message}`);
+  const existingRows: any[] = [];
+  for (let i = 0; i < slugs.length; i += SLUG_LOOKUP_CHUNK) {
+    const chunk = slugs.slice(i, i + SLUG_LOOKUP_CHUNK);
+    existingRows.push(...(await lookupSlugOwners(supabase, chunk, label)));
+  }
 
-  for (const existing of existingRows ?? []) {
+  for (const existing of existingRows) {
     const owners = slugOwners.get(existing.slug);
     if (!owners || owners.has(Number(existing.woo_id))) continue;
     await moveExistingSlugAside(supabase, existing, label);
   }
 }
+
 
 async function upsertProductsWithSlugReconciliation(
   supabase: any,
