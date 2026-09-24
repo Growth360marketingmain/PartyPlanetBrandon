@@ -1079,3 +1079,13 @@ function ReviewStep({
     </Step>
   );
 }
+
+/** Standard mylar pool: only 17" or 18" foil balloons (no clear, high school, or number balloons). */
+function isStandardMylarName(name?: string | null): boolean {
+  const s = String(name ?? "");
+  if (/\b(clear|bubble|high\s*school|number)\b/i.test(s)) return false;
+  const m = /(\d{1,3})\s*(?:''|["\u201d\u2033]|['\u2032]|\s?in\b|\s?inch\b|\s?inches\b)/i.exec(s);
+  if (!m) return false;
+  const inches = Number(m[1]);
+  return inches === 17 || inches === 18;
+}
