@@ -14,13 +14,13 @@ import { useEffect, useState } from "react";
  * fully skipped for reduced-motion users.
  */
 
-const TOTAL_MS = 6200;
+const TOTAL_MS = 1600;
 
 // Module-level flag: persists across in-app navigation (component remounts)
 // but resets on a real browser refresh, so the intro plays once per page load.
 let introHasPlayed = false;
 
-const EMBERS = Array.from({ length: 18 }, (_, i) => ({
+const EMBERS = Array.from({ length: 0 }, (_, i) => ({
   left: (i * 5.3 + (i % 4) * 7) % 96 + 2,
   delay: 2600 + ((i * 137) % 1400),
   dur: 2600 + ((i * 211) % 1600),
@@ -128,7 +128,7 @@ export default function HalloweenIntro() {
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(120% 90% at 50% 42%, rgba(4,2,10,0.28) 0%, rgba(3,1,8,0.7) 55%, rgba(2,0,6,0.94) 100%)",
+            "radial-gradient(120% 90% at 50% 42%, rgba(4,2,10,0) 0%, rgba(3,1,8,0.18) 60%, rgba(2,0,6,0.4) 100%)",
           animation: `pp-hw-vignette ${TOTAL_MS}ms ease-in-out forwards`,
           backdropFilter: "saturate(0.7)",
         }}
@@ -136,11 +136,11 @@ export default function HalloweenIntro() {
 
       {/* Beat 2 — the web is spun across the entire screen */}
       <svg
-        className="absolute inset-0 h-full w-full"
+        className="absolute inset-0 h-full w-full opacity-40"
         viewBox="0 0 1000 1000"
         preserveAspectRatio="none"
         style={{
-          animation: `pp-hw-webout 2000ms cubic-bezier(0.3,0,0.2,1) ${TOTAL_MS - 2000}ms forwards`,
+          animation: `pp-hw-webout 600ms cubic-bezier(0.3,0,0.2,1) ${TOTAL_MS - 600}ms forwards`,
         }}
       >
         <defs>
@@ -172,13 +172,13 @@ export default function HalloweenIntro() {
                 style={{
                   ["--len" as string]: "1200",
                   strokeDasharray: 1200,
-                  animation: `pp-hw-weave 900ms cubic-bezier(0.22,1,0.36,1) ${180 + i * 26}ms both`,
+                  animation: `pp-hw-weave 400ms cubic-bezier(0.22,1,0.36,1) ${i * 8}ms both`,
                 }}
               />
             );
           })}
           {/* concentric silk rings, drawn slightly sagged between spokes */}
-          {[70, 150, 250, 370, 510, 670, 850, 1060].map((r, ri) => {
+          {[70, 150, 250, 370].map((r, ri) => {
             const pts = Array.from({ length: 25 }, (_, i) => {
               const a = (i / 24) * Math.PI * 2 - Math.PI / 2;
               const sag = i % 2 ? 0.9 : 1;
@@ -194,7 +194,7 @@ export default function HalloweenIntro() {
                 style={{
                   ["--len" as string]: String(len),
                   strokeDasharray: len,
-                  animation: `pp-hw-weave 1100ms cubic-bezier(0.22,1,0.36,1) ${520 + ri * 130}ms both`,
+                  animation: `pp-hw-weave 450ms cubic-bezier(0.22,1,0.36,1) ${150 + ri * 60}ms both`,
                 }}
               />
             );
@@ -225,12 +225,12 @@ export default function HalloweenIntro() {
           <div
             className="mx-auto"
             style={{
-              width: 170,
+              width: 90,
               transformOrigin: "50% 10%",
               animation: "pp-hw-rock 1.05s ease-in-out infinite",
             }}
           >
-            <svg viewBox="0 0 150 150" width="170" height="170" style={{ display: "block", overflow: "visible" }}>
+            <svg viewBox="0 0 150 150" width="90" height="90" style={{ display: "block", overflow: "visible" }}>
               <defs>
                 <radialGradient id="pp-hw-abdomen" cx="36%" cy="26%" r="76%">
                   <stop offset="0%" stopColor="#5c5c69" />
@@ -345,24 +345,11 @@ export default function HalloweenIntro() {
         </div>
       </div>
 
-      {/* Beat 3b — the title, flickering like a failing bulb */}
-      <div className="absolute inset-x-0 top-[58%] flex justify-center px-6">
-        <p
-          className="max-w-[min(86vw,720px)] text-center text-xl font-semibold text-orange-200 sm:text-2xl md:text-3xl"
-          style={{
-            textShadow: "0 0 18px rgba(255,120,20,0.55), 0 0 44px rgba(255,60,0,0.35)",
-            animation: `pp-hw-title ${TOTAL_MS}ms ease-in-out forwards`,
-          }}
-        >
-          Spooky Season has arrived at Party Planet
-        </p>
-      </div>
-
-      {/* Beat 4 — eye flash + drifting embers as the web dissolves */}
+            {/* Beat 4 — eye flash + drifting embers as the web dissolves */}
       <div
         className="absolute inset-0"
         style={{
-          background: "radial-gradient(60% 40% at 50% 46%, rgba(255,40,60,0.55) 0%, rgba(255,40,60,0) 70%)",
+          background: "radial-gradient(60% 40% at 50% 46%, rgba(255,40,60,0) 0%, rgba(255,40,60,0) 70%)",
           animation: `pp-hw-flash ${TOTAL_MS}ms ease-out forwards`,
         }}
       />
