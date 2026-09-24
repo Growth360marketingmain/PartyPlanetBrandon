@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Facebook, Instagram } from "lucide-react";
 
 import BrandLogo from "@/components/brand/BrandLogo";
+import { useHalloweenSeason } from "@/lib/season/halloween";
 
 /**
  * Footer — minimal Relume-style layout.
@@ -59,7 +60,17 @@ const SOCIALS = [
 const CURRENT_YEAR = new Date().getFullYear();
 
 const Footer = () => {
+  const halloweenOn = useHalloweenSeason().active;
   return (
+    <>
+    {halloweenOn && (
+      <div aria-hidden className="pointer-events-none w-full bg-[hsl(var(--footer-surface))]">
+        <svg viewBox="0 0 1200 60" preserveAspectRatio="none" className="block h-10 w-full text-hw-bg sm:h-14" fill="currentColor">
+          <path d="M0 60V40h40V22l6-8 6 8v18h30V28l6-8 6 8v12h40V18l6-8 6 8v22h30V30l6-8 6 8v10h60c4-14 18-22 30-22s26 8 30 22h80V24l6-8 6 8v16h30V26l6-8 6 8v14h60c3-10 12-16 22-16s19 6 22 16h90V20l6-8 6 8v20h30V28l6-8 6 8v12h70c4-16 20-26 34-26s30 10 34 26h80V22l6-8 6 8v18h30V30l6-8 6 8v10h60V26l6-8 6 8v14h58v20z" />
+          <text x="1080" y="14" fontSize="16">🦇</text><text x="300" y="12" fontSize="14">🦇</text><text x="700" y="18" fontSize="12">🦇</text>
+        </svg>
+      </div>
+    )}
     <footer className="w-full bg-[hsl(var(--footer-surface))] pt-12 pb-24 sm:pb-10 md:pt-16 lg:pt-20">
       <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {/* ── Top section ── */}
@@ -194,6 +205,7 @@ const Footer = () => {
         </div>
       </div>
     </footer>
+    </>
   );
 };
 
