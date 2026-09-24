@@ -14,7 +14,7 @@ const LINKS = [
 /** Horizontal Halloween quick-shop chips — helps shoppers jump straight in. */
 const HalloweenQuickShop = () => (
   <nav aria-label="Shop Halloween" className="relative z-10 bg-hw-bg">
-    <ul className="mx-auto flex w-full max-w-[1450px] snap-x gap-2 overflow-x-auto px-4 py-3 sm:py-3.5 sm:justify-center sm:px-6 [scrollbar-width:none]">
+    <ul className="mx-auto flex w-full max-w-[1450px] snap-x gap-2 overflow-x-auto px-4 py-3 sm:py-3.5 lg:justify-center sm:px-6 [scrollbar-width:none]">
       {LINKS.map((l) => (
         <li key={l.label} className="shrink-0 snap-start">
           <Link

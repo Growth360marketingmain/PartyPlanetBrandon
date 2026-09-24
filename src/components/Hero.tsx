@@ -39,7 +39,7 @@ function HeroCta({
 }) {
   const styles =
     variant === "light"
-      ? "bg-white text-foreground"
+      ? "bg-hw-ghost text-hw-bg"
       : "bg-foreground/90 text-white backdrop-blur-sm";
 
   return (

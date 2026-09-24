@@ -834,3 +834,4 @@ All colors MUST be HSL.
 @media (prefers-reduced-motion: reduce) {
   .hw-main .group.rounded-xl { transition: none; }
 }
+.hw-main .rounded-3xl.bg-\[hsl\(var\(--cat-bg\)\)\], .hw-main [data-category-card] { filter: saturate(.9); }
