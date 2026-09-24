@@ -9,8 +9,8 @@ import heroBalloonsFallback from "@/assets/hero-balloons.jpg?w=1200&format=webp"
 import { Picture } from "@/components/ui/Picture";
 
 // Compressed, self-hosted hero clip (1.3 MB, was 32 MB) + light poster.
-const HERO_VIDEO_SRC = "/media/hero-halloween.mp4";
-const HERO_POSTER_SRC = "/media/hero-halloween-poster.jpg";
+const HERO_VIDEO_SRC = "/media/hero-halloween-v2.mp4";
+const HERO_POSTER_SRC = "/media/hero-halloween-v2-poster.jpg";
 
 type HeroCardProps = {
   href: string;
