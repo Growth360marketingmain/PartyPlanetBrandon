@@ -131,6 +131,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       if (startQty <= 0) return prev;
       return [...prev, { ...incoming, quantity: startQty }];
     });
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("pp:added-to-cart"));
+    }
     // Mobile-first feedback: show a lightweight mini-cart toast instead of
     // auto-opening the full cart drawer (which is jarring on phones).
     // Desktop users still get a quick toast and can click "View cart".

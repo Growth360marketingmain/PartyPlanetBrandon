@@ -13,6 +13,7 @@ import {
 } from "@/config/callToOrderProducts";
 import { isCustomizableBouquet } from "@/lib/bouquet-customizer";
 import { useFavorite } from "@/lib/product-memory";
+import { useHalloweenSeason } from "@/lib/season/halloween";
 
 interface ProductCardProps {
   product: Product;
@@ -35,6 +36,10 @@ export const ProductCard = ({
   liveStockStatus,
 }: ProductCardProps) => {
   const { addItem } = useCart();
+  const halloweenOn = useHalloweenSeason().active;
+  const isHalloweenItem = /halloween|costume|animatronic|spooky|skelet|zombie|witch|vampire/i.test(
+    `${product.name} ${(product.categorySlugs ?? []).join(" ")} ${product.category ?? ""}`,
+  );
   const effectivePrice = product.salePrice ?? product.price;
   const { isFavorite: wished, toggle: toggleWished } = useFavorite({
     slug: product.slug,
@@ -120,6 +125,11 @@ export const ProductCard = ({
         >
           <Heart className={cn("h-4 w-4", wished && "fill-current")} />
         </button>
+        {halloweenOn && isHalloweenItem && (
+          <span className="absolute left-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-hw-bg/90 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-hw-orange ring-1 ring-hw-orange/40">
+            <span aria-hidden>🎃</span> Halloween
+          </span>
+        )}
         <div className="relative aspect-square w-full overflow-hidden bg-white p-3">
           <ProductImage
             src={product.images[0]}

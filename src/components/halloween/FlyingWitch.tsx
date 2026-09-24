@@ -1,5 +1,6 @@
 import { useHalloweenSeason } from "@/lib/season/halloween";
 import witchImage from "@/assets/flying-witch.png";
+import HalloweenCartBurst from "./HalloweenCartBurst";
 
 
 /**
@@ -16,6 +17,8 @@ export default function FlyingWitch() {
   if (!active) return null;
 
   return (
+    <>
+    <HalloweenCartBurst />
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-x-0 top-0 z-[60] hidden h-32 max-w-full overflow-x-clip md:block"
@@ -35,5 +38,6 @@ export default function FlyingWitch() {
         </div>
       </div>
     </div>
+    </>
   );
 }
