@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { useHalloweenSeason } from "@/lib/season/halloween";
+import { PumpkinIcon } from "@/components/halloween/PumpkinIcon";
 import { useParams, useSearchParams } from "react-router-dom";
 import { ShoppingBag, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone, Store, ShieldOff, ShoppingBasket, Wand2, Check, RotateCcw, MapPin, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -118,6 +120,7 @@ const Product = () => {
   const { products: allProducts } = useProducts({ perPage: 24 });
   const { addItem, close: closeCart } = useCart();
   const { setMethod: setFulfillmentMethod } = useFulfillment();
+  const { active: halloweenOn } = useHalloweenSeason();
 
   const [variants, setVariants] = useState<SelectedVariants>({});
   const [variantAttrs, setVariantAttrs] = useState<SelectedAttrs>({});
@@ -1025,9 +1028,17 @@ const Product = () => {
                       type="button"
                       onClick={handleAdd}
                       disabled={ctaDisabled}
-                      className="group/cta relative flex h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-muted px-6 text-[13px] font-semibold tracking-[0.02em] text-foreground ring-1 ring-border-subtle transition-all hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-50"
+                      className={`group/cta relative flex h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full px-6 text-[13px] font-semibold tracking-[0.02em] transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
+                        halloweenOn
+                          ? "hw-atc"
+                          : "bg-muted text-foreground ring-1 ring-border-subtle hover:bg-muted/70"
+                      }`}
                     >
-                      <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
+                      {halloweenOn ? (
+                        <PumpkinIcon className="hw-atc-icon h-[17px] w-[17px]" strokeWidth={undefined as unknown as never} />
+                      ) : (
+                        <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
+                      )}
                       {(isVirtualGroup && !selectedVgOption) ||
                       (hasRealVariations && !allRequiredSelected)
                         ? "Select options"
