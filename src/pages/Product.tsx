@@ -1035,7 +1035,7 @@ const Product = () => {
                       }`}
                     >
                       {halloweenOn ? (
-                        <PumpkinIcon className="hw-atc-icon h-[17px] w-[17px]" strokeWidth={undefined as unknown as never} />
+                        <PumpkinIcon className="hw-atc-icon h-[17px] w-[17px]" />
                       ) : (
                         <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
                       )}
