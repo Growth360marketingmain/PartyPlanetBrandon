@@ -34,6 +34,7 @@ export const MobileProductCard = ({
   liveStockStatus,
 }: Props) => {
   const { addItem } = useCart();
+  const { active: halloweenOn } = useHalloweenSeason();
   const effectivePrice = product.salePrice ?? product.price;
   const callToOrder = isCallToOrder(product.slug);
   const needsCustomization = isCustomizableBouquet(product as any);
