@@ -13,6 +13,8 @@ import {
   CALL_TO_ORDER_PHONE_TEL,
 } from "@/config/callToOrderProducts";
 import { cn } from "@/lib/utils";
+import { useHalloweenSeason } from "@/lib/season/halloween";
+import { PumpkinIcon } from "@/components/halloween/PumpkinIcon";
 
 type Props = {
   product: Product;
@@ -23,6 +25,7 @@ type Props = {
 /** Card + row product tile for the v2 shop page. */
 export const ShopProductCard = ({ product, variant = "grid", priority }: Props) => {
   const { addItem } = useCart();
+  const { active: halloweenOn } = useHalloweenSeason();
   const [qty, setQty] = useState(1);
 
   const effectivePrice = product.salePrice ?? product.price;
@@ -70,7 +73,10 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
   };
 
   const QtyStepper = (
-    <div className="inline-flex h-11 items-center rounded-full border border-header-border bg-white shadow-sm">
+    <div className={cn(
+      "inline-flex h-11 items-center rounded-full border bg-white shadow-sm",
+      halloweenOn ? "hw-qty border-hw-orange/40" : "border-header-border",
+    )}>
       <button
         type="button"
         onClick={(e) => {
@@ -129,10 +135,19 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
     <button
       type="button"
       onClick={handleAdd}
-      className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-bold uppercase tracking-[0.1em] text-white shadow-[0_8px_18px_-8px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5"
-      style={{ background: "var(--gradient-sage)" }}
+      className={cn(
+        "inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-bold uppercase tracking-[0.1em] text-white",
+        halloweenOn
+          ? "hw-atc"
+          : "shadow-[0_8px_18px_-8px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5",
+      )}
+      style={halloweenOn ? undefined : { background: "var(--gradient-sage)" }}
     >
-      <ShoppingBag className="h-3.5 w-3.5" />
+      {halloweenOn ? (
+        <PumpkinIcon className="hw-atc-icon h-4 w-4" />
+      ) : (
+        <ShoppingBag className="h-3.5 w-3.5" />
+      )}
       Add to cart
     </button>
   );
