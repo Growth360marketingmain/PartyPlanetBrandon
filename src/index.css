@@ -582,8 +582,7 @@ All colors MUST be HSL.
 }
 
 /* ══════════════════════════════════════════════════════════════════
- * HALLOWEEN SEASONAL THEME (homepage only, scoped to .theme-halloween)
- * Auto-applied through Oct 31 by useHalloweenSeason().
+ * HALLOWEEN SEASONAL ACCENTS (light homepage — no dark theme takeover)
  * ══════════════════════════════════════════════════════════════════ */
 
 /* Seasonal accent palette — available site-wide so the countdown bar keeps
@@ -599,66 +598,6 @@ All colors MUST be HSL.
   --hw-leaf: 28 78% 48%;
   --hw-web: 40 22% 88%;
   --hw-fog: 275 40% 80%;
-}
-
-.theme-halloween {
-  /* Halloween-only palette tokens */
-  --hw-bg: 270 42% 6%;
-  --hw-surface: 272 38% 10%;
-  --hw-orange: 26 100% 56%;
-  --hw-purple: 278 72% 60%;
-  --hw-toxic: 96 78% 52%;
-  --hw-ghost: 40 30% 94%;
-  --hw-bat: 268 20% 78%;
-  --hw-leaf: 28 78% 48%;
-  --hw-web: 40 22% 88%;
-  --hw-fog: 275 40% 80%;
-
-  /* Remap the shared design tokens so existing sections theme themselves */
-  --background: var(--hw-bg);
-  --foreground: var(--hw-ghost);
-  --card: 272 36% 12%;
-  --card-foreground: var(--hw-ghost);
-  --popover: 272 36% 12%;
-  --popover-foreground: var(--hw-ghost);
-  --muted: 272 26% 16%;
-  --muted-foreground: 275 16% 74%;
-  --secondary: 272 30% 15%;
-  --secondary-foreground: var(--hw-ghost);
-  --accent: 272 30% 16%;
-  --accent-foreground: var(--hw-ghost);
-  --border: 275 26% 22%;
-  --input: 275 26% 22%;
-  --ring: var(--hw-orange);
-  --primary: var(--hw-orange);
-  --primary-foreground: var(--hw-bg);
-  --bg-warm: 272 34% 9%;
-  --border-subtle: 275 24% 20%;
-  --sage: 278 60% 26%;
-  --sage-foreground: var(--hw-ghost);
-  --sage-soft: 275 34% 14%;
-  --cream-banner: 20 60% 20%;
-  --cream-banner-foreground: 40 60% 94%;
-  --gold: var(--hw-orange);
-  --gold-soft: 24 60% 18%;
-  --gradient-sage: linear-gradient(135deg, hsl(278 62% 34%), hsl(270 70% 18%));
-  --gradient-primary: linear-gradient(135deg, hsl(26 100% 56%), hsl(14 90% 46%));
-  --gradient-cream: linear-gradient(180deg, hsl(270 42% 7%), hsl(272 38% 10%));
-  --shadow-card: 0 1px 2px hsl(270 60% 2% / 0.5), 0 12px 30px -14px hsl(26 100% 50% / 0.22);
-  --shadow-card-hover: 0 4px 12px hsl(270 60% 2% / 0.55), 0 26px 56px -20px hsl(26 100% 50% / 0.34);
-
-  background-color: hsl(var(--hw-bg));
-  color: hsl(var(--hw-ghost));
-}
-
-/* Spooky section headings */
-.theme-halloween h2,
-.theme-halloween h3 {
-  text-shadow: 0 0 26px hsl(var(--hw-orange) / 0.28);
-}
-
-.theme-halloween .hw-heading-accent {
-  color: hsl(var(--hw-orange));
 }
 
 /* ── Effect keyframes ───────────────────────────────────────────── */
@@ -813,24 +752,3 @@ All colors MUST be HSL.
   100% { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(20deg); opacity: 0; }
 }
 .hw-burst { animation: hw-burst 1.2s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
-
-/* Halloween homepage polish */
-.hw-main {
-  background:
-    radial-gradient(1200px 500px at 15% -5%, hsl(var(--hw-purple) / 0.16), transparent 60%),
-    radial-gradient(900px 420px at 90% 30%, hsl(var(--hw-orange) / 0.08), transparent 60%),
-    hsl(var(--hw-bg));
-}
-.hw-main section { position: relative; }
-.hw-main .text-sage { color: hsl(var(--hw-orange)); }
-.hw-main .group.rounded-xl {
-  border-color: hsl(var(--hw-purple) / 0.22);
-  transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s cubic-bezier(.2,.8,.2,1), border-color .4s;
-}
-.hw-main .group.rounded-xl:hover {
-  border-color: hsl(var(--hw-orange) / 0.55);
-  box-shadow: 0 30px 60px -28px hsl(var(--hw-orange) / 0.45);
-}
-@media (prefers-reduced-motion: reduce) {
-  .hw-main .group.rounded-xl { transition: none; }
-}
