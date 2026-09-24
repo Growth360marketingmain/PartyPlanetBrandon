@@ -6,6 +6,8 @@ import { useDbProducts } from "@/lib/woo/useDbProducts";
 import { isCallToOrder, CALL_TO_ORDER_PHONE_TEL } from "@/config/callToOrderProducts";
 import { isCustomizableBouquet } from "@/lib/bouquet-customizer";
 import { proxifyImageUrl } from "@/lib/image-proxy";
+import { useHalloweenSeason } from "@/lib/season/halloween";
+import { PumpkinIcon } from "@/components/halloween/PumpkinIcon";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -73,6 +75,7 @@ const RecommendedProducts = () => {
     perPage: 8,
   });
   const { addItem } = useCart();
+  const { active: halloweenOn } = useHalloweenSeason();
 
   if (loading && rows.length === 0) return <Skeleton />;
   if (rows.length === 0) return null;
@@ -192,13 +195,20 @@ const RecommendedProducts = () => {
                           categorySlugs: product.category_slugs,
                         })
                       }
-                      className="mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full
-                        bg-sage text-[12px] font-bold uppercase tracking-[0.1em] text-sage-foreground
-                        shadow-[0_6px_16px_-8px_hsl(var(--sage)/0.55)]
-                        transition-all hover:bg-sage/90 hover:shadow-[0_10px_22px_-10px_hsl(var(--sage)/0.7)]
-                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50 focus-visible:ring-offset-2"
+                      className={`mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-bold uppercase tracking-[0.1em] ${
+                        halloweenOn
+                          ? "hw-atc"
+                          : `bg-sage text-sage-foreground
+                            shadow-[0_6px_16px_-8px_hsl(var(--sage)/0.55)]
+                            transition-all hover:bg-sage/90 hover:shadow-[0_10px_22px_-10px_hsl(var(--sage)/0.7)]
+                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50 focus-visible:ring-offset-2`
+                      }`}
                     >
-                      <ShoppingBag className="h-3.5 w-3.5" />
+                      {halloweenOn ? (
+                        <PumpkinIcon className="hw-atc-icon h-4 w-4" />
+                      ) : (
+                        <ShoppingBag className="h-3.5 w-3.5" />
+                      )}
                       Add to cart
                     </button>
                   )}

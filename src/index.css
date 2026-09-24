@@ -598,6 +598,7 @@ All colors MUST be HSL.
   --hw-leaf: 28 78% 48%;
   --hw-web: 40 22% 88%;
   --hw-fog: 275 40% 80%;
+  --hw-pumpkin-deep: 22 100% 41%;
 }
 
 /* ── Effect keyframes ───────────────────────────────────────────── */
@@ -716,6 +717,81 @@ All colors MUST be HSL.
 .hw-witch-bristle { animation: hw-witch-bristle 1.1s ease-in-out infinite; transform-origin: 0% 50%; }
 .hw-witch-moon { animation: hw-witch-moon 6s ease-in-out infinite; }
 .hw-witch-trail > * { animation: hw-witch-trail 1.4s ease-out infinite; }
+
+/* ── Halloween Add-to-cart — "Vivid pumpkin punch" ───────────────
+   Chunky pumpkin-orange pill with a 3D press edge, shine sweep on
+   hover, and a little jack-o'-lantern icon tilt. */
+.hw-atc {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(180deg, hsl(27 100% 57%), hsl(24 100% 50%));
+  border: 2px solid hsl(var(--hw-pumpkin-deep));
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  box-shadow:
+    0 5px 0 0 hsl(var(--hw-pumpkin-deep)),
+    0 12px 24px -10px hsl(var(--hw-pumpkin-deep) / 0.55);
+  transition: transform 150ms ease, box-shadow 150ms ease, filter 200ms ease;
+}
+.hw-atc:hover {
+  filter: brightness(1.07) saturate(1.05);
+  transform: translateY(-1px);
+  box-shadow:
+    0 5px 0 0 hsl(var(--hw-pumpkin-deep)),
+    0 16px 32px -10px hsl(var(--hw-pumpkin-deep) / 0.7);
+}
+.hw-atc:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 2px 0 0 hsl(var(--hw-pumpkin-deep)),
+    0 6px 14px -8px hsl(var(--hw-pumpkin-deep) / 0.5);
+}
+.hw-atc:disabled {
+  filter: grayscale(0.45) brightness(0.95);
+  transform: none;
+}
+/* Shine sweep on hover */
+.hw-atc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.35) 50%, transparent 60%);
+  transform: translateX(-130%);
+  transition: transform 650ms ease;
+  pointer-events: none;
+}
+.hw-atc:hover::after { transform: translateX(130%); }
+/* Tiny corner sparkle */
+.hw-atc::before {
+  content: "✦";
+  position: absolute;
+  top: 3px;
+  right: 8px;
+  font-size: 10px;
+  line-height: 1;
+  color: rgb(255 255 255 / 0.55);
+  pointer-events: none;
+}
+.hw-atc .hw-atc-icon {
+  transition: transform 300ms ease;
+  transform-origin: 60% 40%;
+}
+.hw-atc:hover .hw-atc-icon { transform: rotate(-10deg) scale(1.18); }
+
+/* Halloween quantity stepper accents — pumpkin hover */
+.hw-qty button:hover { color: hsl(var(--hw-orange)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-atc,
+  .hw-atc::after,
+  .hw-atc .hw-atc-icon {
+    transition: none !important;
+  }
+  .hw-atc:hover { transform: none; }
+  .hw-atc:hover .hw-atc-icon { transform: none; }
+  .hw-atc:hover::after { transform: translateX(-130%); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .hw-float,

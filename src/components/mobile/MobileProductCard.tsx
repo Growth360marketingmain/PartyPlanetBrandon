@@ -9,6 +9,8 @@ import {
   CALL_TO_ORDER_PHONE_TEL,
 } from "@/config/callToOrderProducts";
 import { isCustomizableBouquet } from "@/lib/bouquet-customizer";
+import { useHalloweenSeason } from "@/lib/season/halloween";
+import { PumpkinIcon } from "@/components/halloween/PumpkinIcon";
 
 interface Props {
   product: Product;
@@ -32,6 +34,7 @@ export const MobileProductCard = ({
   liveStockStatus,
 }: Props) => {
   const { addItem } = useCart();
+  const { active: halloweenOn } = useHalloweenSeason();
   const effectivePrice = product.salePrice ?? product.price;
   const callToOrder = isCallToOrder(product.slug);
   const needsCustomization = isCustomizableBouquet(product as any);
@@ -171,9 +174,17 @@ export const MobileProductCard = ({
           <button
             type="button"
             onClick={handleAdd}
-            className="mt-1 inline-flex h-11 w-full items-center justify-center rounded-full text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-white shadow-[0_6px_14px_-6px_hsl(var(--sage)/0.55)] active:translate-y-[1px]"
-            style={{ background: "var(--gradient-sage)" }}
+            className={cn(
+              "mt-1 inline-flex h-11 w-full items-center justify-center rounded-full text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-white",
+              halloweenOn
+                ? "hw-atc"
+                : "shadow-[0_6px_14px_-6px_hsl(var(--sage)/0.55)] active:translate-y-[1px]",
+            )}
+            style={halloweenOn ? undefined : { background: "var(--gradient-sage)" }}
           >
+            {halloweenOn ? (
+              <PumpkinIcon className="hw-atc-icon h-4 w-4" />
+            ) : null}
             Add
           </button>
         )}

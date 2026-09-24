@@ -14,6 +14,7 @@ import {
 import { isCustomizableBouquet } from "@/lib/bouquet-customizer";
 import { useFavorite } from "@/lib/product-memory";
 import { useHalloweenSeason } from "@/lib/season/halloween";
+import { PumpkinIcon } from "@/components/halloween/PumpkinIcon";
 
 interface ProductCardProps {
   product: Product;
@@ -207,10 +208,19 @@ export const ProductCard = ({
           <button
             type="button"
             onClick={handleAdd}
-            className="mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-bold uppercase tracking-[0.1em] text-white shadow-[0_8px_18px_-8px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-10px_hsl(var(--sage)/0.7)]"
-            style={{ background: "var(--gradient-sage)" }}
+            className={cn(
+              "mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-bold uppercase tracking-[0.1em] text-white",
+              halloweenOn
+                ? "hw-atc"
+                : "shadow-[0_8px_18px_-8px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-10px_hsl(var(--sage)/0.7)]",
+            )}
+            style={halloweenOn ? undefined : { background: "var(--gradient-sage)" }}
           >
-            <ShoppingBag className="h-3.5 w-3.5" />
+            {halloweenOn ? (
+              <PumpkinIcon className="hw-atc-icon h-4 w-4" />
+            ) : (
+              <ShoppingBag className="h-3.5 w-3.5" />
+            )}
             Add to cart
           </button>
         )}
