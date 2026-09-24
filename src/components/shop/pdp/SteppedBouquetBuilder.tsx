@@ -378,7 +378,9 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
         if (cancelled) return;
         setItems({
           topper: filterTopperPool(toppers, rule.product_slug),
-          star: filterImageless(stars),
+          star: rule.star_category_slugs.includes("mylar")
+            ? filterImageless(stars).filter((p: any) => isStandardMylarName(p?.name))
+            : filterImageless(stars),
           weight: filterWeightPool(filterImageless(weights)),
           latex: filterLatexPool(latex),
         });
