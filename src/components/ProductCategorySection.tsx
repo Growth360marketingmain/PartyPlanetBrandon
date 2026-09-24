@@ -120,6 +120,7 @@ const ProductCategorySection = ({
   // useId produces a stable, SSR-safe ID — better than manually slugifying the title.
   const id = useId();
   const headingId = `category-heading-${id}`;
+  const halloweenOn = useHalloweenSeason().active;
 
   if (!products.length) return null;
 
