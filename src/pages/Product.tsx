@@ -1162,9 +1162,17 @@ const Product = () => {
             type="button"
             onClick={ctaDisabled ? undefined : handleAdd}
             disabled={ctaDisabled}
-            className="ml-auto flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-sage text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] hover:bg-sage/95 disabled:cursor-not-allowed disabled:opacity-50"
+            className={`ml-auto flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[13px] font-semibold uppercase tracking-[0.12em] disabled:cursor-not-allowed disabled:opacity-50 ${
+              halloweenOn
+                ? "hw-atc"
+                : "bg-sage text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] hover:bg-sage/95"
+            }`}
           >
-            <Sparkles className="h-4 w-4" />
+            {halloweenOn ? (
+              <PumpkinIcon className="hw-atc-icon h-4 w-4" />
+            ) : (
+              <Sparkles className="h-4 w-4" />
+            )}
             {hasRealVariations && !allRequiredSelected
               ? "Select options"
               : isCustomBouquet && !bouquetReady
