@@ -813,3 +813,24 @@ All colors MUST be HSL.
   100% { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(20deg); opacity: 0; }
 }
 .hw-burst { animation: hw-burst 1.2s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+
+/* Halloween homepage polish */
+.hw-main {
+  background:
+    radial-gradient(1200px 500px at 15% -5%, hsl(var(--hw-purple) / 0.16), transparent 60%),
+    radial-gradient(900px 420px at 90% 30%, hsl(var(--hw-orange) / 0.08), transparent 60%),
+    hsl(var(--hw-bg));
+}
+.hw-main section { position: relative; }
+.hw-main .text-sage { color: hsl(var(--hw-orange)); }
+.hw-main .group.rounded-xl {
+  border-color: hsl(var(--hw-purple) / 0.22);
+  transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s cubic-bezier(.2,.8,.2,1), border-color .4s;
+}
+.hw-main .group.rounded-xl:hover {
+  border-color: hsl(var(--hw-orange) / 0.55);
+  box-shadow: 0 30px 60px -28px hsl(var(--hw-orange) / 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hw-main .group.rounded-xl { transition: none; }
+}

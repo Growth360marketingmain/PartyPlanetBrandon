@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ShoppingBag, Heart, Layers, Phone } from "lucide-react";
+import { ShoppingBag, Heart, Layers, Phone, Ghost } from "lucide-react";
 
 import type { Product } from "@/lib/woo";
 import { useCart, isMylarBalloon, prefetchProductBySlug } from "@/lib/woo";
@@ -127,7 +127,7 @@ export const ProductCard = ({
         </button>
         {halloweenOn && isHalloweenItem && (
           <span className="absolute left-3 top-3 z-10 inline-flex items-center gap-1 rounded-full bg-hw-bg/90 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-hw-orange ring-1 ring-hw-orange/40">
-            <span aria-hidden>🎃</span> Halloween
+            <Ghost aria-hidden className="h-3 w-3" /> Halloween
           </span>
         )}
         <div className="relative aspect-square w-full overflow-hidden bg-white p-3">

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { ArrowRight, Star } from "lucide-react";
+import { ArrowRight, Star, Ghost } from "lucide-react";
 import { useHalloweenSeason } from "@/lib/season/halloween";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -139,7 +139,7 @@ const ProductCategorySection = ({
             >
               {halloweenOn && /halloween|costume|spooky/i.test(title) ? (
                 <span className="inline-flex items-center gap-2">
-                  <span aria-hidden className="text-hw-orange">🎃</span>
+                  <Ghost aria-hidden className="h-[0.9em] w-[0.9em] shrink-0 text-hw-orange" />
                   <span className="bg-gradient-to-r from-hw-orange to-hw-purple bg-clip-text text-transparent">{title}</span>
                 </span>
               ) : (

@@ -35,7 +35,7 @@ const Index = () => {
           <HalloweenQuickShop />
         </Suspense>
       )}
-      <main>
+      <main className={halloween.active ? "theme-halloween hw-main" : undefined}>
         <div className="relative">
           {halloween.active && (
             <Suspense fallback={null}>
