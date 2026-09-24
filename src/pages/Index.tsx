@@ -31,7 +31,6 @@ const Index = () => {
       {halloween.active && (
         <Suspense fallback={null}>
           <HalloweenCountdownBar />
-          <HalloweenIntro />
         </Suspense>
       )}
       <main>

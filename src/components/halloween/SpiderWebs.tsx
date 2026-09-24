@@ -67,7 +67,6 @@ const SpiderWebs = () => (
   <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-40 overflow-hidden text-foreground/25">
     <Web className="absolute -left-6 -top-8 h-40 w-40 opacity-70" />
     <Web className="absolute -right-6 -top-8 h-40 w-40 opacity-70" flip />
-    <DanglingSpider />
   </div>
 );
 
