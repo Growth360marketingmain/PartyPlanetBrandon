@@ -745,6 +745,18 @@ All colors MUST be HSL.
 }
 .hw-atc-image-button-sticky { max-width: 230px; }
 
+/* Product-page variant: pixel-identical to the standard 48px pill buttons. */
+.hw-atc-pill {
+  flex: 1 1 0% !important;
+  width: auto !important;
+  min-width: 0;
+  height: 48px !important;
+  min-height: 48px !important;
+  padding: 0 24px !important;
+  border-radius: 9999px !important;
+}
+
+
 /* Native Halloween cart control used on compact product cards. */
 .hw-atc {
   position: relative;
