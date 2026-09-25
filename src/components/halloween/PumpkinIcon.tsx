@@ -1,5 +1,5 @@
-import { forwardRef, useEffect, useRef, useState } from "react";
-import { ShoppingBag } from "lucide-react";
+import { forwardRef } from "react";
+import artwork from "@/assets/halloween-add-to-cart.png";
 
 export const PumpkinIcon = forwardRef<SVGSVGElement, { className?: string }>(
   function PumpkinIcon({ className }, ref) {
@@ -23,39 +23,21 @@ export const PumpkinIcon = forwardRef<SVGSVGElement, { className?: string }>(
 });
 
 export function HalloweenAddToCartContent({
-  label = "Add to cart",
   compact = false,
 }: { label?: string; compact?: boolean }) {
-  const [added, setAdded] = useState(false);
-  const resetTimer = useRef<number | null>(null);
-
-  useEffect(() => () => {
-    if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);
-  }, []);
-
-  const showSuccess = () => {
-    setAdded(true);
-    if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);
-    resetTimer.current = window.setTimeout(() => setAdded(false), 2200);
-  };
-
   return (
     <span
-      className={`hw-atc-content${added ? " is-added" : ""}${compact ? " is-compact" : ""}`}
-      onClick={showSuccess}
+      className={`hw-atc-content${compact ? " is-compact" : ""}`}
       aria-hidden="true"
     >
-      <span className="hw-atc-rail" />
-      <span className="hw-atc-ghost hw-atc-ghost-one"><i /><i /></span>
-      <span className="hw-atc-ghost hw-atc-ghost-two"><i /><i /></span>
-      <span className="hw-atc-pumpkin">
-        <span className="hw-atc-eye hw-atc-eye-left" />
-        <span className="hw-atc-eye hw-atc-eye-right" />
-        <span className="hw-atc-mouth" />
-      </span>
-      <span className="hw-atc-label">{added ? "Treat added!" : label}</span>
-      <span className="hw-atc-divider" />
-      <ShoppingBag className="hw-atc-bag" strokeWidth={2.2} />
+      <img
+        className="hw-atc-art"
+        src={artwork}
+        alt=""
+        width={1875}
+        height={839}
+        draggable={false}
+      />
     </span>
   );
 }
