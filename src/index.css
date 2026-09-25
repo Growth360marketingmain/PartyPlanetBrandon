@@ -741,8 +741,10 @@ All colors MUST be HSL.
 .hw-atc-content { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 0 2.8rem 0 3.3rem; }
 .hw-atc-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif; font-size: clamp(0.76rem, 1.3vw, 1rem); font-weight: 900; line-height: 1; letter-spacing: 0.045em; text-transform: uppercase; text-shadow: 0.04em 0 hsl(var(--hw-bg) / 0.5); transform: scaleY(1.08); }
 .hw-atc-pumpkin { position: absolute; left: -0.42rem; top: 50%; display: grid; width: 3.65rem; height: 3.65rem; place-items: center; border-radius: 50%; color: hsl(var(--hw-orange)); background: radial-gradient(circle at 36% 28%, hsl(36 100% 65%), hsl(var(--hw-orange)) 54%, hsl(var(--hw-pumpkin-deep)) 100%); box-shadow: inset 0 2px 2px hsl(var(--hw-ghost) / 0.35), inset -5px -7px 10px hsl(var(--hw-pumpkin-deep) / 0.45), 0 5px 9px hsl(var(--hw-bg) / 0.36); transform: translateY(-50%); transition: transform 260ms cubic-bezier(0.2, 0.9, 0.3, 1.3); }
-.hw-atc-icon { width: 2.7rem !important; height: 2.7rem !important; color: hsl(var(--hw-orange)); filter: drop-shadow(0 1px 0 hsl(var(--hw-ghost) / 0.25)); }
-.hw-atc-icon > path:first-of-type { fill: hsl(var(--hw-orange)); stroke: hsl(var(--hw-pumpkin-deep)); stroke-width: 0.35; }
+.hw-atc-icon { width: 3.05rem !important; height: 3.05rem !important; filter: drop-shadow(0 1px 0 hsl(var(--hw-ghost) / 0.25)); overflow: visible; }
+.hw-pumpkin-body { fill: hsl(var(--hw-orange)); stroke: hsl(var(--hw-pumpkin-deep)); stroke-width: 1; }
+.hw-pumpkin-stem { fill: hsl(var(--hw-leaf)); stroke: hsl(var(--hw-bg) / 0.32); stroke-width: 0.8; }
+.hw-pumpkin-rib { fill: none; stroke: hsl(var(--hw-pumpkin-deep) / 0.28); stroke-width: 0.8; }
 .hw-pumpkin-face { fill: hsl(var(--hw-bg)); }
 .hw-atc-bag { position: absolute; right: 0.78rem; width: 0.92rem; height: 0.92rem; }
 .hw-atc-divider { position: absolute; right: 2.22rem; width: 1px; height: 1.2rem; background: hsl(var(--hw-pumpkin-deep) / 0.42); }
@@ -762,7 +764,7 @@ All colors MUST be HSL.
 .hw-atc-content.is-added .hw-atc-pumpkin { animation: hw-atc-pumpkin-celebrate 620ms ease-out; }
 .hw-atc-content.is-compact { padding-left: 2.6rem; padding-right: 1.7rem; }
 .hw-atc-content.is-compact .hw-atc-pumpkin { width: 3.25rem; height: 3.25rem; }
-.hw-atc-content.is-compact .hw-atc-icon { width: 2.35rem !important; height: 2.35rem !important; }
+.hw-atc-content.is-compact .hw-atc-icon { width: 2.7rem !important; height: 2.7rem !important; }
 .hw-atc-content.is-compact .hw-atc-bag, .hw-atc-content.is-compact .hw-atc-divider, .hw-atc-content.is-compact .hw-atc-ghost-two { display: none; }
 .hw-atc-content.is-compact .hw-atc-ghost-one { left: auto; right: 8%; }
 @keyframes hw-atc-peek { 0%, 100% { translate: 0 3px; rotate: -2deg; } 50% { translate: 0 -2px; rotate: 2deg; } }
@@ -772,7 +774,7 @@ All colors MUST be HSL.
   .hw-atc-label { font-size: 0.72rem; }
   .hw-atc-content:not(.is-compact) { padding-left: 3rem; padding-right: 2.4rem; }
   .hw-atc-content:not(.is-compact) .hw-atc-pumpkin { width: 3.35rem; height: 3.35rem; }
-  .hw-atc-content:not(.is-compact) .hw-atc-icon { width: 2.4rem !important; height: 2.4rem !important; }
+  .hw-atc-content:not(.is-compact) .hw-atc-icon { width: 2.75rem !important; height: 2.75rem !important; }
 }
 .hw-qty button:hover { color: hsl(var(--hw-orange)); }
 @media (prefers-reduced-motion: reduce) {
