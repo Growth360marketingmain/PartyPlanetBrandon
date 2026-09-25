@@ -718,79 +718,88 @@ All colors MUST be HSL.
 .hw-witch-moon { animation: hw-witch-moon 6s ease-in-out infinite; }
 .hw-witch-trail > * { animation: hw-witch-trail 1.4s ease-out infinite; }
 
-/* ── Halloween Add-to-cart — "Vivid pumpkin punch" ───────────────
-   Chunky pumpkin-orange pill with a 3D press edge, shine sweep on
-   hover, and a little jack-o'-lantern icon tilt. */
+/* ── Halloween Add-to-cart — "Ember-etched midnight" ─────────────
+   Matte near-black capsule with fine grain texture, a hairline ember
+   border, warm bone-colored label, and a glowing jack-o'-lantern.
+   Premium candle-tin feel — no gloss, no cartoon 3D. */
 .hw-atc {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(180deg, hsl(27 100% 57%), hsl(24 100% 50%));
-  border: 2px solid hsl(var(--hw-pumpkin-deep));
-  color: #fff;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  background: linear-gradient(180deg, #1c1510, #14100c);
+  border: 1px solid #2b2018;
+  color: #ffb37a;
+  text-shadow: 0 0 12px rgb(255 90 31 / 0.25);
   box-shadow:
-    0 5px 0 0 hsl(var(--hw-pumpkin-deep)),
-    0 12px 24px -10px hsl(var(--hw-pumpkin-deep) / 0.55);
-  transition: transform 150ms ease, box-shadow 150ms ease, filter 200ms ease;
+    inset 0 1px 0 rgb(255 179 122 / 0.08),
+    0 10px 24px -12px rgb(20 16 12 / 0.55);
+  transition: transform 180ms ease, box-shadow 300ms ease, border-color 300ms ease;
 }
-.hw-atc:hover {
-  filter: brightness(1.07) saturate(1.05);
-  transform: translateY(-1px);
-  box-shadow:
-    0 5px 0 0 hsl(var(--hw-pumpkin-deep)),
-    0 16px 32px -10px hsl(var(--hw-pumpkin-deep) / 0.7);
-}
-.hw-atc:active {
-  transform: translateY(3px);
-  box-shadow:
-    0 2px 0 0 hsl(var(--hw-pumpkin-deep)),
-    0 6px 14px -8px hsl(var(--hw-pumpkin-deep) / 0.5);
-}
-.hw-atc:disabled {
-  filter: grayscale(0.45) brightness(0.95);
-  transform: none;
-}
-/* Shine sweep on hover */
+/* Fine grain texture */
 .hw-atc::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.35) 50%, transparent 60%);
-  transform: translateX(-130%);
-  transition: transform 650ms ease;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   pointer-events: none;
 }
-.hw-atc:hover::after { transform: translateX(130%); }
-/* Tiny corner sparkle */
+/* Ember accent line along the bottom edge */
 .hw-atc::before {
-  content: "✦";
+  content: "";
   position: absolute;
-  top: 3px;
-  right: 8px;
-  font-size: 10px;
-  line-height: 1;
-  color: rgb(255 255 255 / 0.55);
+  left: 12%;
+  right: 12%;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 90 31 / 0.45), transparent);
   pointer-events: none;
+  transition: opacity 300ms ease;
 }
+.hw-atc:hover {
+  border-color: rgb(255 90 31 / 0.5);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 179 122 / 0.1),
+    0 0 28px -6px rgb(255 90 31 / 0.35),
+    0 14px 28px -12px rgb(20 16 12 / 0.6);
+}
+.hw-atc:hover::before {
+  background: linear-gradient(90deg, transparent, rgb(255 90 31 / 0.8), transparent);
+}
+.hw-atc:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 179 122 / 0.06),
+    0 4px 12px -8px rgb(20 16 12 / 0.5);
+}
+.hw-atc:disabled {
+  filter: grayscale(0.5) brightness(0.9);
+  transform: none;
+}
+/* Glowing jack-o'-lantern icon */
 .hw-atc .hw-atc-icon {
-  transition: transform 300ms ease;
-  transform-origin: 60% 40%;
+  color: #ff5a1f;
+  filter: drop-shadow(0 0 4px rgb(255 90 31 / 0.55));
+  transition: transform 300ms ease, filter 300ms ease;
+  transform-origin: 50% 60%;
 }
-.hw-atc:hover .hw-atc-icon { transform: rotate(-10deg) scale(1.18); }
+.hw-atc:hover .hw-atc-icon {
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 8px rgb(255 140 60 / 0.85));
+}
 
-/* Halloween quantity stepper accents — pumpkin hover */
-.hw-qty button:hover { color: hsl(var(--hw-orange)); }
+/* Halloween quantity stepper accents — ember hover */
+.hw-qty button:hover { color: #ff5a1f; }
 
 @media (prefers-reduced-motion: reduce) {
   .hw-atc,
-  .hw-atc::after,
   .hw-atc .hw-atc-icon {
     transition: none !important;
   }
   .hw-atc:hover { transform: none; }
   .hw-atc:hover .hw-atc-icon { transform: none; }
-  .hw-atc:hover::after { transform: translateX(-130%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
