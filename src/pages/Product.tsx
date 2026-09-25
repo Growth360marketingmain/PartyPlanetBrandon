@@ -403,6 +403,22 @@ const Product = () => {
       ? !bouquetReady
       : hasRealVariations && (!allRequiredSelected || !matchedVariation || !matchedVariation.inStock);
   const ctaDisabled = baseCtaDisabled || inflationChoiceMissing;
+  const ctaLabel =
+    (isVirtualGroup && !selectedVgOption) || (hasRealVariations && !allRequiredSelected)
+      ? "Select options"
+      : isCustomBouquet && !bouquetReady
+        ? "Customize to continue"
+        : inflationChoiceMissing
+          ? "Choose inflation option"
+          : `${isCustomBouquet ? "Add bouquet to cart" : "Add to cart"} — $${(effectivePrice * qty).toFixed(2)}`;
+  const mobileCtaLabel =
+    (isVirtualGroup && !selectedVgOption) || (hasRealVariations && !allRequiredSelected)
+      ? "Select options"
+      : isCustomBouquet && !bouquetReady
+        ? "Keep customizing"
+        : inflationChoiceMissing
+          ? "Choose inflation"
+          : "Add to cart";
   const profile = getProductProfile(product);
   const costumeSizeInput = {
     name: product.name,
@@ -1035,18 +1051,11 @@ const Product = () => {
                       }`}
                     >
                       {halloweenOn ? (
-                        <HalloweenAddToCartContent label={isCustomBouquet ? "Add bouquet" : "Add to cart"} />
+                        <HalloweenAddToCartContent label={ctaLabel} />
                       ) : (
                         <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
                       )}
-                      {!halloweenOn && ((isVirtualGroup && !selectedVgOption) ||
-                      (hasRealVariations && !allRequiredSelected)
-                        ? "Select options"
-                        : isCustomBouquet && !bouquetReady
-                          ? "Customize to continue"
-                          : inflationChoiceMissing
-                            ? "Choose inflation option"
-                            : `${isCustomBouquet ? "Add bouquet to cart" : "Add to cart"} — $${((effectivePrice * qty)).toFixed(2)}`)}
+                      {!halloweenOn && ctaLabel}
                     </button>
                   </div>
                   <button
@@ -1169,17 +1178,11 @@ const Product = () => {
             }`}
           >
             {halloweenOn ? (
-              <HalloweenAddToCartContent compact />
+              <HalloweenAddToCartContent label={mobileCtaLabel} compact />
             ) : (
               <Sparkles className="h-4 w-4" />
             )}
-            {!halloweenOn && (hasRealVariations && !allRequiredSelected
-              ? "Select options"
-              : isCustomBouquet && !bouquetReady
-                ? "Keep customizing"
-                : inflationChoiceMissing
-                  ? "Choose inflation"
-                  : "Add to cart")}
+            {!halloweenOn && mobileCtaLabel}
           </button>
         </div>
       </div>
