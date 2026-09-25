@@ -728,7 +728,7 @@ All colors MUST be HSL.
 .hw-atc-image-button {
   display: block;
   width: 100%;
-  max-width: 190px;
+  max-width: none;
   margin: 0 auto;
   padding: 0;
   border: 0;
@@ -743,13 +743,7 @@ All colors MUST be HSL.
   outline: 3px solid hsl(var(--ring));
   outline-offset: 3px;
 }
-@media (min-width: 768px) {
-  .hw-atc-image-button { max-width: 220px; }
-}
-@media (min-width: 1024px) {
-  .hw-atc-image-button { max-width: 240px; }
-}
-.hw-atc-image-button-sticky { max-width: 170px; }
+.hw-atc-image-button-sticky { max-width: 230px; }
 
 /* Native Halloween cart control used on compact product cards. */
 .hw-atc {

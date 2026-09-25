@@ -5,3 +5,4 @@
 - [x] Use the supplied transparent artwork unchanged for the product-page Add to Cart button with real cart states.
 - [x] Scale the product-page Halloween artwork button appropriately across mobile, tablet, and desktop.
 - [x] Align the product-page Halloween button beneath the quantity control and compact the mobile sticky version.
+- [x] Match the Halloween product button width to Buy it now and remove the idle total beneath it.
