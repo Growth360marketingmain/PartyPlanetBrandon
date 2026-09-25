@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useHalloweenSeason } from "@/lib/season/halloween";
-import { HalloweenProductAddToCartArtwork } from "@/components/halloween/PumpkinIcon";
+import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
 import { useParams, useSearchParams } from "react-router-dom";
 import { ShoppingBag, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone, Store, ShieldOff, ShoppingBasket, Wand2, Check, RotateCcw, MapPin, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -1071,87 +1071,48 @@ const Product = () => {
                 </div>
               ) : (
                 <div className="flex flex-col gap-4 border-t border-border-subtle pt-5">
-                  <div className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-card p-4 sm:p-5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/60">Quantity</span>
-                      <span className="text-[13px] font-semibold tabular-nums text-foreground">
-                        Total ${(effectivePrice * qty).toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="flex items-stretch gap-3">
+                  <div className="flex flex-col gap-4 rounded-2xl border border-border-subtle bg-card p-4 sm:p-5">
+                    <div className="flex items-center justify-between gap-3">
                       <QuantityStepper
                         value={qty}
                         onChange={setQty}
-                        max={
-                          activeStockQty != null && activeStockQty > 0
-                            ? activeStockQty
-                            : 99
-                        }
+                        max={activeStockQty != null && activeStockQty > 0 ? activeStockQty : 99}
                       />
-                      {!halloweenOn && (
-                        <button
-                          type="button"
-                          onClick={handleAdd}
-                          disabled={ctaDisabled}
-                          className="group/cta relative flex h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-muted px-6 text-[13px] font-semibold tracking-[0.02em] text-foreground ring-1 ring-border-subtle transition-all hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
-                          {ctaLabel}
-                        </button>
-                      )}
-                      {halloweenOn && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (ctaDisabled) return;
-                            const ok = handleAdd();
-                            if (!ok) return;
-                            closeCart();
-                            navigate("/checkout");
-                          }}
-                          disabled={ctaDisabled}
-                          className="flex h-12 flex-1 items-center justify-center rounded-full bg-foreground px-6 text-[13px] font-semibold tracking-[0.02em] text-background transition-all hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          Buy it now
-                        </button>
-                      )}
+                      <div className="text-right leading-tight">
+                        <span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-foreground/55">Total</span>
+                        <span className="font-display text-[20px] font-medium tabular-nums text-foreground">
+                          ${(effectivePrice * qty).toFixed(2)}
+                        </span>
+                      </div>
                     </div>
-                    {halloweenOn && (
-                      <>
-                        <div className="flex items-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-foreground/40">
-                          <span className="h-px flex-1 bg-border-subtle" />
-                          or add to cart
-                          <span className="h-px flex-1 bg-border-subtle" />
-                        </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {halloweenOn ? (
                         <button
                           type="button"
                           onClick={handleHalloweenAdd}
                           disabled={ctaDisabled || cartActionState === "loading"}
-                          className="hw-atc-image-button"
-                          aria-label="Add to cart"
                           aria-describedby="halloween-cart-message"
+                          className="hw-atc hw-atc-pill w-full"
                         >
-                          <HalloweenProductAddToCartArtwork />
+                          <HalloweenAddToCartContent label={ctaDisabled ? ctaLabel : "Add to cart"} />
                         </button>
-                        {halloweenCartMessage ? (
-                          <p
-                            id="halloween-cart-message"
-                            aria-live="polite"
-                            className={`text-center text-[12px] ${cartActionState === "error" ? "text-destructive" : "text-foreground/70"}`}
-                          >
-                            {halloweenCartMessage}
-                          </p>
-                        ) : null}
-                      </>
-                    )}
-                    {!halloweenOn && (
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleAdd}
+                          disabled={ctaDisabled}
+                          className="group/cta flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sage px-6 text-[13px] font-semibold tracking-[0.02em] text-sage-foreground transition-all hover:bg-sage/90 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
+                          {ctaDisabled ? ctaLabel : "Add to cart"}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => {
                           if (ctaDisabled) return;
                           const ok = handleAdd();
                           if (!ok) return;
-                          // Close the drawer and jump straight to checkout.
                           closeCart();
                           navigate("/checkout");
                         }}
@@ -1160,49 +1121,43 @@ const Product = () => {
                       >
                         Buy it now
                       </button>
-                    )}
+                    </div>
+                    {halloweenOn && halloweenCartMessage ? (
+                      <p
+                        id="halloween-cart-message"
+                        aria-live="polite"
+                        className={`text-center text-[12px] ${cartActionState === "error" ? "text-destructive" : "text-foreground/70"}`}
+                      >
+                        {halloweenCartMessage}
+                      </p>
+                    ) : null}
                   </div>
-                  <ul className="mt-1 flex flex-col gap-2 text-[12.5px] text-foreground/70">
-                    <li className="inline-flex items-center gap-2">
-                      <Truck className="h-4 w-4 text-foreground/60" strokeWidth={1.75} />
-                       {profile.fulfillment.tone === "pickup"
-                         ? "Local pickup only for this item"
-                         : "Ships nationwide"}
+                  <ul className="divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-card text-[12.5px] text-foreground/75">
+                    <li className="flex items-center gap-3 px-4 py-3">
+                      <Truck className="h-4 w-4 shrink-0 text-sage" strokeWidth={1.9} />
+                      {profile.fulfillment.tone === "pickup" ? "Local pickup only for this item" : "Ships nationwide or free in-store pickup"}
                     </li>
-                    <li className="inline-flex items-center gap-2">
-                      <ShieldOff className="h-4 w-4 text-foreground/60" strokeWidth={1.75} />
-                      All sales final — no returns, refunds, or exchanges
+                    <li>
+                      <a href="/contact" className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">
+                        <MapPin className="h-4 w-4 shrink-0 text-sage" strokeWidth={1.9} />
+                        <span className="flex-1">
+                          <span className="font-semibold text-foreground">Pickup at Party Planet</span> · usually ready in 24 hours
+                        </span>
+                        <ChevronRight className="h-4 w-4 text-foreground/40" />
+                      </a>
+                    </li>
+                    <li className="flex items-center gap-3 px-4 py-3">
+                      <ShieldOff className="h-4 w-4 shrink-0 text-sage" strokeWidth={1.9} />
+                      Final sale items can't be returned — see Shipping &amp; returns below
                     </li>
                   </ul>
-                  <a
-                    href="/contact"
-                    className="mt-1 flex items-center justify-between rounded-2xl border border-border-subtle bg-card px-4 py-3 transition-colors hover:border-foreground/30"
-                  >
-                    <span className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted">
-                        <MapPin className="h-4 w-4 text-foreground/70" strokeWidth={1.75} />
-                      </span>
-                      <span className="flex flex-col leading-tight">
-                        <span className="text-[13px] font-semibold text-foreground">
-                          Pickup available at Party Planet
-                        </span>
-                        <span className="text-[11.5px] text-foreground/60">
-                          Usually ready in 24 hours
-                        </span>
-                      </span>
-                    </span>
-                    <ChevronRight className="h-4 w-4 text-foreground/40" />
-                  </a>
                 </div>
               )}
 
-              <div className="border-t border-border-subtle pt-5">
-                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/70">
-                  Payment & security
-                </p>
+              <div className="flex flex-col gap-2">
                 <PaymentBadges />
-                <p className="mt-2 text-[11.5px] leading-snug text-foreground/70">
-                  Your payment information is processed securely.
+                <p className="text-[11.5px] leading-snug text-foreground/60">
+                  Secure checkout — your payment information is encrypted.
                 </p>
               </div>
             </div>
@@ -1253,27 +1208,14 @@ const Product = () => {
             })()}
           </div>
           {halloweenOn ? (
-            <div className="ml-auto flex flex-col items-center">
-              <button
-                type="button"
-                onClick={handleHalloweenAdd}
-                disabled={ctaDisabled || cartActionState === "loading"}
-                className="hw-atc-image-button hw-atc-image-button-sticky"
-                aria-label="Add to cart"
-                aria-describedby="halloween-cart-message-mobile"
-              >
-                <HalloweenProductAddToCartArtwork />
-              </button>
-              {halloweenCartMessage ? (
-                <p
-                  id="halloween-cart-message-mobile"
-                  aria-live="polite"
-                  className={`mt-1 text-center text-[10.5px] ${cartActionState === "error" ? "text-destructive" : "text-foreground/70"}`}
-                >
-                  {halloweenCartMessage}
-                </p>
-              ) : null}
-            </div>
+            <button
+              type="button"
+              onClick={handleHalloweenAdd}
+              disabled={ctaDisabled || cartActionState === "loading"}
+              className="hw-atc hw-atc-pill ml-auto"
+            >
+              <HalloweenAddToCartContent label={mobileCtaLabel} compact />
+            </button>
           ) : (
             <button
               type="button"
