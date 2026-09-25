@@ -649,7 +649,7 @@ const Product = () => {
         ? "Added to cart."
         : cartActionState === "error"
           ? cartActionError ?? "We couldn't add this item. Please try again."
-          : `Total: $${(effectivePrice * qty).toFixed(2)}`;
+        : "";
 
   // --- SEO: build title / description / product schema from the real Woo data ---
   const seoRawDescription = String(
@@ -1092,14 +1092,16 @@ const Product = () => {
                         >
                           <HalloweenProductAddToCartArtwork />
                         </button>
-                        <p
-                          id="halloween-cart-message"
-                          role={cartActionState === "error" ? "alert" : "status"}
-                          aria-live="polite"
-                          className={`mt-1.5 min-h-4 text-center text-[12px] font-medium ${cartActionState === "error" || ctaDisabled ? "text-destructive" : cartActionState === "success" ? "text-sage" : "text-foreground/65"}`}
-                        >
-                          {halloweenCartMessage}
-                        </p>
+                        {halloweenCartMessage && (
+                          <p
+                            id="halloween-cart-message"
+                            role={cartActionState === "error" ? "alert" : "status"}
+                            aria-live="polite"
+                            className={`mt-1.5 text-center text-[12px] font-medium ${cartActionState === "error" || ctaDisabled ? "text-destructive" : cartActionState === "success" ? "text-sage" : "text-foreground/65"}`}
+                          >
+                            {halloweenCartMessage}
+                          </p>
+                        )}
                       </div>
                     ) : (
                       <button
@@ -1234,14 +1236,16 @@ const Product = () => {
               >
                 <HalloweenProductAddToCartArtwork />
               </button>
-              <p
-                id="halloween-cart-message-mobile"
-                role={cartActionState === "error" ? "alert" : "status"}
-                aria-live="polite"
-                className={`mt-1 min-h-4 text-center text-[10.5px] font-medium leading-tight ${cartActionState === "error" || ctaDisabled ? "text-destructive" : cartActionState === "success" ? "text-sage" : "text-foreground/65"}`}
-              >
-                {halloweenCartMessage}
-              </p>
+              {halloweenCartMessage && (
+                <p
+                  id="halloween-cart-message-mobile"
+                  role={cartActionState === "error" ? "alert" : "status"}
+                  aria-live="polite"
+                  className={`mt-1 text-center text-[10.5px] font-medium leading-tight ${cartActionState === "error" || ctaDisabled ? "text-destructive" : cartActionState === "success" ? "text-sage" : "text-foreground/65"}`}
+                >
+                  {halloweenCartMessage}
+                </p>
+              )}
             </div>
           ) : (
             <button
