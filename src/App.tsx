@@ -121,7 +121,9 @@ const App = () => (
     <HelmetProvider>
     <TooltipProvider>
       <Toaster />
-      <Sonner />
+      {/* Added-to-cart (and other) toasts live top-center so they never sit
+          under the cart drawer (desktop) or the mobile tab bar (bottom). */}
+      <Sonner position="top-center" />
       <CartProvider>
         <FulfillmentProvider>
         <StorefrontRealtime />
