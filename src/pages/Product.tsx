@@ -1105,6 +1105,15 @@ const Product = () => {
                     )}
 
                   </div>
+                  {halloweenOn && halloweenCartMessage ? (
+                    <p
+                      id="halloween-cart-message"
+                      aria-live="polite"
+                      className={`text-center text-[12px] ${cartActionState === "error" ? "text-destructive" : "text-foreground/70"}`}
+                    >
+                      {halloweenCartMessage}
+                    </p>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => {
