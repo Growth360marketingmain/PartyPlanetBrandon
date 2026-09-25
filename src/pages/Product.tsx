@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useHalloweenSeason } from "@/lib/season/halloween";
-import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
+import { HalloweenProductAddToCartArtwork } from "@/components/halloween/PumpkinIcon";
 import { useParams, useSearchParams } from "react-router-dom";
 import { ShoppingBag, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone, Store, ShieldOff, ShoppingBasket, Wand2, Check, RotateCcw, MapPin, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
