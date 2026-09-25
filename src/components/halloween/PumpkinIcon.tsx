@@ -48,7 +48,11 @@ export function HalloweenAddToCartContent({
       <span className="hw-atc-rail" />
       <span className="hw-atc-ghost hw-atc-ghost-one"><i /><i /></span>
       <span className="hw-atc-ghost hw-atc-ghost-two"><i /><i /></span>
-      <span className="hw-atc-pumpkin"><PumpkinIcon className="hw-atc-icon" /></span>
+      <span className="hw-atc-pumpkin">
+        <span className="hw-atc-eye hw-atc-eye-left" />
+        <span className="hw-atc-eye hw-atc-eye-right" />
+        <span className="hw-atc-mouth" />
+      </span>
       <span className="hw-atc-label">{added ? "Treat added!" : label}</span>
       <span className="hw-atc-divider" />
       <ShoppingBag className="hw-atc-bag" strokeWidth={2.2} />
