@@ -1208,27 +1208,14 @@ const Product = () => {
             })()}
           </div>
           {halloweenOn ? (
-            <div className="ml-auto flex flex-col items-center">
-              <button
-                type="button"
-                onClick={handleHalloweenAdd}
-                disabled={ctaDisabled || cartActionState === "loading"}
-                className="hw-atc-image-button hw-atc-image-button-sticky"
-                aria-label="Add to cart"
-                aria-describedby="halloween-cart-message-mobile"
-              >
-                <HalloweenProductAddToCartArtwork />
-              </button>
-              {halloweenCartMessage ? (
-                <p
-                  id="halloween-cart-message-mobile"
-                  aria-live="polite"
-                  className={`mt-1 text-center text-[10.5px] ${cartActionState === "error" ? "text-destructive" : "text-foreground/70"}`}
-                >
-                  {halloweenCartMessage}
-                </p>
-              ) : null}
-            </div>
+            <button
+              type="button"
+              onClick={handleHalloweenAdd}
+              disabled={ctaDisabled || cartActionState === "loading"}
+              className="hw-atc hw-atc-pill ml-auto"
+            >
+              <HalloweenAddToCartContent label={mobileCtaLabel} compact />
+            </button>
           ) : (
             <button
               type="button"
