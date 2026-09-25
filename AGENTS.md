@@ -1,3 +1,3 @@
 # Project Architecture Rules
 
-- Use the supplied transparent Halloween artwork unchanged for product-page Add to Cart buttons; keep compact product-card buttons as native HTML/CSS controls.
+- Build seasonal Add to Cart buttons as native HTML/CSS controls (no image artwork) sized pixel-identically to the standard 48px pill buttons, so product-page actions stay symmetrical.
