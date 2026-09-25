@@ -7,7 +7,7 @@ import { isCallToOrder, CALL_TO_ORDER_PHONE_TEL } from "@/config/callToOrderProd
 import { isCustomizableBouquet } from "@/lib/bouquet-customizer";
 import { proxifyImageUrl } from "@/lib/image-proxy";
 import { useHalloweenSeason } from "@/lib/season/halloween";
-import { PumpkinIcon } from "@/components/halloween/PumpkinIcon";
+import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -205,11 +205,10 @@ const RecommendedProducts = () => {
                       }`}
                     >
                       {halloweenOn ? (
-                        <PumpkinIcon className="hw-atc-icon h-4 w-4" />
+                        <HalloweenAddToCartContent />
                       ) : (
-                        <ShoppingBag className="h-3.5 w-3.5" />
+                        <><ShoppingBag className="h-3.5 w-3.5" /> Add to cart</>
                       )}
-                      Add to cart
                     </button>
                   )}
                 </div>

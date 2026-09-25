@@ -14,7 +14,7 @@ import {
 } from "@/config/callToOrderProducts";
 import { cn } from "@/lib/utils";
 import { useHalloweenSeason } from "@/lib/season/halloween";
-import { PumpkinIcon } from "@/components/halloween/PumpkinIcon";
+import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
 
 type Props = {
   product: Product;
@@ -144,11 +144,10 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
       style={halloweenOn ? undefined : { background: "var(--gradient-sage)" }}
     >
       {halloweenOn ? (
-        <PumpkinIcon className="hw-atc-icon h-4 w-4" />
+        <HalloweenAddToCartContent />
       ) : (
-        <ShoppingBag className="h-3.5 w-3.5" />
+        <><ShoppingBag className="h-3.5 w-3.5" /> Add to cart</>
       )}
-      Add to cart
     </button>
   );
 
