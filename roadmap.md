@@ -1,2 +1,2 @@
 - [x] Apply the uploaded exact Halloween Add to cart button design site-wide and verify desktop/mobile states.
-- [ ] Remove the visible canvas around the Halloween button so only the button artwork sits flush with the existing site.
+- [x] Remove the visible canvas around the Halloween button so only the button artwork sits flush with the existing site.
