@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useHalloweenSeason } from "@/lib/season/halloween";
-import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
+import { HalloweenCartButton } from "@/components/halloween/HalloweenCartButton";
 import { useParams, useSearchParams } from "react-router-dom";
 import { ShoppingBag, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone, Store, ShieldOff, ShoppingBasket, Wand2, Check, RotateCcw, MapPin, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -1197,14 +1197,16 @@ const Product = () => {
             })()}
           </div>
           {halloweenOn ? (
-            <button
-              type="button"
-              onClick={handleHalloweenAdd}
-              disabled={ctaDisabled || cartActionState === "loading"}
-              className="hw-atc hw-atc-pill ml-auto"
-            >
-              <HalloweenAddToCartContent label={mobileCtaLabel} compact />
-            </button>
+            <div className="ml-auto flex min-w-0 flex-1 justify-end">
+              <HalloweenCartButton
+                id="hw-cart-sticky"
+                compact
+                onAdd={handleAdd}
+                disabled={ctaDisabled || !activeInStock}
+                disabledLabel={!activeInStock && !ctaDisabled ? "Out of stock" : mobileCtaLabel}
+                resetKey={`${variationId ?? ""}|${vgOptionId ?? ""}|${qty}|${inflation ?? ""}`}
+              />
+            </div>
           ) : (
             <button
               type="button"
