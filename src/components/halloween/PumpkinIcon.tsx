@@ -31,6 +31,9 @@ export function HalloweenAddToCartContent({
     <span
       className={`hw-atc-content${compact ? " is-compact" : ""}`}
     >
+      <span className="hw-atc-slime" aria-hidden="true"><i /><i /><i /></span>
+      <span className="hw-atc-ghost hw-atc-ghost-left" aria-hidden="true" />
+      <span className="hw-atc-ghost hw-atc-ghost-right" aria-hidden="true" />
       <span className="hw-atc-pumpkin" aria-hidden="true">
         <span className="hw-atc-stem" />
         <span className="hw-atc-eye hw-atc-eye-left" />
