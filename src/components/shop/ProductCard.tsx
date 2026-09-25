@@ -14,7 +14,7 @@ import {
 import { isCustomizableBouquet } from "@/lib/bouquet-customizer";
 import { useFavorite } from "@/lib/product-memory";
 import { useHalloweenSeason } from "@/lib/season/halloween";
-import { PumpkinIcon } from "@/components/halloween/PumpkinIcon";
+import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
 
 interface ProductCardProps {
   product: Product;
@@ -217,11 +217,10 @@ export const ProductCard = ({
             style={halloweenOn ? undefined : { background: "var(--gradient-sage)" }}
           >
             {halloweenOn ? (
-              <PumpkinIcon className="hw-atc-icon h-4 w-4" />
+              <HalloweenAddToCartContent />
             ) : (
-              <ShoppingBag className="h-3.5 w-3.5" />
+              <><ShoppingBag className="h-3.5 w-3.5" /> Add to cart</>
             )}
-            Add to cart
           </button>
         )}
       </div>

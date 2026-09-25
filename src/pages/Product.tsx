@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useHalloweenSeason } from "@/lib/season/halloween";
-import { PumpkinIcon } from "@/components/halloween/PumpkinIcon";
+import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
 import { useParams, useSearchParams } from "react-router-dom";
 import { ShoppingBag, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone, Store, ShieldOff, ShoppingBasket, Wand2, Check, RotateCcw, MapPin, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -1035,18 +1035,18 @@ const Product = () => {
                       }`}
                     >
                       {halloweenOn ? (
-                        <PumpkinIcon className="hw-atc-icon h-[17px] w-[17px]" />
+                        <HalloweenAddToCartContent label={isCustomBouquet ? "Add bouquet" : "Add to cart"} />
                       ) : (
                         <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
                       )}
-                      {(isVirtualGroup && !selectedVgOption) ||
+                      {!halloweenOn && ((isVirtualGroup && !selectedVgOption) ||
                       (hasRealVariations && !allRequiredSelected)
                         ? "Select options"
                         : isCustomBouquet && !bouquetReady
                           ? "Customize to continue"
                           : inflationChoiceMissing
                             ? "Choose inflation option"
-                            : `${isCustomBouquet ? "Add bouquet to cart" : "Add to cart"} — $${((effectivePrice * qty)).toFixed(2)}`}
+                            : `${isCustomBouquet ? "Add bouquet to cart" : "Add to cart"} — $${((effectivePrice * qty)).toFixed(2)}`)}
                     </button>
                   </div>
                   <button
@@ -1169,17 +1169,17 @@ const Product = () => {
             }`}
           >
             {halloweenOn ? (
-              <PumpkinIcon className="hw-atc-icon h-4 w-4" />
+              <HalloweenAddToCartContent compact />
             ) : (
               <Sparkles className="h-4 w-4" />
             )}
-            {hasRealVariations && !allRequiredSelected
+            {!halloweenOn && (hasRealVariations && !allRequiredSelected
               ? "Select options"
               : isCustomBouquet && !bouquetReady
                 ? "Keep customizing"
                 : inflationChoiceMissing
                   ? "Choose inflation"
-                  : "Add to cart"}
+                  : "Add to cart")}
           </button>
         </div>
       </div>
