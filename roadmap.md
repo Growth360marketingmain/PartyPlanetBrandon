@@ -1,0 +1,1 @@
+- [ ] Apply the uploaded exact Halloween Add to cart button design site-wide and verify desktop/mobile states.
