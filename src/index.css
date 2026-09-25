@@ -799,6 +799,36 @@ All colors MUST be HSL.
 .hw-atc-content.is-compact { gap: 7px; }
 .hw-atc-content.is-compact .hw-atc-label { font-size: 12px; }
 .hw-atc-content.is-compact .hw-atc-pumpkin { width: 18px; height: 16px; }
+/* Artwork-matched skin for the 48px product-page pill (same box size). */
+.hw-atc-slime, .hw-atc-ghost { display: none; }
+.hw-atc.hw-atc-pill {
+  overflow: visible !important;
+  margin-top: 10px;
+  border: 0 !important;
+  padding: 0 18px 0 12px !important;
+  background: linear-gradient(180deg, hsl(34 100% 62%) 0%, hsl(26 100% 54%) 55%, hsl(20 92% 48%) 100%) !important;
+  box-shadow: inset 0 2px 1px hsl(40 100% 80% / 0.7), inset 0 -3px 0 hsl(18 90% 40% / 0.55), 0 3px 0 hsl(16 86% 34%), 0 6px 12px hsl(16 86% 30% / 0.3) !important;
+}
+.hw-atc.hw-atc-pill:hover { transform: translateY(-1px); filter: saturate(1.08); }
+.hw-atc.hw-atc-pill:active { transform: translateY(2px); box-shadow: inset 0 2px 1px hsl(40 100% 80% / 0.6), 0 1px 0 hsl(16 86% 34%) !important; }
+.hw-atc-pill .hw-atc-content { justify-content: space-between; gap: 10px; }
+.hw-atc-pill .hw-atc-label { flex: 1; text-align: center; font-family: Creepster, Outfit, sans-serif; font-weight: 400; font-size: 19px; letter-spacing: 0.04em; text-transform: uppercase; color: hsl(15 70% 10%); text-shadow: 0 1px 0 hsl(40 100% 75% / 0.5); }
+.hw-atc-pill .hw-atc-divider { height: 24px; width: 2px; background: hsl(16 86% 38% / 0.6); }
+.hw-atc-pill .hw-atc-bag { width: 22px; height: 22px; color: hsl(15 70% 10%); stroke-width: 2.2; }
+.hw-atc-pill .hw-atc-pumpkin { width: 34px; height: 30px; border: 0; border-radius: 48% 48% 46% 46%; background: radial-gradient(circle at 35% 30%, hsl(34 100% 64%), hsl(24 96% 50%) 60%, hsl(18 90% 38%)); box-shadow: inset 6px 0 5px hsl(18 90% 36% / 0.35), inset -6px 0 5px hsl(18 90% 36% / 0.35), 0 2px 3px hsl(16 86% 28% / 0.4); margin-top: 3px; }
+.hw-atc-pill .hw-atc-stem { left: 15px; top: -6px; width: 5px; height: 8px; background: hsl(100 45% 35%); }
+.hw-atc-pill .hw-atc-eye { top: 8px; width: 8px; height: 7px; border-radius: 0; background: hsl(50 100% 55%); clip-path: polygon(50% 0, 100% 100%, 0 100%); box-shadow: none; }
+.hw-atc-pill .hw-atc-eye-left { left: 7px; } .hw-atc-pill .hw-atc-eye-right { right: 7px; }
+.hw-atc-pill .hw-atc-mouth { left: 7px; top: 18px; width: 20px; height: 6px; border: 0; background: hsl(50 100% 55%); border-radius: 0 0 10px 10px; clip-path: polygon(0 0, 25% 30%, 50% 0, 75% 30%, 100% 0, 85% 100%, 15% 100%); }
+.hw-atc-pill .hw-atc-slime { display: block; position: absolute; left: 22%; right: 7%; top: -2px; height: 5px; border-radius: 9999px; background: linear-gradient(180deg, hsl(80 90% 70%), hsl(84 75% 48%)); box-shadow: 0 1px 1px hsl(84 60% 30% / 0.5); z-index: 2; }
+.hw-atc-pill .hw-atc-slime i { position: absolute; top: 3px; width: 5px; height: 7px; border-radius: 0 0 4px 4px; background: hsl(84 75% 50%); }
+.hw-atc-pill .hw-atc-slime i:nth-child(1) { left: 6%; } .hw-atc-pill .hw-atc-slime i:nth-child(2) { left: 12%; height: 4px; } .hw-atc-pill .hw-atc-slime i:nth-child(3) { right: 6%; }
+.hw-atc-pill .hw-atc-ghost { display: block; position: absolute; top: -13px; width: 16px; height: 16px; border-radius: 50% 50% 30% 30%; background: radial-gradient(circle at 40% 30%, hsl(0 0% 100%), hsl(30 20% 88%)); box-shadow: 0 1px 2px hsl(0 0% 0% / 0.2); z-index: 1; }
+.hw-atc-pill .hw-atc-ghost::before, .hw-atc-pill .hw-atc-ghost::after { content: ""; position: absolute; top: 5px; width: 3px; height: 4px; border-radius: 50%; background: hsl(250 30% 22%); }
+.hw-atc-pill .hw-atc-ghost::before { left: 4px; } .hw-atc-pill .hw-atc-ghost::after { left: 9px; }
+.hw-atc-pill .hw-atc-ghost-left { left: 18%; transform: rotate(-12deg); }
+.hw-atc-pill .hw-atc-ghost-right { right: 7%; transform: rotate(10deg); }
+
 .hw-qty button:hover { color: hsl(var(--hw-orange)); }
 @media (prefers-reduced-motion: reduce) {
   .hw-atc { transition: none !important; }
