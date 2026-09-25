@@ -1070,7 +1070,7 @@ const Product = () => {
                 </div>
               ) : (
                 <div className="flex flex-col gap-3 border-t border-border-subtle pt-5">
-                  <div className={halloweenOn ? "flex flex-col items-center gap-3" : "flex items-start gap-3"}>
+                  <div className="flex items-stretch gap-3">
                     <QuantityStepper
                       value={qty}
                       onChange={setQty}
@@ -1081,28 +1081,14 @@ const Product = () => {
                       }
                     />
                     {halloweenOn ? (
-                      <div className="flex w-full min-w-0 flex-col items-center">
-                        <button
-                          type="button"
-                          onClick={handleHalloweenAdd}
-                          disabled={ctaDisabled || cartActionState === "loading"}
-                          aria-label="Add to cart"
-                          aria-describedby="halloween-cart-message"
-                          className="hw-atc-image-button"
-                        >
-                          <HalloweenProductAddToCartArtwork />
-                        </button>
-                        {halloweenCartMessage && (
-                          <p
-                            id="halloween-cart-message"
-                            role={cartActionState === "error" ? "alert" : "status"}
-                            aria-live="polite"
-                            className={`mt-1.5 text-center text-[12px] font-medium ${cartActionState === "error" || ctaDisabled ? "text-destructive" : cartActionState === "success" ? "text-sage" : "text-foreground/65"}`}
-                          >
-                            {halloweenCartMessage}
-                          </p>
-                        )}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={handleHalloweenAdd}
+                        disabled={ctaDisabled || cartActionState === "loading"}
+                        className="hw-atc hw-atc-pill"
+                      >
+                        <HalloweenAddToCartContent label={ctaLabel} />
+                      </button>
                     ) : (
                       <button
                         type="button"
@@ -1114,6 +1100,7 @@ const Product = () => {
                         {ctaLabel}
                       </button>
                     )}
+
                   </div>
                   <button
                     type="button"
