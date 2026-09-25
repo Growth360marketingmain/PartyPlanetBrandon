@@ -724,7 +724,27 @@ All colors MUST be HSL.
 .hw-witch-moon { animation: hw-witch-moon 6s ease-in-out infinite; }
 .hw-witch-trail > * { animation: hw-witch-trail 1.4s ease-out infinite; }
 
-/* Native Halloween cart control: all decoration stays inside the real button. */
+/* Halloween product-page artwork button. The image itself is never styled or altered. */
+.hw-atc-image-button {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hw-atc-image-button:disabled { cursor: not-allowed; }
+.hw-atc-image-button:focus-visible {
+  outline: 3px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+
+/* Native Halloween cart control used on compact product cards. */
 .hw-atc {
   position: relative;
   display: flex !important;

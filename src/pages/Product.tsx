@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useHalloweenSeason } from "@/lib/season/halloween";
-import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
+import { HalloweenProductAddToCartArtwork } from "@/components/halloween/PumpkinIcon";
 import { useParams, useSearchParams } from "react-router-dom";
 import { ShoppingBag, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone, Store, ShieldOff, ShoppingBasket, Wand2, Check, RotateCcw, MapPin, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -134,6 +134,13 @@ const Product = () => {
   const [slotSelection, setSlotSelection] = useState<SlotSelection>({});
   const [steppedSelection, setSteppedSelection] = useState<SteppedSelection>(emptySteppedSelection);
   const [customError, setCustomError] = useState<string | null>(null);
+  const [cartActionState, setCartActionState] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [cartActionError, setCartActionError] = useState<string | null>(null);
+  const cartActionPendingRef = useRef(false);
+  const cartActionResetRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (cartActionResetRef.current !== null) window.clearTimeout(cartActionResetRef.current);
+  }, []);
   const isCustomBouquet = !!product && isCustomizableBouquet(product as any);
   const callToOrder = !!product && isCallToOrder(product.slug);
   const { slots: bouquetSlots } = useBouquetSlots();
@@ -611,6 +618,39 @@ const Product = () => {
     return true;
   };
 
+  const handleHalloweenAdd = async () => {
+    if (ctaDisabled || cartActionPendingRef.current) return;
+    cartActionPendingRef.current = true;
+    if (cartActionResetRef.current !== null) window.clearTimeout(cartActionResetRef.current);
+    setCartActionError(null);
+    setCartActionState("loading");
+    try {
+      const added = handleAdd();
+      if (!added) {
+        setCartActionState("error");
+        setCartActionError("Please complete the required choices above.");
+        return;
+      }
+      setCartActionState("success");
+      cartActionResetRef.current = window.setTimeout(() => setCartActionState("idle"), 2600);
+    } catch {
+      setCartActionState("error");
+      setCartActionError("We couldn't add this item. Please try again.");
+    } finally {
+      cartActionPendingRef.current = false;
+    }
+  };
+
+  const halloweenCartMessage = ctaDisabled
+    ? ctaLabel
+    : cartActionState === "loading"
+      ? "Adding your item…"
+      : cartActionState === "success"
+        ? "Added to cart."
+        : cartActionState === "error"
+          ? cartActionError ?? "We couldn't add this item. Please try again."
+          : `Total: $${(effectivePrice * qty).toFixed(2)}`;
+
   // --- SEO: build title / description / product schema from the real Woo data ---
   const seoRawDescription = String(
     (product as any).shortDescription || (product as any).description || "",
@@ -1030,7 +1070,7 @@ const Product = () => {
                 </div>
               ) : (
                 <div className="flex flex-col gap-3 border-t border-border-subtle pt-5">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-start gap-3">
                     <QuantityStepper
                       value={qty}
                       onChange={setQty}
@@ -1040,23 +1080,38 @@ const Product = () => {
                           : 99
                       }
                     />
-                    <button
-                      type="button"
-                      onClick={handleAdd}
-                      disabled={ctaDisabled}
-                      className={`group/cta relative flex h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full px-6 text-[13px] font-semibold tracking-[0.02em] transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
-                        halloweenOn
-                          ? "hw-atc"
-                          : "bg-muted text-foreground ring-1 ring-border-subtle hover:bg-muted/70"
-                      }`}
-                    >
-                      {halloweenOn ? (
-                        <HalloweenAddToCartContent label={ctaLabel} />
-                      ) : (
+                    {halloweenOn ? (
+                      <div className="flex min-w-0 flex-1 flex-col items-center">
+                        <button
+                          type="button"
+                          onClick={handleHalloweenAdd}
+                          disabled={ctaDisabled || cartActionState === "loading"}
+                          aria-label="Add to cart"
+                          aria-describedby="halloween-cart-message"
+                          className="hw-atc-image-button"
+                        >
+                          <HalloweenProductAddToCartArtwork />
+                        </button>
+                        <p
+                          id="halloween-cart-message"
+                          role={cartActionState === "error" ? "alert" : "status"}
+                          aria-live="polite"
+                          className={`mt-1.5 min-h-4 text-center text-[12px] font-medium ${cartActionState === "error" || ctaDisabled ? "text-destructive" : cartActionState === "success" ? "text-sage" : "text-foreground/65"}`}
+                        >
+                          {halloweenCartMessage}
+                        </p>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleAdd}
+                        disabled={ctaDisabled}
+                        className="group/cta relative flex h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-muted px-6 text-[13px] font-semibold tracking-[0.02em] text-foreground ring-1 ring-border-subtle transition-all hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
                         <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
-                      )}
-                      {!halloweenOn && ctaLabel}
-                    </button>
+                        {ctaLabel}
+                      </button>
+                    )}
                   </div>
                   <button
                     type="button"
@@ -1167,23 +1222,38 @@ const Product = () => {
               );
             })()}
           </div>
-          <button
-            type="button"
-            onClick={ctaDisabled ? undefined : handleAdd}
-            disabled={ctaDisabled}
-            className={`ml-auto flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-[13px] font-semibold uppercase tracking-[0.12em] disabled:cursor-not-allowed disabled:opacity-50 ${
-              halloweenOn
-                ? "hw-atc"
-                : "bg-sage text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] hover:bg-sage/95"
-            }`}
-          >
-            {halloweenOn ? (
-              <HalloweenAddToCartContent label={mobileCtaLabel} compact />
-            ) : (
+          {halloweenOn ? (
+            <div className="ml-auto flex min-w-0 flex-1 flex-col items-center">
+              <button
+                type="button"
+                onClick={handleHalloweenAdd}
+                disabled={ctaDisabled || cartActionState === "loading"}
+                aria-label="Add to cart"
+                aria-describedby="halloween-cart-message-mobile"
+                className="hw-atc-image-button"
+              >
+                <HalloweenProductAddToCartArtwork />
+              </button>
+              <p
+                id="halloween-cart-message-mobile"
+                role={cartActionState === "error" ? "alert" : "status"}
+                aria-live="polite"
+                className={`mt-1 min-h-4 text-center text-[10.5px] font-medium leading-tight ${cartActionState === "error" || ctaDisabled ? "text-destructive" : cartActionState === "success" ? "text-sage" : "text-foreground/65"}`}
+              >
+                {halloweenCartMessage}
+              </p>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={ctaDisabled ? undefined : handleAdd}
+              disabled={ctaDisabled}
+              className="ml-auto flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-sage text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] hover:bg-sage/95 disabled:cursor-not-allowed disabled:opacity-50"
+            >
               <Sparkles className="h-4 w-4" />
-            )}
-            {!halloweenOn && mobileCtaLabel}
-          </button>
+              {mobileCtaLabel}
+            </button>
+          )}
         </div>
       </div>
 
