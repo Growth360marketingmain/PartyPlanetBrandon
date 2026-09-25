@@ -599,6 +599,12 @@ All colors MUST be HSL.
   --hw-web: 40 22% 88%;
   --hw-fog: 275 40% 80%;
   --hw-pumpkin-deep: 22 100% 41%;
+  --hw-orange-deep: 20 88% 44%;
+  --hw-candle: 36 100% 69%;
+  --hw-blood: 16 86% 32%;
+  --hw-slime: 76 74% 65%;
+  --hw-slime-deep: 77 48% 39%;
+  --hw-purple-deep: 276 34% 24%;
 }
 
 /* ── Effect keyframes ───────────────────────────────────────────── */
