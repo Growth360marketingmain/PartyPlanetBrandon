@@ -1070,69 +1070,98 @@ const Product = () => {
                   </p>
                 </div>
               ) : (
-                <div className="flex flex-col gap-3 border-t border-border-subtle pt-5">
-                  <div className="flex items-stretch gap-3">
-                    <QuantityStepper
-                      value={qty}
-                      onChange={setQty}
-                      max={
-                        activeStockQty != null && activeStockQty > 0
-                          ? activeStockQty
-                          : 99
-                      }
-                    />
-                    {halloweenOn ? (
+                <div className="flex flex-col gap-4 border-t border-border-subtle pt-5">
+                  <div className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-card p-4 sm:p-5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/60">Quantity</span>
+                      <span className="text-[13px] font-semibold tabular-nums text-foreground">
+                        Total ${(effectivePrice * qty).toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="flex items-stretch gap-3">
+                      <QuantityStepper
+                        value={qty}
+                        onChange={setQty}
+                        max={
+                          activeStockQty != null && activeStockQty > 0
+                            ? activeStockQty
+                            : 99
+                        }
+                      />
+                      {!halloweenOn && (
+                        <button
+                          type="button"
+                          onClick={handleAdd}
+                          disabled={ctaDisabled}
+                          className="group/cta relative flex h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-muted px-6 text-[13px] font-semibold tracking-[0.02em] text-foreground ring-1 ring-border-subtle transition-all hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
+                          {ctaLabel}
+                        </button>
+                      )}
+                      {halloweenOn && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (ctaDisabled) return;
+                            const ok = handleAdd();
+                            if (!ok) return;
+                            closeCart();
+                            navigate("/checkout");
+                          }}
+                          disabled={ctaDisabled}
+                          className="flex h-12 flex-1 items-center justify-center rounded-full bg-foreground px-6 text-[13px] font-semibold tracking-[0.02em] text-background transition-all hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          Buy it now
+                        </button>
+                      )}
+                    </div>
+                    {halloweenOn && (
+                      <>
+                        <div className="flex items-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-foreground/40">
+                          <span className="h-px flex-1 bg-border-subtle" />
+                          or add to cart
+                          <span className="h-px flex-1 bg-border-subtle" />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleHalloweenAdd}
+                          disabled={ctaDisabled || cartActionState === "loading"}
+                          className="hw-atc-image-button"
+                          aria-label="Add to cart"
+                          aria-describedby="halloween-cart-message"
+                        >
+                          <HalloweenProductAddToCartArtwork />
+                        </button>
+                        {halloweenCartMessage ? (
+                          <p
+                            id="halloween-cart-message"
+                            aria-live="polite"
+                            className={`text-center text-[12px] ${cartActionState === "error" ? "text-destructive" : "text-foreground/70"}`}
+                          >
+                            {halloweenCartMessage}
+                          </p>
+                        ) : null}
+                      </>
+                    )}
+                    {!halloweenOn && (
                       <button
                         type="button"
-                        onClick={handleHalloweenAdd}
-                        disabled={ctaDisabled || cartActionState === "loading"}
-                        className="hw-atc-image-button"
-                        aria-label="Add to cart"
-                        aria-describedby="halloween-cart-message"
-                      >
-                        <HalloweenProductAddToCartArtwork />
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={handleAdd}
+                        onClick={() => {
+                          if (ctaDisabled) return;
+                          const ok = handleAdd();
+                          if (!ok) return;
+                          // Close the drawer and jump straight to checkout.
+                          closeCart();
+                          navigate("/checkout");
+                        }}
                         disabled={ctaDisabled}
-                        className="group/cta relative flex h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-muted px-6 text-[13px] font-semibold tracking-[0.02em] text-foreground ring-1 ring-border-subtle transition-all hover:bg-muted/70 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex h-12 w-full items-center justify-center rounded-full bg-foreground px-6 text-[13px] font-semibold tracking-[0.02em] text-background transition-all hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
-                        {ctaLabel}
+                        Buy it now
                       </button>
                     )}
-
                   </div>
-                  {halloweenOn && halloweenCartMessage ? (
-                    <p
-                      id="halloween-cart-message"
-                      aria-live="polite"
-                      className={`text-center text-[12px] ${cartActionState === "error" ? "text-destructive" : "text-foreground/70"}`}
-                    >
-                      {halloweenCartMessage}
-                    </p>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (ctaDisabled) return;
-                      const ok = handleAdd();
-                      if (!ok) return;
-                      // Close the cart drawer (in case the desktop
-                      // add-to-cart flow auto-opened it) and jump straight
-                      // to checkout in the same tick so the just-added line
-                      // — with its correct quantity and price — is what the
-                      // shopper sees on the checkout page.
-                      closeCart();
-                      navigate("/checkout");
-                    }}
-                    disabled={ctaDisabled}
-                    className="flex h-12 w-full items-center justify-center rounded-full bg-foreground px-6 text-[13px] font-semibold tracking-[0.02em] text-background transition-all hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    Buy it now
-                  </button>
                   <ul className="mt-1 flex flex-col gap-2 text-[12.5px] text-foreground/70">
                     <li className="inline-flex items-center gap-2">
                       <Truck className="h-4 w-4 text-foreground/60" strokeWidth={1.75} />
