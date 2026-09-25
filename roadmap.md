@@ -3,3 +3,4 @@
 - [x] Rebuild the Halloween Add to cart design as a native site button with no image layer.
 - [x] Resize and simplify the Halloween Add to cart button so it fits product cards and feels premium.
 - [x] Use the supplied transparent artwork unchanged for the product-page Add to Cart button with real cart states.
+- [x] Scale the product-page Halloween artwork button appropriately across mobile, tablet, and desktop.
