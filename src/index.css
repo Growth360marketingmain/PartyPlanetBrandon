@@ -829,8 +829,8 @@ All colors MUST be HSL.
 .hw-atc-pill .hw-atc-ghost-right { right: 7%; transform: rotate(10deg); }
 
 /* ---- Halloween product Add to Cart (native button + transparent art) ---- */
-.hwb-wrap { box-sizing: border-box; width: 100%; max-width: 420px; min-width: 0; padding-top: 22px; }
-.hwb-wrap.is-compact { padding-top: 16px; }
+.hwb-wrap { box-sizing: border-box; width: 100%; max-width: 420px; min-width: 0; padding-top: 24px; }
+.hwb-wrap.is-compact { padding-top: 18px; }
 .hwb {
   position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 10px;
   width: 100%; min-height: 56px; padding: 6px 16px 6px 8px; overflow: visible;
@@ -857,14 +857,14 @@ All colors MUST be HSL.
   background: linear-gradient(180deg, hsl(82 92% 72%), hsl(86 76% 46%)); box-shadow: 0 1px 1px hsl(86 60% 28% / 0.45); z-index: 2; }
 .hwb-slime i { position: absolute; top: 4px; width: 6px; height: 9px; border-radius: 0 0 5px 5px; background: hsl(86 76% 48%); }
 .hwb-slime i:nth-child(1) { left: 7%; } .hwb-slime i:nth-child(2) { left: 13%; height: 5px; } .hwb-slime i:nth-child(3) { right: 7%; }
-.hwb-ghost { position: absolute; bottom: calc(100% - 4px); width: 30px; height: auto; pointer-events: none; z-index: 1; transition: transform .25s ease; }
+.hwb-ghost { position: absolute; bottom: calc(100% - 3px); width: 36px; height: auto; pointer-events: none; z-index: 1; transition: transform .25s ease; }
 .hwb-ghost-left { left: 20%; }
 .hwb-ghost-right { right: 7%; }
 .hwb:hover:not(:disabled) .hwb-ghost { transform: translateY(-2px); }
 .hwb-wrap.is-compact .hwb { min-height: 52px; gap: 8px; padding: 4px 12px 4px 6px; }
 .hwb-wrap.is-compact .hwb-pumpkin { width: 38px; }
 .hwb-wrap.is-compact .hwb-label { font-size: 17px; }
-.hwb-wrap.is-compact .hwb-ghost { width: 24px; }
+.hwb-wrap.is-compact .hwb-ghost { width: 28px; }
 .hwb-wrap.is-compact .hwb-msg:empty { display: none; }
 .hwb-msg { min-height: 1.25em; margin-top: 6px; text-align: center; font-size: 12px; color: hsl(var(--foreground) / 0.7); }
 .hwb-msg.is-error { color: hsl(var(--destructive)); }
