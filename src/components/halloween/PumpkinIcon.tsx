@@ -1,6 +1,5 @@
 import { forwardRef } from "react";
 import { ShoppingBag } from "lucide-react";
-import halloweenProductAddToCartAsset from "@/assets/halloween-product-add-to-cart.png.asset.json";
 
 export const PumpkinIcon = forwardRef<SVGSVGElement, { className?: string }>(
   function PumpkinIcon({ className }, ref) {
@@ -50,7 +49,7 @@ export function HalloweenAddToCartContent({
 export function HalloweenProductAddToCartArtwork() {
   return (
     <img
-      src={halloweenProductAddToCartAsset.url}
+      src="/media/halloween-add-to-cart.png"
       alt=""
       aria-hidden="true"
       width={1875}

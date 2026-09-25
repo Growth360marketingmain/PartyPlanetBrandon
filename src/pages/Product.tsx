@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useHalloweenSeason } from "@/lib/season/halloween";
-import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
+import { HalloweenProductAddToCartArtwork } from "@/components/halloween/PumpkinIcon";
 import { useParams, useSearchParams } from "react-router-dom";
 import { ShoppingBag, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone, Store, ShieldOff, ShoppingBasket, Wand2, Check, RotateCcw, MapPin, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -641,7 +641,15 @@ const Product = () => {
     }
   };
 
-  void cartActionError;
+  const halloweenCartMessage = ctaDisabled
+    ? ctaLabel
+    : cartActionState === "loading"
+      ? "Adding your item…"
+      : cartActionState === "success"
+        ? "Added to cart."
+        : cartActionState === "error"
+          ? (cartActionError ?? "We couldn't add this item. Please try again.")
+          : "";
 
 
   // --- SEO: build title / description / product schema from the real Woo data ---
@@ -1078,9 +1086,11 @@ const Product = () => {
                         type="button"
                         onClick={handleHalloweenAdd}
                         disabled={ctaDisabled || cartActionState === "loading"}
-                        className="hw-atc hw-atc-pill"
+                        className="hw-atc-image-button"
+                        aria-label="Add to cart"
+                        aria-describedby="halloween-cart-message"
                       >
-                        <HalloweenAddToCartContent label={ctaLabel} />
+                        <HalloweenProductAddToCartArtwork />
                       </button>
                     ) : (
                       <button
@@ -1095,6 +1105,15 @@ const Product = () => {
                     )}
 
                   </div>
+                  {halloweenOn && halloweenCartMessage ? (
+                    <p
+                      id="halloween-cart-message"
+                      aria-live="polite"
+                      className={`text-center text-[12px] ${cartActionState === "error" ? "text-destructive" : "text-foreground/70"}`}
+                    >
+                      {halloweenCartMessage}
+                    </p>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => {
@@ -1205,16 +1224,28 @@ const Product = () => {
             })()}
           </div>
           {halloweenOn ? (
-            <button
-              type="button"
-              onClick={handleHalloweenAdd}
-              disabled={ctaDisabled || cartActionState === "loading"}
-              className="hw-atc hw-atc-pill ml-auto"
-            >
-              <HalloweenAddToCartContent label={mobileCtaLabel} compact />
-            </button>
+            <div className="ml-auto flex flex-col items-center">
+              <button
+                type="button"
+                onClick={handleHalloweenAdd}
+                disabled={ctaDisabled || cartActionState === "loading"}
+                className="hw-atc-image-button hw-atc-image-button-sticky"
+                aria-label="Add to cart"
+                aria-describedby="halloween-cart-message-mobile"
+              >
+                <HalloweenProductAddToCartArtwork />
+              </button>
+              {halloweenCartMessage ? (
+                <p
+                  id="halloween-cart-message-mobile"
+                  aria-live="polite"
+                  className={`mt-1 text-center text-[10.5px] ${cartActionState === "error" ? "text-destructive" : "text-foreground/70"}`}
+                >
+                  {halloweenCartMessage}
+                </p>
+              ) : null}
+            </div>
           ) : (
-
             <button
               type="button"
               onClick={ctaDisabled ? undefined : handleAdd}
