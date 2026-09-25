@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import artwork from "@/assets/halloween-add-to-cart.png.asset.json";
+import artwork from "@/assets/halloween-add-to-cart.png";
 
 export const PumpkinIcon = forwardRef<SVGSVGElement, { className?: string }>(
   function PumpkinIcon({ className }, ref) {
@@ -32,7 +32,7 @@ export function HalloweenAddToCartContent({
     >
       <img
         className="hw-atc-art"
-        src={artwork.url}
+        src={artwork}
         alt=""
         width={1875}
         height={839}
