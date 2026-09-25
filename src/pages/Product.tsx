@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useHalloweenSeason } from "@/lib/season/halloween";
-import { HalloweenProductAddToCartArtwork } from "@/components/halloween/PumpkinIcon";
+import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
 import { useParams, useSearchParams } from "react-router-dom";
 import { ShoppingBag, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone, Store, ShieldOff, ShoppingBasket, Wand2, Check, RotateCcw, MapPin, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -641,15 +641,8 @@ const Product = () => {
     }
   };
 
-  const halloweenCartMessage = ctaDisabled
-    ? ctaLabel
-    : cartActionState === "loading"
-      ? "Adding your item…"
-      : cartActionState === "success"
-        ? "Added to cart."
-        : cartActionState === "error"
-          ? cartActionError ?? "We couldn't add this item. Please try again."
-        : "";
+  void cartActionError;
+
 
   // --- SEO: build title / description / product schema from the real Woo data ---
   const seoRawDescription = String(
@@ -1070,7 +1063,7 @@ const Product = () => {
                 </div>
               ) : (
                 <div className="flex flex-col gap-3 border-t border-border-subtle pt-5">
-                  <div className={halloweenOn ? "flex flex-col items-center gap-3" : "flex items-start gap-3"}>
+                  <div className="flex items-stretch gap-3">
                     <QuantityStepper
                       value={qty}
                       onChange={setQty}
@@ -1081,28 +1074,14 @@ const Product = () => {
                       }
                     />
                     {halloweenOn ? (
-                      <div className="flex w-full min-w-0 flex-col items-center">
-                        <button
-                          type="button"
-                          onClick={handleHalloweenAdd}
-                          disabled={ctaDisabled || cartActionState === "loading"}
-                          aria-label="Add to cart"
-                          aria-describedby="halloween-cart-message"
-                          className="hw-atc-image-button"
-                        >
-                          <HalloweenProductAddToCartArtwork />
-                        </button>
-                        {halloweenCartMessage && (
-                          <p
-                            id="halloween-cart-message"
-                            role={cartActionState === "error" ? "alert" : "status"}
-                            aria-live="polite"
-                            className={`mt-1.5 text-center text-[12px] font-medium ${cartActionState === "error" || ctaDisabled ? "text-destructive" : cartActionState === "success" ? "text-sage" : "text-foreground/65"}`}
-                          >
-                            {halloweenCartMessage}
-                          </p>
-                        )}
-                      </div>
+                      <button
+                        type="button"
+                        onClick={handleHalloweenAdd}
+                        disabled={ctaDisabled || cartActionState === "loading"}
+                        className="hw-atc hw-atc-pill"
+                      >
+                        <HalloweenAddToCartContent label={ctaLabel} />
+                      </button>
                     ) : (
                       <button
                         type="button"
@@ -1114,6 +1093,7 @@ const Product = () => {
                         {ctaLabel}
                       </button>
                     )}
+
                   </div>
                   <button
                     type="button"
@@ -1225,29 +1205,16 @@ const Product = () => {
             })()}
           </div>
           {halloweenOn ? (
-            <div className="ml-auto flex min-w-0 flex-1 flex-col items-center">
-              <button
-                type="button"
-                onClick={handleHalloweenAdd}
-                disabled={ctaDisabled || cartActionState === "loading"}
-                aria-label="Add to cart"
-                aria-describedby="halloween-cart-message-mobile"
-                className="hw-atc-image-button hw-atc-image-button-sticky"
-              >
-                <HalloweenProductAddToCartArtwork />
-              </button>
-              {halloweenCartMessage && (
-                <p
-                  id="halloween-cart-message-mobile"
-                  role={cartActionState === "error" ? "alert" : "status"}
-                  aria-live="polite"
-                  className={`mt-1 text-center text-[10.5px] font-medium leading-tight ${cartActionState === "error" || ctaDisabled ? "text-destructive" : cartActionState === "success" ? "text-sage" : "text-foreground/65"}`}
-                >
-                  {halloweenCartMessage}
-                </p>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={handleHalloweenAdd}
+              disabled={ctaDisabled || cartActionState === "loading"}
+              className="hw-atc hw-atc-pill ml-auto"
+            >
+              <HalloweenAddToCartContent label={mobileCtaLabel} compact />
+            </button>
           ) : (
+
             <button
               type="button"
               onClick={ctaDisabled ? undefined : handleAdd}
