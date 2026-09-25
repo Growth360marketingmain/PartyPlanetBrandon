@@ -728,7 +728,7 @@ All colors MUST be HSL.
 .hw-atc-image-button {
   display: block;
   width: 100%;
-  max-width: none;
+  max-width: 420px;
   margin: 0 auto;
   padding: 0;
   border: 0;

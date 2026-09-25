@@ -641,7 +641,15 @@ const Product = () => {
     }
   };
 
-  void cartActionError;
+  const halloweenCartMessage = ctaDisabled
+    ? ctaLabel
+    : cartActionState === "loading"
+      ? "Adding your item…"
+      : cartActionState === "success"
+        ? "Added to cart."
+        : cartActionState === "error"
+          ? (cartActionError ?? "We couldn't add this item. Please try again.")
+          : "";
 
 
   // --- SEO: build title / description / product schema from the real Woo data ---
@@ -1078,9 +1086,11 @@ const Product = () => {
                         type="button"
                         onClick={handleHalloweenAdd}
                         disabled={ctaDisabled || cartActionState === "loading"}
-                        className="hw-atc hw-atc-pill"
+                        className="hw-atc-image-button"
+                        aria-label="Add to cart"
+                        aria-describedby="halloween-cart-message"
                       >
-                        <HalloweenAddToCartContent label={ctaLabel} />
+                        <HalloweenProductAddToCartArtwork />
                       </button>
                     ) : (
                       <button
@@ -1209,9 +1219,11 @@ const Product = () => {
               type="button"
               onClick={handleHalloweenAdd}
               disabled={ctaDisabled || cartActionState === "loading"}
-              className="hw-atc hw-atc-pill ml-auto"
+              className="hw-atc-image-button hw-atc-image-button-sticky ml-auto"
+              aria-label="Add to cart"
+              aria-describedby="halloween-cart-message-mobile"
             >
-              <HalloweenAddToCartContent label={mobileCtaLabel} compact />
+              <HalloweenProductAddToCartArtwork />
             </button>
           ) : (
 
