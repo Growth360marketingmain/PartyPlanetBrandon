@@ -1,3 +1,3 @@
 # Project Architecture Rules
 
-- Build seasonal Add to Cart buttons as native HTML/CSS controls (no image artwork) sized pixel-identically to the standard 48px pill buttons, so product-page actions stay symmetrical.
+- Product-page Halloween Add to Cart is HalloweenCartButton: native orange button, label, slime and bag in CSS/SVG, with only the pumpkin and ghosts as small transparent PNGs; it takes the full container width (max 420px, min 56px tall) and space is reserved so the decorations never get cut off.
