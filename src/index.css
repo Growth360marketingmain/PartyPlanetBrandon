@@ -861,7 +861,7 @@ All colors MUST be HSL.
 .hwb-ghost-left { left: 20%; }
 .hwb-ghost-right { right: 7%; }
 .hwb:hover:not(:disabled) .hwb-ghost { transform: translateY(-2px); }
-.hwb-wrap.is-compact .hwb { min-height: 52px; gap: 8px; padding: 4px 12px 4px 6px; }
+.hwb-wrap.is-compact .hwb { min-height: 56px; gap: 8px; padding: 4px 12px 4px 6px; }
 .hwb-wrap.is-compact .hwb-pumpkin { width: 38px; }
 .hwb-wrap.is-compact .hwb-label { font-size: 17px; }
 .hwb-wrap.is-compact .hwb-ghost { width: 28px; }
