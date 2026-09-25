@@ -1,3 +1,3 @@
 # Project Architecture Rules
 
-- Use the supplied `halloween-add-to-cart.png` as immutable artwork for seasonal cart buttons; do not redraw it in CSS, so the approved design remains pixel-exact.
+- Build seasonal cart buttons as native HTML/CSS controls rather than image artwork, so they feel integrated with the storefront and retain live text and states.

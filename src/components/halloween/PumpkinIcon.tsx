@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import artwork from "@/assets/halloween-add-to-cart-flush.png";
+import { ShoppingBag } from "lucide-react";
 
 export const PumpkinIcon = forwardRef<SVGSVGElement, { className?: string }>(
   function PumpkinIcon({ className }, ref) {
@@ -23,6 +23,7 @@ export const PumpkinIcon = forwardRef<SVGSVGElement, { className?: string }>(
 });
 
 export function HalloweenAddToCartContent({
+  label = "Add to cart",
   compact = false,
 }: { label?: string; compact?: boolean }) {
   return (
@@ -30,14 +31,22 @@ export function HalloweenAddToCartContent({
       className={`hw-atc-content${compact ? " is-compact" : ""}`}
       aria-hidden="true"
     >
-      <img
-        className="hw-atc-art"
-        src={artwork}
-        alt=""
-        width={1351}
-        height={419}
-        draggable={false}
-      />
+      <span className="hw-atc-ghost hw-atc-ghost-left" />
+      <span className="hw-atc-ghost hw-atc-ghost-right" />
+      <span className="hw-atc-pumpkin">
+        <span className="hw-atc-stem" />
+        <span className="hw-atc-eye hw-atc-eye-left" />
+        <span className="hw-atc-eye hw-atc-eye-right" />
+        <span className="hw-atc-mouth" />
+      </span>
+      <span className="hw-atc-slime">
+        <span className="hw-atc-drip hw-atc-drip-one" />
+        <span className="hw-atc-drip hw-atc-drip-two" />
+        <span className="hw-atc-drip hw-atc-drip-three" />
+      </span>
+      <span className="hw-atc-label">{label}</span>
+      <span className="hw-atc-divider" />
+      <ShoppingBag className="hw-atc-bag" aria-hidden="true" />
     </span>
   );
 }
