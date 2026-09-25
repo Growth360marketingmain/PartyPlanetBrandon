@@ -138,6 +138,9 @@ const Product = () => {
   const [cartActionError, setCartActionError] = useState<string | null>(null);
   const cartActionPendingRef = useRef(false);
   const cartActionResetRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (cartActionResetRef.current !== null) window.clearTimeout(cartActionResetRef.current);
+  }, []);
   const isCustomBouquet = !!product && isCustomizableBouquet(product as any);
   const callToOrder = !!product && isCallToOrder(product.slug);
   const { slots: bouquetSlots } = useBouquetSlots();
@@ -637,10 +640,6 @@ const Product = () => {
       cartActionPendingRef.current = false;
     }
   };
-
-  useEffect(() => () => {
-    if (cartActionResetRef.current !== null) window.clearTimeout(cartActionResetRef.current);
-  }, []);
 
   const halloweenCartMessage = ctaDisabled
     ? ctaLabel
