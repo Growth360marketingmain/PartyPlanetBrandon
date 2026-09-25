@@ -1070,7 +1070,7 @@ const Product = () => {
                 </div>
               ) : (
                 <div className="flex flex-col gap-3 border-t border-border-subtle pt-5">
-                  <div className="flex items-start gap-3">
+                  <div className={halloweenOn ? "flex flex-col items-center gap-3" : "flex items-start gap-3"}>
                     <QuantityStepper
                       value={qty}
                       onChange={setQty}
@@ -1081,7 +1081,7 @@ const Product = () => {
                       }
                     />
                     {halloweenOn ? (
-                      <div className="flex min-w-0 flex-1 flex-col items-center">
+                      <div className="flex w-full min-w-0 flex-col items-center">
                         <button
                           type="button"
                           onClick={handleHalloweenAdd}
@@ -1230,7 +1230,7 @@ const Product = () => {
                 disabled={ctaDisabled || cartActionState === "loading"}
                 aria-label="Add to cart"
                 aria-describedby="halloween-cart-message-mobile"
-                className="hw-atc-image-button"
+                className="hw-atc-image-button hw-atc-image-button-sticky"
               >
                 <HalloweenProductAddToCartArtwork />
               </button>
