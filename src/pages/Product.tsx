@@ -1085,17 +1085,15 @@ const Product = () => {
                         </span>
                       </div>
                     </div>
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className={halloweenOn ? "flex min-w-0 flex-col items-center gap-2 overflow-visible" : "grid grid-cols-1 gap-3 sm:grid-cols-2"}>
                       {halloweenOn ? (
-                        <button
-                          type="button"
-                          onClick={handleHalloweenAdd}
-                          disabled={ctaDisabled || cartActionState === "loading"}
-                          aria-describedby="halloween-cart-message"
-                          className="hw-atc hw-atc-pill w-full"
-                        >
-                          <HalloweenAddToCartContent label={ctaDisabled ? ctaLabel : "Add to cart"} />
-                        </button>
+                        <HalloweenCartButton
+                          id="hw-cart-pdp"
+                          onAdd={handleAdd}
+                          disabled={ctaDisabled || !activeInStock}
+                          disabledLabel={!activeInStock && !ctaDisabled ? "Out of stock" : ctaLabel}
+                          resetKey={`${variationId ?? ""}|${vgOptionId ?? ""}|${qty}|${inflation ?? ""}`}
+                        />
                       ) : (
                         <button
                           type="button"
@@ -1116,21 +1114,12 @@ const Product = () => {
                           closeCart();
                           navigate("/checkout");
                         }}
-                        disabled={ctaDisabled}
-                        className="flex h-12 w-full items-center justify-center rounded-full bg-foreground px-6 text-[13px] font-semibold tracking-[0.02em] text-background transition-all hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50"
+                        disabled={ctaDisabled || (halloweenOn && !activeInStock)}
+                        className={`flex h-12 w-full items-center justify-center rounded-full bg-foreground px-6 text-[13px] font-semibold tracking-[0.02em] text-background transition-all hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50${halloweenOn ? " max-w-[420px]" : ""}`}
                       >
                         Buy it now
                       </button>
                     </div>
-                    {halloweenOn && halloweenCartMessage ? (
-                      <p
-                        id="halloween-cart-message"
-                        aria-live="polite"
-                        className={`text-center text-[12px] ${cartActionState === "error" ? "text-destructive" : "text-foreground/70"}`}
-                      >
-                        {halloweenCartMessage}
-                      </p>
-                    ) : null}
                   </div>
                   <ul className="divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-card text-[12.5px] text-foreground/75">
                     <li className="flex items-center gap-3 px-4 py-3">
