@@ -641,15 +641,8 @@ const Product = () => {
     }
   };
 
-  const halloweenCartMessage = ctaDisabled
-    ? ctaLabel
-    : cartActionState === "loading"
-      ? "Adding your item…"
-      : cartActionState === "success"
-        ? "Added to cart."
-        : cartActionState === "error"
-          ? cartActionError ?? "We couldn't add this item. Please try again."
-        : "";
+  void cartActionError;
+
 
   // --- SEO: build title / description / product schema from the real Woo data ---
   const seoRawDescription = String(
