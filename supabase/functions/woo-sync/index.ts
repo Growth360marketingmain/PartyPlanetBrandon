@@ -378,12 +378,21 @@ async function upsertProductsWithSlugReconciliation(
   rows: ProductRow[],
   label: string,
 ): Promise<Set<number>> {
-  const productRows = dedupeProductRows(rows);
+  // Deterministic row order reduces lock-ordering deadlocks with concurrent writers.
+  const productRows = dedupeProductRows(rows).sort((a, b) => a.woo_id - b.woo_id);
   await reconcileProductSlugs(supabase, productRows, label);
 
-  const { error } = await supabase
-    .from("products")
-    .upsert(productRows, { onConflict: "woo_id" });
+  let error: any = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    ({ error } = await supabase
+      .from("products")
+      .upsert(productRows, { onConflict: "woo_id" }));
+    const transient = error && (error.code === "40P01" || error.code === "40001" ||
+      /deadlock|could not serialize/i.test(error.message ?? ""));
+    if (!transient) break;
+    console.warn(`[woo-sync] product upsert (${label}) deadlock, retry ${attempt + 1}`);
+    await new Promise((r) => setTimeout(r, 250 * 2 ** attempt + Math.random() * 200));
+  }
   if (!error) return new Set(productRows.map((row) => row.woo_id));
   if (!isDuplicateSlugError(error)) throw new Error(`product upsert (${label}): ${error.message}`);
 
