@@ -26,7 +26,7 @@ var search_products_default = defineTool({
     );
     let q = supabase.from("products").select(
       "name,slug,price,regular_price,sale_price,on_sale,stock_status,clean_primary_category,clean_subcategory,main_image_url"
-    ).or(`name.ilike.%${String(query).replace(/[^\p{L}\p{N} \-]/gu, " ").trim().slice(0, 100)}%,slug.ilike.%${String(query).replace(/[^\p{L}\p{N} \-]/gu, " ").trim().slice(0, 100)}%`).limit(limit);
+    ).or(`name.ilike.%${query}%,slug.ilike.%${query}%`).limit(limit);
     if (in_stock_only) q = q.eq("stock_status", "instock");
     const { data, error } = await q;
     if (error) {
