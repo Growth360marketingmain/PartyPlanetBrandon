@@ -58,41 +58,36 @@ Deno.serve(async (req) => {
       Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
     };
 
-    let upstream: Response;
-    try {
-      upstream = await fetch(parsed.toString(), { headers: browserHeaders });
-    } catch {
-      upstream = new Response(null, { status: 502 });
+    // Race the origin against Jetpack Photon (i0.wp.com), which mirrors the
+    // file on a CDN. The origin blocks datacenter IPs with 403 and
+    // intermittently returns 5xx, so waiting for it to fail before trying
+    // Photon doubled the latency of every cold image. Whichever succeeds
+    // first wins; prefer the origin if both succeed at the same time.
+    const photonUrl = `https://i0.wp.com/${parsed.hostname}${parsed.pathname}${parsed.search}`;
+    const tryFetch = async (u: string): Promise<Response | null> => {
+      try {
+        const r = await fetch(u, { headers: browserHeaders });
+        return r.ok && r.body ? r : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const originPromise = tryFetch(parsed.toString());
+    const photonPromise = tryFetch(photonUrl);
+
+    let upstream: Response | null = await Promise.race([
+      originPromise,
+      photonPromise.then((r) => r ?? new Promise<Response | null>((res) => originPromise.then(res))),
+    ]);
+
+    // If the race winner failed, wait for the other source.
+    if (!upstream) {
+      upstream = (await originPromise) ?? (await photonPromise);
     }
 
-    // Kinsta / WordPress hotlink protection blocks datacenter IPs with 403,
-    // and the origin intermittently returns Cloudflare 5xx. In both cases
-    // fall back to Jetpack Photon (i0.wp.com), which mirrors the file on a CDN.
-    if (!upstream.ok) {
-      const photonUrl = `https://i0.wp.com/${parsed.hostname}${parsed.pathname}${parsed.search}`;
-      for (let attempt = 0; attempt < 2 && !upstream.ok; attempt++) {
-        try {
-          const photon = await fetch(photonUrl, { headers: browserHeaders });
-          if (photon.ok && photon.body) {
-            upstream = photon;
-            break;
-          }
-        } catch {
-          // ignore and retry
-        }
-        // Second chance against the origin itself for transient 5xx.
-        if (upstream.status >= 500) {
-          try {
-            const retry = await fetch(parsed.toString(), { headers: browserHeaders });
-            if (retry.ok && retry.body) {
-              upstream = retry;
-              break;
-            }
-          } catch {
-            // ignore
-          }
-        }
-      }
+    if (!upstream) {
+      upstream = new Response(null, { status: 502 });
     }
 
     if (!upstream.ok || !upstream.body) {
@@ -112,7 +107,7 @@ Deno.serve(async (req) => {
         ...corsHeaders,
         'Content-Type': contentType,
         // Cache aggressively at the edge and browser — images are content-addressed by URL.
-        'Cache-Control': 'public, max-age=86400, s-maxage=604800, immutable',
+        'Cache-Control': 'public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400, immutable',
       },
     });
   } catch (err) {
