@@ -376,8 +376,8 @@ export const GroupedShopNavBar = () => {
             transform: reducedMotion
               ? "none"
               : isOpen
-                ? "translate3d(0,0,0) scale(1)"
-                : "translate3d(0,-3px,0) scale(0.99)",
+                ? "translate3d(0,0,0)"
+                : "translate3d(0,-4px,0)",
             transformOrigin: "top center",
             visibility: isOpen ? "visible" : "hidden",
             transition,
