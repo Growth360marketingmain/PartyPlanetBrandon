@@ -347,7 +347,7 @@ export const GroupedShopNavBar = () => {
 
       {/* ===== Persistent mega-menu surface (always mounted) ===== */}
       <div
-        className="absolute inset-x-0 top-[calc(100%-1px)] z-[9999]"
+        className="absolute inset-x-0 top-[calc(100%+8px)] z-[9999]"
         style={{ pointerEvents: isOpen ? "auto" : "none" }}
         onMouseEnter={clearTimers}
         onMouseLeave={scheduleClose}
