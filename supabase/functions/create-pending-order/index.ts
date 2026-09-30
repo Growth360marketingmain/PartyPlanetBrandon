@@ -19,6 +19,7 @@ type Body = {
   delivery?: { date: string; time: string };
   couponCode?: string;
   deliveryFeeCents?: number;
+  deliveryQuoteToken?: string;
   shippingRate?: {
     rateId: string;
     carrier: string;
@@ -170,11 +171,22 @@ Deno.serve(async (req) => {
     }
 
     const shipping_lines: Array<{ method_id: string; method_title: string; total: string }> = [];
-    if (body.fulfillment === "delivery" && body.deliveryFeeCents && body.deliveryFeeCents > 0) {
+    let verifiedDeliveryCents = 0;
+    if (body.fulfillment === "delivery") {
+      const v = await verifyDeliveryQuote(body.deliveryQuoteToken);
+      if (v === null || v !== Math.round(Number(body.deliveryFeeCents ?? 0))) {
+        return new Response(JSON.stringify({ error: "Your delivery quote expired. Please re-enter your delivery address." }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      verifiedDeliveryCents = v;
+    }
+    if (body.fulfillment === "delivery" && verifiedDeliveryCents > 0) {
       shipping_lines.push({
         method_id: "local_delivery",
         method_title: `Local delivery${body.delivery?.time ? ` (${body.delivery.time})` : ""}`,
-        total: (body.deliveryFeeCents / 100).toFixed(2),
+        total: (verifiedDeliveryCents / 100).toFixed(2),
       });
     }
     if (body.fulfillment === "shipping" && body.shippingRate?.amountCents && body.shippingRate.amountCents > 0) {
@@ -249,6 +261,14 @@ Deno.serve(async (req) => {
           parts.push(
             `${body.fulfillment === "delivery" ? "local delivery" : "shipping"} $${(shipGap / 100).toFixed(2)}`,
           );
+        }
+        // Never let the client-supplied total inflate the charge beyond a
+        // plausible tax gap (Florida max ~8.5% of the subtotal) plus rounding.
+        const wooSubtotalCents = Math.max(0, wooCents - wooTaxCents - wooShipCents);
+        const maxTaxGap = Math.ceil(wooSubtotalCents * 0.085);
+        if (shipGap > 0 || taxGap > maxTaxGap || diffCents > taxGap + 2) {
+          console.warn("[create-pending-order] rejected implausible checkout adjustment", { orderId: order.id, diffCents });
+          throw new Error("adjustment_rejected");
         }
         const remainder = diffCents - taxGap - shipGap;
         if (remainder >= 1) parts.push(`rounding $${(remainder / 100).toFixed(2)}`);

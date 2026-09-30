@@ -1,5 +1,6 @@
 import "https://deno.land/std@0.224.0/dotenv/load.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { signDeliveryQuote } from "../_shared/deliveryToken.ts";
 
 const STORE_ORIGIN = "939 Oakfield Dr, Brandon, FL 33511";
 const MAX_MILES = 85;
@@ -84,7 +85,7 @@ Deno.serve(async (req) => {
     if (cents === null) {
       return json({ deliverable: false, miles: Number(miles.toFixed(2)), error: `Sorry — that address is ${miles.toFixed(1)} mi away, beyond our ${MAX_MILES} mi delivery radius.` });
     }
-    return json({ deliverable: true, miles: Number(miles.toFixed(2)), priceCents: cents, origin: STORE_ORIGIN });
+    return json({ deliverable: true, miles: Number(miles.toFixed(2)), priceCents: cents, quoteToken: await signDeliveryQuote(cents), origin: STORE_ORIGIN });
   } catch (err) {
     return json({ error: String(err?.message ?? err) }, 500);
   }
