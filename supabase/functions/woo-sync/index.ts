@@ -775,57 +775,66 @@ Deno.serve(async (req) => {
     // Fetches every live product ID from Woo (all statuses), then deletes local
     // `products` rows whose woo_id is no longer present. Also refreshes counts.
     if (kind === "reconcile") {
-      const liveIds: number[] = [];
-      // Pull ids only via `_fields=id` to keep responses small.
-      // Include every status so we do not delete drafts/private that still exist in Woo.
-      const perPage = 100;
-      for (let page = 1; page <= 500; page++) {
-        const qs = new URLSearchParams({
-          per_page: String(perPage),
-          page: String(page),
-          status: "any",
-          _fields: "id",
-        });
-        const { url, headers } = buildWooRequest(origin, "products", qs);
-        const res = await fetch(url, { headers });
-        const text = await res.text();
-        if (!res.ok) {
-          throw new Error(`reconcile: Woo products page ${page} ${res.status}: ${text.slice(0, 300)}`);
+      // Runs in the background: the full Woo id listing takes longer than the
+      // 150s request limit, which previously killed the prune every night.
+      const runReconcile = async () => {
+        const t0 = Date.now();
+        const perPage = 100;
+        const fetchPage = async (page: number): Promise<number[]> => {
+          let lastErr = "";
+          for (let attempt = 1; attempt <= 4; attempt++) {
+            try {
+              const qs = new URLSearchParams({ per_page: String(perPage), page: String(page), status: "any", _fields: "id" });
+              const { url, headers } = buildWooRequest(origin, "products", qs);
+              const ctl = new AbortController();
+              const timer = setTimeout(() => ctl.abort(), 25_000);
+              const res = await fetch(url, { headers, signal: ctl.signal }).finally(() => clearTimeout(timer));
+              const text = await res.text();
+              if (res.ok) {
+                const batch = JSON.parse(text) as Array<{ id: number }>;
+                return Array.isArray(batch) ? batch.map((b) => b.id).filter((n) => typeof n === "number") : [];
+              }
+              lastErr = `${res.status}: ${text.slice(0, 200)}`;
+              if (res.status < 500) break;
+            } catch (e) { lastErr = (e as Error).message; }
+            await new Promise((r) => setTimeout(r, 800 * attempt));
+          }
+          throw new Error(`reconcile: Woo products page ${page} failed: ${lastErr}`);
+        };
+        const liveIds: number[] = [];
+        const CONC = 5;
+        let done = false;
+        for (let start = 1; start <= 500 && !done; start += CONC) {
+          const pages = Array.from({ length: CONC }, (_, i) => start + i);
+          const results = await Promise.all(pages.map(fetchPage));
+          for (const ids of results) {
+            if (ids.length === 0) { done = true; continue; }
+            liveIds.push(...ids);
+          }
         }
-        const batch = JSON.parse(text) as Array<{ id: number }>;
-        // Page-until-empty: Woo can return a short (<per_page) page mid-run when
-        // items on that page are filtered out. Only stop on a truly empty page.
-        if (!Array.isArray(batch) || batch.length === 0) break;
-        for (const b of batch) if (typeof b.id === "number") liveIds.push(b.id);
-      }
-
-      if (liveIds.length < 100) {
-        return json(400, {
-          error: `reconcile aborted: only ${liveIds.length} live ids returned from Woo; refusing to prune`,
+        if (liveIds.length < 100) throw new Error(`reconcile aborted: only ${liveIds.length} live ids; refusing to prune`);
+        const { data: pruneRes, error: pruneErr } = await supabase.rpc("prune_orphan_products", { _live_woo_ids: liveIds });
+        if (pruneErr) throw new Error("prune_orphan_products: " + pruneErr.message);
+        try { await supabase.rpc("recompute_category_counts"); } catch { /* ignore */ }
+        try { await supabase.rpc("refresh_storefront_products", { _woo_id: null }); } catch { /* ignore */ }
+        const deleted = Array.isArray(pruneRes) && pruneRes.length ? Number((pruneRes[0] as any).deleted_count ?? 0) : 0;
+        console.log(`[woo-sync] reconcile done: live=${liveIds.length} deleted=${deleted} in ${Date.now() - t0}ms`);
+        await supabase.from("sync_runs").insert({
+          kind: "reconcile", status: "success", products_synced: deleted,
+          duration_ms: Date.now() - t0, finished_at: new Date().toISOString(),
         });
-      }
-
-      const { data: pruneRes, error: pruneErr } = await supabase.rpc(
-        "prune_orphan_products",
-        { _live_woo_ids: liveIds },
-      );
-      if (pruneErr) throw new Error("prune_orphan_products: " + pruneErr.message);
-
-      // Refresh category counts after deleting orphans.
-      try { await supabase.rpc("recompute_category_counts"); } catch { /* ignore */ }
-
-      const deleted = Array.isArray(pruneRes) && pruneRes.length
-        ? Number((pruneRes[0] as any).deleted_count ?? 0)
-        : 0;
-
-      triggerParityCheck("sync:reconcile");
-      return json(200, {
-        ok: true,
-        kind,
-        live_ids_from_woo: liveIds.length,
-        orphans_deleted: deleted,
-        duration_ms: Date.now() - startedAt,
+        triggerParityCheck("sync:reconcile");
+      };
+      const bg = runReconcile().catch(async (e) => {
+        console.error("[woo-sync] reconcile failed:", (e as Error).message);
+        await supabase.from("sync_runs").insert({
+          kind: "reconcile", status: "error", error_message: (e as Error).message.slice(0, 500),
+          finished_at: new Date().toISOString(),
+        });
       });
+      // deno-lint-ignore no-explicit-any
+      (globalThis as any).EdgeRuntime?.waitUntil(bg);
+      return json(202, { accepted: true, kind });
     }
 
     // ===== CATEGORY RECONCILE =====
