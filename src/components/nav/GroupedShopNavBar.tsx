@@ -544,7 +544,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
       <aside className="relative hidden self-start border-r border-black/[0.05] px-6 py-6 md:sticky md:top-0 md:block">
         {heroImage ? (
           <div
-            className="relative mb-4 h-[128px] w-full overflow-hidden rounded-2xl"
+            className="relative mb-3 h-[88px] w-full overflow-hidden rounded-2xl"
             style={{ background: `linear-gradient(160deg, ${accent.tint}, #ffffff)` }}
           >
             <img
@@ -552,12 +552,12 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
               alt=""
               aria-hidden="true"
               loading="lazy"
-              className="absolute inset-0 m-auto h-[76px] w-[76px] object-contain drop-shadow-[0_10px_20px_rgba(15,23,42,0.14)]"
+              className="absolute inset-0 m-auto h-[56px] w-[56px] object-contain drop-shadow-[0_10px_20px_rgba(15,23,42,0.14)]"
             />
           </div>
         ) : (
           <div
-            className="mb-4 h-[128px] w-full rounded-2xl"
+            className="mb-3 h-[88px] w-full rounded-2xl"
             style={{ background: `linear-gradient(160deg, ${accent.tint}, #ffffff)` }}
             aria-hidden="true"
           />
@@ -581,7 +581,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
         </Link>
 
         {featured.length > 0 && (
-          <div className="mt-5">
+          <div className="mt-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/35">
               Popular
             </p>
@@ -591,7 +591,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
                   <Link
                     to={categoryHref(hub.slug, item.slug)}
                     onClick={onClose}
-                    className="block truncate rounded-md py-1 text-[12.5px] font-medium text-foreground/65 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="block truncate rounded-md py-0.5 text-[12.5px] font-medium text-foreground/65 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {cleanName(item.name)}
                   </Link>
