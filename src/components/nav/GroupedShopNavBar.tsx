@@ -376,8 +376,8 @@ export const GroupedShopNavBar = () => {
             transform: reducedMotion
               ? "none"
               : isOpen
-                ? "translate3d(0,0,0) scale(1)"
-                : "translate3d(0,-3px,0) scale(0.99)",
+                ? "translate3d(0,0,0)"
+                : "translate3d(0,-4px,0)",
             transformOrigin: "top center",
             visibility: isOpen ? "visible" : "hidden",
             transition,
@@ -684,7 +684,7 @@ function TileGrid({
   const isShopByColor = hub.slug.toLowerCase() === "shop-by-color";
 
   return (
-    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-2 gap-y-0 md:grid-cols-3 xl:grid-cols-4">
+    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-2 gap-y-0 md:grid-cols-3">
       {publicTiles.map((tile) => {
         // Only a deliberately-mapped, semantically accurate icon renders.
         // Otherwise we fall back to a neutral text monogram.
