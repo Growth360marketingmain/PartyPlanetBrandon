@@ -526,12 +526,22 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
   const flatAll = sections.filter((section) => section.children.filter(isPublicNode).length === 0);
 
   const flat = flatAll.filter((t) => matches(t.name));
-  const grouped = groupedAll
+  const groupedAll2 = groupedAll
     .map((section) => ({
       section,
       children: section.children.filter((c) => isPublicNode(c) && matches(c.name)),
     }))
     .filter(({ section, children }) => matches(section.name) || children.length > 0);
+  // Browsing shows a curated preview so the panel never scrolls; searching
+  // reveals every match. Each section already links to its full listing.
+  const browsing = q.length === 0;
+  const flatShown = browsing ? flat.slice(0, 8) : flat;
+  const grouped = (browsing ? groupedAll2.slice(0, 4) : groupedAll2).map(
+    ({ section, children }) => ({
+      section,
+      children: browsing ? children.slice(0, 8) : children,
+    })
+  );
 
   const featured = [...flatAll, ...groupedAll].slice(0, 5);
   const accent = accentForHub(hub.slug);
