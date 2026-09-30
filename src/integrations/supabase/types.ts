@@ -2355,6 +2355,21 @@ export type Database = {
         }
         Relationships: []
       }
+      woo_parent_touch: {
+        Row: {
+          touched_at: string
+          woo_id: number
+        }
+        Insert: {
+          touched_at?: string
+          woo_id: number
+        }
+        Update: {
+          touched_at?: string
+          woo_id?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       delivery_booking_slots: {
@@ -2489,6 +2504,10 @@ export type Database = {
     }
     Functions: {
       build_search_tsquery: { Args: { q: string }; Returns: unknown }
+      claim_parent_recompute: {
+        Args: { _window_seconds?: number; _woo_id: number }
+        Returns: boolean
+      }
       derive_facets_from_categories: {
         Args: never
         Returns: {
