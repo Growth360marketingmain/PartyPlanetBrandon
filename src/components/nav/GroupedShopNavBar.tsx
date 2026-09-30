@@ -405,7 +405,7 @@ export const GroupedShopNavBar = () => {
             {activeHub && (
               <div
                 key={`in-${activeHub.slug}`}
-                className="col-start-1 row-start-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:thin]"
+                className="col-start-1 row-start-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 style={{
                   maxHeight: availableHeight ?? undefined,
                   animation: reducedMotion ? undefined : `nav-layer-in ${SWAP_MS}ms ${EASE} both`,
@@ -526,14 +526,24 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
   const flatAll = sections.filter((section) => section.children.filter(isPublicNode).length === 0);
 
   const flat = flatAll.filter((t) => matches(t.name));
-  const grouped = groupedAll
+  const groupedAll2 = groupedAll
     .map((section) => ({
       section,
       children: section.children.filter((c) => isPublicNode(c) && matches(c.name)),
     }))
     .filter(({ section, children }) => matches(section.name) || children.length > 0);
+  // Browsing shows a curated preview so the panel never scrolls; searching
+  // reveals every match. Each section already links to its full listing.
+  const browsing = q.length === 0;
+  const flatShown = browsing ? (groupedAll2.length > 2 ? [] : flat.slice(0, 4)) : flat;
+  const grouped = (browsing ? groupedAll2.slice(0, 3) : groupedAll2).map(
+    ({ section, children }) => ({
+      section,
+      children: browsing ? children.slice(0, 8) : children,
+    })
+  );
 
-  const featured = [...flatAll, ...groupedAll].slice(0, 5);
+  const featured = [...flatAll, ...groupedAll].slice(0, 4);
   const accent = accentForHub(hub.slug);
   const heroImage = HUB_NAV_IMAGES[hub.slug.toLowerCase()];
   const nothingMatches = q.length > 0 && flat.length === 0 && grouped.length === 0;
@@ -541,10 +551,10 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
   return (
     <div className="grid grid-cols-1 bg-white md:grid-cols-[26%_minmax(0,1fr)] lg:grid-cols-[27%_minmax(0,1fr)]">
       {/* ===== Editorial left rail ===== */}
-      <aside className="relative hidden self-start border-r border-black/[0.05] px-6 py-6 md:sticky md:top-0 md:block">
+      <aside className="relative hidden self-start border-r border-black/[0.05] px-6 py-5 md:sticky md:top-0 md:block">
         {heroImage ? (
           <div
-            className="relative mb-4 h-[128px] w-full overflow-hidden rounded-2xl"
+            className="relative mb-3 h-[88px] w-full overflow-hidden rounded-2xl"
             style={{ background: `linear-gradient(160deg, ${accent.tint}, #ffffff)` }}
           >
             <img
@@ -552,18 +562,18 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
               alt=""
               aria-hidden="true"
               loading="lazy"
-              className="absolute inset-0 m-auto h-[76px] w-[76px] object-contain drop-shadow-[0_10px_20px_rgba(15,23,42,0.14)]"
+              className="absolute inset-0 m-auto h-[56px] w-[56px] object-contain drop-shadow-[0_10px_20px_rgba(15,23,42,0.14)]"
             />
           </div>
         ) : (
           <div
-            className="mb-4 h-[128px] w-full rounded-2xl"
+            className="mb-3 h-[88px] w-full rounded-2xl"
             style={{ background: `linear-gradient(160deg, ${accent.tint}, #ffffff)` }}
             aria-hidden="true"
           />
         )}
 
-        <h4 className="text-[25px] font-extrabold leading-[1.05] tracking-[-0.035em] text-foreground">
+        <h4 className="text-[22px] font-extrabold leading-[1.05] tracking-[-0.03em] text-foreground">
           {cleanName(hub.name)}
         </h4>
 
@@ -581,7 +591,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
         </Link>
 
         {featured.length > 0 && (
-          <div className="mt-5">
+          <div className="mt-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/35">
               Popular
             </p>
@@ -591,7 +601,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
                   <Link
                     to={categoryHref(hub.slug, item.slug)}
                     onClick={onClose}
-                    className="block truncate rounded-md py-1 text-[12.5px] font-medium text-foreground/65 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="block truncate rounded-md py-0.5 text-[12.5px] font-medium text-foreground/65 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {cleanName(item.name)}
                   </Link>
@@ -603,8 +613,8 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
       </aside>
 
       {/* ===== Category catalog ===== */}
-      <div className="min-w-0 px-4 py-4 md:px-7 md:py-5">
-        <div className="sticky top-0 z-10 -mx-4 mb-3 bg-white/95 px-4 pb-3 backdrop-blur md:-mx-7 md:px-7">
+      <div className="min-w-0 px-4 py-3 md:px-7 md:py-4">
+        <div className="sticky top-0 z-10 -mx-4 mb-2 bg-white/95 px-4 pb-2 backdrop-blur md:-mx-7 md:px-7">
           <label htmlFor={`hub-search-${hub.slug}`} className="sr-only">
             Search {cleanName(hub.name)}
           </label>
@@ -625,7 +635,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
               placeholder={`Search in ${cleanName(hub.name)}...`}
               aria-label={`Search inside ${cleanName(hub.name)}`}
               autoComplete="off"
-              className="h-10 w-full rounded-xl border border-black/[0.06] bg-black/[0.025] pl-11 pr-3 text-[13.5px] font-medium text-foreground placeholder:text-foreground/40 transition-colors duration-200 focus:border-sage/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/15"
+              className="h-9 w-full rounded-xl border border-black/[0.06] bg-black/[0.025] pl-11 pr-3 text-[13.5px] font-medium text-foreground placeholder:text-foreground/40 transition-colors duration-200 focus:border-sage/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/15"
             />
           </div>
         </div>
@@ -636,15 +646,15 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
           </div>
         )}
 
-        {flat.length > 0 && (
+        {flatShown.length > 0 && (
           <div className="mb-4">
-            <TileGrid hub={hub} parentSlug={null} tiles={flat} onClose={onClose} />
+            <TileGrid hub={hub} parentSlug={null} tiles={flatShown} onClose={onClose} />
           </div>
         )}
 
         {grouped.map(({ section, children }, index) => (
-          <section key={section.slug} className={index === 0 && flat.length === 0 ? "" : "mt-4"}>
-            <div className="mb-1.5 flex items-baseline justify-between gap-4 border-b border-black/[0.05] pb-1.5">
+          <section key={section.slug} className={index === 0 && flatShown.length === 0 ? "" : "mt-2.5"}>
+            <div className="mb-1 flex items-baseline justify-between gap-4 border-b border-black/[0.05] pb-1">
               <h6 className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/45">
                 {cleanName(section.name)}
               </h6>
@@ -684,7 +694,7 @@ function TileGrid({
   const isShopByColor = hub.slug.toLowerCase() === "shop-by-color";
 
   return (
-    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-2 gap-y-0 md:grid-cols-3">
+    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-2 gap-y-0 md:grid-cols-3 lg:grid-cols-4">
       {publicTiles.map((tile) => {
         // Only a deliberately-mapped, semantically accurate icon renders.
         // Otherwise we fall back to a neutral text monogram.

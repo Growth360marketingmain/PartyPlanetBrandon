@@ -97,7 +97,7 @@
 .pp-shop-nav aside h4 { font-size: 22px; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; color: var(--nav-ink); }
 .pp-shop-nav aside p { font-size: 14px; font-weight: 400; line-height: 1.55; color: var(--nav-ink-muted); }
 .pp-shop-nav input[type="search"] {
-  height: 40px; background: #faf9fc; border-color: var(--nav-border);
+  height: 36px; background: #faf9fc; border-color: var(--nav-border);
   border-radius: var(--nav-radius-sm); font-size: 14px; font-weight: 400;
 }
 .pp-shop-nav input[type="search"]:focus { border-color: rgba(103, 87, 232, 0.4); background: #fff; box-shadow: none; }
@@ -105,7 +105,7 @@
 
 /* Menu items — no icon containers, icon + text move together */
 .pp-shop-nav a.group\/tile {
-  min-height: 44px; padding: 6px 12px; gap: 12px;
+  min-height: 34px; padding: 3px 10px; gap: 10px;
   border-radius: var(--nav-radius-sm);
   transition: background-color var(--nav-fast) ease, color var(--nav-fast) ease;
 }
