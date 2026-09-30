@@ -16,7 +16,6 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardList,
-  Search,
 } from "lucide-react";
 
 import { accentForHub, HUB_NAV_IMAGES, type HubAccent } from "@/lib/nav/hubIcons";
@@ -622,93 +621,6 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
         )}
       </div>
     </div>
-  );
-}
-
-function TileGrid({
-  hub,
-  parentSlug,
-  tiles,
-  onClose,
-}: {
-  hub: LiveWooNode;
-  parentSlug: string | null;
-  tiles: LiveWooNode[];
-  onClose: () => void;
-}) {
-  const publicTiles = tiles.filter(isPublicNode);
-
-  if (publicTiles.length === 0) return null;
-  const accent = accentForHub(hub.slug);
-  const isShopByColor = hub.slug.toLowerCase() === "shop-by-color";
-
-  return (
-    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-2 gap-y-0 md:grid-cols-3 lg:grid-cols-4">
-      {publicTiles.map((tile) => {
-        // Only a deliberately-mapped, semantically accurate icon renders.
-        // Otherwise we fall back to a neutral text monogram.
-        const Icon = categoryIcon(tile.slug);
-        const monogram = cleanName(tile.name).replace(/[^A-Za-z0-9]/g, "").charAt(0).toUpperCase();
-        const href = parentSlug
-          ? categoryHref(hub.slug, parentSlug, tile.slug)
-          : categoryHref(hub.slug, tile.slug);
-        const count = formatCount(tile.descendant_product_count);
-        const swatchBg = isShopByColor ? colorSwatchBackground(tile.slug) : null;
-
-        return (
-          <li key={tile.slug}>
-            <Link
-              to={href}
-              onClick={onClose}
-              style={{
-                ["--accent-tint" as any]: accent.tint,
-                ["--accent-ink" as any]: accent.ink,
-              }}
-              className="group/tile flex min-h-[42px] items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors duration-200 hover:bg-black/[0.028] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span
-                style={{ backgroundColor: accent.tint, color: accent.ink }}
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors duration-200 group-hover/tile:brightness-[0.97]"
-              >
-                {swatchBg ? (
-                  <span
-                    aria-hidden="true"
-                    className={`h-5 w-5 rounded-full shadow-sm ${isLightSwatch(tile.slug) ? "ring-1 ring-black/[0.12]" : ""}`}
-                    style={{
-                      background: swatchBg,
-                      boxShadow: isLightSwatch(tile.slug) ? "inset 0 0 0 1px rgba(0,0,0,0.08)" : "inset 0 1px 2px rgba(255,255,255,0.25)",
-                    }}
-                  />
-                ) : Icon ? (
-                  <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden="true" />
-                ) : (
-                  <span aria-hidden="true" className="text-[13px] font-semibold leading-none">
-                    {monogram || "•"}
-                  </span>
-                )}
-              </span>
-
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13.5px] font-semibold leading-tight tracking-[-0.005em] text-foreground/85 transition-colors duration-200 group-hover/tile:text-foreground">
-                  {cleanName(tile.name)}
-                </span>
-                {count && (
-                  <span className="block text-[10.5px] font-normal leading-tight text-foreground/35 tabular-nums">
-                    {count}
-                  </span>
-                )}
-              </span>
-
-              <ArrowRight
-                className="h-3.5 w-3.5 shrink-0 text-foreground/30 opacity-0 transition-all duration-200 group-hover/tile:translate-x-0.5 group-hover/tile:opacity-100"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 
