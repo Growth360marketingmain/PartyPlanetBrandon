@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
       'Content-Type': 'application/json',
       'x-sync-secret': secret,
     },
-    body: JSON.stringify({ source }),
+    body: JSON.stringify({ source, async: true }),
   });
   const text = await res.text();
   return new Response(text, {
