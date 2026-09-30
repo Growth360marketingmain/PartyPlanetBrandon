@@ -684,7 +684,7 @@ function TileGrid({
   const isShopByColor = hub.slug.toLowerCase() === "shop-by-color";
 
   return (
-    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-2 gap-y-0 md:grid-cols-3 xl:grid-cols-4">
+    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-2 gap-y-0 md:grid-cols-3">
       {publicTiles.map((tile) => {
         // Only a deliberately-mapped, semantically accurate icon renders.
         // Otherwise we fall back to a neutral text monogram.
