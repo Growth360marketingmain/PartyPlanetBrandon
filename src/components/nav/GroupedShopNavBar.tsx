@@ -543,7 +543,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
     })
   );
 
-  const featured = [...flatAll, ...groupedAll].slice(0, 5);
+  const featured = [...flatAll, ...groupedAll].slice(0, 4);
   const accent = accentForHub(hub.slug);
   const heroImage = HUB_NAV_IMAGES[hub.slug.toLowerCase()];
   const nothingMatches = q.length > 0 && flat.length === 0 && grouped.length === 0;
@@ -551,7 +551,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
   return (
     <div className="grid grid-cols-1 bg-white md:grid-cols-[26%_minmax(0,1fr)] lg:grid-cols-[27%_minmax(0,1fr)]">
       {/* ===== Editorial left rail ===== */}
-      <aside className="relative hidden self-start border-r border-black/[0.05] px-6 py-6 md:sticky md:top-0 md:block">
+      <aside className="relative hidden self-start border-r border-black/[0.05] px-6 py-5 md:sticky md:top-0 md:block">
         {heroImage ? (
           <div
             className="relative mb-3 h-[88px] w-full overflow-hidden rounded-2xl"
@@ -573,7 +573,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
           />
         )}
 
-        <h4 className="text-[25px] font-extrabold leading-[1.05] tracking-[-0.035em] text-foreground">
+        <h4 className="text-[22px] font-extrabold leading-[1.05] tracking-[-0.03em] text-foreground">
           {cleanName(hub.name)}
         </h4>
 
