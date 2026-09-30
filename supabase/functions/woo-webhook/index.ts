@@ -129,6 +129,98 @@ async function fetchVariations(productId: number): Promise<any[]> {
   return all;
 }
 
+// ---------------------------------------------------------------------------
+// Fast-path helpers
+// ---------------------------------------------------------------------------
+
+/** Run work after the response is returned, when the edge runtime allows it. */
+function runBackground(label: string, work: Promise<unknown>) {
+  const guarded = Promise.resolve(work).catch((e: unknown) =>
+    console.warn(`[woo-webhook] background ${label} failed:`, (e as Error).message)
+  );
+  // @ts-ignore - EdgeRuntime is provided by the Supabase edge runtime.
+  if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) {
+    // @ts-ignore
+    EdgeRuntime.waitUntil(guarded);
+  }
+  return guarded;
+}
+
+/**
+ * Woo product webhooks ship the whole product object. When the payload is
+ * complete we upsert straight from it instead of paying a round-trip back to
+ * WordPress, which is what made each delivery take 6-9s.
+ */
+function payloadIsCompleteProduct(p: any): boolean {
+  return Boolean(
+    p &&
+      typeof p.id === "number" &&
+      typeof p.name === "string" &&
+      typeof p.slug === "string" &&
+      typeof p.type === "string" &&
+      Array.isArray(p.categories),
+  );
+}
+
+/**
+ * Debounce repeat parent recomputes. Lightspeed pushes fire one webhook per
+ * variation, so a 5-size costume arrives as 6 deliveries within seconds and
+ * used to trigger 6 competing heavy writes on the same rows.
+ */
+const parentTouchedAt = new Map<number, number>();
+const PARENT_DEBOUNCE_MS = 20_000;
+
+function shouldRecomputeParent(parentId: number): boolean {
+  const now = Date.now();
+  const last = parentTouchedAt.get(parentId) ?? 0;
+  if (now - last < PARENT_DEBOUNCE_MS) return false;
+  parentTouchedAt.set(parentId, now);
+  if (parentTouchedAt.size > 500) {
+    for (const [id, ts] of parentTouchedAt) {
+      if (now - ts > PARENT_DEBOUNCE_MS) parentTouchedAt.delete(id);
+    }
+  }
+  return true;
+}
+
+/** Refresh the fast storefront snapshot for one product so shoppers see it now. */
+async function refreshSnapshot(supabase: any, wooId: number) {
+  const { error } = await supabase.rpc("refresh_storefront_products", { _woo_id: wooId });
+  if (error) console.warn(`[woo-webhook] snapshot refresh ${wooId} failed: ${error.message}`);
+}
+
+/** Map a single variation webhook payload to a product_variations row. */
+function mapVariationRow(v: any, parentId: number, idx = 0) {
+  const img = Array.isArray(v.image) ? v.image[0] : v.image;
+  return {
+    woo_variation_id: v.id,
+    woo_product_id: parentId,
+    sku: v.sku ?? null,
+    regular_price: num(v.regular_price),
+    sale_price: num(v.sale_price),
+    price: num(v.price),
+    on_sale: !!v.on_sale,
+    stock_status: v.stock_status ?? null,
+    stock_quantity: typeof v.stock_quantity === "number" ? v.stock_quantity : null,
+    manage_stock: !!v.manage_stock,
+    attributes: Array.isArray(v.attributes) ? v.attributes : [],
+    image_url: img?.src ?? null,
+    image_alt: img?.alt ?? null,
+    position: typeof v.menu_order === "number" ? v.menu_order : idx,
+    status: v.status ?? "publish",
+    date_modified: v.date_modified_gmt
+      ? new Date(`${v.date_modified_gmt}Z`).toISOString()
+      : (v.date_modified ? new Date(v.date_modified).toISOString() : null),
+    full_payload: v,
+  };
+}
+
+function payloadIsCompleteVariation(v: any): boolean {
+  return Boolean(
+    v && typeof v.id === "number" && (v.price !== undefined || v.stock_status !== undefined),
+  );
+}
+
 function deriveFromVariations(variations: any[]) {
   const prices: number[] = [];
   const regulars: number[] = [];
