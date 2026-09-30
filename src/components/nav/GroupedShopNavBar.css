@@ -105,7 +105,7 @@
 
 /* Menu items — no icon containers, icon + text move together */
 .pp-shop-nav a.group\/tile {
-  min-height: 38px; padding: 4px 10px; gap: 10px;
+  min-height: 36px; padding: 3px 10px; gap: 10px;
   border-radius: var(--nav-radius-sm);
   transition: background-color var(--nav-fast) ease, color var(--nav-fast) ease;
 }

@@ -536,7 +536,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
   // reveals every match. Each section already links to its full listing.
   const browsing = q.length === 0;
   const flatShown = browsing ? flat.slice(0, 8) : flat;
-  const grouped = (browsing ? groupedAll2.slice(0, 4) : groupedAll2).map(
+  const grouped = (browsing ? groupedAll2.slice(0, 3) : groupedAll2).map(
     ({ section, children }) => ({
       section,
       children: browsing ? children.slice(0, 8) : children,
@@ -654,7 +654,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
 
         {grouped.map(({ section, children }, index) => (
           <section key={section.slug} className={index === 0 && flat.length === 0 ? "" : "mt-3"}>
-            <div className="mb-1.5 flex items-baseline justify-between gap-4 border-b border-black/[0.05] pb-1.5">
+            <div className="mb-1 flex items-baseline justify-between gap-4 border-b border-black/[0.05] pb-1">
               <h6 className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/45">
                 {cleanName(section.name)}
               </h6>
