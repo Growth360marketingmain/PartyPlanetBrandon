@@ -535,7 +535,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
   // Browsing shows a curated preview so the panel never scrolls; searching
   // reveals every match. Each section already links to its full listing.
   const browsing = q.length === 0;
-  const flatShown = browsing ? flat.slice(0, 4) : flat;
+  const flatShown = browsing ? (groupedAll2.length > 2 ? [] : flat.slice(0, 4)) : flat;
   const grouped = (browsing ? groupedAll2.slice(0, 3) : groupedAll2).map(
     ({ section, children }) => ({
       section,
