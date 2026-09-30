@@ -22,10 +22,61 @@ import { accentForHub, HUB_NAV_IMAGES, type HubAccent } from "@/lib/nav/hubIcons
 import { categoryIcon } from "@/components/nav/icons/categoryIconRegistry";
 import { colorSwatchBackground, isLightSwatch } from "@/components/nav/icons/colorSwatch";
 import { decodeEntities } from "@/lib/woo/decodeEntities";
+import { supabase } from "@/integrations/supabase/client";
 import {
   useLiveWooCategories,
   type LiveWooNode,
 } from "@/lib/woo/useLiveWooCategories";
+
+type PreviewProduct = {
+  id: number;
+  slug: string;
+  name: string;
+  price: number;
+  salePrice: number | null;
+  image: string;
+};
+
+/** A few real, in-stock products from a category, for mega-menu previews. */
+function useCategoryPreviewProducts(categorySlug: string | null) {
+  const [products, setProducts] = useState<PreviewProduct[]>([]);
+
+  useEffect(() => {
+    if (!categorySlug) {
+      setProducts([]);
+      return;
+    }
+    let cancelled = false;
+    supabase
+      .from("v_storefront_products")
+      .select("woo_id, slug, name, price, sale_price, on_sale, main_image_url")
+      .contains("category_slugs", [categorySlug])
+      .neq("stock_status", "outofstock")
+      .not("main_image_url", "is", null)
+      .order("woo_id", { ascending: false })
+      .limit(4)
+      .then(({ data, error }) => {
+        if (cancelled || error || !data) return;
+        setProducts(
+          data
+            .filter((r) => r.main_image_url)
+            .map((r) => ({
+              id: r.woo_id,
+              slug: r.slug,
+              name: decodeEntities(r.name ?? ""),
+              price: Number(r.price ?? 0),
+              salePrice: r.on_sale && r.sale_price != null ? Number(r.sale_price) : null,
+              image: r.main_image_url as string,
+            })),
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [categorySlug]);
+
+  return products;
+}
 
 /**
  * Premium desktop shop navigation (Shopify-style persistent mega menu).
