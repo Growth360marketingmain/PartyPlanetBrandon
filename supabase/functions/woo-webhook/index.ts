@@ -383,7 +383,11 @@ Deno.serve(async (req) => {
     .single();
 
   const secrets = await getWebhookSecrets(supabase);
-  if (secrets.length > 0) {
+  if (secrets.length === 0) {
+    console.error("[woo-webhook] rejected: no webhook secret configured");
+    return json(503, { error: "Webhook secret not configured" });
+  }
+  {
     const sig = req.headers.get("x-wc-webhook-signature");
     // WooCommerce sends a signature-less "ping" POST when a webhook is
     // first saved (no topic header, tiny body like {"webhook_id":N}). Woo's

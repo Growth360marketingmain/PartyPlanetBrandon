@@ -147,9 +147,6 @@ Deno.serve(async (req) => {
     console.error("send-contact-email: owner alert failed after retry", {
       error: ownerRes.error,
       submissionId,
-      name,
-      email,
-      phone,
     });
     // The lead is durably stored, so only fail the request when we could not
     // both email the owner AND save the submission — otherwise the visitor

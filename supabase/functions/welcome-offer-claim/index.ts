@@ -184,7 +184,7 @@ Deno.serve(async (req) => {
           error: "This offer has already been used on that email.",
         });
       }
-      return json({ ok: true, code: existing.code, reused: true });
+      return json({ ok: false, reason: "already_claimed", error: "This offer was already sent for that email. Check your inbox for your code." });
     }
 
     // --- Past purchaser? -----------------------------------------------------
