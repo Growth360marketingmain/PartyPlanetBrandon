@@ -1,3 +1,4 @@
+import "./GroupedShopNavBar.css";
 import {
   memo,
   useCallback,
@@ -45,9 +46,9 @@ import {
 
 const OPEN_DELAY = 100;
 const CLOSE_DELAY = 150;
-const OPEN_MS = 200;
+const OPEN_MS = 280;
 const CLOSE_MS = 140;
-const SWAP_MS = 170;
+const SWAP_MS = 220;
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 const BRIDGE_PX = 10;
 const MAX_TOP_HUBS = 8;
@@ -294,7 +295,7 @@ export const GroupedShopNavBar = () => {
     <nav
       ref={navRef}
       aria-label="Shop categories"
-      className="relative hidden w-full items-center justify-center gap-3 bg-transparent px-0 py-1 font-sans lg:flex lg:flex-wrap"
+      className="pp-shop-nav relative hidden w-full items-center justify-center gap-3 bg-transparent px-0 py-1 font-sans lg:flex lg:flex-wrap"
       onMouseEnter={clearTimers}
       onMouseLeave={scheduleClose}
     >
@@ -309,7 +310,7 @@ export const GroupedShopNavBar = () => {
       />
 
       <ul
-        role="menubar"
+        
         aria-label="Shop categories"
         className="flex min-w-0 items-center justify-center gap-1 py-0.5 lg:flex-wrap lg:gap-1"
       >
@@ -460,13 +461,13 @@ const HubTrigger = memo(function HubTrigger({
       <button
         ref={setRef}
         type="button"
-        role="menuitem"
+        
         onMouseEnter={onMouseEnter}
         onFocus={onFocus}
         onKeyDown={onKeyDown}
         onClick={onClick}
         aria-expanded={isOpen}
-        aria-haspopup={hasChildren ? "menu" : undefined}
+        aria-haspopup={undefined}
         aria-controls={hasChildren ? panelId : undefined}
         aria-label={`Open ${decodedName} menu`}
         style={{
@@ -641,7 +642,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
         </h4>
 
         <p className="mt-1.5 max-w-[26ch] text-[12.5px] leading-[1.45] text-foreground/50">
-          Everything you need, organized so you can find it fast.
+          Thoughtful details. Unforgettable celebrations.
         </p>
 
         <Link
@@ -827,3 +828,4 @@ function TileGrid({
 }
 
 export default GroupedShopNavBar;
+
