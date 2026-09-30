@@ -646,9 +646,9 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
           </div>
         )}
 
-        {flat.length > 0 && (
+        {flatShown.length > 0 && (
           <div className="mb-4">
-            <TileGrid hub={hub} parentSlug={null} tiles={flat} onClose={onClose} />
+            <TileGrid hub={hub} parentSlug={null} tiles={flatShown} onClose={onClose} />
           </div>
         )}
 
