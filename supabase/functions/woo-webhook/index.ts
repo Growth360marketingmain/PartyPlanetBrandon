@@ -500,23 +500,17 @@ Deno.serve(async (req) => {
         }
 
         // Full parent reconciliation is debounced: one recompute per burst of
-        // variation webhooks for the same product.
-        if (shouldRecomputeParent(parent)) {
-          const reconcile = (async () => {
+        // variation webhooks for the same product, and it always runs after the
+        // webhook is acknowledged so WooCommerce is never left waiting.
+        if (await shouldRecomputeParent(supabase, parent)) {
+          runBackground(`parent ${parent}`, (async () => {
             const fresh = await wooReadJson<any>(`/products/${parent}`);
             const synced = await syncProductVariations(supabase, parent, null);
             await supabase.from("products")
               .upsert(mapProduct(fresh, synced.variations), { onConflict: "woo_id" });
             await refreshSnapshot(supabase, parent);
             await supabase.functions.invoke("product-classify", { body: { woo_id: parent } });
-          })();
-          if (isDeleted || !payloadIsCompleteVariation(payload)) {
-            await reconcile.catch((e: unknown) =>
-              console.warn(`[woo-webhook] parent ${parent} reconcile failed:`, (e as Error).message)
-            );
-          } else {
-            runBackground(`parent ${parent}`, reconcile);
-          }
+          })());
         }
       }
     } else if (topic.startsWith("product_category.") || topic.startsWith("category.")) {
