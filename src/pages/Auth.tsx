@@ -8,8 +8,14 @@ import { Label } from "@/components/ui/label";
 /** Returns a safe same-origin relative path from ?next=, or "/". */
 function safeNext(raw: string | null): string {
   if (!raw) return "/";
-  if (!raw.startsWith("/") || raw.startsWith("//")) return "/";
-  return raw;
+  if (!raw.startsWith("/") || raw.startsWith("//") || /[\\\s]/.test(raw)) return "/";
+  try {
+    const url = new URL(raw, window.location.origin);
+    if (url.origin !== window.location.origin) return "/";
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return "/";
+  }
 }
 
 export default function Auth() {
