@@ -405,7 +405,7 @@ export const GroupedShopNavBar = () => {
             {activeHub && (
               <div
                 key={`in-${activeHub.slug}`}
-                className="col-start-1 row-start-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:thin]"
+                className="col-start-1 row-start-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 style={{
                   maxHeight: availableHeight ?? undefined,
                   animation: reducedMotion ? undefined : `nav-layer-in ${SWAP_MS}ms ${EASE} both`,
@@ -684,7 +684,7 @@ function TileGrid({
   const isShopByColor = hub.slug.toLowerCase() === "shop-by-color";
 
   return (
-    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-2 gap-y-0 md:grid-cols-3">
+    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-2 gap-y-0 md:grid-cols-3 lg:grid-cols-4">
       {publicTiles.map((tile) => {
         // Only a deliberately-mapped, semantically accurate icon renders.
         // Otherwise we fall back to a neutral text monogram.
