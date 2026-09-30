@@ -22,6 +22,7 @@ import { accentForHub, HUB_NAV_IMAGES, type HubAccent } from "@/lib/nav/hubIcons
 import { categoryIcon } from "@/components/nav/icons/categoryIconRegistry";
 import { colorSwatchBackground, isLightSwatch } from "@/components/nav/icons/colorSwatch";
 import { decodeEntities } from "@/lib/woo/decodeEntities";
+import { proxifyImageUrl } from "@/lib/image-proxy";
 import { supabase } from "@/integrations/supabase/client";
 import {
   useLiveWooCategories,
@@ -650,7 +651,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
                   <li key={p.id}>
                     <Link to={`/product/${p.slug}`} onClick={onClose} className="pp-mega-product">
                       <span className="pp-mega-product-img">
-                        <img src={p.image} alt="" loading="lazy" />
+                        <img src={proxifyImageUrl(p.image) ?? p.image} alt="" loading="lazy" />
                       </span>
                       <span className="pp-mega-product-name">{p.name}</span>
                       <span className="pp-mega-product-price">
