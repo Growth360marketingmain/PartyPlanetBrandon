@@ -509,7 +509,7 @@ function NavCTA({
 
 function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void }) {
   const items = useMemo(() => hub.children.filter(isPublicNode), [hub]);
-  const MAX_ITEMS = 8;
+  const MAX_ITEMS = 12;
   const shown = items.slice(0, MAX_ITEMS);
   const [activeSlug, setActiveSlug] = useState<string | null>(shown[0]?.slug ?? null);
 
