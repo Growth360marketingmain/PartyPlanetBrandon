@@ -509,7 +509,7 @@ function NavCTA({
 
 function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void }) {
   const items = useMemo(() => hub.children.filter(isPublicNode), [hub]);
-  const MAX_ITEMS = 8;
+  const MAX_ITEMS = 12;
   const shown = items.slice(0, MAX_ITEMS);
   const [activeSlug, setActiveSlug] = useState<string | null>(shown[0]?.slug ?? null);
 
@@ -560,6 +560,9 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
                   )}
                 </span>
                 <span className="pp-mega-label">{cleanName(item.name)}</span>
+                {formatCount(item.descendant_product_count) && (
+                  <span className="pp-mega-count">{formatCount(item.descendant_product_count)}</span>
+                )}
                 <ChevronRight className="pp-mega-chevron" strokeWidth={1.75} aria-hidden="true" />
               </Link>
             </li>
@@ -578,6 +581,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
       <div className="pp-mega-detail">
         {active ? (
           <>
+            <p className="pp-mega-eyebrow">{cleanName(hub.name)}</p>
             <h3 className="pp-mega-title">{cleanName(active.name)}</h3>
             <p className="pp-mega-desc">
               {activeChildren.length > 0
