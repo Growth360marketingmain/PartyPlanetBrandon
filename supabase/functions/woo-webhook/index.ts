@@ -427,57 +427,51 @@ Deno.serve(async (req) => {
         await supabase.from("product_variations").delete().eq("woo_product_id", payload.id);
         await supabase.from("products").delete().eq("woo_id", payload.id);
       } else if (payload?.id) {
-        // Re-fetch full product via the Lovable Woo connector gateway.
-        const fresh = await wooReadJson<any>(`/products/${payload.id}`);
-        let variations: any[] = [];
-        if (fresh?.type === "variable") {
-          const synced = await syncProductVariations(supabase, fresh.id, null);
-          variations = synced.variations;
+        const wooId = Number(payload.id);
+        const complete = payloadIsCompleteProduct(payload);
+        // Fast path: the webhook body already carries the full product, so
+        // write it immediately and leave the slower work for the background.
+        const base = complete ? payload : await wooReadJson<any>(`/products/${wooId}`);
+        const needsVariations = base?.type === "variable";
+
+        if (complete) {
+          await supabase.from("products").upsert(mapProduct(base), { onConflict: "woo_id" });
+          await refreshSnapshot(supabase, wooId);
         }
-        await supabase
-          .from("products")
-          .upsert(mapProduct(fresh, variations), { onConflict: "woo_id" });
-        if (variations.length > 0) {
-          const { data: prodRow } = await supabase
-            .from("products").select("id").eq("woo_id", fresh.id).maybeSingle();
-          if (prodRow?.id) {
-            await supabase.from("product_variations")
-              .update({ product_id: prodRow.id })
-              .eq("woo_product_id", fresh.id);
+
+        const finish = (async () => {
+          let variations: any[] = [];
+          if (needsVariations) {
+            const synced = await syncProductVariations(supabase, wooId, null);
+            variations = synced.variations;
           }
-        }
-        // Auto-classify filter values for the newly synced product.
-        // Runs in background so the webhook 200s quickly.
-        // @ts-ignore
-        if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) {
-          // @ts-ignore
-          EdgeRuntime.waitUntil(
-            supabase.functions.invoke("product-classify", { body: { woo_id: fresh.id } })
-              .catch((e: unknown) => console.error("[woo-webhook] classify failed:", e)),
-          );
+          await supabase
+            .from("products")
+            .upsert(mapProduct(base, variations), { onConflict: "woo_id" });
+          if (variations.length > 0) {
+            const { data: prodRow } = await supabase
+              .from("products").select("id").eq("woo_id", wooId).maybeSingle();
+            if (prodRow?.id) {
+              await supabase.from("product_variations")
+                .update({ product_id: prodRow.id })
+                .eq("woo_product_id", wooId);
+            }
+          }
+          await refreshSnapshot(supabase, wooId);
+          await supabase.functions.invoke("product-classify", { body: { woo_id: wooId } });
+        })();
+
+        if (complete) {
+          runBackground(`product ${wooId}`, finish);
         } else {
-          supabase.functions.invoke("product-classify", { body: { woo_id: fresh.id } }).catch(() => {});
+          await finish.catch((e: unknown) =>
+            console.warn(`[woo-webhook] product ${wooId} finish failed:`, (e as Error).message)
+          );
         }
       }
       // Recomputing category counts is slow and not needed to acknowledge
-      // the webhook. Run it in the background so we return well within the
-      // edge function timeout (previously caused 502s on products with many
-      // variations).
-      // @ts-ignore - EdgeRuntime is provided by Supabase edge runtime.
-      if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) {
-        // @ts-ignore
-        EdgeRuntime.waitUntil(
-          supabase.rpc("recompute_category_counts").then(
-            () => {},
-            (e: unknown) => console.error("[woo-webhook] recompute failed:", e),
-          ),
-        );
-      } else {
-        supabase.rpc("recompute_category_counts").then(
-          () => {},
-          (e: unknown) => console.error("[woo-webhook] recompute failed:", e),
-        );
-      }
+      // the webhook, so it always runs in the background.
+      runBackground("recompute_category_counts", supabase.rpc("recompute_category_counts"));
       triggerParityCheck(`webhook:${topic}`);
     } else if (topic.startsWith("product_variation.") || topic.startsWith("variant.")) {
       const isDeleted = topic.endsWith(".deleted") || payload?.deleted;
@@ -492,18 +486,38 @@ Deno.serve(async (req) => {
         await supabase.from("product_variations").delete().eq("woo_variation_id", Number(payload.id));
       }
       if (parentId) {
-        const fresh = await wooReadJson<any>(`/products/${parentId}`);
-        const synced = await syncProductVariations(supabase, parentId, null);
-        await supabase.from("products").upsert(mapProduct(fresh, synced.variations), { onConflict: "woo_id" });
-        // Re-classify parent whenever a variation changes.
-        // @ts-ignore
-        if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) {
-          // @ts-ignore
-          EdgeRuntime.waitUntil(
-            supabase.functions.invoke("product-classify", { body: { woo_id: parentId } }).catch(() => {}),
-          );
-        } else {
-          supabase.functions.invoke("product-classify", { body: { woo_id: parentId } }).catch(() => {});
+        const parent = Number(parentId);
+        // Fast path: write the single changed variation straight from the
+        // webhook body so price/stock changes land in well under a second.
+        if (!isDeleted && payloadIsCompleteVariation(payload)) {
+          const { data: prodRow } = await supabase
+            .from("products").select("id").eq("woo_id", parent).maybeSingle();
+          const row = { ...mapVariationRow(payload, parent), product_id: prodRow?.id ?? null };
+          const { error: varErr } = await supabase
+            .from("product_variations")
+            .upsert(row, { onConflict: "woo_variation_id" });
+          if (varErr) console.warn(`[woo-webhook] variation upsert failed: ${varErr.message}`);
+          else await refreshSnapshot(supabase, parent);
+        }
+
+        // Full parent reconciliation is debounced: one recompute per burst of
+        // variation webhooks for the same product.
+        if (shouldRecomputeParent(parent)) {
+          const reconcile = (async () => {
+            const fresh = await wooReadJson<any>(`/products/${parent}`);
+            const synced = await syncProductVariations(supabase, parent, null);
+            await supabase.from("products")
+              .upsert(mapProduct(fresh, synced.variations), { onConflict: "woo_id" });
+            await refreshSnapshot(supabase, parent);
+            await supabase.functions.invoke("product-classify", { body: { woo_id: parent } });
+          })();
+          if (isDeleted || !payloadIsCompleteVariation(payload)) {
+            await reconcile.catch((e: unknown) =>
+              console.warn(`[woo-webhook] parent ${parent} reconcile failed:`, (e as Error).message)
+            );
+          } else {
+            runBackground(`parent ${parent}`, reconcile);
+          }
         }
       }
     } else if (topic.startsWith("product_category.") || topic.startsWith("category.")) {
