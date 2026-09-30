@@ -1,6 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
 import { wooJson } from "../_shared/woo.ts";
+import { verifyDeliveryQuote } from "../_shared/deliveryToken.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 type Line = {
@@ -245,7 +246,7 @@ Deno.serve(async (req) => {
     if (expectedCents > 0) {
       const wooCents = dollarsToCents(order.total);
       const diffCents = expectedCents - wooCents;
-      if (diffCents >= 1) {
+      adjust: if (diffCents >= 1) {
         // Explain, in the Woo order itself, exactly what this line covers so
         // staff never see an unexplained "Tax & fees adjustment".
         const bd = body.expectedBreakdown ?? {};
@@ -268,7 +269,7 @@ Deno.serve(async (req) => {
         const maxTaxGap = Math.ceil(wooSubtotalCents * 0.085);
         if (shipGap > 0 || taxGap > maxTaxGap || diffCents > taxGap + 2) {
           console.warn("[create-pending-order] rejected implausible checkout adjustment", { orderId: order.id, diffCents });
-          throw new Error("adjustment_rejected");
+          break adjust;
         }
         const remainder = diffCents - taxGap - shipGap;
         if (remainder >= 1) parts.push(`rounding $${(remainder / 100).toFixed(2)}`);
