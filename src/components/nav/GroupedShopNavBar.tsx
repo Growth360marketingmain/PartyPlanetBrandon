@@ -604,7 +604,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
 
       {/* ===== Category catalog ===== */}
       <div className="min-w-0 px-4 py-4 md:px-7 md:py-5">
-        <div className="sticky top-0 z-10 -mx-4 mb-3 bg-white/95 px-4 pb-3 backdrop-blur md:-mx-7 md:px-7">
+        <div className="sticky top-0 z-10 -mx-4 mb-2 bg-white/95 px-4 pb-2 backdrop-blur md:-mx-7 md:px-7">
           <label htmlFor={`hub-search-${hub.slug}`} className="sr-only">
             Search {cleanName(hub.name)}
           </label>
@@ -625,7 +625,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
               placeholder={`Search in ${cleanName(hub.name)}...`}
               aria-label={`Search inside ${cleanName(hub.name)}`}
               autoComplete="off"
-              className="h-10 w-full rounded-xl border border-black/[0.06] bg-black/[0.025] pl-11 pr-3 text-[13.5px] font-medium text-foreground placeholder:text-foreground/40 transition-colors duration-200 focus:border-sage/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/15"
+              className="h-9 w-full rounded-xl border border-black/[0.06] bg-black/[0.025] pl-11 pr-3 text-[13.5px] font-medium text-foreground placeholder:text-foreground/40 transition-colors duration-200 focus:border-sage/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/15"
             />
           </div>
         </div>
@@ -643,7 +643,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
         )}
 
         {grouped.map(({ section, children }, index) => (
-          <section key={section.slug} className={index === 0 && flat.length === 0 ? "" : "mt-4"}>
+          <section key={section.slug} className={index === 0 && flat.length === 0 ? "" : "mt-3"}>
             <div className="mb-1.5 flex items-baseline justify-between gap-4 border-b border-black/[0.05] pb-1.5">
               <h6 className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/45">
                 {cleanName(section.name)}
