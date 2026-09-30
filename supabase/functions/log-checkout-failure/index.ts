@@ -43,6 +43,12 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+    // Only accept reports tied to a real order in our system, so anonymous
+    // callers cannot fabricate failure records.
+    if (!(Number.isFinite(orderId) && orderId > 0)) return json({ ok: false }, 200);
+    const { data: known } = await sb.from("orders").select("woo_order_id").eq("woo_order_id", orderId).maybeSingle();
+    const { data: queued } = known ? { data: known } : await sb.from("woo_finalization_queue").select("order_id").eq("order_id", orderId).maybeSingle();
+    if (!known && !queued) return json({ ok: false }, 200);
     await sb.from("checkout_failure_log").insert({
       order_id: Number.isFinite(orderId) && orderId > 0 ? orderId : null,
       payment_intent_id: typeof body?.paymentIntentId === "string" && body.paymentIntentId.startsWith("pi_")
