@@ -3,9 +3,12 @@
 // off a fresh check without needing the vault-stored service role token
 // (which can go stale after a key rotation).
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { requireCronOrAdmin } from '../_shared/cronAuth.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  const denied = await requireCronOrAdmin(req, corsHeaders);
+  if (denied) return denied;
   let source = 'trigger';
   try {
     const body = await req.json().catch(() => ({}));
