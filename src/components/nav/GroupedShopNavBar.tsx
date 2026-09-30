@@ -46,11 +46,11 @@ import {
 
 const OPEN_DELAY = 100;
 const CLOSE_DELAY = 150;
-const OPEN_MS = 280;
-const CLOSE_MS = 140;
-const SWAP_MS = 220;
-const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
-const BRIDGE_PX = 10;
+const OPEN_MS = 200;
+const CLOSE_MS = 160;
+const SWAP_MS = 180;
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+const BRIDGE_PX = 14;
 const MAX_TOP_HUBS = 8;
 
 function usePrefersReducedMotion() {
@@ -295,7 +295,7 @@ export const GroupedShopNavBar = () => {
     <nav
       ref={navRef}
       aria-label="Shop categories"
-      className="pp-shop-nav relative hidden w-full items-center justify-center gap-3 bg-transparent px-0 py-1 font-sans lg:flex lg:flex-wrap"
+      className="pp-shop-nav relative hidden w-full items-center justify-center lg:flex"
       onMouseEnter={clearTimers}
       onMouseLeave={scheduleClose}
     >
@@ -306,13 +306,12 @@ export const GroupedShopNavBar = () => {
           opacity: isOpen ? 1 : 0,
           transition: reducedMotion ? "none" : `opacity ${isOpen ? OPEN_MS : CLOSE_MS}ms ${EASE}`,
         }}
-        className="pointer-events-none fixed inset-0 z-[9990] bg-foreground/[0.05]"
+        className="pointer-events-none fixed inset-0 z-[9990] bg-foreground/[0.04]"
       />
 
       <ul
-        
         aria-label="Shop categories"
-        className="flex min-w-0 items-center justify-center gap-1 py-0.5 lg:flex-wrap lg:gap-1"
+        className="pp-nav-list flex min-w-0 items-center justify-center"
       >
         {loading && hubs.length === 0 && <NavStatusItem label="Loading catalog..." />}
 
@@ -377,14 +376,15 @@ export const GroupedShopNavBar = () => {
             transform: reducedMotion
               ? "none"
               : isOpen
-                ? "translate3d(0,0,0)"
-                : "translate3d(0,-4px,0)",
+                ? "translate3d(0,0,0) scale(1)"
+                : "translate3d(0,-3px,0) scale(0.99)",
+            transformOrigin: "top center",
             visibility: isOpen ? "visible" : "hidden",
             transition,
             willChange: "opacity, transform, height",
             contain: "paint",
           }}
-          className="relative overflow-hidden rounded-b-2xl border-x border-b border-t border-black/[0.05] bg-white shadow-[0_18px_40px_-24px_rgba(15,23,42,0.22)]"
+          className="pp-nav-panel relative overflow-hidden"
         >
           {/* Stacked content layers: identical grid cell, so a swap never moves
               anything horizontally and the height transition is the only motion. */}
@@ -456,60 +456,24 @@ const HubTrigger = memo(function HubTrigger({
   const decodedName = cleanName(hub.name);
   const accent: HubAccent = accentForHub(hub.slug, index);
 
+  void accent;
   return (
-    <li className="flex shrink-0" role="none">
+    <li className="flex shrink-0">
       <button
         ref={setRef}
         type="button"
-        
         onMouseEnter={onMouseEnter}
         onFocus={onFocus}
         onKeyDown={onKeyDown}
         onClick={onClick}
         aria-expanded={isOpen}
-        aria-haspopup={undefined}
+        aria-haspopup={hasChildren ? "true" : undefined}
         aria-controls={hasChildren ? panelId : undefined}
-        aria-label={`Open ${decodedName} menu`}
-        style={{
-          // Colour-only transitions: no size or position change, so the row
-          // never reflows when the active item changes.
-          backgroundColor: isOpen ? "#ffffff" : "transparent",
-          boxShadow: isOpen
-            ? "inset 1px 0 0 rgba(15,23,42,0.05), inset -1px 0 0 rgba(15,23,42,0.05), inset 0 1px 0 rgba(15,23,42,0.05)"
-            : "none",
-          transition: "background-color 180ms ease-out, color 180ms ease-out, box-shadow 180ms ease-out",
-        }}
-        className={`group relative inline-flex h-10 items-center gap-1 whitespace-nowrap px-3 text-[13.5px] font-semibold tracking-[-0.005em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-          isOpen
-            ? "rounded-t-xl rounded-b-none text-foreground"
-            : "rounded-lg text-foreground/70 hover:bg-black/[0.035] hover:text-foreground"
-        }`}
+        data-open={isOpen}
+        className="pp-nav-trigger"
       >
         <span>{decodedName}</span>
-
-        {hasChildren && (
-          <ChevronDown
-            className="h-3 w-3 opacity-35"
-            strokeWidth={2}
-            aria-hidden="true"
-            style={{
-              transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
-              transition: `transform 180ms ${EASE}`,
-            }}
-          />
-        )}
-
-        {/* Active connector: sits on the shared seam between the trigger and
-            the mega-menu surface so the two read as one plane. */}
-        <span
-          aria-hidden="true"
-          style={{
-            backgroundColor: accent.ink,
-            transform: isOpen ? "scaleX(1)" : "scaleX(0)",
-            transition: `transform 200ms ${EASE}`,
-          }}
-          className="pointer-events-none absolute inset-x-2 bottom-[-1px] h-[2px] origin-center rounded-full"
-        />
+        {hasChildren && <ChevronDown aria-hidden="true" strokeWidth={1.75} />}
       </button>
     </li>
   );
@@ -517,66 +481,28 @@ const HubTrigger = memo(function HubTrigger({
 
 export function StudioLinks() {
   return (
-    <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
-      <StudioCta
-        to="/balloon-book"
-        label="Balloon Book"
-        Icon={BookOpen}
-        gradient="linear-gradient(135deg,#FF2E63 0%,#FF6B6B 100%)"
-        shadow="0_3px_12px_-2px_rgba(255,46,99,0.45)"
-        shadowHover="0_5px_16px_-2px_rgba(255,46,99,0.55)"
-      />
-      <StudioCta
-        to="/balloon-menu"
-        label="Balloon Menu"
-        Icon={ClipboardList}
-        gradient="linear-gradient(135deg,#6366F1 0%,#A855F7 100%)"
-        shadow="0_3px_12px_-2px_rgba(99,102,241,0.45)"
-        shadowHover="0_5px_16px_-2px_rgba(99,102,241,0.55)"
-      />
+    <div className="pp-nav-ctas hidden shrink-0 items-center lg:flex">
+      <NavCTA to="/balloon-book" label="Balloon Book" Icon={BookOpen} variant="secondary" />
+      <NavCTA to="/balloon-menu" label="Balloon Menu" Icon={ClipboardList} variant="primary" />
     </div>
   );
 }
 
-function StudioCta({
+function NavCTA({
   to,
   label,
   Icon,
-  gradient,
-  shadow,
-  shadowHover,
+  variant,
 }: {
   to: string;
   label: string;
   Icon: typeof BookOpen;
-  gradient: string;
-  shadow: string;
-  shadowHover: string;
+  variant: "primary" | "secondary";
 }) {
   return (
-    <Link
-      to={to}
-      aria-label={label}
-      style={{
-        backgroundImage: gradient,
-        boxShadow: `0 ${shadow.replace(/_/g, " ")}`,
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.boxShadow = `0 ${shadowHover.replace(/_/g, " ")}`;
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.boxShadow = `0 ${shadow.replace(/_/g, " ")}`;
-      }}
-      className="group relative inline-flex h-9 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-full pl-1 pr-3.5 text-[12.5px] font-bold tracking-[-0.005em] text-white transition-all duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-    >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-full [background-image:linear-gradient(to_top,transparent,rgba(255,255,255,0.08)_55%,rgba(255,255,255,0.18))]"
-      />
-      <span className="relative z-10 grid h-7 w-7 place-items-center rounded-full bg-white/95 shadow-sm transition-transform duration-200 group-hover:scale-105">
-        <Icon className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={2.5} style={{ color: gradient.match(/#[0-9A-F]{6}/i)?.[0] }} />
-      </span>
-      <span className="relative z-10">{label}</span>
+    <Link to={to} className="pp-nav-cta" data-variant={variant}>
+      <Icon aria-hidden="true" strokeWidth={1.75} />
+      <span>{label}</span>
     </Link>
   );
 }
