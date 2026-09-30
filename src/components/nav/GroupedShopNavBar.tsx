@@ -604,7 +604,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
                 style={{ background: `linear-gradient(150deg, ${accent.tint}, #ffffff 75%)` }}
                 aria-hidden="true"
               >
-                {heroImage && <img src={heroImage} alt="" loading="lazy" />}
+                {heroImage && <img src={heroImage} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
               </div>
             )}
 
