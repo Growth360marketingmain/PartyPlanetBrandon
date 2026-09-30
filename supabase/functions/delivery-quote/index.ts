@@ -1,6 +1,9 @@
 import "https://deno.land/std@0.224.0/dotenv/load.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { signDeliveryQuote } from "../_shared/deliveryToken.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 const STORE_ORIGIN = "939 Oakfield Dr, Brandon, FL 33511";
 const MAX_MILES = 85;
@@ -26,6 +29,30 @@ Deno.serve(async (req) => {
     const address = String(body?.address ?? "").trim();
     if (address.length < 5 || address.length > 300) {
       return json({ error: "Enter a valid delivery address" }, 400);
+    }
+    // Only Florida addresses (ZIP 32xxx–34xxx) can fall inside our 85-mile
+    // radius, so reject everything else before spending on a maps lookup.
+    const zipMatch = address.match(/,\s*FL\s+(3[234]\d{3})\s*$/i);
+    if (!zipMatch) {
+      return json({ deliverable: false, error: `Sorry — we only deliver within ${MAX_MILES} mi of our Brandon, FL store.` });
+    }
+    const addressKey = address.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const respond = async (routeExists: boolean, meters: number) => {
+      if (!routeExists || !meters) {
+        return json({ error: "We can't find that address. Please double-check it." }, 400);
+      }
+      const miles = meters / 1609.344;
+      const cents = priceForMiles(miles);
+      if (cents === null) {
+        return json({ deliverable: false, miles: Number(miles.toFixed(2)), error: `Sorry — that address is ${miles.toFixed(1)} mi away, beyond our ${MAX_MILES} mi delivery radius.` });
+      }
+      return json({ deliverable: true, miles: Number(miles.toFixed(2)), priceCents: cents, quoteToken: await signDeliveryQuote(cents), origin: STORE_ORIGIN });
+    };
+    const { data: cached } = await sb.from("delivery_quote_cache")
+      .select("distance_meters, route_exists, created_at").eq("address_key", addressKey).maybeSingle();
+    if (cached && Date.now() - new Date(cached.created_at).getTime() < CACHE_TTL_MS) {
+      return respond(cached.route_exists, cached.distance_meters ?? 0);
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -70,22 +97,18 @@ Deno.serve(async (req) => {
         body: rawText.slice(0, 500),
       });
       return json(
-        { error: "Could not calculate distance. Check the address.", detail: rawText.slice(0, 200) },
+        { error: "Could not calculate distance. Check the address." },
         400,
       );
     }
 
     const elem = data[0];
-    if (!elem || elem.condition !== "ROUTE_EXISTS" || !elem.distanceMeters) {
-      return json({ error: "We can't find that address. Please double-check it." }, 400);
-    }
-    const meters = elem.distanceMeters ?? 0;
-    const miles = meters / 1609.344;
-    const cents = priceForMiles(miles);
-    if (cents === null) {
-      return json({ deliverable: false, miles: Number(miles.toFixed(2)), error: `Sorry — that address is ${miles.toFixed(1)} mi away, beyond our ${MAX_MILES} mi delivery radius.` });
-    }
-    return json({ deliverable: true, miles: Number(miles.toFixed(2)), priceCents: cents, quoteToken: await signDeliveryQuote(cents), origin: STORE_ORIGIN });
+    const routeExists = !!elem && elem.condition === "ROUTE_EXISTS" && !!elem.distanceMeters;
+    const meters = routeExists ? Math.round(elem.distanceMeters) : 0;
+    await sb.from("delivery_quote_cache").upsert({
+      address_key: addressKey, distance_meters: meters, route_exists: routeExists, created_at: new Date().toISOString(),
+    });
+    return respond(routeExists, meters);
   } catch (err) {
     return json({ error: String(err?.message ?? err) }, 500);
   }

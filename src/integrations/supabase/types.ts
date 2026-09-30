@@ -648,6 +648,27 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_quote_cache: {
+        Row: {
+          address_key: string
+          created_at: string
+          distance_meters: number | null
+          route_exists: boolean
+        }
+        Insert: {
+          address_key: string
+          created_at?: string
+          distance_meters?: number | null
+          route_exists: boolean
+        }
+        Update: {
+          address_key?: string
+          created_at?: string
+          distance_meters?: number | null
+          route_exists?: boolean
+        }
+        Relationships: []
+      }
       email_send_log: {
         Row: {
           created_at: string
