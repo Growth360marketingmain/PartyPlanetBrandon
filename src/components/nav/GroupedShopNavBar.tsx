@@ -575,6 +575,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
   const isShopByColor = hub.slug.toLowerCase() === "shop-by-color";
   const activeChildren = active ? active.children.filter(isPublicNode).slice(0, 10) : [];
   const count = active ? formatCount(active.descendant_product_count) : null;
+  const previews = useCategoryPreviewProducts(active?.slug ?? null);
 
   return (
     <div className="pp-mega grid grid-cols-[minmax(260px,34%)_minmax(0,1fr)]">
@@ -643,7 +644,29 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
                 : `Everything you need in ${cleanName(active.name).toLowerCase()} to complete your celebration.`}
             </p>
 
-            {activeChildren.length > 0 ? (
+            {previews.length > 0 ? (
+              <ul className="pp-mega-products" role="list">
+                {previews.map((p) => (
+                  <li key={p.id}>
+                    <Link to={`/product/${p.slug}`} onClick={onClose} className="pp-mega-product">
+                      <span className="pp-mega-product-img">
+                        <img src={p.image} alt="" loading="lazy" />
+                      </span>
+                      <span className="pp-mega-product-name">{p.name}</span>
+                      <span className="pp-mega-product-price">
+                        {p.salePrice != null ? (
+                          <>
+                            <s>${p.price.toFixed(2)}</s> ${p.salePrice.toFixed(2)}
+                          </>
+                        ) : (
+                          `$${p.price.toFixed(2)}`
+                        )}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : activeChildren.length > 0 ? (
               <ul className="pp-mega-sub" role="list">
                 {activeChildren.map((c) => (
                   <li key={c.slug}>
