@@ -535,7 +535,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
   // Browsing shows a curated preview so the panel never scrolls; searching
   // reveals every match. Each section already links to its full listing.
   const browsing = q.length === 0;
-  const flatShown = browsing ? flat.slice(0, 8) : flat;
+  const flatShown = browsing ? flat.slice(0, 4) : flat;
   const grouped = (browsing ? groupedAll2.slice(0, 3) : groupedAll2).map(
     ({ section, children }) => ({
       section,
@@ -613,7 +613,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
       </aside>
 
       {/* ===== Category catalog ===== */}
-      <div className="min-w-0 px-4 py-4 md:px-7 md:py-5">
+      <div className="min-w-0 px-4 py-3 md:px-7 md:py-4">
         <div className="sticky top-0 z-10 -mx-4 mb-2 bg-white/95 px-4 pb-2 backdrop-blur md:-mx-7 md:px-7">
           <label htmlFor={`hub-search-${hub.slug}`} className="sr-only">
             Search {cleanName(hub.name)}
@@ -653,7 +653,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
         )}
 
         {grouped.map(({ section, children }, index) => (
-          <section key={section.slug} className={index === 0 && flat.length === 0 ? "" : "mt-3"}>
+          <section key={section.slug} className={index === 0 && flatShown.length === 0 ? "" : "mt-2.5"}>
             <div className="mb-1 flex items-baseline justify-between gap-4 border-b border-black/[0.05] pb-1">
               <h6 className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/45">
                 {cleanName(section.name)}
