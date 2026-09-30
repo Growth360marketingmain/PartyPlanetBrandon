@@ -3,6 +3,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
 import { wooFetch } from "../_shared/woo.ts";
+import { requireCronOrAdmin } from "../_shared/cronAuth.ts";
 
 // Background worker that drains the woo_finalization_queue. It is invoked
 // both by confirm-order-payment (immediately after Stripe succeeds) and by
@@ -422,6 +423,8 @@ async function drainQueue() {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  const denied = await requireCronOrAdmin(req, corsHeaders);
+  if (denied) return denied;
   try {
     const out = await drainQueue();
     return json({ ok: true, ...out });

@@ -1,10 +1,12 @@
 // One-shot trigger: internally calls woo-sync?kind=reconcile with the
-// server-side WOO_SYNC_SECRET header. Safe to invoke unauthenticated because
-// it only forwards to the guarded woo-sync endpoint and returns its response.
+// server-side WOO_SYNC_SECRET header. Restricted to admins and internal schedulers.
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { requireCronOrAdmin } from '../_shared/cronAuth.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  const denied = await requireCronOrAdmin(req, corsHeaders);
+  if (denied) return denied;
   const secret = Deno.env.get('WOO_SYNC_SECRET') ?? '';
   const inUrl = new URL(req.url);
   const kind = inUrl.searchParams.get('kind') || 'reconcile';

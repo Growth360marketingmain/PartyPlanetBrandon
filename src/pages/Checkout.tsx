@@ -268,6 +268,7 @@ type AppliedCoupon = {
 type DeliveryQuote = {
   miles: number;
   priceCents: number;
+  quoteToken?: string;
   addressKey: string;
 };
 
@@ -596,7 +597,7 @@ const Checkout = () => {
         setQuote(null);
         return;
       }
-      setQuote({ miles: data.miles, priceCents: data.priceCents, addressKey });
+      setQuote({ miles: data.miles, priceCents: data.priceCents, quoteToken: data.quoteToken, addressKey });
     } catch {
       setQuoteError("Could not calculate delivery. Please try again.");
       setQuote(null);
@@ -937,6 +938,7 @@ const Checkout = () => {
             delivery,
             couponCode: coupon?.code,
             deliveryFeeCents: isDelivery && quoteValid ? quote!.priceCents : 0,
+            deliveryQuoteToken: isDelivery && quoteValid ? quote!.quoteToken : undefined,
             shippingRate: isShip && selectedRate
               ? {
                   rateId: selectedRate.rateId,
