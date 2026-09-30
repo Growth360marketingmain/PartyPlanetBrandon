@@ -63,21 +63,26 @@ export type WooLite = {
   catalog_visibility: string;
   stock_status: string;
   categories: { id: number; slug: string }[];
+  type?: string;
+  price?: string;
+  regular_price?: string;
+  sale_price?: string;
+  variations?: number[];
 };
 
 /**
  * Pulls every Woo product (any status) as a lightweight object suitable for
  * diffing against the local mirror.
  */
-export async function fetchAllWooProducts(perPage = 100): Promise<WooLite[]> {
+export async function fetchAllWooProducts(perPage = 100, startPage = 1, endPage = 499): Promise<WooLite[]> {
   const out: WooLite[] = [];
   const seen = new Set<number>();
-  for (let page = 1; page < 500; page++) {
+  for (let page = startPage; page <= endPage; page++) {
     const qs = new URLSearchParams({
       per_page: String(perPage),
       page: String(page),
       status: "any",
-      _fields: "id,status,catalog_visibility,stock_status,categories",
+      _fields: "id,status,catalog_visibility,stock_status,categories,type,price,regular_price,sale_price,variations",
     });
     const { url, headers } = wooRequest("products", qs);
     const rows = await fetchPageWithRetry(url, headers, page);
