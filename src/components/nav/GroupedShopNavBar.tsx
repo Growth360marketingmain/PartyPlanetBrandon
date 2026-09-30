@@ -14,8 +14,8 @@ import {
   ArrowRight,
   BookOpen,
   ChevronDown,
+  ChevronRight,
   ClipboardList,
-  Search,
 } from "lucide-react";
 
 import { accentForHub, HUB_NAV_IMAGES, type HubAccent } from "@/lib/nav/hubIcons";
@@ -508,258 +508,119 @@ function NavCTA({
 }
 
 function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void }) {
-  const [query, setQuery] = useState("");
-  const searchRef = useRef<HTMLInputElement>(null);
+  const items = useMemo(() => hub.children.filter(isPublicNode), [hub]);
+  const MAX_ITEMS = 8;
+  const shown = items.slice(0, MAX_ITEMS);
+  const [activeSlug, setActiveSlug] = useState<string | null>(shown[0]?.slug ?? null);
 
   useEffect(() => {
-    setQuery("");
+    setActiveSlug(shown[0]?.slug ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hub.slug]);
 
-  const q = query.trim().toLowerCase();
-  const matches = (name: string) => !q || cleanName(name).toLowerCase().includes(q);
-
-  const sections = useMemo(() => {
-    return hub.children.filter(isPublicNode);
-  }, [hub]);
-
-  const groupedAll = sections.filter((section) => section.children.filter(isPublicNode).length > 0);
-  const flatAll = sections.filter((section) => section.children.filter(isPublicNode).length === 0);
-
-  const flat = flatAll.filter((t) => matches(t.name));
-  const groupedAll2 = groupedAll
-    .map((section) => ({
-      section,
-      children: section.children.filter((c) => isPublicNode(c) && matches(c.name)),
-    }))
-    .filter(({ section, children }) => matches(section.name) || children.length > 0);
-  // Browsing shows a curated preview so the panel never scrolls; searching
-  // reveals every match. Each section already links to its full listing.
-  const browsing = q.length === 0;
-  const flatShown = browsing ? (groupedAll2.length > 2 ? [] : flat.slice(0, 4)) : flat;
-  const grouped = (browsing ? groupedAll2.slice(0, 3) : groupedAll2).map(
-    ({ section, children }) => ({
-      section,
-      children: browsing ? children.slice(0, 8) : children,
-    })
-  );
-
-  const featured = [...flatAll, ...groupedAll].slice(0, 4);
+  const active = shown.find((i) => i.slug === activeSlug) ?? shown[0] ?? null;
   const accent = accentForHub(hub.slug);
   const heroImage = HUB_NAV_IMAGES[hub.slug.toLowerCase()];
-  const nothingMatches = q.length > 0 && flat.length === 0 && grouped.length === 0;
-
-  return (
-    <div className="grid grid-cols-1 bg-white md:grid-cols-[26%_minmax(0,1fr)] lg:grid-cols-[27%_minmax(0,1fr)]">
-      {/* ===== Editorial left rail ===== */}
-      <aside className="relative hidden self-start border-r border-black/[0.05] px-6 py-5 md:sticky md:top-0 md:block">
-        {heroImage ? (
-          <div
-            className="relative mb-3 h-[88px] w-full overflow-hidden rounded-2xl"
-            style={{ background: `linear-gradient(160deg, ${accent.tint}, #ffffff)` }}
-          >
-            <img
-              src={heroImage}
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              className="absolute inset-0 m-auto h-[56px] w-[56px] object-contain drop-shadow-[0_10px_20px_rgba(15,23,42,0.14)]"
-            />
-          </div>
-        ) : (
-          <div
-            className="mb-3 h-[88px] w-full rounded-2xl"
-            style={{ background: `linear-gradient(160deg, ${accent.tint}, #ffffff)` }}
-            aria-hidden="true"
-          />
-        )}
-
-        <h4 className="text-[22px] font-extrabold leading-[1.05] tracking-[-0.03em] text-foreground">
-          {cleanName(hub.name)}
-        </h4>
-
-        <p className="mt-1.5 max-w-[26ch] text-[12.5px] leading-[1.45] text-foreground/50">
-          Thoughtful details. Unforgettable celebrations.
-        </p>
-
-        <Link
-          to={categoryHref(hub.slug)}
-          onClick={onClose}
-          className="group mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-foreground transition-colors hover:text-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          Shop all {cleanName(hub.name)}
-          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />
-        </Link>
-
-        {featured.length > 0 && (
-          <div className="mt-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/35">
-              Popular
-            </p>
-            <ul className="mt-2 space-y-0">
-              {featured.map((item) => (
-                <li key={item.slug}>
-                  <Link
-                    to={categoryHref(hub.slug, item.slug)}
-                    onClick={onClose}
-                    className="block truncate rounded-md py-0.5 text-[12.5px] font-medium text-foreground/65 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {cleanName(item.name)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </aside>
-
-      {/* ===== Category catalog ===== */}
-      <div className="min-w-0 px-4 py-3 md:px-7 md:py-4">
-        <div className="sticky top-0 z-10 -mx-4 mb-2 bg-white/95 px-4 pb-2 backdrop-blur md:-mx-7 md:px-7">
-          <label htmlFor={`hub-search-${hub.slug}`} className="sr-only">
-            Search {cleanName(hub.name)}
-          </label>
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/35" strokeWidth={1.9} aria-hidden="true" />
-            <input
-              ref={searchRef}
-              id={`hub-search-${hub.slug}`}
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape" && query) {
-                  e.preventDefault();
-                  setQuery("");
-                }
-              }}
-              placeholder={`Search in ${cleanName(hub.name)}...`}
-              aria-label={`Search inside ${cleanName(hub.name)}`}
-              autoComplete="off"
-              className="h-9 w-full rounded-xl border border-black/[0.06] bg-black/[0.025] pl-11 pr-3 text-[13.5px] font-medium text-foreground placeholder:text-foreground/40 transition-colors duration-200 focus:border-sage/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sage/15"
-            />
-          </div>
-        </div>
-
-        {nothingMatches && (
-          <div className="rounded-xl border border-dashed border-black/[0.08] px-4 py-6 text-center text-[13px] font-medium text-foreground/60">
-            No matches for &ldquo;{query}&rdquo;.
-          </div>
-        )}
-
-        {flatShown.length > 0 && (
-          <div className="mb-4">
-            <TileGrid hub={hub} parentSlug={null} tiles={flatShown} onClose={onClose} />
-          </div>
-        )}
-
-        {grouped.map(({ section, children }, index) => (
-          <section key={section.slug} className={index === 0 && flatShown.length === 0 ? "" : "mt-2.5"}>
-            <div className="mb-1 flex items-baseline justify-between gap-4 border-b border-black/[0.05] pb-1">
-              <h6 className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/45">
-                {cleanName(section.name)}
-              </h6>
-              <Link
-                to={categoryHref(hub.slug, section.slug)}
-                onClick={onClose}
-                className="group inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-foreground/50 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                View all
-                <ArrowRight className="h-3 w-3 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />
-              </Link>
-            </div>
-
-            <TileGrid hub={hub} parentSlug={section.slug} tiles={children} onClose={onClose} />
-          </section>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function TileGrid({
-  hub,
-  parentSlug,
-  tiles,
-  onClose,
-}: {
-  hub: LiveWooNode;
-  parentSlug: string | null;
-  tiles: LiveWooNode[];
-  onClose: () => void;
-}) {
-  const publicTiles = tiles.filter(isPublicNode);
-
-  if (publicTiles.length === 0) return null;
-  const accent = accentForHub(hub.slug);
   const isShopByColor = hub.slug.toLowerCase() === "shop-by-color";
+  const activeChildren = active ? active.children.filter(isPublicNode).slice(0, 10) : [];
+  const count = active ? formatCount(active.descendant_product_count) : null;
 
   return (
-    <ul key={`${hub.slug}-${parentSlug ?? "_"}`} className="grid grid-cols-2 gap-x-2 gap-y-0 md:grid-cols-3 lg:grid-cols-4">
-      {publicTiles.map((tile) => {
-        // Only a deliberately-mapped, semantically accurate icon renders.
-        // Otherwise we fall back to a neutral text monogram.
-        const Icon = categoryIcon(tile.slug);
-        const monogram = cleanName(tile.name).replace(/[^A-Za-z0-9]/g, "").charAt(0).toUpperCase();
-        const href = parentSlug
-          ? categoryHref(hub.slug, parentSlug, tile.slug)
-          : categoryHref(hub.slug, tile.slug);
-        const count = formatCount(tile.descendant_product_count);
-        const swatchBg = isShopByColor ? colorSwatchBackground(tile.slug) : null;
-
-        return (
-          <li key={tile.slug}>
-            <Link
-              to={href}
-              onClick={onClose}
-              style={{
-                ["--accent-tint" as any]: accent.tint,
-                ["--accent-ink" as any]: accent.ink,
-              }}
-              className="group/tile flex min-h-[42px] items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors duration-200 hover:bg-black/[0.028] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span
-                style={{ backgroundColor: accent.tint, color: accent.ink }}
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors duration-200 group-hover/tile:brightness-[0.97]"
+    <div className="pp-mega grid grid-cols-[minmax(260px,34%)_minmax(0,1fr)]">
+      <ul className="pp-mega-list" role="list">
+        {shown.map((item) => {
+          const Icon = categoryIcon(item.slug);
+          const swatchBg = isShopByColor ? colorSwatchBackground(item.slug) : null;
+          const isActive = active?.slug === item.slug;
+          return (
+            <li key={item.slug}>
+              <Link
+                to={categoryHref(hub.slug, item.slug)}
+                onClick={onClose}
+                onMouseEnter={() => setActiveSlug(item.slug)}
+                onFocus={() => setActiveSlug(item.slug)}
+                data-active={isActive}
+                className="pp-mega-item"
               >
-                {swatchBg ? (
-                  <span
-                    aria-hidden="true"
-                    className={`h-5 w-5 rounded-full shadow-sm ${isLightSwatch(tile.slug) ? "ring-1 ring-black/[0.12]" : ""}`}
-                    style={{
-                      background: swatchBg,
-                      boxShadow: isLightSwatch(tile.slug) ? "inset 0 0 0 1px rgba(0,0,0,0.08)" : "inset 0 1px 2px rgba(255,255,255,0.25)",
-                    }}
-                  />
-                ) : Icon ? (
-                  <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden="true" />
-                ) : (
-                  <span aria-hidden="true" className="text-[13px] font-semibold leading-none">
-                    {monogram || "•"}
-                  </span>
-                )}
-              </span>
-
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13.5px] font-semibold leading-tight tracking-[-0.005em] text-foreground/85 transition-colors duration-200 group-hover/tile:text-foreground">
-                  {cleanName(tile.name)}
+                <span className="pp-mega-icon" aria-hidden="true">
+                  {swatchBg ? (
+                    <span
+                      className="h-5 w-5 rounded-full"
+                      style={{
+                        background: swatchBg,
+                        boxShadow: isLightSwatch(item.slug) ? "inset 0 0 0 1px rgba(0,0,0,0.12)" : undefined,
+                      }}
+                    />
+                  ) : Icon ? (
+                    <Icon strokeWidth={1.5} />
+                  ) : (
+                    <span className="text-[14px] font-semibold">
+                      {cleanName(item.name).replace(/[^A-Za-z0-9]/g, "").charAt(0).toUpperCase()}
+                    </span>
+                  )}
                 </span>
-                {count && (
-                  <span className="block text-[10.5px] font-normal leading-tight text-foreground/35 tabular-nums">
-                    {count}
-                  </span>
-                )}
-              </span>
-
-              <ArrowRight
-                className="h-3.5 w-3.5 shrink-0 text-foreground/30 opacity-0 transition-all duration-200 group-hover/tile:translate-x-0.5 group-hover/tile:opacity-100"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
+                <span className="pp-mega-label">{cleanName(item.name)}</span>
+                <ChevronRight className="pp-mega-chevron" strokeWidth={1.75} aria-hidden="true" />
+              </Link>
+            </li>
+          );
+        })}
+        {items.length > MAX_ITEMS && (
+          <li>
+            <Link to={categoryHref(hub.slug)} onClick={onClose} className="pp-mega-more">
+              View all {cleanName(hub.name)}
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
             </Link>
           </li>
-        );
-      })}
-    </ul>
+        )}
+      </ul>
+
+      <div className="pp-mega-detail">
+        {active ? (
+          <>
+            <h3 className="pp-mega-title">{cleanName(active.name)}</h3>
+            <p className="pp-mega-desc">
+              {activeChildren.length > 0
+                ? `${activeChildren
+                    .slice(0, 3)
+                    .map((c) => cleanName(c.name))
+                    .join(", ")} and more to complete your celebration.`
+                : `Everything you need in ${cleanName(active.name).toLowerCase()} to complete your celebration.`}
+            </p>
+
+            {activeChildren.length > 0 ? (
+              <ul className="pp-mega-sub" role="list">
+                {activeChildren.map((c) => (
+                  <li key={c.slug}>
+                    <Link to={categoryHref(hub.slug, active.slug, c.slug)} onClick={onClose}>
+                      {cleanName(c.name)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div
+                className="pp-mega-visual"
+                style={{ background: `linear-gradient(150deg, ${accent.tint}, #ffffff 75%)` }}
+                aria-hidden="true"
+              >
+                {heroImage && <img src={heroImage} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
+              </div>
+            )}
+
+            <Link to={categoryHref(hub.slug, active.slug)} onClick={onClose} className="pp-mega-cta">
+              Shop {cleanName(active.name)}
+              {count && <span className="opacity-60">· {count}</span>}
+              <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+            </Link>
+          </>
+        ) : (
+          <Link to={categoryHref(hub.slug)} onClick={onClose} className="pp-mega-cta">
+            Shop all {cleanName(hub.name)}
+          </Link>
+        )}
+      </div>
+    </div>
   );
 }
 

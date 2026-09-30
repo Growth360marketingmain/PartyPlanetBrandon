@@ -401,7 +401,7 @@ const Header = () => {
       </div>
 
       {/* Desktop shop navigation — single full-width bar, no inner pill */}
-      <div className="relative z-40 hidden overflow-visible border-t border-black/[0.05] bg-[hsl(var(--footer-surface))] lg:block">
+      <div className="relative z-40 hidden overflow-visible pp-shop-nav-shell lg:block">
         <div className="w-full px-4 py-2 md:px-6">
           <GroupedShopNavBar />
         </div>
