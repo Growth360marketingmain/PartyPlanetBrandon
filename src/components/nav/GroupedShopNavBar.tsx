@@ -578,6 +578,17 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
   const count = active ? formatCount(active.descendant_product_count) : null;
   const previews = useCategoryPreviewProducts(active?.slug ?? null);
 
+  // Warm the browser cache for preview photos as soon as a category is
+  // highlighted, so hovering down the list feels instant.
+  useEffect(() => {
+    for (const p of previews) {
+      const src = proxifyImageUrl(p.image) ?? p.image;
+      if (!src) continue;
+      const img = new Image();
+      img.src = src;
+    }
+  }, [previews]);
+
   return (
     <div className="pp-mega grid grid-cols-[minmax(260px,34%)_minmax(0,1fr)]">
       <ul className="pp-mega-list" role="list">
@@ -651,7 +662,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
                   <li key={p.id}>
                     <Link to={`/product/${p.slug}`} onClick={onClose} className="pp-mega-product">
                       <span className="pp-mega-product-img">
-                        <img src={proxifyImageUrl(p.image) ?? p.image} alt="" loading="lazy" />
+                        <img src={proxifyImageUrl(p.image) ?? p.image} alt="" loading="eager" decoding="async" />
                       </span>
                       <span className="pp-mega-product-name">{p.name}</span>
                       <span className="pp-mega-product-price">
