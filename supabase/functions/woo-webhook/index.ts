@@ -165,22 +165,21 @@ function payloadIsCompleteProduct(p: any): boolean {
 /**
  * Debounce repeat parent recomputes. Lightspeed pushes fire one webhook per
  * variation, so a 5-size costume arrives as 6 deliveries within seconds and
- * used to trigger 6 competing heavy writes on the same rows.
+ * used to trigger 6 competing heavy writes on the same rows. The claim lives
+ * in the database because each delivery usually gets a cold isolate.
  */
-const parentTouchedAt = new Map<number, number>();
-const PARENT_DEBOUNCE_MS = 20_000;
+const PARENT_DEBOUNCE_SECONDS = 20;
 
-function shouldRecomputeParent(parentId: number): boolean {
-  const now = Date.now();
-  const last = parentTouchedAt.get(parentId) ?? 0;
-  if (now - last < PARENT_DEBOUNCE_MS) return false;
-  parentTouchedAt.set(parentId, now);
-  if (parentTouchedAt.size > 500) {
-    for (const [id, ts] of parentTouchedAt) {
-      if (now - ts > PARENT_DEBOUNCE_MS) parentTouchedAt.delete(id);
-    }
+async function shouldRecomputeParent(supabase: any, parentId: number): Promise<boolean> {
+  const { data, error } = await supabase.rpc("claim_parent_recompute", {
+    _woo_id: parentId,
+    _window_seconds: PARENT_DEBOUNCE_SECONDS,
+  });
+  if (error) {
+    console.warn(`[woo-webhook] debounce claim failed: ${error.message}`);
+    return true;
   }
-  return true;
+  return data === true;
 }
 
 /** Refresh the fast storefront snapshot for one product so shoppers see it now. */
