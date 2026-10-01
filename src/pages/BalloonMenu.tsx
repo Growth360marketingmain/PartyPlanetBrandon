@@ -3,7 +3,7 @@ import { Phone, ZoomIn, Sparkles, MapPin, Truck } from "lucide-react";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import menuAsset from "@/assets/balloon-menu.png.asset.json";
+import menuAsset from "@/assets/balloon-menu-new.png.asset.json";
 
 const HOW_IT_WORKS = [
   {
