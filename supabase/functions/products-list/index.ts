@@ -265,13 +265,19 @@ Deno.serve(async (req) => {
   try {
     // Single-product lookup (PDP)
     if (slug) {
-      const { data, error } = await supabase
-        .from("v_storefront_products")
-        .select("*")
-        .eq("slug", slug)
-        .eq("status", "publish")
-        .in("catalog_visibility", ["visible", "catalog"])
-        .maybeSingle();
+      // Read the indexed snapshot first (fast); fall back to the heavy live
+      // view only when the snapshot has no row for this slug.
+      const lookup = (source: string) =>
+        supabase
+          .from(source)
+          .select("*")
+          .eq("slug", slug)
+          .eq("status", "publish")
+          .in("catalog_visibility", ["visible", "catalog"])
+          .limit(1)
+          .maybeSingle();
+      let { data, error } = await lookup(SNAPSHOT_TABLE);
+      if (error || !data) ({ data, error } = await lookup(LIVE_VIEW));
       if (error) throw error;
       // PDP is reachable for any published, in-stock product — even if it is
       // only in `uncategorized`. Browse listings hide uncategorized-only
