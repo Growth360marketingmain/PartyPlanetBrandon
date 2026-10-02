@@ -1,3 +1,4 @@
+import { isMylarBalloon } from "@/lib/woo";
 import { Plus, Anchor } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
@@ -61,6 +62,7 @@ export function InflationAccessoryUpsell({ excludeProductId }: { excludeProductI
       <div className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
         {products.map((product) => {
           const price = product.salePrice ?? product.price;
+          if (isMylarBalloon(product)) return null;
           return (
             <div
               key={product.id}
