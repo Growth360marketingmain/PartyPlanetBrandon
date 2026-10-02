@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS idx_sp_slug ON public.storefront_products (slug);
