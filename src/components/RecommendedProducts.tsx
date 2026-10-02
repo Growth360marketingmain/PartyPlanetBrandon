@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ShoppingBag, Layers, Phone } from "lucide-react";
 
-import { useCart } from "@/lib/woo";
+import { useCart, isMylarBalloon } from "@/lib/woo";
 import { useDbProducts } from "@/lib/woo/useDbProducts";
 import { isCallToOrder, CALL_TO_ORDER_PHONE_TEL } from "@/config/callToOrderProducts";
 import { isCustomizableBouquet } from "@/lib/bouquet-customizer";
@@ -31,7 +31,13 @@ function requiresProductChoice(product: {
   size_norm?: unknown;
   product_type?: string;
   is_virtual_group?: unknown;
+  name?: string;
 }): boolean {
+  if (isMylarBalloon({
+    name: product.name ?? "",
+    categorySlugs: product.category_slugs ?? [],
+    categoryNames: product.category_names ?? [],
+  })) return true;
   if (isCustomizableBouquet({
     slug: product.slug,
     category_slugs: product.category_slugs,
