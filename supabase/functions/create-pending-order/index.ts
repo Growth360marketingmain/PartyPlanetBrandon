@@ -3,6 +3,7 @@ import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
 import { wooJson } from "../_shared/woo.ts";
 import { verifyDeliveryQuote } from "../_shared/deliveryToken.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { inflationTier, INFLATION_FEES, INFLATION_TIER_LABEL, isInflatedChoice, isMylarProduct } from "../_shared/inflationFee.ts";
 
 type Line = {
   productId: string | number;
@@ -115,14 +116,37 @@ Deno.serve(async (req) => {
           if (p.manage_stock && typeof p.stock_quantity === "number" && p.stock_quantity < qty) {
             return { error: `Only ${p.stock_quantity} of "${p.name ?? "an item"}" available.`, status: 409 };
           }
+          // Mylar balloons must carry an inflation choice; inflated ones get a
+          // server-computed helium fee.
+          let parent = p;
+          if (line.variationId) {
+            try { parent = await wooJson<any>(`/products/${line.productId}`); } catch { parent = p; }
+          }
+          const slugs = (parent.categories ?? []).map((c: any) => String(c.slug ?? ""));
+          const names = (parent.categories ?? []).map((c: any) => String(c.name ?? ""));
+          const pname = String(parent.name ?? "");
+          if (isMylarProduct(slugs, names, pname)) {
+            const choice = (line.customizations ?? []).find((c) => /inflat/i.test(String(c?.key ?? c?.label ?? "")));
+            if (!choice || !String(choice.value ?? "").trim()) {
+              return { error: `Please choose Inflated or Non-inflated for "${pname}" before checkout.`, status: 400 };
+            }
+            if (isInflatedChoice(choice.value)) {
+              const sizeAttr = (p.attributes ?? []).find((a: any) => /size/i.test(String(a.name ?? "")));
+              const tier = inflationTier(sizeAttr?.option ?? null, pname, names);
+              return { fee: { name: `Helium inflation — ${pname} (${INFLATION_TIER_LABEL[tier]}) x${qty}`, total: INFLATION_FEES[tier] * qty } };
+            }
+          }
           return null;
         } catch (_e) {
           return { error: `Could not validate item ${id}.`, status: 502 };
         }
       }),
     );
-    const stockFail = stockChecks.find((r) => r !== null);
+    const stockFail = stockChecks.find((r: any) => r && r.error) as any;
     if (stockFail) return json({ error: stockFail.error }, stockFail.status);
+    const inflationFees = stockChecks
+      .filter((r: any) => r && r.fee)
+      .map((r: any) => ({ name: r.fee.name, total: r.fee.total.toFixed(2), tax_status: "taxable" }));
 
     const isPickup = body.fulfillment === "pickup";
     const ship = body.shipping;
@@ -227,6 +251,7 @@ Deno.serve(async (req) => {
           : {}),
       })),
       shipping_lines,
+      ...(inflationFees.length ? { fee_lines: inflationFees } : {}),
       coupon_lines: body.couponCode ? [{ code: body.couponCode }] : [],
       meta_data,
     };
