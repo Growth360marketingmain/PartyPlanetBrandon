@@ -131,8 +131,27 @@ Deno.serve(async (req) => {
               return { error: `Please choose Inflated or Non-inflated for "${pname}" before checkout.`, status: 400 };
             }
             if (isInflatedChoice(choice.value)) {
-              const sizeAttr = (p.attributes ?? []).find((a: any) => /size/i.test(String(a.name ?? "")));
-              const tier = inflationTier(sizeAttr?.option ?? null, pname, names);
+              // Match the PDP: variation size option first, else the product's
+              // stored size_norm[0] (same source the product page reads).
+              let sizeRaw: string | null = null;
+              if (line.variationId) {
+                const va = (p.attributes ?? []).find((a: any) => /size/i.test(String(a.name ?? "")));
+                sizeRaw = va?.option ? String(va.option) : null;
+              }
+              if (!sizeRaw) {
+                try {
+                  const sbr = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+                  const { data } = await sbr.from("products").select("size_norm").eq("woo_id", Number(line.productId)).maybeSingle();
+                  const sn = (data as any)?.size_norm;
+                  if (Array.isArray(sn) && sn[0]) sizeRaw = String(sn[0]);
+                } catch { /* fall back to name/category */ }
+              }
+              if (!sizeRaw) {
+                const pa = (parent.attributes ?? []).find((a: any) => /size/i.test(String(a.name ?? "")));
+                const opt = pa?.option ?? (Array.isArray(pa?.options) ? pa.options[0] : null);
+                sizeRaw = opt ? String(opt) : null;
+              }
+              const tier = inflationTier(sizeRaw, pname, names);
               return { fee: { name: `Helium inflation — ${pname} (${INFLATION_TIER_LABEL[tier]}) x${qty}`, total: INFLATION_FEES[tier] * qty } };
             }
           }
