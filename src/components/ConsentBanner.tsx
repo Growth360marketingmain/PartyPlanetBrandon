@@ -66,7 +66,7 @@ const ConsentBanner = () => {
     >
       <div className="flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-soft text-sage">
-          <Cookie className="h-4.5 w-4.5" />
+          <Cookie className="h-4 w-4" />
         </span>
         <div className="min-w-0">
           <h2 className="text-[14px] font-bold text-foreground">We use cookies</h2>
