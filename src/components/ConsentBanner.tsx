@@ -2,11 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Cookie } from "lucide-react";
 import {
-  canTrackAds,
   hasStoredChoice,
   isConsentRequiredRegion,
   recordConsentChoice,
-  updateConsent,
 } from "@/lib/ads-consent";
 
 /**
@@ -106,9 +104,5 @@ const ConsentBanner = () => {
     </div>
   );
 };
-
-// Keep the current permission applied whenever the banner decides.
-void canTrackAds;
-void updateConsent;
 
 export default ConsentBanner;
