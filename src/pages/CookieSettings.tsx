@@ -4,9 +4,10 @@ import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import { Link } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
+import { recordConsentChoice, updateConsent } from "@/lib/ads-consent";
 
 const STORAGE_KEY = "pp-cookie-prefs-v1";
-const LAST_UPDATED = "July 2, 2026";
+const LAST_UPDATED = "October 8, 2026";
 
 type Prefs = {
   essential: true; // always on
@@ -42,6 +43,7 @@ const CookieSettings = () => {
   const save = () => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+      updateConsent(prefs.marketing ? "granted" : "denied");
       toast({ title: "Preferences saved", description: "Your cookie choices have been updated." });
     } catch {
       toast({ title: "Couldn't save", description: "Please try again.", variant: "destructive" });
@@ -52,6 +54,7 @@ const CookieSettings = () => {
     const next: Prefs = { essential: true, analytics: true, marketing: true };
     setPrefs(next);
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    recordConsentChoice(true);
     toast({ title: "All cookies accepted" });
   };
 
@@ -59,6 +62,7 @@ const CookieSettings = () => {
     const next: Prefs = { essential: true, analytics: false, marketing: false };
     setPrefs(next);
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    recordConsentChoice(false);
     toast({ title: "Optional cookies rejected" });
   };
 
@@ -93,7 +97,7 @@ const CookieSettings = () => {
             />
             <CookieRow
               title="Marketing"
-              description="Used to show more relevant promotions and measure the effectiveness of our campaigns."
+              description="Lets Google Ads measure whether our promotions and campaigns lead to orders, so we can show more relevant offers. Google's privacy notice: business.safety.google/privacy."
               checked={prefs.marketing}
               onChange={(v) => update("marketing", v)}
             />

@@ -7,6 +7,7 @@ import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import EmptyState from "@/components/shop/EmptyState";
 import { readLastOrder, type StoredOrder } from "@/lib/woo/order-confirmation";
 import { useCart } from "@/lib/woo";
+import { sendPurchaseConversion } from "@/lib/ads-consent";
 import { supabase } from "@/integrations/supabase/client";
 
 const OrderConfirmation = () => {
@@ -58,6 +59,15 @@ const OrderConfirmation = () => {
       },
     }).catch((e) => console.error("[order-confirmation] payment sync kick failed", e));
   }, [wooOrderId, checkoutSessionId, paymentEnv]);
+
+  // Google Ads purchase conversion: reported with the order's real total and
+  // id, so Google de-duplicates reloads and knows what each order was worth.
+  useEffect(() => {
+    if (!order) return;
+    const txn = wooOrderId || order.reference || ref || "";
+    if (!txn) return;
+    void sendPurchaseConversion(order.total, txn);
+  }, [order, wooOrderId, ref]);
 
   const isPickup = order?.fulfillment === "pickup";
   const fulfillmentLine = useMemo(() => {

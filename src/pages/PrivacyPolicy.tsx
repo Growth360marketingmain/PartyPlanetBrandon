@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import { Link } from "react-router-dom";
 
-const LAST_UPDATED = "July 2, 2026";
+const LAST_UPDATED = "October 8, 2026";
 
 const PrivacyPolicy = () => {
   return (
@@ -67,6 +67,9 @@ const PrivacyPolicy = () => {
               <li><b>Shippo &amp; shipping carriers</b> — live shipping rates and label creation.</li>
               <li><b>Google Maps</b> — address lookup and delivery distance calculation.</li>
               <li><b>WooCommerce</b> — order and inventory management.</li>
+              <li><b>Google Ads</b> — advertising measurement: with your consent, Google receives
+                cookie and page-visit information to measure whether our ads lead to orders and to
+                improve them. See <a href="https://business.safety.google/privacy/" target="_blank" rel="noreferrer" className="underline">Google's advertising privacy notice</a>.</li>
               <li><b>Email &amp; hosting providers</b> — order notifications and site delivery.</li>
             </ul>
             <p className="mt-3">
@@ -77,7 +80,11 @@ const PrivacyPolicy = () => {
           <Section title="Cookies">
             <p>
               We use cookies to keep your cart working, remember your preferences, and measure how
-              the site is used. You can manage your preferences on our{" "}
+              the site is used. With your permission, advertising cookies from Google Ads also let
+              us measure whether our ads lead to orders (measurement and ad optimization) — and we
+              use that information to show more relevant promotions. Visitors in regions that
+              require consent see a cookie banner before any advertising measurement starts, and
+              everyone can change their choice at any time on our{" "}
               <Link to="/cookies" className="underline">Cookie Settings</Link> page or through your
               browser settings.
             </p>

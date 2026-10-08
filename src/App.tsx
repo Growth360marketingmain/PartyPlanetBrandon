@@ -13,6 +13,16 @@ import CartDrawer from "@/components/cart/CartDrawer";
 import MobileTabBar from "@/components/nav/MobileTabBar";
 import SkipLink from "@/components/a11y/SkipLink";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import ConsentBanner from "@/components/ConsentBanner";
+import { loadGoogleAds } from "@/lib/ads-consent";
+
+/** Loads the Google Ads tag once per page load (consent-aware). */
+const GoogleAdsTag = () => {
+  useEffect(() => {
+    void loadGoogleAds();
+  }, []);
+  return null;
+};
 
 
 import Index from "./pages/Index.tsx";
@@ -130,6 +140,8 @@ const App = () => (
         <BrowserRouter>
           <ScrollToTop />
           <SkipLink />
+          <GoogleAdsTag />
+          <ConsentBanner />
           <div id="main-content" tabIndex={-1} className="outline-none">
           <ErrorBoundary>
           <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>
