@@ -51,10 +51,14 @@ export function inflationTier(sizeRaw: string | null, name: string | null, categ
   return "standard";
 }
 
-/** True when the shopper chose "Inflated" (not "Non-inflated"). */
+/**
+ * True when the shopper chose "Inflated" (not "Non-inflated"/"Flat").
+ * Word boundaries matter: "inFLATed" contains "flat", which previously made
+ * every inflated choice look flat and dropped the helium fee.
+ */
 export function isInflatedChoice(value: unknown): boolean {
   const v = String(value ?? "");
-  return /inflated/i.test(v) && !/non-?inflated|uninflated|flat/i.test(v);
+  return /\binflated\b/i.test(v) && !/\bnon[-\s]?inflated\b|\buninflated\b|\bflat\b/i.test(v);
 }
 
 export function isMylarProduct(slugs: string[], names: string[], name: string): boolean {
