@@ -47,8 +47,10 @@ export const ProductImage = ({
   }, [src]);
 
   const resolvedSrc = proxifyImageUrl(src);
-  const fallbackSrc = useFallback ? imageFallbackUrl(src) : undefined;
-  const displaySrc = fallbackSrc ?? resolvedSrc;
+  // Computed unconditionally: handleError needs it on the very first error,
+  // before any fallback state exists.
+  const fallbackSrc = imageFallbackUrl(src);
+  const displaySrc = useFallback && fallbackSrc ? fallbackSrc : resolvedSrc;
   const hasSrc = !!displaySrc && !failed;
 
   const handleError = () => {
