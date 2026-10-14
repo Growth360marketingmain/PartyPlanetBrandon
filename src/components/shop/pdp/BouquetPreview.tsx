@@ -138,6 +138,12 @@ export default function BouquetPreview({
                   alt={productName}
                   loading="lazy"
                   decoding="async"
+                  onError={(e) => {
+                    const fallback = imageFallbackUrl(fallbackImage);
+                    if (fallback && e.currentTarget.src !== fallback) {
+                      e.currentTarget.src = fallback;
+                    }
+                  }}
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                 />
               ) : (
