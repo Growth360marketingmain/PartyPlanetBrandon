@@ -662,7 +662,19 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
                   <li key={p.id}>
                     <Link to={`/product/${p.slug}`} onClick={onClose} className="pp-mega-product">
                       <span className="pp-mega-product-img">
-                        <img src={proxifyImageUrl(p.image) ?? p.image} alt="" loading="eager" decoding="async" />
+                        <img
+                          src={proxifyImageUrl(p.image) ?? p.image}
+                          alt=""
+                          loading="eager"
+                          decoding="async"
+                          onError={(e) => {
+                            // Origin refused the browser request — retry via the WordPress.com CDN mirror.
+                            const fallback = imageFallbackUrl(p.image);
+                            if (fallback && e.currentTarget.src !== fallback) {
+                              e.currentTarget.src = fallback;
+                            }
+                          }}
+                        />
                       </span>
                       <span className="pp-mega-product-name">{p.name}</span>
                       <span className="pp-mega-product-price">
