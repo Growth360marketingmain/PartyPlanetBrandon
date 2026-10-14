@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Camera, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { proxifyImageUrl } from "@/lib/image-proxy";
+import { proxifyImageUrl, imageFallbackUrl } from "@/lib/image-proxy";
 
 type Props = {
   src?: string | null;
@@ -21,6 +21,10 @@ type Props = {
 /**
  * Renders a real product image, or a branded "Image coming soon" placeholder
  * when the source is missing/broken. Never references demo/placeholder assets.
+ *
+ * Images load directly from the store's media host. If the origin refuses the
+ * request (hotlink protection), we retry once via the free WordPress.com CDN
+ * mirror before showing the placeholder.
  */
 export const ProductImage = ({
   src,
@@ -35,8 +39,27 @@ export const ProductImage = ({
   size = "card",
 }: Props) => {
   const [failed, setFailed] = useState(false);
+  const [useFallback, setUseFallback] = useState(false);
+  // Reset retry state when the product (and its image) changes.
+  useEffect(() => {
+    setFailed(false);
+    setUseFallback(false);
+  }, [src]);
+
   const resolvedSrc = proxifyImageUrl(src);
-  const hasSrc = !!resolvedSrc && !failed;
+  // Computed unconditionally: handleError needs it on the very first error,
+  // before any fallback state exists.
+  const fallbackSrc = imageFallbackUrl(src);
+  const displaySrc = useFallback && fallbackSrc ? fallbackSrc : resolvedSrc;
+  const hasSrc = !!displaySrc && !failed;
+
+  const handleError = () => {
+    if (fallbackSrc && !useFallback) {
+      setUseFallback(true);
+    } else {
+      setFailed(true);
+    }
+  };
 
   if (!hasSrc) {
     const iconSize =
@@ -116,7 +139,7 @@ export const ProductImage = ({
 
   return (
     <img
-      src={resolvedSrc!}
+      src={displaySrc}
       alt={alt}
       loading={loading}
       fetchPriority={fetchPriority}
@@ -124,7 +147,7 @@ export const ProductImage = ({
       sizes={sizes}
       width={width}
       height={height}
-      onError={() => setFailed(true)}
+      onError={handleError}
       className={cn("h-full w-full object-contain", imgClassName)}
     />
   );

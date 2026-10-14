@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Wand2 } from "lucide-react";
 import { useDbProducts, dbRowToProduct, type Product } from "@/lib/woo";
-import { proxifyImageUrl } from "@/lib/image-proxy";
+import { proxifyImageUrl, imageFallbackUrl } from "@/lib/image-proxy";
 
 const STOP = new Set([
   "the","a","an","and","or","with","for","of","in","on","to","by",
@@ -133,6 +133,12 @@ export const SimilarProducts = ({ product, count = 3 }: Props) => {
                     loading="lazy"
                     decoding="async"
                     sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 45vw"
+                    onError={(e) => {
+                      const fallback = imageFallbackUrl(p.images[0]);
+                      if (fallback && e.currentTarget.src !== fallback) {
+                        e.currentTarget.src = fallback;
+                      }
+                    }}
                     className="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
                 </div>

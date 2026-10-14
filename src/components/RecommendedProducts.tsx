@@ -5,7 +5,7 @@ import { useCart, isMylarBalloon } from "@/lib/woo";
 import { useDbProducts } from "@/lib/woo/useDbProducts";
 import { isCallToOrder, CALL_TO_ORDER_PHONE_TEL } from "@/config/callToOrderProducts";
 import { isCustomizableBouquet } from "@/lib/bouquet-customizer";
-import { proxifyImageUrl } from "@/lib/image-proxy";
+import { proxifyImageUrl, imageFallbackUrl } from "@/lib/image-proxy";
 import { useHalloweenSeason } from "@/lib/season/halloween";
 import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
 
@@ -143,6 +143,12 @@ const RecommendedProducts = () => {
                         decoding="async"
                         width={1250}
                         height={1250}
+                        onError={(e) => {
+                          const fallback = imageFallbackUrl(image);
+                          if (fallback && e.currentTarget.src !== fallback) {
+                            e.currentTarget.src = fallback;
+                          }
+                        }}
                         className="absolute inset-0 h-full w-full object-contain p-6
                           transition-transform duration-500 ease-out group-hover:scale-[1.04]
                           motion-reduce:transition-none motion-reduce:group-hover:scale-100"

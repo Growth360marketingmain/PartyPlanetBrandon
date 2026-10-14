@@ -5,7 +5,7 @@ import { steppedLatexGroups } from "./SteppedBouquetBuilder";
 import type { BouquetTemplate } from "@/lib/bouquet-template";
 import BouquetTemplatePreview from "./BouquetTemplatePreview";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { proxifyImageUrl } from "@/lib/image-proxy";
+import { proxifyImageUrl, imageFallbackUrl } from "@/lib/image-proxy";
 
 /**
  * Hero preview + "Your picks" thumbnail rail.
@@ -90,7 +90,13 @@ export default function BouquetPreview({
                     alt={slot.item.name}
                     loading="lazy"
                     decoding="async"
-                  className="h-full w-full object-cover animate-in fade-in zoom-in-95 duration-200 motion-reduce:animate-none"
+                    onError={(e) => {
+                      const fallback = imageFallbackUrl(slot.item.image);
+                      if (fallback && e.currentTarget.src !== fallback) {
+                        e.currentTarget.src = fallback;
+                      }
+                    }}
+                    className="h-full w-full object-cover animate-in fade-in zoom-in-95 duration-200 motion-reduce:animate-none"
                   />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center text-foreground/35">
@@ -132,6 +138,12 @@ export default function BouquetPreview({
                   alt={productName}
                   loading="lazy"
                   decoding="async"
+                  onError={(e) => {
+                    const fallback = imageFallbackUrl(fallbackImage);
+                    if (fallback && e.currentTarget.src !== fallback) {
+                      e.currentTarget.src = fallback;
+                    }
+                  }}
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                 />
               ) : (
