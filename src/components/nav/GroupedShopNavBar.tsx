@@ -22,7 +22,7 @@ import { accentForHub, HUB_NAV_IMAGES, type HubAccent } from "@/lib/nav/hubIcons
 import { categoryIcon } from "@/components/nav/icons/categoryIconRegistry";
 import { colorSwatchBackground, isLightSwatch } from "@/components/nav/icons/colorSwatch";
 import { decodeEntities } from "@/lib/woo/decodeEntities";
-import { proxifyImageUrl } from "@/lib/image-proxy";
+import { proxifyImageUrl, imageFallbackUrl } from "@/lib/image-proxy";
 import { supabase } from "@/integrations/supabase/client";
 import {
   useLiveWooCategories,
