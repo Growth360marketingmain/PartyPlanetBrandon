@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Wand2 } from "lucide-react";
 import { useDbProducts, dbRowToProduct, type Product } from "@/lib/woo";
-import { proxifyImageUrl } from "@/lib/image-proxy";
+import { proxifyImageUrl, imageFallbackUrl } from "@/lib/image-proxy";
 
 const STOP = new Set([
   "the","a","an","and","or","with","for","of","in","on","to","by",
