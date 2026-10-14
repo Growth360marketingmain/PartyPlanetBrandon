@@ -5,7 +5,7 @@ import { steppedLatexGroups } from "./SteppedBouquetBuilder";
 import type { BouquetTemplate } from "@/lib/bouquet-template";
 import BouquetTemplatePreview from "./BouquetTemplatePreview";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { proxifyImageUrl } from "@/lib/image-proxy";
+import { proxifyImageUrl, imageFallbackUrl } from "@/lib/image-proxy";
 
 /**
  * Hero preview + "Your picks" thumbnail rail.
