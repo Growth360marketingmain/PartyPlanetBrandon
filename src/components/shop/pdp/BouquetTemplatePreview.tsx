@@ -3,22 +3,40 @@ import { useEffect, useRef } from "react";
 import type { BouquetTemplate, FilledSlot } from "@/lib/bouquet-template";
 import { assignSelectionToSlots } from "@/lib/bouquet-template";
 import type { SteppedSelection } from "./SteppedBouquetBuilder";
-import { proxifyImageUrl } from "@/lib/image-proxy";
+import { proxifyImageUrl, imageFallbackUrl } from "@/lib/image-proxy";
 
 // Cache loaded HTMLImageElements across renders.
 const imageCache = new Map<string, Promise<HTMLImageElement>>();
+/**
+ * Load a balloon asset directly from the store's media host, falling back to
+ * the free WordPress.com CDN mirror if the origin refuses the request. The
+ * canvas is draw-only (no pixel reads), so images load without CORS.
+ */
 function loadImage(src: string): Promise<HTMLImageElement> {
-  const resolved = proxifyImageUrl(src) ?? src;
-  let p = imageCache.get(resolved);
+  const direct = proxifyImageUrl(src) ?? src;
+  const candidates = Array.from(
+    new Set([direct, imageFallbackUrl(direct) ?? imageFallbackUrl(src)].filter(Boolean)),
+  );
+  const cacheKey = candidates[0];
+  let p = imageCache.get(cacheKey);
   if (p) return p;
-  p = new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = resolved;
-  });
-  imageCache.set(resolved, p);
+  p = (async () => {
+    let lastError: unknown;
+    for (const candidate of candidates) {
+      try {
+        return await new Promise<HTMLImageElement>((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = candidate;
+        });
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    throw lastError;
+  })();
+  imageCache.set(cacheKey, p);
   return p;
 }
 
