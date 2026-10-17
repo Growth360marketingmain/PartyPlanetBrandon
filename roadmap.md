@@ -7,3 +7,4 @@
 - [x] Align the product-page Halloween button beneath the quantity control and compact the mobile sticky version.
 - [x] Match the Halloween product button width to Buy it now and remove the idle total beneath it.
 - [x] Redesign the product purchase section so Add to cart and Buy it now flow together cleanly.
+- [ ] Verify storefront photos, product browsing/search, variants, cart, and checkout; fix observed failures.
