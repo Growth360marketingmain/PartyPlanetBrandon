@@ -1,3 +1,4 @@
+import { imageFallbackUrl } from "@/lib/image-proxy";
 import { Plus, Settings2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Product } from "@/lib/woo";
@@ -34,6 +35,9 @@ export const CartUpsell = ({ products, title = "Frequently added with your order
               >
                 <img
                   src={product.images[0]}
+ data-src={product.images[0]}
+ onError={(e) => { const el = e.currentTarget; const fb = imageFallbackUrl(el.dataset.src || ""); if (fb && el.src !== fb) el.src = fb; }}
+
                   alt={product.name}
                   loading="lazy"
                   decoding="async"
