@@ -1,3 +1,4 @@
+import { imageFallbackUrl } from "@/lib/image-proxy";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { z } from "zod";
@@ -1484,6 +1485,9 @@ const Checkout = () => {
                           <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-white ring-1 ring-header-border">
                             <img
                               src={i.image}
+ data-src={i.image}
+ onError={(e) => { const el = e.currentTarget; const fb = imageFallbackUrl(el.dataset.src || ""); if (fb && el.src !== fb) el.src = fb; }}
+
                               alt={i.name}
                               loading="lazy"
                               className="h-full w-full object-contain p-1.5"
