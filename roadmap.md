@@ -10,3 +10,4 @@
 - [ ] Restore and verify storefront products, photos, search, variants, cart, and checkout — blocked by Lovable Cloud startup/unreachable database; live shop returns product/category errors and database inspection is connection-refused. Requires Cloud recovery before end-to-end verification.
 - [x] Correct #19 Bouquet E delivery availability and verify delivery selection through checkout (real address quote and date/window selected; no booking or payment submitted).
 - [x] Enable scheduled delivery and pickup for all bouquets; all 22 locked presets and saved rules tested, and #15 Bouquet A verified with a real address quote and selected delivery date/window at checkout (no booking or payment submitted). Publish required to update the live site.
+- [ ] Fix ZIP eligibility and delivery quotes for all addresses within 75 driving miles; verify multiple real addresses and checkout totals.
