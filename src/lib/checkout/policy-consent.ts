@@ -8,7 +8,7 @@ export const POLICY_BULLETS = [
   "Custom, personalized, and made-to-order items are final sale.",
   "Costumes, wigs, masks, props, animatronics, fog machines, fog juice, and fake blood are final sale.",
   "All other items may be returned within 10 days of pickup, delivery, or receipt, unused and in original packaging.",
-  "Balloons are not eligible for local delivery — pickup or shipping only.",
+  "Assembled bouquets offer scheduled local delivery or pickup, not shipping. Loose balloons are not eligible for local delivery.",
 ] as const;
 
 /** The exact sentence the shopper agrees to. Recorded verbatim with each order. */
