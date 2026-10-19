@@ -1,5 +1,6 @@
 import { imageFallbackUrl } from "@/lib/image-proxy";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { quotedDeliveryFee } from "../../supabase/functions/_shared/deliveryRules";
 import { Link } from "react-router-dom";
 import { z } from "zod";
 import {
@@ -32,6 +33,7 @@ import {
 } from "@/lib/woo";
 import CartUpsell from "@/components/cart/CartUpsell";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { saveLastOrder } from "@/lib/woo/order-confirmation";
@@ -47,7 +49,6 @@ import { toast } from "@/hooks/use-toast";
 import { Calendar } from "@/components/ui/calendar";
 import { format, parseISO } from "date-fns";
 
-const DELIVERY_FEE = 12;
 const FORM_STORAGE_KEY = "pp-checkout-form-v1";
 const CHECKOUT_SETUP_TIMEOUT_MS = 10_000;
 
@@ -287,7 +288,7 @@ type Reservation = {
 
 const Checkout = () => {
   const { items, subtotal, count, updateQuantity, removeItem } = useCart();
-  const { method, setMethod, zip, deliveryEligible } = useFulfillment();
+  const { method, setMethod, zip } = useFulfillment();
   const upsells = useUpsellProducts(items, 6);
   const isPickup = method === "pickup";
   const isShip = method === "shipping";
@@ -351,6 +352,7 @@ const Checkout = () => {
   const [quote, setQuote] = useState<DeliveryQuote | null>(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
+  const quoteRequestId = useRef(0);
   const [slots, setSlots] = useState<DeliverySlot[]>(
     DELIVERY_WINDOWS.map((w) => ({ ...w, available: true })),
   );
@@ -368,7 +370,7 @@ const Checkout = () => {
   const [taxEstimate, setTaxEstimate] = useState(0);
 
   const addressKey = `${form.address1}|${form.address2}|${form.city}|${form.state}|${form.postcode}`;
-  const quoteValid = quote && quote.addressKey === addressKey;
+  const quoteValid = !!quote && quote.addressKey === addressKey;
   // Invalidate selected shipping rate if address changes
   useEffect(() => {
     if (isShip && shippingAddressKey && shippingAddressKey !== addressKey) {
@@ -415,10 +417,8 @@ const Checkout = () => {
   }, [subtotal]);
 
   const fee =
-    isDelivery && deliveryEligible
-      ? quoteValid
-        ? quote!.priceCents / 100
-        : DELIVERY_FEE
+    isDelivery
+      ? quotedDeliveryFee(quote, addressKey)
       : isShip && selectedRate
         ? selectedRate.amount
         : 0;
@@ -566,6 +566,10 @@ const Checkout = () => {
     /^[A-Za-z]{2}$/.test(form.state.trim()) &&
     /^\d{5}$/.test(form.postcode);
   useEffect(() => {
+    // Address changes invalidate any in-flight response before it can replace a newer quote.
+    quoteRequestId.current += 1;
+    setQuoteLoading(false);
+    setQuoteError(null);
     if (!canQuoteDelivery) return;
     if (quote && quote.addressKey === addressKey) return;
     const handle = window.setTimeout(() => {
@@ -576,20 +580,23 @@ const Checkout = () => {
   }, [canQuoteDelivery, addressKey]);
 
   const getQuote = async () => {
+    const requestId = ++quoteRequestId.current;
     setQuoteError(null);
     const street = form.address1.trim();
     if (!street || !form.city.trim() || !form.state.trim() || !/^\d{5}$/.test(form.postcode)) {
       setQuoteError("Fill in your address, city, state and ZIP first.");
       return;
     }
-    const fullAddress = `${street}${form.address2 ? ` ${form.address2}` : ""}, ${form.city}, ${form.state} ${form.postcode}`;
+    // Apartment/unit details do not affect driving mileage and can confuse routing.
+    const fullAddress = `${street}, ${form.city.trim()}, ${form.state.trim().toUpperCase()} ${form.postcode}`;
     setQuoteLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("delivery-quote", {
+      const { data, error } = await withCheckoutTimeout(supabase.functions.invoke("delivery-quote", {
         body: { address: fullAddress },
-      });
+      }), 15000);
+      if (requestId !== quoteRequestId.current) return;
       if (error || !data) {
-        setQuoteError("Could not calculate delivery. Please try again.");
+        setQuoteError(data?.error ?? "Could not calculate delivery. Check your address and retry below.");
         setQuote(null);
         return;
       }
@@ -598,12 +605,18 @@ const Checkout = () => {
         setQuote(null);
         return;
       }
+      if (!Number.isFinite(data.miles) || !Number.isFinite(data.priceCents) || !data.quoteToken) {
+        setQuoteError("Could not confirm the delivery price. Please retry below.");
+        setQuote(null);
+        return;
+      }
       setQuote({ miles: data.miles, priceCents: data.priceCents, quoteToken: data.quoteToken, addressKey });
     } catch {
+      if (requestId !== quoteRequestId.current) return;
       setQuoteError("Could not calculate delivery. Please try again.");
       setQuote(null);
     } finally {
-      setQuoteLoading(false);
+      if (requestId === quoteRequestId.current) setQuoteLoading(false);
     }
   };
 
@@ -938,8 +951,8 @@ const Checkout = () => {
             pickup,
             delivery,
             couponCode: coupon?.code,
-            deliveryFeeCents: isDelivery && quoteValid ? quote!.priceCents : 0,
-            deliveryQuoteToken: isDelivery && quoteValid ? quote!.quoteToken : undefined,
+            deliveryFeeCents: isDelivery && quoteValid ? quote?.priceCents : 0,
+            deliveryQuoteToken: isDelivery && quoteValid ? quote?.quoteToken : undefined,
             shippingRate: isShip && selectedRate
               ? {
                   rateId: selectedRate.rateId,
@@ -1341,14 +1354,14 @@ const Checkout = () => {
                       </div>
 
                       <div className="mt-4 rounded-md bg-sage-soft/40 p-3 ring-1 ring-sage/20">
-                        {quoteValid ? (
+                        {quoteValid && quote ? (
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
                               <p className="text-[12.5px] font-semibold text-foreground">Delivery quote</p>
                               <p className="text-[12px] text-foreground/70">
-                                {quote!.miles.toFixed(1)} mi from our Tampa store ·{" "}
+                                {quote.miles.toFixed(1)} driving mi from our Brandon store ·{" "}
                                 <span className="font-bold text-foreground">
-                                  ${(quote!.priceCents / 100).toFixed(2)} delivery fee
+                                  ${(quote.priceCents / 100).toFixed(2)} delivery fee
                                 </span>
                               </p>
                             </div>
@@ -1366,17 +1379,24 @@ const Checkout = () => {
                             <p className="text-[12.5px] text-foreground/70">
                               {quoteLoading
                                 ? "Calculating delivery price…"
-                                : canQuoteDelivery
+                                : quoteError
+                                  ? "Delivery price not yet confirmed."
+                                  : canQuoteDelivery
                                   ? "Calculating delivery price…"
                                   : "Enter your full address to see the delivery price."}
                             </p>
-                            {(quoteLoading || canQuoteDelivery) && (
+                            {(quoteLoading || (canQuoteDelivery && !quoteError)) && (
                               <Loader2 className="h-3.5 w-3.5 animate-spin text-foreground/60" />
                             )}
                           </div>
                         )}
                         {quoteError && (
-                          <p className="mt-2 text-[11.5px] font-medium text-badge-red">{quoteError}</p>
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                            <p role="alert" className="text-[11.5px] font-medium text-badge-red">{quoteError}</p>
+                            <Button type="button" variant="outline" size="sm" onClick={getQuote} disabled={quoteLoading || !canQuoteDelivery}>
+                              <Truck className="mr-1.5 h-3.5 w-3.5" /> Retry delivery quote
+                            </Button>
+                          </div>
                         )}
                       </div>
                     </section>
@@ -1620,7 +1640,7 @@ const Checkout = () => {
                     <div className="flex justify-between">
                       <dt className="text-foreground/70">{isPickup ? "Pickup" : isShip ? "Shipping" : "Delivery"}</dt>
                       <dd className="tabular-nums text-foreground/80">
-                        {isPickup ? "Free" : fee === 0 ? (isShip ? "—" : "Free") : `$${fee.toFixed(2)}`}
+                        {isPickup ? "Free" : isDelivery && !quoteValid ? (quoteLoading ? "Calculating…" : "Awaiting address quote") : fee === 0 ? "—" : `$${fee.toFixed(2)}`}
                       </dd>
                     </div>
                     <div className="flex justify-between">
