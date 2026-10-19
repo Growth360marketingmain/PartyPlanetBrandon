@@ -112,10 +112,8 @@ function rowToRule(row: any): BouquetRule {
     topper_pick_mode: row.topper_pick_mode === "sequential" ? "sequential" : "single",
     topper_pool_labels: Array.isArray(row.topper_pool_labels) ? row.topper_pool_labels.map(String) : [],
     bag_included: row.bag_included !== false && !!row.bag_woo_product_id,
-    fulfillment_modes: Array.isArray(row.fulfillment_modes) && row.fulfillment_modes.length
-      ? (row.fulfillment_modes as string[]).filter((m) => m === "pickup" || m === "delivery") as ("pickup" | "delivery")[]
-      : ["pickup", "delivery"],
-    require_local_only: row.require_local_only !== false,
+    fulfillment_modes: ["pickup", "delivery"],
+    require_local_only: true,
     topper_category_slugs: Array.isArray(row.topper_category_slugs) ? row.topper_category_slugs.map(String) : [],
     star_category_slugs: Array.isArray(row.star_category_slugs) ? row.star_category_slugs.map(String) : [],
     weight_category_slugs: Array.isArray(row.weight_category_slugs) ? row.weight_category_slugs.map(String) : [],
@@ -443,7 +441,7 @@ LOCKED_RULES[BIG_DAY_MYLAR_BOUQUET_RULE.woo_product_id] = BIG_DAY_MYLAR_BOUQUET_
  *   • Balloon weight required (1 pick)
  *   • Transport bag included automatically
  *   • Treatment step required: "No Treatment" or "Add Hi-Float Treatment"
- *   • Pickup only — no local delivery (follows the balloon-only rule)
+ *   • Scheduled local delivery or pickup; no shipping for assembled bouquets
  *
  * Only latex_count, woo_product_id, product_slug, id vary between rules.
  */
@@ -452,8 +450,6 @@ type LatexOnlyRuleSpec = {
   woo_product_id: number;
   product_slug: string;
   latex_count: number;
-  /** Explicit delivery exceptions for assembled bouquets, not loose latex balloons. */
-  fulfillment_modes?: ("pickup" | "delivery")[];
   /** Defaults to 1. #24 Big Day Latex Bundle requires 2 weights. */
   weight_count?: number;
   /**
@@ -515,8 +511,7 @@ function makeLatexOnlyBouquetRule(spec: LatexOnlyRuleSpec): BouquetRule {
     topper_pick_mode: "single",
     topper_pool_labels: [],
     bag_included: true,
-    // Keep pickup-only unless delivery is explicitly enabled for this bouquet.
-    fulfillment_modes: spec.fulfillment_modes ?? ["pickup"],
+    fulfillment_modes: ["pickup", "delivery"],
     require_local_only: true,
     topper_category_slugs: [],
     star_category_slugs: [],
@@ -535,7 +530,7 @@ const LATEX_ONLY_BOUQUET_SPECS: LatexOnlyRuleSpec[] = [
   { id: "latex-only-16-floor-d",   woo_product_id: 67439, product_slug: "16-floor-bouquet-d",                    latex_count: 4  },
   { id: "latex-only-17-table-c",   woo_product_id: 67443, product_slug: "17-table-bouquet-c",                    latex_count: 5  },
   { id: "latex-only-18-table-a",   woo_product_id: 67441, product_slug: "18-table-bouquet-a",                    latex_count: 6  },
-  { id: "latex-only-19-floor-c",   woo_product_id: 67433, product_slug: "19-floor-bouquet-c",                    latex_count: 7, fulfillment_modes: ["pickup", "delivery"] },
+  { id: "latex-only-19-floor-c",   woo_product_id: 67433, product_slug: "19-floor-bouquet-c",                    latex_count: 7 },
   { id: "latex-only-20-floor-a",   woo_product_id: 67437, product_slug: "20-floor-bouquet-a",                    latex_count: 10 },
   { id: "latex-only-21-floor-b",   woo_product_id: 67435, product_slug: "21-floor-bouquet-b",                    latex_count: 11 },
   { id: "latex-only-22-dozen",     woo_product_id: 66051, product_slug: "22-standard-dozen-latex-balloon-deal",  latex_count: 12 },
