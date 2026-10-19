@@ -452,6 +452,8 @@ type LatexOnlyRuleSpec = {
   woo_product_id: number;
   product_slug: string;
   latex_count: number;
+  /** Explicit delivery exceptions for assembled bouquets, not loose latex balloons. */
+  fulfillment_modes?: ("pickup" | "delivery")[];
   /** Defaults to 1. #24 Big Day Latex Bundle requires 2 weights. */
   weight_count?: number;
   /**
@@ -513,8 +515,8 @@ function makeLatexOnlyBouquetRule(spec: LatexOnlyRuleSpec): BouquetRule {
     topper_pick_mode: "single",
     topper_pool_labels: [],
     bag_included: true,
-    // Latex balloon bouquets are pickup-only per store policy (no local delivery).
-    fulfillment_modes: ["pickup"],
+    // Keep pickup-only unless delivery is explicitly enabled for this bouquet.
+    fulfillment_modes: spec.fulfillment_modes ?? ["pickup"],
     require_local_only: true,
     topper_category_slugs: [],
     star_category_slugs: [],
@@ -533,7 +535,7 @@ const LATEX_ONLY_BOUQUET_SPECS: LatexOnlyRuleSpec[] = [
   { id: "latex-only-16-floor-d",   woo_product_id: 67439, product_slug: "16-floor-bouquet-d",                    latex_count: 4  },
   { id: "latex-only-17-table-c",   woo_product_id: 67443, product_slug: "17-table-bouquet-c",                    latex_count: 5  },
   { id: "latex-only-18-table-a",   woo_product_id: 67441, product_slug: "18-table-bouquet-a",                    latex_count: 6  },
-  { id: "latex-only-19-floor-c",   woo_product_id: 67433, product_slug: "19-floor-bouquet-c",                    latex_count: 7  },
+  { id: "latex-only-19-floor-c",   woo_product_id: 67433, product_slug: "19-floor-bouquet-c",                    latex_count: 7, fulfillment_modes: ["pickup", "delivery"] },
   { id: "latex-only-20-floor-a",   woo_product_id: 67437, product_slug: "20-floor-bouquet-a",                    latex_count: 10 },
   { id: "latex-only-21-floor-b",   woo_product_id: 67435, product_slug: "21-floor-bouquet-b",                    latex_count: 11 },
   { id: "latex-only-22-dozen",     woo_product_id: 66051, product_slug: "22-standard-dozen-latex-balloon-deal",  latex_count: 12 },
