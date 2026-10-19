@@ -1,0 +1,23 @@
+export const STORE_ORIGIN = "939 Oakfield Dr, Brandon, FL 33511";
+export const MAX_DELIVERY_MILES = 75;
+
+// A ZIP is only an input check, never proof of distance or deliverability.
+export function isDeliveryZip(zip: string): boolean {
+  return /^\d{5}$/.test(zip.trim());
+}
+
+export function priceForMiles(miles: number): number | null {
+  if (!Number.isFinite(miles) || miles < 0 || miles > MAX_DELIVERY_MILES) return null;
+  if (miles <= 5) return 4000;
+  if (miles <= 10) return 5000;
+  if (miles <= 15) return 6000;
+  if (miles <= 20) return 7000;
+  if (miles <= 25) return 7500;
+  if (miles <= 35) return 8500;
+  if (miles <= 45) return 10000;
+  return 12500;
+}
+
+export function quotedDeliveryFee(quote: { addressKey: string; priceCents: number } | null, addressKey: string): number {
+  return quote?.addressKey === addressKey ? quote.priceCents / 100 : 0;
+}

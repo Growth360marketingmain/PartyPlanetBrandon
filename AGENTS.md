@@ -4,3 +4,4 @@
 - Woo webhooks ingest the delivered payload directly and defer variation/category reconciliation to background work, so store edits reach the storefront in well under a second.
 - Desktop shop nav styling lives in GroupedShopNavBar.css as scoped tokens (.pp-shop-nav vars); keep the TSX markup class-based so restyles stay in one file.
 - Normalize saved bouquet rules and all locked bouquet factories to local fulfillment modes; shared normalization prevents stale per-product settings from hiding bouquet delivery or allowing shipping.
+- Delivery ZIP checks validate input only; shared delivery rules and full-address driving quotes determine eligibility and prices, never ZIP prefixes or placeholder fees.

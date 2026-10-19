@@ -2,10 +2,10 @@ import { useEffect } from "react";
 import { Truck, Store, CheckCircle2, AlertCircle, Wind } from "lucide-react";
 import { useCart, useFulfillment } from "@/lib/woo";
 
-const PICKUP_ADDRESS = "Party Planet — Tampa, FL";
+const PICKUP_ADDRESS = "939 Oakfield Dr, Brandon, FL 33511";
 
 /** Delivery vs pickup picker with ZIP-based eligibility check. */
-const FulfillmentPicker = ({ deliveryFee }: { deliveryFee: number }) => {
+const FulfillmentPicker = () => {
   const { method, setMethod, zip, setZip, deliveryEligible } = useFulfillment();
   const { items } = useCart();
   const hasInflatedMylar = items.some((i) =>
@@ -96,12 +96,12 @@ const FulfillmentPicker = ({ deliveryFee }: { deliveryFee: number }) => {
               {deliveryEligible ? (
                 <>
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  We deliver to {zip} — flat ${deliveryFee.toFixed(2)} fee
+                  ZIP {zip} entered — exact rate and 75-mile eligibility confirmed using your address at checkout.
                 </>
               ) : (
                 <>
                   <AlertCircle className="h-3.5 w-3.5" />
-                  We don't deliver to {zip} yet — choose pickup
+                  Enter a valid 5-digit ZIP.
                 </>
               )}
             </p>
