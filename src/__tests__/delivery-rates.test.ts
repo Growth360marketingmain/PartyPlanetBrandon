@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { isDeliveryZip, priceForMiles, quotedDeliveryFee, STORE_ORIGIN } from "../../supabase/functions/_shared/deliveryRules";
 
 describe("Delivery eligibility and accurate rates", () => {
+  it("accepts every five-digit ZIP without any prefix exclusions", () => {
+    for (let value = 0; value <= 99999; value++) {
+      expect(isDeliveryZip(String(value).padStart(5, "0"))).toBe(true);
+    }
+  });
   it.each(["33609", "33602", "33511", "33701", "33801", "34236", "34601"])("allows ZIP %s to reach the address quote", zip => {
     expect(isDeliveryZip(zip)).toBe(true);
   });
