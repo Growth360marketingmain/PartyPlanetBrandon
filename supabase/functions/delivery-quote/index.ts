@@ -14,12 +14,8 @@ Deno.serve(async (req) => {
     if (address.length < 5 || address.length > 300) {
       return json({ error: "Enter a valid delivery address" }, 400);
     }
-    // Only Florida addresses (ZIP 32xxx–34xxx) can fall inside our 75-mile
-    // radius, so reject everything else before spending on a maps lookup.
-    const zipMatch = address.match(/(?:,\s*|\s)(?:FL|Florida)\s+(3[234]\d{3})(?:-\d{4})?\s*$/i);
-    if (!zipMatch) {
-      return json({ deliverable: false, error: `Sorry — we only deliver within ${MAX_MILES} mi of our Brandon, FL store.` });
-    }
+    // Never exclude ZIPs or states here. The actual driving route alone
+    // determines whether a valid address is within the delivery radius.
     const addressKey = address.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     const backendUrl = Deno.env.get("SUPABASE_URL");
     const backendKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
