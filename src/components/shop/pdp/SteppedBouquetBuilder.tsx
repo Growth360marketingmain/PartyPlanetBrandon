@@ -1019,7 +1019,7 @@ function FulfillmentStep({
               {method === "delivery" && <Check className="ml-auto h-3.5 w-3.5" strokeWidth={2.5} />}
             </span>
             <span className={"text-[11px] " + (method === "delivery" ? "text-background/75" : "text-foreground/70")}>
-              Tampa Bay area · flat fee at checkout
+              Within 75 driving miles · address-based rate
             </span>
           </button>
         )}
@@ -1039,7 +1039,7 @@ function FulfillmentStep({
             className="mt-1.5 h-10 w-full rounded-md border border-border-subtle bg-background px-3 text-[14px] tabular-nums focus:border-sage focus:outline-none" />
           {zip.length === 5 && (
             <p id="delivery-zip-status" aria-live="polite" className={"mt-1.5 text-[11.5px] " + (eligible ? "text-sage" : "text-destructive")}>
-              {eligible ? `We deliver to ${zip} — flat fee applied at checkout.` : `We don't deliver to ${zip} yet — choose pickup instead.`}
+              {eligible ? `ZIP ${zip} entered — enter your full address at checkout to confirm delivery within 75 driving miles and the exact fee.` : "Enter a valid 5-digit ZIP."}
             </p>
           )}
         </div>

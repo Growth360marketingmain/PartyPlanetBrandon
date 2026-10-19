@@ -29,7 +29,7 @@ const Delivery = () => {
 
             <Section title="Delivery Service">
               <ul className="list-disc space-y-2 pl-5">
-                <li>We deliver balloons <b>up to 85 miles</b> from our store.</li>
+                <li>We deliver balloon bouquets <b>up to 75 driving miles</b> from our store.</li>
                 <li>Delivery fees are <b>calculated by mileage</b> — see the rate card below.</li>
                 <li>Delivery starts at <b>$40</b>.</li>
               </ul>
@@ -54,7 +54,6 @@ const Delivery = () => {
                       ["26 – 35 miles", "$85"],
                       ["36 – 45 miles", "$100"],
                       ["46 – 75 miles", "$125"],
-                      ["76 – 85 miles", "$200"],
                     ].map(([range, price]) => (
                       <tr key={range}>
                         <td className="px-4 py-2">{range}</td>

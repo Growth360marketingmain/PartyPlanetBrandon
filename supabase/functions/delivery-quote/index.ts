@@ -2,25 +2,9 @@ import "https://deno.land/std@0.224.0/dotenv/load.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { signDeliveryQuote } from "../_shared/deliveryToken.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { STORE_ORIGIN, MAX_DELIVERY_MILES as MAX_MILES, priceForMiles } from "../_shared/deliveryRules.ts";
 
 const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-
-const STORE_ORIGIN = "939 Oakfield Dr, Brandon, FL 33511";
-const MAX_MILES = 85;
-
-// Price tiers in cents. Matches the published rate card on /delivery.
-function priceForMiles(miles: number): number | null {
-  if (miles <= 5)  return 4000;   // <5 mi   $40
-  if (miles <= 10) return 5000;   // <10 mi  $50
-  if (miles <= 15) return 6000;   // 15 mi   $60
-  if (miles <= 20) return 7000;   // 20 mi   $70
-  if (miles <= 25) return 7500;   // 21–25   $75
-  if (miles <= 35) return 8500;   // <35 mi  $85
-  if (miles <= 45) return 10000;  // 45 mi   $100
-  if (miles <= 75) return 12500;  // 50+ mi  $125
-  if (miles <= MAX_MILES) return 20000; // 75–85  $200
-  return null;
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -30,16 +14,19 @@ Deno.serve(async (req) => {
     if (address.length < 5 || address.length > 300) {
       return json({ error: "Enter a valid delivery address" }, 400);
     }
-    // Only Florida addresses (ZIP 32xxx–34xxx) can fall inside our 85-mile
+    // Only Florida addresses (ZIP 32xxx–34xxx) can fall inside our 75-mile
     // radius, so reject everything else before spending on a maps lookup.
-    const zipMatch = address.match(/,\s*FL\s+(3[234]\d{3})\s*$/i);
+    const zipMatch = address.match(/(?:,\s*|\s)(?:FL|Florida)\s+(3[234]\d{3})(?:-\d{4})?\s*$/i);
     if (!zipMatch) {
       return json({ deliverable: false, error: `Sorry — we only deliver within ${MAX_MILES} mi of our Brandon, FL store.` });
     }
     const addressKey = address.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const backendUrl = Deno.env.get("SUPABASE_URL");
+    const backendKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!backendUrl || !backendKey) return json({ error: "Delivery quoting is temporarily unavailable. Please retry." }, 503);
+    const sb = createClient(backendUrl, backendKey);
     const respond = async (routeExists: boolean, meters: number) => {
-      if (!routeExists || !meters) {
+      if (!routeExists || !Number.isFinite(meters) || meters < 0) {
         return json({ error: "We can't find that address. Please double-check it." }, 400);
       }
       const miles = meters / 1609.344;
@@ -51,7 +38,7 @@ Deno.serve(async (req) => {
     };
     const { data: cached } = await sb.from("delivery_quote_cache")
       .select("distance_meters, route_exists, created_at").eq("address_key", addressKey).maybeSingle();
-    if (cached && Date.now() - new Date(cached.created_at).getTime() < CACHE_TTL_MS) {
+    if (cached?.route_exists && cached.distance_meters != null && Date.now() - new Date(cached.created_at).getTime() < CACHE_TTL_MS) {
       return respond(cached.route_exists, cached.distance_meters ?? 0);
     }
 
@@ -103,9 +90,9 @@ Deno.serve(async (req) => {
     }
 
     const elem = data[0];
-    const routeExists = !!elem && elem.condition === "ROUTE_EXISTS" && !!elem.distanceMeters;
+    const routeExists = !!elem && elem.condition === "ROUTE_EXISTS" && Number.isFinite(elem.distanceMeters) && elem.distanceMeters >= 0;
     const meters = routeExists ? Math.round(elem.distanceMeters) : 0;
-    await sb.from("delivery_quote_cache").upsert({
+    if (routeExists) await sb.from("delivery_quote_cache").upsert({
       address_key: addressKey, distance_meters: meters, route_exists: routeExists, created_at: new Date().toISOString(),
     });
     return respond(routeExists, meters);

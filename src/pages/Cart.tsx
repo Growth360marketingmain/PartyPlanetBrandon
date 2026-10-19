@@ -18,8 +18,6 @@ import FulfillmentPicker from "@/components/cart/FulfillmentPicker";
 import CartUpsell from "@/components/cart/CartUpsell";
 import { supabase } from "@/integrations/supabase/client";
 
-const DELIVERY_FEE = 12;
-
 const Cart = () => {
   const navigate = useNavigate();
   const { items, subtotal, updateQuantity, removeItem, count } = useCart();
@@ -27,7 +25,7 @@ const Cart = () => {
   // Realtime stock is limited to PDPs; cart uses cached stock values.
   const live = useLiveStock([]);
   const upsells = useUpsellProducts(items, 8);
-  const fee = method === "delivery" && deliveryEligible ? DELIVERY_FEE : 0;
+  const fee = 0; // Exact address-based delivery fee is quoted at checkout.
 
   // Tax estimate from Woo — Cart uses store default (FL) or the ZIP the shopper entered.
   const [taxEstimate, setTaxEstimate] = useState(0);
@@ -200,7 +198,7 @@ const Cart = () => {
                 <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
                   <h2 className="text-[16px] font-bold text-foreground">Order summary</h2>
                   <div className="mt-4">
-                    <FulfillmentPicker deliveryFee={DELIVERY_FEE} />
+                    <FulfillmentPicker />
                   </div>
                   <dl className="mt-5 space-y-2.5 text-[14px]">
                     <div className="flex items-center justify-between">
@@ -214,7 +212,7 @@ const Cart = () => {
                       <dd className="tabular-nums text-foreground/80">
                         {method === "delivery"
                           ? deliveryEligible
-                            ? `$${fee.toFixed(2)}`
+                            ? "Quoted at checkout"
                             : "Enter ZIP"
                           : "Free"}
                       </dd>

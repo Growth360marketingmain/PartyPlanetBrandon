@@ -7,23 +7,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { isDeliveryZip } from "../../../supabase/functions/_shared/deliveryRules";
+export { isDeliveryZip };
 
 export type FulfillmentMethod = "delivery" | "pickup" | "shipping";
 
 const STORAGE_KEY = "pp-fulfillment-v1";
 
-// We deliver within ~85 miles of the Brandon store (33511). Final distance is
-// validated server-side by the delivery-quote edge function; this prefix check
-// is just a fast client-side gate so we don't reject valid Tampa Bay ZIPs.
-// Covered prefixes: Tampa/Brandon (335), Lakeland/Plant City (338), Pinellas
-// (337), Pasco/Hernando (346), Manatee/Sarasota north (342).
-const DELIVERY_ZIP_PREFIXES = ["335", "337", "338", "342", "346"];
-
-export const isDeliveryZip = (zip: string): boolean => {
-  const z = zip.trim().slice(0, 5);
-  if (z.length !== 5) return false;
-  return DELIVERY_ZIP_PREFIXES.some((p) => z.startsWith(p));
-};
+// ZIP validation only; full-address driving distance is checked by delivery-quote.
 
 interface FulfillmentState {
   method: FulfillmentMethod;
