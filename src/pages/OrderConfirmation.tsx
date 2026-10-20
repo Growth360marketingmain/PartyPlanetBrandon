@@ -193,7 +193,7 @@ const OrderConfirmation = () => {
 
                 {isPickup ? (
                   <p className="mt-4 flex items-center gap-2 text-[12.5px] text-foreground/65">
-                    <CalendarDays className="h-3.5 w-3.5 text-sage" /> Pickup at Party Planet — Tampa, FL
+                    <CalendarDays className="h-3.5 w-3.5 text-sage" /> Pickup at Party Planet — 939 Oakfield Dr, Brandon, FL
                   </p>
                 ) : (
                   order.shipping && (

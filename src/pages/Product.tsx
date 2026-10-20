@@ -1124,7 +1124,13 @@ const Product = () => {
                   <ul className="divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-card text-[12.5px] text-foreground/75">
                     <li className="flex items-center gap-3 px-4 py-3">
                       <Truck className="h-4 w-4 shrink-0 text-sage" strokeWidth={1.9} />
-                      {profile.fulfillment.tone === "pickup" ? "Local pickup only for this item" : "Ships nationwide or free in-store pickup"}
+                      {isMylar
+                        ? inflation === "inflated"
+                          ? "Inflated balloons are local pickup only"
+                          : inflation === "non-inflated"
+                            ? "Ships flat nationwide or free in-store pickup"
+                            : "Inflated: pickup only · Non-inflated: ships or pickup"
+                        : profile.fulfillment.tone === "pickup" ? "Local pickup only for this item" : "Ships nationwide or free in-store pickup"}
                     </li>
                     <li>
                       <a href="/contact" className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">

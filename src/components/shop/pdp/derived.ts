@@ -119,7 +119,7 @@ export const getProductProfile = (p: Product): ProductProfile => {
         },
         highlights: [
           "Premium latex / foil — long float time with helium",
-          "Free in-store pickup, ready in 2 hrs",
+          "Free in-store pickup, usually ready in 24 hours",
           "Vivid, photo-ready color match",
           "Ships flat or pick up inflated in store",
         ],
@@ -127,8 +127,8 @@ export const getProductProfile = (p: Product): ProductProfile => {
         showWeight: false,
         ctaPrimaryLabel: "Add to cart",
         ctaSecondaryLabel: "Buy it now — let's party",
-        meta: ["sku", "brand", "return"],
-        returnable: true,
+        meta: ["sku", "brand"],
+        returnable: false,
       };
     case "rental":
       return {
@@ -202,7 +202,7 @@ export const getProductProfile = (p: Product): ProductProfile => {
         badge: p.categoryLabel,
         fulfillment: {
           primary: "In-store pickup · Shipping available",
-          secondary: "Ready in 2 hrs at our Tampa shop",
+          secondary: "Usually ready in 24 hours at our Brandon shop",
           tone: "pickup",
         },
         highlights: [
@@ -267,7 +267,7 @@ export const getProductProfile = (p: Product): ProductProfile => {
         badge: p.categoryLabel,
         fulfillment: {
           primary: "In-store pickup · Shipping available",
-          secondary: "Ready in 2 hrs at our Tampa shop",
+          secondary: "Usually ready in 24 hours at our Brandon shop",
           tone: "pickup",
         },
         highlights: getHighlights(p),

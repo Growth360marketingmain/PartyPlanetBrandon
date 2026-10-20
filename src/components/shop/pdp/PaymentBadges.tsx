@@ -28,12 +28,6 @@ export const PaymentBadges = () => (
       <Mark label="American Express">
         <span className="font-extrabold tracking-tight text-[10px] text-[#006FCF]">AMEX</span>
       </Mark>
-      <Mark label="PayPal">
-        <span className="font-bold italic tracking-tight text-[11px]">
-          <span className="text-[#003087]">Pay</span>
-          <span className="text-[#009CDE]">Pal</span>
-        </span>
-      </Mark>
       <Mark label="Apple Pay">
         <svg viewBox="0 0 24 10" className="h-3 w-auto" fill="currentColor">
           <path d="M4.4 1.7c.4-.5.7-1.2.6-1.9-.6 0-1.4.4-1.8 1-.4.5-.7 1.2-.6 1.9.7.1 1.4-.4 1.8-1zM5 2.7c-1 0-1.8.6-2.3.6S1.4 2.7.6 2.7c-1 0-2 .6-2.5 1.6-1.1 1.9-.3 4.7.8 6.3.5.8 1.1 1.6 1.9 1.6.8 0 1.1-.5 2-.5s1.2.5 2 .5c.9 0 1.4-.8 1.9-1.5.6-.8.9-1.7.9-1.7-.1 0-1.7-.6-1.7-2.4 0-1.5 1.2-2.2 1.3-2.3-.7-1-1.7-1.1-2.1-1.2-1-.1-1.7.5-2.2.5z" transform="translate(3 -1)" />

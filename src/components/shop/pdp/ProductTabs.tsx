@@ -34,7 +34,7 @@ export const ProductTabs = ({ product }: { product: Product }) => {
     {
       icon: Store,
       title: "Free in-store pickup",
-      body: "Ready in 2 hours at our Tampa, FL shop. We'll text you when it's set.",
+      body: "Usually ready in 24 hours at our Brandon, FL shop. We'll text you when it's set.",
     },
     {
       icon: isFinalSale ? ShieldCheck : RotateCcw,

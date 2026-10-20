@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { reviews as fallbackReviews, reviewsAggregate as fallbackAggregate, type Review } from "@/data/reviews";
+import { reviewsAggregate as fallbackAggregate, type Review } from "@/data/reviews";
 
 export type GoogleReview = Review & { photoUrl?: string | null; profileUrl?: string | null };
 
@@ -9,9 +9,10 @@ export type GoogleReviewsData = {
   reviews: GoogleReview[];
 };
 
+// No made-up reviews: until real Google reviews load, show none (count 0).
 const FALLBACK: GoogleReviewsData = {
-  aggregate: fallbackAggregate,
-  reviews: fallbackReviews.map((r) => ({ ...r, photoUrl: null, profileUrl: null })),
+  aggregate: { rating: 0, count: 0, profileUrl: fallbackAggregate.profileUrl },
+  reviews: [],
 };
 
 const CACHE_KEY = "pp-google-reviews-v3";
