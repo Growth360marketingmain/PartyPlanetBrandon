@@ -2017,6 +2017,11 @@ const DeliveryScheduleSection = ({
           )}
         </div>
 
+        {!slotsLoading && slotList.length === 0 && !disabled && (
+          <p className="mt-2 text-[12.5px] font-medium text-foreground/65">
+            No times left on this day — we're closing soon. Please pick another date.
+          </p>
+        )}
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {slotList.map((s) => {
             const active = time === s.value;
