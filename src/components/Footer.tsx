@@ -33,6 +33,7 @@ const SHOP: LinkItem[] = [
 ];
 
 const HELP: LinkItem[] = [
+  { label: "Plan My Party", href: "/plan-my-party" },
   { label: "Contact", href: "/contact" },
   { label: "Delivery", href: "/delivery" },
   { label: "Returns & Refunds", href: "/returns" },

@@ -46,6 +46,7 @@ const TermsOfService = lazy(() => import("./pages/TermsOfService.tsx"));
 const Returns = lazy(() => import("./pages/Returns.tsx"));
 const SizeGuide = lazy(() => import("./pages/SizeGuide.tsx"));
 const Delivery = lazy(() => import("./pages/Delivery.tsx"));
+const PlanMyParty = lazy(() => import("./pages/PlanMyParty.tsx"));
 const CookieSettings = lazy(() => import("./pages/CookieSettings.tsx"));
 const FAQs = lazy(() => import("./pages/FAQs.tsx"));
 const Auth = lazy(() => import("./pages/Auth.tsx"));
@@ -164,6 +165,7 @@ const App = () => (
             <Route path="/returns" element={<Returns />} />
             <Route path="/size-guide" element={<SizeGuide />} />
             <Route path="/delivery" element={<Delivery />} />
+            <Route path="/plan-my-party" element={<PlanMyParty />} />
             <Route path="/cookies" element={<CookieSettings />} />
             <Route path="/faqs" element={<FAQs />} />
             <Route path="/auth" element={<Auth />} />
