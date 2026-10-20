@@ -1,3 +1,4 @@
+import { cartLineKey } from "@/lib/woo/cart-store";
 import { AlertTriangle, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { POLICY_BULLETS } from "@/lib/checkout/policy-consent";
@@ -48,7 +49,7 @@ export const PolicyAgreement = ({
           </p>
           <ul className="mt-1 space-y-0.5 pl-5">
             {finalSaleItems.map((i) => (
-              <li key={`${i.productId}-${i.variantSummary ?? ""}`} className="list-disc">
+              <li key={`${cartLineKey(i)}`} className="list-disc">
                 {i.name}
                 {i.quantity > 1 ? ` × ${i.quantity}` : ""}
               </li>

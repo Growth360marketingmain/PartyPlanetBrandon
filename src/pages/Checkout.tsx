@@ -1136,7 +1136,7 @@ const Checkout = () => {
                         <ul className="mt-2 space-y-2">
                           {unconfiguredBouquets.map((it) => (
                             <li
-                              key={`blk-bq-${it.productId}-${it.variantSummary ?? ""}`}
+                              key={`blk-bq-${cartLineKey(it)}`}
                               className="flex items-center justify-between gap-3 rounded-md bg-white/70 px-3 py-2 text-[12.5px] text-amber-950 ring-1 ring-amber-200"
                             >
                               <span className="truncate">{it.name}</span>
@@ -1159,7 +1159,7 @@ const Checkout = () => {
                         <ul className="mt-2 space-y-2">
                           {unsetMylars.map((it) => (
                             <li
-                              key={`blk-my-${it.productId}-${it.variantSummary ?? ""}`}
+                              key={`blk-my-${cartLineKey(it)}`}
                               className="flex items-center justify-between gap-3 rounded-md bg-white/70 px-3 py-2 text-[12.5px] text-amber-950 ring-1 ring-amber-200"
                             >
                               <span className="truncate">
@@ -1526,7 +1526,7 @@ const Checkout = () => {
                         typeof i.maxStock === "number" && i.quantity >= i.maxStock;
                       return (
                         <li
-                          key={`${i.productId}-${i.variantSummary ?? ""}`}
+                          key={`${cartLineKey(i)}`}
                           className="flex items-start gap-3"
                         >
                           <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-white ring-1 ring-header-border">

@@ -1,3 +1,4 @@
+import { cartLineKey } from "@/lib/woo/cart-store";
 import { useEffect } from "react";
 import { ShoppingBag, X, Truck, AlertCircle, Settings2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
@@ -92,7 +93,7 @@ export const CartDrawer = () => {
               <ul className="space-y-4">
                 {items.map((item) => (
                   <CartLineItem
-                    key={`${item.productId}-${item.variantSummary ?? ""}`}
+                    key={`${cartLineKey(item)}`}
                     item={item}
                     liveStock={live[Number(item.productId)]?.stockQuantity ?? null}
                   />
@@ -129,7 +130,7 @@ export const CartDrawer = () => {
                   </p>
                   <ul className="mt-2 space-y-1.5">
                     {unconfiguredBouquets.map((it) => (
-                      <li key={`${it.productId}-${it.variantSummary ?? ""}`}>
+                      <li key={`${cartLineKey(it)}`}>
                         <Link
                           to={`/product/${it.slug}`}
                           onClick={close}
@@ -140,7 +141,7 @@ export const CartDrawer = () => {
                       </li>
                     ))}
                     {unsetMylars.map((it) => (
-                      <li key={`mylar-${it.productId}-${it.variantSummary ?? ""}`}>
+                      <li key={`mylar-${cartLineKey(it)}`}>
                         <Link
                           to={`/product/${it.slug}`}
                           onClick={close}

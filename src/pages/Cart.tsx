@@ -99,7 +99,7 @@ const Cart = () => {
                 <ul>
                   {items.map((item) => (
                     <li
-                      key={`${item.productId}-${item.variantSummary ?? ""}`}
+                      key={`${cartLineKey(item)}`}
                       className="grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_70px_104px_70px] items-center gap-3 border-b border-header-border px-4 py-4 last:border-b-0"
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -249,7 +249,7 @@ const Cart = () => {
                       </p>
                       <ul className="mt-2 space-y-1.5">
                         {unconfiguredBouquets.map((it) => (
-                          <li key={`${it.productId}-${it.variantSummary ?? ""}`}>
+                          <li key={`${cartLineKey(it)}`}>
                             <Link
                               to={`/product/${it.slug}`}
                               className="inline-flex items-center gap-1 font-semibold text-amber-900 underline"
@@ -259,7 +259,7 @@ const Cart = () => {
                           </li>
                         ))}
                         {unsetMylars.map((it) => (
-                          <li key={`mylar-${it.productId}-${it.variantSummary ?? ""}`}>
+                          <li key={`mylar-${cartLineKey(it)}`}>
                             <Link
                               to={`/product/${it.slug}`}
                               className="inline-flex items-center gap-1 font-semibold text-amber-900 underline"
