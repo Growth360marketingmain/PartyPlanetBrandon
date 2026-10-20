@@ -199,7 +199,8 @@ ${lines.join("\n")}`;
     return json({ error: msg }, status === 402 || status === 429 || status === 403 ? status : 502);
   }
 
-  let plan: ReturnType<typeof schema["validate"]> extends never ? never : any;
+  // deno-lint-ignore no-explicit-any
+  let plan: any;
   try { plan = JSON.parse(text); } catch { return json({ error: "The planner couldn't build a plan just now. Please try again." }, 502); }
 
   const seen = new Set<number>();
