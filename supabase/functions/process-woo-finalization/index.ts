@@ -1,6 +1,7 @@
 import { sendAppEmail } from "../_shared/transactional-email-templates/send-and-log.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { confirmHoldForOrder } from "../_shared/deliveryHolds.ts";
 import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
 import { wooFetch } from "../_shared/woo.ts";
 import { requireCronOrAdmin } from "../_shared/cronAuth.ts";
@@ -331,6 +332,7 @@ async function processJob(job: any) {
       transaction_id: piId,
       meta_data: [{ key: "_pp_stripe_payment_ref", value: piId }],
     });
+    await confirmHoldForOrder(supa(), orderId);
     sendOrderPlacedEmails(orderId).catch(() => {});
     pushShippoOrder(orderId).catch(() => {});
     return "paid";
