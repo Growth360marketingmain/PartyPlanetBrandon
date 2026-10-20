@@ -132,6 +132,7 @@ Deno.serve(async (req) => {
       ...(r.category_slugs ?? []).filter((c) => !["themes-occasions", "party-supplies", "uncategorized"].includes(c)).slice(0, 3),
       ...(r.color_family ?? []).slice(0, 2).map((c) => `color:${c}`),
       needsOptions(r) ? "PICK-OPTIONS" : "",
+      r.main_image_url ? "" : "NO-PHOTO",
     ].filter(Boolean).join(",");
     return `${r.woo_id}|${clean(r.name)}|$${priceOf(r).toFixed(2)}|${r.pack_count ? `${r.pack_count}ct` : ""}|${tags}`;
   });
@@ -143,6 +144,7 @@ Deno.serve(async (req) => {
 - Keep the total near the budget if one is given, without going over by more than 10%.
 - "why" is one short, warm selling sentence (max 18 words). Tips: 4 practical hosting tips. Timeline: 4 short prep steps relative to the party date.
 - Tips are hosting and decorating advice only — never mention prices, inflation, store services or policies.
+- Strongly prefer items without the NO-PHOTO tag; use a NO-PHOTO item only when nothing comparable has a photo.
 - Never invent product ids. Use 12–24 items total.`;
 
   const prompt = `Occasion: ${occasion}

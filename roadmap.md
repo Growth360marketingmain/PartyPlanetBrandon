@@ -16,3 +16,4 @@
 - [x] Stage 3: real reviews only, gallery without fake counts/links, working newsletter (saved sign-ups), one phone (813) 324-7325, no PayPal logo, consistent pickup/shipping copy, labeled checkout fields
 - [x] Stage 4a: merge duplicate shop filters (Size vs Balloon size etc.)
 - [x] Stage 4b: Plan my party flow (occasion, date, guests, colors, budget -> editable basket)
+- [x] AI-powered Plan my party (themed baskets incl. tableware, table covers, decor, balloons, bouquets, favors, tips, timeline)
