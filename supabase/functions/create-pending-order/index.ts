@@ -5,6 +5,8 @@ import { verifyDeliveryQuote } from "../_shared/deliveryToken.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { deliveryAddressFromParts, deliveryAddressKey, resolvePaymentEnv } from "../_shared/deliveryRules.ts";
 import { inflationTier, INFLATION_FEES, INFLATION_TIER_LABEL, isInflatedChoice, isMylarProduct } from "../_shared/inflationFee.ts";
+import { bouquetAddonCents, TREATMENT_INCLUDED_IDS, type RuleOverride } from "../_shared/bouquetFees.ts";
+import { attachHoldToOrder } from "../_shared/deliveryHolds.ts";
 
 type Line = {
   productId: string | number;
@@ -43,6 +45,7 @@ type Body = {
   };
   orderReference?: string;
   attemptId?: string;
+  reservationId?: string;
   policyConsent?: {
     accepted?: boolean;
     version?: string;
@@ -199,6 +202,31 @@ Deno.serve(async (req) => {
     const inflationFees = stockChecks
       .filter((r: any) => r && r.fee)
       .map((r: any) => ({ name: r.fee.name, total: r.fee.total.toFixed(2), tax_status: "taxable" }));
+
+    // Bouquet add-ons (transport bag, Hi-Float treatment) are priced here from
+    // server-owned rules — never from the browser's displayed price.
+    const bouquetLines = body.items.filter((l) =>
+      Array.isArray(l.customizations) && l.customizations.some((c) => c?.key === "bag" || c?.key === "treatment"));
+    if (bouquetLines.length) {
+      const ids = [...new Set(bouquetLines.map((l) => Number(l.productId)))].filter((n) => !TREATMENT_INCLUDED_IDS.has(n));
+      const { data: ruleRows } = ids.length
+        ? await sbIdem.from("bouquet_rules").select("woo_product_id, bag_unit_price, treatment_per_balloon_price, treatment_flat_price").in("woo_product_id", ids)
+        : { data: [] as any[] };
+      const overrides = new Map<number, RuleOverride>((ruleRows ?? []).map((r: any) => [Number(r.woo_product_id), {
+        bag_unit_price: r.bag_unit_price != null ? Number(r.bag_unit_price) : undefined,
+        treatment_per_balloon_price: r.treatment_per_balloon_price != null ? Number(r.treatment_per_balloon_price) : undefined,
+        treatment_flat_price: r.treatment_flat_price != null ? Number(r.treatment_flat_price) : undefined,
+      }]));
+      let bagCents = 0, treatCents = 0;
+      for (const l of bouquetLines) {
+        const qty = Math.max(1, Math.floor(Number(l.quantity ?? 1)));
+        const f = bouquetAddonCents(Number(l.productId), l.customizations, overrides.get(Number(l.productId)));
+        bagCents += f.bagCents * qty;
+        treatCents += f.treatmentCents * qty;
+      }
+      if (bagCents > 0) inflationFees.push({ name: "Bouquet transport bag", total: (bagCents / 100).toFixed(2), tax_status: "taxable" });
+      if (treatCents > 0) inflationFees.push({ name: "Hi-Float treatment", total: (treatCents / 100).toFixed(2), tax_status: "taxable" });
+    }
 
     const isPickup = body.fulfillment === "pickup";
     const ship = body.shipping;
