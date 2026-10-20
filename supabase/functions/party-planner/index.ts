@@ -14,7 +14,7 @@ const GATEWAY = "https://ai.gateway.lovable.dev/v1";
 const OCCASION_SLUGS: Record<string, { slugs: string[]; words: string[] }> = {
   "birthday": { slugs: ["birthdays", "birthday-balloons", "milestone-birthday"], words: ["birthday"] },
   "baby shower": { slugs: ["baby-shower"], words: ["baby", "shower", "oh baby", "it's a boy", "it's a girl"] },
-  "gender reveal": { slugs: ["baby-shower"], words: ["gender reveal", "boy or girl", "he or she"] },
+  "gender reveal": { slugs: [], words: ["gender reveal", "reveal", "boy or girl", "he or she", "extinguisher", "smoke cannon", "powder cannon", "confetti cannon", "pink or blue", "blue or pink"] },
   "graduation": { slugs: ["graduation", "generic-graduation", "graduation-balloons"], words: ["grad", "congrat"] },
   "halloween": { slugs: ["halloween"], words: ["halloween", "spooky"] },
   "wedding": { slugs: [], words: ["wedding", "bride", "mr & mrs", "just married"] },
@@ -101,6 +101,8 @@ Deno.serve(async (req) => {
   const colorWords = colors.map((c) => c.toLowerCase());
 
   const queries = [
+    // Signature items: names that match the occasion itself (reveal cannons, themed bouquets…).
+    base().or(nameOr(occ.words)).order("total_sales", { ascending: false }).limit(60),
     // Everything themed for the occasion.
     occ.slugs.length
       ? base().overlaps("category_slugs", occ.slugs).order("total_sales", { ascending: false }).limit(150)
@@ -119,7 +121,12 @@ Deno.serve(async (req) => {
   ];
   if (theme) queries.push(base().or(nameOr(theme.split(/\s+/).filter((w) => w.length > 2).slice(0, 4))).limit(80));
 
+  if (occ.words.length) queries.push(
+    base().overlaps("category_slugs", ["bouquets", "mylar"]).or(nameOr(occ.words)).limit(20),
+  );
   const results = await Promise.all(queries);
+  const signatureIds = new Set<number>();
+  for (const r of [results[0], results[results.length - 1]]) for (const row of (r.data ?? []) as Row[]) signatureIds.add(row.woo_id);
   const pool = new Map<number, Row>();
   for (const r of results) for (const row of (r.data ?? []) as Row[]) {
     // Shoppers buy what they can see: leave photo-less listings out.
@@ -133,6 +140,7 @@ Deno.serve(async (req) => {
       ...(r.category_slugs ?? []).filter((c) => !["themes-occasions", "party-supplies", "uncategorized"].includes(c)).slice(0, 3),
       ...(r.color_family ?? []).slice(0, 2).map((c) => `color:${c}`),
       needsOptions(r) ? "PICK-OPTIONS" : "",
+      signatureIds.has(r.woo_id) ? "SIGNATURE" : "",
       r.main_image_url ? "" : "NO-PHOTO",
     ].filter(Boolean).join(",");
     return `${r.woo_id}|${clean(r.name)}|$${priceOf(r).toFixed(2)}|${r.pack_count ? `${r.pack_count}ct` : ""}|${tags}`;
@@ -140,12 +148,13 @@ Deno.serve(async (req) => {
 
   const instructions = `You are the expert party planner at Party Planet, a party store in Brandon, FL. Build a complete, high-quality, ready-to-buy party basket using ONLY products from the catalog list (format: id|name|price|pack|tags). Rules:
 - Match the occasion first (e.g. baby shower → baby shower themed items). Coordinate one cohesive look: themed plates/cups/napkins from the SAME design line when available, solid-color pieces in the shopper's colors to fill gaps.
+- Items tagged SIGNATURE are made specifically for this occasion (e.g. gender reveal cannons/shooters, the occasion's own bouquet, themed foil balloons). Always feature the best ones — include at least 3–5 when available, and put the occasion's signature moment items (like reveal cannons) in their own section such as "The Big Moment".
 - Cover every category that applies, each as its own section: Tableware (dessert plates, dinner plates, cups, napkins), Table covers & cutlery, Decorations (banner, centerpieces, hanging decor, cake topper), Balloons (latex bags in the colors, plus a balloon weight), Balloon bouquets (1–2 items whose NAME contains "Bouquet"), Foil balloons (1–3 themed foil/mylar balloons), Favors & games (for showers include games/advice cards when available).
 - Quantities: tableware packs must cover every guest (packs = ceil(guests / pack count); assume 8 if no count). Decorations usually 1–3.
 - Keep the total near the budget if one is given, without going over by more than 10%.
 - "why" is one short, warm selling sentence (max 18 words). Tips: 4 practical hosting tips. Timeline: 4 short prep steps relative to the party date.
 - Tips are hosting and decorating advice only — never mention prices, inflation, store services or policies.
-- Never mention tags, ids or codes like PICK-OPTIONS in any text.
+- Never mention tags, ids or codes like PICK-OPTIONS or SIGNATURE in any text.
 - Never invent product ids. Use 12–20 items total. Decide quickly; do not deliberate at length.`;
 
   const prompt = `Occasion: ${occasion}
