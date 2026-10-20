@@ -354,6 +354,7 @@ const Checkout = () => {
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const quoteRequestId = useRef(0);
   // One id per checkout visit so retries/double-clicks reuse the same order.
+  const lastReservationIdRef = useRef<string>("");
   const checkoutAttemptId = useRef(`ca_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`);
   const [slots, setSlots] = useState<DeliverySlot[]>(
     DELIVERY_WINDOWS.map((w) => ({ ...w, available: true })),
@@ -871,6 +872,7 @@ const Checkout = () => {
             distanceMiles: quote!.miles,
             priceCents: quote!.priceCents,
             notes: form.notes || undefined,
+            replaceReservationId: lastReservationIdRef.current || undefined,
           },
         },
       );
@@ -887,6 +889,7 @@ const Checkout = () => {
       }
       // Successful reservation — show confirmation step before payment.
       const id = String((reserveData as any)?.id ?? "");
+      lastReservationIdRef.current = id;
       const label = String((reserveData as any)?.windowLabel ?? windowLabel);
       setReservation({
         id,
@@ -955,6 +958,7 @@ const Checkout = () => {
             couponCode: coupon?.code,
             deliveryFeeCents: isDelivery && quoteValid ? quote?.priceCents : 0,
             deliveryQuoteToken: isDelivery && quoteValid ? quote?.quoteToken : undefined,
+            reservationId: isDelivery ? reservation?.id : undefined,
             shippingRate: isShip && selectedRate
               ? {
                   rateId: selectedRate.rateId,
