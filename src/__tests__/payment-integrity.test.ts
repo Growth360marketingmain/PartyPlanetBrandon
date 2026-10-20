@@ -10,8 +10,8 @@ describe("payment environment is server-owned", () => {
     expect(resolvePaymentEnv("https://evil.example", "sandbox")).toBe("live");
     expect(resolvePaymentEnv(null, "sandbox")).toBe("live");
   });
-  it("preview may use test mode", () => {
-    expect(resolvePaymentEnv("http://localhost:8080", "sandbox")).toBe("sandbox");
+  it("preview cannot use test mode either", () => {
+    expect(resolvePaymentEnv("http://localhost:8080", "sandbox")).toBe("live");
   });
   it("rejects invalid values", () => {
     expect(resolvePaymentEnv("https://partyplanetbrandon.com", "free")).toBeNull();
