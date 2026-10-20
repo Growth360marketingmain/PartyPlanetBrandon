@@ -2,7 +2,7 @@ import "https://deno.land/std@0.224.0/dotenv/load.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { signDeliveryQuote } from "../_shared/deliveryToken.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { STORE_ORIGIN, MAX_DELIVERY_MILES as MAX_MILES, priceForMiles } from "../_shared/deliveryRules.ts";
+import { deliveryAddressKey, STORE_ORIGIN, MAX_DELIVERY_MILES as MAX_MILES, priceForMiles } from "../_shared/deliveryRules.ts";
 
 const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
     }
     // Never exclude ZIPs or states here. The actual driving route alone
     // determines whether a valid address is within the delivery radius.
-    const addressKey = address.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const addressKey = deliveryAddressKey(address);
     const backendUrl = Deno.env.get("SUPABASE_URL");
     const backendKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!backendUrl || !backendKey) return json({ error: "Delivery quoting is temporarily unavailable. Please retry." }, 503);
@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
       if (cents === null) {
         return json({ deliverable: false, miles: Number(miles.toFixed(2)), error: `Sorry — that address is ${miles.toFixed(1)} mi away, beyond our ${MAX_MILES} mi delivery radius.` });
       }
-      return json({ deliverable: true, miles: Number(miles.toFixed(2)), priceCents: cents, quoteToken: await signDeliveryQuote(cents), origin: STORE_ORIGIN });
+      return json({ deliverable: true, miles: Number(miles.toFixed(2)), priceCents: cents, quoteToken: await signDeliveryQuote(cents, addressKey), origin: STORE_ORIGIN });
     };
     const { data: cached } = await sb.from("delivery_quote_cache")
       .select("distance_meters, route_exists, created_at").eq("address_key", addressKey).maybeSingle();
