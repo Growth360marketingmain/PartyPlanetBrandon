@@ -146,7 +146,8 @@ const DELIVERY_WINDOWS: { value: string; label: string }[] = [
   { value: "17:00", label: "5:00 PM - 7:00 PM" },
 ];
 
-const todayISO = () => new Date().toISOString().slice(0, 10);
+// Today in the store's timezone (Brandon, FL), as "YYYY-MM-DD".
+const todayISO = () => storeNow().todayISO;
 
 // US phone — strip non-digits and require 10–15 digits.
 const phoneSchema = z
@@ -251,12 +252,24 @@ const loadStoredForm = (zip: string): FormState => {
     if (!raw) return initialForm(zip);
     const parsed = JSON.parse(raw) as Partial<FormState>;
     const base = initialForm(zip);
-    return Object.fromEntries(
+    const restored = Object.fromEntries(
       Object.keys(base).map((key) => {
         const value = parsed[key as keyof FormState];
         return [key, typeof value === "string" ? value : base[key as keyof FormState]];
       }),
     ) as FormState;
+    // A date saved on an earlier visit may now be in the past — move it to
+    // today and clear its time so shoppers never see yesterday preselected.
+    const today = todayISO();
+    if (!restored.pickupDate || restored.pickupDate < today) {
+      restored.pickupDate = today;
+      restored.pickupTime = "";
+    }
+    if (!restored.deliveryDate || restored.deliveryDate < today) {
+      restored.deliveryDate = today;
+      restored.deliveryTime = "";
+    }
+    return restored;
   } catch {
     return initialForm(zip);
   }
@@ -1254,7 +1267,7 @@ const Checkout = () => {
                 {isPickup ? (
                   <DeliveryScheduleSection
                     title="Schedule your pickup"
-                    subtitle="Choose a date and a pickup time at our Tampa store."
+                    subtitle="Choose a date and a pickup time at our Brandon store. Pickup times are unlimited up until closing."
                     dateLabel="Pickup date"
                     timeLabel="Pickup time"
                     scheduledLabel="Pickup set"
@@ -1269,7 +1282,10 @@ const Checkout = () => {
                         const available =
                           openNow && (!isSameDay || slotHour >= currentHour + PICKUP_LEAD_HOURS);
                         return { value: t, label: t, available };
-                      });
+                      })
+                        // Pickup is unlimited: only times already passed today or
+                        // outside store hours are left out — nothing is ever "booked".
+                        .filter((s) => s.available);
 
                     })()}
                     date={form.pickupDate}
