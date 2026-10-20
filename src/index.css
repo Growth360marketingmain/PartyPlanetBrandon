@@ -917,29 +917,21 @@ All colors MUST be HSL.
 .hw-burst { animation: hw-burst 1.2s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
 
 
-/* Halloween footer */
-.hw-footer-fade {
-  background: linear-gradient(
-    180deg,
-    hsl(var(--background)) 0%,
-    hsl(271 32% 26%) 42%,
-    hsl(271 38% 12%) 78%,
-    hsl(var(--hw-bg)) 100%
-  );
+/* Footer follows the light storefront; Halloween lives in the logo and accents. */
+.pp-footer {
+  background: hsl(var(--footer-surface));
+  color: hsl(var(--footer-surface-foreground));
+  border-top: 1px solid hsl(var(--header-border));
 }
-.hw-footer-edge { height: 96px; }
-@media (min-width: 640px) { .hw-footer-edge { height: 128px; } }
-.hw-footer-moon {
-  background: radial-gradient(circle at 36% 34%, hsl(var(--hw-candle)) 0%, hsl(var(--hw-orange) / 0.92) 58%, hsl(var(--hw-orange-deep)) 100%);
-  box-shadow: 0 0 42px 14px hsl(var(--hw-orange) / 0.32);
+.pp-footer-seasonal {
+  --footer-surface: var(--nav-surface);
+  border-top: 3px solid hsl(var(--hw-orange));
 }
-.hw-footer-glowline {
-  background: linear-gradient(90deg, transparent 4%, hsl(var(--hw-orange) / 0.75) 30%, hsl(var(--hw-purple) / 0.7) 62%, transparent 96%);
-  box-shadow: 0 0 16px hsl(var(--hw-orange) / 0.45);
+.pp-footer nav a, .pp-footer a[href^="tel:"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
 }
-.hw-footer-night {
-  background:
-    radial-gradient(1100px 380px at 82% 0%, hsl(var(--hw-purple) / 0.16), transparent 62%),
-    radial-gradient(900px 320px at 8% 100%, hsl(var(--hw-orange) / 0.08), transparent 55%),
-    linear-gradient(180deg, hsl(var(--hw-bg)) 0%, hsl(272 45% 7%) 100%);
+@media (max-width: 639px) {
+  .pp-footer nav a { min-height: 36px; }
 }
