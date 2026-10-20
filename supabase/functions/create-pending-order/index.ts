@@ -456,6 +456,12 @@ Deno.serve(async (req) => {
       console.error("[create-pending-order] local mirror failed", e);
     }
 
+    // Keep the shopper's delivery window held while they pay, tied to this order.
+    if (body.fulfillment === "delivery" && typeof body.reservationId === "string") {
+      try { await attachHoldToOrder(sbIdem, body.reservationId, order.id); }
+      catch (e) { console.error("[create-pending-order] hold link failed", e); }
+    }
+
     let paymentClientSecret: string | null = null;
     let paymentReturnUrl: string | null = null;
 
