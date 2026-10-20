@@ -78,15 +78,21 @@ export function CustomerReviews() {
                   <GoogleG className="h-6 w-6" />
                 </div>
                 <div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-display text-3xl font-medium leading-none text-foreground">
-                      {reviewsAggregate.rating.toFixed(1)}
-                    </span>
-                    <StarsRow value={reviewsAggregate.rating} />
-                  </div>
-                  <p className="mt-1 text-[12px] font-medium text-foreground/60">
-                    Based on {reviewsAggregate.count}+ Google reviews
-                  </p>
+                  {reviewsAggregate.count > 0 ? (
+                    <>
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-display text-3xl font-medium leading-none text-foreground">
+                          {reviewsAggregate.rating.toFixed(1)}
+                        </span>
+                        <StarsRow value={reviewsAggregate.rating} />
+                      </div>
+                      <p className="mt-1 text-[12px] font-medium text-foreground/60">
+                        Based on {reviewsAggregate.count} Google reviews
+                      </p>
+                    </>
+                  ) : (
+                    <p className="font-display text-xl font-medium text-foreground">See our reviews on Google</p>
+                  )}
                 </div>
               </div>
               <ArrowUpRight className="h-5 w-5 shrink-0 text-foreground/40 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" />
@@ -105,6 +111,9 @@ export function CustomerReviews() {
           {...dragHandlers}
         >
           <ul className="flex w-max items-stretch gap-5 px-4 sm:gap-6 sm:px-6 lg:grid lg:w-full lg:grid-cols-3 lg:gap-6 lg:px-8">
+            {reviews.length === 0 && (
+              <li className="w-full px-1 text-[14px] text-foreground/60">Reviews are loading from Google — tap below to read them there.</li>
+            )}
             {reviews.slice(0, 3).map((r, i) => (
               <li
                 key={`${r.name}-${i}`}
