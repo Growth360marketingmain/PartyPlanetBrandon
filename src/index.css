@@ -922,7 +922,8 @@ All colors MUST be HSL.
   background: linear-gradient(
     180deg,
     hsl(var(--background)) 0%,
-    hsl(var(--hw-purple-deep) / 0.28) 55%,
+    hsl(271 32% 26%) 42%,
+    hsl(271 38% 12%) 78%,
     hsl(var(--hw-bg)) 100%
   );
 }
