@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/woo";
 import { OCCASIONS, COLORS } from "@/lib/party-planner";
 import { cn } from "@/lib/utils";
+import heroImg from "@/assets/plan-party-hero.jpg";
 
 type PlanItem = {
   wooId: number; slug: string; name: string; image: string; price: number;
@@ -150,82 +151,132 @@ export default function PlanMyParty() {
       />
       <Header />
       <main>
-        <section className="relative overflow-hidden border-b bg-gradient-to-br from-primary/15 via-background to-accent/20">
-          <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary/20 blur-3xl" />
-          <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-accent/30 blur-3xl" />
-          <div className="relative mx-auto max-w-6xl px-4 py-8 sm:py-14">
+        <section className="relative overflow-hidden border-b">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-b from-primary/[0.07] via-background to-background" />
+          <div aria-hidden className="pointer-events-none absolute -left-40 top-10 h-[28rem] w-[28rem] rounded-full bg-primary/15 blur-[120px]" />
+          <div aria-hidden className="pointer-events-none absolute -right-32 top-40 h-[26rem] w-[26rem] rounded-full bg-accent/25 blur-[120px]" />
+          <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8 lg:pb-24">
             <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Plan my party" }]} />
-            <div className="mt-5 grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-center">
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-background/80 px-3 py-1 text-xs font-semibold text-primary shadow-sm ring-1 ring-primary/20 backdrop-blur">
+            <div className="mt-8 grid items-center gap-12 lg:mt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+              <div className="max-w-2xl">
+                <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-background/70 px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-primary shadow-sm backdrop-blur">
                   <Sparkles className="h-3.5 w-3.5" /> AI party planner
                 </span>
-                <h1 className="mt-4 text-[34px] sm:text-[48px] font-extrabold leading-[1.05] tracking-tight text-foreground">
-                  Your whole party,<br /><span className="text-primary">planned for you.</span>
+                <h1 className="mt-6 text-[42px] font-extrabold leading-[0.98] tracking-[-0.035em] text-foreground sm:text-[64px] xl:text-[76px]">
+                  Your whole party,{" "}
+                  <span className="bg-gradient-to-r from-primary via-primary to-accent bg-clip-text text-transparent">planned in a minute.</span>
                 </h1>
-                <p className="mt-4 max-w-xl text-[17px] text-muted-foreground">
-                  Matching plates, cups, napkins, table covers, decorations, balloons, bouquets and favors —
-                  picked from our shelves, with enough for every guest.
+                <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+                  Tell us the occasion. We'll pull matching tableware, decorations, balloons, bouquets and favors
+                  from our Brandon shelves — with enough for every guest.
                 </p>
-                <ul className="mt-6 grid gap-2.5 text-sm text-foreground/80 sm:grid-cols-2">
-                  {["Coordinated designs that match", "Quantities for your guest count", "Hosting tips & prep timeline", "Edit, then add it all at once"].map((t) => (
-                    <li key={t} className="flex items-center gap-2">
-                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="h-3 w-3" /></span>{t}
-                    </li>
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <Button size="lg" className="h-14 rounded-full px-8 text-base shadow-xl shadow-primary/30" onClick={() => document.getElementById("pp-form")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                    <Sparkles className="mr-2 h-4 w-4" /> Start planning
+                  </Button>
+                  <span className="text-sm text-muted-foreground">Free · No sign-up · Only in-stock items</span>
+                </div>
+                <dl className="mt-10 grid max-w-lg grid-cols-3 divide-x divide-border rounded-2xl border bg-card/70 py-4 shadow-sm backdrop-blur">
+                  {[["6,000+", "items in stock"], ["~40s", "to a full plan"], ["1 click", "to add it all"]].map(([v, l]) => (
+                    <div key={l} className="px-4 text-center">
+                      <dt className="text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">{v}</dt>
+                      <dd className="mt-0.5 text-xs text-muted-foreground">{l}</dd>
+                    </div>
                   ))}
-                </ul>
+                </dl>
               </div>
+              <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+                <div className="relative overflow-hidden rounded-[2rem] shadow-2xl shadow-primary/20 ring-1 ring-border">
+                  <img src={heroImg} alt="A styled party table with matching plates, cups, napkins and balloons" width={1200} height={1408} className="aspect-[5/6] w-full object-cover lg:aspect-[4/5]" />
+                </div>
+                <div className="absolute -left-4 top-10 hidden rounded-2xl border bg-card/95 p-4 shadow-xl backdrop-blur sm:block">
+                  <p className="flex items-center gap-2 text-sm font-semibold"><UtensilsCrossed className="h-4 w-4 text-primary" /> Matching tableware</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">Plates, cups & napkins from one design</p>
+                </div>
+                <div className="absolute -right-4 bottom-10 hidden rounded-2xl border bg-card/95 p-4 shadow-xl backdrop-blur sm:block">
+                  <p className="flex items-center gap-2 text-sm font-semibold"><Users className="h-4 w-4 text-primary" /> Sized for your guests</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">Enough packs for everyone</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-              <form onSubmit={build} className="space-y-5 rounded-3xl border bg-card/95 p-5 sm:p-7 shadow-xl shadow-primary/5 backdrop-blur">
-                <div>
-                  <Label className="text-sm font-semibold">What are you celebrating?</Label>
-                  <div className="mt-2.5 flex flex-wrap gap-2" role="radiogroup" aria-label="Occasion">
+        <section id="pp-form" className="relative scroll-mt-24 px-4 py-14 sm:px-6 lg:py-20">
+          <div className="mx-auto max-w-4xl">
+            <div className="text-center">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-primary">Three quick steps</p>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-foreground sm:text-[44px] sm:leading-[1.05]">Tell us about your party</h2>
+              <p className="mx-auto mt-3 max-w-xl text-muted-foreground">You can change quantities or swap anything before adding to your cart.</p>
+            </div>
+            <form onSubmit={build} className="mt-10 overflow-hidden rounded-[2rem] border bg-card shadow-2xl shadow-primary/10">
+              <div className="space-y-10 p-6 sm:p-10">
+                <fieldset>
+                  <legend className="flex items-center gap-3 text-lg font-bold text-foreground">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">1</span>
+                    What are you celebrating?
+                  </legend>
+                  <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5" role="radiogroup" aria-label="Occasion">
                     {OCCASIONS.map((o) => (
                       <button key={o} type="button" role="radio" aria-checked={occasion === o} onClick={() => setOccasion(o)}
-                        className={cn("min-h-[44px] rounded-full border px-4 py-2 text-sm font-medium transition-all",
-                          occasion === o ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25" : "border-input bg-background hover:-translate-y-0.5 hover:border-primary/50")}>
+                        className={cn("min-h-[52px] rounded-2xl border px-3 py-3 text-[15px] font-semibold transition-all duration-200",
+                          occasion === o ? "border-primary bg-primary text-primary-foreground shadow-lg shadow-primary/30" : "border-border bg-background text-foreground hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md")}>
                         {o}
                       </button>
                     ))}
                   </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="pp-guests" className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-muted-foreground" /> Guests</Label>
-                    <Input id="pp-guests" type="number" min={1} max={300} value={guests} onChange={(e) => setGuests(Number(e.target.value))} />
+                </fieldset>
+
+                <fieldset>
+                  <legend className="flex items-center gap-3 text-lg font-bold text-foreground">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">2</span>
+                    The details
+                  </legend>
+                  <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="pp-guests" className="flex items-center gap-1.5 text-sm font-medium"><Users className="h-4 w-4 text-muted-foreground" /> Guests</Label>
+                      <Input id="pp-guests" className="h-12 rounded-xl text-base" type="number" min={1} max={300} value={guests} onChange={(e) => setGuests(Number(e.target.value))} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="pp-budget" className="flex items-center gap-1.5 text-sm font-medium"><Wallet className="h-4 w-4 text-muted-foreground" /> Budget</Label>
+                      <Input id="pp-budget" className="h-12 rounded-xl text-base" type="number" min={0} inputMode="decimal" placeholder="Optional" value={budget} onChange={(e) => setBudget(e.target.value)} />
+                    </div>
+                    <div className="col-span-2 space-y-2 sm:col-span-1">
+                      <Label htmlFor="pp-date" className="flex items-center gap-1.5 text-sm font-medium"><CalendarDays className="h-4 w-4 text-muted-foreground" /> Party date</Label>
+                      <Input id="pp-date" className="h-12 rounded-xl text-base" type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} />
+                    </div>
                   </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="pp-budget" className="flex items-center gap-1.5"><Wallet className="h-3.5 w-3.5 text-muted-foreground" /> Budget</Label>
-                    <Input id="pp-budget" type="number" min={0} inputMode="decimal" placeholder="Optional" value={budget} onChange={(e) => setBudget(e.target.value)} />
-                  </div>
-                  <div className="col-span-2 space-y-1.5 sm:col-span-1">
-                    <Label htmlFor="pp-date" className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5 text-muted-foreground" /> Date</Label>
-                    <Input id="pp-date" type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} />
-                  </div>
-                </div>
-                <div>
-                  <Label className="text-sm font-semibold">Colors <span className="font-normal text-muted-foreground">(up to 3)</span></Label>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
+                </fieldset>
+
+                <fieldset>
+                  <legend className="flex items-center gap-3 text-lg font-bold text-foreground">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">3</span>
+                    Colors & theme <span className="text-sm font-normal text-muted-foreground">(up to 3 colors)</span>
+                  </legend>
+                  <div className="mt-5 flex flex-wrap gap-2.5">
                     {COLORS.map((c) => (
                       <button key={c} type="button" aria-pressed={colors.includes(c)} onClick={() => toggleColor(c)}
-                        className={cn("inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition",
-                          colors.includes(c) ? "border-foreground bg-foreground text-background" : "border-input bg-background hover:border-foreground/40")}>
-                        {colors.includes(c) && <Check className="h-3 w-3" />}{c}
+                        className={cn("inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium transition-all",
+                          colors.includes(c) ? "border-foreground bg-foreground text-background shadow-md" : "border-border bg-background hover:border-foreground/40")}>
+                        {colors.includes(c) && <Check className="h-3.5 w-3.5" />}{c}
                       </button>
                     ))}
                   </div>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="pp-theme" className="text-sm font-semibold">Theme or details <span className="font-normal text-muted-foreground">(optional)</span></Label>
-                  <Textarea id="pp-theme" rows={2} maxLength={80} placeholder="e.g. it's a boy, elephants, 1st birthday, Bluey…"
-                    value={theme} onChange={(e) => setTheme(e.target.value)} />
-                </div>
-                <Button type="submit" size="lg" className="h-12 w-full text-base shadow-lg shadow-primary/25" disabled={loading}>
+                  <div className="mt-6 space-y-2">
+                    <Label htmlFor="pp-theme" className="text-sm font-medium">Anything else? <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                    <Textarea id="pp-theme" rows={2} maxLength={80} className="rounded-xl text-base" placeholder="e.g. it's a boy, elephants, 1st birthday, Bluey…"
+                      value={theme} onChange={(e) => setTheme(e.target.value)} />
+                  </div>
+                </fieldset>
+              </div>
+              <div className="flex flex-col items-center gap-3 border-t bg-muted/40 px-6 py-6 sm:flex-row sm:justify-between sm:px-10">
+                <p className="text-sm text-muted-foreground">Built from real, in-stock products at our Brandon store.</p>
+                <Button type="submit" size="lg" className="h-14 w-full rounded-full px-10 text-base shadow-xl shadow-primary/30 sm:w-auto" disabled={loading}>
                   {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Planning your party…</> : <><Sparkles className="mr-2 h-4 w-4" /> {plan ? "Plan again" : "Plan my party"}</>}
                 </Button>
-                {error && <p className="text-center text-sm font-medium text-destructive" role="alert">{error}</p>}
-              </form>
-            </div>
+              </div>
+              {error && <p className="px-6 pb-6 text-center text-sm font-medium text-destructive" role="alert">{error}</p>}
+            </form>
           </div>
         </section>
 
