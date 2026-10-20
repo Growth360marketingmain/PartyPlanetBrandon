@@ -4,20 +4,24 @@
 
 export type InflationTier =
   | "standard" | "super" | "jumbo" | "jumbo_plus"
-  | "air_walker" | "airloonz" | "number" | "cube_diamond_orb";
+  | "air_walker" | "airloonz" | "number" | "cube_diamond_orb"
+  | "air_16_letter_number";
 
 export const INFLATION_FEES: Record<InflationTier, number> = {
   standard: 1.5, super: 3.5, jumbo: 5.0, jumbo_plus: 7.0,
   air_walker: 5.0, airloonz: 5.0, number: 3.5, cube_diamond_orb: 3.0,
+  air_16_letter_number: 0.5,
 };
 
 export const INFLATION_TIER_LABEL: Record<InflationTier, string> = {
   standard: "Standard", super: "Super", jumbo: "Jumbo", jumbo_plus: "Jumbo Plus",
   air_walker: "Air Walker", airloonz: "AirLoonz", number: "Number",
   cube_diamond_orb: "Cube / Diamond / Orb",
+  air_16_letter_number: "Air-filled 16\"",
 };
 
 export function inflationTier(sizeRaw: string | null, name: string | null, categoryNames: string[]): InflationTier {
+  if (isAir16LetterNumber(sizeRaw, name, categoryNames)) return "air_16_letter_number";
   for (const raw of categoryNames) {
     const c = (raw ?? "").toLowerCase().trim();
     if (!c) continue;
@@ -68,4 +72,21 @@ export function isMylarProduct(slugs: string[], names: string[], name: string): 
   if (s.includes("shapes") || s.includes("airloonz-airwalker")) return true;
   if (names.some((n) => /mylar|foil/i.test(n))) return true;
   return /(mylar|foil) balloon/i.test(name);
+}
+
+/**
+ * 16" number and letter balloons are air-filled only (they don't float with
+ * helium) and carry a $0.50 air-fill fee. Only exactly 16" letters/numbers.
+ */
+export function isAir16LetterNumber(
+  sizeRaw: string | null | undefined,
+  name: string | null | undefined,
+  categoryNames: (string | null)[] | null | undefined,
+): boolean {
+  const n = String(name ?? "");
+  const is16 = (t: string) => /(^|\D)16\s*(?:''|"|”|in\b|inch\b|inches\b|$)/i.test(t.trim());
+  const sized16 = sizeRaw ? is16(String(sizeRaw)) : is16(n) || /(^|\D)16\s*(?:''|"|”|in\b|inch)/i.test(n);
+  if (!sized16) return false;
+  const hay = [n, ...(categoryNames ?? []).map((c) => String(c ?? ""))].join(" ").toLowerCase();
+  return /\b(letters?|numbers?)\b/.test(hay);
 }
