@@ -381,6 +381,7 @@ export default function PlanMyParty() {
         )}
       </main>
       <Footer />
+      {(plan || loading) && <div className="h-24 lg:hidden" aria-hidden />}
     </div>
   );
 }
