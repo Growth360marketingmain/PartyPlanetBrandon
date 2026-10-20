@@ -130,7 +130,14 @@ Deno.serve(async (req) => {
           const path = line.variationId
             ? `/products/${line.productId}/variations/${line.variationId}`
             : `/products/${id}`;
-          const p = await wooJson<any>(path);
+          let p: any;
+          try {
+            p = await wooJson<any>(path);
+          } catch (first) {
+            if (/ 404:/.test(String((first as Error)?.message))) throw first;
+            await new Promise((r) => setTimeout(r, 400));
+            p = await wooJson<any>(path); // one retry for transient store hiccups
+          }
           if (p.stock_status === "outofstock") {
             return { error: `"${p.name ?? "An item"}" is out of stock.`, status: 409 };
           }
@@ -177,8 +184,13 @@ Deno.serve(async (req) => {
             }
           }
           return null;
-        } catch (_e) {
-          return { error: `Could not validate item ${id}.`, status: 502 };
+        } catch (e) {
+          const msg = String((e as Error)?.message ?? e);
+          console.error(`[create-pending-order] validate ${id} failed:`, msg.slice(0, 300));
+          if (/ 404:/.test(msg) || /invalid_id|invalid_product/i.test(msg)) {
+            return { error: "An item in your cart is no longer available. Please remove it and try again.", status: 409, missingId: id };
+          }
+          return { error: "We couldn't confirm stock for an item right now. Please try again in a moment.", status: 503 };
         }
       }),
     );
