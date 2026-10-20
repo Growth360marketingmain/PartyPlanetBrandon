@@ -20,24 +20,31 @@ interface CartContextValue {
   close: () => void;
   toggle: () => void;
   addItem: (item: Omit<CartItem, "quantity"> & { quantity?: number }) => void;
-  updateQuantity: (productId: string, variantSummary: string | undefined, quantity: number) => void;
-  removeItem: (productId: string, variantSummary: string | undefined) => void;
+  /** lineKey comes from cartLineKey(item). */
+  updateQuantity: (lineKey: string, quantity: number) => void;
+  removeItem: (lineKey: string) => void;
   clear: () => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-const sameLine = (
-  a: CartItem,
-  b: { productId: string; variationId?: string; variantSummary?: string },
-) =>
-  a.productId === b.productId &&
-  // Only compare variationId when the caller actually supplies one.
-  // Removal callers identify a line by productId + variantSummary, so don't
-  // require variationId to match in that case.
-  (b.variationId === undefined ||
-    (a.variationId ?? "") === (b.variationId ?? "")) &&
-  (a.variantSummary ?? "") === (b.variantSummary ?? "");
+/**
+ * Stable identity for a cart line: product, variation, variant summary and
+ * every customization choice. Two bouquets with different colors/add-ons get
+ * different keys and therefore stay separate lines; identical ones merge.
+ */
+export const cartLineKey = (i: {
+  productId: string;
+  variationId?: string;
+  variantSummary?: string;
+  customizations?: Array<{ key?: string; label?: string; value?: string }>;
+}): string => {
+  const custom = (i.customizations ?? [])
+    .map((c) => `${c?.key ?? c?.label ?? ""}=${c?.value ?? ""}`)
+    .sort()
+    .join("|");
+  return [i.productId, i.variationId ?? "", i.variantSummary ?? "", custom].join("::");
+};
 
 const sanitizeStoredCart = (value: unknown): CartItem[] => {
   if (!Array.isArray(value)) return [];
@@ -115,7 +122,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       ? incoming.maxStock
       : undefined;
     setItems((prev) => {
-      const idx = prev.findIndex((i) => sameLine(i, incoming));
+      const key = cartLineKey(incoming);
+      const idx = prev.findIndex((i) => cartLineKey(i) === key);
       if (idx >= 0) {
         const next = [...prev];
         const merged = next[idx].quantity + qty;
@@ -155,11 +163,11 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const updateQuantity: CartContextValue["updateQuantity"] = useCallback(
-    (productId, variantSummary, quantity) => {
+    (lineKey, quantity) => {
       setItems((prev) =>
         prev
           .map((i) => {
-            if (!sameLine(i, { productId, variantSummary })) return i;
+            if (cartLineKey(i) !== lineKey) return i;
             const clamped = Math.max(0, quantity);
             const capped = i.maxStock != null ? Math.min(i.maxStock, clamped) : clamped;
             return { ...i, quantity: capped };
@@ -170,8 +178,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     [],
   );
 
-  const removeItem: CartContextValue["removeItem"] = useCallback((productId, variantSummary) => {
-    setItems((prev) => prev.filter((i) => !sameLine(i, { productId, variantSummary })));
+  const removeItem: CartContextValue["removeItem"] = useCallback((lineKey) => {
+    setItems((prev) => prev.filter((i) => cartLineKey(i) !== lineKey));
   }, []);
 
   const value = useMemo<CartContextValue>(() => {

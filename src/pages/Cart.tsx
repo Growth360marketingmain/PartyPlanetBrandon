@@ -1,3 +1,4 @@
+import { cartLineKey } from "@/lib/woo/cart-store";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ShoppingBag, Trash2, Minus, Plus, AlertCircle, Settings2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -142,7 +143,7 @@ const Cart = () => {
                           )}
                           <button
                             type="button"
-                            onClick={() => removeItem(item.productId, item.variantSummary)}
+                            onClick={() => removeItem(cartLineKey(item))}
                             className="mt-1 inline-flex items-center gap-1 text-[12px] text-foreground/70 hover:text-badge-red"
                           >
                             <Trash2 className="h-3.5 w-3.5" /> Remove
@@ -156,7 +157,7 @@ const Cart = () => {
                         <div className="inline-flex h-9 items-center rounded-md border border-header-border bg-card">
                           <button
                             type="button"
-                            onClick={() => updateQuantity(item.productId, item.variantSummary, item.quantity - 1)}
+                            onClick={() => updateQuantity(cartLineKey(item), item.quantity - 1)}
                             className="flex h-9 w-7 items-center justify-center rounded-l-md hover:bg-sage-soft"
                             aria-label="Decrease"
                           >
@@ -167,7 +168,7 @@ const Cart = () => {
                           </span>
                           <button
                             type="button"
-                            onClick={() => updateQuantity(item.productId, item.variantSummary, item.quantity + 1)}
+                            onClick={() => updateQuantity(cartLineKey(item), item.quantity + 1)}
                             disabled={(() => {
                               const s = live[Number(item.productId)]?.stockQuantity ?? item.maxStock ?? null;
                               return typeof s === "number" && item.quantity >= s;

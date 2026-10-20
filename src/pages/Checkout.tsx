@@ -1,3 +1,4 @@
+import { cartLineKey } from "@/lib/woo/cart-store";
 import { imageFallbackUrl } from "@/lib/image-proxy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { quotedDeliveryFee } from "../../supabase/functions/_shared/deliveryRules";
@@ -993,7 +994,7 @@ const Checkout = () => {
         if (detail?.missingId) {
           items
             .filter((i) => String(i.productId) === String(detail!.missingId) || String(i.variationId ?? "") === String(detail!.missingId))
-            .forEach((i) => removeItem(i.productId, i.variantSummary));
+            .forEach((i) => removeItem(cartLineKey(i)));
           setSubmitError("One item in your cart is no longer sold, so we removed it. Please review your order and try again.");
           setSubmitting(false);
           return;
@@ -1556,7 +1557,7 @@ const Checkout = () => {
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    updateQuantity(i.productId, i.variantSummary, i.quantity - 1)
+                                    updateQuantity(cartLineKey(i), i.quantity - 1)
                                   }
                                   className="flex h-7 w-7 items-center justify-center rounded-l-full hover:bg-sage-soft"
                                   aria-label={`Decrease ${i.name}`}
@@ -1569,7 +1570,7 @@ const Checkout = () => {
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    updateQuantity(i.productId, i.variantSummary, i.quantity + 1)
+                                    updateQuantity(cartLineKey(i), i.quantity + 1)
                                   }
                                   disabled={atCap}
                                   aria-disabled={atCap}
@@ -1582,7 +1583,7 @@ const Checkout = () => {
                               </div>
                               <button
                                 type="button"
-                                onClick={() => removeItem(i.productId, i.variantSummary)}
+                                onClick={() => removeItem(cartLineKey(i))}
                                 className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11.5px] font-medium text-foreground/70 hover:bg-sage-soft hover:text-badge-red"
                                 aria-label={`Remove ${i.name}`}
                               >
