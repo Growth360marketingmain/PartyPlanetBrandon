@@ -127,7 +127,7 @@ Deno.serve(async (req) => {
   if (!pool.size) return json({ error: "We couldn't find products for that right now. Please try again." }, 503);
 
   // Colors help the model; keep the list compact.
-  const lines = [...pool.values()].slice(0, 380).map((r) => {
+  const lines = [...pool.values()].slice(0, 260).map((r) => {
     const tags = [
       ...(r.category_slugs ?? []).filter((c) => !["themes-occasions", "party-supplies", "uncategorized"].includes(c)).slice(0, 3),
       ...(r.color_family ?? []).slice(0, 2).map((c) => `color:${c}`),
@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
 - "why" is one short, warm selling sentence (max 18 words). Tips: 4 practical hosting tips. Timeline: 4 short prep steps relative to the party date.
 - Tips are hosting and decorating advice only — never mention prices, inflation, store services or policies.
 - Strongly prefer items without the NO-PHOTO tag; use a NO-PHOTO item only when nothing comparable has a photo.
-- Never invent product ids. Use 12–24 items total.`;
+- Never invent product ids. Use 12–20 items total. Decide quickly; do not deliberate at length.`;
 
   const prompt = `Occasion: ${occasion}
 Guests: ${guests}
@@ -219,9 +219,7 @@ ${lines.join("\n")}`;
             openai: {
               forceReasoning: true,
               reasoningEffort: "low",
-              reasoningSummary: "auto",
               store: false,
-              include: ["reasoning.encrypted_content"],
             },
           },
         });
