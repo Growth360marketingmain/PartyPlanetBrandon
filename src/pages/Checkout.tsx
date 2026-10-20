@@ -982,7 +982,25 @@ const Checkout = () => {
         }),
         20_000,
       );
-      if (error) throw error;
+      if (error) {
+        // Woo deleted a product that is still in this cart: drop it and explain.
+        let detail: { error?: string; missingId?: number } | null = null;
+        try { detail = await (error as { context?: Response }).context?.clone().json(); } catch { detail = null; }
+        if (detail?.missingId) {
+          items
+            .filter((i) => String(i.productId) === String(detail!.missingId) || String(i.variationId ?? "") === String(detail!.missingId))
+            .forEach((i) => removeItem(i.productId, i.variantSummary));
+          setSubmitError("One item in your cart is no longer sold, so we removed it. Please review your order and try again.");
+          setSubmitting(false);
+          return;
+        }
+        if (detail?.error) {
+          setSubmitError(detail.error);
+          setSubmitting(false);
+          return;
+        }
+        throw error;
+      }
       const payload = data as {
         orderId?: number;
         clientSecret?: string;
