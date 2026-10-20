@@ -106,6 +106,10 @@ const BALLOON_TIERS: Array<[RegExp, string]> = [
   [/^(airwalkers?|airloonz)\b/, "AirWalker"],
   [/^twisting\b/, "Twisting"],
 ];
+/** Smallest to largest, the order shoppers compare tiers in. */
+export const BALLOON_TIER_ORDER = [
+  "Standard (15–18\")", "Super Shape (19–34\")", "Jumbo (35–43\")", "Jumbo Plus (44\"+)", "AirWalker", "Twisting",
+];
 const balloonTier = (low: string) => BALLOON_TIERS.find(([re]) => re.test(low))?.[1];
 
 /** Same idea, different spelling, inside the Theme/Occasion groups. */
