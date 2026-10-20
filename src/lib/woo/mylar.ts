@@ -161,6 +161,5 @@ export function toAirFillText(text: string): string {
     .replace(/helium[-\s]?(filled|inflated)/gi, "air-filled")
     .replace(/\bfill(ed)? with helium\b/gi, "air-filled")
     .replace(/\bwith helium\b/gi, "with air")
-    .replace(/\bhelium\b/gi, "air")
-    .replace(/\bfloats?\b(?! )/gi, "displays");
+    .replace(/\bhelium\b/gi, "air");
 }
