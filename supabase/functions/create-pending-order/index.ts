@@ -3,6 +3,7 @@ import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
 import { wooJson } from "../_shared/woo.ts";
 import { verifyDeliveryQuote } from "../_shared/deliveryToken.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { deliveryAddressFromParts, deliveryAddressKey, resolvePaymentEnv } from "../_shared/deliveryRules.ts";
 import { inflationTier, INFLATION_FEES, INFLATION_TIER_LABEL, isInflatedChoice, isMylarProduct } from "../_shared/inflationFee.ts";
 
 type Line = {
@@ -41,6 +42,7 @@ type Body = {
     returnUrl: string;
   };
   orderReference?: string;
+  attemptId?: string;
   policyConsent?: {
     accepted?: boolean;
     version?: string;
@@ -96,6 +98,25 @@ Deno.serve(async (req) => {
         ? body.policyConsent.finalSaleItems.slice(0, 100)
         : [],
     };
+
+    // Server owns the payment environment: the public site always charges live.
+    const paymentEnv = body.payment ? resolvePaymentEnv(req.headers.get("origin"), body.payment.environment) : null;
+    if (body.payment && !paymentEnv) return json({ error: "Invalid payment environment" }, 400);
+
+    // Idempotency: a retried/double-clicked submit of the same cart returns the
+    // same order + payment session instead of creating a duplicate.
+    const sbIdem = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    let attemptKey: string | null = null;
+    if (typeof body.attemptId === "string" && /^[A-Za-z0-9_-]{8,80}$/.test(body.attemptId)) {
+      const fp = JSON.stringify([body.items, body.fulfillment, body.shipping ?? null, body.couponCode ?? null,
+        body.deliveryQuoteToken ?? null, body.shippingRate?.rateId ?? null, body.expectedTotalCents ?? null, paymentEnv]);
+      const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${body.attemptId}|${fp}`));
+      attemptKey = Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      const { data: prior } = await sbIdem.from("checkout_attempts").select("response, created_at").eq("attempt_key", attemptKey).maybeSingle();
+      if (prior && Date.now() - new Date(prior.created_at).getTime() < 20 * 60 * 60 * 1000) {
+        return json(prior.response);
+      }
+    }
 
     // Validate stock for every line in parallel — sequential Woo REST calls
     // were the main source of "checkout taking too long" timeouts (3-item
@@ -217,7 +238,8 @@ Deno.serve(async (req) => {
     const shipping_lines: Array<{ method_id: string; method_title: string; total: string }> = [];
     let verifiedDeliveryCents = 0;
     if (body.fulfillment === "delivery") {
-      const v = await verifyDeliveryQuote(body.deliveryQuoteToken);
+      const addrKey = deliveryAddressKey(deliveryAddressFromParts(body.shipping ?? {}));
+      const v = await verifyDeliveryQuote(body.deliveryQuoteToken, addrKey);
       if (v === null || v !== Math.round(Number(body.deliveryFeeCents ?? 0))) {
         return new Response(JSON.stringify({ error: "Your delivery quote expired. Please re-enter your delivery address." }), {
           status: 400,
@@ -398,9 +420,6 @@ Deno.serve(async (req) => {
     let paymentReturnUrl: string | null = null;
 
     if (body.payment) {
-      if (body.payment.environment !== "sandbox" && body.payment.environment !== "live") {
-        return json({ error: "Invalid payment environment" }, 400);
-      }
       if (!body.payment.returnUrl || !/^https?:\/\//.test(body.payment.returnUrl)) {
         return json({ error: "Invalid payment return URL" }, 400);
       }
@@ -413,10 +432,10 @@ Deno.serve(async (req) => {
         appendParam(
           appendParam(body.payment.returnUrl, "woo", String(order.id)),
           "env",
-          body.payment.environment,
+          paymentEnv!,
         ),
       );
-      const stripe = createStripeClient(body.payment.environment);
+      const stripe = createStripeClient(paymentEnv!);
       const orderDescription = `Party Planet order #${orderNumber}`;
       const paymentMetadata = {
         woo_order_id: String(order.id),
@@ -457,7 +476,7 @@ Deno.serve(async (req) => {
       paymentReturnUrl = returnUrlWithOrder;
     }
 
-    return json({
+    const responsePayload = {
       orderId: order.id,
       orderNumber: order.number ?? String(order.id),
       total: Number(order.total ?? 0),
@@ -468,7 +487,15 @@ Deno.serve(async (req) => {
       taxTotal: Number(order.total_tax ?? 0),
       clientSecret: paymentClientSecret,
       returnUrl: paymentReturnUrl,
-    });
+      environment: paymentEnv,
+    };
+    if (attemptKey && paymentClientSecret) {
+      const { error: idemErr } = await sbIdem.from("checkout_attempts").insert({
+        attempt_key: attemptKey, woo_order_id: Number(order.id), response: responsePayload,
+      });
+      if (idemErr) console.error("[create-pending-order] attempt record failed", idemErr);
+    }
+    return json(responsePayload);
   } catch (e) {
     console.error("[create-pending-order]", e);
     return json({ error: e instanceof Error ? e.message : "Could not create order" }, 500);
