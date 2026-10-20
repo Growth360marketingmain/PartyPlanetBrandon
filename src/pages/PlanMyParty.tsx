@@ -13,7 +13,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/woo";
 import { OCCASIONS, COLORS } from "@/lib/party-planner";
 import { cn } from "@/lib/utils";
-import heroImg from "@/assets/plan-party-hero.jpg";
 
 type PlanItem = {
   wooId: number; slug: string; name: string; image: string; price: number;
@@ -166,7 +165,7 @@ export default function PlanMyParty() {
 
         <section id="pp-form" className="scroll-mt-24 px-4 py-8 sm:px-6 lg:py-10">
           <div className="mx-auto max-w-4xl">
-            <form onSubmit={build} className="mt-10 overflow-hidden rounded-[2rem] border bg-card shadow-2xl shadow-primary/10">
+            <form onSubmit={build} className="mt-6 overflow-hidden rounded-[2rem] border bg-card shadow-xl shadow-primary/10">
               <div className="space-y-10 p-6 sm:p-10">
                 <fieldset>
                   <legend className="flex items-center gap-3 text-lg font-bold text-foreground">
