@@ -122,7 +122,8 @@ Deno.serve(async (req) => {
   const results = await Promise.all(queries);
   const pool = new Map<number, Row>();
   for (const r of results) for (const row of (r.data ?? []) as Row[]) {
-    if (!pool.has(row.woo_id) && priceOf(row) > 0) pool.set(row.woo_id, row);
+    // Shoppers buy what they can see: leave photo-less listings out.
+    if (!pool.has(row.woo_id) && priceOf(row) > 0 && row.main_image_url) pool.set(row.woo_id, row);
   }
   if (!pool.size) return json({ error: "We couldn't find products for that right now. Please try again." }, 503);
 
@@ -139,12 +140,12 @@ Deno.serve(async (req) => {
 
   const instructions = `You are the expert party planner at Party Planet, a party store in Brandon, FL. Build a complete, high-quality, ready-to-buy party basket using ONLY products from the catalog list (format: id|name|price|pack|tags). Rules:
 - Match the occasion first (e.g. baby shower → baby shower themed items). Coordinate one cohesive look: themed plates/cups/napkins from the SAME design line when available, solid-color pieces in the shopper's colors to fill gaps.
-- Cover every category that applies, each as its own section: Tableware (dessert plates, dinner plates, cups, napkins), Table covers & cutlery, Decorations (banner, centerpieces, hanging decor, cake topper), Balloons (latex bags in the colors, plus a balloon weight), Balloon bouquets (1–2 items tagged PICK-OPTIONS that fit), Favors & games (for showers include games/advice cards when available).
+- Cover every category that applies, each as its own section: Tableware (dessert plates, dinner plates, cups, napkins), Table covers & cutlery, Decorations (banner, centerpieces, hanging decor, cake topper), Balloons (latex bags in the colors, plus a balloon weight), Balloon bouquets (1–2 items whose NAME contains "Bouquet"), Foil balloons (1–3 themed foil/mylar balloons), Favors & games (for showers include games/advice cards when available).
 - Quantities: tableware packs must cover every guest (packs = ceil(guests / pack count); assume 8 if no count). Decorations usually 1–3.
 - Keep the total near the budget if one is given, without going over by more than 10%.
 - "why" is one short, warm selling sentence (max 18 words). Tips: 4 practical hosting tips. Timeline: 4 short prep steps relative to the party date.
 - Tips are hosting and decorating advice only — never mention prices, inflation, store services or policies.
-- Strongly prefer items without the NO-PHOTO tag; use a NO-PHOTO item only when nothing comparable has a photo.
+- Never mention tags, ids or codes like PICK-OPTIONS in any text.
 - Never invent product ids. Use 12–20 items total. Decide quickly; do not deliberate at length.`;
 
   const prompt = `Occasion: ${occasion}
