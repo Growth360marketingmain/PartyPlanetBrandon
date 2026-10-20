@@ -1,6 +1,7 @@
 import { cartLineKey } from "@/lib/woo/cart-store";
 import { imageFallbackUrl } from "@/lib/image-proxy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as React from "react";
 import { quotedDeliveryFee } from "../../supabase/functions/_shared/deliveryRules";
 import { Link } from "react-router-dom";
 import { z } from "zod";
