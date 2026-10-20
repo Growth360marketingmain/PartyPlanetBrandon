@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Minus, Plus, Trash2, Sparkles, Loader2, Lightbulb, ListChecks, ShoppingBag, Check } from "lucide-react";
+import { Minus, Plus, Trash2, Sparkles, Loader2, Lightbulb, ListChecks, ShoppingBag, Check, UtensilsCrossed, PartyPopper, Gift, Flower2, Table2, Users, Wallet, CalendarDays } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/woo";
-import { supabase } from "@/integrations/supabase/client";
 import { OCCASIONS, COLORS } from "@/lib/party-planner";
 import { cn } from "@/lib/utils";
 
@@ -59,7 +58,7 @@ export default function PlanMyParty() {
   useEffect(() => {
     if (!loading) return;
     setStep(0);
-    const t = setInterval(() => setStep((s) => Math.min(LOADING_STEPS.length - 1, s + 1)), 6000);
+    const t = setInterval(() => setStep((s) => Math.min(LOADING_STEPS.length - 1, s + 1)), 3000);
     return () => clearInterval(t);
   }, [loading]);
 
@@ -68,19 +67,43 @@ export default function PlanMyParty() {
 
   const build = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true); setError(null); setAdded(false);
+    setLoading(true); setError(null); setAdded(false); setPlan(null); setQty({}); setRemoved(new Set());
+    requestAnimationFrame(() => document.getElementById("pp-plan-anchor")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     try {
-      const { data, error: fnError } = await supabase.functions.invoke("party-planner", {
-        body: { occasion, guests, colors, budget: budget ? Number(budget) : null, date: date || null, theme },
+      const res = await fetch(`https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/party-planner`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({ occasion, guests, colors, budget: budget ? Number(budget) : null, date: date || null, theme }),
       });
-      if (fnError) {
-        let msg = "The planner couldn't build a plan just now. Please try again.";
-        try { msg = (await (fnError as any).context?.json())?.error ?? msg; } catch { /* keep default */ }
-        throw new Error(msg);
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error ?? "The planner couldn't build a plan just now. Please try again.");
       }
-      if (data?.error) throw new Error(data.error);
-      setPlan(data as Plan); setQty({}); setRemoved(new Set());
-      requestAnimationFrame(() => document.getElementById("pp-plan")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      // Newline-delimited updates: the plan fills in as it's written.
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      let finished = false;
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let nl: number;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (!line) continue;
+          const msg = JSON.parse(line);
+          if (msg.type === "error") throw new Error(msg.error);
+          if (msg.plan) setPlan(msg.plan as Plan);
+          if (msg.type === "done") finished = true;
+        }
+      }
+      if (!finished) throw new Error("The planner stopped early. Please try again.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
@@ -109,6 +132,16 @@ export default function PlanMyParty() {
     open();
   };
 
+  const sectionIcon = (name: string) => {
+    const n = name.toLowerCase();
+    if (/table ?cover|cutlery|cloth/.test(n)) return Table2;
+    if (/table|plate|cup|napkin/.test(n)) return UtensilsCrossed;
+    if (/bouquet/.test(n)) return Flower2;
+    if (/balloon/.test(n)) return PartyPopper;
+    if (/favor|game/.test(n)) return Gift;
+    return Sparkles;
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <SEO
@@ -116,132 +149,171 @@ export default function PlanMyParty() {
         description="Tell us your occasion, guests, colors and budget. Our AI party planner builds a complete, coordinated basket of tableware, decorations, balloons, bouquets and favors from Party Planet Brandon."
       />
       <Header />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Plan my party" }]} />
+      <main>
+        <section className="relative overflow-hidden border-b bg-gradient-to-br from-primary/15 via-background to-accent/20">
+          <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary/20 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-accent/30 blur-3xl" />
+          <div className="relative mx-auto max-w-6xl px-4 py-8 sm:py-14">
+            <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Plan my party" }]} />
+            <div className="mt-5 grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-center">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-background/80 px-3 py-1 text-xs font-semibold text-primary shadow-sm ring-1 ring-primary/20 backdrop-blur">
+                  <Sparkles className="h-3.5 w-3.5" /> AI party planner
+                </span>
+                <h1 className="mt-4 text-[34px] sm:text-[48px] font-extrabold leading-[1.05] tracking-tight text-foreground">
+                  Your whole party,<br /><span className="text-primary">planned for you.</span>
+                </h1>
+                <p className="mt-4 max-w-xl text-[17px] text-muted-foreground">
+                  Matching plates, cups, napkins, table covers, decorations, balloons, bouquets and favors —
+                  picked from our shelves, with enough for every guest.
+                </p>
+                <ul className="mt-6 grid gap-2.5 text-sm text-foreground/80 sm:grid-cols-2">
+                  {["Coordinated designs that match", "Quantities for your guest count", "Hosting tips & prep timeline", "Edit, then add it all at once"].map((t) => (
+                    <li key={t} className="flex items-center gap-2">
+                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="h-3 w-3" /></span>{t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-        <div className="mt-4 grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-start">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              <Sparkles className="h-3.5 w-3.5" /> AI party planner
-            </span>
-            <h1 className="mt-3 text-[30px] sm:text-[40px] font-extrabold leading-tight tracking-tight text-foreground">
-              Your whole party, planned in a minute.
-            </h1>
-            <p className="mt-3 max-w-xl text-muted-foreground">
-              Tell us about your celebration. We'll pick matching plates, cups, napkins, table covers, decorations,
-              balloons, bouquets and favors from what's on our shelves right now — with enough for every guest.
-            </p>
-            <ul className="mt-5 space-y-2 text-sm text-foreground/80">
-              {["Coordinated designs that actually match", "Quantities worked out for your guest count", "Hosting tips and a prep timeline", "Edit anything, then add it all to your cart"].map((t) => (
-                <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 text-primary" /> {t}</li>
-              ))}
-            </ul>
+              <form onSubmit={build} className="space-y-5 rounded-3xl border bg-card/95 p-5 sm:p-7 shadow-xl shadow-primary/5 backdrop-blur">
+                <div>
+                  <Label className="text-sm font-semibold">What are you celebrating?</Label>
+                  <div className="mt-2.5 flex flex-wrap gap-2" role="radiogroup" aria-label="Occasion">
+                    {OCCASIONS.map((o) => (
+                      <button key={o} type="button" role="radio" aria-checked={occasion === o} onClick={() => setOccasion(o)}
+                        className={cn("rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all",
+                          occasion === o ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25" : "border-input bg-background hover:-translate-y-0.5 hover:border-primary/50")}>
+                        {o}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="pp-guests" className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-muted-foreground" /> Guests</Label>
+                    <Input id="pp-guests" type="number" min={1} max={300} value={guests} onChange={(e) => setGuests(Number(e.target.value))} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="pp-budget" className="flex items-center gap-1.5"><Wallet className="h-3.5 w-3.5 text-muted-foreground" /> Budget</Label>
+                    <Input id="pp-budget" type="number" min={0} inputMode="decimal" placeholder="Optional" value={budget} onChange={(e) => setBudget(e.target.value)} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="pp-date" className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5 text-muted-foreground" /> Date</Label>
+                    <Input id="pp-date" type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} />
+                  </div>
+                </div>
+                <div>
+                  <Label className="text-sm font-semibold">Colors <span className="font-normal text-muted-foreground">(up to 3)</span></Label>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {COLORS.map((c) => (
+                      <button key={c} type="button" aria-pressed={colors.includes(c)} onClick={() => toggleColor(c)}
+                        className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition",
+                          colors.includes(c) ? "border-foreground bg-foreground text-background" : "border-input bg-background hover:border-foreground/40")}>
+                        {colors.includes(c) && <Check className="h-3 w-3" />}{c}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="pp-theme" className="text-sm font-semibold">Theme or details <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                  <Textarea id="pp-theme" rows={2} maxLength={80} placeholder="e.g. it's a boy, elephants, 1st birthday, Bluey…"
+                    value={theme} onChange={(e) => setTheme(e.target.value)} />
+                </div>
+                <Button type="submit" size="lg" className="h-12 w-full text-base shadow-lg shadow-primary/25" disabled={loading}>
+                  {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Planning your party…</> : <><Sparkles className="mr-2 h-4 w-4" /> {plan ? "Plan again" : "Plan my party"}</>}
+                </Button>
+                {error && <p className="text-center text-sm font-medium text-destructive" role="alert">{error}</p>}
+              </form>
+            </div>
           </div>
+        </section>
 
-          <form onSubmit={build} className="space-y-5 rounded-2xl border bg-card p-5 sm:p-6 shadow-sm">
-            <div>
-              <Label className="text-sm font-semibold">What are you celebrating?</Label>
-              <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Occasion">
-                {OCCASIONS.map((o) => (
-                  <button key={o} type="button" role="radio" aria-checked={occasion === o} onClick={() => setOccasion(o)}
-                    className={cn("rounded-full border px-3.5 py-1.5 text-sm font-medium transition",
-                      occasion === o ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background hover:border-primary/50")}>
-                    {o}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="pp-guests">Guests</Label>
-                <Input id="pp-guests" type="number" min={1} max={300} value={guests} onChange={(e) => setGuests(Number(e.target.value))} />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="pp-budget">Budget (optional)</Label>
-                <Input id="pp-budget" type="number" min={0} inputMode="decimal" placeholder="$100" value={budget} onChange={(e) => setBudget(e.target.value)} />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="pp-date">Party date</Label>
-                <Input id="pp-date" type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} />
-              </div>
-            </div>
-            <div>
-              <Label className="text-sm font-semibold">Colors <span className="font-normal text-muted-foreground">(up to 3, optional)</span></Label>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {COLORS.map((c) => (
-                  <button key={c} type="button" aria-pressed={colors.includes(c)} onClick={() => toggleColor(c)}
-                    className={cn("rounded-full border px-3 py-1 text-sm transition",
-                      colors.includes(c) ? "border-foreground bg-foreground text-background" : "border-input bg-background hover:border-foreground/40")}>
-                    {c}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="pp-theme">Anything else? <span className="font-normal text-muted-foreground">(optional)</span></Label>
-              <Textarea id="pp-theme" rows={2} maxLength={80} placeholder="e.g. it's a boy, jungle theme, elephants, 1st birthday, Bluey…"
-                value={theme} onChange={(e) => setTheme(e.target.value)} />
-            </div>
-            <Button type="submit" size="lg" className="w-full" disabled={loading}>
-              {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Planning your party…</> : <><Sparkles className="mr-2 h-4 w-4" /> {plan ? "Plan again" : "Plan my party"}</>}
-            </Button>
-            {loading && <p className="text-center text-sm text-muted-foreground" aria-live="polite">{LOADING_STEPS[step]}</p>}
-            {error && <p className="text-center text-sm font-medium text-destructive" role="alert">{error}</p>}
-          </form>
-        </div>
-
-        {plan && (
-          <section id="pp-plan" className="mt-12 scroll-mt-24" aria-live="polite">
-            <div className="rounded-2xl border bg-card p-6">
-              <p className="text-xs font-semibold uppercase tracking-wide text-primary">Your plan · {guests} guests{date ? ` · ${new Date(date + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric" })}` : ""}</p>
-              <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-foreground">{plan.title}</h2>
-              <p className="mt-2 max-w-3xl text-muted-foreground">{plan.summary}</p>
-              {plan.palette.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {plan.palette.map((p) => <span key={p} className="rounded-full bg-muted px-3 py-1 text-xs font-medium">{p}</span>)}
+        <div id="pp-plan-anchor" className="scroll-mt-24" />
+        {(plan || loading) && (
+          <section id="pp-plan" className="mx-auto max-w-6xl px-4 py-10" aria-live="polite" aria-busy={loading}>
+            <div className="rounded-3xl border bg-gradient-to-r from-primary/10 via-card to-accent/15 p-6 sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+                Your plan · {guests} guests{date ? ` · ${new Date(date + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric" })}` : ""}
+              </p>
+              {plan?.title ? (
+                <h2 className="mt-1.5 text-2xl sm:text-[34px] font-extrabold tracking-tight text-foreground">{plan.title}</h2>
+              ) : (
+                <div className="mt-2 h-9 w-2/3 animate-pulse rounded-lg bg-muted" />
+              )}
+              {plan?.summary ? (
+                <p className="mt-2 max-w-3xl text-muted-foreground">{plan.summary}</p>
+              ) : loading ? (
+                <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> {LOADING_STEPS[step]}</p>
+              ) : null}
+              {!!plan?.palette?.length && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {plan.palette.map((p) => <span key={p} className="rounded-full bg-background px-3 py-1 text-xs font-semibold shadow-sm ring-1 ring-border">{p}</span>)}
                 </div>
               )}
             </div>
 
-            <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
-              <div className="space-y-6">
-                {plan.sections.map((s) => {
+            <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_330px] lg:items-start">
+              <div className="space-y-8">
+                {(plan?.sections ?? []).map((s) => {
                   const visible = s.items.filter((i) => !removed.has(i.wooId));
                   if (!visible.length) return null;
+                  const Icon = sectionIcon(s.name);
                   return (
-                    <div key={s.name}>
-                      <h3 className="mb-2 text-lg font-semibold text-foreground">{s.name}</h3>
-                      <ul className="divide-y rounded-2xl border bg-card">
+                    <div key={s.name} className="animate-fade-in">
+                      <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-foreground">
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-4 w-4" /></span>
+                        {s.name}
+                        <span className="text-sm font-normal text-muted-foreground">· {visible.length}</span>
+                      </h3>
+                      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                         {visible.map((i) => (
-                          <li key={i.wooId} className="flex flex-wrap items-center gap-4 p-4">
-                            <Link to={`/product/${i.slug}`} className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-muted">
-                              <ProductImage src={i.image} alt={i.name} className="h-full w-full object-cover" />
+                          <li key={i.wooId} className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition hover:-translate-y-0.5 hover:shadow-lg">
+                            <Link to={`/product/${i.slug}`} className="relative block aspect-square overflow-hidden bg-muted">
+                              <ProductImage src={i.image} alt={i.name} className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105" />
+                              <button type="button" aria-label={`Remove ${i.name}`}
+                                onClick={(e) => { e.preventDefault(); setRemoved((r) => new Set(r).add(i.wooId)); }}
+                                className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-muted-foreground shadow-sm hover:text-destructive">
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
                             </Link>
-                            <div className="min-w-0 flex-1 basis-48">
-                              <Link to={`/product/${i.slug}`} className="line-clamp-2 font-medium text-foreground hover:underline">{i.name}</Link>
-                              {i.why && <p className="mt-0.5 text-sm text-muted-foreground">{i.why}</p>}
-                              <p className="mt-1 text-sm font-medium">{money(i.price)} each</p>
-                            </div>
-                            {i.needsOptions ? (
-                              <Button asChild variant="outline" size="sm"><Link to={`/product/${i.slug}`}>Choose options</Link></Button>
-                            ) : (
-                              <div className="inline-flex h-10 items-center rounded-full border">
-                                <button type="button" aria-label={`Fewer ${i.name}`} className="px-3"
-                                  onClick={() => setQty((m) => ({ ...m, [i.wooId]: Math.max(1, q(i) - 1) }))}><Minus className="h-3.5 w-3.5" /></button>
-                                <span className="min-w-[28px] text-center text-sm font-semibold tabular-nums">{q(i)}</span>
-                                <button type="button" aria-label={`More ${i.name}`} className="px-3"
-                                  onClick={() => setQty((m) => ({ ...m, [i.wooId]: q(i) + 1 }))}><Plus className="h-3.5 w-3.5" /></button>
+                            <div className="flex flex-1 flex-col p-4">
+                              <Link to={`/product/${i.slug}`} className="line-clamp-2 text-[15px] font-semibold leading-snug text-foreground hover:underline">{i.name}</Link>
+                              {i.why && <p className="mt-1 line-clamp-3 text-[13px] text-muted-foreground">{i.why}</p>}
+                              <div className="mt-auto flex items-center justify-between gap-2 pt-4">
+                                <div>
+                                  <p className="text-base font-bold tabular-nums">{money(i.price * q(i))}</p>
+                                  <p className="text-[11px] text-muted-foreground">{money(i.price)} each</p>
+                                </div>
+                                {i.needsOptions ? (
+                                  <Button asChild variant="outline" size="sm" className="rounded-full"><Link to={`/product/${i.slug}`}>Choose options</Link></Button>
+                                ) : (
+                                  <div className="inline-flex h-9 items-center rounded-full border bg-background">
+                                    <button type="button" aria-label={`Fewer ${i.name}`} className="px-2.5"
+                                      onClick={() => setQty((m) => ({ ...m, [i.wooId]: Math.max(1, q(i) - 1) }))}><Minus className="h-3.5 w-3.5" /></button>
+                                    <span className="min-w-[24px] text-center text-sm font-semibold tabular-nums">{q(i)}</span>
+                                    <button type="button" aria-label={`More ${i.name}`} className="px-2.5"
+                                      onClick={() => setQty((m) => ({ ...m, [i.wooId]: q(i) + 1 }))}><Plus className="h-3.5 w-3.5" /></button>
+                                  </div>
+                                )}
                               </div>
-                            )}
-                            <p className="w-20 text-right font-semibold tabular-nums">{money(i.price * q(i))}</p>
-                            <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${i.name}`}
-                              onClick={() => setRemoved((r) => new Set(r).add(i.wooId))}><Trash2 className="h-4 w-4" /></Button>
+                            </div>
                           </li>
                         ))}
                       </ul>
                     </div>
                   );
                 })}
+                {loading && (
+                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden>
+                    {Array.from({ length: 3 }).map((_, k) => (
+                      <div key={k} className="overflow-hidden rounded-2xl border bg-card">
+                        <div className="aspect-square animate-pulse bg-muted" />
+                        <div className="space-y-2 p-4"><div className="h-4 w-4/5 animate-pulse rounded bg-muted" /><div className="h-3 w-3/5 animate-pulse rounded bg-muted" /></div>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {removed.size > 0 && (
                   <button type="button" className="text-sm font-medium text-primary underline" onClick={() => setRemoved(new Set())}>
                     Put back {removed.size} removed item{removed.size > 1 ? "s" : ""}
@@ -250,32 +322,44 @@ export default function PlanMyParty() {
               </div>
 
               <aside className="space-y-4 lg:sticky lg:top-24">
-                <div className="rounded-2xl border bg-card p-5">
-                  <p className="text-sm text-muted-foreground">{items.length} items</p>
-                  <p className="text-2xl font-bold tabular-nums">{money(total)}</p>
+                <div className="rounded-3xl border bg-card p-6 shadow-lg shadow-primary/5">
+                  <p className="text-sm text-muted-foreground">{items.length} items{loading ? " so far" : ""}</p>
+                  <p className="text-3xl font-extrabold tabular-nums">{money(total)}</p>
                   {budgetNum ? (
-                    <p className={cn("text-sm", total > budgetNum ? "text-destructive" : "text-muted-foreground")}>
-                      {total > budgetNum ? `${money(total - budgetNum)} over your ${money(budgetNum)} budget` : `Within your ${money(budgetNum)} budget`}
-                    </p>
+                    <>
+                      <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+                        <div className={cn("h-full rounded-full transition-all", total > budgetNum ? "bg-destructive" : "bg-primary")}
+                          style={{ width: `${Math.min(100, (total / budgetNum) * 100)}%` }} />
+                      </div>
+                      <p className={cn("mt-1.5 text-sm", total > budgetNum ? "text-destructive" : "text-muted-foreground")}>
+                        {total > budgetNum ? `${money(total - budgetNum)} over your ${money(budgetNum)} budget` : `${money(budgetNum - total)} left of your ${money(budgetNum)} budget`}
+                      </p>
+                    </>
                   ) : null}
-                  <Button size="lg" className="mt-4 w-full" onClick={addAll} disabled={!ready.length}>
-                    <ShoppingBag className="mr-2 h-4 w-4" /> {added ? "Added — add again" : `Add ${ready.length} items · ${money(readyTotal)}`}
+                  <Button size="lg" className="mt-5 h-12 w-full shadow-lg shadow-primary/25" onClick={addAll} disabled={!ready.length || loading}>
+                    <ShoppingBag className="mr-2 h-4 w-4" /> {loading ? "Finishing your plan…" : added ? "Added — add again" : `Add ${ready.length} items · ${money(readyTotal)}`}
                   </Button>
                   {items.some((i) => i.needsOptions) && (
                     <p className="mt-2 text-xs text-muted-foreground">Bouquets and items with options are added from their own page — tap "Choose options".</p>
                   )}
                   <p className="mt-2 text-xs text-muted-foreground">Latex balloons are sold by the bag; all balloon sales are final.</p>
                 </div>
-                {plan.timeline.length > 0 && (
-                  <div className="rounded-2xl border bg-card p-5">
-                    <h3 className="flex items-center gap-2 font-semibold"><ListChecks className="h-4 w-4 text-primary" /> Prep timeline</h3>
-                    <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-foreground/80">{plan.timeline.map((t) => <li key={t}>{t}</li>)}</ol>
+                {!!plan?.timeline?.length && (
+                  <div className="rounded-3xl border bg-card p-6">
+                    <h3 className="flex items-center gap-2 font-bold"><ListChecks className="h-4 w-4 text-primary" /> Prep timeline</h3>
+                    <ol className="mt-3 space-y-3">
+                      {plan.timeline.map((t, k) => (
+                        <li key={t} className="flex gap-3 text-sm text-foreground/80">
+                          <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">{k + 1}</span>{t}
+                        </li>
+                      ))}
+                    </ol>
                   </div>
                 )}
-                {plan.tips.length > 0 && (
-                  <div className="rounded-2xl border bg-card p-5">
-                    <h3 className="flex items-center gap-2 font-semibold"><Lightbulb className="h-4 w-4 text-primary" /> Hosting tips</h3>
-                    <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-foreground/80">{plan.tips.map((t) => <li key={t}>{t}</li>)}</ul>
+                {!!plan?.tips?.length && (
+                  <div className="rounded-3xl border bg-card p-6">
+                    <h3 className="flex items-center gap-2 font-bold"><Lightbulb className="h-4 w-4 text-primary" /> Hosting tips</h3>
+                    <ul className="mt-3 space-y-2 text-sm text-foreground/80">{plan.tips.map((t) => <li key={t} className="flex gap-2"><Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />{t}</li>)}</ul>
                   </div>
                 )}
               </aside>
