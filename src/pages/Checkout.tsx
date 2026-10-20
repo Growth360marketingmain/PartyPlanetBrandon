@@ -353,6 +353,8 @@ const Checkout = () => {
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const quoteRequestId = useRef(0);
+  // One id per checkout visit so retries/double-clicks reuse the same order.
+  const checkoutAttemptId = useRef(`ca_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`);
   const [slots, setSlots] = useState<DeliverySlot[]>(
     DELIVERY_WINDOWS.map((w) => ({ ...w, available: true })),
   );
@@ -971,6 +973,7 @@ const Checkout = () => {
             },
             policyConsent: buildPolicyConsent(items),
             orderReference: reference,
+            attemptId: checkoutAttemptId.current,
             payment: {
               environment,
               returnUrl: `${window.location.origin}/order-confirmation?ref=${encodeURIComponent(reference)}`,
@@ -985,6 +988,7 @@ const Checkout = () => {
         clientSecret?: string;
         returnUrl?: string;
         total?: number;
+        environment?: StripeEnv | null;
         error?: string;
       } | null;
       if (!payload || payload.error) {
@@ -1002,7 +1006,7 @@ const Checkout = () => {
         clientSecret: payload.clientSecret,
         returnUrl: payload.returnUrl,
         amountDisplay: `$${Number(payload.total ?? total).toFixed(2)}`,
-        environment,
+        environment: payload.environment ?? environment,
       });
       setSubmitting(false);
       requestAnimationFrame(() => {

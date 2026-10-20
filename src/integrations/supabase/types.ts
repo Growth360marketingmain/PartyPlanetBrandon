@@ -474,6 +474,27 @@ export type Database = {
         }
         Relationships: []
       }
+      checkout_attempts: {
+        Row: {
+          attempt_key: string
+          created_at: string
+          response: Json
+          woo_order_id: number
+        }
+        Insert: {
+          attempt_key: string
+          created_at?: string
+          response: Json
+          woo_order_id: number
+        }
+        Update: {
+          attempt_key?: string
+          created_at?: string
+          response?: Json
+          woo_order_id?: number
+        }
+        Relationships: []
+      }
       checkout_failure_log: {
         Row: {
           category: string
