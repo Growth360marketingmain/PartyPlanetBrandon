@@ -5,4 +5,4 @@
 - Desktop shop nav styling lives in GroupedShopNavBar.css as scoped tokens (.pp-shop-nav vars); keep the TSX markup class-based so restyles stay in one file.
 - Normalize saved bouquet rules and all locked bouquet factories to local fulfillment modes; shared normalization prevents stale per-product settings from hiding bouquet delivery or allowing shipping.
 - Delivery ZIP checks validate input only; shared delivery rules and full-address driving quotes determine eligibility and prices, never ZIP prefixes or placeholder fees.
-- Checkout payment mode is decided server-side from the request origin (public domains always live), delivery quote tokens are bound to the quoted address, and order creation is idempotent per checkout attempt; this blocks test-mode payments, quote reuse, and duplicate orders.
+- Checkout payment mode is decided server-side and is always live (owner forbids test payments), delivery quote tokens are bound to the quoted address, and order creation is idempotent per checkout attempt; this blocks test-mode payments, quote reuse, and duplicate orders.
