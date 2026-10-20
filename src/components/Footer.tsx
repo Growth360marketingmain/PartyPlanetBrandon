@@ -86,22 +86,32 @@ const Footer = () => {
 
             <form
               className="mt-4 flex w-full max-w-md flex-col gap-2 sm:flex-row sm:items-stretch"
-              onSubmit={(e) => e.preventDefault()}
+              onSubmit={onSubscribe}
             >
               <input
                 type="email"
                 required
+                value={nlEmail}
+                onChange={(e) => setNlEmail(e.target.value)}
+                disabled={nlState === "sending"}
+                maxLength={255}
                 placeholder="Enter your email"
                 aria-label="Email address"
                 className="min-w-0 flex-1 rounded-md border border-foreground/30 bg-background px-4 py-2.5 text-[14px] text-foreground placeholder:text-foreground/70 focus:border-foreground/60 focus:outline-none"
               />
               <button
                 type="submit"
+                disabled={nlState === "sending"}
                 className="shrink-0 rounded-md border border-foreground/20 bg-background px-5 py-2.5 text-[14px] font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
               >
-                Subscribe
+                {nlState === "sending" ? "Subscribing…" : "Subscribe"}
               </button>
             </form>
+            {nlMsg && (
+              <p role="status" className={`mt-2 text-[13px] ${nlState === "error" ? "text-destructive" : "text-foreground/80"}`}>
+                {nlMsg}
+              </p>
+            )}
 
             <p className="mt-3 max-w-md text-[12px] leading-relaxed text-foreground/70">
               By subscribing you agree to our{" "}
