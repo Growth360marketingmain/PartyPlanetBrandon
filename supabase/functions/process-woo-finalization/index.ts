@@ -332,7 +332,7 @@ async function processJob(job: any) {
       transaction_id: piId,
       meta_data: [{ key: "_pp_stripe_payment_ref", value: piId }],
     });
-    await confirmHoldForOrder(supa(), orderId);
+    await confirmHoldForOrder(sb(), orderId);
     sendOrderPlacedEmails(orderId).catch(() => {});
     pushShippoOrder(orderId).catch(() => {});
     return "paid";
