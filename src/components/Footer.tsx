@@ -131,9 +131,9 @@ const Footer = () => {
     >
       <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {/* ── Top section ── */}
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-8">
           {/* Brand + newsletter */}
-          <div className="sm:col-span-2 lg:col-span-5">
+          <div className="col-span-2 lg:col-span-5">
             <Link to="/" aria-label="Party Planet — home" className="inline-flex">
               <BrandLogo size="default" />
             </Link>
@@ -208,7 +208,7 @@ const Footer = () => {
           </nav>
 
           {/* Follow us */}
-          <div className="lg:col-span-3">
+          <div className="col-span-2 lg:col-span-3">
             <h3 className={`text-[14px] font-bold ${cls.heading}`}>Follow us</h3>
             <ul className="mt-4 flex flex-wrap gap-3 sm:flex-col sm:gap-2.5">
               {SOCIALS.map(({ Icon, label, href }) => (
