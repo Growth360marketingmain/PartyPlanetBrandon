@@ -75,6 +75,7 @@ const OrderConfirmation = () => {
       const t = order.pickup?.time;
       return `In-store pickup · ${d ?? ""}${t ? ` at ${t}` : ""}`.trim();
     }
+    if (order.fulfillment === "shipping") return "Shipping · tracking will be emailed when it ships";
     const d = order.delivery?.date;
     const t = order.delivery?.time;
     return `Local delivery · ${d ?? ""}${t ? ` · ${t}` : ""}`.trim();
@@ -139,7 +140,7 @@ const OrderConfirmation = () => {
                 />
                 <NextStep
                   icon={isPickup ? <Store className="h-4 w-4" /> : <Truck className="h-4 w-4" />}
-                  title={isPickup ? "Pickup details" : "Delivery details"}
+                  title={isPickup ? "Pickup details" : order.fulfillment === "shipping" ? "Shipping details" : "Delivery details"}
                   body={fulfillmentLine || "Details to follow shortly."}
                 />
                 <NextStep
@@ -183,7 +184,7 @@ const OrderConfirmation = () => {
                       muted
                     />
                   )}
-                  <Row label={isPickup ? "Pickup" : "Delivery"} value={order.fee > 0 ? `$${order.fee.toFixed(2)}` : "Free"} />
+                  <Row label={isPickup ? "Pickup" : order.fulfillment === "shipping" ? "Shipping" : "Delivery"} value={order.fee > 0 ? `$${order.fee.toFixed(2)}` : "Free"} />
                 </dl>
                 <div className="mt-3 flex items-baseline justify-between border-t border-header-border pt-3">
                   <span className="text-[14px] font-semibold text-foreground/80">Total</span>
