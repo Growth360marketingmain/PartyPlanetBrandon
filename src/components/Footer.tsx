@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { useState, type FormEvent } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { Facebook, Instagram } from "lucide-react";
 
 import BrandLogo from "@/components/brand/BrandLogo";
@@ -61,6 +63,25 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 const Footer = () => {
   const halloweenOn = useHalloweenSeason().active;
+  const [nlEmail, setNlEmail] = useState("");
+  const [nlState, setNlState] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [nlMsg, setNlMsg] = useState("");
+  const onSubscribe = async (e: FormEvent) => {
+    e.preventDefault();
+    if (nlState === "sending") return;
+    setNlState("sending");
+    setNlMsg("");
+    const { data, error } = await supabase.functions.invoke("newsletter-subscribe", { body: { email: nlEmail } });
+    const errMsg = (data as { error?: string } | null)?.error;
+    if (error || errMsg) {
+      setNlState("error");
+      setNlMsg(errMsg ?? "We couldn't sign you up right now. Please try again.");
+      return;
+    }
+    setNlState("done");
+    setNlEmail("");
+    setNlMsg("You're on the list — thanks for subscribing!");
+  };
   return (
     <>
     {halloweenOn && (
