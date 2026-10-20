@@ -68,19 +68,43 @@ export default function PlanMyParty() {
 
   const build = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true); setError(null); setAdded(false);
+    setLoading(true); setError(null); setAdded(false); setPlan(null); setQty({}); setRemoved(new Set());
+    requestAnimationFrame(() => document.getElementById("pp-plan-anchor")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     try {
-      const { data, error: fnError } = await supabase.functions.invoke("party-planner", {
-        body: { occasion, guests, colors, budget: budget ? Number(budget) : null, date: date || null, theme },
+      const res = await fetch(`https://${import.meta.env.VITE_SUPABASE_PROJECT_ID}.supabase.co/functions/v1/party-planner`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify({ occasion, guests, colors, budget: budget ? Number(budget) : null, date: date || null, theme }),
       });
-      if (fnError) {
-        let msg = "The planner couldn't build a plan just now. Please try again.";
-        try { msg = (await (fnError as any).context?.json())?.error ?? msg; } catch { /* keep default */ }
-        throw new Error(msg);
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error ?? "The planner couldn't build a plan just now. Please try again.");
       }
-      if (data?.error) throw new Error(data.error);
-      setPlan(data as Plan); setQty({}); setRemoved(new Set());
-      requestAnimationFrame(() => document.getElementById("pp-plan")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      // Newline-delimited updates: the plan fills in as it's written.
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      let finished = false;
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let nl: number;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (!line) continue;
+          const msg = JSON.parse(line);
+          if (msg.type === "error") throw new Error(msg.error);
+          if (msg.plan) setPlan(msg.plan as Plan);
+          if (msg.type === "done") finished = true;
+        }
+      }
+      if (!finished) throw new Error("The planner stopped early. Please try again.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
