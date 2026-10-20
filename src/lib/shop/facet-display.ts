@@ -1,5 +1,5 @@
 import type { FacetConfig } from "@/lib/woo/useCategoryFacets";
-import { mergeFacet, FACET_LABEL_OVERRIDES } from "@/lib/shop/facet-normalize";
+import { mergeFacet, FACET_LABEL_OVERRIDES, BALLOON_TIER_ORDER } from "@/lib/shop/facet-normalize";
 
 /**
  * Shared filter-panel preparation for Shop and Search.
@@ -21,8 +21,8 @@ const FACET_ORDER = [
   "on_sale",
   "color_family",
   "color_exact",
-  "size_norm",
   "size_group",
+  "size_norm",
   "theme",
   "character_name",
   "license",
@@ -100,7 +100,9 @@ export function prepareFacets(
     .map((f) =>
       mergeFacet(f, {
         deny: valueDeny?.(f.facet_key) ?? null,
-        priority: valuePriority?.(f.facet_key) ?? null,
+        priority:
+          valuePriority?.(f.facet_key) ??
+          (f.facet_key === "size_group" ? BALLOON_TIER_ORDER : null),
       }),
     )
     .map((f) => {
