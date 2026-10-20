@@ -37,7 +37,7 @@ const PaymentFailedEmail = (props: Props) => (
       </Section>
     ) : null}
     <Text style={styles.p}>
-      Questions? Call us at {props.supportPhone ?? '(813) 689-5522'} or reply to this email.
+      Questions? Call us at {props.supportPhone ?? '(813) 324-7325'} or reply to this email.
     </Text>
     <Text style={styles.p}>— The Party Planet team</Text>
   </EmailLayout>

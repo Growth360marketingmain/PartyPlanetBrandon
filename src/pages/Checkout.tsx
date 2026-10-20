@@ -1,6 +1,7 @@
 import { cartLineKey } from "@/lib/woo/cart-store";
 import { imageFallbackUrl } from "@/lib/image-proxy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as React from "react";
 import { quotedDeliveryFee } from "../../supabase/functions/_shared/deliveryRules";
 import { Link } from "react-router-dom";
 import { z } from "zod";
@@ -935,7 +936,7 @@ const Checkout = () => {
 
     try {
       if (!isPaymentsConfigured()) {
-        setSubmitError("Payments aren't configured on this site yet. Please call the store at (813) 689-5522 to complete your order.");
+        setSubmitError("Payments aren't configured on this site yet. Please call the store at (813) 324-7325 to complete your order.");
         setSubmitting(false);
         return;
       }
@@ -1015,12 +1016,12 @@ const Checkout = () => {
         error?: string;
       } | null;
       if (!payload || payload.error) {
-        setSubmitError(payload?.error ?? "We couldn't start payment. Please try again or call the store at (813) 689-5522.");
+        setSubmitError(payload?.error ?? "We couldn't start payment. Please try again or call the store at (813) 324-7325.");
         setSubmitting(false);
         return;
       }
       if (!payload.orderId || !payload.clientSecret || !payload.returnUrl) {
-        setSubmitError("Payment couldn't be initialized. Please try again or call the store at (813) 689-5522.");
+        setSubmitError("Payment couldn't be initialized. Please try again or call the store at (813) 324-7325.");
         setSubmitting(false);
         return;
       }
@@ -1044,7 +1045,7 @@ const Checkout = () => {
           ? "Setting up payment took too long. Please check your connection and try again — your card has not been charged."
           : err instanceof Error && err.message
             ? `We couldn't start payment: ${err.message}`
-            : "We couldn't start payment. Please try again or call the store at (813) 689-5522.",
+            : "We couldn't start payment. Please try again or call the store at (813) 324-7325.",
       );
       setSubmitting(false);
     }
@@ -1757,12 +1758,30 @@ const Field = ({
   name?: string;
   children: React.ReactNode;
 }) => (
-  <div className={cn("min-w-0", className)} data-field={name}>
-    <Label className="mb-1.5 block text-[12px] font-semibold text-foreground/75">{label}</Label>
-    {children}
-    {error && <p className="mt-1 text-[11.5px] font-medium text-badge-red">{error}</p>}
-  </div>
+  <FieldInner label={label} error={error} className={className} name={name}>{children}</FieldInner>
 );
+
+const FieldInner = ({ label, error, className, name, children }: {
+  label: string; error?: string; className?: string; name?: string; children: React.ReactNode;
+}) => {
+  const autoId = React.useId();
+  const id = `co-${name ?? "f"}-${autoId.replace(/:/g, "")}`;
+  const errId = `${id}-err`;
+  const child = React.isValidElement(children)
+    ? React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
+        id,
+        "aria-invalid": error ? true : undefined,
+        "aria-describedby": error ? errId : undefined,
+      })
+    : children;
+  return (
+    <div className={cn("min-w-0", className)} data-field={name}>
+      <Label htmlFor={id} className="mb-1.5 block text-[12px] font-semibold text-foreground/75">{label}</Label>
+      {child}
+      {error && <p id={errId} className="mt-1 text-[11.5px] font-medium text-badge-red">{error}</p>}
+    </div>
+  );
+};
 
 type DeliverySlotItem = { value: string; label: string; available: boolean };
 
