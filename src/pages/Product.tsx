@@ -988,7 +988,7 @@ const Product = () => {
                     if (isMylar) {
                       return (
                         <p className="text-[11.5px] leading-snug text-foreground/65">
-                          In stock — flat/uninflated ships nationwide or pick up in store. Switch to Inflated for in-store helium fill (<span className="font-semibold text-foreground">pickup only</span>).
+                          In stock — flat/uninflated ships nationwide or pick up in store. Switch to Inflated for in-store {inflationTier === "air_16_letter_number" ? "air fill — these don't float" : "helium fill"} (<span className="font-semibold text-foreground">pickup only</span>).
                         </p>
                       );
                     }

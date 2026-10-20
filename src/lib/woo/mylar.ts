@@ -8,7 +8,8 @@ export type InflationTier =
   | "air_walker"
   | "airloonz"
   | "number"
-  | "cube_diamond_orb";
+  | "cube_diamond_orb"
+  | "air_16_letter_number";
 
 export const INFLATION_FEES: Record<InflationTier, number> = {
   standard: 1.5,
@@ -21,6 +22,8 @@ export const INFLATION_FEES: Record<InflationTier, number> = {
   // Cube / Diamond / Orb (Cubez / Diamondz / Orbz) ship at a flat $3.00
   // inflation fee regardless of theme, design, or printed size.
   cube_diamond_orb: 3.0,
+  // 16" number & letter balloons are air-filled (they don't float): $0.50.
+  air_16_letter_number: 0.5,
 };
 
 export const INFLATION_TIER_LABEL: Record<InflationTier, string> = {
@@ -32,6 +35,7 @@ export const INFLATION_TIER_LABEL: Record<InflationTier, string> = {
   airloonz: "AirLoonz",
   number: "Number",
   cube_diamond_orb: "Cube / Diamond / Orb",
+  air_16_letter_number: "Air-filled 16\"",
 };
 
 const MYLAR_KEYWORDS = ["mylar", "foil"];
@@ -78,6 +82,7 @@ export function inflationTierForSize(
   sizeRaw?: string | null,
   hints?: { name?: string | null; categoryNames?: string[] | null },
 ): InflationTier {
+  if (isAir16LetterNumber(sizeRaw, hints?.name, hints?.categoryNames)) return "air_16_letter_number";
   // CATEGORY-FIRST: a product's mylar subcategory is the source of truth for
   // its inflation fee. Any new product added to one of these categories will
   // automatically get the correct price, regardless of name or size.
@@ -131,4 +136,21 @@ export function inflationFeeForSize(
   hints?: { name?: string | null; categoryNames?: string[] | null },
 ): number {
   return INFLATION_FEES[inflationTierForSize(sizeRaw, hints)];
+}
+
+/**
+ * 16" number and letter balloons are air-filled only (they don't float with
+ * helium) and carry a $0.50 air-fill fee. Only exactly 16" letters/numbers.
+ */
+export function isAir16LetterNumber(
+  sizeRaw: string | null | undefined,
+  name: string | null | undefined,
+  categoryNames: (string | null)[] | null | undefined,
+): boolean {
+  const n = String(name ?? "");
+  const is16 = (t: string) => /(^|\D)16\s*(?:''|"|”|in\b|inch\b|inches\b|$)/i.test(t.trim());
+  const sized16 = sizeRaw ? is16(String(sizeRaw)) : is16(n) || /(^|\D)16\s*(?:''|"|”|in\b|inch)/i.test(n);
+  if (!sized16) return false;
+  const hay = [n, ...(categoryNames ?? []).map((c) => String(c ?? ""))].join(" ").toLowerCase();
+  return /\b(letters?|numbers?)\b/.test(hay);
 }
