@@ -142,6 +142,7 @@ Deno.serve(async (req) => {
 - Quantities: tableware packs must cover every guest (packs = ceil(guests / pack count); assume 8 if no count). Decorations usually 1–3.
 - Keep the total near the budget if one is given, without going over by more than 10%.
 - "why" is one short, warm selling sentence (max 18 words). Tips: 4 practical hosting tips. Timeline: 4 short prep steps relative to the party date.
+- Tips are hosting and decorating advice only — never mention prices, inflation, store services or policies.
 - Never invent product ids. Use 12–24 items total.`;
 
   const prompt = `Occasion: ${occasion}
