@@ -182,14 +182,14 @@ export default function PlanMyParty() {
                   <div className="mt-2.5 flex flex-wrap gap-2" role="radiogroup" aria-label="Occasion">
                     {OCCASIONS.map((o) => (
                       <button key={o} type="button" role="radio" aria-checked={occasion === o} onClick={() => setOccasion(o)}
-                        className={cn("rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all",
+                        className={cn("min-h-[44px] rounded-full border px-4 py-2 text-sm font-medium transition-all",
                           occasion === o ? "border-primary bg-primary text-primary-foreground shadow-md shadow-primary/25" : "border-input bg-background hover:-translate-y-0.5 hover:border-primary/50")}>
                         {o}
                       </button>
                     ))}
                   </div>
                 </div>
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   <div className="space-y-1.5">
                     <Label htmlFor="pp-guests" className="flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-muted-foreground" /> Guests</Label>
                     <Input id="pp-guests" type="number" min={1} max={300} value={guests} onChange={(e) => setGuests(Number(e.target.value))} />
@@ -198,7 +198,7 @@ export default function PlanMyParty() {
                     <Label htmlFor="pp-budget" className="flex items-center gap-1.5"><Wallet className="h-3.5 w-3.5 text-muted-foreground" /> Budget</Label>
                     <Input id="pp-budget" type="number" min={0} inputMode="decimal" placeholder="Optional" value={budget} onChange={(e) => setBudget(e.target.value)} />
                   </div>
-                  <div className="space-y-1.5">
+                  <div className="col-span-2 space-y-1.5 sm:col-span-1">
                     <Label htmlFor="pp-date" className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5 text-muted-foreground" /> Date</Label>
                     <Input id="pp-date" type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} />
                   </div>
@@ -208,7 +208,7 @@ export default function PlanMyParty() {
                   <div className="mt-2.5 flex flex-wrap gap-2">
                     {COLORS.map((c) => (
                       <button key={c} type="button" aria-pressed={colors.includes(c)} onClick={() => toggleColor(c)}
-                        className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition",
+                        className={cn("inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition",
                           colors.includes(c) ? "border-foreground bg-foreground text-background" : "border-input bg-background hover:border-foreground/40")}>
                         {colors.includes(c) && <Check className="h-3 w-3" />}{c}
                       </button>
@@ -231,7 +231,7 @@ export default function PlanMyParty() {
 
         <div id="pp-plan-anchor" className="scroll-mt-24" />
         {(plan || loading) && (
-          <section id="pp-plan" className="mx-auto max-w-6xl px-4 py-10" aria-live="polite" aria-busy={loading}>
+          <section id="pp-plan" className="mx-auto max-w-6xl px-4 pb-32 pt-8 lg:py-10" aria-live="polite" aria-busy={loading}>
             <div className="rounded-3xl border bg-gradient-to-r from-primary/10 via-card to-accent/15 p-6 sm:p-8">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
                 Your plan · {guests} guests{date ? ` · ${new Date(date + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric" })}` : ""}
@@ -268,31 +268,31 @@ export default function PlanMyParty() {
                       </h3>
                       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                         {visible.map((i) => (
-                          <li key={i.wooId} className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition hover:-translate-y-0.5 hover:shadow-lg">
-                            <Link to={`/product/${i.slug}`} className="relative block aspect-square overflow-hidden bg-muted">
+                          <li key={i.wooId} className="group flex flex-row overflow-hidden sm:flex-col rounded-2xl border bg-card transition hover:-translate-y-0.5 hover:shadow-lg">
+                            <Link to={`/product/${i.slug}`} className="relative block w-32 shrink-0 self-stretch overflow-hidden bg-muted sm:aspect-square sm:w-auto">
                               <ProductImage src={i.image} alt={i.name} className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105" />
                               <button type="button" aria-label={`Remove ${i.name}`}
                                 onClick={(e) => { e.preventDefault(); setRemoved((r) => new Set(r).add(i.wooId)); }}
-                                className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-muted-foreground shadow-sm hover:text-destructive">
+                                className="absolute left-1.5 top-1.5 inline-flex h-10 w-10 sm:left-auto sm:right-2 sm:top-2 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-background/90 text-muted-foreground shadow-sm hover:text-destructive">
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
                             </Link>
-                            <div className="flex flex-1 flex-col p-4">
+                            <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
                               <Link to={`/product/${i.slug}`} className="line-clamp-2 text-[15px] font-semibold leading-snug text-foreground hover:underline">{i.name}</Link>
                               {i.why && <p className="mt-1 line-clamp-3 text-[13px] text-muted-foreground">{i.why}</p>}
-                              <div className="mt-auto flex items-center justify-between gap-2 pt-4">
+                              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 sm:pt-4">
                                 <div>
                                   <p className="text-base font-bold tabular-nums">{money(i.price * q(i))}</p>
                                   <p className="text-[11px] text-muted-foreground">{money(i.price)} each</p>
                                 </div>
                                 {i.needsOptions ? (
-                                  <Button asChild variant="outline" size="sm" className="rounded-full"><Link to={`/product/${i.slug}`}>Choose options</Link></Button>
+                                  <Button asChild variant="outline" size="sm" className="h-11 rounded-full px-4 sm:h-9"><Link to={`/product/${i.slug}`}>Choose options</Link></Button>
                                 ) : (
-                                  <div className="inline-flex h-9 items-center rounded-full border bg-background">
-                                    <button type="button" aria-label={`Fewer ${i.name}`} className="px-2.5"
+                                  <div className="inline-flex h-11 items-center rounded-full border bg-background sm:h-9">
+                                    <button type="button" aria-label={`Fewer ${i.name}`} className="flex h-full w-11 items-center justify-center sm:w-9"
                                       onClick={() => setQty((m) => ({ ...m, [i.wooId]: Math.max(1, q(i) - 1) }))}><Minus className="h-3.5 w-3.5" /></button>
                                     <span className="min-w-[24px] text-center text-sm font-semibold tabular-nums">{q(i)}</span>
-                                    <button type="button" aria-label={`More ${i.name}`} className="px-2.5"
+                                    <button type="button" aria-label={`More ${i.name}`} className="flex h-full w-11 items-center justify-center sm:w-9"
                                       onClick={() => setQty((m) => ({ ...m, [i.wooId]: q(i) + 1 }))}><Plus className="h-3.5 w-3.5" /></button>
                                   </div>
                                 )}
@@ -322,7 +322,7 @@ export default function PlanMyParty() {
               </div>
 
               <aside className="space-y-4 lg:sticky lg:top-24">
-                <div className="rounded-3xl border bg-card p-6 shadow-lg shadow-primary/5">
+                <div id="pp-total" className="scroll-mt-24 rounded-3xl border bg-card p-6 shadow-lg shadow-primary/5">
                   <p className="text-sm text-muted-foreground">{items.length} items{loading ? " so far" : ""}</p>
                   <p className="text-3xl font-extrabold tabular-nums">{money(total)}</p>
                   {budgetNum ? (
@@ -366,8 +366,22 @@ export default function PlanMyParty() {
             </div>
           </section>
         )}
+        {(plan || loading) && (
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 shadow-[0_-8px_24px_-12px_hsl(var(--foreground)/0.25)] backdrop-blur lg:hidden">
+            <div className="mx-auto flex max-w-6xl items-center gap-3">
+              <button type="button" className="min-w-0 text-left" onClick={() => document.getElementById("pp-total")?.scrollIntoView({ behavior: "smooth" })}>
+                <p className="text-xs text-muted-foreground">{items.length} items{budgetNum ? ` · ${total > budgetNum ? "over" : "of"} ${money(budgetNum)}` : ""}</p>
+                <p className={cn("text-xl font-extrabold tabular-nums", budgetNum && total > budgetNum ? "text-destructive" : "text-foreground")}>{money(total)}</p>
+              </button>
+              <Button size="lg" className="h-12 flex-1" onClick={addAll} disabled={!ready.length || loading}>
+                <ShoppingBag className="mr-2 h-4 w-4" /> {loading ? "Planning…" : added ? "Added" : `Add ${ready.length} to cart`}
+              </Button>
+            </div>
+          </div>
+        )}
       </main>
       <Footer />
+      {(plan || loading) && <div className="h-24 lg:hidden" aria-hidden />}
     </div>
   );
 }
