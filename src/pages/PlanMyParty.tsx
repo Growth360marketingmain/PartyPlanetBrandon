@@ -164,7 +164,7 @@ export default function PlanMyParty() {
                 </span>
                 <h1 className="mt-6 text-[42px] font-extrabold leading-[0.98] tracking-[-0.035em] text-foreground sm:text-[64px] xl:text-[76px]">
                   Your whole party,{" "}
-                  <span className="bg-gradient-to-r from-primary via-primary to-accent bg-clip-text text-transparent">planned in a minute.</span>
+                  <span className="text-primary">planned in a minute.</span>
                 </h1>
                 <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
                   Tell us the occasion. We'll pull matching tableware, decorations, balloons, bouquets and favors
