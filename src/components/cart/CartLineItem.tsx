@@ -1,3 +1,4 @@
+import { cartLineKey } from "@/lib/woo/cart-store";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { CartItem } from "@/lib/woo";
@@ -43,7 +44,7 @@ export const CartLineItem = ({ item, liveStock }: Props) => {
           </Link>
           <button
             type="button"
-            onClick={() => removeItem(item.productId, item.variantSummary)}
+            onClick={() => removeItem(cartLineKey(item))}
             className="shrink-0 rounded-md p-1.5 text-foreground/50 hover:bg-sage-soft hover:text-foreground"
             aria-label={`Remove ${item.name}`}
           >
@@ -62,7 +63,7 @@ export const CartLineItem = ({ item, liveStock }: Props) => {
           <div className="inline-flex h-8 items-center rounded-full border border-header-border bg-white">
             <button
               type="button"
-              onClick={() => updateQuantity(item.productId, item.variantSummary, item.quantity - 1)}
+              onClick={() => updateQuantity(cartLineKey(item), item.quantity - 1)}
               className="flex h-8 w-8 items-center justify-center rounded-l-full hover:bg-sage-soft"
               aria-label="Decrease"
             >
@@ -73,7 +74,7 @@ export const CartLineItem = ({ item, liveStock }: Props) => {
             </span>
             <button
               type="button"
-              onClick={() => updateQuantity(item.productId, item.variantSummary, item.quantity + 1)}
+              onClick={() => updateQuantity(cartLineKey(item), item.quantity + 1)}
               disabled={atCap || soldOut}
               aria-disabled={atCap || soldOut}
               title={

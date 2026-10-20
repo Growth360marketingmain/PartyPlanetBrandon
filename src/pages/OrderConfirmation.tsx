@@ -13,61 +13,59 @@ import { supabase } from "@/integrations/supabase/client";
 const OrderConfirmation = () => {
   const [params] = useSearchParams();
   const [order, setOrder] = useState<StoredOrder | null>(null);
+  // Success is shown only after the server confirms the payment went through.
+  const [payStatus, setPayStatus] = useState<"checking" | "paid" | "unpaid" | "unknown">("checking");
   const { clear } = useCart();
 
-  useEffect(() => {
-    const lastOrder = readLastOrder();
-    if (lastOrder) {
-      setOrder(lastOrder);
-      // Only clear cart when we actually have a completed order to show.
-      clear();
-      try {
-        window.localStorage.removeItem("pp-checkout-form-v1");
-        // Mark this browser as a returning customer so the new-customer
-        // welcome offer never appears again here.
-        window.localStorage.setItem("pp_has_ordered_v1", "1");
-      } catch {
-        /* ignore */
-      }
-    }
-    // Intentionally run once on mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Note: customer confirmation + owner alert emails are sent by
-  // `woo-webhook` when Woo transitions the order into a "meaningful" status
-  // (processing/on-hold/completed/ready-for-pickup). We no longer fire them
-  // from the client — that path let anyone with the public anon key spoof
-  // branded transactional emails to arbitrary addresses via the shared
-  // send-transactional-email relay. Idempotency keys on the webhook side
-  // guarantee exactly-once delivery regardless of client behavior.
-
-  const ref = params.get("ref") ?? order?.reference ?? "";
+  const ref = params.get("ref") ?? "";
   const wooOrderId = params.get("woo") ?? params.get("order_id") ?? params.get("order") ?? "";
   const checkoutSessionId = params.get("session_id") ?? "";
   const paymentEnv = params.get("env") ?? "";
 
   useEffect(() => {
+    const lastOrder = readLastOrder();
+    // Never pair a saved order with a different order reference in the URL.
+    if (lastOrder && (!ref || lastOrder.reference === ref)) setOrder(lastOrder);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     if (!wooOrderId || !checkoutSessionId.startsWith("cs_") || (paymentEnv !== "sandbox" && paymentEnv !== "live")) {
+      setPayStatus("unknown");
       return;
     }
-    supabase.functions.invoke("confirm-order-payment", {
-      body: {
-        orderId: wooOrderId,
-        checkoutSessionId,
-        environment: paymentEnv,
-      },
-    }).catch((e) => console.error("[order-confirmation] payment sync kick failed", e));
+    let cancelled = false;
+    supabase.functions
+      .invoke("confirm-order-payment", {
+        body: { orderId: wooOrderId, checkoutSessionId, environment: paymentEnv },
+      })
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        const status = (data as { paymentStatus?: string } | null)?.paymentStatus;
+        if (error) setPayStatus("unknown");
+        else if (status === "paid" || status === "no_payment_required") setPayStatus("paid");
+        else setPayStatus("unpaid");
+      })
+      .catch(() => !cancelled && setPayStatus("unknown"));
+    return () => {
+      cancelled = true;
+    };
   }, [wooOrderId, checkoutSessionId, paymentEnv]);
 
-  // Google Ads purchase conversion: reported with the order's real total and
-  // id, so Google de-duplicates reloads and knows what each order was worth.
+  // Only a verified payment clears the cart, marks a returning customer and
+  // reports the purchase to Google Ads (deduped by order id).
   useEffect(() => {
-    if (!order) return;
-    const txn = wooOrderId || order.reference || ref || "";
-    if (!txn) return;
-    void sendPurchaseConversion(order.total, txn);
-  }, [order, wooOrderId, ref]);
+    if (payStatus !== "paid") return;
+    clear();
+    try {
+      window.localStorage.removeItem("pp-checkout-form-v1");
+      window.localStorage.setItem("pp_has_ordered_v1", "1");
+    } catch {
+      /* ignore */
+    }
+    if (order && wooOrderId) void sendPurchaseConversion(order.total, wooOrderId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payStatus, order, wooOrderId]);
 
   const isPickup = order?.fulfillment === "pickup";
   const fulfillmentLine = useMemo(() => {
@@ -77,6 +75,7 @@ const OrderConfirmation = () => {
       const t = order.pickup?.time;
       return `In-store pickup · ${d ?? ""}${t ? ` at ${t}` : ""}`.trim();
     }
+    if (order.fulfillment === "shipping") return "Shipping · tracking will be emailed when it ships";
     const d = order.delivery?.date;
     const t = order.delivery?.time;
     return `Local delivery · ${d ?? ""}${t ? ` · ${t}` : ""}`.trim();
@@ -90,7 +89,19 @@ const OrderConfirmation = () => {
           <Breadcrumbs
             items={[{ label: "Home", href: "/" }, { label: "Order confirmation" }]}
           />
-          {!order ? (
+          {payStatus === "checking" ? (
+            <div className="mt-10 text-center text-[14px] text-foreground/70">Confirming your payment…</div>
+          ) : payStatus === "unpaid" ? (
+            <div className="mt-8">
+              <EmptyState
+                emoji="💳"
+                title="Payment not completed"
+                description="Your card wasn't charged and your cart is still saved. Head back to checkout to try again."
+                ctaLabel="Return to checkout"
+                ctaHref="/checkout"
+              />
+            </div>
+          ) : !order ? (
             <div className="mt-8">
               <EmptyState
                 emoji="🧾"
@@ -110,7 +121,7 @@ const OrderConfirmation = () => {
                   Thank you, {order.contact.firstName}!
                 </h1>
                 <p className="mt-1.5 text-[14px] text-foreground/70">
-                  Your order has been received. A confirmation will be sent to{" "}
+                  {payStatus === "paid" ? "Your payment went through and your order has been received." : "We're finishing up your order."} A confirmation will be sent to{" "}
                   <span className="font-semibold text-foreground">{order.contact.email}</span>.
                 </p>
                 <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-2 rounded-full bg-card px-4 py-2 ring-1 ring-header-border">
@@ -129,7 +140,7 @@ const OrderConfirmation = () => {
                 />
                 <NextStep
                   icon={isPickup ? <Store className="h-4 w-4" /> : <Truck className="h-4 w-4" />}
-                  title={isPickup ? "Pickup details" : "Delivery details"}
+                  title={isPickup ? "Pickup details" : order.fulfillment === "shipping" ? "Shipping details" : "Delivery details"}
                   body={fulfillmentLine || "Details to follow shortly."}
                 />
                 <NextStep
@@ -173,7 +184,7 @@ const OrderConfirmation = () => {
                       muted
                     />
                   )}
-                  <Row label={isPickup ? "Pickup" : "Delivery"} value={order.fee > 0 ? `$${order.fee.toFixed(2)}` : "Free"} />
+                  <Row label={isPickup ? "Pickup" : order.fulfillment === "shipping" ? "Shipping" : "Delivery"} value={order.fee > 0 ? `$${order.fee.toFixed(2)}` : "Free"} />
                 </dl>
                 <div className="mt-3 flex items-baseline justify-between border-t border-header-border pt-3">
                   <span className="text-[14px] font-semibold text-foreground/80">Total</span>

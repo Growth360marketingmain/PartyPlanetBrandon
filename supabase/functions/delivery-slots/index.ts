@@ -1,5 +1,6 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { releaseExpiredHolds } from "../_shared/deliveryHolds.ts";
 
 const WINDOWS = [
   { start: "09:00", end: "11:00", label: "9:00 AM - 11:00 AM" },
@@ -23,6 +24,7 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
+    await releaseExpiredHolds(supabase).catch(() => {});
     const { data, error } = await supabase
       .from("delivery_bookings")
       .select("window_start")

@@ -616,6 +616,7 @@ export type Database = {
           customer_phone: string | null
           delivery_date: string
           distance_miles: number | null
+          expires_at: string | null
           id: string
           notes: string | null
           postal_code: string | null
@@ -636,6 +637,7 @@ export type Database = {
           customer_phone?: string | null
           delivery_date: string
           distance_miles?: number | null
+          expires_at?: string | null
           id?: string
           notes?: string | null
           postal_code?: string | null
@@ -656,6 +658,7 @@ export type Database = {
           customer_phone?: string | null
           delivery_date?: string
           distance_miles?: number | null
+          expires_at?: string | null
           id?: string
           notes?: string | null
           postal_code?: string | null

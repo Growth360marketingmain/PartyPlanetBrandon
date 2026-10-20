@@ -1,3 +1,4 @@
+import { cartLineKey } from "@/lib/woo/cart-store";
 import { imageFallbackUrl } from "@/lib/image-proxy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { quotedDeliveryFee } from "../../supabase/functions/_shared/deliveryRules";
@@ -354,6 +355,7 @@ const Checkout = () => {
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const quoteRequestId = useRef(0);
   // One id per checkout visit so retries/double-clicks reuse the same order.
+  const lastReservationIdRef = useRef<string>("");
   const checkoutAttemptId = useRef(`ca_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`);
   const [slots, setSlots] = useState<DeliverySlot[]>(
     DELIVERY_WINDOWS.map((w) => ({ ...w, available: true })),
@@ -871,6 +873,7 @@ const Checkout = () => {
             distanceMiles: quote!.miles,
             priceCents: quote!.priceCents,
             notes: form.notes || undefined,
+            replaceReservationId: lastReservationIdRef.current || undefined,
           },
         },
       );
@@ -887,6 +890,7 @@ const Checkout = () => {
       }
       // Successful reservation — show confirmation step before payment.
       const id = String((reserveData as any)?.id ?? "");
+      lastReservationIdRef.current = id;
       const label = String((reserveData as any)?.windowLabel ?? windowLabel);
       setReservation({
         id,
@@ -955,6 +959,7 @@ const Checkout = () => {
             couponCode: coupon?.code,
             deliveryFeeCents: isDelivery && quoteValid ? quote?.priceCents : 0,
             deliveryQuoteToken: isDelivery && quoteValid ? quote?.quoteToken : undefined,
+            reservationId: isDelivery ? reservation?.id : undefined,
             shippingRate: isShip && selectedRate
               ? {
                   rateId: selectedRate.rateId,
@@ -989,7 +994,7 @@ const Checkout = () => {
         if (detail?.missingId) {
           items
             .filter((i) => String(i.productId) === String(detail!.missingId) || String(i.variationId ?? "") === String(detail!.missingId))
-            .forEach((i) => removeItem(i.productId, i.variantSummary));
+            .forEach((i) => removeItem(cartLineKey(i)));
           setSubmitError("One item in your cart is no longer sold, so we removed it. Please review your order and try again.");
           setSubmitting(false);
           return;
@@ -1131,7 +1136,7 @@ const Checkout = () => {
                         <ul className="mt-2 space-y-2">
                           {unconfiguredBouquets.map((it) => (
                             <li
-                              key={`blk-bq-${it.productId}-${it.variantSummary ?? ""}`}
+                              key={`blk-bq-${cartLineKey(it)}`}
                               className="flex items-center justify-between gap-3 rounded-md bg-white/70 px-3 py-2 text-[12.5px] text-amber-950 ring-1 ring-amber-200"
                             >
                               <span className="truncate">{it.name}</span>
@@ -1154,7 +1159,7 @@ const Checkout = () => {
                         <ul className="mt-2 space-y-2">
                           {unsetMylars.map((it) => (
                             <li
-                              key={`blk-my-${it.productId}-${it.variantSummary ?? ""}`}
+                              key={`blk-my-${cartLineKey(it)}`}
                               className="flex items-center justify-between gap-3 rounded-md bg-white/70 px-3 py-2 text-[12.5px] text-amber-950 ring-1 ring-amber-200"
                             >
                               <span className="truncate">
@@ -1521,7 +1526,7 @@ const Checkout = () => {
                         typeof i.maxStock === "number" && i.quantity >= i.maxStock;
                       return (
                         <li
-                          key={`${i.productId}-${i.variantSummary ?? ""}`}
+                          key={`${cartLineKey(i)}`}
                           className="flex items-start gap-3"
                         >
                           <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-white ring-1 ring-header-border">
@@ -1552,7 +1557,7 @@ const Checkout = () => {
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    updateQuantity(i.productId, i.variantSummary, i.quantity - 1)
+                                    updateQuantity(cartLineKey(i), i.quantity - 1)
                                   }
                                   className="flex h-7 w-7 items-center justify-center rounded-l-full hover:bg-sage-soft"
                                   aria-label={`Decrease ${i.name}`}
@@ -1565,7 +1570,7 @@ const Checkout = () => {
                                 <button
                                   type="button"
                                   onClick={() =>
-                                    updateQuantity(i.productId, i.variantSummary, i.quantity + 1)
+                                    updateQuantity(cartLineKey(i), i.quantity + 1)
                                   }
                                   disabled={atCap}
                                   aria-disabled={atCap}
@@ -1578,7 +1583,7 @@ const Checkout = () => {
                               </div>
                               <button
                                 type="button"
-                                onClick={() => removeItem(i.productId, i.variantSummary)}
+                                onClick={() => removeItem(cartLineKey(i))}
                                 className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11.5px] font-medium text-foreground/70 hover:bg-sage-soft hover:text-badge-red"
                                 aria-label={`Remove ${i.name}`}
                               >

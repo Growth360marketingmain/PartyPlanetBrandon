@@ -1,5 +1,6 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { HOLD_MINUTES, holdExpiry, releaseExpiredHolds } from "../_shared/deliveryHolds.ts";
 
 const WINDOW_MAP: Record<string, { end: string; label: string }> = {
   "09:00": { end: "11:00", label: "9:00 AM - 11:00 AM" },
@@ -59,12 +60,28 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    // Per-email throttle: cap how many active bookings a single email may
-    // hold to prevent slot flooding.
+    // Abandoned checkouts must not keep windows taken.
+    await releaseExpiredHolds(supabase);
+
+    // Replacing a previous hold (shopper changed date/window/address) frees it.
+    const replaceId = String(body?.replaceReservationId ?? "");
+    if (/^[0-9a-f-]{36}$/i.test(replaceId)) {
+      await supabase
+        .from("delivery_bookings")
+        .update({ status: "released" })
+        .eq("id", replaceId)
+        .eq("customer_email", emailStr)
+        .eq("status", "reserved")
+        .is("woo_order_id", null);
+    }
+
+    // Per-email throttle: only current holds and upcoming confirmed bookings count.
+    const today = new Date().toISOString().slice(0, 10);
     const { count: activeForEmail } = await supabase
       .from("delivery_bookings")
       .select("id", { count: "exact", head: true })
       .eq("customer_email", emailStr)
+      .gte("delivery_date", today)
       .in("status", ["reserved", "confirmed"]);
     if ((activeForEmail ?? 0) >= 5) {
       return json({ error: "Too many active delivery bookings for this email." }, 429);
@@ -77,6 +94,7 @@ Deno.serve(async (req) => {
         window_start: windowStart,
         window_end: win.end,
         status: "reserved",
+        expires_at: holdExpiry(HOLD_MINUTES),
         customer_name: String(customerName ?? "").slice(0, 120),
         customer_email: emailStr.slice(0, 255),
         customer_phone: String(customerPhone ?? "").slice(0, 40),

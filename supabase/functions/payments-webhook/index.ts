@@ -8,6 +8,7 @@ import {
   mapStripeEventToWooOutcome,
   type MappedOutcome,
 } from "../_shared/payment-events.ts";
+import { confirmHoldForOrder, releaseHoldForOrder } from "../_shared/deliveryHolds.ts";
 
 const supa = () =>
   createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -62,6 +63,8 @@ async function applyOutcome(
   } catch (e) {
     console.error("[payments-webhook] local orders mirror update failed", e);
   }
+  if (outcome.setPaid) await confirmHoldForOrder(supa(), orderId);
+  else if (outcome.targetStatus === "failed" || outcome.targetStatus === "cancelled") await releaseHoldForOrder(supa(), orderId);
   return { from: fromStatus, to: outcome.targetStatus };
 }
 
