@@ -195,7 +195,7 @@ Deno.serve(async (req) => {
       }),
     );
     const stockFail = stockChecks.find((r: any) => r && r.error) as any;
-    if (stockFail) return json({ error: stockFail.error }, stockFail.status);
+    if (stockFail) return json({ error: stockFail.error, missingId: stockFail.missingId }, stockFail.status);
     const inflationFees = stockChecks
       .filter((r: any) => r && r.fee)
       .map((r: any) => ({ name: r.fee.name, total: r.fee.total.toFixed(2), tax_status: "taxable" }));
