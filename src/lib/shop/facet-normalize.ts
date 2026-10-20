@@ -94,8 +94,37 @@ bucket("Invitations & Cards", ["invitation", "invitations", "card", "cards", "th
 bucket("Piñatas & Games", ["pinata", "pinatas", "piñata", "game", "games", "activity", "activities"]);
 bucket("Gift Wrap & Bags", ["gift bag", "gift bags", "gift wrap", "wrapping paper", "tissue paper", "bow", "bows", "ribbon"]);
 
+/** Value meaning "hide this option" (it's already offered by another group). */
+export const DROP_VALUE = "";
+
+/** Balloon size tiers, matched against cleaned lowercase values. */
+const BALLOON_TIERS: Array<[RegExp, string]> = [
+  [/^jumbo\s*plus\b/, "Jumbo Plus (44\"+)"],
+  [/^jumbo\b/, "Jumbo (35–43\")"],
+  [/^super\s*-?\s*shapes?\b/, "Super Shape (19–34\")"],
+  [/^standard\b/, "Standard (15–18\")"],
+  [/^(airwalkers?|airloonz)\b/, "AirWalker"],
+  [/^twisting\b/, "Twisting"],
+];
+const balloonTier = (low: string) => BALLOON_TIERS.find(([re]) => re.test(low))?.[1];
+
+/** Same idea, different spelling, inside the Theme/Occasion groups. */
+const THEME_SYNONYMS: Record<string, string> = {
+  "hawaiian / luau": "Luau",
+  "hawaiian": "Luau",
+  "luau": "Luau",
+  "baby shower": "Baby Shower",
+  "babyshower": "Baby Shower",
+  "valentines day": "Valentine's Day",
+  "valentine's day": "Valentine's Day",
+  "fathers day": "Father's Day",
+  "mothers day": "Mother's Day",
+  "superheroes": "Superhero",
+};
+
 /**
  * The canonical shopper-facing label for one raw facet value.
+ * Returns DROP_VALUE when the option belongs in a different filter group.
  *
  * `present` is the set of every cleaned lowercase value the same facet offers;
  * a plural is only folded into its singular when that singular really exists.
@@ -112,6 +141,25 @@ export function canonicalFacetValue(
   if (facetKey === "product_type_norm" || facetKey === "tags_norm") {
     const b = TYPE_BUCKETS[low] ?? TYPE_BUCKETS[singularize(low)];
     if (b) return b;
+  }
+
+  // "Balloon size" offers tiers only; exact inches live under "Size".
+  if (facetKey === "size_group") {
+    const tier = balloonTier(low);
+    if (tier) return tier;
+    if (/^\d+(\.\d+)?\s*("|”|in|inch|inches)?$/.test(low)) return DROP_VALUE;
+  }
+
+  // "Size" offers exact measurements; tier words live under "Balloon size".
+  if (facetKey === "size_norm") {
+    if (balloonTier(low)) return DROP_VALUE;
+    const inch = low.match(/^(\d+(?:\.\d+)?)\s*(?:"|”|in|inch|inches)$/);
+    if (inch) return `${inch[1]}"`;
+  }
+
+  if (facetKey === "theme" || facetKey === "occasion" || facetKey === "holiday") {
+    const syn = THEME_SYNONYMS[low] ?? THEME_SYNONYMS[low.replace(/'/g, "")];
+    if (syn) return syn;
   }
 
   // Merge singular/plural spellings only when both really appear.
@@ -150,6 +198,7 @@ export function mergeFacet(
     const low = v.value.toLowerCase().trim();
     if (GLOBAL_VALUE_DENY.has(low.replace(/[/_-]+/g, " "))) continue;
     const canonical = canonicalFacetValue(facet.facet_key, v.value, present);
+    if (canonical === DROP_VALUE) continue;
     if (deny && (deny.has(canonical.toLowerCase()) || deny.has(low))) continue;
     const hit = byCanonical.get(canonical);
     if (hit) {
