@@ -154,3 +154,13 @@ export function isAir16LetterNumber(
   const hay = [n, ...(categoryNames ?? []).map((c) => String(c ?? ""))].join(" ").toLowerCase();
   return /\b(letters?|numbers?)\b/.test(hay);
 }
+
+/** Rewrite helium wording to air-fill wording for 16" letter/number balloons. */
+export function toAirFillText(text: string): string {
+  return text
+    .replace(/helium[-\s]?(filled|inflated)/gi, "air-filled")
+    .replace(/\bfill(ed)? with helium\b/gi, "air-filled")
+    .replace(/\bwith helium\b/gi, "with air")
+    .replace(/\bhelium\b/gi, "air")
+    .replace(/\bfloats?\b(?! )/gi, "displays");
+}

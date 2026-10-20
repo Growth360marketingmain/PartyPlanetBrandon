@@ -26,6 +26,7 @@ import SnapshotRow from "@/components/shop/SnapshotRow";
 import { recordProductView, useRecentlyViewed } from "@/lib/product-memory";
 import PdpSkeleton from "@/components/shop/pdp/PdpSkeleton";
 import { getProductProfile } from "@/components/shop/pdp/derived";
+import { toAirFillText } from "@/lib/woo/mylar";
 import {
   useProduct,
   useRelatedProducts,
@@ -483,7 +484,10 @@ const Product = () => {
       chip: "bg-sage text-sage-foreground shadow-[0_4px_12px_-4px_hsl(var(--sage)/0.55)]",
     },
   }[profile.fulfillment.tone];
-  const highlights = profile.highlights;
+  const isAir16 = inflationTier === "air_16_letter_number";
+  const highlights = isAir16
+    ? profile.highlights.map((h) => (/helium/i.test(h) ? "Air-filled only — 16\" letters & numbers don't float" : h))
+    : profile.highlights;
 
   const cartImage = isVirtualGroup
     ? selectedVgOption?.imageUrl ?? product.images[0]
@@ -833,7 +837,7 @@ const Product = () => {
                 <div className="flex flex-col gap-5">
                   {product.shortDescription && (
                     <p className="text-[13.5px] leading-relaxed text-foreground/70">
-                      {product.shortDescription}
+                      {isAir16 ? toAirFillText(product.shortDescription) : product.shortDescription}
                     </p>
                   )}
                   {highlights.length > 0 && (
@@ -1161,7 +1165,7 @@ const Product = () => {
           {/* Tabs: Description / Reviews */}
           {!isCustomBouquet && (
             <section id="reviews" className="mt-20 md:mt-24">
-              <ProductTabs product={product} />
+              <ProductTabs product={isAir16 ? { ...product, description: toAirFillText(product.description ?? ""), shortDescription: product.shortDescription ? toAirFillText(product.shortDescription) : product.shortDescription } : product} />
             </section>
           )}
 
