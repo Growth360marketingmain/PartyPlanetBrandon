@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Facebook, Instagram } from "lucide-react";
+import { Facebook, Instagram, MapPin, Phone, Clock } from "lucide-react";
 
 import BrandLogo from "@/components/brand/BrandLogo";
+import HalloweenFooterEdge from "@/components/halloween/HalloweenFooterEdge";
 import { useHalloweenSeason } from "@/lib/season/halloween";
 
 /**
@@ -11,7 +12,9 @@ import { useHalloweenSeason } from "@/lib/season/halloween";
  *   • Brand + newsletter (left)
  *   • Shop / Help link columns (middle)
  *   • Follow us social column (right)
+ *   • Store info row (address, phone, hours)
  *   • Thin bottom bar with copyright + legal
+ *   • During Halloween season: themed night skin with a decorative edge
  */
 
 /** Yelp burst icon (actual brand mark) */
@@ -53,7 +56,6 @@ const LOCAL: LinkItem[] = [
   { label: "Balloon Arches & Decor", href: "/balloon-decor-arches-columns" },
 ];
 
-
 const SOCIALS = [
   { Icon: Facebook, label: "Facebook", href: "https://www.facebook.com/partyplanetbrandon/" },
   { Icon: Instagram, label: "Instagram", href: "https://www.instagram.com/partyplanetbrandon/?hl=en" },
@@ -62,11 +64,48 @@ const SOCIALS = [
 
 const CURRENT_YEAR = new Date().getFullYear();
 
+const DIRECTIONS_URL =
+  "https://www.google.com/maps/search/?api=1&query=939+Oakfield+Dr+Brandon+FL+33511";
+
 const Footer = () => {
   const halloweenOn = useHalloweenSeason().active;
   const [nlEmail, setNlEmail] = useState("");
   const [nlState, setNlState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [nlMsg, setNlMsg] = useState("");
+
+  // Themed class sets — Halloween night vs. the regular light skin.
+  const cls = halloweenOn
+    ? {
+        muted: "text-hw-ghost/70",
+        heading: "text-hw-orange",
+        link: "text-hw-fog hover:text-hw-candle hover:underline underline-offset-4",
+        rule: "border-hw-purple/30",
+        ruleSoft: "border-hw-purple/20",
+        socialPill:
+          "border-hw-purple/40 bg-hw-surface/70 text-hw-fog hover:border-hw-orange/60 hover:text-hw-candle",
+        input:
+          "border-hw-purple/40 bg-hw-surface/80 text-hw-ghost placeholder:text-hw-fog/60 focus:border-hw-orange",
+        subscribe:
+          "border border-hw-orange-deep bg-gradient-to-b from-hw-candle to-hw-orange text-hw-bg hover:brightness-110",
+        legal: "text-hw-fog hover:text-hw-candle",
+        icon: "text-hw-candle",
+      }
+    : {
+        muted: "text-foreground/70",
+        heading: "text-foreground",
+        link: "text-foreground/75 hover:text-foreground hover:underline underline-offset-4",
+        rule: "border-foreground/15",
+        ruleSoft: "border-foreground/10",
+        socialPill:
+          "border-foreground/15 bg-background/60 text-foreground/85 hover:border-foreground/30 hover:text-foreground",
+        input:
+          "border-foreground/30 bg-background text-foreground placeholder:text-foreground/70 focus:border-foreground/60",
+        subscribe:
+          "border border-foreground/20 bg-background text-foreground hover:bg-foreground hover:text-background",
+        legal: "text-foreground hover:opacity-70",
+        icon: "text-foreground/70",
+      };
+
   const onSubscribe = async (e: FormEvent) => {
     e.preventDefault();
     if (nlState === "sending") return;
@@ -83,17 +122,15 @@ const Footer = () => {
     setNlEmail("");
     setNlMsg("You're on the list — thanks for subscribing!");
   };
+
   return (
     <>
-    {halloweenOn && (
-      <div aria-hidden className="pointer-events-none w-full bg-[hsl(var(--footer-surface))]">
-        <svg viewBox="0 0 1200 60" preserveAspectRatio="none" className="block h-10 w-full text-hw-bg sm:h-14" fill="currentColor">
-          <path d="M0 60V40h40V22l6-8 6 8v18h30V28l6-8 6 8v12h40V18l6-8 6 8v22h30V30l6-8 6 8v10h60c4-14 18-22 30-22s26 8 30 22h80V24l6-8 6 8v16h30V26l6-8 6 8v14h60c3-10 12-16 22-16s19 6 22 16h90V20l6-8 6 8v20h30V28l6-8 6 8v12h70c4-16 20-26 34-26s30 10 34 26h80V22l6-8 6 8v18h30V30l6-8 6 8v10h60V26l6-8 6 8v14h58v20z" />
-          <text x="1080" y="14" fontSize="16">🦇</text><text x="300" y="12" fontSize="14">🦇</text><text x="700" y="18" fontSize="12">🦇</text>
-        </svg>
-      </div>
-    )}
-    <footer className="w-full bg-[hsl(var(--footer-surface))] pt-12 pb-24 sm:pb-10 md:pt-16 lg:pt-20">
+    {halloweenOn && <HalloweenFooterEdge />}
+    <footer
+      className={`w-full pt-12 pb-24 sm:pb-10 md:pt-16 lg:pt-20 ${
+        halloweenOn ? "hw-footer-night bg-hw-bg text-hw-ghost" : "bg-[hsl(var(--footer-surface))]"
+      }`}
+    >
       <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {/* ── Top section ── */}
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
@@ -102,7 +139,7 @@ const Footer = () => {
             <Link to="/" aria-label="Party Planet — home" className="inline-flex">
               <BrandLogo size="default" />
             </Link>
-            <p className="mt-5 max-w-[44ch] text-[14px] leading-relaxed text-foreground/70">
+            <p className={`mt-5 max-w-[44ch] text-[14px] leading-relaxed ${cls.muted}`}>
               Join our newsletter to stay up to date on new arrivals and party inspiration.
             </p>
 
@@ -119,25 +156,25 @@ const Footer = () => {
                 maxLength={255}
                 placeholder="Enter your email"
                 aria-label="Email address"
-                className="min-w-0 flex-1 rounded-md border border-foreground/30 bg-background px-4 py-2.5 text-[14px] text-foreground placeholder:text-foreground/70 focus:border-foreground/60 focus:outline-none"
+                className={`min-w-0 flex-1 rounded-md border px-4 py-2.5 text-[14px] focus:outline-none ${cls.input}`}
               />
               <button
                 type="submit"
                 disabled={nlState === "sending"}
-                className="shrink-0 rounded-md border border-foreground/20 bg-background px-5 py-2.5 text-[14px] font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
+                className={`shrink-0 rounded-md px-5 py-2.5 text-[14px] font-medium transition-all ${cls.subscribe}`}
               >
                 {nlState === "sending" ? "Subscribing…" : "Subscribe"}
               </button>
             </form>
             {nlMsg && (
-              <p role="status" className={`mt-2 text-[13px] ${nlState === "error" ? "text-destructive" : "text-foreground/80"}`}>
+              <p role="status" className={`mt-2 text-[13px] ${nlState === "error" ? "text-destructive" : halloweenOn ? "text-hw-fog/90" : "text-foreground/80"}`}>
                 {nlMsg}
               </p>
             )}
 
-            <p className="mt-3 max-w-md text-[12px] leading-relaxed text-foreground/70">
+            <p className={`mt-3 max-w-md text-[12px] leading-relaxed ${cls.muted}`}>
               By subscribing you agree to our{" "}
-              <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">
+              <Link to="/privacy" className="underline underline-offset-2 hover:opacity-80">
                 Privacy Policy
               </Link>{" "}
               and consent to receive updates from Party Planet.
@@ -146,11 +183,11 @@ const Footer = () => {
 
           {/* Shop */}
           <nav aria-label="Shop" className="lg:col-span-2">
-            <h3 className="text-[14px] font-bold text-foreground">Shop</h3>
+            <h3 className={`text-[14px] font-bold ${cls.heading}`}>Shop</h3>
             <ul className="mt-4 space-y-2.5 text-[14px]">
               {SHOP.map((item) => (
                 <li key={item.label}>
-                  <Link to={item.href} className="text-foreground/75 transition-colors hover:text-foreground hover:underline underline-offset-4">
+                  <Link to={item.href} className={cls.link}>
                     {item.label}
                   </Link>
                 </li>
@@ -160,11 +197,11 @@ const Footer = () => {
 
           {/* Help */}
           <nav aria-label="Help" className="lg:col-span-2">
-            <h3 className="text-[14px] font-bold text-foreground">Help</h3>
+            <h3 className={`text-[14px] font-bold ${cls.heading}`}>Help</h3>
             <ul className="mt-4 space-y-2.5 text-[14px]">
               {HELP.map((item) => (
                 <li key={item.label}>
-                  <Link to={item.href} className="text-foreground/75 transition-colors hover:text-foreground hover:underline underline-offset-4">
+                  <Link to={item.href} className={cls.link}>
                     {item.label}
                   </Link>
                 </li>
@@ -174,7 +211,7 @@ const Footer = () => {
 
           {/* Follow us */}
           <div className="lg:col-span-3">
-            <h3 className="text-[14px] font-bold text-foreground">Follow us</h3>
+            <h3 className={`text-[14px] font-bold ${cls.heading}`}>Follow us</h3>
             <ul className="mt-4 flex flex-wrap gap-3 sm:flex-col sm:gap-2.5">
               {SOCIALS.map(({ Icon, label, href }) => (
                 <li key={label}>
@@ -183,7 +220,7 @@ const Footer = () => {
                     target="_blank"
                     rel="noreferrer"
                     aria-label={label}
-                    className="group inline-flex items-center gap-3 rounded-full border border-foreground/15 bg-background/60 px-3.5 py-2 text-[13px] text-foreground/85 transition-colors hover:border-foreground/30 hover:text-foreground sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0"
+                    className={`group inline-flex items-center gap-3 rounded-full border px-3.5 py-2 text-[13px] transition-colors sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 ${cls.socialPill}`}
                   >
                     <span className="grid h-5 w-5 place-items-center">
                       <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
@@ -197,12 +234,12 @@ const Footer = () => {
         </div>
 
         {/* ── Local services ── */}
-        <nav aria-label="Local services" className="mt-10 border-t border-foreground/10 pt-6">
-          <h3 className="text-[14px] font-bold text-foreground">Serving Brandon & Tampa</h3>
+        <nav aria-label="Local services" className={`mt-10 border-t pt-6 ${cls.ruleSoft}`}>
+          <h3 className={`text-[14px] font-bold ${cls.heading}`}>Serving Brandon & Tampa</h3>
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
             {LOCAL.map((item) => (
               <li key={item.label}>
-                <Link to={item.href} className="text-foreground/75 transition-colors hover:text-foreground hover:underline underline-offset-4">
+                <Link to={item.href} className={cls.link}>
                   {item.label}
                 </Link>
               </li>
@@ -210,25 +247,62 @@ const Footer = () => {
           </ul>
         </nav>
 
+        {/* ── Visit our store ── */}
+        <section aria-label="Visit our store" className={`mt-10 border-t pt-6 ${cls.ruleSoft}`}>
+          <h3 className={`text-[14px] font-bold ${cls.heading}`}>Visit our store</h3>
+          <div className="mt-3 grid gap-4 text-[14px] sm:grid-cols-3">
+            <div className="flex items-start gap-2.5">
+              <MapPin className={`mt-0.5 h-4 w-4 shrink-0 ${cls.icon}`} aria-hidden="true" />
+              <span className={halloweenOn ? "text-hw-ghost/85" : "text-foreground/80"}>
+                939 Oakfield Dr, Brandon, FL 33511
+                <a
+                  href={DIRECTIONS_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`mt-0.5 block text-[13px] underline underline-offset-4 ${cls.link}`}
+                >
+                  Get directions
+                </a>
+              </span>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <Phone className={`mt-0.5 h-4 w-4 shrink-0 ${cls.icon}`} aria-hidden="true" />
+              <span className={halloweenOn ? "text-hw-ghost/85" : "text-foreground/80"}>
+                <a href="tel:+18133247325" className={`underline-offset-4 ${cls.link}`}>
+                  (813) 324-7325
+                </a>
+                <span className="mt-0.5 block text-[13px]">Call us for balloon orders</span>
+              </span>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <Clock className={`mt-0.5 h-4 w-4 shrink-0 ${cls.icon}`} aria-hidden="true" />
+              <span className={halloweenOn ? "text-hw-ghost/85" : "text-foreground/80"}>
+                Mon – Sat 10 AM – 7 PM
+                <span className="mt-0.5 block text-[13px]">Sun 11 AM – 4 PM</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
         {/* ── Bottom bar ── */}
-        <div className="mt-12 border-t border-foreground/15 pt-6 md:mt-16">
+        <div className={`mt-12 border-t pt-6 md:mt-16 ${cls.rule}`}>
           <div className="flex flex-col items-center justify-between gap-4 sm:flex-row sm:items-center">
-            <p className="text-center text-[13px] text-foreground/70 sm:text-left">
+            <p className={`text-center text-[13px] sm:text-left ${cls.muted}`}>
               © {CURRENT_YEAR} Party Planet. All rights reserved.
             </p>
             <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] sm:justify-end">
               <li>
-                <Link to="/privacy" className="text-foreground underline underline-offset-4 hover:opacity-70">
+                <Link to="/privacy" className={`underline underline-offset-4 ${cls.legal}`}>
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link to="/terms" className="text-foreground underline underline-offset-4 hover:opacity-70">
+                <Link to="/terms" className={`underline underline-offset-4 ${cls.legal}`}>
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link to="/cookies" className="text-foreground underline underline-offset-4 hover:opacity-70">
+                <Link to="/cookies" className={`underline underline-offset-4 ${cls.legal}`}>
                   Cookies Settings
                 </Link>
               </li>
