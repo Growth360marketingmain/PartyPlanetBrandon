@@ -14,5 +14,5 @@
 - [x] Remove server ZIP/state prefix exclusions; all 100,000 five-digit input combinations and 84 regression tests pass. Deployed and verified Tampa 33609 with a USA suffix ($70); New York 10118 was looked up and rejected solely by its 1,132.83-mile driving distance.
 - [x] Stage 2: separate cart lines per bouquet design, server-priced bag/Hi-Float fees, 30-min delivery holds (linked to order, confirmed on payment), confirmation page shows success only after verified payment
 - [x] Stage 3: real reviews only, gallery without fake counts/links, working newsletter (saved sign-ups), one phone (813) 324-7325, no PayPal logo, consistent pickup/shipping copy, labeled checkout fields
-- [ ] Stage 4a: merge duplicate shop filters (Size vs Balloon size etc.)
-- [ ] Stage 4b: Plan my party flow (occasion, date, guests, colors, budget -> editable basket)
+- [x] Stage 4a: merge duplicate shop filters (Size vs Balloon size etc.)
+- [x] Stage 4b: Plan my party flow (occasion, date, guests, colors, budget -> editable basket)
