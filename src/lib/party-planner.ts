@@ -11,8 +11,8 @@ export const SLOTS: Array<{ slot: PlanSlot; label: string; term: string; perGues
   { slot: "favors", label: "Party favors", term: "favors", perGuest: false, essential: false },
 ];
 
-export const OCCASIONS = ["Birthday", "Baby Shower", "Graduation", "Halloween", "Wedding", "Gender Reveal", "Anniversary", "Retirement"];
-export const COLORS = ["Any", "Pink", "Blue", "Gold", "Silver", "Black", "Red", "Purple", "Green", "Orange", "White", "Rainbow"];
+export const OCCASIONS = ["Birthday", "Baby Shower", "Gender Reveal", "Graduation", "Halloween", "Bridal Shower", "Wedding", "Anniversary", "Retirement", "Christmas"];
+export const COLORS = ["Pink", "Blue", "Gold", "Silver", "Black", "Red", "Purple", "Green", "Orange", "White", "Rainbow"];
 
 /** Count printed in a product name ("8ct", "16 Count", "Pack of 24"); 8 when unknown. */
 export function packSize(name: string): number {
