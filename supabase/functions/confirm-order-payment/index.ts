@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
     supabase.functions.invoke("process-woo-finalization", { body: {} })
       .catch((e) => console.error("[confirm-order-payment] worker kick failed", e));
 
-    return json({ ok: true, queued: true });
+    return json({ ok: true, queued: true, paymentStatus: sessionId.startsWith("cs_") ? "paid" : "unknown" });
   } catch (e) {
     console.error("[confirm-order-payment]", e);
     return json({ error: e instanceof Error ? e.message : "Confirm failed" }, 500);
