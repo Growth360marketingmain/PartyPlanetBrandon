@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ArrowUpRight, Heart, Instagram, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Instagram } from "lucide-react";
 
 // Responsive next-gen variants (AVIF/WebP/JPEG) via vite-imagetools.
 // Carousel cards are 280–360px wide, so we generate 320/480/720 for 1x/2x screens.
