@@ -21,23 +21,20 @@ import { Picture, type PictureSource } from "@/components/ui/Picture";
 type InstagramPost = {
   src: PictureSource;
   caption: string;
-  permalink: string;
-  likes: number;
-  comments: number;
 };
 
 const INSTAGRAM_HANDLE = "partyplanetbrandon";
 const INSTAGRAM_URL = "https://www.instagram.com/partyplanetbrandon/?hl=en";
 
 const posts: InstagramPost[] = [
-  { src: arch,       caption: "Pink & gold arch for Sofia's big day ✨",          permalink: "#", likes: 482, comments: 38 },
-  { src: rainbow,    caption: "Rainbow garland install — kids loved it 🌈",       permalink: "#", likes: 311, comments: 24 },
-  { src: blackGold,  caption: "Milestone 30 in black & gold 🖤",                  permalink: "#", likes: 627, comments: 51 },
-  { src: sage,       caption: "Sage + terracotta organic wall 🌿",                permalink: "#", likes: 394, comments: 29 },
-  { src: babyShower, caption: "Soft pastel shower for baby Quinn 🍼",             permalink: "#", likes: 256, comments: 18 },
-  { src: bouquet,    caption: "Helium bouquet delivered across the bay 🎈",       permalink: "#", likes: 198, comments: 12 },
-  { src: arch,       caption: "Garden ceremony arch — peach + cream 🌸",          permalink: "#", likes: 412, comments: 33 },
-  { src: blackGold,  caption: "Corporate launch backdrop ✨",                      permalink: "#", likes: 289, comments: 21 },
+  { src: arch,       caption: "Pink & gold arch for Sofia's big day ✨",           },
+  { src: rainbow,    caption: "Rainbow garland install — kids loved it 🌈",        },
+  { src: blackGold,  caption: "Milestone 30 in black & gold 🖤",                   },
+  { src: sage,       caption: "Sage + terracotta organic wall 🌿",                 },
+  { src: babyShower, caption: "Soft pastel shower for baby Quinn 🍼",              },
+  { src: bouquet,    caption: "Helium bouquet delivered across the bay 🎈",        },
+  { src: arch,       caption: "Garden ceremony arch — peach + cream 🌸",           },
+  { src: blackGold,  caption: "Corporate launch backdrop ✨",                       },
 ];
 
 /** Duplicate the array so the marquee loops seamlessly. */
@@ -204,12 +201,8 @@ export function WorkShowcase() {
                 aria-hidden={isClone ? true : undefined}
                 {...(isClone ? { inert: "" as unknown as undefined } : {})}
               >
-                <a
-                  href={post.permalink}
-                  target="_blank"
-                  rel="noreferrer"
+                <div
                   draggable={false}
-                  tabIndex={isClone ? -1 : undefined}
                   className="group/card relative block h-[380px] overflow-hidden rounded-[2rem] bg-card shadow-card ring-1 ring-foreground/[0.06] transition-all duration-500 ease-out hover:-translate-y-2 hover:shadow-card-hover hover:ring-foreground/[0.12] md:h-[420px] md:rounded-[2.5rem]"
                 >
                   <div className="absolute inset-0 overflow-hidden bg-foreground/5">
@@ -241,19 +234,9 @@ export function WorkShowcase() {
                       <p className="line-clamp-2 text-lg font-bold leading-tight md:text-xl">
                         {post.caption}
                       </p>
-                      <div className="mt-3 flex items-center gap-4 text-[12px] font-medium tabular-nums opacity-80">
-                        <span className="inline-flex items-center gap-1">
-                          <Heart className="h-3.5 w-3.5" />
-                          {formatCount(post.likes)}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <MessageCircle className="h-3.5 w-3.5" />
-                          {formatCount(post.comments)}
-                        </span>
-                      </div>
                     </div>
                   </div>
-                </a>
+                </div>
               </li>
               );
             })}

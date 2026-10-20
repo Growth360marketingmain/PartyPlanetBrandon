@@ -1127,7 +1127,7 @@ const Product = () => {
                       {isMylar
                         ? inflation === "inflated"
                           ? "Inflated balloons are local pickup only"
-                          : inflation === "non-inflated"
+                          : inflation === "non_inflated"
                             ? "Ships flat nationwide or free in-store pickup"
                             : "Inflated: pickup only · Non-inflated: ships or pickup"
                         : profile.fulfillment.tone === "pickup" ? "Local pickup only for this item" : "Ships nationwide or free in-store pickup"}
