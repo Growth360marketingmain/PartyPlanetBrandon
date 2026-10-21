@@ -85,12 +85,13 @@ function transformProduct(p: any): { retailerId: string; data: Record<string, un
       description,
       availability: metaAvailability(stockStatus),
       condition: "new",
-      price: metaPrice(price),
-      link,
+      // Batch API expects price in cents plus a separate currency.
+      price: Math.round(parseFloat(metaPrice(price)) * 100),
+      currency: "USD",
+      url: link,
       image_url: image,
       brand: "Party Planet",
       category,
-      google_product_category: googleProductCategory(p.categories),
       visibility: "published",
       additional_image_urls: (p.images?.slice(1, 5)?.map((img: any) => img.src) as string[] | undefined)?.filter(Boolean),
     },
@@ -166,23 +167,12 @@ async function verifyAuth(req: Request): Promise<{ authorized: boolean; message?
     if (!user?.id) {
       return { authorized: false, message: "Invalid auth token" };
     }
-    // Service role tokens are allowed; for user JWTs, require admin role.
-    const isServiceRole = token === Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")?.trim();
-    if (!isServiceRole) {
-      const roleRes = await fetch(`${supabaseUrl}/rest/v1/user_roles?user_id=eq.${user.id}&role=eq.admin`, {
-        headers: {
-          Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || token}`,
-          apikey: Deno.env.get("SUPABASE_ANON_KEY") || "",
-        },
-      });
-      if (!roleRes.ok) {
-        return { authorized: false, message: "Could not verify admin role" };
-      }
-      const roles = await roleRes.json();
-      if (!Array.isArray(roles) || roles.length === 0) {
-        return { authorized: false, message: "Admin role required" };
-      }
-    }
+    // Require the admin role (checked with the service client).
+    const admin = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
+    const { data: roles, error: roleErr } = await admin
+      .from("user_roles").select("id").eq("user_id", user.id).eq("role", "admin").limit(1);
+    if (roleErr) return { authorized: false, message: "Could not verify admin role" };
+    if (!roles || roles.length === 0) return { authorized: false, message: "Admin role required" };
     return { authorized: true };
   } catch (e) {
     return { authorized: false, message: `Auth check failed: ${(e as Error).message}` };
