@@ -1,5 +1,5 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { wooJson } from "../_shared/woo.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const META_GRAPH_VERSION = "v21.0";
 const FRONTEND_ORIGIN = "https://partyplanetbrandon.com";
@@ -212,47 +212,56 @@ Deno.serve(async (req) => {
     const accessToken = requireEnv("META_ACCESS_TOKEN");
     const catalogId = requireEnv("META_CATALOG_ID");
     const url = new URL(req.url);
-    const perPage = Math.min(Math.max(parseInt(url.searchParams.get("per_page") || "50", 10), 1), 100);
-    const page = Math.max(parseInt(url.searchParams.get("page") || "1", 10), 1);
     const dryRun = url.searchParams.get("dry_run") === "1";
 
-    const params = new URLSearchParams({ per_page: String(perPage), page: String(page), status: "publish" });
-    const products = await wooJson<any[]>(`/products?${params.toString()}`);
-
-    const items = products
-      .map((p) => transformProduct(p))
-      .filter((item): item is NonNullable<typeof item> => item !== null);
-
-    if (items.length === 0) {
-      return new Response(JSON.stringify({ ok: true, synced: 0, skipped: products.length, page, dryRun }), {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    // Read the whole storefront catalog from the database (fast, no Woo paging).
+    const db = createClient(requireEnv("SUPABASE_URL"), requireEnv("SUPABASE_SERVICE_ROLE_KEY"));
+    const rows: any[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await db
+        .from("storefront_products")
+        .select("woo_id,name,slug,short_description,price,regular_price,stock_status,main_image_url,category_names,category_slugs,status")
+        .eq("status", "publish")
+        .range(from, from + 999);
+      if (error) throw new Error(`DB read failed: ${error.message}`);
+      rows.push(...(data ?? []));
+      if (!data || data.length < 1000) break;
     }
+
+    const items = rows
+      .filter((r) => r.main_image_url && Number(r.price ?? r.regular_price) > 0)
+      .map((r) => {
+        const cats = (r.category_names ?? []).map((name: string, i: number) => ({ name, slug: r.category_slugs?.[i] }));
+        const t = transformProduct({
+          id: r.woo_id, slug: r.slug, name: r.name, short_description: r.short_description,
+          price: r.price, regular_price: r.regular_price, stock_status: r.stock_status,
+          images: [{ src: r.main_image_url }], categories: cats,
+        });
+        if (t) t.retailerId = `woo-${r.woo_id}`;
+        return t;
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
 
     if (dryRun) {
       return new Response(
-        JSON.stringify({
-          ok: true,
-          dryRun: true,
-          wouldSync: items.length,
-          skipped: products.length - items.length,
-          firstItems: items.slice(0, 3),
-        }),
+        JSON.stringify({ ok: true, dryRun: true, wouldSync: items.length, skipped: rows.length - items.length, firstItems: items.slice(0, 3) }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 
-    const metaResult = await pushToMeta(catalogId, accessToken, items);
+    let synced = 0;
+    const errors: string[] = [];
+    for (let i = 0; i < items.length; i += 1000) {
+      try {
+        await pushToMeta(catalogId, accessToken, items.slice(i, i + 1000));
+        synced += Math.min(1000, items.length - i);
+      } catch (e) {
+        errors.push((e as Error).message);
+      }
+    }
 
     return new Response(
-      JSON.stringify({
-        ok: true,
-        synced: items.length,
-        skipped: products.length - items.length,
-        page,
-        metaResult,
-      }),
+      JSON.stringify({ ok: errors.length === 0, synced, skipped: rows.length - items.length, errors }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (e) {
