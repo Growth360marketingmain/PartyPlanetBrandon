@@ -8,7 +8,7 @@ import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId } from "../_
 // from the storefront snapshot, lets Lovable AI curate a complete basket,
 // then validates every pick against that pool (no invented products/prices).
 
-const MODEL = "openai/gpt-6-astra";
+const MODEL = "openai/gpt-6-luna";
 const GATEWAY = "https://ai.gateway.lovable.dev/v1";
 
 const OCCASION_SLUGS: Record<string, { slugs: string[]; words: string[] }> = {
