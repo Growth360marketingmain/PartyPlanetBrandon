@@ -1667,7 +1667,7 @@ const Checkout = () => {
                           />
                           <button
                             type="button"
-                            onClick={applyCoupon}
+                            onClick={() => applyCoupon()}
                             disabled={promoLoading || !promoInput.trim()}
                             className="flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md bg-foreground px-4 text-[12.5px] font-semibold text-background disabled:cursor-not-allowed disabled:opacity-50"
                           >
