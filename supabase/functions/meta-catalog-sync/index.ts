@@ -1,5 +1,6 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { isTrustedInternalCall } from "../_shared/cronAuth.ts";
 
 const META_GRAPH_VERSION = "v21.0";
 const FRONTEND_ORIGIN = "https://partyplanetbrandon.com";
@@ -142,6 +143,8 @@ async function verifyAuth(req: Request): Promise<{ authorized: boolean; message?
   if (configuredSecret && syncSecret === configuredSecret) {
     return { authorized: true };
   }
+  // Scheduled runs use the shared internal sync secret.
+  if (isTrustedInternalCall(req)) return { authorized: true };
 
   if (!auth?.startsWith("Bearer ")) {
     return { authorized: false, message: "Missing Authorization or x-meta-sync-secret" };
