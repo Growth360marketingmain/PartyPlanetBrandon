@@ -743,8 +743,21 @@ const Checkout = () => {
   }, [isPickup, form.pickupDate, form.pickupTime]);
 
 
-  const applyCoupon = async () => {
-    const code = promoInput.trim();
+  // Coupon handed over from a Facebook/Instagram Shop checkout link.
+  const pendingCouponTried = useRef(false);
+  useEffect(() => {
+    if (pendingCouponTried.current || subtotal <= 0) return;
+    let pending: string | null = null;
+    try { pending = window.sessionStorage.getItem("pp-pending-coupon"); } catch { /* ignore */ }
+    if (!pending) return;
+    pendingCouponTried.current = true;
+    try { window.sessionStorage.removeItem("pp-pending-coupon"); } catch { /* ignore */ }
+    void applyCoupon(pending);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subtotal]);
+
+  const applyCoupon = async (override?: string) => {
+    const code = (typeof override === "string" ? override : promoInput).trim();
     setPromoError(null);
     if (!code) {
       setPromoError("Enter a promo code");
