@@ -79,7 +79,8 @@ const resolveListSource = async (
       .from("storefront_snapshot_state")
       .select("refreshed_at,row_count")
       .eq("id", 1)
-      .maybeSingle();
+      .maybeSingle()
+      .abortSignal(AbortSignal.timeout(3_000));
     const fresh =
       !error &&
       !!data?.refreshed_at &&
@@ -301,13 +302,15 @@ Deno.serve(async (req) => {
         const { data: cats } = await supabase
           .from("woo_categories")
           .select("id,slug")
-          .in("slug", categoriesList);
+          .in("slug", categoriesList)
+          .abortSignal(AbortSignal.timeout(5_000));
         const ids = (cats ?? []).map((c) => c.id);
         if (ids.length) {
           const { data: descs } = await supabase
             .from("woo_categories")
             .select("slug")
-            .overlaps("ancestor_ids", ids);
+            .overlaps("ancestor_ids", ids)
+            .abortSignal(AbortSignal.timeout(5_000));
           for (const d of descs ?? []) set.add(d.slug);
         }
       }
@@ -317,7 +320,8 @@ Deno.serve(async (req) => {
         .from("woo_categories")
         .select("id,slug,name,product_count,descendant_product_count")
         .eq("slug", category)
-        .maybeSingle();
+        .maybeSingle()
+        .abortSignal(AbortSignal.timeout(5_000));
       if (cErr) throw cErr;
       if (cat) {
         resolvedCategory = cat;
@@ -326,7 +330,8 @@ Deno.serve(async (req) => {
           const { data: descendants } = await supabase
             .from("woo_categories")
             .select("slug")
-            .contains("ancestor_ids", [cat.id]);
+            .contains("ancestor_ids", [cat.id])
+            .abortSignal(AbortSignal.timeout(5_000));
           if (descendants?.length) {
             slugFilter = [cat.slug, ...descendants.map((d) => d.slug)];
           }
@@ -645,7 +650,8 @@ Deno.serve(async (req) => {
         const { data: rows2, error: err2 } = await supabase
           .from(listSource)
           .select(SELECT_FIELDS)
-          .in("id", pageIds);
+          .in("id", pageIds)
+          .abortSignal(AbortSignal.timeout(8_000));
         if (err2) throw err2;
         const byId = new Map((rows2 ?? []).map((r: any) => [r.id, r]));
         productRows = pageIds.map((id) => byId.get(id)).filter(Boolean);
