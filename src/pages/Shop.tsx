@@ -3,6 +3,8 @@ import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
+import { categorySeoFor } from "@/config/category-seo";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import MobileAnnouncementBar from "@/components/mobile/MobileAnnouncementBar";
 import MobileDepartmentChips from "@/components/mobile/MobileDepartmentChips";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
@@ -371,6 +373,7 @@ const Shop = () => {
     }));
   }, [isRoot, chain, activePath]);
   const title = pageMeta.title ?? (activeLeaf ? activeLeaf.name : "Shop all products");
+  const categorySeo = isRoot ? null : categorySeoFor(activePath);
   const intro =
     activeLeaf?.hint ??
     pageMeta.description ??
@@ -448,6 +451,19 @@ const Shop = () => {
                   ]),
             ],
           },
+          ...(categorySeo
+            ? [
+                {
+                  "@context": "https://schema.org",
+                  "@type": "FAQPage",
+                  mainEntity: categorySeo.faqs.map((f) => ({
+                    "@type": "Question",
+                    name: f.q,
+                    acceptedAnswer: { "@type": "Answer", text: f.a },
+                  })),
+                },
+              ]
+            : []),
         ]}
 
       />
@@ -612,6 +628,36 @@ const Shop = () => {
         </section>
 
         <TrustStrip />
+        {categorySeo ? (
+          <section className="w-full border-t border-foreground/10 bg-background">
+            <div className="mx-auto w-full max-w-[1450px] px-4 py-10 md:px-6">
+              <div className="grid gap-8 md:grid-cols-2">
+                <div>
+                  <h2 className="font-display text-2xl font-semibold text-foreground">
+                    Shop {title} at Party Planet Brandon
+                  </h2>
+                  <p className="mt-3 text-[15px] leading-relaxed text-foreground/75">{categorySeo.intro}</p>
+                  {categorySeo.tips?.length ? (
+                    <ul className="mt-4 list-disc space-y-1 pl-5 text-[14px] text-foreground/70">
+                      {categorySeo.tips.map((t) => <li key={t}>{t}</li>)}
+                    </ul>
+                  ) : null}
+                </div>
+                <div>
+                  <h2 className="font-display text-2xl font-semibold text-foreground">Common questions</h2>
+                  <Accordion type="single" collapsible className="mt-2">
+                    {categorySeo.faqs.map((f, i) => (
+                      <AccordionItem key={f.q} value={`faq-${i}`}>
+                        <AccordionTrigger className="text-left text-[15px]">{f.q}</AccordionTrigger>
+                        <AccordionContent className="text-[14px] leading-relaxed text-foreground/75">{f.a}</AccordionContent>
+                      </AccordionItem>
+                    ))}
+                  </Accordion>
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : null}
       </main>
       <Footer />
     </div>

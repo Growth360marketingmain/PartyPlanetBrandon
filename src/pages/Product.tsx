@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
+import { detectBrand, STORE_ID, STORE_SCHEMA } from "@/lib/seo/brand";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import Stars from "@/components/shop/Stars";
 import Gallery from "@/components/shop/pdp/Gallery";
@@ -691,7 +692,7 @@ const Product = () => {
             description: seoRawDescription || `${product.name} at Party Planet Brandon.`,
             sku: (product as any).sku || product.slug,
             category: product.categoryLabel,
-            brand: { "@type": "Brand", name: "Party Planet Brandon" },
+            brand: { "@type": "Brand", name: detectBrand(product.name, (product as any).brand) },
             offers: {
               "@type": "Offer",
               url: `https://partyplanetbrandon.com/product/${product.slug}`,
@@ -703,9 +704,11 @@ const Product = () => {
                 (product as any).stockStatus === "outofstock"
                   ? "https://schema.org/OutOfStock"
                   : "https://schema.org/InStock",
-              seller: { "@type": "Organization", name: "Party Planet Brandon" },
+              seller: { "@id": STORE_ID },
             },
           },
+          STORE_SCHEMA,
+
 
           {
             "@context": "https://schema.org",
