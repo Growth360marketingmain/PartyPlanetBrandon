@@ -168,12 +168,12 @@ const Hero = () => {
     link.as = "image";
     // Preload a mid-size WebP that matches what the browser is likely
     // to pick from the srcset — beats preloading the raw JPG.
-    link.href = heroBalloonsFallback;
+    link.href = isChristmas ? heroChristmasFallback : heroBalloonsFallback;
     link.type = "image/webp";
     link.fetchPriority = "high";
     link.dataset.heroLcp = "1";
     document.head.appendChild(link);
-  }, []);
+  }, [isChristmas]);
 
   return (
     <section aria-labelledby={headingId} className="w-full bg-background">
