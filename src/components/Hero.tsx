@@ -8,9 +8,12 @@ import heroBalloonsPicture from "@/assets/hero-balloons.jpg?w=480;768;1200;1600&
 import heroBalloonsFallback from "@/assets/hero-balloons.jpg?w=1200&format=webp";
 import { Picture } from "@/components/ui/Picture";
 
-// Compressed, self-hosted hero clip (1.3 MB, was 32 MB) + light poster.
-const HERO_VIDEO_SRC = "/media/hero-halloween-v2.mp4";
-const HERO_POSTER_SRC = "/media/hero-halloween-v2-poster.jpg";
+import heroVideoAsset from "@/assets/videos/hero_fall_christmas.mp4.asset.json";
+import heroPosterAsset from "@/assets/videos/hero_fall_christmas_poster.jpg.asset.json";
+
+// "Fall vs. Christmas" runway clip (muted, compressed) + poster.
+const HERO_VIDEO_SRC = heroVideoAsset.url;
+const HERO_POSTER_SRC = heroPosterAsset.url;
 
 type HeroCardProps = {
   href: string;
@@ -172,15 +175,24 @@ const Hero = () => {
 
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
         <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]">
-          {/* Left: Halloween themed card */}
+          {/* Left: Fall vs. Christmas runway card */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
-              href="/shop/halloween"
-              label="Shop Halloween"
-              cta="Shop Halloween"
+              href="/shop"
+              label="Which celebration are you planning? Shop now"
+              cta="Shop the collections"
               backgroundClass="bg-[#0d0710]"
             >
               <HeroVideo />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+              <div className="absolute inset-x-0 bottom-14 sm:bottom-16 md:bottom-24 lg:bottom-28 z-10 px-4 sm:px-5 md:px-8 lg:px-10">
+                <p className="font-sans text-[10px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.4em] text-white/80">
+                  Fall · Christmas
+                </p>
+                <p className="mt-1 max-w-[18ch] font-serif italic leading-[0.95] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] text-[clamp(22px,5vw,48px)]">
+                  Which celebration are you planning?
+                </p>
+              </div>
             </HeroCard>
           </div>
 
