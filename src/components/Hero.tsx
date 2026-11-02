@@ -6,7 +6,12 @@ import { ArrowUpRight } from "lucide-react";
 // the <Picture> helper renders as a full <picture> element.
 import heroBalloonsPicture from "@/assets/hero-balloons.jpg?w=480;768;1200;1600&format=avif;webp;jpg&as=picture";
 import heroBalloonsFallback from "@/assets/hero-balloons.jpg?w=1200&format=webp";
+// Christmas-season variant of the bouquet card (swaps back automatically after the holidays)
+import heroChristmasPicture from "@/assets/hero-balloons-christmas.jpg?w=480;768;1200;1600&format=avif;webp;jpg&as=picture";
+import heroChristmasFallback from "@/assets/hero-balloons-christmas.jpg?w=1200&format=webp";
 import { Picture } from "@/components/ui/Picture";
+import { useHalloweenSeason } from "@/lib/season/halloween";
+import { useChristmasSeason } from "@/lib/season/christmas";
 
 import heroVideoAsset from "@/assets/videos/hero_fall_christmas_real.mp4.asset.json";
 import heroPosterAsset from "@/assets/videos/hero_fall_christmas_real_poster.jpg.asset.json";
