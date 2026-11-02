@@ -22,6 +22,14 @@ const SIZES: Record<Size, string> = {
   lg: "h-32 sm:h-36 md:h-40 max-w-[380px] md:max-w-[440px]",
 };
 
+// The holiday artwork is square, unlike the regular wide logo. Reserve its
+// native proportions instead of squeezing it into the regular logo's frame.
+const CHRISTMAS_SIZES: Record<Size, string> = {
+  sm: "w-20 h-auto aspect-square",
+  default: "w-[104px] sm:w-32 md:w-36 lg:w-40 h-auto aspect-square",
+  lg: "w-40 sm:w-44 md:w-48 h-auto aspect-square",
+};
+
 const BrandLogo = ({ size = "default", className = "", asLink = true, forceHalloween }: BrandLogoProps) => {
   const christmas = useChristmasSeason();
   const halloween = useHalloweenSeason();
@@ -33,7 +41,7 @@ const BrandLogo = ({ size = "default", className = "", asLink = true, forceHallo
     <img
       src={activeLogo}
       alt="Party Planet"
-      className={`${SIZES[size]} w-auto object-contain my-[-1rem] drop-shadow-[0_4px_12px_rgba(0,0,0,0.15)] transition-transform duration-300 ease-out group-hover:-translate-y-[2px] group-hover:rotate-[-2deg] ${className}`}
+      className={`${christmas.active ? CHRISTMAS_SIZES[size] : `${SIZES[size]} w-auto my-[-1rem]`} block shrink-0 object-contain ${className}`}
       draggable={false}
     />
   );
