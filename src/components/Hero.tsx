@@ -150,6 +150,9 @@ function HeroVideo() {
 
 const Hero = () => {
   const headingId = useId();
+  const halloween = useHalloweenSeason();
+  const christmas = useChristmasSeason();
+  const isChristmas = christmas.active && !halloween.active;
 
   // Preload the LCP hero image as early as possible so it starts fetching
   // before React renders the <img>. Uses a plain link tag appended to <head>
@@ -212,8 +215,8 @@ const Hero = () => {
             >
               {/* Single full-bleed image — bouquet on the right, cream negative space on the left baked into the photo */}
               <Picture
-                source={heroBalloonsPicture}
-                alt="Elegant black, gold and cream balloon bouquet"
+                source={isChristmas ? heroChristmasPicture : heroBalloonsPicture}
+                alt={isChristmas ? "Merry Christmas balloon bouquet in red, green and gold" : "Elegant black, gold and cream balloon bouquet"}
                 sizes="(min-width: 1024px) 550px, (min-width: 640px) 62vw, 100vw"
                 loading="eager"
                 fetchPriority="high"
