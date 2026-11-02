@@ -1,4 +1,4 @@
-- [ ] Replace the homepage seasonal video with a festive Christmas store showcase using real product references and verify playback.
+- [x] Replace the homepage seasonal video with a festive Christmas store showcase using real product references; verified silent 10-second playback and Christmas shopping link.
 - [x] Apply the uploaded exact Halloween Add to cart button design site-wide and verify desktop/mobile states.
 - [x] Remove the visible canvas around the Halloween button so only the button artwork sits flush with the existing site.
 - [x] Rebuild the Halloween Add to cart design as a native site button with no image layer.
