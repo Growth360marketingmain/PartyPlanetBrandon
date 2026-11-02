@@ -13,10 +13,10 @@ import { Picture } from "@/components/ui/Picture";
 import { useHalloweenSeason } from "@/lib/season/halloween";
 import { useChristmasSeason } from "@/lib/season/christmas";
 
-import heroVideoAsset from "@/assets/videos/hero_fall_christmas_real.mp4.asset.json";
-import heroPosterAsset from "@/assets/videos/hero_fall_christmas_real_poster.jpg.asset.json";
+import heroVideoAsset from "@/assets/videos/christmas_party_store_web.mp4.asset.json";
+import heroPosterAsset from "@/assets/videos/christmas_party_store_poster.jpg.asset.json";
 
-// "Fall vs. Christmas" runway clip (muted, compressed) + poster.
+// Christmas product showcase (muted, compressed) + matching poster.
 const HERO_VIDEO_SRC = heroVideoAsset.url;
 const HERO_POSTER_SRC = heroPosterAsset.url;
 
@@ -178,27 +178,27 @@ const Hero = () => {
   return (
     <section aria-labelledby={headingId} className="w-full bg-background">
       <h1 id={headingId} className="sr-only">
-        Fall &amp; Christmas Party Supplies, Balloons &amp; Tableware at Party Planet Brandon, FL
+        Christmas Party Supplies, Santa Suits &amp; Balloons at Party Planet Brandon, FL
       </h1>
 
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
         <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]">
-          {/* Left: Fall vs. Christmas runway card */}
+          {/* Left: Christmas store showcase */}
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
-              href="/shop"
-              label="One season ends. The celebrations continue. Shop now"
-              cta="Shop the collections"
-              backgroundClass="bg-[#0d0710]"
+              href="/search?q=christmas"
+              label="Christmas at Party Planet Brandon. Shop Christmas"
+              cta="Shop Christmas"
+              backgroundClass="bg-foreground"
             >
               <HeroVideo />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
               <div className="absolute inset-x-0 bottom-14 sm:bottom-16 md:bottom-24 lg:bottom-28 z-10 px-4 sm:px-5 md:px-8 lg:px-10">
                 <p className="font-sans text-[10px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.4em] text-white/80">
-                  Fall · Christmas
+                  Party Planet Brandon
                 </p>
                 <p className="mt-1 max-w-[18ch] font-serif italic leading-[0.95] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] text-[clamp(22px,5vw,48px)]">
-                  One season ends. The celebrations continue.
+                  Make it a magical Christmas.
                 </p>
               </div>
             </HeroCard>
