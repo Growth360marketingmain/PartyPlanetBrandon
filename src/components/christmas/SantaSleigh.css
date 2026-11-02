@@ -1,0 +1,27 @@
+.pp-sleigh {
+  position: fixed; top: 14px; left: 0; z-index: 30; pointer-events: none;
+  width: clamp(90px, 9vw, 140px);
+  color: hsl(var(--foreground) / 0.55);
+  animation: pp-sleigh-fly 11s linear forwards;
+}
+.pp-sleigh__svg { width: 100%; height: auto; display: block; animation: pp-sleigh-bob 1.6s ease-in-out infinite; }
+.pp-sleigh__trail {
+  position: absolute; right: 88%; top: 55%; width: 180px; height: 6px; border-radius: 999px;
+  background: linear-gradient(to left, hsl(var(--xm-gold, 45 90% 55%) / 0.9), transparent);
+  filter: blur(2px); box-shadow: 0 0 12px hsl(var(--xm-gold, 45 90% 55%) / 0.7);
+}
+.pp-sleigh__trail::after {
+  content: ""; position: absolute; inset: -6px 0; opacity: .8;
+  background-image: radial-gradient(circle, hsl(var(--xm-gold, 45 90% 55%)) 1px, transparent 2px);
+  background-size: 14px 10px; animation: pp-sleigh-sparkle .6s steps(2) infinite;
+}
+@keyframes pp-sleigh-fly {
+  0% { transform: translate(-30vw, 30px); opacity: 0; }
+  8% { opacity: 1; }
+  50% { transform: translate(50vw, 0); }
+  92% { opacity: 1; }
+  100% { transform: translate(115vw, 24px); opacity: 0; }
+}
+@keyframes pp-sleigh-bob { 50% { transform: translateY(-4px) rotate(-2deg); } }
+@keyframes pp-sleigh-sparkle { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .pp-sleigh { display: none; } }
