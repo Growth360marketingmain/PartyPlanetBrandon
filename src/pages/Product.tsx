@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useHalloweenSeason } from "@/lib/season/halloween";
 import { HalloweenCartButton } from "@/components/halloween/HalloweenCartButton";
+import { ChristmasCartButton } from "@/components/christmas/ChristmasCartButton";
+import { useChristmasSeason } from "@/lib/season/christmas";
 import { useParams, useSearchParams } from "react-router-dom";
 import { ShoppingBag, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone, Store, ShieldOff, ShoppingBasket, Wand2, Check, RotateCcw, MapPin, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -122,7 +124,10 @@ const Product = () => {
   const { products: allProducts } = useProducts({ perPage: 24 });
   const { addItem, close: closeCart } = useCart();
   const { setMethod: setFulfillmentMethod } = useFulfillment();
-  const { active: halloweenOn } = useHalloweenSeason();
+  const { active: xmasOn } = useChristmasSeason();
+  const { active: halloweenOnRaw } = useHalloweenSeason();
+  // Seasonal (Christmas or Halloween) CTA layout flag.
+  const halloweenOn = halloweenOnRaw || xmasOn;
 
   const [variants, setVariants] = useState<SelectedVariants>({});
   const [variantAttrs, setVariantAttrs] = useState<SelectedAttrs>({});
@@ -1094,13 +1099,19 @@ const Product = () => {
                     </div>
                     <div className={halloweenOn ? "flex min-w-0 flex-col items-center gap-2 overflow-visible" : "grid grid-cols-1 gap-3 sm:grid-cols-2"}>
                       {halloweenOn ? (
-                        <HalloweenCartButton
+                        xmasOn ? (<ChristmasCartButton
+                          id="xm-cart-pdp"
+                          onAdd={handleAdd}
+                          disabled={ctaDisabled || !activeInStock}
+                          disabledLabel={!activeInStock && !ctaDisabled ? "Out of stock" : ctaLabel}
+                          resetKey={`${variationId ?? ""}|${vgOptionId ?? ""}|${qty}|${inflation ?? ""}`}
+                        />) : (<HalloweenCartButton
                           id="hw-cart-pdp"
                           onAdd={handleAdd}
                           disabled={ctaDisabled || !activeInStock}
                           disabledLabel={!activeInStock && !ctaDisabled ? "Out of stock" : ctaLabel}
                           resetKey={`${variationId ?? ""}|${vgOptionId ?? ""}|${qty}|${inflation ?? ""}`}
-                        />
+                        />)
                       ) : (
                         <button
                           type="button"
@@ -1211,14 +1222,21 @@ const Product = () => {
           </div>
           {halloweenOn ? (
             <div className="ml-auto flex min-w-0 flex-1 justify-end">
-              <HalloweenCartButton
+              xmasOn ? (<ChristmasCartButton
+                id="xm-cart-sticky"
+                compact
+                onAdd={handleAdd}
+                disabled={ctaDisabled || !activeInStock}
+                disabledLabel={!activeInStock && !ctaDisabled ? "Out of stock" : mobileCtaLabel}
+                resetKey={`${variationId ?? ""}|${vgOptionId ?? ""}|${qty}|${inflation ?? ""}`}
+              />) : (<HalloweenCartButton
                 id="hw-cart-sticky"
                 compact
                 onAdd={handleAdd}
                 disabled={ctaDisabled || !activeInStock}
                 disabledLabel={!activeInStock && !ctaDisabled ? "Out of stock" : mobileCtaLabel}
                 resetKey={`${variationId ?? ""}|${vgOptionId ?? ""}|${qty}|${inflation ?? ""}`}
-              />
+              />)
             </div>
           ) : (
             <button
