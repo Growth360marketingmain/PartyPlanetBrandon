@@ -25,6 +25,8 @@ type Props = {
   nameIncludes?: string[];
   /** Server-side name/description search term, applied before paging. */
   search?: string;
+  /** Only show name matches; never top up with unrelated products. */
+  strict?: boolean;
 };
 
 /**
@@ -44,6 +46,7 @@ const WooProductCategorySection = ({
   displayCount,
   nameIncludes,
   search,
+  strict = false,
 }: Props) => {
   const editorialList = editorial ? EDITORIAL_TO_WOO[editorial as EditorialSlug] : undefined;
   const target = displayCount ?? perPage;
@@ -86,7 +89,7 @@ const WooProductCategorySection = ({
     const preferred = ordered.filter((p) => matchesName(p.name));
     // Top up with the rest of the category so the row always fills its grid.
     const filled =
-      preferred.length >= target
+      strict || preferred.length >= target
         ? preferred
         : [...preferred, ...ordered.filter((p) => !matchesName(p.name))];
 

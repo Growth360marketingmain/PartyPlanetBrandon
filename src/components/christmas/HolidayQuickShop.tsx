@@ -33,21 +33,21 @@ const TABS: Tab[] = [
   {
     id: "tableware", label: "Tableware", Icon: UtensilsCrossed,
     blurb: "Plates, napkins, cups and table covers for the holiday table.",
-    editorial: "seasonal-holiday", search: "christmas",
+    search: "christmas",
     nameIncludes: ["plate", "napkin", "cup", "table", "cutlery", "tableware"],
     href: "/search?q=christmas%20plates",
   },
   {
     id: "stuffers", label: "Stocking Stuffers", Icon: Gift,
     blurb: "Party favors, headbands, glasses and fun little gifts.",
-    editorial: "seasonal-holiday", search: "christmas",
+    search: "christmas",
     nameIncludes: ["favor", "headband", "glasses", "bell", "toy", "sticker", "prop"],
     href: "/search?q=christmas%20favors",
   },
   {
     id: "decor", label: "Decor", Icon: TreePine,
     blurb: "Garlands, wreaths, banners and centerpieces.",
-    editorial: "seasonal-holiday", search: "christmas",
+    search: "christmas",
     nameIncludes: ["garland", "wreath", "banner", "centerpiece", "decoration", "ornament", "sign"],
     href: "/search?q=christmas%20decorations",
   },
@@ -101,12 +101,13 @@ const HolidayQuickShop = () => {
             title={tab.label}
             category={tab.category}
             editorial={tab.editorial}
-            perPage={60}
+            perPage={100}
             displayCount={4}
             sort="best_sellers"
             search={tab.search}
             nameIncludes={tab.nameIncludes}
             seeAllHref={tab.href}
+            strict
           />
         </div>
       </div>
