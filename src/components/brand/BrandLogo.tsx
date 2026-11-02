@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import logo from "@/assets/party-planet-logo.png";
 import halloweenLogo from "@/assets/party-planet-logo-halloween.png";
+import christmasLogo from "@/assets/party-planet-logo-christmas.png";
 import { useHalloweenSeason } from "@/lib/season/halloween";
+import { useChristmasSeason } from "@/lib/season/christmas";
 
 type Size = "sm" | "default" | "lg";
 
