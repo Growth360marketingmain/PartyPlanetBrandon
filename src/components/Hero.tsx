@@ -179,7 +179,7 @@ const Hero = () => {
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
               href="/shop"
-              label="Which celebration are you planning? Shop now"
+              label="One season ends. The celebrations continue. Shop now"
               cta="Shop the collections"
               backgroundClass="bg-[#0d0710]"
             >
@@ -190,7 +190,7 @@ const Hero = () => {
                   Fall · Christmas
                 </p>
                 <p className="mt-1 max-w-[18ch] font-serif italic leading-[0.95] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] text-[clamp(22px,5vw,48px)]">
-                  Which celebration are you planning?
+                  One season ends. The celebrations continue.
                 </p>
               </div>
             </HeroCard>
