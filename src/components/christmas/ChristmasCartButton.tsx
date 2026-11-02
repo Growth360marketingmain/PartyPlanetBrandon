@@ -24,7 +24,7 @@ export const GiftBagIcon = ({ className = "xmb-bag" }: { className?: string }) =
 /** Small Santa hat that sits on the label's first letter. */
 export const SantaHat = ({ className = "xmb-hat" }: { className?: string }) => (
   <svg className={className} viewBox="0 0 32 26" aria-hidden="true">
-    <path d="M4 20 C7 8 15 2 24 5 C27 6 29 10 28 14 L24 12 C20 10 16 13 14 20 Z" fill="hsl(358 82% 46%)" />
+    <path d="M4 20 C7 8 15 2 24 5 C27 6 29 10 28 14 L24 12 C20 10 16 13 14 20 Z" fill="hsl(356 90% 40%)" stroke="hsl(0 0% 100%)" strokeWidth="1.6" strokeLinejoin="round" />
     <rect x="2" y="18" width="16" height="6" rx="3" fill="hsl(0 0% 100%)" />
     <circle cx="28" cy="15" r="3.4" fill="hsl(0 0% 100%)" />
   </svg>
