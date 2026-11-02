@@ -8,8 +8,8 @@ import heroBalloonsPicture from "@/assets/hero-balloons.jpg?w=480;768;1200;1600&
 import heroBalloonsFallback from "@/assets/hero-balloons.jpg?w=1200&format=webp";
 import { Picture } from "@/components/ui/Picture";
 
-import heroVideoAsset from "@/assets/videos/hero_fall_christmas.mp4.asset.json";
-import heroPosterAsset from "@/assets/videos/hero_fall_christmas_poster.jpg.asset.json";
+import heroVideoAsset from "@/assets/videos/hero_fall_christmas_real.mp4.asset.json";
+import heroPosterAsset from "@/assets/videos/hero_fall_christmas_real_poster.jpg.asset.json";
 
 // "Fall vs. Christmas" runway clip (muted, compressed) + poster.
 const HERO_VIDEO_SRC = heroVideoAsset.url;
