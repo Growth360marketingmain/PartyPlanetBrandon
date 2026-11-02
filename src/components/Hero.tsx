@@ -221,8 +221,8 @@ const Hero = () => {
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
-                pictureClassName={isChristmas ? "absolute inset-y-3 right-2 w-[52%] sm:inset-y-5 sm:right-3" : "absolute inset-0 h-full w-full"}
-                className={isChristmas ? "h-full w-full object-contain object-center" : `h-full w-full object-cover object-center ${mediaMotion}`}
+                pictureClassName={isChristmas ? "absolute inset-y-1 right-2 w-[52%] sm:inset-y-2 sm:right-3" : "absolute inset-0 h-full w-full"}
+                className={isChristmas ? "h-full w-full object-contain object-center scale-[1.08]" : `h-full w-full object-cover object-center ${mediaMotion}`}
               />
 
               {/* Editorial copy block, left-aligned */}
