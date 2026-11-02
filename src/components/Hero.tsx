@@ -8,8 +8,8 @@ import heroBalloonsPicture from "@/assets/hero-balloons.jpg?w=480;768;1200;1600&
 import heroBalloonsFallback from "@/assets/hero-balloons.jpg?w=1200&format=webp";
 import { Picture } from "@/components/ui/Picture";
 
-import heroVideoAsset from "@/assets/videos/hero_fall_christmas.mp4.asset.json";
-import heroPosterAsset from "@/assets/videos/hero_fall_christmas_poster.jpg.asset.json";
+import heroVideoAsset from "@/assets/videos/hero_fall_christmas_real.mp4.asset.json";
+import heroPosterAsset from "@/assets/videos/hero_fall_christmas_real_poster.jpg.asset.json";
 
 // "Fall vs. Christmas" runway clip (muted, compressed) + poster.
 const HERO_VIDEO_SRC = heroVideoAsset.url;
@@ -179,7 +179,7 @@ const Hero = () => {
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
               href="/shop"
-              label="Which celebration are you planning? Shop now"
+              label="One season ends. The celebrations continue. Shop now"
               cta="Shop the collections"
               backgroundClass="bg-[#0d0710]"
             >
@@ -190,7 +190,7 @@ const Hero = () => {
                   Fall · Christmas
                 </p>
                 <p className="mt-1 max-w-[18ch] font-serif italic leading-[0.95] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] text-[clamp(22px,5vw,48px)]">
-                  Which celebration are you planning?
+                  One season ends. The celebrations continue.
                 </p>
               </div>
             </HeroCard>
