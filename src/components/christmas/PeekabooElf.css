@@ -8,7 +8,7 @@
 .pp-elf--right { right: 0; top: 55%; animation: pp-elf-right 4s ease-in-out forwards; }
 .pp-elf--right .pp-elf__img { transform: rotate(-90deg); }
 .pp-elf--left { left: 0; top: 45%; animation: pp-elf-left 4s ease-in-out forwards; }
-.pp-elf--left .pp-elf__img { transform: rotate(90deg) scaleY(-1) scaleY(-1); }
+.pp-elf--left .pp-elf__img { transform: rotate(90deg); }
 .pp-elf--bottom-left { left: 6%; bottom: 0; animation: pp-elf-up 4s ease-in-out forwards; }
 .pp-elf--bottom-right { right: 18%; bottom: 0; animation: pp-elf-up 4s ease-in-out forwards; }
 @media (max-width: 767px) { .pp-elf--bottom-left, .pp-elf--bottom-right { bottom: 64px; } }
