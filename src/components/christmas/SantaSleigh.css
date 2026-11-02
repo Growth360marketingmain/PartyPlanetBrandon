@@ -1,12 +1,12 @@
 .pp-sleigh {
   position: fixed; top: 14px; left: 0; z-index: 60; pointer-events: none;
-  width: clamp(90px, 9vw, 140px);
-  color: hsl(var(--foreground) / 0.55);
+  width: clamp(150px, 16vw, 230px);
+  opacity: .85;
   animation: pp-sleigh-fly 11s linear forwards;
 }
 .pp-sleigh__svg { width: 100%; height: auto; display: block; animation: pp-sleigh-bob 1.6s ease-in-out infinite; }
 .pp-sleigh__trail {
-  position: absolute; right: 88%; top: 55%; width: 180px; height: 6px; border-radius: 999px;
+  position: absolute; right: 96%; top: 62%; width: 160px; height: 6px; border-radius: 999px;
   background: linear-gradient(to left, hsl(var(--xm-gold, 45 90% 55%) / 0.9), transparent);
   filter: blur(2px); box-shadow: 0 0 12px hsl(var(--xm-gold, 45 90% 55%) / 0.7);
 }
