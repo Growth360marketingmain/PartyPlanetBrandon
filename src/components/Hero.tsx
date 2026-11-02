@@ -6,7 +6,12 @@ import { ArrowUpRight } from "lucide-react";
 // the <Picture> helper renders as a full <picture> element.
 import heroBalloonsPicture from "@/assets/hero-balloons.jpg?w=480;768;1200;1600&format=avif;webp;jpg&as=picture";
 import heroBalloonsFallback from "@/assets/hero-balloons.jpg?w=1200&format=webp";
+// Christmas-season variant of the bouquet card (swaps back automatically after the holidays)
+import heroChristmasPicture from "@/assets/hero-balloons-christmas.jpg?w=480;768;1200;1600&format=avif;webp;jpg&as=picture";
+import heroChristmasFallback from "@/assets/hero-balloons-christmas.jpg?w=1200&format=webp";
 import { Picture } from "@/components/ui/Picture";
+import { useHalloweenSeason } from "@/lib/season/halloween";
+import { useChristmasSeason } from "@/lib/season/christmas";
 
 import heroVideoAsset from "@/assets/videos/hero_fall_christmas_real.mp4.asset.json";
 import heroPosterAsset from "@/assets/videos/hero_fall_christmas_real_poster.jpg.asset.json";
@@ -145,6 +150,9 @@ function HeroVideo() {
 
 const Hero = () => {
   const headingId = useId();
+  const halloween = useHalloweenSeason();
+  const christmas = useChristmasSeason();
+  const isChristmas = christmas.active && !halloween.active;
 
   // Preload the LCP hero image as early as possible so it starts fetching
   // before React renders the <img>. Uses a plain link tag appended to <head>
@@ -160,12 +168,12 @@ const Hero = () => {
     link.as = "image";
     // Preload a mid-size WebP that matches what the browser is likely
     // to pick from the srcset — beats preloading the raw JPG.
-    link.href = heroBalloonsFallback;
+    link.href = isChristmas ? heroChristmasFallback : heroBalloonsFallback;
     link.type = "image/webp";
     link.fetchPriority = "high";
     link.dataset.heroLcp = "1";
     document.head.appendChild(link);
-  }, []);
+  }, [isChristmas]);
 
   return (
     <section aria-labelledby={headingId} className="w-full bg-background">
@@ -207,8 +215,8 @@ const Hero = () => {
             >
               {/* Single full-bleed image — bouquet on the right, cream negative space on the left baked into the photo */}
               <Picture
-                source={heroBalloonsPicture}
-                alt="Elegant black, gold and cream balloon bouquet"
+                source={isChristmas ? heroChristmasPicture : heroBalloonsPicture}
+                alt={isChristmas ? "Merry Christmas balloon bouquet in red, green and gold" : "Elegant black, gold and cream balloon bouquet"}
                 sizes="(min-width: 1024px) 550px, (min-width: 640px) 62vw, 100vw"
                 loading="eager"
                 fetchPriority="high"
