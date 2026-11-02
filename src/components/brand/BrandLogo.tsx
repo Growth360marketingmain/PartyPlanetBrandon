@@ -23,8 +23,11 @@ const SIZES: Record<Size, string> = {
 };
 
 const BrandLogo = ({ size = "default", className = "", asLink = true, forceHalloween }: BrandLogoProps) => {
+  const christmas = useChristmasSeason();
   const halloween = useHalloweenSeason();
-  const activeLogo = forceHalloween || halloween.active ? halloweenLogo : logo;
+  // Christmas wins the Nov 1 overlap window: the Halloween season turns off
+  // later (04:00 UTC) than the Christmas season turns on.
+  const activeLogo = christmas.active ? christmasLogo : forceHalloween || halloween.active ? halloweenLogo : logo;
 
   const img = (
     <img
