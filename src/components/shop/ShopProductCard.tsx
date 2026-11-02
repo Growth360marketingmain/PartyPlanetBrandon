@@ -14,6 +14,8 @@ import {
 } from "@/config/callToOrderProducts";
 import { cn } from "@/lib/utils";
 import { useHalloweenSeason } from "@/lib/season/halloween";
+import { useChristmasSeason } from "@/lib/season/christmas";
+import { ChristmasAddToCartContent } from "@/components/christmas/ChristmasCartButton";
 import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
 
 type Props = {
@@ -26,6 +28,7 @@ type Props = {
 export const ShopProductCard = ({ product, variant = "grid", priority }: Props) => {
   const { addItem } = useCart();
   const { active: halloweenOn } = useHalloweenSeason();
+  const xmasOn = useChristmasSeason().active;
   const [qty, setQty] = useState(1);
 
   const effectivePrice = product.salePrice ?? product.price;
@@ -137,13 +140,17 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
       onClick={handleAdd}
       className={cn(
         "inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-bold uppercase tracking-[0.1em] text-white",
-        halloweenOn
+        xmasOn
+          ? "xm-atc"
+          : halloweenOn
           ? "hw-atc"
           : "shadow-[0_8px_18px_-8px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5",
       )}
-      style={halloweenOn ? undefined : { background: "var(--gradient-sage)" }}
+      style={xmasOn || halloweenOn ? undefined : { background: "var(--gradient-sage)" }}
     >
-      {halloweenOn ? (
+      {xmasOn ? (
+        <ChristmasAddToCartContent />
+        ) : halloweenOn ? (
         <HalloweenAddToCartContent />
       ) : (
         <><ShoppingBag className="h-3.5 w-3.5" /> Add to cart</>

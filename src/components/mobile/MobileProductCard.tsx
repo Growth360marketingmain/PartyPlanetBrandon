@@ -10,6 +10,8 @@ import {
 } from "@/config/callToOrderProducts";
 import { isCustomizableBouquet } from "@/lib/bouquet-customizer";
 import { useHalloweenSeason } from "@/lib/season/halloween";
+import { useChristmasSeason } from "@/lib/season/christmas";
+import { ChristmasAddToCartContent } from "@/components/christmas/ChristmasCartButton";
 import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
 
 interface Props {
@@ -35,6 +37,7 @@ export const MobileProductCard = ({
 }: Props) => {
   const { addItem } = useCart();
   const { active: halloweenOn } = useHalloweenSeason();
+  const xmasOn = useChristmasSeason().active;
   const effectivePrice = product.salePrice ?? product.price;
   const callToOrder = isCallToOrder(product.slug);
   const needsCustomization = isCustomizableBouquet(product as any);
@@ -176,13 +179,15 @@ export const MobileProductCard = ({
             onClick={handleAdd}
             className={cn(
               "mt-1 inline-flex h-11 w-full items-center justify-center rounded-full text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-white",
-              halloweenOn
+              xmasOn
+                ? "xm-atc"
+                : halloweenOn
                 ? "hw-atc"
                 : "shadow-[0_6px_14px_-6px_hsl(var(--sage)/0.55)] active:translate-y-[1px]",
             )}
-            style={halloweenOn ? undefined : { background: "var(--gradient-sage)" }}
+            style={xmasOn || halloweenOn ? undefined : { background: "var(--gradient-sage)" }}
           >
-            {halloweenOn ? <HalloweenAddToCartContent label="Add" compact /> : "Add"}
+            {xmasOn ? <ChristmasAddToCartContent label="Add" compact /> : halloweenOn ? <HalloweenAddToCartContent label="Add" compact /> : "Add"}
           </button>
         )}
       </div>

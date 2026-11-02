@@ -14,6 +14,8 @@ import {
 import { isCustomizableBouquet } from "@/lib/bouquet-customizer";
 import { useFavorite } from "@/lib/product-memory";
 import { useHalloweenSeason } from "@/lib/season/halloween";
+import { useChristmasSeason } from "@/lib/season/christmas";
+import { ChristmasAddToCartContent } from "@/components/christmas/ChristmasCartButton";
 import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
 
 interface ProductCardProps {
@@ -38,6 +40,7 @@ export const ProductCard = ({
 }: ProductCardProps) => {
   const { addItem } = useCart();
   const halloweenOn = useHalloweenSeason().active;
+  const xmasOn = useChristmasSeason().active;
   const isHalloweenItem = /halloween|costume|animatronic|spooky|skelet|zombie|witch|vampire/i.test(
     `${product.name} ${(product.categorySlugs ?? []).join(" ")} ${product.category ?? ""}`,
   );
@@ -210,13 +213,17 @@ export const ProductCard = ({
             onClick={handleAdd}
             className={cn(
               "mt-auto inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-bold uppercase tracking-[0.1em] text-white",
-              halloweenOn
+              xmasOn
+                ? "xm-atc"
+                : halloweenOn
                 ? "hw-atc"
                 : "shadow-[0_8px_18px_-8px_hsl(var(--sage)/0.55)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-10px_hsl(var(--sage)/0.7)]",
             )}
-            style={halloweenOn ? undefined : { background: "var(--gradient-sage)" }}
+            style={xmasOn || halloweenOn ? undefined : { background: "var(--gradient-sage)" }}
           >
-            {halloweenOn ? (
+            {xmasOn ? (
+              <ChristmasAddToCartContent />
+              ) : halloweenOn ? (
               <HalloweenAddToCartContent />
             ) : (
               <><ShoppingBag className="h-3.5 w-3.5" /> Add to cart</>

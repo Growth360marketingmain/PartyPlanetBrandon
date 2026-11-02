@@ -7,6 +7,8 @@ import { isCallToOrder, CALL_TO_ORDER_PHONE_TEL } from "@/config/callToOrderProd
 import { isCustomizableBouquet } from "@/lib/bouquet-customizer";
 import { proxifyImageUrl, imageFallbackUrl } from "@/lib/image-proxy";
 import { useHalloweenSeason } from "@/lib/season/halloween";
+import { useChristmasSeason } from "@/lib/season/christmas";
+import { ChristmasAddToCartContent } from "@/components/christmas/ChristmasCartButton";
 import { HalloweenAddToCartContent } from "@/components/halloween/PumpkinIcon";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -82,6 +84,7 @@ const RecommendedProducts = () => {
   });
   const { addItem } = useCart();
   const { active: halloweenOn } = useHalloweenSeason();
+  const xmasOn = useChristmasSeason().active;
 
   if (loading && rows.length === 0) return <Skeleton />;
   if (rows.length === 0) return null;
@@ -208,7 +211,9 @@ const RecommendedProducts = () => {
                         })
                       }
                       className={`mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-bold uppercase tracking-[0.1em] ${
-                        halloweenOn
+                        xmasOn
+                          ? "xm-atc"
+                          : halloweenOn
                           ? "hw-atc"
                           : `bg-sage text-sage-foreground
                             shadow-[0_6px_16px_-8px_hsl(var(--sage)/0.55)]
@@ -216,7 +221,9 @@ const RecommendedProducts = () => {
                             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50 focus-visible:ring-offset-2`
                       }`}
                     >
-                      {halloweenOn ? (
+                      {xmasOn ? (
+                        <ChristmasAddToCartContent />
+                        ) : halloweenOn ? (
                         <HalloweenAddToCartContent />
                       ) : (
                         <><ShoppingBag className="h-3.5 w-3.5" /> Add to cart</>
