@@ -7,8 +7,8 @@ import { ArrowUpRight } from "lucide-react";
 import heroBalloonsPicture from "@/assets/hero-balloons.jpg?w=480;768;1200;1600&format=avif;webp;jpg&as=picture";
 import heroBalloonsFallback from "@/assets/hero-balloons.jpg?w=1200&format=webp";
 // Christmas-season variant of the bouquet card (swaps back automatically after the holidays)
-import heroChristmasPicture from "@/assets/hero-balloons-christmas.jpg?w=480;768;1200;1600&format=avif;webp;jpg&as=picture";
-import heroChristmasFallback from "@/assets/hero-balloons-christmas.jpg?w=1200&format=webp";
+import heroChristmasPicture from "@/assets/hero-christmas-snowman-bouquet.jpg?w=480;768;1200&format=avif;webp;jpg&as=picture";
+import heroChristmasFallback from "@/assets/hero-christmas-snowman-bouquet.jpg?w=768&format=webp";
 import { Picture } from "@/components/ui/Picture";
 import { useHalloweenSeason } from "@/lib/season/halloween";
 import { useChristmasSeason } from "@/lib/season/christmas";
@@ -210,32 +210,32 @@ const Hero = () => {
               href="/shop/balloons/bouquets"
               label="Build a bouquet"
               cta="Build a bouquet"
-              backgroundClass="bg-[#f1e7d6]"
+              backgroundClass={isChristmas ? "bg-card" : "bg-[#f1e7d6]"}
               delayClass="[animation-delay:120ms]"
             >
               {/* Single full-bleed image — bouquet on the right, cream negative space on the left baked into the photo */}
               <Picture
                 source={isChristmas ? heroChristmasPicture : heroBalloonsPicture}
-                alt={isChristmas ? "Merry Christmas balloon bouquet in red, green and gold" : "Elegant black, gold and cream balloon bouquet"}
-                sizes="(min-width: 1024px) 550px, (min-width: 640px) 62vw, 100vw"
+                alt={isChristmas ? "Christmas snowman balloon bouquet with red, green, gold and white balloons and a red bow" : "Elegant black, gold and cream balloon bouquet"}
+                sizes={isChristmas ? "(min-width: 1024px) 280px, 52vw" : "(min-width: 1024px) 550px, (min-width: 640px) 62vw, 100vw"}
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
-                pictureClassName="absolute inset-0 h-full w-full"
-                className={`h-full w-full object-cover object-center ${mediaMotion}`}
+                pictureClassName={isChristmas ? "absolute inset-y-3 right-2 w-[52%] sm:inset-y-5 sm:right-3" : "absolute inset-0 h-full w-full"}
+                className={isChristmas ? "h-full w-full object-contain object-center" : `h-full w-full object-cover object-center ${mediaMotion}`}
               />
 
               {/* Editorial copy block, left-aligned */}
-              <div className="absolute inset-y-0 left-0 z-10 flex w-[55%] flex-col justify-center px-4 sm:px-5 md:px-8 lg:px-10">
-                <p className="font-sans text-[10px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.42em] text-[#8a6a2a]">
-                  Signature
+              <div className={isChristmas ? "absolute inset-y-0 left-0 z-10 flex w-[48%] flex-col justify-center pb-12 px-4 sm:px-5 md:px-6" : "absolute inset-y-0 left-0 z-10 flex w-[55%] flex-col justify-center px-4 sm:px-5 md:px-8 lg:px-10"}>
+                <p className={isChristmas ? "font-sans text-[10px] sm:text-[11px] font-semibold uppercase tracking-normal text-primary" : "font-sans text-[10px] sm:text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.42em] text-[#8a6a2a]"}>
+                  {isChristmas ? "Christmas magic" : "Signature"}
                 </p>
-                <p className="mt-2 font-serif italic text-[#1a1208] leading-[0.92] tracking-[-0.01em] text-[clamp(30px,6.5vw,62px)] lg:text-[62px]">
+                <p className={isChristmas ? "mt-2 font-serif italic text-foreground leading-none tracking-normal text-[26px] sm:text-[40px] lg:text-[36px] xl:text-[40px]" : "mt-2 font-serif italic text-[#1a1208] leading-[0.92] tracking-[-0.01em] text-[clamp(30px,6.5vw,62px)] lg:text-[62px]"}>
                   Balloon
                   <br />
                   <span
-                    className="bg-clip-text text-transparent"
-                    style={{
+                    className={isChristmas ? "text-primary" : "bg-clip-text text-transparent"}
+                    style={isChristmas ? undefined : {
                       backgroundImage:
                         "linear-gradient(180deg,#caa15a 0%,#8a6a2a 100%)",
                     }}
@@ -243,9 +243,9 @@ const Hero = () => {
                     Bouquets
                   </span>
                 </p>
-                <div className="mt-3 h-px w-16 bg-gradient-to-r from-[#8a6a2a]/70 to-transparent" />
-                <p className="mt-3 max-w-[22ch] font-sans text-[clamp(10px,1.2vw,12px)] uppercase tracking-[0.28em] text-[#3b2c12]/80">
-                  Hand-crafted for every celebration
+                <div className={isChristmas ? "mt-3 h-px w-12 bg-primary/40" : "mt-3 h-px w-16 bg-gradient-to-r from-[#8a6a2a]/70 to-transparent"} />
+                <p className={isChristmas ? "mt-3 max-w-[20ch] font-sans text-[11px] sm:text-[12px] leading-relaxed text-muted-foreground" : "mt-3 max-w-[22ch] font-sans text-[clamp(10px,1.2vw,12px)] uppercase tracking-[0.28em] text-[#3b2c12]/80"}>
+                  {isChristmas ? "A little joy for your holiday party." : "Hand-crafted for every celebration"}
                 </p>
               </div>
             </HeroCard>
