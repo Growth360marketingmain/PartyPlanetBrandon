@@ -935,3 +935,26 @@ All colors MUST be HSL.
 @media (max-width: 639px) {
   .pp-footer nav a { min-height: 36px; }
 }
+
+/* Christmas — Candy Cane & Whimsical */
+:root {
+  --xm-red: 355 82% 48%;
+  --xm-red-deep: 352 78% 36%;
+  --xm-green: 152 62% 26%;
+  --xm-snow: 0 0% 100%;
+  --xm-cream: 36 60% 97%;
+  --xm-gold: 42 88% 55%;
+  --xm-stripe: repeating-linear-gradient(-45deg, hsl(var(--xm-red)) 0 10px, hsl(var(--xm-snow)) 10px 20px);
+}
+.xm-stripe { background-image: var(--xm-stripe); }
+@keyframes xm-fall {
+  0% { transform: translate3d(0, -10%, 0); }
+  100% { transform: translate3d(var(--xm-drift, 20px), 110vh, 0); }
+}
+.xm-flake {
+  position: absolute; top: -12px; border-radius: 9999px;
+  background: hsl(var(--xm-snow) / 0.9);
+  box-shadow: 0 0 6px hsl(var(--xm-snow) / 0.8);
+  animation: xm-fall linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .xm-flake { display: none; } }

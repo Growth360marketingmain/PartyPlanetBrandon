@@ -53,6 +53,14 @@ export default {
           purple: "hsl(var(--logo-purple))",
         },
         "badge-red": "hsl(var(--badge-red))",
+        xm: {
+          red: "hsl(var(--xm-red))",
+          "red-deep": "hsl(var(--xm-red-deep))",
+          green: "hsl(var(--xm-green))",
+          snow: "hsl(var(--xm-snow))",
+          cream: "hsl(var(--xm-cream))",
+          gold: "hsl(var(--xm-gold))",
+        },
         hw: {
           bg: "hsl(var(--hw-bg))",
           surface: "hsl(var(--hw-surface))",
