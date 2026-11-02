@@ -1222,7 +1222,7 @@ const Product = () => {
           </div>
           {halloweenOn ? (
             <div className="ml-auto flex min-w-0 flex-1 justify-end">
-              xmasOn ? (<ChristmasCartButton
+              {xmasOn ? (<ChristmasCartButton
                 id="xm-cart-sticky"
                 compact
                 onAdd={handleAdd}
@@ -1236,7 +1236,7 @@ const Product = () => {
                 disabled={ctaDisabled || !activeInStock}
                 disabledLabel={!activeInStock && !ctaDisabled ? "Out of stock" : mobileCtaLabel}
                 resetKey={`${variationId ?? ""}|${vgOptionId ?? ""}|${qty}|${inflation ?? ""}`}
-              />)
+              />)}
             </div>
           ) : (
             <button
