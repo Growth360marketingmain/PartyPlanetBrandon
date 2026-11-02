@@ -1,5 +1,5 @@
 .pp-sleigh {
-  position: fixed; top: 14px; left: 0; z-index: 30; pointer-events: none;
+  position: fixed; top: 14px; left: 0; z-index: 60; pointer-events: none;
   width: clamp(90px, 9vw, 140px);
   color: hsl(var(--foreground) / 0.55);
   animation: pp-sleigh-fly 11s linear forwards;
