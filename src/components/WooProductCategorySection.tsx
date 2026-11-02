@@ -63,7 +63,7 @@ const WooProductCategorySection = ({
 
   // Backup pool from the same category without the search term, so a row never
   // collapses to fewer cards when search/sort results shift.
-  const needsBackup = !!(search || (nameIncludes && nameIncludes.length > 0));
+  const needsBackup = !strict && !!(search || (nameIncludes && nameIncludes.length > 0));
   const { rows: backupProducts } = useDbProducts({
     category: !editorialList && needsBackup ? category : undefined,
     categories: needsBackup ? editorialList : undefined,
