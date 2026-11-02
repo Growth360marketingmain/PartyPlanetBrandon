@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Shirt, PartyPopper, UtensilsCrossed, Gift, TreePine, ArrowUpRight } from "lucide-react";
+import { Shirt, PartyPopper, Gift, TreePine, ArrowUpRight } from "lucide-react";
 import WooProductCategorySection from "@/components/WooProductCategorySection";
 
 type Tab = {
@@ -29,13 +29,6 @@ const TABS: Tab[] = [
     category: "balloons", search: "christmas",
     nameIncludes: ["christmas", "santa", "snowflake", "snowman", "holiday", "candy cane", "tree"],
     href: "/search?q=christmas%20balloon",
-  },
-  {
-    id: "tableware", label: "Tableware", Icon: UtensilsCrossed,
-    blurb: "Plates, napkins, cups and table covers for the holiday table.",
-    search: "christmas",
-    nameIncludes: ["plate", "napkin", "cup", "table cover", "tablecover", "cutlery", "tableware", "runner"],
-    href: "/search?q=christmas%20plates",
   },
   {
     id: "stuffers", label: "Stocking Stuffers", Icon: Gift,
