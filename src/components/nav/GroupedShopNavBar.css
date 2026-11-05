@@ -212,3 +212,16 @@
 }
 .pp-mega-product-price { font-size: 12.5px; font-weight: 700; color: #14153a; }
 .pp-mega-product-price s { font-weight: 400; color: var(--nav-ink-faint); margin-right: 4px; }
+
+/* ---------- Premium CTA refinement: brand navy, hairline, tactile press ---------- */
+.pp-shop-nav { --nav-accent: hsl(var(--primary)); --nav-accent-hover: hsl(var(--primary) / 0.92); --nav-active: hsl(var(--secondary)); }
+.pp-nav-cta { height: 40px; padding: 0 18px; border-radius: 10px; font-size: 14.5px; font-weight: 600;
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, transform 200ms cubic-bezier(.2,.8,.2,1), box-shadow 240ms ease; }
+.pp-nav-cta[data-variant="secondary"] { border-color: hsl(var(--foreground) / 0.14); color: hsl(var(--foreground)); background: hsl(var(--card)); box-shadow: 0 1px 1.5px hsl(218 35% 12% / 0.05); }
+.pp-nav-cta[data-variant="secondary"]:hover { border-color: hsl(var(--foreground) / 0.24); background: hsl(var(--secondary)); transform: translateY(-1px); }
+.pp-nav-cta[data-variant="primary"] { color: hsl(var(--primary-foreground));
+  background: linear-gradient(180deg, hsl(0 0% 100% / 0.10), transparent 55%), hsl(var(--primary));
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.14), 0 1px 2px hsl(218 40% 10% / 0.16), 0 2px 6px -2px hsl(218 40% 10% / 0.18); }
+.pp-nav-cta[data-variant="primary"]:hover { transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.16), 0 8px 18px -8px hsl(218 40% 10% / 0.30); }
+.pp-nav-cta:active { transform: scale(0.975); transition-duration: 90ms; }

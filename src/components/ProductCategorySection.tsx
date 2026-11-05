@@ -96,12 +96,7 @@ const ProductCard = ({ product }: { product: CategoryProduct }) => (
 
       <a
         href={product.href}
-        className="mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full
-          bg-sage text-[12px] font-bold uppercase tracking-[0.1em] text-sage-foreground
-          shadow-[0_6px_16px_-8px_hsl(var(--sage)/0.55)]
-          transition-all
-          hover:bg-sage/90 hover:shadow-[0_10px_22px_-10px_hsl(var(--sage)/0.7)]
-          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage/50 focus-visible:ring-offset-2"
+        className="btn-base mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-[10px] border border-sage bg-sage text-[14px] font-semibold tracking-[-0.01em] text-sage-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.16),0_1px_2px_hsl(var(--sage)/0.25)] hover:-translate-y-px hover:bg-sage/92 active:scale-[0.975] focus-visible:outline-none"
       >
         Select Options
         <ArrowRight className="h-3.5 w-3.5" aria-hidden />

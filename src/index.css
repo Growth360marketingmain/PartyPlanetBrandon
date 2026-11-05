@@ -958,3 +958,115 @@ All colors MUST be HSL.
   animation: xm-fall linear infinite;
 }
 @media (prefers-reduced-motion: reduce) { .xm-flake { display: none; } }
+
+/* ===== Premium button + field system ===== */
+@layer components {
+  .btn-base {
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 220ms cubic-bezier(0.25, 0.1, 0.25, 1),
+      border-color 220ms cubic-bezier(0.25, 0.1, 0.25, 1),
+      color 220ms cubic-bezier(0.25, 0.1, 0.25, 1),
+      box-shadow 240ms cubic-bezier(0.25, 0.1, 0.25, 1),
+      transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      filter 220ms ease;
+  }
+  .btn-base:focus-visible {
+    box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring) / 0.55);
+  }
+  .btn-base:active:not(:disabled) {
+    transform: scale(0.975);
+    transition-duration: 90ms;
+  }
+
+  /* Primary: deep navy with a quiet top highlight and hairline edge */
+  .btn-primary {
+    color: hsl(var(--primary-foreground));
+    background:
+      linear-gradient(180deg, hsl(0 0% 100% / 0.10), hsl(0 0% 100% / 0) 55%),
+      hsl(var(--primary));
+    border: 1px solid hsl(var(--primary) / 1);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.14),
+      0 1px 2px hsl(218 40% 10% / 0.16),
+      0 2px 6px -2px hsl(218 40% 10% / 0.18);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background:
+      linear-gradient(180deg, hsl(0 0% 100% / 0.14), hsl(0 0% 100% / 0) 55%),
+      hsl(var(--primary) / 0.92);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.16),
+      0 2px 4px hsl(218 40% 10% / 0.14),
+      0 8px 18px -8px hsl(218 40% 10% / 0.30);
+  }
+  .btn-primary:active:not(:disabled) {
+    box-shadow: inset 0 1px 2px hsl(218 40% 6% / 0.35);
+  }
+
+  .btn-destructive {
+    color: hsl(var(--destructive-foreground));
+    background:
+      linear-gradient(180deg, hsl(0 0% 100% / 0.10), hsl(0 0% 100% / 0) 55%),
+      hsl(var(--destructive));
+    border: 1px solid hsl(var(--destructive));
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.16), 0 1px 2px hsl(0 60% 30% / 0.18);
+  }
+  .btn-destructive:hover:not(:disabled) { filter: brightness(0.96); transform: translateY(-1px); }
+
+  /* Secondary: white surface, defined hairline, soft lift */
+  .btn-secondary {
+    color: hsl(var(--foreground));
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--foreground) / 0.12);
+    box-shadow: 0 1px 1.5px hsl(218 35% 12% / 0.05), inset 0 -1px 0 hsl(218 35% 12% / 0.03);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: hsl(var(--foreground) / 0.22);
+    background: hsl(var(--secondary));
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px -2px hsl(218 35% 12% / 0.10);
+  }
+  .btn-secondary:active:not(:disabled) { background: hsl(var(--muted)); box-shadow: inset 0 1px 2px hsl(218 35% 12% / 0.08); }
+
+  /* Tertiary: text-first, surface only on interaction */
+  .btn-tertiary {
+    color: hsl(var(--foreground) / 0.82);
+    background: transparent;
+    border: 1px solid transparent;
+  }
+  .btn-tertiary:hover:not(:disabled) { color: hsl(var(--foreground)); background: hsl(var(--foreground) / 0.05); }
+  .btn-tertiary:active:not(:disabled) { background: hsl(var(--foreground) / 0.08); }
+
+  .btn-link:active:not(:disabled) { transform: none; }
+
+  /* Inputs: engineered hairline, calm focus halo */
+  .field-base {
+    transition: border-color 200ms ease, box-shadow 220ms ease, background-color 200ms ease;
+    box-shadow: inset 0 1px 1px hsl(218 35% 12% / 0.03);
+    border-color: hsl(var(--foreground) / 0.13);
+  }
+  .field-base:hover:not(:disabled) { border-color: hsl(var(--foreground) / 0.22); }
+  .field-base:focus-visible {
+    border-color: hsl(var(--ring) / 0.8);
+    box-shadow: 0 0 0 3.5px hsl(var(--ring) / 0.16);
+  }
+}
+
+/* ===== Global refinement ===== */
+@layer base {
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+  h1, h2, h3 { letter-spacing: -0.022em; text-wrap: balance; }
+  h4, h5, h6 { letter-spacing: -0.012em; }
+  p { text-wrap: pretty; }
+  ::selection { background: hsl(var(--ring) / 0.18); color: inherit; }
+  img { image-rendering: auto; }
+  a, [role="tab"], [role="menuitem"] { transition-property: color, background-color, border-color, opacity; transition-duration: 200ms; }
+}
+
+/* Calmer card lift: less travel, tighter shadow */
+@layer components {
+  .card-lift:hover { transform: translateY(-2px); }
+}

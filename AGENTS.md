@@ -22,3 +22,4 @@
 - Category landing SEO copy/FAQs live in src/config/category-seo.ts (rendered + FAQPage schema in Shop.tsx); product brand detection and store entity schema live in src/lib/seo/brand.ts so Product schema and feeds name real manufacturers.
 - Google Merchant Center reads the public google-merchant-feed edge function (RSS 2.0 from storefront_products, in-stock with photo and price, cached hours) so listings track the storefront without Woo calls.
 - Christmas Add to Cart lives in src/components/christmas/ChristmasCartButton(.tsx/.css): the PDP button (with Packed state) and the `xm-atc` card content are pure CSS/SVG and take priority over the Halloween versions while useChristmasSeason is active.
+- Shared button/input surfaces live in index.css as .btn-base/.btn-primary/.btn-secondary/.btn-tertiary/.field-base; Button variants map to them so motion and depth stay consistent site-wide.
