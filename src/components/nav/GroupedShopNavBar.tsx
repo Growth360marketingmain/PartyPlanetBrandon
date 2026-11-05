@@ -96,13 +96,13 @@ function useCategoryPreviewProducts(categorySlug: string | null) {
  *   cursor movement never triggers a mouseleave.
  */
 
-const OPEN_DELAY = 100;
-const CLOSE_DELAY = 150;
+const OPEN_DELAY = 120;
+const CLOSE_DELAY = 240;
 const OPEN_MS = 200;
 const CLOSE_MS = 160;
 const SWAP_MS = 180;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
-const BRIDGE_PX = 14;
+const BRIDGE_PX = 16;
 const MAX_TOP_HUBS = 8;
 
 function usePrefersReducedMotion() {
@@ -275,8 +275,12 @@ export const GroupedShopNavBar = () => {
     };
   }, [isOpen, activeSlug]);
 
-  const focusHub = (slug: string) => {
+  // Returning focus after Escape must not reopen the panel via onFocus.
+  const suppressFocusOpen = useRef(false);
+  const focusHub = (slug: string, keepClosed = false) => {
+    suppressFocusOpen.current = keepClosed;
     triggerRefs.current.get(slug)?.focus();
+    suppressFocusOpen.current = false;
   };
 
   const handleTriggerKey = (event: React.KeyboardEvent, slug: string) => {
@@ -315,7 +319,7 @@ export const GroupedShopNavBar = () => {
       if (event.key !== "Escape") return;
       const slug = openSlug;
       closeNow();
-      window.setTimeout(() => focusHub(slug), 0);
+      window.setTimeout(() => focusHub(slug, true), 0);
     };
 
     const handlePointerDown = (event: PointerEvent) => {
@@ -339,7 +343,6 @@ export const GroupedShopNavBar = () => {
     : [
         `opacity ${isOpen ? OPEN_MS : CLOSE_MS}ms ${EASE}`,
         `transform ${isOpen ? OPEN_MS : CLOSE_MS}ms ${EASE}`,
-        `height ${OPEN_MS}ms ${EASE}`,
         `visibility 0s linear ${isOpen ? 0 : CLOSE_MS}ms`,
       ].join(", ");
 
@@ -383,7 +386,9 @@ export const GroupedShopNavBar = () => {
               else triggerRefs.current.delete(hub.slug);
             }}
             onMouseEnter={() => scheduleOpen(hub.slug)}
-            onFocus={() => openMenu(hub.slug)}
+            onFocus={() => {
+              if (!suppressFocusOpen.current) openMenu(hub.slug);
+            }}
             onKeyDown={(e) => handleTriggerKey(e, hub.slug)}
             onClick={() => {
               if (openSlug === hub.slug) closeNow();
@@ -399,7 +404,7 @@ export const GroupedShopNavBar = () => {
 
       {/* ===== Persistent mega-menu surface (always mounted) ===== */}
       <div
-        className="absolute inset-x-0 top-[calc(100%+8px)] z-[9999]"
+        className="pp-nav-panel-anchor absolute inset-x-0 top-full z-[9999] px-6 pt-2"
         style={{ pointerEvents: isOpen ? "auto" : "none" }}
         onMouseEnter={clearTimers}
         onMouseLeave={scheduleClose}
@@ -417,23 +422,17 @@ export const GroupedShopNavBar = () => {
           aria-hidden={!isOpen}
           aria-label={activeHub ? cleanName(activeHub.name) : undefined}
           style={{
-            height:
-              panelHeight !== null
-                ? availableHeight !== null
-                  ? Math.min(panelHeight, availableHeight)
-                  : panelHeight
-                : undefined,
             maxHeight: availableHeight ?? undefined,
             opacity: isOpen ? 1 : 0,
             transform: reducedMotion
               ? "none"
               : isOpen
                 ? "translate3d(0,0,0)"
-                : "translate3d(0,-4px,0)",
+                : "translate3d(0,-6px,0)",
             transformOrigin: "top center",
             visibility: isOpen ? "visible" : "hidden",
             transition,
-            willChange: "opacity, transform, height",
+            willChange: "opacity, transform",
             contain: "paint",
           }}
           className="pp-nav-panel relative overflow-hidden"
@@ -623,7 +622,7 @@ function HubPanelBody({ hub, onClose }: { hub: LiveWooNode; onClose: () => void 
                     </span>
                   )}
                 </span>
-                <span className="pp-mega-label">{cleanName(item.name)}</span>
+                <span className="pp-mega-label" title={cleanName(item.name)}>{cleanName(item.name)}</span>
                 {formatCount(item.descendant_product_count) && (
                   <span className="pp-mega-count">{formatCount(item.descendant_product_count)}</span>
                 )}
