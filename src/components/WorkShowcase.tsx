@@ -9,7 +9,7 @@ import sage from "@/assets/work/balloon-wall-sage.jpg?w=320;480;720&format=avif;
 import rainbow from "@/assets/work/balloon-rainbow-kids.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
 import babyShower from "@/assets/work/balloon-baby-shower.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
 import blackGold from "@/assets/work/balloon-black-gold.jpg?w=320;480;720&format=avif;webp;jpg&as=picture";
-import { Picture, type PictureSource } from "@/components/ui/Picture";
+import { Picture, normalizePictureSource, type PictureInput } from "@/components/ui/Picture";
 
 /**
  * "Our Work" — editorial header + an always-on, continuously scrolling
@@ -19,7 +19,7 @@ import { Picture, type PictureSource } from "@/components/ui/Picture";
  */
 
 type InstagramPost = {
-  src: PictureSource;
+  src: PictureInput;
   caption: string;
 };
 
@@ -196,7 +196,7 @@ export function WorkShowcase() {
               const isClone = i >= posts.length;
               return (
               <li
-                key={`${post.src.img.src}-${i}`}
+                key={`${normalizePictureSource(post.src).img.src}-${i}`}
                 className="relative w-[280px] shrink-0 snap-start sm:w-[300px] md:w-[340px] lg:w-[360px]"
                 aria-hidden={isClone ? true : undefined}
                 {...(isClone ? { inert: "" as unknown as undefined } : {})}
