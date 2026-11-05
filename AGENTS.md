@@ -1,5 +1,7 @@
 # Project Architecture Rules
 
+- Bouquet latex aliases and equivalent-option deduplication stay in the frontend-only bouquet-latex-options helper, preserving product IDs and retail catalog rows so bouquet presentation never changes bag sales.
+
 - BrandLogo sizes square seasonal artwork separately from wide regular artwork, preserving its native aspect ratio without negative margins so the complete logo fits the header.
 
 - Footer seasonal styling is scoped to `.pp-footer-seasonal` and reuses the storefront surface tokens; keep decoration out of separate transition components so it stays consistent across pages.

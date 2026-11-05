@@ -7,6 +7,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import type { BouquetRule } from "@/lib/bouquet-rules";
 import type { SlotItem } from "@/lib/bouquet-slots";
+import { bouquetLatexOptions } from "@/lib/bouquet-latex-options";
 import SlotPickerModal from "./SlotPickerModal";
 import { useFulfillment, isDeliveryZip } from "@/lib/woo";
 
@@ -154,14 +155,14 @@ function filterTopperPool(items: SlotItem[], productSlug: string): SlotItem[] {
 }
 
 function filterLatexPool(items: SlotItem[]): SlotItem[] {
-  return items.filter((p) => {
+  return bouquetLatexOptions(items.filter((p) => {
     if (!p.image) return false;
     const name = p.name || "";
     // Hard-require 11-inch category tag if we have category info on the row.
     const cats = (p as any).category_slugs;
     if (Array.isArray(cats) && cats.length && !cats.includes("11-inch")) return false;
     return !LATEX_EXCLUDE_PATTERNS.some((re) => re.test(name));
-  });
+  }));
 }
 
 /* ─────────────────────────  Step config helpers  ───────────────────────── */
