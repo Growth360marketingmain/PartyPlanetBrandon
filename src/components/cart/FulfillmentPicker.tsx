@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Truck, Store, CheckCircle2, AlertCircle, Wind } from "lucide-react";
 import { useCart, useFulfillment } from "@/lib/woo";
+import { hasDeliveryException } from "@/lib/delivery-exceptions";
 
 const PICKUP_ADDRESS = "939 Oakfield Dr, Brandon, FL 33511";
 
@@ -9,6 +10,7 @@ const FulfillmentPicker = () => {
   const { method, setMethod, zip, setZip, deliveryEligible } = useFulfillment();
   const { items } = useCart();
   const hasInflatedMylar = items.some((i) =>
+    !hasDeliveryException(i.slug) &&
     (i.customizations ?? []).some(
       (c) => c.key === "inflation" && /inflated/i.test(c.value) && !/non-?inflated/i.test(c.value),
     ),

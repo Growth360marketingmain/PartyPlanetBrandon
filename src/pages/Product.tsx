@@ -606,7 +606,8 @@ const Product = () => {
       maxStock: activeStockQty ?? undefined,
       quantity: safeQty,
       eligibleForLocalDelivery:
-        isBouquetCategory && !(isMylar && inflation === "inflated"),
+        hasDeliveryException(product.slug) ||
+        (isBouquetCategory && !(isMylar && inflation === "inflated")),
       category: product.category,
       categorySlugs: product.categorySlugs,
       ...(isMylar
