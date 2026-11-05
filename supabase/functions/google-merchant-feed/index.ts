@@ -1,4 +1,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+const LETTER_BOUQUET = /^#(\d+)\s+(Floor\s+)?Bouquet\s+([A-Z])\.?$/i;
+function displayName(n: string): string {
+  const m = (n ?? "").trim().match(LETTER_BOUQUET);
+  if (!m) return (n ?? "").trim();
+  return `${m[2] ? "Floor Balloon Bouquet" : "Balloon Bouquet"} – Style ${m[3].toUpperCase()} (#${m[1]})`;
+}
 
 // Public Google Merchant Center RSS 2.0 feed of in-stock, photographed, priced products.
 const ORIGIN = "https://partyplanetbrandon.com";
@@ -41,7 +47,7 @@ Deno.serve(async () => {
       const desc = strip(p.short_description) || `${p.name} from Party Planet Brandon in Brandon, FL.`;
       items.push(`<item>
 <g:id>woo-${p.woo_id}</g:id>
-<g:title>${esc(p.name.slice(0, 150))}</g:title>
+<g:title>${esc(displayName(p.name).slice(0, 150))}</g:title>
 <g:description>${esc(desc.slice(0, 4900))}</g:description>
 <g:link>${ORIGIN}/product/${esc(p.slug)}</g:link>
 <g:image_link>${esc(p.main_image_url)}</g:image_link>

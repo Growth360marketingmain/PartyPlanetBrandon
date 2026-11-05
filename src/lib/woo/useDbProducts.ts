@@ -1,3 +1,4 @@
+import { displayName } from "@/lib/seo/display-name";
 import { useEffect, useState } from "react";
 import type { Product, VirtualOption } from "./types";
 import {
@@ -105,7 +106,7 @@ export function dbRowToProduct(r: DbProductRow, opts?: { matchedSize?: string })
   return {
     id: String(r.woo_id ?? r.id),
     slug: r.slug,
-    name: decodeEntities(r.name),
+    name: displayName(decodeEntities(r.name)),
     category: primary?.slug ?? "",
     categoryLabel: primary?.name ?? "",
     categorySlugs: visibleCategories.map((category) => category.slug),
@@ -409,7 +410,7 @@ export function prefetchProductBySlug(slug: string | undefined): void {
 
 type State = { rows: DbProductRow[]; total: number; loading: boolean; error: string | null };
 
-export function useDbProducts(opts: DbQueryOpts): State {
+export function useDbProducts(opts: DbQueryOpts): State & { reload: () => void } {
   const key = JSON.stringify(opts);
   const cached = productListCache.get(key);
   const [state, setState] = useState<State>(
@@ -436,8 +437,17 @@ export function useDbProducts(opts: DbQueryOpts): State {
     setState((s) => ({ ...s, loading: true, error: null }));
     (async () => {
       try {
-        const { rows, total, error } = await fetchProductList(opts);
+        let res = await fetchProductList(opts);
         if (cancelled) return;
+        // One automatic retry on a failed load so a transient hiccup never
+        // shows shoppers (or crawlers) an empty catalog.
+        if (res.error && res.rows.length === 0) {
+          await new Promise((r) => setTimeout(r, 800));
+          if (cancelled) return;
+          res = await fetchProductList(opts);
+          if (cancelled) return;
+        }
+        const { rows, total, error } = res;
         // Only remember genuinely good responses. Caching an errored or empty
         // payload used to freeze a category/search page on "no products" for
         // the whole session even after the backend recovered.
@@ -470,7 +480,7 @@ export function useDbProducts(opts: DbQueryOpts): State {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, tick]);
 
-  return state;
+  return { ...state, reload: () => setTick((t) => t + 1) };
 }
 
 // ---- Product list cache + prefetch -------------------------------------------

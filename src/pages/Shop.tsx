@@ -1,3 +1,5 @@
+import { FulfillmentStrip } from "@/components/shop/FulfillmentStrip";
+import { Button } from "@/components/ui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
@@ -217,7 +219,7 @@ const Shop = () => {
     [rawMaps, filters.facets],
   );
 
-  const { rows, total, loading } = useDbProducts({
+  const { rows, total, loading, error: listError, reload: reloadList } = useDbProducts({
     category: queryCategory,
     categories: queryCategories,
     includeChildren: isLeafQuery || !!editorialSlug || isLiveTopHub,
@@ -405,7 +407,7 @@ const Shop = () => {
     <div className="min-h-dvh w-full bg-background">
       <SEO
         title={`${title} in Brandon, FL | Party Planet Brandon`}
-        description={`${intro} Shop ${title.toLowerCase()} at Party Planet Brandon — in-store pickup in Brandon, FL, local delivery across Tampa Bay, and nationwide shipping.`.slice(
+        description={`${intro} Shop ${title.toLowerCase()} at Party Planet Brandon — in-store pickup in Brandon, FL, local bouquet delivery, and nationwide shipping.`.slice(
           0,
           300,
         )}
@@ -476,6 +478,7 @@ const Shop = () => {
           <div className="mx-auto w-full max-w-[1450px] px-4 pt-4 pb-6 md:px-6 md:pt-8 md:pb-8">
             <MobileDepartmentChips />
             <Breadcrumbs items={breadcrumbs} />
+            <FulfillmentStrip className="!px-0 my-4" />
             <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h1 className="font-display text-[28px] font-semibold leading-[1.05] tracking-tight text-foreground sm:text-[36px] md:text-[44px]">
@@ -488,7 +491,7 @@ const Shop = () => {
                 ) : null}
               </div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/50 tabular-nums">
-                {loading ? (
+                {loading || listError ? (
                   <span className="inline-block h-2.5 w-20 animate-pulse rounded bg-foreground/10 align-middle" />
                 ) : (
                   <>{total.toLocaleString()} products</>
@@ -589,6 +592,12 @@ const Shop = () => {
                         }
                       />
                     ))}
+                  </div>
+                ) : products.length === 0 && listError ? (
+                  <div role="alert" className="rounded-2xl border border-border bg-card p-8 text-center">
+                    <p className="font-semibold text-foreground">We couldn't load products right now.</p>
+                    <p className="mt-1 text-sm text-muted-foreground">Please check your connection and try again.</p>
+                    <Button className="mt-4" onClick={reloadList}>Try again</Button>
                   </div>
                 ) : products.length === 0 ? (
                   <EmptyState

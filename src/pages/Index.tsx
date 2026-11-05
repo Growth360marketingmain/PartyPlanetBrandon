@@ -1,3 +1,4 @@
+import { FulfillmentStrip } from "@/components/shop/FulfillmentStrip";
 import { lazy, Suspense } from "react";
 import Header from "@/components/Header";
 import SEO from "@/components/SEO";
@@ -70,6 +71,7 @@ const Index = () => {
             <HolidayQuickShop />
           </Suspense>
         )}
+        <FulfillmentStrip className="py-6" />
         <PopularCategories />
         <RecentlyViewedSection />
         <Suspense fallback={<SectionFallback />}>

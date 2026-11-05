@@ -1,3 +1,4 @@
+import { fulfillmentBadge } from "@/lib/fulfillment-badge";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Heart, Minus, Phone, Plus, ShoppingBag, Layers } from "lucide-react";
@@ -211,6 +212,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
             </div>
             {WishlistBtn}
           </div>
+          <p className="text-[11px] font-medium text-muted-foreground">{fulfillmentBadge(product)}</p>
           <Stars rating={product.rating} size={13} />
           <p className="text-[16px] font-bold text-foreground tabular-nums">
             ${effectivePrice.toFixed(2)}
@@ -261,6 +263,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
             {product.name}
           </h3>
         </Link>
+        <p className="text-[11px] font-medium text-muted-foreground">{fulfillmentBadge(product)}</p>
         <Stars rating={product.rating} size={13} />
         <p className="text-[15px] font-bold text-foreground tabular-nums">
           ${effectivePrice.toFixed(2)}

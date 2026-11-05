@@ -64,9 +64,16 @@ function googleProductCategory(categories: Array<{ name?: string; slug?: string 
   return "Party Supplies";
 }
 
+const LETTER_BOUQUET = /^#(\d+)\s+(Floor\s+)?Bouquet\s+([A-Z])\.?$/i;
+function displayName(n: string): string {
+  const m = (n ?? "").trim().match(LETTER_BOUQUET);
+  if (!m) return (n ?? "").trim();
+  return `${m[2] ? "Floor Balloon Bouquet" : "Balloon Bouquet"} – Style ${m[3].toUpperCase()} (#${m[1]})`;
+}
+
 function transformProduct(p: any): { retailerId: string; data: Record<string, unknown> } | null {
   const slug = p.slug as string | undefined;
-  const name = (p.name as string | undefined)?.trim();
+  const name = p.name ? displayName(p.name as string) : undefined;
   if (!slug || !name) {
     console.warn("[meta-catalog-sync] skipping product without slug or name:", p.id);
     return null;
