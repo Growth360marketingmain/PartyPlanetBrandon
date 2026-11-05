@@ -18,3 +18,6 @@
 - [x] Stage 4a: merge duplicate shop filters (Size vs Balloon size etc.)
 - [x] Stage 4b: Plan my party flow (occasion, date, guests, colors, budget -> editable basket)
 - [x] AI-powered Plan my party (themed baskets incl. tableware, table covers, decor, balloons, bouquets, favors, tips, timeline)
+- [x] Guest order tracking page (/track-order, order # + email, no personal data returned) linked in footer
+- [ ] Sync-failure staff alerts by email (needs staff alert address)
+- [ ] Production Core Web Vitals field measurement (needs real traffic after publish)

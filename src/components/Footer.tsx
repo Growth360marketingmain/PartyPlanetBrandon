@@ -39,6 +39,7 @@ const HELP: LinkItem[] = [
   { label: "Plan My Party", href: "/plan-my-party" },
   { label: "Contact", href: "/contact" },
   { label: "Delivery", href: "/delivery" },
+  { label: "Track Your Order", href: "/track-order" },
   { label: "Returns & Refunds", href: "/returns" },
   { label: "Costume Size Guide", href: "/size-guide" },
   { label: "Party Planning Guides", href: "/guides" },
