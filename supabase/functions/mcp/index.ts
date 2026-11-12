@@ -3,12 +3,12 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.26.1";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@3.5.0";
 
 // src/lib/mcp/tools/search-products.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@0.26.1";
-import { createClient } from "npm:@supabase/supabase-js@^2.105.3";
-import { z } from "npm:zod@^4.4.3";
+import { defineTool } from "npm:@lovable.dev/mcp-js@3.5.0";
+import { createClient } from "npm:@supabase/supabase-js@^2.119.0";
+import { z } from "npm:zod@^4.6.7";
 var search_products_default = defineTool({
   name: "search_products",
   title: "Search products",
@@ -50,9 +50,9 @@ var search_products_default = defineTool({
 });
 
 // src/lib/mcp/tools/get-product.ts
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.26.1";
-import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.105.3";
-import { z as z2 } from "npm:zod@^4.4.3";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@3.5.0";
+import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.119.0";
+import { z as z2 } from "npm:zod@^4.6.7";
 var get_product_default = defineTool2({
   name: "get_product",
   title: "Get product details",
@@ -87,9 +87,9 @@ var get_product_default = defineTool2({
 });
 
 // src/lib/mcp/tools/list-categories.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.26.1";
-import { createClient as createClient3 } from "npm:@supabase/supabase-js@^2.105.3";
-import { z as z3 } from "npm:zod@^4.4.3";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@3.5.0";
+import { createClient as createClient3 } from "npm:@supabase/supabase-js@^2.119.0";
+import { z as z3 } from "npm:zod@^4.6.7";
 var list_categories_default = defineTool3({
   name: "list_categories",
   title: "List product categories",
@@ -129,7 +129,7 @@ var list_categories_default = defineTool3({
 });
 
 // src/lib/mcp/tools/store-info.ts
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.26.1";
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@3.5.0";
 var store_info_default = defineTool4({
   name: "store_info",
   title: "Store info",
@@ -171,5 +171,5 @@ var mcp_default = defineMcp({
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.26.1/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@3.5.0/stacks/supabase";
 Deno.serve(createSupabaseHandler(mcp_default, { functionName: "mcp" }));
