@@ -8,6 +8,13 @@
       "when": 1792513012551,
       "tag": "0000_checkout_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794589070330,
+      "tag": "0001_edge_rate_limits",
+      "breakpoints": true
     }
   ]
 }

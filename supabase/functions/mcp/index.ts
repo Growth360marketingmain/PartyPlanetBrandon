@@ -24,9 +24,11 @@ var search_products_default = defineTool({
       process.env.SUPABASE_URL,
       process.env.SUPABASE_ANON_KEY
     );
+    const term = String(query).replace(/[%*,()"\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
+    if (!term) return { content: [{ type: "text", text: "[]" }], structuredContent: { count: 0, products: [] } };
     let q = supabase.from("products").select(
       "name,slug,price,regular_price,sale_price,on_sale,stock_status,clean_primary_category,clean_subcategory,main_image_url"
-    ).or(`name.ilike.%${query}%,slug.ilike.%${query}%`).limit(limit);
+    ).or(`name.ilike.%${term}%,slug.ilike.%${term}%`).limit(limit);
     if (in_stock_only) q = q.eq("stock_status", "instock");
     const { data, error } = await q;
     if (error) {

@@ -1,6 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { HOLD_MINUTES, holdExpiry, releaseExpiredHolds } from "../_shared/deliveryHolds.ts";
+import { HOLD_MINUTES, HOLD_TOKEN_PURPOSE, HOLD_TOKEN_TTL_MS, holdExpiry, releaseExpiredHolds } from "../_shared/deliveryHolds.ts";
+import { signValue, verifyValue } from "../_shared/signedTokens.ts";
 
 const WINDOW_MAP: Record<string, { end: string; label: string }> = {
   "09:00": { end: "11:00", label: "9:00 AM - 11:00 AM" },
@@ -64,8 +65,9 @@ Deno.serve(async (req) => {
     await releaseExpiredHolds(supabase);
 
     // Replacing a previous hold (shopper changed date/window/address) frees it.
+    // Only the shopper who made that hold (proven by its hold token) can free it.
     const replaceId = String(body?.replaceReservationId ?? "");
-    if (/^[0-9a-f-]{36}$/i.test(replaceId)) {
+    if (/^[0-9a-f-]{36}$/i.test(replaceId) && await verifyValue(HOLD_TOKEN_PURPOSE, replaceId, body?.replaceReservationToken)) {
       await supabase
         .from("delivery_bookings")
         .update({ status: "released" })
@@ -114,10 +116,12 @@ Deno.serve(async (req) => {
       if ((error as any).code === "23505") {
         return json({ error: "That delivery slot was just booked. Please pick another window." }, 409);
       }
-      return json({ error: error.message }, 500);
+      console.error("[delivery-reserve] insert failed", error.message);
+      return json({ error: "We couldn't reserve that delivery slot. Please try again." }, 500);
     }
 
-    return json({ id: data.id, windowLabel: win.label });
+    const holdToken = await signValue(HOLD_TOKEN_PURPOSE, String(data.id), HOLD_TOKEN_TTL_MS);
+    return json({ id: data.id, holdToken, windowLabel: win.label });
   } catch (err) {
     return json({ error: String(err?.message ?? err) }, 500);
   }

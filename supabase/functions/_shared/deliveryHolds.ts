@@ -21,14 +21,23 @@ export async function releaseExpiredHolds(supa: Supa) {
     .lt("expires_at", new Date().toISOString());
 }
 
-/** Link a hold to the Woo order being paid for and keep it during payment. */
-export async function attachHoldToOrder(supa: Supa, reservationId: string, wooOrderId: number | string) {
+/** Hold tokens prove the caller is the shopper who created the hold. */
+export const HOLD_TOKEN_PURPOSE = "delivery-hold";
+export const HOLD_TOKEN_TTL_MS = 3 * 60 * 60 * 1000;
+
+/**
+ * Link a hold to the Woo order being paid for and keep it during payment.
+ * Only an unclaimed hold made with the same checkout email can be linked.
+ */
+export async function attachHoldToOrder(supa: Supa, reservationId: string, wooOrderId: number | string, customerEmail: string) {
   if (!/^[0-9a-f-]{36}$/i.test(reservationId)) return;
   await supa
     .from("delivery_bookings")
     .update({ woo_order_id: String(wooOrderId), expires_at: holdExpiry(PAYMENT_HOLD_MINUTES) })
     .eq("id", reservationId)
-    .eq("status", "reserved");
+    .eq("customer_email", customerEmail.trim().toLowerCase())
+    .eq("status", "reserved")
+    .is("woo_order_id", null);
 }
 
 /** Payment succeeded — the hold becomes a permanent booking. */

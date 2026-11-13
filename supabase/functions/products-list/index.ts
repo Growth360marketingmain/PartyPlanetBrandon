@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { expandSearchQuery, fallbackQueries } from "../_shared/search-synonyms.ts";
+import { pgList, pgSearchTerm } from "../_shared/postgrest.ts";
 
 
 const corsHeaders = {
@@ -451,7 +452,7 @@ Deno.serve(async (req) => {
       // Ranking unavailable (RPC error) → fall back to the previous tokenized
       // name/SKU matching so search still returns products.
       for (const tok of search.split(/\s+/).filter(Boolean).slice(0, 6)) {
-        const safe = tok.replace(/[%,()]/g, " ").trim();
+        const safe = pgSearchTerm(tok);
         if (!safe) continue;
         q = q.or(`name.ilike.%${safe}%,sku.ilike.%${safe}%`);
       }
@@ -464,15 +465,15 @@ Deno.serve(async (req) => {
         if (key === "size_norm") {
           // Variation-aware: a product matches if EITHER its parent
           // size_norm OR any of its variation_sizes overlaps.
-          const list = vals.map((v) => `"${v.replace(/"/g, '\\"')}"`).join(",");
+          const list = pgList(vals);
           q = q.or(
             `size_norm.ov.{${list}},variation_sizes.ov.{${list}}`,
           );
         } else if (FACET_CLEAN_COLUMN[key]) {
           // Match the legacy array column OR the normalized clean column.
-          const list = vals.map((v) => `"${v.replace(/"/g, '\\"')}"`).join(",");
+          const list = pgList(vals);
           const cleanCol = FACET_CLEAN_COLUMN[key];
-          const inList = vals.map((v) => `"${v.replace(/"/g, '\\"')}"`).join(",");
+          const inList = pgList(vals);
           q = q.or(`${key}.ov.{${list}},${cleanCol}.in.(${inList})`);
         } else {
           q = q.overlaps(key, vals);
@@ -484,7 +485,7 @@ Deno.serve(async (req) => {
         q = q.in("clean_primary_category", vals);
       } else if (SCALAR_FACET_CLEAN_COLUMN[key]) {
         const cleanCol = SCALAR_FACET_CLEAN_COLUMN[key];
-        const inList = vals.map((v) => `"${v.replace(/"/g, '\\"')}"`).join(",");
+        const inList = pgList(vals);
         q = q.or(`${key}.in.(${inList}),${cleanCol}.in.(${inList})`);
       } else {
         q = q.in(key, vals);

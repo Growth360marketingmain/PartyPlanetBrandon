@@ -1,5 +1,6 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { shippingAddressKey, shippingRateValue, signValue } from "../_shared/signedTokens.ts";
 
 // Live shipping rates via Shippo. We send a single shipment with one parcel
 // sized from the SHIPPABLE cart items (caller filters out inflated balloons /
@@ -352,7 +353,19 @@ Deno.serve(async (req) => {
       .sort((a: any, b: any) => a.amount - b.amount)
       .slice(0, 8);
 
-    return json({ rates: cleaned, shipmentId: String(data?.object_id ?? "") });
+    // Sign each rate to its price and destination so checkout charges exactly
+    // the quoted shipping amount and never a browser-supplied one.
+    const addrKey = shippingAddressKey(body.to);
+    const signed = await Promise.all(cleaned.map(async (r: any) => ({
+      ...r,
+      rateToken: await signValue(
+        "shipping-rate",
+        shippingRateValue(r.rateId, Math.round(r.amount * 100), r.carrier, r.service, addrKey),
+        6 * 60 * 60 * 1000,
+      ),
+    })));
+
+    return json({ rates: signed, shipmentId: String(data?.object_id ?? "") });
   } catch (e) {
     console.error("[shipping-rates]", e);
     return json({ error: e instanceof Error ? e.message : "Shipping rates failed" }, 500);

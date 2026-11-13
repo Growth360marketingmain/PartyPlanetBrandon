@@ -693,6 +693,27 @@ export type Database = {
         }
         Relationships: []
       }
+      edge_rate_limits: {
+        Row: {
+          bucket: string
+          hits: number
+          key_hash: string
+          window_start: string
+        }
+        Insert: {
+          bucket: string
+          hits?: number
+          key_hash: string
+          window_start: string
+        }
+        Update: {
+          bucket?: string
+          hits?: number
+          key_hash?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       email_send_log: {
         Row: {
           created_at: string
@@ -2551,6 +2572,15 @@ export type Database = {
       build_search_tsquery: { Args: { q: string }; Returns: unknown }
       claim_parent_recompute: {
         Args: { _window_seconds?: number; _woo_id: number }
+        Returns: boolean
+      }
+      consume_rate_limit: {
+        Args: {
+          _bucket: string
+          _key_hash: string
+          _limit: number
+          _window_seconds: number
+        }
         Returns: boolean
       }
       derive_facets_from_categories: {

@@ -2,6 +2,7 @@ import "https://deno.land/std@0.224.0/dotenv/load.ts";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { signDeliveryQuote } from "../_shared/deliveryToken.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { clientIp, consumeRateLimit } from "../_shared/rateLimit.ts";
 import { deliveryAddressKey, STORE_ORIGIN, MAX_DELIVERY_MILES as MAX_MILES, priceForMiles } from "../_shared/deliveryRules.ts";
 
 const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -36,6 +37,14 @@ Deno.serve(async (req) => {
       .select("distance_meters, route_exists, created_at").eq("address_key", addressKey).maybeSingle();
     if (cached?.route_exists && cached.distance_meters != null && Date.now() - new Date(cached.created_at).getTime() < CACHE_TTL_MS) {
       return respond(cached.route_exists, cached.distance_meters ?? 0);
+    }
+
+    // New (uncached) addresses call the paid maps service: cap how often any
+    // one visitor, and the site overall, can trigger those lookups.
+    const ip = clientIp(req);
+    if (!(await consumeRateLimit(sb, "delivery-quote:ip", ip, 30, 3600)) ||
+        !(await consumeRateLimit(sb, "delivery-quote:all", "all", 600, 3600))) {
+      return json({ error: "Too many delivery quotes right now. Please wait a few minutes and try again, or call (813) 324-7325." }, 429);
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -93,7 +102,8 @@ Deno.serve(async (req) => {
     });
     return respond(routeExists, meters);
   } catch (err) {
-    return json({ error: String(err?.message ?? err) }, 500);
+    console.error("[delivery-quote]", err);
+    return json({ error: "Delivery quoting is temporarily unavailable. Please retry." }, 500);
   }
 });
 

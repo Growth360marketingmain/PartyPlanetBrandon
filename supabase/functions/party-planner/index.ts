@@ -1,5 +1,6 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { clientIp, consumeRateLimit } from "../_shared/rateLimit.ts";
 import { createOpenAI } from "npm:@ai-sdk/openai@2";
 import { streamText, Output, jsonSchema } from "npm:ai@5";
 import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayRunId } from "../_shared/run-id.ts";
@@ -94,6 +95,13 @@ Deno.serve(async (req) => {
   const apiKey = Deno.env.get("LOVABLE_API_KEY");
   if (!apiKey) return json({ error: "The planner isn't set up yet." }, 500);
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+  // Each plan is a paid AI call: cap plans per visitor and for the whole site.
+  const ip = clientIp(req);
+  if (!(await consumeRateLimit(sb, "party-planner:ip", ip, 10, 3600)) ||
+      !(await consumeRateLimit(sb, "party-planner:all", "all", 300, 3600))) {
+    return json({ error: "You've made a lot of plans in a short time. Please try again in a little while." }, 429);
+  }
 
   const occ = OCCASION_SLUGS[occasion.toLowerCase()] ?? { slugs: [], words: [occasion.toLowerCase()] };
   const base = () => sb.from("storefront_products").select(COLS).eq("stock_status", "instock").gt("price", 0);

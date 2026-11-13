@@ -61,7 +61,7 @@ async function loadFromCache(productId: number): Promise<Payload | null> {
     `${SUPABASE_URL}/rest/v1/product_variations` +
     `?select=woo_variation_id,sku,price,regular_price,sale_price,stock_status,attributes,image_url,position` +
     `,stock_quantity` +
-    `&woo_product_id=eq.${productId}&order=position.asc`;
+    `&woo_product_id=eq.${productId}&status=eq.publish&order=position.asc`;
   const res = await fetch(url, {
     headers: {
       apikey: SERVICE_KEY,
@@ -124,6 +124,7 @@ Deno.serve(async (req) => {
   const url = new URL(req.url);
   const productId = url.searchParams.get("product_id");
   if (!productId) return json(400, { error: "product_id is required" });
+  if (!/^\d{1,12}$/.test(productId)) return json(400, { error: "Invalid product_id" });
 
   const cacheKey = productId;
   const hit = CACHE.get(cacheKey);

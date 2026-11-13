@@ -10,6 +10,8 @@ export type ShippoRate = {
   currency: string;
   estimatedDays: number | null;
   durationTerms?: string;
+  /** Server-issued proof of this rate's price for the quoted address. */
+  rateToken?: string;
 };
 
 interface Props {

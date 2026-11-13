@@ -3,8 +3,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@3";
 
 // Public guest order lookup: requires BOTH order number and the email used at
-// checkout. Returns only status/fulfillment/tracking fields — never address,
-// phone, payment details or line items — and a generic 404 on any mismatch.
+// checkout. Returns only order status, fulfillment method, total and dates —
+// never address, phone, payment, line items or shipment tracking (tracking is
+// emailed to the customer) — and a generic 404 on any mismatch.
 const Body = z.object({
   order: z.string().trim().regex(/^#?\d{1,12}$/),
   email: z.string().trim().email().max(255),
@@ -30,8 +31,8 @@ Deno.serve(async (req) => {
   const service = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data, error } = await service
     .from("orders")
-    .select("woo_order_id, order_number, status, payment_status, fulfillment, email, total, currency, shipping_carrier, shipping_tracking, tracking_url, date_paid, date_completed, created_at")
-    .or(`woo_order_id.eq.${Number(orderNum)},order_number.eq.${orderNum}`)
+    .select("woo_order_id, order_number, status, payment_status, fulfillment, email, total, currency, date_paid, date_completed, created_at")
+    .or(`woo_order_id.eq.${Number(orderNum)},order_number.eq."${orderNum}"`)
     .limit(1)
     .maybeSingle();
   if (error) {

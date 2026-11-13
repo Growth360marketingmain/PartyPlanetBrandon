@@ -12,9 +12,6 @@ type OrderStatus = {
   fulfillment: string | null;
   total: number;
   currency: string;
-  shipping_carrier: string | null;
-  shipping_tracking: string | null;
-  tracking_url: string | null;
   date_paid: string | null;
   created_at: string;
 };
@@ -78,11 +75,8 @@ export default function TrackOrder() {
             {result.fulfillment === "shipping" ? "Shipping" : result.fulfillment === "delivery" ? "Local delivery" : "Store pickup at 939 Oakfield Dr, Brandon, FL"}
             {" · "}{new Intl.NumberFormat("en-US", { style: "currency", currency: result.currency || "USD" }).format(result.total)}
           </p>
-          {result.shipping_tracking && (
-            <p className="mt-3 text-[14px]">
-              {result.shipping_carrier ?? "Tracking"}:{" "}
-              {result.tracking_url ? <a className="underline" href={result.tracking_url} target="_blank" rel="noreferrer">{result.shipping_tracking}</a> : result.shipping_tracking}
-            </p>
+          {result.fulfillment === "shipping" && (
+            <p className="mt-3 text-[14px]">Your tracking number is in the shipping email we sent when your order left the store.</p>
           )}
           <p className="mt-3 text-[13px] text-foreground/60">Questions? Call (813) 324-7325.</p>
         </section>

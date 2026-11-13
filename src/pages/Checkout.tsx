@@ -293,6 +293,8 @@ type DeliverySlot = { value: string; label: string; available: boolean };
 
 type Reservation = {
   id: string;
+  /** Server-issued proof that this browser created the hold. */
+  token: string;
   windowLabel: string;
   deliveryDate: string;
   windowStart: string;
@@ -370,6 +372,7 @@ const Checkout = () => {
   const quoteRequestId = useRef(0);
   // One id per checkout visit so retries/double-clicks reuse the same order.
   const lastReservationIdRef = useRef<string>("");
+  const lastReservationTokenRef = useRef<string>("");
   const checkoutAttemptId = useRef(`ca_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`);
   const [slots, setSlots] = useState<DeliverySlot[]>(
     DELIVERY_WINDOWS.map((w) => ({ ...w, available: true })),
@@ -901,6 +904,7 @@ const Checkout = () => {
             priceCents: quote!.priceCents,
             notes: form.notes || undefined,
             replaceReservationId: lastReservationIdRef.current || undefined,
+            replaceReservationToken: lastReservationTokenRef.current || undefined,
           },
         },
       );
@@ -917,10 +921,13 @@ const Checkout = () => {
       }
       // Successful reservation — show confirmation step before payment.
       const id = String((reserveData as any)?.id ?? "");
+      const holdToken = String((reserveData as any)?.holdToken ?? "");
       lastReservationIdRef.current = id;
+      lastReservationTokenRef.current = holdToken;
       const label = String((reserveData as any)?.windowLabel ?? windowLabel);
       setReservation({
         id,
+        token: holdToken,
         windowLabel: label,
         deliveryDate: form.deliveryDate,
         windowStart: form.deliveryTime,
@@ -987,12 +994,14 @@ const Checkout = () => {
             deliveryFeeCents: isDelivery && quoteValid ? quote?.priceCents : 0,
             deliveryQuoteToken: isDelivery && quoteValid ? quote?.quoteToken : undefined,
             reservationId: isDelivery ? reservation?.id : undefined,
+            reservationToken: isDelivery ? reservation?.token : undefined,
             shippingRate: isShip && selectedRate
               ? {
                   rateId: selectedRate.rateId,
                   carrier: selectedRate.carrier,
                   service: selectedRate.service,
                   amountCents: Math.round(selectedRate.amount * 100),
+                  rateToken: selectedRate.rateToken,
                 }
               : undefined,
             notes: form.notes || undefined,

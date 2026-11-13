@@ -6,7 +6,29 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { deliveryAddressFromParts, deliveryAddressKey, resolvePaymentEnv } from "../_shared/deliveryRules.ts";
 import { inflationTier, INFLATION_FEES, INFLATION_TIER_LABEL, isInflatedChoice, isMylarProduct } from "../_shared/inflationFee.ts";
 import { bouquetAddonCents, TREATMENT_INCLUDED_IDS, type RuleOverride } from "../_shared/bouquetFees.ts";
-import { attachHoldToOrder } from "../_shared/deliveryHolds.ts";
+import { attachHoldToOrder, HOLD_TOKEN_PURPOSE } from "../_shared/deliveryHolds.ts";
+import { shippingAddressKey, shippingRateValue, signValue, verifyValue } from "../_shared/signedTokens.ts";
+
+// Payment pages may only return shoppers to the store's own sites.
+const RETURN_HOSTS = new Set([
+  "partyplanetbrandon.com",
+  "www.partyplanetbrandon.com",
+  "partyplanetbrandon.lovable.app",
+  "localhost",
+]);
+function isAllowedReturnUrl(raw: string) {
+  try {
+    const u = new URL(raw);
+    if (u.username || u.password) return false;
+    if (u.hostname === "localhost") return u.protocol === "http:" || u.protocol === "https:";
+    if (u.protocol !== "https:") return false;
+    return RETURN_HOSTS.has(u.hostname) ||
+      /^id-preview--72b3d269-650a-4100-a3f4-44afbaa14b3c\.lovable\.app$/.test(u.hostname) ||
+      /^72b3d269-650a-4100-a3f4-44afbaa14b3c\.lovableproject\.com$/.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
 
 type Line = {
   productId: string | number;
@@ -30,6 +52,7 @@ type Body = {
     carrier: string;
     service: string;
     amountCents: number;
+    rateToken?: string;
   };
   notes?: string;
   expectedTotalCents?: number;
@@ -46,6 +69,7 @@ type Body = {
   orderReference?: string;
   attemptId?: string;
   reservationId?: string;
+  reservationToken?: string;
   policyConsent?: {
     accepted?: boolean;
     version?: string;
@@ -101,6 +125,32 @@ Deno.serve(async (req) => {
         ? body.policyConsent.finalSaleItems.slice(0, 100)
         : [],
     };
+
+    if (body.payment && (typeof body.payment.returnUrl !== "string" || !isAllowedReturnUrl(body.payment.returnUrl))) {
+      return json({ error: "Invalid payment return URL" }, 400);
+    }
+
+    // Shipping is charged only at a rate this server quoted for this address.
+    let verifiedShipping: { rateId: string; carrier: string; service: string; amountCents: number } | null = null;
+    if (body.fulfillment === "shipping" && body.shippingRate) {
+      const r = body.shippingRate;
+      const amountCents = Math.round(Number(r.amountCents));
+      const addrKey = shippingAddressKey({
+        street1: body.shipping?.address1, city: body.shipping?.city, state: body.shipping?.state, zip: body.shipping?.postcode,
+      });
+      const ok = typeof r.rateId === "string" && Number.isInteger(amountCents) && amountCents > 0 &&
+        await verifyValue("shipping-rate", shippingRateValue(r.rateId, amountCents, String(r.carrier ?? ""), String(r.service ?? ""), addrKey), r.rateToken);
+      if (!ok) return json({ error: "Your shipping rate expired. Please re-select a shipping option." }, 400);
+      verifiedShipping = { rateId: r.rateId, carrier: String(r.carrier ?? ""), service: String(r.service ?? ""), amountCents };
+    }
+    if (body.fulfillment === "shipping" && !verifiedShipping) {
+      return json({ error: "Please choose a shipping option." }, 400);
+    }
+
+    // A delivery hold can only be linked by the shopper who created it.
+    const holdId = typeof body.reservationId === "string" ? body.reservationId : "";
+    const holdVerified = body.fulfillment === "delivery" && /^[0-9a-f-]{36}$/i.test(holdId) &&
+      await verifyValue(HOLD_TOKEN_PURPOSE, holdId, body.reservationToken);
 
     // Server owns the payment environment: the public site always charges live.
     const paymentEnv = body.payment ? resolvePaymentEnv(req.headers.get("origin"), body.payment.environment) : null;
@@ -269,10 +319,10 @@ Deno.serve(async (req) => {
     if (body.pickup?.time) meta_data.push({ key: "pp_pickup_time", value: body.pickup.time });
     if (body.delivery?.date) meta_data.push({ key: "pp_delivery_date", value: body.delivery.date });
     if (body.delivery?.time) meta_data.push({ key: "pp_delivery_time", value: body.delivery.time });
-    if (body.shippingRate?.rateId) {
-      meta_data.push({ key: "pp_shippo_rate_id", value: body.shippingRate.rateId });
-      meta_data.push({ key: "pp_shipping_carrier", value: body.shippingRate.carrier });
-      meta_data.push({ key: "pp_shipping_service", value: body.shippingRate.service });
+    if (verifiedShipping) {
+      meta_data.push({ key: "pp_shippo_rate_id", value: verifiedShipping.rateId });
+      meta_data.push({ key: "pp_shipping_carrier", value: verifiedShipping.carrier });
+      meta_data.push({ key: "pp_shipping_service", value: verifiedShipping.service });
     }
 
     const shipping_lines: Array<{ method_id: string; method_title: string; total: string }> = [];
@@ -295,11 +345,11 @@ Deno.serve(async (req) => {
         total: (verifiedDeliveryCents / 100).toFixed(2),
       });
     }
-    if (body.fulfillment === "shipping" && body.shippingRate?.amountCents && body.shippingRate.amountCents > 0) {
+    if (verifiedShipping) {
       shipping_lines.push({
         method_id: "shippo",
-        method_title: `${body.shippingRate.carrier} ${body.shippingRate.service}`.trim(),
-        total: (body.shippingRate.amountCents / 100).toFixed(2),
+        method_title: `${verifiedShipping.carrier} ${verifiedShipping.service}`.trim(),
+        total: (verifiedShipping.amountCents / 100).toFixed(2),
       });
     }
 
@@ -457,8 +507,8 @@ Deno.serve(async (req) => {
     }
 
     // Keep the shopper's delivery window held while they pay, tied to this order.
-    if (body.fulfillment === "delivery" && typeof body.reservationId === "string") {
-      try { await attachHoldToOrder(sbIdem, body.reservationId, order.id); }
+    if (holdVerified) {
+      try { await attachHoldToOrder(sbIdem, holdId, order.id, body.contact.email); }
       catch (e) { console.error("[create-pending-order] hold link failed", e); }
     }
 
@@ -466,9 +516,6 @@ Deno.serve(async (req) => {
     let paymentReturnUrl: string | null = null;
 
     if (body.payment) {
-      if (!body.payment.returnUrl || !/^https?:\/\//.test(body.payment.returnUrl)) {
-        return json({ error: "Invalid payment return URL" }, 400);
-      }
 
       const orderNumber = String(order.number ?? order.id);
       const amount = dollarsToCents(order.total);
@@ -534,6 +581,8 @@ Deno.serve(async (req) => {
       clientSecret: paymentClientSecret,
       returnUrl: paymentReturnUrl,
       environment: paymentEnv,
+      // Lets this browser report payment problems for its own order only.
+      orderToken: await signValue("order-access", String(order.id), 7 * 24 * 60 * 60 * 1000),
     };
     if (attemptKey && paymentClientSecret) {
       const { error: idemErr } = await sbIdem.from("checkout_attempts").insert({

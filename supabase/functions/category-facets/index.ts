@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import EDITORIAL_TO_WOO from "../_shared/editorialCategories.json" with { type: "json" };
+import { pgQuote } from "../_shared/postgrest.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -84,7 +85,10 @@ const TTL = 15_000;
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const url = new URL(req.url);
-  const categorySlug = (url.searchParams.get("category") || "").toLowerCase().trim();
+  // Category slugs are lowercase letters, digits and dashes only; anything
+  // else is ignored so it can never alter the filter-config query.
+  const rawCategory = (url.searchParams.get("category") || "").toLowerCase().trim();
+  const categorySlug = /^[a-z0-9-]{1,120}$/.test(rawCategory) ? rawCategory : "";
   const editorial = (url.searchParams.get("editorial") || "").toLowerCase().trim();
   const includeChildren = url.searchParams.get("include_children") === "1";
   const refresh = url.searchParams.get("refresh") === "1";
@@ -146,8 +150,8 @@ Deno.serve(async (req) => {
       .eq("enabled", true)
       .or(
         [
-          categorySlug ? `category_slug.eq.${categorySlug}` : null,
-          `applies_to_root.eq.${rootKey}`,
+          categorySlug ? `category_slug.eq.${pgQuote(categorySlug)}` : null,
+          `applies_to_root.eq.${pgQuote(rootKey)}`,
           `applies_to_root.eq.*`,
         ].filter(Boolean).join(","),
       );
@@ -263,7 +267,7 @@ Deno.serve(async (req) => {
       const TIER_SLUGS = new Set(["standard", "super-shape", "jumbo", "jumbo-plus", "airloonz-airwalker"]);
       const tierFilters = slugFilter.filter((s) => TIER_SLUGS.has(s));
       const otherFilters = slugFilter.filter((s) => !TIER_SLUGS.has(s));
-      const quote = (s: string) => `"${s.replace(/"/g, '\\"')}"`;
+      const quote = pgQuote;
       if (tierFilters.length && otherFilters.length) {
         const tList = tierFilters.map(quote).join(",");
         const oList = otherFilters.map(quote).join(",");
