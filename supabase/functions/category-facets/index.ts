@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import EDITORIAL_TO_WOO from "../_shared/editorialCategories.json" with { type: "json" };
 import { pgQuote } from "../_shared/postgrest.ts";
+import { isBlockedCrawler } from "../_shared/crawlers.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -84,6 +85,8 @@ const TTL = 15_000;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  // Skip database work and response bytes for crawlers we don't serve.
+  if (isBlockedCrawler(req)) return new Response("{}", { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   const url = new URL(req.url);
   // Category slugs are lowercase letters, digits and dashes only; anything
   // else is ignored so it can never alter the filter-config query.

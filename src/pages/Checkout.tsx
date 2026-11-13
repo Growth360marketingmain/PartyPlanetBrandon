@@ -645,17 +645,11 @@ const Checkout = () => {
   const loadSlots = useCallback(
     async (date: string, signal?: { cancelled: boolean }) => {
       const base = import.meta.env.VITE_SUPABASE_URL as string;
-      const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
       const ctrl = new AbortController();
       const timer = window.setTimeout(() => ctrl.abort(), 12000);
       try {
-        const res = await fetch(
-          `${base}/functions/v1/delivery-slots?date=${date}`,
-          {
-            headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
-            signal: ctrl.signal,
-          },
-        );
+        // Plain GET (no custom headers) skips the browser's extra preflight call.
+        const res = await fetch(`${base}/functions/v1/delivery-slots?date=${date}`, { signal: ctrl.signal });
         const data = await res.json();
         if (signal?.cancelled) return;
         if (Array.isArray(data?.slots)) {

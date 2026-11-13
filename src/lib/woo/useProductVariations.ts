@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { publicGet } from "@/lib/net/public-fetch";
 
 export type VariationOption = {
   id: number;
@@ -61,12 +62,7 @@ export function useProductVariations(productId: string | number | undefined): Va
       }));
       try {
         const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/product-variations`;
-        const res = await fetch(`${base}?product_id=${encodeURIComponent(key)}`, {
-          headers: {
-            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          },
-        });
+        const res = await publicGet(`${base}?product_id=${encodeURIComponent(key)}`);
         const data = await res.json().catch(() => ({}));
         if (cancelled) return;
         const next = {

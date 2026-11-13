@@ -24,3 +24,4 @@
 - Christmas Add to Cart lives in src/components/christmas/ChristmasCartButton(.tsx/.css): the PDP button (with Packed state) and the `xm-atc` card content are pure CSS/SVG and take priority over the Halloween versions while useChristmasSeason is active.
 - Shared button/input surfaces live in index.css as .btn-base/.btn-primary/.btn-secondary/.btn-tertiary/.field-base; Button variants map to them so motion and depth stay consistent site-wide.
 - Values the browser echoes back to checkout (shipping rates, delivery holds, order access) carry HMAC tokens from _shared/signedTokens.ts, and paid public endpoints use _shared/rateLimit.ts; the server never trusts unsigned client prices or IDs.
+- Public read-only storefront lookups go through src/lib/net/public-fetch.ts publicGet (no custom headers, so browsers skip the extra preflight call) and skip unwanted crawlers; this halves backend function usage.

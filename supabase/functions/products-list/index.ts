@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { expandSearchQuery, fallbackQueries } from "../_shared/search-synonyms.ts";
 import { pgList, pgSearchTerm } from "../_shared/postgrest.ts";
+import { isBlockedCrawler } from "../_shared/crawlers.ts";
 
 
 const corsHeaders = {
@@ -183,6 +184,8 @@ const HIDDEN_BUILDER_SLUGS = [
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  // Skip database work and response bytes for crawlers we don't serve.
+  if (isBlockedCrawler(req)) return new Response("{}", { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
   const url = new URL(req.url);
   const params = url.searchParams;

@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
+import { publicFunctionUrl, publicGet } from "@/lib/net/public-fetch";
 
 const FALLBACK = [
   "balloons",
@@ -20,11 +21,10 @@ export async function fetchPopularSearches(): Promise<string[]> {
   if (inflight) return inflight;
   inflight = (async () => {
     try {
-      const { data, error } = await supabase.functions.invoke("search-meta", {
-        method: "GET",
-      });
+      const res = await publicGet(publicFunctionUrl("search-meta"));
+      const data = await res.json().catch(() => null);
       const list = (data as { popular?: string[] } | null)?.popular;
-      if (error || !Array.isArray(list) || list.length === 0) return FALLBACK;
+      if (!res.ok || !Array.isArray(list) || list.length === 0) return FALLBACK;
       cache = list;
       return list;
     } catch {

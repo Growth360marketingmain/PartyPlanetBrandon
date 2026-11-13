@@ -6,6 +6,7 @@ import {
   resolvePrimaryStorefrontCategory,
 } from "./storefrontCategories";
 import { decodeEntities } from "./decodeEntities";
+import { publicGet } from "@/lib/net/public-fetch";
 
 export type DbProductRow = {
   id: string;
@@ -369,14 +370,10 @@ const productDetailInflight = new Map<string, Promise<Product | null>>();
  * times with backoff so a transient edge-runtime blip doesn't blank the grid.
  */
 async function fetchWithRetry(url: string, attempts = 3): Promise<Response> {
-  const headers = {
-    apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-    Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-  };
   let lastErr: unknown;
   for (let i = 0; i < attempts; i++) {
     try {
-      const res = await fetch(url, { headers });
+      const res = await publicGet(url);
       if (res.status < 500 && res.status !== 429) return res;
       lastErr = new Error(`HTTP ${res.status}`);
       if (i === attempts - 1) return res;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { publicGet } from "@/lib/net/public-fetch";
 
 export type WooProduct = {
   id: number;
@@ -103,12 +104,7 @@ export function useWooProducts(
         if (includeChildren) params.set("include_children", "1");
         params.set("per_page", String(perPage));
         const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/woo-products`;
-        const res = await fetch(`${base}?${params.toString()}`, {
-          headers: {
-            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          },
-        });
+        const res = await publicGet(`${base}?${params.toString()}`);
         if (cancelled) return;
 
         const data: WooProductsResponse = await res.json().catch(() => ({}));
