@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Heart, Minus, Phone, Plus, ShoppingBag, Layers } from "lucide-react";
 import type { Product } from "@/lib/woo";
-import { useCart, isMylarBalloon, prefetchProductBySlug } from "@/lib/woo";
+import { useCart, isMylarBalloon } from "@/lib/woo";
+import { useProductHoverPrefetch } from "@/hooks/useProductHoverPrefetch";
 import { ProductImage } from "@/components/shop/ProductImage";
 import { Stars } from "@/components/shop/Stars";
 import { StockBadge } from "@/components/shop/StockBadge";
@@ -56,7 +57,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
   // (unmanaged stock, backorders, aggregated variations) is still buyable.
   const isSoldOut = !product.inStock;
 
-  const warm = () => prefetchProductBySlug(product.slug);
+  const warm = useProductHoverPrefetch(product.slug);
   const stop = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -181,7 +182,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
     return (
       <div
         className="group flex gap-4 rounded-2xl border border-header-border/70 bg-card p-3 shadow-[0_1px_2px_rgba(15,30,25,0.04)] transition-all hover:border-sage/35 hover:shadow-[0_10px_30px_-18px_rgba(15,30,25,0.25)] sm:p-4"
-        onMouseEnter={warm}
+        {...warm}
       >
         <Link
           to={pdpHref}
@@ -234,7 +235,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
   return (
     <div
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-header-border/70 bg-card shadow-[0_1px_2px_rgba(15,30,25,0.04),0_10px_24px_-18px_rgba(15,30,25,0.18)] transition-all duration-500 ease-pop hover:-translate-y-1 hover:border-sage/35 hover:shadow-[0_4px_10px_-4px_rgba(15,30,25,0.08),0_28px_56px_-24px_rgba(15,30,25,0.30)]"
-      onMouseEnter={warm}
+      {...warm}
     >
       <Link to={pdpHref} className="relative block overflow-hidden bg-white">
         <div className="absolute right-3 top-3 z-10">{WishlistBtn}</div>

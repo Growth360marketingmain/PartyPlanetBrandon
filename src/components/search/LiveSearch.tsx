@@ -28,7 +28,6 @@ import { suggestCorrection } from "@/lib/search/search-utils";
 import { getRecent, pushRecent } from "@/lib/search/recent";
 import { usePopularSearches, logSearch } from "@/lib/search/popular";
 import { suggestPages } from "@/lib/search/pages";
-import { prefetchProductBySlug } from "@/lib/woo/useDbProducts";
 import type { Product } from "@/lib/woo";
 
 /* -------------------------------------------------------------------------- */
@@ -379,11 +378,6 @@ const LiveSearch = ({
   useEffect(() => {
     setHighlightedIndex(-1);
   }, [trimmed]);
-
-  // Prefetch popular products on mount
-  useEffect(() => {
-    popularProducts.forEach((p) => prefetchProductBySlug(p.slug));
-  }, [popularProducts]);
 
   // Close on outside click
   useEffect(() => {

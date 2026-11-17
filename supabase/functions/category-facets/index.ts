@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import EDITORIAL_TO_WOO from "../_shared/editorialCategories.json" with { type: "json" };
 import { pgQuote } from "../_shared/postgrest.ts";
-import { isBlockedCrawler } from "../_shared/crawlers.ts";
+import { blockedCrawlerResponse, isBlockedCrawler } from "../_shared/crawlers.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -9,10 +9,13 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "GET, OPTIONS",
 };
 
-const json = (status: number, body: unknown) =>
+// Successful filter lists are browser-cacheable for a minute (shared caches
+// longer); errors are never cached.
+const PUBLIC_CACHE = "public, max-age=60, s-maxage=600, stale-while-revalidate=1200";
+const json = (status: number, body: unknown, cache = status === 200 ? PUBLIC_CACHE : "no-store") =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": cache },
   });
 
 // Map root editorial slugs (URL prefix) -> applies_to_root value in config table
@@ -86,7 +89,7 @@ const TTL = 15_000;
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   // Skip database work and response bytes for crawlers we don't serve.
-  if (isBlockedCrawler(req)) return new Response("{}", { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  if (isBlockedCrawler(req)) return blockedCrawlerResponse(corsHeaders);
   const url = new URL(req.url);
   // Category slugs are lowercase letters, digits and dashes only; anything
   // else is ignored so it can never alter the filter-config query.
@@ -501,7 +504,7 @@ Deno.serve(async (req) => {
       sample_size: allRows.length,
     };
     CACHE.set(cacheKey, { at: Date.now(), payload });
-    return json(200, payload);
+    return json(200, payload, refresh ? "no-store" : PUBLIC_CACHE);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[category-facets] error:", message);

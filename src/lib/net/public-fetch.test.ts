@@ -1,17 +1,54 @@
 import { describe, expect, it } from "vitest";
-import { isBlockedCrawler } from "./public-fetch";
+import { ALLOWED_BOTS, BLOCKED_BOTS, isBlockedCrawler, markPublicDataStale, withFreshness } from "./public-fetch";
+import * as server from "../../../supabase/functions/_shared/crawlers";
 
-describe("isBlockedCrawler", () => {
-  it("blocks TikTok's Bytespider", () => {
-    expect(isBlockedCrawler("Mozilla/5.0 (Linux; Android 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36 (compatible; Bytespider; spider-feedback@bytedance.com)")).toBe(true);
+const UA = {
+  bytespider: "Mozilla/5.0 (Linux; Android 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Mobile Safari/537.36 (compatible; Bytespider; spider-feedback@bytedance.com)",
+  baidu: "Mozilla/5.0 (compatible; Baiduspider-render/2.0; +http://www.baidu.com/search/spider.html)",
+  ahrefs: "Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)",
+  semrush: "Mozilla/5.0 (compatible; SemrushBot/7~bl; +http://www.semrush.com/bot.html)",
+  gptbot: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot",
+  pythonRequests: "python-requests/2.32.3",
+  curl: "curl/8.5.0",
+  headless: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36",
+  googlebot: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+  googlebotRender: "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+  storebot: "Mozilla/5.0 (X11; Linux x86_64; Storebot-Google/1.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  bing: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/131.0.0.0 Safari/537.36",
+  facebook: "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+  iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+  android: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+  desktop: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
+};
+
+const blocked = ["bytespider", "baidu", "ahrefs", "semrush", "gptbot", "pythonRequests", "curl", "headless"] as const;
+const allowed = ["googlebot", "googlebotRender", "storebot", "bing", "facebook", "iphone", "android", "desktop"] as const;
+
+describe("automated-traffic filter", () => {
+  it.each(blocked)("blocks %s in the browser and on the backend", (k) => {
+    expect(isBlockedCrawler(UA[k])).toBe(true);
+    expect(server.isBlockedUserAgent(UA[k])).toBe(true);
   });
-  it("blocks Baidu's crawler", () => {
-    expect(isBlockedCrawler("Mozilla/5.0 (compatible; Baiduspider-render/2.0; +http://www.baidu.com/search/spider.html)")).toBe(true);
+  it.each(allowed)("lets %s through in the browser and on the backend", (k) => {
+    expect(isBlockedCrawler(UA[k])).toBe(false);
+    expect(server.isBlockedUserAgent(UA[k])).toBe(false);
   });
-  it("lets Googlebot through", () => {
-    expect(isBlockedCrawler("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")).toBe(false);
+  it("backend turns away requests with no browser identity", () => {
+    expect(server.isBlockedUserAgent("")).toBe(true);
+    expect(server.isBlockedUserAgent(null)).toBe(true);
   });
-  it("lets a normal iPhone shopper through", () => {
-    expect(isBlockedCrawler("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")).toBe(false);
+  it("browser and backend use identical lists", () => {
+    expect(ALLOWED_BOTS.source).toBe(server.ALLOWED_BOTS.source);
+    expect(BLOCKED_BOTS.source).toBe(server.BLOCKED_BOTS.source);
+  });
+});
+
+describe("live store updates bypass browser-kept copies", () => {
+  it("adds a freshness marker only after an update", () => {
+    const url = "https://x.test/functions/v1/products-list?category=latex";
+    expect(withFreshness(url)).toBe(url);
+    markPublicDataStale(1234);
+    expect(withFreshness(url)).toBe(`${url}&_v=1234`);
+    expect(withFreshness("https://x.test/functions/v1/search-meta")).toBe("https://x.test/functions/v1/search-meta?_v=1234");
   });
 });

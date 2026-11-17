@@ -25,3 +25,5 @@
 - Shared button/input surfaces live in index.css as .btn-base/.btn-primary/.btn-secondary/.btn-tertiary/.field-base; Button variants map to them so motion and depth stay consistent site-wide.
 - Values the browser echoes back to checkout (shipping rates, delivery holds, order access) carry HMAC tokens from _shared/signedTokens.ts, and paid public endpoints use _shared/rateLimit.ts; the server never trusts unsigned client prices or IDs.
 - Public read-only storefront lookups go through src/lib/net/public-fetch.ts publicGet (no custom headers, so browsers skip the extra preflight call) and skip unwanted crawlers; this halves backend function usage.
+- Public lookup responses are browser-cacheable (errors and refresh=1 are no-store); invalidateProductCaches bumps publicGet's freshness marker so realtime store updates bypass those copies. Bot lists in public-fetch.ts and _shared/crawlers.ts must stay identical (test enforces), with allowed search/social bots checked first.
+- Product-page prefetch happens only on desktop hover/focus intent (useProductHoverPrefetch), never on touch, mount or bulk lists, so backend calls follow real shopper actions.

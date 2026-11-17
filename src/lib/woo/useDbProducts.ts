@@ -6,7 +6,7 @@ import {
   resolvePrimaryStorefrontCategory,
 } from "./storefrontCategories";
 import { decodeEntities } from "./decodeEntities";
-import { publicGet } from "@/lib/net/public-fetch";
+import { markPublicDataStale, publicGet } from "@/lib/net/public-fetch";
 
 export type DbProductRow = {
   id: string;
@@ -487,6 +487,8 @@ const productListInflight = new Map<string, Promise<void>>();
 
 /** Drop all cached product lists and detail rows. Called by the realtime hook. */
 export function invalidateProductCaches(): void {
+  // Browser-kept copies may predate this store update; skip them.
+  markPublicDataStale();
   productListCache.clear();
   productListInflight.clear();
   productDetailCache.clear();

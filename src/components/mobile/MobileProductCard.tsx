@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Layers, Phone } from "lucide-react";
 import type { Product } from "@/lib/woo";
-import { useCart, isMylarBalloon, prefetchProductBySlug } from "@/lib/woo";
+import { useCart, isMylarBalloon } from "@/lib/woo";
 import { cn } from "@/lib/utils";
 import { ProductImage } from "@/components/shop/ProductImage";
 import {
@@ -85,7 +85,6 @@ export const MobileProductCard = ({
 
   return (
     <div
-      onTouchStart={() => prefetchProductBySlug(product.slug)}
       className="group flex h-full flex-col overflow-hidden rounded-2xl border border-header-border/60 bg-card shadow-[0_1px_2px_rgba(15,30,25,0.04)] transition-shadow active:shadow-[0_4px_14px_-4px_rgba(15,30,25,0.16)]"
     >
       <Link

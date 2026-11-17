@@ -5,14 +5,56 @@
  * them "simple" browser requests: the browser skips the extra preflight
  * (OPTIONS) round-trip, which otherwise doubles the backend function calls.
  *
- * Crawlers that bring the store no customers (TikTok's Bytespider, Baidu) get
- * an empty result without contacting the backend. Google, Bing, social
- * previews and shoppers are unaffected.
+ * Automated traffic that brings the store no customers (AI-training and SEO
+ * crawlers, scraping tools, headless browsers) gets an empty result without
+ * contacting the backend. Search engines, shopping/ads checkers, social
+ * previews, AI search assistants and shoppers are unaffected.
+ *
+ * Keep these lists identical to supabase/functions/_shared/crawlers.ts
+ * (public-fetch.test.ts checks it).
  */
-const BLOCKED_CRAWLERS = /bytespider|bytedance|baiduspider/i;
+export const ALLOWED_BOTS =
+  /googlebot|google-inspectiontool|storebot-google|adsbot-google|mediapartners-google|googleother|google-read-aloud|bingbot|bingpreview|msnbot|adidxbot|duckduckbot|applebot|yahoo! slurp|facebookexternalhit|facebookcatalog|meta-externalfetcher|twitterbot|linkedinbot|pinterest|slackbot|discordbot|whatsapp|telegrambot|oai-searchbot|chatgpt-user|perplexitybot|perplexity-user|claude-searchbot|claude-user|chrome-lighthouse/i;
+
+export const BLOCKED_BOTS = new RegExp(
+  [
+    // AI training / bulk data crawlers
+    "bytespider", "bytedance", "gptbot", "ccbot", "claudebot", "claude-web", "anthropic-ai",
+    "amazonbot", "meta-externalagent", "cohere-ai", "diffbot", "imagesiftbot", "omgili",
+    "timpibot", "velenpublicwebcrawler", "ai2bot", "youbot", "petalbot", "aspiegelbot",
+    // Foreign search engines with no local shoppers
+    "baiduspider", "yandex", "sogou", "360spider", "yisouspider", "seznambot", "naver", "coccocbot",
+    // SEO / marketing scrapers
+    "ahrefsbot", "semrushbot", "mj12bot", "dotbot", "dataforseobot", "blexbot", "serpstatbot",
+    "seokicks", "megaindex", "barkrowler", "zoominfobot", "mauibot", "rogerbot", "screaming frog",
+    "sistrix", "linkpadbot", "awariobot", "brandverity", "turnitinbot", "censysinspect", "expanse",
+    // Scraping tools, HTTP libraries and headless browsers
+    "scrapy", "python-requests", "python-urllib", "python-httpx", "aiohttp", "httpx",
+    "go-http-client", "java/", "okhttp", "apache-httpclient", "libwww-perl", "wget", "curl/",
+    "node-fetch", "axios/", "undici", "got \\(", "headlesschrome", "phantomjs", "puppeteer",
+    "selenium", "zgrab", "masscan", "nmap",
+  ].join("|"),
+  "i",
+);
 
 export function isBlockedCrawler(ua: string = typeof navigator !== "undefined" ? navigator.userAgent : ""): boolean {
-  return BLOCKED_CRAWLERS.test(ua);
+  const s = (ua ?? "").trim();
+  if (!s) return false; // server-side check handles missing identities
+  if (ALLOWED_BOTS.test(s)) return false;
+  return BLOCKED_BOTS.test(s);
+}
+
+/**
+ * Bumped when live store updates arrive so the next lookups skip any copy the
+ * browser kept (responses are browser-cacheable for about a minute).
+ */
+let freshnessEpoch = 0;
+export function markPublicDataStale(now: number = Date.now()): void {
+  freshnessEpoch = now;
+}
+export function withFreshness(url: string): string {
+  if (!freshnessEpoch) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}_v=${freshnessEpoch}`;
 }
 
 export function publicFunctionUrl(name: string, query = ""): string {
@@ -27,5 +69,5 @@ export function publicGet(url: string, init: { signal?: AbortSignal } = {}): Pro
       new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } }),
     );
   }
-  return fetch(url, { method: "GET", signal: init.signal });
+  return fetch(withFreshness(url), { method: "GET", signal: init.signal });
 }

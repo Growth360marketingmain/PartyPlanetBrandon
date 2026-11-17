@@ -1,3 +1,4 @@
+import { blockedCrawlerResponse, isBlockedCrawler } from "../_shared/crawlers.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -121,6 +122,8 @@ async function loadFromCache(productId: number): Promise<Payload | null> {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  // Skip database work and response bytes for automated traffic we don't serve.
+  if (isBlockedCrawler(req)) return blockedCrawlerResponse(corsHeaders);
   const url = new URL(req.url);
   const productId = url.searchParams.get("product_id");
   if (!productId) return json(400, { error: "product_id is required" });

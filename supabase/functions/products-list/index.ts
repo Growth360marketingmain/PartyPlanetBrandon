@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { expandSearchQuery, fallbackQueries } from "../_shared/search-synonyms.ts";
 import { pgList, pgSearchTerm } from "../_shared/postgrest.ts";
-import { isBlockedCrawler } from "../_shared/crawlers.ts";
+import { blockedCrawlerResponse, isBlockedCrawler } from "../_shared/crawlers.ts";
 
 
 const corsHeaders = {
@@ -13,16 +13,18 @@ const corsHeaders = {
 
 };
 
+const PUBLIC_CACHE = "public, max-age=60, s-maxage=600, stale-while-revalidate=1200";
+
 const json = (status: number, body: unknown, extra?: Record<string, string>) =>
   new Response(JSON.stringify(body), {
     status,
     headers: {
       ...corsHeaders,
       "Content-Type": "application/json",
-      // Short cache so Woo edits (stock, price, category assignments) surface
-      // within seconds. Webhooks refresh the DB immediately; this just keeps
-      // the storefront from serving multi-minute-old counts.
-      "Cache-Control": "public, max-age=15, s-maxage=15, stale-while-revalidate=60",
+      // Browsers reuse a copy for a minute (shared caches longer). Live store
+      // updates make the storefront bypass browser copies, and checkout
+      // re-prices everything server-side, so this never affects what's paid.
+      "Cache-Control": PUBLIC_CACHE,
       ...(extra ?? {}),
     },
   });
@@ -182,10 +184,10 @@ const HIDDEN_BUILDER_SLUGS = [
 // (No derived tier/shape slug sets — Woo is the sole source of truth for
 // category membership.)
 
-Deno.serve(async (req) => {
+const handle = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   // Skip database work and response bytes for crawlers we don't serve.
-  if (isBlockedCrawler(req)) return new Response("{}", { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  if (isBlockedCrawler(req)) return blockedCrawlerResponse(corsHeaders);
 
   const url = new URL(req.url);
   const params = url.searchParams;
@@ -807,8 +809,15 @@ Deno.serve(async (req) => {
     return json(
       500,
       { error: message, request_id: reqId, products: [], total: 0 },
-      { "x-request-id": reqId },
+      { "x-request-id": reqId, "Cache-Control": "no-store" },
     );
 
   }
+};
+
+Deno.serve(async (req) => {
+  const res = await handle(req);
+  // Forced refreshes must never be served from (or stored in) any cache.
+  if (new URL(req.url).searchParams.get("refresh") === "1") res.headers.set("Cache-Control", "no-store");
+  return res;
 });

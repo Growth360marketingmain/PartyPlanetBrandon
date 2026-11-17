@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { blockedCrawlerResponse, isBlockedCrawler } from "../_shared/crawlers.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -30,6 +31,8 @@ const SEED_POPULAR = [
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  // Skip database work and response bytes for automated traffic we don't serve.
+  if (isBlockedCrawler(req)) return blockedCrawlerResponse(corsHeaders);
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
