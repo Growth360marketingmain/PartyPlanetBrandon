@@ -148,7 +148,9 @@ function Ghost({ s, next }: { s: CanvasSlot; next: boolean }) {
  * with true-to-life colours as the shopper picks toppers, stars, latex and weights.
  * Display-only — never changes the cart or pricing.
  */
-export default function BouquetStudioCanvas({ rule, selection }: { rule: BouquetRule; selection: SteppedSelection }) {
+export default function BouquetStudioCanvas({
+  rule, selection, showLegend = true,
+}: { rule: BouquetRule; selection: SteppedSelection; showLegend?: boolean }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const r = rule as BouquetRule & { star_count?: number | null };
   const slots = useMemo(
@@ -323,7 +325,7 @@ export default function BouquetStudioCanvas({ rule, selection }: { rule: Bouquet
         })}
       </svg>
 
-      {legend.length === 0 ? (
+      {showLegend && (legend.length === 0 ? (
         <p className="mt-1 flex min-h-7 items-center text-center text-[12px] font-semibold text-foreground/55 sm:text-[13px]">
           {selection.topper.length + selection.stars.length + selection.weight.length === 0
             ? "Pick your balloons and watch your bouquet come together"
@@ -353,7 +355,7 @@ export default function BouquetStudioCanvas({ rule, selection }: { rule: Bouquet
             </li>
           )}
         </ul>
-      )}
+      ))}
     </div>
   );
 }

@@ -15,6 +15,7 @@ import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import Stars from "@/components/shop/Stars";
 import Gallery from "@/components/shop/pdp/Gallery";
 import BouquetPreview from "@/components/shop/pdp/BouquetPreview";
+import BouquetBuilder from "@/components/shop/pdp/bouquet-builder/BouquetBuilder";
 import { useBouquetTemplate } from "@/lib/bouquet-template";
 import VariantSelector, { type SelectedVariants } from "@/components/shop/pdp/VariantSelector";
 import VariationPicker, { type SelectedAttrs } from "@/components/shop/pdp/VariationPicker";
@@ -53,7 +54,7 @@ import { wooToProduct } from "@/lib/woo/adapters";
 import { supabase } from "@/integrations/supabase/client";
 import NotFound from "./NotFound";
 import VisualBouquetBuilder from "@/components/shop/pdp/VisualBouquetBuilder";
-import SteppedBouquetBuilder, {
+import {
   emptySteppedSelection,
   isSteppedSelectionComplete,
   steppedSelectionToCartMeta,
@@ -754,6 +755,25 @@ const Product = () => {
           />
           </div>
 
+          {useStepped && bouquetRule ? (
+            <BouquetBuilder
+              rule={bouquetRule}
+              selection={steppedSelection}
+              onChange={setSteppedSelection}
+              productName={product.name}
+              fallbackImage={galleryImages[0] ?? null}
+              basePrice={baseEffectivePrice}
+              total={effectivePrice}
+              onAdd={handleAdd}
+              onBuyNow={() => {
+                if (!handleAdd()) return;
+                closeCart();
+                navigate("/checkout");
+              }}
+              seasonal={xmasOn ? "christmas" : halloweenOnRaw ? "halloween" : null}
+            />
+          ) : (
+          <>
           {/* Main 3-column product area */}
           <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-16">
             {/* LEFT: Gallery — dominant, sticks while customizing */}
@@ -942,13 +962,7 @@ const Product = () => {
                       </div>
                     </div>
                     <div className="mt-3 space-y-3 pb-1">
-                      {useStepped && bouquetRule ? (
-                        <SteppedBouquetBuilder
-                          rule={bouquetRule}
-                          selection={steppedSelection}
-                          onChange={setSteppedSelection}
-                        />
-                      ) : (
+                      {(
                         <VisualBouquetBuilder
                           baseImageUrl={product.images[0]}
                           baseName={product.name}
@@ -1178,6 +1192,8 @@ const Product = () => {
               </div>
             </div>
           </div>
+          </>
+          )}
 
           {/* Tabs: Description / Reviews */}
           {!isCustomBouquet && (
@@ -1202,6 +1218,7 @@ const Product = () => {
           the appearance of the button "flickering up and down" as iOS Safari's
           URL bar toggled during scroll). translateZ + will-change promote it to
           its own compositor layer so scroll repaints don't jitter the button. */}
+      {!(useStepped && bouquetRule) && (
       <div
         className="fixed inset-x-0 z-40 border-t border-border-subtle bg-background/95 px-3 py-3 shadow-[0_-8px_24px_-16px_hsl(var(--foreground)/0.28)] backdrop-blur md:hidden lg:hidden [transform:translateZ(0)] [will-change:transform] [contain:layout_paint]"
         style={{ bottom: "calc(4rem + env(safe-area-inset-bottom))" }}
@@ -1254,6 +1271,7 @@ const Product = () => {
           )}
         </div>
       </div>
+      )}
 
       <Footer />
     </div>
