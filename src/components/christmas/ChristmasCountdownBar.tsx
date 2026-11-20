@@ -26,7 +26,6 @@ const ChristmasCountdownBar = () => {
 
   return (
     <div className="relative z-10 bg-xm-cream">
-      <div className="xm-stripe h-1.5 w-full" aria-hidden />
       <div className="mx-auto flex w-full max-w-[1450px] flex-wrap items-center justify-center gap-x-5 gap-y-2 px-3 py-2.5 sm:px-6">
         <Gift className="h-5 w-5 text-xm-red" aria-hidden />
         <p className="font-display text-[13px] sm:text-[15px] font-semibold text-xm-green">
@@ -50,7 +49,6 @@ const ChristmasCountdownBar = () => {
           Shop Christmas <ArrowUpRight className="h-3.5 w-3.5" />
         </Link>
       </div>
-      <div className="xm-stripe h-1.5 w-full" aria-hidden />
     </div>
   );
 };

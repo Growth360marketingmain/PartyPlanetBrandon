@@ -54,7 +54,6 @@ const HolidayQuickShop = () => {
   return (
     <section aria-labelledby="holiday-hub-title" className="relative mx-auto mt-10 w-full max-w-[1450px] px-4 sm:px-6">
       <div className="overflow-hidden rounded-3xl border border-xm-red/20 bg-xm-cream">
-        <div className="xm-stripe h-2 w-full" aria-hidden />
         <div className="px-4 pt-6 sm:px-8 sm:pt-8">
           <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-xm-red">Holiday Quick-Shop</p>
           <h2 id="holiday-hub-title" className="mt-1 font-display text-2xl font-bold text-xm-green sm:text-3xl">

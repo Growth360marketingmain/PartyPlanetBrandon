@@ -20,7 +20,6 @@ const SpiderWebs = lazy(() => import("@/components/halloween/SpiderWebs"));
 
 const ChristmasCountdownBar = lazy(() => import("@/components/christmas/ChristmasCountdownBar"));
 const HolidayQuickShop = lazy(() => import("@/components/christmas/HolidayQuickShop"));
-const Snowfall = lazy(() => import("@/components/christmas/Snowfall"));
 
 const SectionFallback = () => <div className="min-h-[400px]" aria-hidden />;
 
@@ -57,11 +56,6 @@ const Index = () => {
           {halloween.active && (
             <Suspense fallback={null}>
               <SpiderWebs />
-            </Suspense>
-          )}
-          {xmas && (
-            <Suspense fallback={null}>
-              <Snowfall />
             </Suspense>
           )}
           <Hero />

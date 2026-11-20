@@ -4,8 +4,6 @@ import { HelmetProvider } from "react-helmet-async";
 import ScrollToTop from "@/components/ScrollToTop";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
-import PeekabooElf from "@/components/christmas/PeekabooElf";
-import SantaSleigh from "@/components/christmas/SantaSleigh";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider, FulfillmentProvider } from "@/lib/woo";
 import { lazy, Suspense, useCallback, useEffect, useRef } from "react";
@@ -147,8 +145,6 @@ const App = () => (
           <SkipLink />
           <GoogleAdsTag />
           <ConsentBanner />
-          <PeekabooElf />
-          <SantaSleigh />
           <div id="main-content" tabIndex={-1} className="outline-none">
           <ErrorBoundary>
           <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>
