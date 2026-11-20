@@ -11,10 +11,12 @@ export const KNOT = { x: 200, y: 470 };
 
 function row(count: number, cy: number, r: number, spread: number, kind: CanvasSlotKind, start: number): CanvasSlot[] {
   const out: CanvasSlot[] = [];
-  const gap = count > 1 ? Math.min(spread / (count - 1), r * 2.1) : 0;
+  const gap = count > 1 ? Math.min(spread / (count - 1), r * (kind === "latex" ? 1.9 : 2.1)) : 0;
   const width = gap * (count - 1);
   for (let i = 0; i < count; i++) {
-    out.push({ kind, index: start + i, cx: 200 - width / 2 + i * gap, cy, r });
+    // Small deterministic offsets so the cluster reads hand-tied, not gridded.
+    const jitter = kind === "latex" ? ((((start + i) * 37) % 7) - 3) * (r / 24) : 0;
+    out.push({ kind, index: start + i, cx: 200 - width / 2 + i * gap, cy: cy + jitter, r });
   }
   return out;
 }
@@ -86,24 +88,4 @@ export function computeCanvasLayout(counts: { topper: number; star: number; late
     slots.push({ kind: "weight", index: i, cx: KNOT.x + (i - (weight - 1) / 2) * 44, cy: 490, r: 20 });
   }
   return slots;
-}
-
-/** Map a product's colour family to a balloon fill. */
-const FAMILY_HSL: Record<string, [number, number, number]> = {
-  white: [40, 30, 96], black: [220, 10, 14], silver: [220, 8, 76], gold: [42, 70, 58],
-  red: [356, 78, 50], pink: [338, 78, 68], peach: [22, 85, 76], orange: [26, 92, 56],
-  yellow: [50, 95, 60], green: [140, 55, 40], mint: [158, 50, 74], teal: [178, 60, 40],
-  blue: [212, 75, 52], navy: [222, 60, 26], purple: [272, 50, 46], lavender: [262, 55, 78],
-  brown: [24, 40, 36],
-};
-export function balloonColor(families: string[] | null | undefined, name = ""): [number, number, number] | null {
-  for (const f of families ?? []) {
-    const hit = FAMILY_HSL[f.toLowerCase()];
-    if (hit) return hit;
-  }
-  const n = name.toLowerCase();
-  if (n.includes("lime")) return [90, 70, 50];
-  if (n.includes("rose gold")) return [12, 50, 70];
-  for (const key of Object.keys(FAMILY_HSL)) if (n.includes(key)) return FAMILY_HSL[key];
-  return null;
 }

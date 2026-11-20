@@ -33,7 +33,7 @@ export default function BouquetPreview({
   const topper = selection.topper[0] ?? null;
   const latexGroups = steppedLatexGroups(selection);
   const weight = selection.weight[0] ?? null;
-  const hasAnyPick = !!topper || latexGroups.length > 0 || !!weight;
+  const hasAnyPick = !!topper || selection.stars.length > 0 || latexGroups.length > 0 || !!weight;
 
   const slots: {
     key: string;
@@ -141,19 +141,16 @@ export default function BouquetPreview({
               <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 rounded-full bg-background/95 p-1 text-[11px] font-bold uppercase tracking-[0.12em] shadow-[0_2px_8px_-2px_hsl(220_15%_20%/0.18)]" role="tablist" aria-label="Preview type">
                 {(["design", "photo"] as const).map((v) => (
                   <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
-                    className={"rounded-full px-3 py-1.5 transition " + (view === v ? "bg-foreground text-background" : "text-foreground/70 hover:text-foreground")}>
+                    className={"whitespace-nowrap rounded-full px-3 py-1.5 transition " + (view === v ? "bg-foreground text-background" : "text-foreground/70 hover:text-foreground")}>
                     {v === "design" ? "Your design" : "Example photo"}
                   </button>
                 ))}
               </div>
             )}
-            <div className="aspect-square w-full overflow-hidden">
+            <div className={(showDesign ? "aspect-[4/5] sm:aspect-square" : "aspect-square") + " w-full overflow-hidden"}>
               {showDesign ? (
-                <div className="flex h-full w-full flex-col items-center justify-center px-6 pb-16 pt-12">
+                <div className="flex h-full w-full flex-col items-center justify-center px-3 pb-[4rem] pt-11 sm:px-8 sm:pb-[4.25rem] sm:pt-12">
                   <BouquetStudioCanvas rule={rule!} selection={selection} />
-                  {!hasAnyPick && (
-                    <p className="-mt-2 text-center text-[13px] font-semibold text-foreground/60">Pick your balloons and watch your bouquet come together</p>
-                  )}
                 </div>
               ) : fallbackImage ? (
                 <img
@@ -174,6 +171,11 @@ export default function BouquetPreview({
               )}
             </div>
           </div>
+          {showDesign && (
+            <p className="mt-2.5 text-center text-[11.5px] text-foreground/55">
+              Illustration of your picks. Every bouquet is hand-tied in our Brandon shop, so the real one may vary slightly.
+            </p>
+          )}
       </div>
 
       {template && (

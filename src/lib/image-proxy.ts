@@ -51,3 +51,15 @@ export function imageFallbackUrl(src?: string | null): string | undefined {
     return undefined;
   }
 }
+
+/**
+ * Resized copy from the WordPress.com CDN (CORS-enabled, so pixels can be read
+ * for colour sampling). Returns undefined for non-store images.
+ */
+export function photonUrl(src?: string | null, width = 600): string | undefined {
+  const base = imageFallbackUrl(proxifyImageUrl(src));
+  if (!base) return undefined;
+  const u = new URL(base);
+  u.searchParams.set("w", String(width));
+  return u.toString();
+}

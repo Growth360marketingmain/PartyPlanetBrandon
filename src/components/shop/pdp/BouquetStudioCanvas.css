@@ -1,0 +1,38 @@
+/* Live bouquet design: gentle motion only, disabled for reduced motion. */
+.bq-sway {
+  transform-box: view-box;
+  animation: bq-sway 8s ease-in-out infinite;
+}
+@keyframes bq-sway {
+  0%, 100% { transform: rotate(-0.6deg); }
+  50% { transform: rotate(0.6deg); }
+}
+.bq-inflate {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bq-inflate 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes bq-inflate {
+  from { transform: scale(0.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.bq-next {
+  animation: bq-next 1.8s ease-in-out infinite;
+}
+@keyframes bq-next {
+  0%, 100% { stroke-opacity: 0.22; }
+  50% { stroke-opacity: 0.7; }
+}
+.bq-photo {
+  transition: opacity 0.35s ease;
+}
+/* Product photos have white studio backgrounds; multiplying the whole layer
+   against the light stage makes those backgrounds disappear. Applied on the
+   outermost group because animated groups isolate their children. */
+.bq-blend {
+  mix-blend-mode: multiply;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bq-sway, .bq-inflate, .bq-next { animation: none; }
+  .bq-photo { transition: none; }
+}
