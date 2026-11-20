@@ -938,12 +938,12 @@ All colors MUST be HSL.
 
 /* Christmas — Candy Cane & Whimsical */
 :root {
-  --xm-red: 355 82% 48%;
-  --xm-red-deep: 352 78% 36%;
-  --xm-green: 152 62% 26%;
+  --xm-red: 158 48% 17%;
+  --xm-red-deep: 160 52% 11%;
+  --xm-green: 38 52% 36%;
   --xm-snow: 0 0% 100%;
-  --xm-cream: 36 60% 97%;
-  --xm-gold: 42 88% 55%;
+  --xm-cream: 40 38% 95%;
+  --xm-gold: 40 58% 62%;
   --xm-stripe: repeating-linear-gradient(-45deg, hsl(var(--xm-red)) 0 10px, hsl(var(--xm-snow)) 10px 20px);
 }
 .xm-stripe { background-image: var(--xm-stripe); }
