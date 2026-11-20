@@ -13,10 +13,10 @@ import { Picture } from "@/components/ui/Picture";
 import { useHalloweenSeason } from "@/lib/season/halloween";
 import { useChristmasSeason } from "@/lib/season/christmas";
 
-import heroVideoAsset from "@/assets/videos/christmas_party_store_web.mp4.asset.json";
-import heroPosterAsset from "@/assets/videos/christmas_party_store_poster.jpg.asset.json";
+import heroVideoAsset from "@/assets/videos/evergreen_gold_holiday_web.mp4.asset.json";
+import heroPosterAsset from "@/assets/videos/evergreen_gold_holiday_poster.jpg.asset.json";
 
-// Christmas product showcase (muted, compressed) + matching poster.
+// Evergreen & gold holiday balloon display (muted, compressed) + matching poster.
 const HERO_VIDEO_SRC = heroVideoAsset.url;
 const HERO_POSTER_SRC = heroPosterAsset.url;
 
