@@ -25,7 +25,7 @@ const ChristmasCountdownBar = () => {
   const { days, hours, minutes, seconds } = splitCountdown(season.msUntil);
 
   return (
-    <div className="relative z-10 bg-xm-cream">
+    <div className="relative z-10 border-b border-xm-gold/30 bg-xm-cream">
       <div className="mx-auto flex w-full max-w-[1450px] flex-wrap items-center justify-center gap-x-5 gap-y-2 px-3 py-2.5 sm:px-6">
         <Gift className="h-5 w-5 text-xm-red" aria-hidden />
         <p className="font-display text-[13px] sm:text-[15px] font-semibold text-xm-green">
