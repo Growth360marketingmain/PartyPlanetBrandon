@@ -10,6 +10,7 @@ import type { SlotItem } from "@/lib/bouquet-slots";
 import { setPickQty } from "@/lib/bouquet-pick-qty";
 import { bouquetLatexOptions } from "@/lib/bouquet-latex-options";
 import SlotPickerModal from "./SlotPickerModal";
+import BouquetColorPresets from "./BouquetColorPresets";
 import { useFulfillment, isDeliveryZip } from "@/lib/woo";
 
 /**
@@ -572,6 +573,13 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
             <Step key="latex" n={n} title="Pick your latex balloons"
               subtitle={`${selection.latex.length}/${rule.latex_count} balloons · up to ${rule.max_latex_colors} different style${rule.max_latex_colors === 1 ? "" : "s"}`}
               icon={<CircleDot className="h-4 w-4" />} done={done} active={active}>
+              <BouquetColorPresets
+                pool={items.latex}
+                current={selection.latex}
+                total={rule.latex_count}
+                maxColors={rule.max_latex_colors}
+                onApply={(picks) => set({ latex: picks })}
+              />
               <QtyPicker
                 groups={latexGroups}
                 totalSelected={selection.latex.length}
