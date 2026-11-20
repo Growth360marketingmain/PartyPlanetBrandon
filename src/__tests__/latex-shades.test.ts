@@ -46,3 +46,20 @@ describe("bouquet preview paints the latex colour the shopper picked", () => {
     expect(shortLatexName("Lime Green Latex Balloons - 12 in, 72 ct.")).toBe("Lime Green");
   });
 });
+
+import { pickLatexShade } from "@/lib/latex-shades";
+describe("balloon colour matches the photo the shopper picked", () => {
+  it("a colourful photo wins over the name guess", () => {
+    const named = resolveLatexShade({ name: "Purple Orchid Latex Balloons" });
+    const photo = { h: 313, s: 61, l: 41, finish: "standard" as const };
+    expect(pickLatexShade(named, photo)!.h).toBe(313);
+  });
+  it("white and silver keep the library colour (photo shading misleads)", () => {
+    const white = resolveLatexShade({ name: "White Latex Balloons" });
+    expect(pickLatexShade(white, { h: 212, s: 46, l: 70, finish: "standard" })).toEqual(white);
+  });
+  it("Reflex keeps its chrome finish with the photo colour", () => {
+    const named = resolveLatexShade({ name: "Reflex Violet Latex Balloons" });
+    expect(pickLatexShade(named, { h: 273, s: 24, l: 51, finish: "standard" })!.finish).toBe("chrome");
+  });
+});

@@ -171,7 +171,10 @@ export default function BouquetStudioCanvas({ rule, selection }: { rule: Bouquet
   const weights = slots.filter((s) => s.kind === "weight");
   // Foil toppers sit behind; latex in front, lower rows nearest the viewer.
   const order: Record<string, number> = { topper: 0, star: 1, latex: 2 };
-  const painted = [...balloons].sort((a, b) => order[a.kind] - order[b.kind] || a.cy - b.cy);
+  // Empty outlines sit behind picked balloons so a dashed line never crosses a real colour.
+  const painted = [...balloons].sort(
+    (a, b) => order[a.kind] - order[b.kind] || Number(!!pick(a)) - Number(!!pick(b)) || a.cy - b.cy,
+  );
   const nextSlot = (["topper", "star", "latex", "weight"] as const)
     .map((kind) => slots.find((s) => s.kind === kind && !pick(s)))
     .find(Boolean);
@@ -188,6 +191,9 @@ export default function BouquetStudioCanvas({ rule, selection }: { rule: Bouquet
     return [...m.values()];
   }, [selection.latex]);
   const latexTotal = Number(r.latex_count ?? 0);
+  // One gradient per colour; the id changes with the colour so browsers never reuse a stale fill.
+  const gradId = (item: SlotItem, shade: LatexShade) =>
+    `g-${uid}-${item.id.replace(/[^a-zA-Z0-9]/g, "")}-${shade.h}-${shade.s}-${shade.l}-${shade.finish}`;
 
   return (
     <div className="flex h-full w-full flex-col items-center">
@@ -209,11 +215,10 @@ export default function BouquetStudioCanvas({ rule, selection }: { rule: Bouquet
           <filter id={`floor-${uid}`} x="-50%" y="-200%" width="200%" height="500%">
             <feGaussianBlur stdDeviation="5" />
           </filter>
-          {painted.map((s) => {
-            const item = s.kind === "latex" ? pick(s) : null;
-            const shade = item ? shades.get(item.id) : null;
+          {legend.map(({ item }) => {
+            const shade = shades.get(item.id);
             if (!shade) return null;
-            const id = `g-${uid}-${s.index}`;
+            const id = gradId(item, shade);
             if (shade.finish === "clear") {
               return (
                 <radialGradient key={id} id={id} cx="36%" cy="30%" r="80%">
@@ -271,7 +276,7 @@ export default function BouquetStudioCanvas({ rule, selection }: { rule: Bouquet
               return (
                 <g key={`${key}-${item.id}`} className="bq-inflate">
                   <title>{shortLatexName(item.name)}</title>
-                  <LatexBalloon s={s} shade={shade} gid={`g-${uid}-${s.index}`} uid={uid} />
+                  <LatexBalloon s={s} shade={shade} gid={gradId(item, shade)} uid={uid} />
                 </g>
               );
             }

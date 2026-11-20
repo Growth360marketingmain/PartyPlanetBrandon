@@ -17,7 +17,7 @@ const SHADES: Record<string, string> = {
   "royal blue": "#1F4DB3", navy: "#1D2B4D", "robin egg": "#8ED2D4", "sea glass": "#9CCEC3",
   teal: "#0E8A8C", turquoise: "#2AB5C3", monet: "#A9C3E4", fog: "#B8C2C9", blue: "#2467C8",
   // Pinks & reds
-  "baby pink": "#F6C2D0", "pastel pink": "#F7C7D4", blossom: "#F3A8C0", blush: "#EAB8AF",
+  "baby pink": "#F6C2D0", "pastel pink": "#F7C7D4", blossom: "#CBBFE6", blush: "#EAB8AF",
   "bubblegum pink": "#F57EAF", "hot pink": "#E8307D", pink: "#F28AB2", cameo: "#E5B0A2",
   "canyon rose": "#C88A86", "dusk rose": "#C99B97", rosewood: "#A1525B", "romey pink": "#E59AAA",
   "pearl pink": "#F1C8D2", "peach blush": "#F3B8A0", peach: "#F6BE9C", coral: "#F37B67",
@@ -36,8 +36,8 @@ const SHADES: Record<string, string> = {
   mint: "#A7DFC7", "pastel matte green": "#B4DEC0", "aurora green": "#2FAD7B", willow: "#A8B98E",
   seafoam: "#8ED0BD",
   // Purples
-  purple: "#6D3A9D", "purple orchid": "#8A4FAF", orchid: "#9A5BB8", plum: "#5D2A6A", "plum purple": "#5D2A6A", lavender: "#C2A7DF",
-  "dusk lavender": "#B4A2C8", lilac: "#CCB3E5", violet: "#7A3FB4",
+  purple: "#6D3A9D", "purple orchid": "#9C2A8C", orchid: "#9A5BB8", plum: "#5D2A6A", "plum purple": "#5D2A6A", lavender: "#C2A7DF",
+  "dusk lavender": "#A8879F", lilac: "#CCB3E5", violet: "#7A3FB4",
   // Neutrals
   black: "#1A1A1E", white: "#F7F6F2", lace: "#F2E8D9", sugar: "#FAF5EE", "white sand": "#E7DBC5",
   cream: "#EEE3CB", "dusk cream": "#E9DEC7", "gray smoke": "#8B8E93", gray: "#9A9DA2", grey: "#9A9DA2",
@@ -171,4 +171,21 @@ export function shortLatexName(name: string): string {
     .replace(/[.,]+$/g, "")
     .replace(/\s{2,}/g, " ")
     .trim() || name;
+}
+
+/**
+ * Final colour for a picked balloon. Shoppers choose by the product photo, so a
+ * colourful photo sample wins; the shade library covers whites, blacks,
+ * silvers and clear (where photo shading misleads) and any photo that fails.
+ */
+export function pickLatexShade(named: LatexShade | null, photo: LatexShade | null): LatexShade | null {
+  const neutral = (x: LatexShade) => x.s < 15 || x.l > 88 || x.l < 14;
+  if (named && (named.finish === "clear" || neutral(named))) return named;
+  if (photo && !neutral(photo)) {
+    const finish = named?.finish ?? photo.finish;
+    // Keep photos' shadowed averages within a natural balloon range.
+    const l = Math.min(84, Math.max(22, photo.l));
+    return { h: photo.h, s: finish === "neon" ? Math.max(photo.s, 92) : photo.s, l, finish };
+  }
+  return named ?? photo;
 }

@@ -7,6 +7,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import type { BouquetRule } from "@/lib/bouquet-rules";
 import type { SlotItem } from "@/lib/bouquet-slots";
+import { setPickQty } from "@/lib/bouquet-pick-qty";
 import { bouquetLatexOptions } from "@/lib/bouquet-latex-options";
 import SlotPickerModal from "./SlotPickerModal";
 import { useFulfillment, isDeliveryZip } from "@/lib/woo";
@@ -454,9 +455,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
     const others = selection.latex.filter((picked) => picked.id !== item.id);
     const selectedStyles = new Set(others.map((picked) => picked.id));
     if (qty > 0 && !selectedStyles.has(item.id) && selectedStyles.size >= rule.max_latex_colors) return;
-    const cap = rule.latex_count - others.length;
-    const clamped = Math.max(0, Math.min(Math.floor(qty), cap));
-    set({ latex: [...others, ...Array.from({ length: clamped }, () => item)] });
+    set({ latex: setPickQty(selection.latex, item, qty, rule.latex_count) });
   };
 
   const addStar = (item: SlotItem) => {
@@ -465,10 +464,7 @@ export default function SteppedBouquetBuilder({ rule, selection, onChange }: Pro
     setPicker(null);
   };
   const setStarQty = (item: SlotItem, qty: number) => {
-    const others = selection.stars.filter((picked) => picked.id !== item.id);
-    const cap = rule.star_count - others.length;
-    const clamped = Math.max(0, Math.min(Math.floor(qty), cap));
-    set({ stars: [...others, ...Array.from({ length: clamped }, () => item)] });
+    set({ stars: setPickQty(selection.stars, item, qty, rule.star_count) });
   };
 
   /* ───── step list + previous-step active gating ───── */

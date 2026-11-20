@@ -1,17 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
 import type { SlotItem } from "@/lib/bouquet-slots";
-import { dominantColor, familyLatexShade, latexFinish, resolveLatexShade, type LatexShade } from "@/lib/latex-shades";
+import { dominantColor, familyLatexShade, latexFinish, pickLatexShade, resolveLatexShade, type LatexShade } from "@/lib/latex-shades";
 import { photonUrl } from "@/lib/image-proxy";
 
 /** Photo samples are shared across renders and bouquets for the session. */
 const sampled = new Map<string, LatexShade | null>();
-const pending = new Map<string, Promise<LatexShade | null>>();
+const pending = new Map<string, { started: number; job: Promise<LatexShade | null> }>();
+/** How long a new pick waits for its photo colour before showing the name-based colour. */
+const SAMPLE_WAIT_MS = 700;
 
 function sampleFromPhoto(item: SlotItem): Promise<LatexShade | null> {
-  const src = photonUrl(item.image, 64);
-  if (!src || typeof document === "undefined") return Promise.resolve(null);
   const existing = pending.get(item.id);
-  if (existing) return existing;
+  if (existing) return existing.job;
+  const src = photonUrl(item.image, 64);
+  if (!src || typeof document === "undefined") {
+    sampled.set(item.id, null);
+    return Promise.resolve(null);
+  }
   const job = new Promise<LatexShade | null>((resolve) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -38,13 +43,14 @@ function sampleFromPhoto(item: SlotItem): Promise<LatexShade | null> {
     pending.delete(item.id);
     return shade;
   });
-  pending.set(item.id, job);
+  pending.set(item.id, { started: Date.now(), job });
   return job;
 }
 
 /**
- * True-to-life colour for each picked latex balloon: shade library first,
- * then a sample of the product photo, then the broad colour family.
+ * Colour for each picked latex balloon, matching the product photo the shopper
+ * chose (see pickLatexShade). Items whose photo is still loading are left out
+ * briefly so a balloon never flashes one colour and then another.
  */
 export function useLatexShades(items: SlotItem[]): Map<string, LatexShade> {
   const unique = useMemo(() => {
@@ -56,18 +62,26 @@ export function useLatexShades(items: SlotItem[]): Map<string, LatexShade> {
 
   useEffect(() => {
     let alive = true;
+    const timers: number[] = [];
     for (const it of unique) {
-      if (resolveLatexShade(it) || sampled.has(it.id)) continue;
+      if (sampled.has(it.id)) continue;
       void sampleFromPhoto(it).then(() => alive && bump((n) => n + 1));
+      timers.push(window.setTimeout(() => alive && bump((n) => n + 1), SAMPLE_WAIT_MS));
     }
     return () => {
       alive = false;
+      timers.forEach((t) => window.clearTimeout(t));
     };
   }, [unique]);
 
   const out = new Map<string, LatexShade>();
   for (const it of unique) {
-    out.set(it.id, resolveLatexShade(it) ?? sampled.get(it.id) ?? familyLatexShade(it));
+    const named = resolveLatexShade(it);
+    if (!sampled.has(it.id)) {
+      const wait = pending.get(it.id);
+      if (wait && Date.now() - wait.started < SAMPLE_WAIT_MS) continue;
+    }
+    out.set(it.id, pickLatexShade(named, sampled.get(it.id) ?? null) ?? familyLatexShade(it));
   }
   return out;
 }
