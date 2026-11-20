@@ -10,7 +10,7 @@
 - Homepage video media uses CDN asset pointers and a compressed, silent playback copy with a matching poster; preserve visibility-based loading, reduced-motion and data-saver handling to keep shopping fast.
 - Seasonal bouquet card photography uses a separate portrait image with object-contain and a reserved text column, without hover zoom, so the whole bouquet remains visible at every breakpoint.
 
-- Product-page Halloween Add to Cart is HalloweenCartButton: native orange button, label, slime and bag in CSS/SVG, with only the pumpkin and ghosts as small transparent PNGs; it takes the full container width (max 420px, min 56px tall) and space is reserved so the decorations never get cut off.
+- Product-page Halloween Add to Cart is HalloweenCartButton: native orange button, label, slime and bag in CSS/SVG, with only the pumpkin and ghosts as small transparent PNGs; it takes the full container width (max 420px, min 50px tall) and space is reserved so the decorations never get cut off.
 - Woo webhooks ingest the delivered payload directly and defer variation/category reconciliation to background work, so store edits reach the storefront in well under a second.
 - Desktop shop nav styling lives in GroupedShopNavBar.css as scoped tokens (.pp-shop-nav vars); keep the TSX markup class-based so restyles stay in one file.
 - Normalize saved bouquet rules and all locked bouquet factories to local fulfillment modes; shared normalization prevents stale per-product settings from hiding bouquet delivery or allowing shipping.
