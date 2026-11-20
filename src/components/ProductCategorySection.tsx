@@ -11,6 +11,10 @@ export type CategoryProduct = {
   href: string;
   rating?: number;
   reviewCount?: number;
+  /** Optional stock line, e.g. "In stock". */
+  availability?: string;
+  /** "cover" for styled scene photography; catalog photos stay "contain". */
+  imageFit?: "contain" | "cover";
 };
 
 type ProductCategorySectionProps = {
@@ -53,7 +57,7 @@ const ProductStars = ({
   );
 };
 
-const ProductCard = ({ product }: { product: CategoryProduct }) => (
+export const ProductCard = ({ product }: { product: CategoryProduct }) => (
   <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-card
     shadow-[0_2px_4px_-2px_rgba(15,23,42,0.06),0_12px_28px_-18px_rgba(15,23,42,0.18)]
     transition-all duration-300
@@ -73,10 +77,10 @@ const ProductCard = ({ product }: { product: CategoryProduct }) => (
           width={1250}
           height={1250}
           sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 50vw"
-          className="absolute inset-0 h-full w-full object-contain p-6
+          className={`absolute inset-0 h-full w-full ${product.imageFit === "cover" ? "object-cover" : "object-contain p-6"}
             transition-transform duration-500 ease-out
             group-hover:scale-[1.04]
-            motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            motion-reduce:transition-none motion-reduce:group-hover:scale-100`}
         />
       </div>
     </a>
@@ -92,7 +96,10 @@ const ProductCard = ({ product }: { product: CategoryProduct }) => (
         <ProductStars rating={product.rating} reviewCount={product.reviewCount} />
       </div>
 
-      <p className="text-[15px] font-bold text-foreground">{product.priceRange}</p>
+      <p className="min-h-[1.4em] text-[15px] font-bold text-foreground">{product.priceRange}</p>
+      {product.availability ? (
+        <p className="-mt-1 text-[12px] font-medium text-muted-foreground">{product.availability}</p>
+      ) : null}
 
       <a
         href={product.href}

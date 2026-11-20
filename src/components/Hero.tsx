@@ -12,6 +12,8 @@ import heroChristmasFallback from "@/assets/hero-christmas-snowman-bouquet.jpg?w
 import { Picture } from "@/components/ui/Picture";
 import { useHalloweenSeason } from "@/lib/season/halloween";
 import { useChristmasSeason } from "@/lib/season/christmas";
+import ChristmasSceneHero, { CHRISTMAS_SCENE_POSTERS } from "@/components/christmas/ChristmasSceneHero";
+import ShopTheScene from "@/components/christmas/ShopTheScene";
 
 import heroVideoAsset from "@/assets/videos/evergreen_gold_holiday_web.mp4.asset.json";
 import heroPosterAsset from "@/assets/videos/evergreen_gold_holiday_poster.jpg.asset.json";
@@ -163,6 +165,23 @@ const Hero = () => {
       `link[rel="preload"][data-hero-lcp]`,
     );
     if (existing) return;
+    if (isChristmas) {
+      // The Christmas shop poster is the LCP: preload the right one per screen.
+      const add = (href: string, media: string) => {
+        const l = document.createElement("link");
+        l.rel = "preload";
+        l.as = "image";
+        l.href = href;
+        l.type = "image/webp";
+        l.media = media;
+        l.fetchPriority = "high";
+        l.dataset.heroLcp = "1";
+        document.head.appendChild(l);
+      };
+      add(CHRISTMAS_SCENE_POSTERS.portrait, "(max-width: 639px)");
+      add(CHRISTMAS_SCENE_POSTERS.wide, "(min-width: 640px)");
+      return;
+    }
     const link = document.createElement("link");
     link.rel = "preload";
     link.as = "image";
@@ -182,8 +201,21 @@ const Hero = () => {
       </h1>
 
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
-        <div className="grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]">
-          {/* Left: Christmas store showcase */}
+        <div className={isChristmas
+          ? "grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 xl:[grid-template-columns:68fr_32fr] xl:[grid-template-rows:440px_auto]"
+          : "grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]"}>
+          {isChristmas ? (
+            <>
+              {/* Left: shoppable "Step Inside the Christmas Shop" scene */}
+              <div className="order-1 xl:h-full">
+                <ChristmasSceneHero />
+              </div>
+              {/* Directly below the scene: the products it features */}
+              <div className="order-2 pt-3 sm:pt-4 xl:order-3 xl:col-span-2 xl:pt-5">
+                <ShopTheScene />
+              </div>
+            </>
+          ) : (
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
             <HeroCard
               href="/search?q=christmas"
@@ -203,9 +235,10 @@ const Hero = () => {
               </div>
             </HeroCard>
           </div>
+          )}
 
           {/* Right: Balloon Bouquets editorial card */}
-          <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
+          <div className={isChristmas ? "order-3 aspect-[16/10] md:aspect-[21/9] xl:order-2 xl:aspect-auto xl:h-full" : "aspect-[16/10] lg:aspect-auto lg:h-full"}>
             <HeroCard
               href="/shop/balloons/bouquets"
               label="Build a bouquet"
@@ -218,7 +251,7 @@ const Hero = () => {
               <Picture
                 source={isChristmas ? heroChristmasPicture : heroBalloonsPicture}
                 alt={isChristmas ? "Christmas snowman balloon bouquet with red, green, gold and white balloons and a red bow" : "Elegant black, gold and cream balloon bouquet"}
-                sizes={isChristmas ? "(min-width: 1024px) 280px, 52vw" : "(min-width: 1024px) 550px, (min-width: 640px) 62vw, 100vw"}
+                sizes={isChristmas ? "(min-width: 1280px) 280px, 52vw" : "(min-width: 1024px) 550px, (min-width: 640px) 62vw, 100vw"}
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
