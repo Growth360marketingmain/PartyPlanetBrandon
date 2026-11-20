@@ -772,6 +772,7 @@ const Product = () => {
                     fallbackImage={galleryImages[0] ?? null}
                     productName={product.name}
                     template={bouquetTemplate}
+                    rule={useStepped ? bouquetRule : null}
                   />
                 ) : (
                   <Gallery images={galleryImages} alt={product.name} />

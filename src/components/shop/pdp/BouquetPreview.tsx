@@ -4,6 +4,8 @@ import type { SteppedSelection } from "./SteppedBouquetBuilder";
 import { steppedLatexGroups } from "./SteppedBouquetBuilder";
 import type { BouquetTemplate } from "@/lib/bouquet-template";
 import BouquetTemplatePreview from "./BouquetTemplatePreview";
+import BouquetStudioCanvas from "./BouquetStudioCanvas";
+import type { BouquetRule } from "@/lib/bouquet-rules";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { proxifyImageUrl, imageFallbackUrl } from "@/lib/image-proxy";
 
@@ -17,13 +19,17 @@ export default function BouquetPreview({
   fallbackImage,
   productName,
   template,
+  rule,
 }: {
+  rule?: BouquetRule | null;
   selection: SteppedSelection;
   fallbackImage: string | null;
   productName: string;
   template?: BouquetTemplate | null;
 }) {
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [view, setView] = useState<"design" | "photo">("design");
+  const showDesign = !!rule && view === "design";
   const topper = selection.topper[0] ?? null;
   const latexGroups = steppedLatexGroups(selection);
   const weight = selection.weight[0] ?? null;
@@ -121,7 +127,7 @@ export default function BouquetPreview({
               <Sparkles className="h-3 w-3 text-sage" strokeWidth={2.25} />
               {hasAnyPick ? "Your bouquet" : "Party-ready"}
             </span>
-            {template && hasAnyPick && (
+            {template && hasAnyPick && !rule && (
               <button
                 type="button"
                 onClick={() => setPreviewOpen(true)}
@@ -131,8 +137,25 @@ export default function BouquetPreview({
                 Preview your picks
               </button>
             )}
+            {rule && (
+              <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 rounded-full bg-background/95 p-1 text-[11px] font-bold uppercase tracking-[0.12em] shadow-[0_2px_8px_-2px_hsl(220_15%_20%/0.18)]" role="tablist" aria-label="Preview type">
+                {(["design", "photo"] as const).map((v) => (
+                  <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
+                    className={"rounded-full px-3 py-1.5 transition " + (view === v ? "bg-foreground text-background" : "text-foreground/70 hover:text-foreground")}>
+                    {v === "design" ? "Your design" : "Example photo"}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="aspect-square w-full overflow-hidden">
-              {fallbackImage ? (
+              {showDesign ? (
+                <div className="flex h-full w-full flex-col items-center justify-center px-6 pb-16 pt-12">
+                  <BouquetStudioCanvas rule={rule!} selection={selection} />
+                  {!hasAnyPick && (
+                    <p className="-mt-2 text-center text-[13px] font-semibold text-foreground/60">Pick your balloons and watch your bouquet come together</p>
+                  )}
+                </div>
+              ) : fallbackImage ? (
                 <img
                   src={proxifyImageUrl(fallbackImage)}
                   alt={productName}
