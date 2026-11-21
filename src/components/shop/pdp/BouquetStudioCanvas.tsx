@@ -148,7 +148,7 @@ function Ghost({ s, next }: { s: CanvasSlot; next: boolean }) {
  * with true-to-life colours as the shopper picks toppers, stars, latex and weights.
  * Display-only — never changes the cart or pricing.
  */
-export default function BouquetStudioCanvas({ rule, selection }: { rule: BouquetRule; selection: SteppedSelection }) {
+export default function BouquetStudioCanvas({ rule, selection, floor = false }: { rule: BouquetRule; selection: SteppedSelection; floor?: boolean }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const r = rule as BouquetRule & { star_count?: number | null };
   const slots = useMemo(
@@ -158,8 +158,8 @@ export default function BouquetStudioCanvas({ rule, selection }: { rule: Bouquet
         star: Number(r.star_count ?? 0),
         latex: Number(r.latex_count ?? 0),
         weight: Number(r.weight_count ?? 0),
-      }),
-    [r.topper_count, r.star_count, r.latex_count, r.weight_count],
+      }, floor ? "floor" : "cluster"),
+    [r.topper_count, r.star_count, r.latex_count, r.weight_count, floor],
   );
   const shades = useLatexShades(selection.latex);
 
@@ -251,7 +251,7 @@ export default function BouquetStudioCanvas({ rule, selection }: { rule: Bouquet
           {balloons.map((s) => {
             const filled = !!pick(s);
             const ty = tieY(s);
-            const bend = s.cx < KNOT.x ? 12 : s.cx > KNOT.x ? -12 : 6;
+            const bend = floor ? 0 : s.cx < KNOT.x ? 12 : s.cx > KNOT.x ? -12 : 6;
             return (
               <path
                 key={`rb-${s.kind}-${s.index}`}

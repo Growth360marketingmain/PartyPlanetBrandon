@@ -33,7 +33,28 @@ function rowsOf(n: number, perRow: number): number[] {
   return rows;
 }
 
-export function computeCanvasLayout(counts: { topper: number; star: number; latex: number; weight: number }): CanvasSlot[] {
+export type CanvasVariant = "cluster" | "floor";
+
+/**
+ * Floor bouquets stand as one tall zig-zag column (balloons tied at staggered
+ * heights on one weight), matching the store's product photos.
+ */
+function floorColumn(latex: number, startY: number): CanvasSlot[] {
+  const r = latex <= 4 ? 46 : latex <= 6 ? 40 : 34;
+  const endY = Math.max(startY, 330);
+  const step = latex > 1 ? Math.min(r * 1.75, (endY - startY) / (latex - 1)) : 0;
+  const out: CanvasSlot[] = [];
+  for (let i = 0; i < latex; i++) {
+    const side = i === 0 ? 0 : i % 2 === 1 ? -1 : 1;
+    out.push({ kind: "latex", index: i, cx: 200 + side * r * 0.62, cy: startY + i * step, r });
+  }
+  return out;
+}
+
+export function computeCanvasLayout(
+  counts: { topper: number; star: number; latex: number; weight: number },
+  variant: CanvasVariant = "cluster",
+): CanvasSlot[] {
   const slots: CanvasSlot[] = [];
   const topper = Math.max(0, counts.topper);
   const star = Math.max(0, counts.star);
@@ -72,7 +93,9 @@ export function computeCanvasLayout(counts: { topper: number; star: number; late
   }
 
   // Latex: staggered cluster under the crown.
-  if (latex > 0) {
+  if (latex > 0 && variant === "floor") {
+    slots.push(...floorColumn(latex, topper || star ? Math.max(y + 30, 150) : 70));
+  } else if (latex > 0) {
     const perRow = latex <= 6 ? 3 : latex <= 10 ? 4 : 6;
     const rows = rowsOf(latex, perRow);
     const r = latex <= 6 ? 46 : latex <= 10 ? 40 : 28;

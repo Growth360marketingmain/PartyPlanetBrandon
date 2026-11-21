@@ -150,7 +150,7 @@ export default function BouquetPreview({
             <div className={(showDesign ? "aspect-[4/5] sm:aspect-square" : "aspect-square") + " w-full overflow-hidden"}>
               {showDesign ? (
                 <div className="flex h-full w-full flex-col items-center justify-center px-3 pb-[4rem] pt-11 sm:px-8 sm:pb-[4.25rem] sm:pt-12">
-                  <BouquetStudioCanvas rule={rule!} selection={selection} />
+                  <BouquetStudioCanvas rule={rule!} selection={selection} floor={/\bfloor\b/i.test(productName ?? "")} />
                 </div>
               ) : fallbackImage ? (
                 <img

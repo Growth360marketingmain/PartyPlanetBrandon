@@ -18,3 +18,13 @@ describe("bouquet canvas layout follows each bouquet's recipe", () => {
     for (const x of s) { expect(x.cx - x.r).toBeGreaterThanOrEqual(0); expect(x.cx + x.r).toBeLessThanOrEqual(400); }
   });
 });
+
+describe("floor bouquet layout", () => {
+  it("stacks every latex balloon in one top-to-bottom column", async () => {
+    const { computeCanvasLayout } = await import("@/lib/bouquet-canvas-layout");
+    const latex = computeCanvasLayout({ topper: 0, star: 0, latex: 4, weight: 1 }, "floor").filter((s) => s.kind === "latex");
+    expect(latex).toHaveLength(4);
+    for (let i = 1; i < latex.length; i++) expect(latex[i].cy).toBeGreaterThan(latex[i - 1].cy);
+    for (const s of latex) expect(Math.abs(s.cx - 200)).toBeLessThan(40);
+  });
+});

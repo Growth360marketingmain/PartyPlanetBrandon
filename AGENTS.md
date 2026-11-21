@@ -32,3 +32,4 @@
 - The Christmas homepage hero uses real catalog photo cutouts composited into desktop/portrait still images, preserving product artwork; ShopTheScene cards keep ID-validated live listings in src/config/christmas-scene.ts, so changing a card's featured product also requires updating the displayed scene.
 - Stripe.js loads only when checkout calls getStripe (import loadStripe from @stripe/stripe-js/pure); the default entry injects its 1 MB script on every page via the shared vendor chunk.
 - Storefront category taxonomy is fetched once per page load through useLiveWooCategories' shared promise (reset on storefront:invalidate), so nav, menus and grids never repeat the request.
+- Floor bouquets (product name contains 'floor') use computeCanvasLayout's 'floor' variant, a single zig-zag column with straight ribbons, so the live preview matches their product photos.
