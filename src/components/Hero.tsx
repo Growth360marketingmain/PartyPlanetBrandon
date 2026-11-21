@@ -178,8 +178,8 @@ const Hero = () => {
         l.dataset.heroLcp = "1";
         document.head.appendChild(l);
       };
-      add(CHRISTMAS_SCENE_POSTERS.portrait, "(max-width: 639px)");
-      add(CHRISTMAS_SCENE_POSTERS.wide, "(min-width: 640px)");
+      add(CHRISTMAS_SCENE_POSTERS.wideSmall, "(max-width: 959px)");
+      add(CHRISTMAS_SCENE_POSTERS.wide, "(min-width: 960px)");
       return;
     }
     const link = document.createElement("link");
@@ -202,7 +202,7 @@ const Hero = () => {
 
       <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
         <div className={isChristmas
-          ? "grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 xl:[grid-template-columns:68fr_32fr] xl:[grid-template-rows:440px_auto]"
+          ? "grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 xl:[grid-template-columns:68fr_32fr] xl:[grid-template-rows:auto_auto]"
           : "grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]"}>
           {isChristmas ? (
             <>
