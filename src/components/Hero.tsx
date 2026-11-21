@@ -13,7 +13,6 @@ import { Picture } from "@/components/ui/Picture";
 import { useHalloweenSeason } from "@/lib/season/halloween";
 import { useChristmasSeason } from "@/lib/season/christmas";
 import ChristmasSceneHero, { CHRISTMAS_SCENE_POSTERS } from "@/components/christmas/ChristmasSceneHero";
-import ShopTheScene from "@/components/christmas/ShopTheScene";
 
 import heroVideoAsset from "@/assets/videos/evergreen_gold_holiday_web.mp4.asset.json";
 import heroPosterAsset from "@/assets/videos/evergreen_gold_holiday_poster.jpg.asset.json";
@@ -209,10 +208,6 @@ const Hero = () => {
               {/* Left: shoppable "Step Inside the Christmas Shop" scene */}
               <div className="order-1 xl:h-full">
                 <ChristmasSceneHero />
-              </div>
-              {/* Directly below the scene: the products it features */}
-              <div className="order-2 pt-3 sm:pt-4 xl:order-3 xl:col-span-2 xl:pt-5">
-                <ShopTheScene />
               </div>
             </>
           ) : (
