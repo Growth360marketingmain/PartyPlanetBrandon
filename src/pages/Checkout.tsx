@@ -1,3 +1,4 @@
+import { deliveryWindowsFor } from "@/lib/delivery-windows";
 import { cartLineKey } from "@/lib/woo/cart-store";
 import { imageFallbackUrl } from "@/lib/image-proxy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -875,7 +876,7 @@ const Checkout = () => {
           postcode: form.postcode,
         };
     const pickup = isPickup ? { date: form.pickupDate, time: form.pickupTime } : undefined;
-    const windowLabel = DELIVERY_WINDOWS.find((w) => w.value === form.deliveryTime)?.label ?? form.deliveryTime;
+    const windowLabel = deliveryWindowsFor(form.deliveryDate).find((w) => w.start === form.deliveryTime)?.label ?? form.deliveryTime;
     const delivery = isDelivery ? { date: form.deliveryDate, time: windowLabel } : undefined;
     const returnUrl = `${window.location.origin}/order-confirmation?ref=${encodeURIComponent(reference)}`;
 

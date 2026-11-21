@@ -2,14 +2,8 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { HOLD_MINUTES, HOLD_TOKEN_PURPOSE, HOLD_TOKEN_TTL_MS, holdExpiry, releaseExpiredHolds } from "../_shared/deliveryHolds.ts";
 import { signValue, verifyValue } from "../_shared/signedTokens.ts";
+import { deliveryWindowsFor } from "../_shared/deliveryWindows.ts";
 
-const WINDOW_MAP: Record<string, { end: string; label: string }> = {
-  "09:00": { end: "11:00", label: "9:00 AM - 11:00 AM" },
-  "11:00": { end: "13:00", label: "11:00 AM - 1:00 PM" },
-  "13:00": { end: "15:00", label: "1:00 PM - 3:00 PM" },
-  "15:00": { end: "17:00", label: "3:00 PM - 5:00 PM" },
-  "17:00": { end: "19:00", label: "5:00 PM - 7:00 PM" },
-};
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -46,7 +40,7 @@ Deno.serve(async (req) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(deliveryDate ?? ""))) {
       return json({ error: "Invalid delivery date" }, 400);
     }
-    const win = WINDOW_MAP[String(windowStart ?? "")];
+    const win = deliveryWindowsFor(String(deliveryDate)).find((w) => w.start === String(windowStart ?? ""));
     if (!win) return json({ error: "Invalid delivery window" }, 400);
     if (!customerEmail || !address) {
       return json({ error: "Missing customer details" }, 400);
