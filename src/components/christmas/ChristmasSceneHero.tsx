@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import wide1920 from "@/assets/christmas-scene/christmas_store_display_1920.webp.asset.json";
-import wide960 from "@/assets/christmas-scene/christmas_store_display_960.webp.asset.json";
-import portraitImg from "@/assets/christmas-scene/christmas_store_display_portrait.webp.asset.json";
+import wide1920 from "@/assets/christmas-scene/christmas_catalog_store_wide.webp.asset.json";
+import wide960 from "@/assets/christmas-scene/christmas_catalog_store_960.webp.asset.json";
+import portraitImg from "@/assets/christmas-scene/christmas_catalog_store_portrait.webp.asset.json";
 import { CHRISTMAS_SHOP_HREF } from "@/config/christmas-scene";
 
 export const CHRISTMAS_SCENE_POSTERS = {
@@ -14,8 +14,8 @@ export const CHRISTMAS_SCENE_POSTERS = {
 const PORTRAIT_QUERY = "(max-width: 639px)";
 
 /**
- * "Step Inside the Christmas Shop" — a still photo of our real Christmas
- * balloons on display in a holiday shop. Headline and button are live HTML.
+ * Real catalog product cutouts in a Christmas shop backdrop, composed as a
+ * single still image. Headline and button remain live HTML.
  */
 const ChristmasSceneHero = () => (
   <div className="relative flex h-full flex-col overflow-hidden rounded-[24px] bg-xm-red-deep ring-1 ring-black/10 shadow-[0_18px_40px_-18px_hsl(var(--xm-red-deep)/0.55)]">
@@ -26,7 +26,7 @@ const ChristmasSceneHero = () => (
           src={wide1920.url}
           srcSet={`${wide960.url} 960w, ${wide1920.url} 1920w`}
           sizes="(min-width: 1280px) 900px, 100vw"
-          alt="Opal Christmas tree, Christmas truck and Christmas elves balloons on display in our decorated holiday shop"
+          alt="Christmas shop display with a Santa suit, Grinch balloon and inflatable, nutcracker, Christmas tree, truck, elves and Santa sleigh balloons"
           loading="eager"
           fetchPriority="high"
           decoding="async"
@@ -48,7 +48,7 @@ const ChristmasSceneHero = () => (
         Step Inside the Christmas Shop
       </h2>
       <p className="mt-3 max-w-[30ch] text-[14px] leading-relaxed text-xm-cream/80 md:text-[15px]">
-        Trees, trucks and elves you can take home today.
+        Santa suits, Grinch favorites, festive balloons and holiday magic.
       </p>
       <div className="mt-5">
         <Link

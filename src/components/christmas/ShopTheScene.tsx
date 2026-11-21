@@ -4,7 +4,7 @@ import { CHRISTMAS_SCENE_PRODUCTS, type ChristmasSceneProduct } from "@/config/c
 
 function SceneCard({ item }: { item: ChristmasSceneProduct }) {
   const { product } = useDbProductBySlug(item.slug);
-  // Only trust live data for the exact product shown in the video.
+  // Only trust live data for the exact product shown in the scene.
   const live = product && product.id === String(item.wooId) ? product : null;
   const price = live ? (live.salePrice ?? live.price) : null;
   return (
@@ -21,13 +21,13 @@ function SceneCard({ item }: { item: ChristmasSceneProduct }) {
   );
 }
 
-/** Cards for the products in the Christmas hero video, in order of appearance. */
+/** Featured products from the Christmas shop display. */
 const ShopTheScene = () => (
   <section aria-labelledby="shop-the-scene-title" className="w-full">
     <div className="mb-4 flex items-end justify-between gap-4">
       <div>
         <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-xm-green sm:text-[11px]">
-          Featured in the video
+          In the Christmas shop
         </p>
         <h2 id="shop-the-scene-title" className="mt-1 font-display text-[22px] font-semibold tracking-tight text-xm-red sm:text-[26px]">
           Shop the scene
