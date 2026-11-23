@@ -10,7 +10,7 @@
 - Homepage video media uses CDN asset pointers and a compressed, silent playback copy with a matching poster; preserve visibility-based loading, reduced-motion and data-saver handling to keep shopping fast.
 - Seasonal bouquet card photography uses a separate portrait image with object-contain and a reserved text column, without hover zoom, so the whole bouquet remains visible at every breakpoint.
 
-- Product-page Halloween Add to Cart is HalloweenCartButton: native orange button, label, slime and bag in CSS/SVG, with only the pumpkin and ghosts as small transparent PNGs; it takes the full container width (max 420px, min 50px tall) and space is reserved so the decorations never get cut off.
+- Product pages use one calm, consistent purchase stack (contained Gallery, PdpAddToCartButton, PdpStickyBar, ProductInfoAccordion, key-facts from real catalog fields only) in src/components/shop/pdp; seasonal Add to Cart styling stays on product cards, so thousands of different products read as one premium catalog.
 - Woo webhooks ingest the delivered payload directly and defer variation/category reconciliation to background work, so store edits reach the storefront in well under a second.
 - Desktop shop nav styling lives in GroupedShopNavBar.css as scoped tokens (.pp-shop-nav vars); keep the TSX markup class-based so restyles stay in one file.
 - Normalize saved bouquet rules and all locked bouquet factories to local fulfillment modes; shared normalization prevents stale per-product settings from hiding bouquet delivery or allowing shipping.
@@ -21,7 +21,7 @@
 - Plan my party uses the party-planner edge function: it gathers real in-stock products from storefront_products, Lovable AI curates the basket, and every pick is validated against that pool (no invented items/prices). Items needing choices (variable, mylar, bouquets) are shown as 'Choose options' links, never added directly, so cart rules stay enforced.
 - Category landing SEO copy/FAQs live in src/config/category-seo.ts (rendered + FAQPage schema in Shop.tsx); product brand detection and store entity schema live in src/lib/seo/brand.ts so Product schema and feeds name real manufacturers.
 - Google Merchant Center reads the public google-merchant-feed edge function (RSS 2.0 from storefront_products, in-stock with photo and price, cached hours) so listings track the storefront without Woo calls.
-- Christmas Add to Cart lives in src/components/christmas/ChristmasCartButton(.tsx/.css): the PDP button (with Packed state) and the `xm-atc` card content are pure CSS/SVG and take priority over the Halloween versions while useChristmasSeason is active.
+- Seasonal card Add to Cart lives in src/components/christmas/ChristmasCartButton(.tsx/.css) (`xm-atc`, pure CSS/SVG) and src/components/halloween/HalloweenCartButton; Christmas takes priority while useChristmasSeason is active.
 - Shared button/input surfaces live in index.css as .btn-base/.btn-primary/.btn-secondary/.btn-tertiary/.field-base; Button variants map to them so motion and depth stay consistent site-wide.
 - Values the browser echoes back to checkout (shipping rates, delivery holds, order access) carry HMAC tokens from _shared/signedTokens.ts, and paid public endpoints use _shared/rateLimit.ts; the server never trusts unsigned client prices or IDs.
 - Public read-only storefront lookups go through src/lib/net/public-fetch.ts publicGet (no custom headers, so browsers skip the extra preflight call) and skip unwanted crawlers; this halves backend function usage.

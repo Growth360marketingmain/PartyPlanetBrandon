@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { hasDeliveryException } from "@/lib/delivery-exceptions";
 import { useHalloweenSeason } from "@/lib/season/halloween";
-import { HalloweenCartButton } from "@/components/halloween/HalloweenCartButton";
-import { ChristmasCartButton } from "@/components/christmas/ChristmasCartButton";
 import { useChristmasSeason } from "@/lib/season/christmas";
 import { useParams, useSearchParams } from "react-router-dom";
 import { ShoppingBag, Sparkles, PartyPopper, Truck, Wrench, Palette, Package, Phone, Store, ShieldOff, ShoppingBasket, Wand2, Check, RotateCcw, MapPin, ChevronRight } from "lucide-react";
@@ -19,9 +17,11 @@ import { useBouquetTemplate } from "@/lib/bouquet-template";
 import VariantSelector, { type SelectedVariants } from "@/components/shop/pdp/VariantSelector";
 import VariationPicker, { type SelectedAttrs } from "@/components/shop/pdp/VariationPicker";
 import QuantityStepper from "@/components/shop/pdp/QuantityStepper";
-import Highlights from "@/components/shop/pdp/Highlights";
-import PaymentBadges from "@/components/shop/pdp/PaymentBadges";
-import ProductTabs from "@/components/shop/pdp/ProductTabs";
+import ProductInfoAccordion from "@/components/shop/pdp/ProductInfoAccordion";
+import PdpAddToCartButton from "@/components/shop/pdp/PdpAddToCartButton";
+import PdpStickyBar from "@/components/shop/pdp/PdpStickyBar";
+import { getKeyFacts } from "@/components/shop/pdp/key-facts";
+import { isFinalSaleProduct } from "@/lib/checkout/policy-consent";
 import CostumeSizeGuide from "@/components/shop/pdp/CostumeSizeGuide";
 import { guessSizeGroup, isCostumeSized } from "@/lib/costume-sizing";
 
@@ -42,7 +42,6 @@ import {
 } from "@/lib/woo";
 import { useLiveStock, isMylarBalloon, inflationTierForSize, inflationFeeForSize, INFLATION_TIER_LABEL } from "@/lib/woo";
 import { isLatexBagProduct } from "@/lib/woo";
-import HeliumNotIncludedBanner from "@/components/shop/HeliumNotIncludedBanner";
 import { useFulfillment } from "@/lib/woo";
 import InflationSelector, { type InflationChoice } from "@/components/shop/pdp/InflationSelector";
 import InflationAccessoryUpsell from "@/components/shop/pdp/InflationAccessoryUpsell";
@@ -145,6 +144,7 @@ const Product = () => {
   const [cartActionState, setCartActionState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [cartActionError, setCartActionError] = useState<string | null>(null);
   const cartActionPendingRef = useRef(false);
+  const purchaseRef = useRef<HTMLDivElement>(null);
   const cartActionResetRef = useRef<number | null>(null);
   useEffect(() => () => {
     if (cartActionResetRef.current !== null) window.clearTimeout(cartActionResetRef.current);
@@ -664,6 +664,31 @@ const Product = () => {
           : "";
 
 
+  // --- Purchase panel helpers (real data only) ---
+  const isBalloonKind = profile.kind === "balloon" || profile.kind === "bouquet";
+  const isFinalSale = isBalloonKind || profile.kind === "custom" || isFinalSaleProduct(product);
+  const isLatexBag = isLatexBagProduct(product);
+  const summaryText = (() => {
+    const raw = (product.shortDescription ?? "").trim();
+    if (!raw) return "";
+    const text = isAir16 ? toAirFillText(raw) : raw;
+    return text.length > 280 ? `${text.slice(0, 277).replace(/\s+\S*$/, "")}…` : text;
+  })();
+  const keyFacts = getKeyFacts(product, { hasOptions: hasRealVariations || isVirtualGroup });
+  const fulfillmentLine = isCustomBouquet || isBouquetCategory
+    ? "Scheduled local delivery or free in-store pickup"
+    : isMylar
+      ? inflation === "inflated"
+        ? "Inflated balloons are local pickup only — shipping is not available."
+        : inflation === "non_inflated"
+          ? "Ships flat nationwide or free in-store pickup"
+          : "Shipping is only available for non-inflated mylar balloons."
+      : isLatexBag
+        ? "Sold by the bag · ships flat (helium not included) or local pickup. No local delivery."
+        : profile.fulfillment.tone === "pickup"
+          ? "Local pickup only for this item"
+          : "Ships nationwide or free in-store pickup";
+
   // --- SEO: build title / description / product schema from the real Woo data ---
   const seoRawDescription = String(
     (product as any).shortDescription || (product as any).description || "",
@@ -740,520 +765,368 @@ const Product = () => {
         ]}
       />
       <Header />
-      {isLatexBagProduct(product) && <HeliumNotIncludedBanner />}
-      <main className="pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-16">
-        <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-8">
+      <main className="pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-24">
+        <div className="mx-auto w-full max-w-[1240px] px-4 pt-3 sm:pt-4 md:px-6">
           <div className="text-[12.5px]">
-          <Breadcrumbs
-            items={[
-              { label: "Home", href: "/" },
-              { label: "Shop", href: "/shop" },
-              { label: product.categoryLabel, href: `/shop/${product.category}` },
-              { label: product.name },
-            ]}
-          />
+            <Breadcrumbs
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Shop", href: "/shop" },
+                ...(product.categoryLabel ? [{ label: product.categoryLabel, href: `/shop/${product.category}` }] : []),
+                { label: product.name },
+              ]}
+            />
           </div>
 
-          {/* Main 3-column product area */}
-          <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-16">
-            {/* LEFT: Gallery — dominant, sticks while customizing */}
-            <div
-              className={
-                "lg:col-span-7 lg:self-start " +
-                (isCustomBouquet
-                  ? "lg:sticky lg:top-24"
-                  : "lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:[transform:translateZ(0)] lg:will-change-transform")
-              }
-            >
-              <div className={isCustomBouquet ? "" : "lg:max-h-[calc(100vh-7rem)] lg:overflow-hidden"}>
-                {isCustomBouquet ? (
-                  <BouquetPreview
-                    selection={steppedSelection}
-                    fallbackImage={galleryImages[0] ?? null}
-                    productName={product.name}
-                    template={bouquetTemplate}
-                    rule={useStepped ? bouquetRule : null}
-                  />
-                ) : (
-                  <Gallery images={galleryImages} alt={product.name} />
-                )}
-              </div>
+          {/* Main product area: 48% photos / 52% purchase panel */}
+          <div className="mt-4 grid gap-8 lg:mt-5 lg:grid-cols-[minmax(0,48fr)_minmax(0,52fr)] lg:gap-14">
+            {/* LEFT: contained gallery, stays in view while shopping */}
+            <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-height,180px)+20px)] lg:self-start">
+              {isCustomBouquet ? (
+                <BouquetPreview
+                  selection={steppedSelection}
+                  fallbackImage={galleryImages[0] ?? null}
+                  productName={product.name}
+                  template={bouquetTemplate}
+                  rule={useStepped ? bouquetRule : null}
+                />
+              ) : (
+                <Gallery images={galleryImages} alt={product.name} />
+              )}
             </div>
 
-            {/* CENTER: Info */}
-            <div className="flex flex-col gap-6 lg:col-span-5">
-              {/* Header: badge row → title → rating · sku */}
-              <header className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-sage/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-sage ring-1 ring-sage/20">
-                    <PartyPopper className="h-3 w-3" strokeWidth={2.25} />
-                    {profile.badge}
-                  </span>
-                  {displayedStockQty != null && (
-                    <StockBadge
-                      quantity={displayedStockQty}
-                      manageStock={true}
-                      size="md"
-                      inStock={activeInStock}
-                    />
-                  )}
-                  {displayedStockQty == null && !activeInStock && (
-                    <span className="inline-flex items-center rounded-full bg-destructive/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-destructive ring-1 ring-destructive/20">
-                      Out of stock
-                    </span>
-                  )}
-                </div>
-                <h1 className="font-product-title text-[28px] sm:text-[32px] md:text-[36px] font-semibold leading-[1.08] tracking-[-0.015em] text-foreground">
+            {/* RIGHT: one clean purchase panel */}
+            <div className="flex min-w-0 flex-col">
+              <header>
+                {product.categoryLabel && (
+                  <a
+                    href={`/shop/${product.category}`}
+                    className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {isCustomBouquet ? "Balloon bouquet" : product.categoryLabel}
+                  </a>
+                )}
+                <h1 className="mt-2 text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground sm:text-[30px] lg:text-[32px]">
                   {product.name}
                 </h1>
-                {!isCustomBouquet && (
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-foreground/60">
+                {product.reviewCount > 0 && (
+                  <a href="#reviews" className="mt-2 inline-flex items-center gap-2 text-[13px] text-muted-foreground hover:text-foreground">
                     <Stars rating={product.rating} size={13} />
-                    <a href="#reviews" className="underline-offset-2 hover:underline">
-                      {product.reviewCount} review{product.reviewCount === 1 ? "" : "s"}
-                    </a>
-                    {activeSku && (
-                      <>
-                        <span aria-hidden className="text-foreground/25">•</span>
-                        <span>SKU {activeSku}</span>
-                      </>
-                    )}
-                  </div>
+                    {product.reviewCount} review{product.reviewCount === 1 ? "" : "s"}
+                  </a>
                 )}
               </header>
 
-              {/* Price row */}
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="font-display text-[40px] sm:text-[44px] font-medium leading-none tracking-[-0.02em] text-foreground">
+              {/* Price + availability */}
+              <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="text-[26px] font-medium tabular-nums tracking-[-0.01em] text-foreground sm:text-[28px]">
                   ${effectivePrice.toFixed(2)}
                 </span>
                 {product.salePrice && (
                   <>
-                    <span className="text-[16px] text-foreground/40 line-through">
+                    <span className="text-[16px] tabular-nums text-muted-foreground line-through">
                       ${product.price.toFixed(2)}
                     </span>
-                    <span className="inline-flex items-center rounded-full bg-sage px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-sage-foreground">
+                    <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-sage">
                       Save {Math.round(((product.price - product.salePrice) / product.price) * 100)}%
                     </span>
                   </>
                 )}
                 {isMylar && inflation === "inflated" && inflationExtra > 0 && (
-                  <span className="text-[11.5px] text-foreground/70">
-                    incl. ${inflationExtra.toFixed(2)} inflation
+                  <span className="text-[13px] text-muted-foreground">
+                    incl. ${inflationExtra.toFixed(2)} {isAir16 ? "air fill" : "inflation"}
                   </span>
                 )}
               </div>
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full ${activeInStock ? "bg-sage" : "bg-destructive"}`}
+                  />
+                  <span className={activeInStock ? "text-foreground" : "text-destructive"}>
+                    {!activeInStock
+                      ? "Out of stock"
+                      : displayedStockQty != null && displayedStockQty > 0 && displayedStockQty <= 5
+                        ? `In stock · ${displayedStockQty} left`
+                        : "In stock"}
+                  </span>
+                </span>
+                {activeSku && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>SKU {activeSku}</span>
+                  </>
+                )}
+              </p>
 
-              {!isCustomBouquet && (
-                <div className="flex flex-col gap-5">
-                  {product.shortDescription && (
-                    <p className="text-[13.5px] leading-relaxed text-foreground/70">
-                      {isAir16 ? toAirFillText(product.shortDescription) : product.shortDescription}
-                    </p>
-                  )}
-                  {highlights.length > 0 && (
-                    <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-foreground/80">
-                      {highlights.slice(0, 4).map((h) => (
-                        <li key={h} className="inline-flex items-center gap-1.5">
-                          <Check className="h-3.5 w-3.5 text-sage" strokeWidth={2.75} />
-                          <span>{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {displayedStockQty != null && displayedStockQty > 0 && displayedStockQty <= 10 && (
-                    <div className="flex flex-col gap-2">
-                      <p className="text-[13px] font-semibold text-sage">
-                        Hurry up, only {displayedStockQty} {displayedStockQty === 1 ? "item" : "items"} left in stock.
-                      </p>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-sage/10">
-                        <div
-                          className="h-full rounded-full bg-sage transition-all"
-                          style={{ width: `${Math.max(8, Math.min(100, (displayedStockQty / 10) * 100))}%` }}
-                        />
-                      </div>
+              {/* Short summary + real product facts */}
+              {!isCustomBouquet && summaryText && (
+                <p className="mt-5 text-[15px] leading-[1.65] text-foreground/80">{summaryText}</p>
+              )}
+              {!isCustomBouquet && keyFacts.length > 0 && (
+                <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-[14px]">
+                  {keyFacts.map(([label, value]) => (
+                    <div key={label} className="contents">
+                      <dt className="text-muted-foreground">{label}</dt>
+                      <dd className="text-foreground">{value}</dd>
                     </div>
-                  )}
-                </div>
+                  ))}
+                </dl>
               )}
 
+              {/* Options */}
               {isVirtualGroup && product.virtualOptions && product.virtualOptions.length > 0 ? (
-                <section className="flex flex-col gap-3 border-t border-border-subtle pt-5">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/70">
-                      {product.virtualOptions[0].optionType === "size" ? "Size" : "Option"}
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {product.virtualOptions.map((o) => {
-                        const out = o.stockStatus === "outofstock";
-                        const selected = vgOptionId === o.id;
-                        return (
-                          <button
-                            key={o.id}
-                            type="button"
-                            disabled={out}
-                            onClick={() => setVgOptionId(o.id)}
-                            className={
-                              "rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors " +
-                              (selected
-                                ? "border-foreground bg-foreground text-background"
-                                : out
-                                  ? "cursor-not-allowed border-border-subtle text-foreground/35 line-through"
-                                  : "border-border-subtle text-foreground/80 hover:border-foreground/50")
-                            }
-                            title={o.sku ? `SKU ${o.sku}` : undefined}
-                          >
-                            {o.optionLabel}
-                          </button>
-                        );
-                      })}
-                    </div>
+                <section className="mt-6 border-t border-border-subtle pt-6">
+                  <p className="text-[14px] font-medium text-foreground">
+                    {product.virtualOptions[0].optionType === "size" ? "Size" : "Option"}
                     {selectedVgOption && (
-                      <p className="mt-2 text-[11.5px] text-foreground/70">
-                        {selectedVgOption.sku ? `SKU ${selectedVgOption.sku}` : ""}
-                        {selectedVgOption.sku && selectedVgOption.stockStatus ? " · " : ""}
-                        {selectedVgOption.stockStatus === "outofstock" ? "Out of stock" : "In stock"}
-                      </p>
+                      <span className="font-normal text-muted-foreground">: {selectedVgOption.optionLabel}</span>
                     )}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {product.virtualOptions.map((o) => {
+                      const out = o.stockStatus === "outofstock";
+                      const selected = vgOptionId === o.id;
+                      return (
+                        <button
+                          key={o.id}
+                          type="button"
+                          disabled={out}
+                          aria-pressed={selected}
+                          onClick={() => setVgOptionId(o.id)}
+                          className={
+                            "min-w-[48px] rounded-md border px-3.5 py-2 text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+                            (selected
+                              ? "border-foreground bg-foreground text-background"
+                              : out
+                                ? "cursor-not-allowed border-border-subtle text-muted-foreground line-through"
+                                : "border-border-subtle text-foreground hover:border-foreground")
+                          }
+                          title={o.sku ? `SKU ${o.sku}` : undefined}
+                        >
+                          {o.optionLabel}
+                        </button>
+                      );
+                    })}
                   </div>
                 </section>
               ) : isCustomBouquet ? (
-                <section className="contents lg:block lg:self-start lg:border-t lg:border-border-subtle lg:pt-5">
-                  <div>
-                    {/* Bouquet fulfillment + rules strip */}
-                    <div className="grid gap-2 rounded-2xl bg-[linear-gradient(135deg,hsl(var(--logo-blue)/0.10),hsl(var(--logo-pink)/0.06))] p-3.5 ring-1 ring-[hsl(var(--logo-blue)/0.22)]">
-                      <div className="flex items-start gap-2.5">
-                        <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--logo-blue))]" strokeWidth={2.25} />
-                        <p className="text-[12.5px] leading-snug text-foreground/80">
-                          <span className="font-semibold text-foreground">Always fully inflated</span> — local delivery from our shop or free in-store pickup. Bouquets are the only items we deliver.
-                        </p>
-                      </div>
-                      <div className="flex items-start gap-2.5">
-                        <ShoppingBasket className="mt-0.5 h-4 w-4 shrink-0 text-[hsl(var(--logo-pink))]" strokeWidth={2.25} />
-                        <p className="text-[12.5px] leading-snug text-foreground/80">
-                          <span className="font-semibold text-foreground">Transport bag included</span> — required to keep balloons photo-ready.
-                        </p>
-                      </div>
-                      <div className="flex items-start gap-2.5">
-                        <ShieldOff className="mt-0.5 h-4 w-4 shrink-0 text-foreground/70" strokeWidth={2.25} />
-                        <p className="text-[12.5px] leading-snug text-foreground/80">
-                          <span className="font-semibold text-foreground">Final sale</span> — custom bouquets are non-returnable.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="mt-3 space-y-3 pb-1">
-                      {useStepped && bouquetRule ? (
-                        <SteppedBouquetBuilder
-                          rule={bouquetRule}
-                          selection={steppedSelection}
-                          onChange={setSteppedSelection}
-                        />
-                      ) : (
-                        <VisualBouquetBuilder
-                          baseImageUrl={product.images[0]}
-                          baseName={product.name}
-                          selection={slotSelection}
-                          onChange={setSlotSelection}
-                        />
-                      )}
-                      {customError && (
-                        <p className="text-[12.5px] font-medium text-destructive">{customError}</p>
-                      )}
-                      {!bouquetReady && (
-                        <p className="inline-flex items-center gap-1.5 text-[12px] font-medium text-foreground/60">
-                          <Wand2 className="h-3.5 w-3.5" strokeWidth={2.25} />
-                          Customize your bouquet above to add it to cart.
-                        </p>
-                      )}
-                    </div>
+                <section className="mt-6 border-t border-border-subtle pt-6">
+                  <ul className="space-y-2 text-[14px] text-foreground/80">
+                    <li className="flex items-start gap-2.5">
+                      <Truck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                      <span>
+                        <span className="font-medium text-foreground">Delivered fully inflated</span> on the date you
+                        choose at checkout, or free in-store pickup.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <ShoppingBasket className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                      <span>Transport bag included to keep your balloons photo-ready.</span>
+                    </li>
+                  </ul>
+                  <div className="mt-6 space-y-3">
+                    {useStepped && bouquetRule ? (
+                      <SteppedBouquetBuilder
+                        rule={bouquetRule}
+                        selection={steppedSelection}
+                        onChange={setSteppedSelection}
+                      />
+                    ) : (
+                      <VisualBouquetBuilder
+                        baseImageUrl={product.images[0]}
+                        baseName={product.name}
+                        selection={slotSelection}
+                        onChange={setSlotSelection}
+                      />
+                    )}
+                    {customError && (
+                      <p className="text-[13px] font-medium text-destructive">{customError}</p>
+                    )}
                   </div>
                 </section>
               ) : hasRealVariations ? (() => {
-                // On mylar PDPs, hide the inflation attribute from the generic
-                // picker — InflationSelector below drives it instead.
+                // On mylar pages the inflation attribute is driven by the
+                // InflationSelector below, so hide it from the generic picker.
                 const pickerAttrs =
                   isMylar && wooInflationAttr
                     ? realAttributes.filter((a) => a.name !== wooInflationAttr.name)
                     : realAttributes;
                 if (pickerAttrs.length === 0) return null;
                 return (
-                <section className="flex flex-col gap-3 border-t border-border-subtle pt-5">
-                  <VariationPicker
-                    attributes={pickerAttrs}
-                    variations={realVariations}
-                    value={variantAttrs}
-                    onChange={setVariantAttrs}
-                  />
-                  {!allRequiredSelected && (
-                    <p className="text-[12px] text-foreground/60">Select an option to continue.</p>
-                  )}
-                  {allRequiredSelected && matchedVariation && !matchedVariation.inStock && (
-                    <p className="text-[12px] font-medium text-destructive">This combination is out of stock.</p>
-                  )}
-                  {allRequiredSelected && matchedVariation && matchedVariation.inStock && (() => {
-                    if (isMylar && inflation === null) return null;
-                    const inflated = isMylar && inflation === "inflated";
-                    if (inflated) {
-                      return (
-                        <p className="text-[11.5px] leading-snug text-foreground/65">
-                          Inflated balloons are <span className="font-semibold text-foreground">local pickup only</span> — shipping isn't available for this option.
-                        </p>
-                      );
-                    }
-                    if (isMylar) {
-                      return (
-                        <p className="text-[11.5px] leading-snug text-foreground/65">
-                          In stock — flat/uninflated ships nationwide or pick up in store. Switch to Inflated for in-store {inflationTier === "air_16_letter_number" ? "air fill — these don't float" : "helium fill"} (<span className="font-semibold text-foreground">pickup only</span>).
-                        </p>
-                      );
-                    }
-                    return (
-                      <p className="text-[11.5px] leading-snug text-foreground/65">
-                        In stock — eligible for <span className="font-semibold text-foreground">shipping or local pickup</span>.
-                      </p>
-                    );
-                  })()}
-                </section>
+                  <section className="mt-6 flex flex-col gap-3 border-t border-border-subtle pt-6">
+                    <VariationPicker
+                      attributes={pickerAttrs}
+                      variations={realVariations}
+                      value={variantAttrs}
+                      onChange={setVariantAttrs}
+                    />
+                    {allRequiredSelected && matchedVariation && !matchedVariation.inStock && (
+                      <p className="text-[13px] font-medium text-destructive">This combination is out of stock.</p>
+                    )}
+                  </section>
                 );
               })() : variationsLoading ? (
-                <section className="border-t border-border-subtle pt-5">
-                  <div className="h-10 w-48 animate-pulse rounded bg-foreground/5" />
+                <section className="mt-6 border-t border-border-subtle pt-6">
+                  <div className="h-10 w-48 animate-pulse rounded bg-muted" />
                 </section>
-              ) : profile.showVariants && product.variants && product.variants.length > 0 && (
-                <section className="border-t border-border-subtle pt-5">
-                  <VariantSelector
-                    groups={product.variants}
-                    value={variants}
-                    onChange={setVariants}
-                  />
+              ) : profile.showVariants && product.variants && product.variants.length > 0 ? (
+                <section className="mt-6 border-t border-border-subtle pt-6">
+                  <VariantSelector groups={product.variants} value={variants} onChange={setVariants} />
                 </section>
-              )}
+              ) : null}
 
               {showCostumeSizeGuide && (
-                <div className="pt-1">
+                <div className="mt-4">
                   <CostumeSizeGuide defaultGroup={costumeSizeGroup} />
                 </div>
               )}
 
-
               {isMylar && !isCustomBouquet && (
-                <section className="flex flex-col gap-3 border-t border-border-subtle pt-5">
+                <section className="mt-6 flex flex-col gap-3 border-t border-border-subtle pt-6">
                   <InflationSelector
                     value={inflation}
                     onChange={setInflation}
                     tier={inflationTier}
                     fee={inflationFee}
                   />
-                  <ul className="divide-y divide-border-subtle overflow-hidden rounded-xl bg-muted/30 ring-1 ring-border-subtle">
-                    <li className="flex items-start gap-2.5 px-3 py-2.5">
-                      <Truck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage" strokeWidth={2.25} />
-                       <p className="text-[11.5px] leading-snug text-foreground/70">
-                         <span className="font-semibold text-foreground">Non-inflated (flat)</span> — ships nationwide or free in-store pickup.
-                       </p>
-                    </li>
-                    <li className="flex items-start gap-2.5 px-3 py-2.5">
-                      <Store className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[hsl(var(--logo-pink))]" strokeWidth={2.25} />
-                      <p className="text-[11.5px] leading-snug text-foreground/70">
-                        <span className="font-semibold text-foreground">Inflated</span> — local pickup only. Local delivery is bouquets only.
-                      </p>
-                    </li>
-                    <li className="flex items-start gap-2.5 px-3 py-2.5">
-                      <ShieldOff className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground/70" strokeWidth={2.25} />
-                      <p className="text-[11.5px] leading-snug text-foreground/70">
-                        <span className="font-semibold text-foreground">Final sale</span> — no returns, refunds, or exchanges.
-                      </p>
-                    </li>
-                  </ul>
-                  {inflation === "inflated" && (
-                    <InflationAccessoryUpsell excludeProductId={product.id} />
-                  )}
+                  {inflation === "inflated" && <InflationAccessoryUpsell excludeProductId={product.id} />}
                 </section>
               )}
 
-
+              {/* Purchase */}
               {callToOrder ? (
-                <div className="border-t border-border-subtle pt-5 flex flex-col gap-2">
+                <div ref={purchaseRef} className="mt-6 flex flex-col gap-2 border-t border-border-subtle pt-6">
                   <a
                     href={CALL_TO_ORDER_PHONE_TEL}
-                    className="group/call flex h-13 w-full items-center justify-center gap-2 rounded-full bg-foreground px-6 py-3.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-background shadow-[0_4px_14px_-6px_hsl(220_15%_20%/0.45)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-10px_hsl(220_15%_20%/0.55)]"
+                    className="inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-md bg-foreground px-6 text-[15px] font-medium text-background transition-colors hover:bg-foreground/90"
                   >
-                    <Phone className="h-[15px] w-[15px] transition-transform group-hover/call:scale-110" strokeWidth={2} />
-                    Call to order — {CALL_TO_ORDER_PHONE_DISPLAY}
+                    <Phone className="h-4 w-4" strokeWidth={2} />
+                    Call to order: {CALL_TO_ORDER_PHONE_DISPLAY}
                   </a>
-                  <p className="text-center text-[12px] text-foreground/60">
+                  <p className="text-center text-[13px] text-muted-foreground">
                     This bouquet is built to order. Give us a call and we'll set it up for you.
                   </p>
                 </div>
               ) : (
-                <div className="flex flex-col gap-4 border-t border-border-subtle pt-5">
-                  <div className="flex flex-col gap-4 rounded-2xl border border-border-subtle bg-card p-4 sm:p-5">
-                    <div className="flex items-center justify-between gap-3">
-                      <QuantityStepper
-                        value={qty}
-                        onChange={setQty}
-                        max={activeStockQty != null && activeStockQty > 0 ? activeStockQty : 99}
+                <div ref={purchaseRef} className="mt-6 border-t border-border-subtle pt-6">
+                  <div className="flex items-stretch gap-3">
+                    <QuantityStepper
+                      value={qty}
+                      onChange={setQty}
+                      max={activeStockQty != null && activeStockQty > 0 ? activeStockQty : 99}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <PdpAddToCartButton
+                        onAdd={handleAdd}
+                        disabled={ctaDisabled || !activeInStock}
+                        disabledLabel={!activeInStock && !ctaDisabled ? "Out of stock" : ctaLabel}
+                        label={`${isCustomBouquet ? "Add bouquet to cart" : "Add to cart"} · $${(effectivePrice * qty).toFixed(2)}`}
+                        resetKey={`${variationId ?? ""}|${vgOptionId ?? ""}|${qty}|${inflation ?? ""}`}
                       />
-                      <div className="text-right leading-tight">
-                        <span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-foreground/55">Total</span>
-                        <span className="font-display text-[20px] font-medium tabular-nums text-foreground">
-                          ${(effectivePrice * qty).toFixed(2)}
-                        </span>
-                      </div>
-                    </div>
-                    <div className={halloweenOn ? "flex min-w-0 flex-col items-center gap-2 overflow-visible" : "grid grid-cols-1 gap-3 sm:grid-cols-2"}>
-                      {halloweenOn ? (
-                        xmasOn ? (<ChristmasCartButton
-                          id="xm-cart-pdp"
-                          onAdd={handleAdd}
-                          disabled={ctaDisabled || !activeInStock}
-                          disabledLabel={!activeInStock && !ctaDisabled ? "Out of stock" : ctaLabel}
-                          resetKey={`${variationId ?? ""}|${vgOptionId ?? ""}|${qty}|${inflation ?? ""}`}
-                        />) : (<HalloweenCartButton
-                          id="hw-cart-pdp"
-                          onAdd={handleAdd}
-                          disabled={ctaDisabled || !activeInStock}
-                          disabledLabel={!activeInStock && !ctaDisabled ? "Out of stock" : ctaLabel}
-                          resetKey={`${variationId ?? ""}|${vgOptionId ?? ""}|${qty}|${inflation ?? ""}`}
-                        />)
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={handleAdd}
-                          disabled={ctaDisabled}
-                          className="group/cta flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sage px-6 text-[13px] font-semibold tracking-[0.02em] text-sage-foreground transition-all hover:bg-sage/90 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          <ShoppingBag className="h-[15px] w-[15px] transition-transform group-hover/cta:scale-110" strokeWidth={2} />
-                          {ctaDisabled ? ctaLabel : "Add to cart"}
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (ctaDisabled) return;
-                          const ok = handleAdd();
-                          if (!ok) return;
-                          closeCart();
-                          navigate("/checkout");
-                        }}
-                        disabled={ctaDisabled || (halloweenOn && !activeInStock)}
-                        className={`flex h-12 w-full items-center justify-center rounded-full bg-foreground px-6 text-[13px] font-semibold tracking-[0.02em] text-background transition-all hover:bg-foreground/90 disabled:cursor-not-allowed disabled:opacity-50${halloweenOn ? " max-w-[420px]" : ""}`}
-                      >
-                        Buy it now
-                      </button>
                     </div>
                   </div>
-                  <ul className="divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-card text-[12.5px] text-foreground/75">
-                    <li className="flex items-center gap-3 px-4 py-3">
-                      <Truck className="h-4 w-4 shrink-0 text-sage" strokeWidth={1.9} />
-                      {isMylar
-                        ? inflation === "inflated"
-                          ? "Inflated balloons are local pickup only"
-                          : inflation === "non_inflated"
-                            ? "Ships flat nationwide or free in-store pickup"
-                            : "Inflated: pickup only · Non-inflated: ships or pickup"
-                        : profile.fulfillment.tone === "pickup" ? "Local pickup only for this item" : "Ships nationwide or free in-store pickup"}
-                    </li>
-                    <li>
-                      <a href="/contact" className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">
-                        <MapPin className="h-4 w-4 shrink-0 text-sage" strokeWidth={1.9} />
-                        <span className="flex-1">
-                          <span className="font-semibold text-foreground">Pickup at Party Planet</span> · usually ready in 24 hours
-                        </span>
-                        <ChevronRight className="h-4 w-4 text-foreground/40" />
-                      </a>
-                    </li>
-                    <li className="flex items-center gap-3 px-4 py-3">
-                      <ShieldOff className="h-4 w-4 shrink-0 text-sage" strokeWidth={1.9} />
-                      Final sale items can't be returned — see Shipping &amp; returns below
-                    </li>
-                  </ul>
+                  {!ctaDisabled && activeInStock && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const ok = handleAdd();
+                        if (!ok) return;
+                        closeCart();
+                        navigate("/checkout");
+                      }}
+                      className="mt-3 w-full text-center text-[14px] font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground"
+                    >
+                      Buy it now
+                    </button>
+                  )}
                 </div>
               )}
 
-              <div className="flex flex-col gap-2">
-                <PaymentBadges />
-                <p className="text-[11.5px] leading-snug text-foreground/60">
-                  Secure checkout — your payment information is encrypted.
-                </p>
-              </div>
+              {/* Understated fulfillment + policy lines */}
+              <ul className="mt-6 space-y-2.5 text-[14px] text-foreground/80">
+                <li className="flex items-start gap-2.5">
+                  <Truck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                  <span>{fulfillmentLine}</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                  <span>
+                    Free pickup at 939 Oakfield Dr, Brandon · usually ready in 24 hours
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  {isFinalSale ? (
+                    <ShieldOff className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                  ) : (
+                    <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                  )}
+                  <span>
+                    {isFinalSale
+                      ? isBalloonKind
+                        ? "All balloon sales are final. No returns, refunds, or exchanges."
+                        : "Final sale: no returns or exchanges."
+                      : "Returnable within 10 days."}
+                  </span>
+                </li>
+              </ul>
             </div>
           </div>
 
-          {/* Tabs: Description / Reviews */}
-          {!isCustomBouquet && (
-            <section id="reviews" className="mt-20 md:mt-24">
-              <ProductTabs product={isAir16 ? { ...product, description: toAirFillText(product.description ?? ""), shortDescription: product.shortDescription ? toAirFillText(product.shortDescription) : product.shortDescription } : product} />
-            </section>
-          )}
+          {/* Description / Details / Shipping / Returns */}
+          <section className="mt-16 md:mt-20">
+            <ProductInfoAccordion
+              product={
+                isAir16
+                  ? {
+                      ...product,
+                      description: toAirFillText(product.description ?? ""),
+                      shortDescription: product.shortDescription ? toAirFillText(product.shortDescription) : product.shortDescription,
+                    }
+                  : product
+              }
+              summaryShown={!isCustomBouquet && !!summaryText}
+            />
+          </section>
 
           {/* Related */}
-          <SimilarProducts product={product} />
+          <SimilarProducts product={product} count={4} />
 
           {/* Recently viewed on this device */}
           <SnapshotRow items={recentlyViewed} title="Recently viewed" />
-
         </div>
       </main>
 
-      {/* Mobile sticky add-to-cart
-          Sits directly above the mobile tab bar (which is h-16 + safe-area).
-          Using calc(...) instead of `bottom-16` prevents the bar from overlapping
-          the iOS home-indicator safe-area portion of the tab bar (which caused
-          the appearance of the button "flickering up and down" as iOS Safari's
-          URL bar toggled during scroll). translateZ + will-change promote it to
-          its own compositor layer so scroll repaints don't jitter the button. */}
-      <div
-        className="fixed inset-x-0 z-40 border-t border-border-subtle bg-background/95 px-3 py-3 shadow-[0_-8px_24px_-16px_hsl(var(--foreground)/0.28)] backdrop-blur md:hidden lg:hidden [transform:translateZ(0)] [will-change:transform] [contain:layout_paint]"
-        style={{ bottom: "calc(4rem + env(safe-area-inset-bottom))" }}
-      >
-        <div className="flex items-center gap-3">
-          <div className="flex flex-col">
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-foreground/70">
-              {isCustomBouquet && !bouquetReady ? "Building…" : "Total"}
-            </span>
-            <span className="font-display text-[18px] font-medium text-foreground">
-              ${(effectivePrice * qty).toFixed(2)}
-            </span>
-            {isCustomBouquet && useStepped && bouquetRule && (() => {
-              const { done, total } = steppedProgress(bouquetRule, steppedSelection);
-              return (
-                <span className="mt-0.5 text-[10px] font-medium tabular-nums text-foreground/70">
-                  Step {Math.min(done + 1, total)} of {total}
-                </span>
-              );
-            })()}
-          </div>
-          {halloweenOn ? (
-            <div className="ml-auto flex min-w-0 flex-1 justify-end">
-              {xmasOn ? (<ChristmasCartButton
-                id="xm-cart-sticky"
-                compact
-                onAdd={handleAdd}
-                disabled={ctaDisabled || !activeInStock}
-                disabledLabel={!activeInStock && !ctaDisabled ? "Out of stock" : mobileCtaLabel}
-                resetKey={`${variationId ?? ""}|${vgOptionId ?? ""}|${qty}|${inflation ?? ""}`}
-              />) : (<HalloweenCartButton
-                id="hw-cart-sticky"
-                compact
-                onAdd={handleAdd}
-                disabled={ctaDisabled || !activeInStock}
-                disabledLabel={!activeInStock && !ctaDisabled ? "Out of stock" : mobileCtaLabel}
-                resetKey={`${variationId ?? ""}|${vgOptionId ?? ""}|${qty}|${inflation ?? ""}`}
-              />)}
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={ctaDisabled ? undefined : handleAdd}
-              disabled={ctaDisabled}
-              className="ml-auto flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-sage text-[13px] font-semibold uppercase tracking-[0.12em] text-sage-foreground shadow-[0_4px_14px_-6px_hsl(var(--sage)/0.55)] hover:bg-sage/95 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Sparkles className="h-4 w-4" />
-              {mobileCtaLabel}
-            </button>
-          )}
-        </div>
-      </div>
+      {!callToOrder && (
+        <PdpStickyBar
+          targetRef={purchaseRef}
+          image={cartImage}
+          name={product.name}
+          price={`$${(effectivePrice * qty).toFixed(2)}`}
+          showWhileBelow={isCustomBouquet}
+          meta={
+            isCustomBouquet && useStepped && bouquetRule
+              ? (() => {
+                  const { done, total } = steppedProgress(bouquetRule, steppedSelection);
+                  return (
+                    <span className="block text-[11px] tabular-nums text-muted-foreground">
+                      {bouquetReady ? "Ready to add" : `Step ${Math.min(done + 1, total)} of ${total}`}
+                    </span>
+                  );
+                })()
+              : undefined
+          }
+        >
+          <PdpAddToCartButton
+            size="compact"
+            onAdd={handleAdd}
+            disabled={ctaDisabled || !activeInStock}
+            disabledLabel={!activeInStock && !ctaDisabled ? "Out of stock" : mobileCtaLabel}
+            resetKey={`${variationId ?? ""}|${vgOptionId ?? ""}|${qty}|${inflation ?? ""}`}
+          />
+        </PdpStickyBar>
+      )}
 
       <Footer />
     </div>

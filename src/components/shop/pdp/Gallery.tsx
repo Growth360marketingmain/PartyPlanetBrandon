@@ -1,73 +1,141 @@
-import { useEffect, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type TouchEvent } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductImage } from "@/components/shop/ProductImage";
+import "./Gallery.css";
 
+/**
+ * Contained product gallery. The main frame is capped in height (about 500px
+ * on desktop) and always shows the whole photo with object-contain, so small
+ * accessories and tall costumes read the same way. Thumbnails sit underneath.
+ *
+ * - Desktop: hover the image to zoom where the pointer is.
+ * - Touch: swipe left/right to change photos.
+ * - Keyboard: arrow keys switch photos when the gallery is focused.
+ */
 export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
   const [active, setActive] = useState(0);
+  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
+  const touchStart = useRef<number | null>(null);
   const hasImages = images.length > 0;
   const safeImages = hasImages ? images : [""];
-  // When the incoming images change (e.g. customer picks a different variant /
-  // balloon option), snap back to the first image so the preview reflects
-  // exactly what they just selected instead of a stale thumbnail.
+  const count = safeImages.length;
+
+  // Snap back to the first photo when the shopper picks another option.
   const firstImage = safeImages[0];
   useEffect(() => {
     setActive(0);
   }, [firstImage]);
-  // Guard against an out-of-range index if the array shrinks.
-  const activeIndex = Math.min(active, safeImages.length - 1);
+
+  const activeIndex = Math.min(active, count - 1);
+  const go = useCallback(
+    (delta: number) => {
+      setZoom(null);
+      setActive((i) => (Math.min(i, count - 1) + delta + count) % count);
+    },
+    [count],
+  );
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (count < 2) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+  };
+
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || !hasImages) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setZoom({
+      x: Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)),
+      y: Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100)),
+    });
+  };
+
+  const onTouchStart = (e: TouchEvent) => {
+    touchStart.current = e.touches[0]?.clientX ?? null;
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (start == null || count < 2) return;
+    const dx = (e.changedTouches[0]?.clientX ?? start) - start;
+    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+  };
+
   return (
-    <div className="flex flex-col-reverse gap-4 sm:flex-row sm:gap-5">
-      {safeImages.length > 1 && (
-        <div className="flex shrink-0 gap-2.5 overflow-x-auto sm:flex-col sm:overflow-visible">
+    <div className="flex flex-col gap-3">
+      <div
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={`${alt} photos`}
+        tabIndex={count > 1 ? 0 : -1}
+        onKeyDown={onKeyDown}
+        className="group/gallery relative overflow-hidden rounded-md border border-border-subtle bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <div
+          className={`pdp-gallery-frame relative h-[clamp(280px,78vw,420px)] w-full sm:h-[440px] lg:h-[min(500px,calc(100dvh-var(--header-height,180px)-120px))] lg:min-h-[380px] ${hasImages ? "lg:cursor-zoom-in" : ""} ${zoom ? "is-zoomed" : ""}`}
+          style={zoom ? ({ "--zoom-x": `${zoom.x}%`, "--zoom-y": `${zoom.y}%` } as CSSProperties) : undefined}
+          onPointerMove={onPointerMove}
+          onPointerLeave={() => setZoom(null)}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+        >
+          <ProductImage
+            key={safeImages[activeIndex]}
+            src={hasImages ? safeImages[activeIndex] : null}
+            alt={alt}
+            size="hero"
+            loading="eager"
+            fetchPriority="high"
+            imgClassName="pdp-gallery-img h-full w-full object-contain p-5 sm:p-8"
+          />
+        </div>
+
+        {count > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label="Previous photo"
+              className="absolute left-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border-subtle bg-background/90 text-foreground opacity-0 transition-opacity duration-200 hover:bg-background focus-visible:opacity-100 group-hover/gallery:opacity-100 sm:flex"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label="Next photo"
+              className="absolute right-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border-subtle bg-background/90 text-foreground opacity-0 transition-opacity duration-200 hover:bg-background focus-visible:opacity-100 group-hover/gallery:opacity-100 sm:flex"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-background/90 px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground ring-1 ring-border-subtle">
+              {activeIndex + 1} / {count}
+            </span>
+          </>
+        )}
+      </div>
+
+      {count > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {safeImages.map((src, i) => {
-            const tilt = (i % 3) - 1; // -1, 0, 1 for a playful polaroid stagger
             const isActive = i === activeIndex;
-            const restRotate = isActive ? 0 : tilt * 1.8;
             return (
               <button
-                key={i}
+                key={`${src}-${i}`}
                 type="button"
-                onClick={() => setActive(i)}
-                style={{
-                  ["--rest-rotate" as string]: `${restRotate}deg`,
-                }}
-                className={`group/thumb relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[10px] bg-white p-1.5 shadow-[0_1px_2px_hsl(220_15%_20%/0.08),0_6px_14px_-8px_hsl(220_15%_20%/0.18)] transition-transform duration-300 ease-out will-change-transform [transform:rotate(var(--rest-rotate))] hover:[transform:rotate(0deg)_translateY(-2px)] motion-reduce:transition-none motion-reduce:transform-none motion-reduce:hover:transform-none ${
-                  isActive
-                    ? "ring-2 ring-sage ring-offset-2 ring-offset-background"
-                    : "ring-1 ring-border-subtle hover:ring-foreground/40"
+                onClick={() => { setZoom(null); setActive(i); }}
+                aria-label={`View photo ${i + 1} of ${count}`}
+                aria-current={isActive}
+                className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-md border bg-card transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  isActive ? "border-foreground" : "border-border-subtle hover:border-foreground/40"
                 }`}
-                aria-label={`View image ${i + 1}`}
-                aria-pressed={isActive}
               >
-                <span className="block h-full w-full overflow-hidden rounded-[6px] bg-bg-warm">
-                  <ProductImage src={src} alt="" size="thumb" imgClassName="h-full w-full object-contain p-1" />
-                </span>
+                <ProductImage src={src} alt="" size="thumb" imgClassName="h-full w-full object-contain p-1.5" />
               </button>
             );
           })}
         </div>
       )}
-      <div className="group relative flex-1 overflow-hidden rounded-[18px] bg-bg-warm corner-sparkles shadow-[0_1px_2px_hsl(220_15%_20%/0.04),0_24px_50px_-26px_hsl(220_15%_20%/0.22)]">
-        {/* Sale / new chip */}
-        <span className="pointer-events-none absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.14em] text-foreground/80 shadow-[0_2px_8px_-2px_hsl(220_15%_20%/0.18)]">
-          <Sparkles className="h-3 w-3 text-sage" strokeWidth={2.25} />
-          Party-ready
-        </span>
-        {/* Image counter */}
-        {safeImages.length > 1 && (
-          <span className="pointer-events-none absolute bottom-4 right-4 z-10 rounded-full bg-foreground px-2.5 py-1 text-[11px] font-medium tabular-nums text-background">
-            {activeIndex + 1} / {safeImages.length}
-          </span>
-        )}
-        <div className="aspect-square w-full overflow-hidden bg-white p-6 sm:p-10">
-          <ProductImage
-            src={hasImages ? safeImages[activeIndex] : null}
-            alt={alt}
-            size="hero"
-            imgClassName="h-full w-full object-contain transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          />
-        </div>
-      </div>
     </div>
   );
 };

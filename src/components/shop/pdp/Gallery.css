@@ -1,0 +1,12 @@
+/* Product gallery zoom: the frame publishes the pointer position as
+   --zoom-x / --zoom-y and the photo scales from that point. */
+.pdp-gallery-frame .pdp-gallery-img {
+  transition: transform 180ms ease-out;
+  transform-origin: var(--zoom-x, 50%) var(--zoom-y, 50%);
+}
+.pdp-gallery-frame.is-zoomed .pdp-gallery-img {
+  transform: scale(1.9);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdp-gallery-frame .pdp-gallery-img { transition: none; }
+}

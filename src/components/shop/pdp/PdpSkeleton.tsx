@@ -21,7 +21,7 @@ const Bar = ({ className }: { className?: string }) => (
 export default function PdpSkeleton() {
   return (
     <div
-      className="mx-auto w-full max-w-[1450px] px-3 py-6 sm:px-4 md:px-6"
+      className="mx-auto w-full max-w-[1240px] px-4 pt-3 pb-6 sm:pt-4 md:px-6"
       aria-busy="true"
       aria-live="polite"
     >
@@ -34,15 +34,15 @@ export default function PdpSkeleton() {
         <Bar className="h-3 w-32" />
       </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-10 lg:gap-14">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,48fr)_minmax(0,52fr)] lg:gap-14">
         {/* Gallery column */}
         <div className="space-y-3">
-          <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-foreground/[0.05]">
+          <div className="relative h-[clamp(280px,78vw,420px)] w-full overflow-hidden rounded-md bg-foreground/[0.05] sm:h-[440px] lg:h-[min(500px,calc(100dvh-var(--header-height,180px)-120px))] lg:min-h-[380px]">
             <div className="absolute inset-0 animate-pulse bg-foreground/[0.02]" />
           </div>
-          <div className="grid grid-cols-5 gap-2">
+          <div className="flex gap-2">
             {Array.from({ length: 5 }).map((_, i) => (
-              <Bar key={i} className="aspect-square rounded-xl" />
+              <Bar key={i} className="h-16 w-16 rounded-md" />
             ))}
           </div>
         </div>

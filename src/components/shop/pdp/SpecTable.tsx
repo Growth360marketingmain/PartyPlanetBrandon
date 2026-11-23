@@ -74,29 +74,25 @@ export const SpecTable = ({ product }: { product: Product }) => {
       : "10 days, free",
   );
 
+  if (rows.length === 0) {
+    return (
+      <p className="text-[15px] text-muted-foreground">
+        No additional specifications listed for this product.
+      </p>
+    );
+  }
   return (
-    <div>
-      <h4 className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-foreground/70">
-        Specifications
-      </h4>
-      {rows.length === 0 ? (
-        <p className="mt-3 text-[13.5px] text-foreground/70">
-          No additional specifications listed for this product.
-        </p>
-      ) : (
-        <dl className="mt-3 overflow-hidden rounded-2xl border border-border-subtle bg-card/60 divide-y divide-border-subtle">
-          {rows.map(([label, value]) => (
-            <div
-              key={label}
-              className="grid grid-cols-[140px_1fr] items-start gap-3 px-4 py-3 text-[13.5px]"
-            >
-              <dt className="text-foreground/70">{label}</dt>
-              <dd className="font-medium text-foreground/90">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-    </div>
+    <dl className="divide-y divide-border-subtle border-y border-border-subtle">
+      {rows.map(([label, value]) => (
+        <div
+          key={label}
+          className="grid grid-cols-[minmax(110px,34%)_1fr] items-start gap-4 py-2.5 text-[14px] sm:text-[15px]"
+        >
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd className="text-foreground">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 };
 

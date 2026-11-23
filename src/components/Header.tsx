@@ -240,7 +240,7 @@ const Header = () => {
           lg:block
         "
       >
-        <div className="mx-auto flex h-10 w-full max-w-[1450px] items-center justify-between px-6 md:px-8">
+        <div className="mx-auto flex h-8 w-full max-w-[1450px] items-center justify-between px-6 md:px-8">
           <div className="flex items-center gap-4 text-xs font-semibold text-foreground/60">
             <span className="inline-flex items-center gap-1.5">
               <span className="grid h-5 w-5 place-items-center rounded-full bg-white shadow-sm ring-1 ring-black/[0.04]">
@@ -264,8 +264,8 @@ const Header = () => {
                 key={label}
                 href={href}
                 className="
-                  inline-flex items-center gap-1.5 rounded-full px-3 py-1.5
-                  text-xs font-bold text-foreground/70
+                  inline-flex items-center gap-1.5 rounded-full px-3 py-1
+                  text-xs font-semibold text-foreground/70
                   transition-all duration-200
                   hover:bg-white hover:text-foreground hover:shadow-sm
                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
@@ -282,7 +282,7 @@ const Header = () => {
 
       {/* Main header */}
       <div className="relative bg-white">
-        <div className="mx-auto w-full max-w-[1450px] px-4 py-3 sm:px-5 md:px-6 md:py-4 lg:py-5">
+        <div className="mx-auto w-full max-w-[1450px] px-4 py-2 sm:px-5 md:px-6 md:py-2.5 lg:py-2">
           <div className="flex items-center justify-between gap-3 sm:gap-4 lg:gap-8">
             <a
               href="/"
@@ -292,7 +292,7 @@ const Header = () => {
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
               "
             >
-              <BrandLogo size="default" asLink={false} />
+              <BrandLogo size="header" asLink={false} />
             </a>
 
             {/* Desktop search */}
@@ -378,7 +378,7 @@ const Header = () => {
           </div>
 
           {/* Mobile search */}
-          <div className="mt-3 md:hidden">
+          <div className="mt-2 md:hidden">
             <div
               className="
                 rounded-full border border-black/[0.06] bg-white
@@ -402,7 +402,7 @@ const Header = () => {
 
       {/* Desktop shop navigation — single full-width bar, no inner pill */}
       <div className="relative z-40 hidden overflow-visible pp-shop-nav-shell lg:block">
-        <div className="w-full px-4 py-2 md:px-6">
+        <div className="w-full px-4 md:px-6">
           <GroupedShopNavBar />
         </div>
       </div>

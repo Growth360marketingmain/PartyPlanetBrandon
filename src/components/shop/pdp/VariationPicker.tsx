@@ -79,8 +79,8 @@ export const VariationPicker = ({
         const meta = availability[attr.name] ?? new Map();
         return (
           <div key={attr.name}>
-            <p className="mb-2 text-[13px] font-semibold text-foreground">
-              {attr.name}: <span className="font-normal text-foreground/70">{selected ?? "Select"}</span>
+            <p className="mb-3 text-[14px] font-medium text-foreground">
+              {attr.name}: <span className="font-normal text-muted-foreground">{selected ?? "Select"}</span>
             </p>
             <div className="flex flex-wrap gap-2">
               {attr.options.map((option) => {
@@ -109,33 +109,17 @@ export const VariationPicker = ({
                     title={tooltip}
                     aria-label={tooltip}
                     className={[
-                      "relative inline-flex min-w-[48px] items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-[13px] font-medium transition-all",
+                      "relative inline-flex min-h-[42px] min-w-[48px] items-center justify-center gap-1.5 rounded-md border px-3.5 py-2 text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       active
                         ? "border-foreground bg-foreground text-background"
                         : reachable && !oos
-                          ? "border-header-border bg-white text-foreground hover:border-foreground/40"
-                          : "cursor-not-allowed border-header-border/50 bg-muted/30 text-foreground/35 line-through",
+                          ? "border-border-subtle bg-background text-foreground hover:border-foreground"
+                          : "cursor-not-allowed border-border-subtle bg-muted/40 text-muted-foreground",
                     ].join(" ")}
                   >
-                    <span>{option}</span>
-                    {reachable && !oos && stock != null && stock > 0 && (
-                      <span
-                        className={[
-                          "rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums",
-                          active
-                            ? "bg-background/15 text-background"
-                            : isLow
-                              ? "bg-destructive/10 text-destructive"
-                              : "bg-foreground/8 text-foreground/65",
-                        ].join(" ")}
-                      >
-                        {isLow ? `Only ${stock} left` : `${stock} left`}
-                      </span>
-                    )}
+                    <span className={oos || !reachable ? "line-through" : ""}>{option}</span>
                     {oos && (
-                      <span className="rounded-full bg-foreground/8 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-foreground/70">
-                        Sold out
-                      </span>
+                      <span className="text-[11px] text-muted-foreground">Sold out</span>
                     )}
                   </button>
                 );
@@ -146,14 +130,7 @@ export const VariationPicker = ({
               if (!m) return null;
               if (!m.reachable) {
                 return (
-                  <p className="mt-2 text-[11.5px] font-medium text-destructive">Out of stock</p>
-                );
-              }
-              if (m.stock != null && m.stock > 0 && m.stock <= 5) {
-                return (
-                  <p className="mt-2 text-[11.5px] font-semibold text-destructive">
-                    Only {m.stock} left!
-                  </p>
+                  <p className="mt-2 text-[13px] text-destructive">Out of stock</p>
                 );
               }
               return null;
