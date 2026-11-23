@@ -1,12 +1,12 @@
 import "./GroupedShopNavBar.css";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, ClipboardList, type LucideIcon } from "lucide-react";
 
 import { ProductImage } from "@/components/shop/ProductImage";
 import { colorSwatchBackground, isLightSwatch } from "@/components/nav/icons/colorSwatch";
 import { useNavMenu } from "@/lib/nav/useNavMenu";
-import type { NavDepartment } from "@/config/nav-menu";
+import { NAV_BAR_LINKS, type NavDepartment } from "@/config/nav-menu";
 
 /**
  * Desktop shop navigation with a full-width mega menu.
@@ -20,6 +20,12 @@ import type { NavDepartment } from "@/config/nav-menu";
  * - Keyboard: chevron Enter/Space/ArrowDown opens and focuses the first link,
  *   Arrow Left/Right moves between departments, Escape closes and returns focus.
  */
+
+/** Small icon per bar button; the bar links are static pages, not categories. */
+const BAR_LINK_ICONS: Record<string, LucideIcon> = {
+  "/balloon-book": BookOpen,
+  "/balloon-menu": ClipboardList,
+};
 
 const OPEN_DELAY = 110;
 const CLOSE_DELAY = 220;
@@ -238,6 +244,21 @@ export const GroupedShopNavBar = () => {
               >
                 <ChevronDown aria-hidden="true" strokeWidth={1.75} />
               </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* Balloon Book / Balloon Menu: plain buttons in the bar, not menu items. */}
+      <ul className="pp-nav-bar-links flex shrink-0 items-center" role="list">
+        {NAV_BAR_LINKS.map((link) => {
+          const Icon = BAR_LINK_ICONS[link.href] ?? ArrowRight;
+          return (
+            <li key={link.href}>
+              <Link to={link.href} className="pp-nav-bar-link" onClick={closeNow}>
+                <Icon aria-hidden="true" strokeWidth={1.75} />
+                {link.label}
+              </Link>
             </li>
           );
         })}

@@ -107,8 +107,6 @@ export const NAV_DEPARTMENTS: NavDepartmentDef[] = [
           links: [
             page("Balloon Delivery", "/balloon-delivery-tampa"),
             page("Helium Filling", "/helium-balloon-filling-brandon"),
-            page("Balloon Menu", "/balloon-menu"),
-            page("Balloon Book", "/balloon-book"),
             page("Balloon Color Chart", "/color-chart"),
           ],
         },
@@ -513,6 +511,16 @@ export function resolveNavMenu(
     };
   });
 }
+
+/**
+ * Buttons that live in the main menu bar itself, right after the departments.
+ * These are storefront pages rather than categories, so they never depend on
+ * the live category tree and always show.
+ */
+export const NAV_BAR_LINKS: NavLink[] = [
+  { label: "Balloon Book", href: "/balloon-book" },
+  { label: "Balloon Menu", href: "/balloon-menu" },
+];
 
 /** Static site pages the menus link to (also used by the mobile quick links). */
 export const NAV_SERVICE_LINKS: NavLink[] = [

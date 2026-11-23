@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  NAV_BAR_LINKS,
   NAV_DEPARTMENTS,
   NAV_SERVICE_LINKS,
   currentSeason,
@@ -82,10 +83,18 @@ describe("shop navigation menu", () => {
     );
   });
 
+  it("keeps Balloon Book and Balloon Menu as buttons in the menu bar", () => {
+    expect(NAV_BAR_LINKS.map((l) => l.href)).toEqual(["/balloon-book", "/balloon-menu"]);
+    // They live in the bar, so the Balloons menu must not list them again.
+    expect(allHrefs("balloons")).not.toContain("/balloon-book");
+    expect(allHrefs("balloons")).not.toContain("/balloon-menu");
+  });
+
   it("only links to pages that exist on the site", () => {
     const app = readFileSync("src/App.tsx", "utf8");
     const pages = [
       ...NAV_SERVICE_LINKS.map((l) => l.href),
+      ...NAV_BAR_LINKS.map((l) => l.href),
       ...NAV_DEPARTMENTS.flatMap((d) => d.columns.flat().flatMap((g) => g.links))
         .filter((l) => l.href)
         .map((l) => l.href as string),

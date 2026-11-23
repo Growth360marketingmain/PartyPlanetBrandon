@@ -12,7 +12,7 @@
 
 - Product pages use one calm, consistent purchase stack (contained Gallery, PdpAddToCartButton, PdpStickyBar, ProductInfoAccordion, key-facts from real catalog fields only) in src/components/shop/pdp; seasonal Add to Cart styling stays on product cards, so thousands of different products read as one premium catalog.
 - Woo webhooks ingest the delivered payload directly and defer variation/category reconciliation to background work, so store edits reach the storefront in well under a second.
-- Shop menus (desktop mega menu + phone menu) come from src/config/nav-menu.ts via useNavMenu, resolved against the live Woo tree so links use real /shop paths and empty categories are hidden; styling lives in GroupedShopNavBar.css scoped tokens.
+- Shop menus (desktop mega menu + phone menu) come from src/config/nav-menu.ts via useNavMenu, resolved against the live Woo tree so links use real /shop paths and empty categories are hidden; Balloon Book and Balloon Menu stay as bar buttons (NAV_BAR_LINKS), not menu items; styling lives in GroupedShopNavBar.css scoped tokens.
 - Header.tsx is a plain three-row header (primary-token utility bar, logo + flat search + icon actions, borderless shop nav) without pills or shadows; laptop-width nav fitting lives in GroupedShopNavBar.css media queries so all menus stay on one row.
 - Normalize saved bouquet rules and all locked bouquet factories to local fulfillment modes; shared normalization prevents stale per-product settings from hiding bouquet delivery or allowing shipping.
 - Delivery ZIP checks validate input only; shared delivery rules and full-address driving quotes determine eligibility and prices, never ZIP prefixes or placeholder fees.
