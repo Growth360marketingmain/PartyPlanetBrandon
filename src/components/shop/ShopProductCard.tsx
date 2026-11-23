@@ -1,6 +1,7 @@
-import { fulfillmentBadge } from "@/lib/fulfillment-badge";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Heart, Phone, ShoppingBag } from "lucide-react";
+import { Check, Heart, Phone, Plus } from "lucide-react";
+import { fulfillmentBadge } from "@/lib/fulfillment-badge";
 import type { Product } from "@/lib/woo";
 import { useCart, isMylarBalloon } from "@/lib/woo";
 import { useProductHoverPrefetch } from "@/hooks/useProductHoverPrefetch";
@@ -17,14 +18,19 @@ type Props = {
 };
 
 const money = (n: number) => `$${n.toFixed(2)}`;
+const EASE = "ease-[cubic-bezier(0.22,0.61,0.36,1)]";
 
 /**
- * Clean catalog tile: contained photo on a soft panel, small brand/category
- * line with a save heart, name, price and a quiet quick-add icon. Items that
- * need a choice (sizes, inflation, bouquet design) open the product page.
+ * The one product tile used everywhere products are listed (shop, search,
+ * homepage rows, "You may also like"). Contained photo on a soft panel, quiet
+ * text, and a single small quick-add. Items that need a choice (sizes,
+ * inflation, bouquet design) open the product page instead.
  */
 export const ShopProductCard = ({ product, variant = "grid", priority }: Props) => {
   const { addItem } = useCart();
+  const [added, setAdded] = useState(false);
+  const addedTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(addedTimer.current), []);
 
   const effectivePrice = product.salePrice ?? product.price;
   const onSale = product.salePrice != null && product.salePrice < product.price;
@@ -72,10 +78,18 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
       category: product.category,
       categorySlugs: product.categorySlugs,
     });
+    setAdded(true);
+    window.clearTimeout(addedTimer.current);
+    addedTimer.current = window.setTimeout(() => setAdded(false), 1600);
   };
 
-  const iconBtn =
-    "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-background text-foreground transition-colors hover:border-foreground hover:bg-foreground hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  const iconBtn = cn(
+    "relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none",
+    EASE,
+    added
+      ? "border-foreground bg-foreground text-background"
+      : "border-border-subtle bg-background text-foreground hover:border-foreground hover:bg-foreground hover:text-background",
+  );
 
   const QuickAction = isSoldOut || requiresChoice ? null : callToOrder ? (
     <a href={CALL_TO_ORDER_PHONE_TEL} onClick={(e) => e.stopPropagation()} aria-label={`Call to order ${product.name}`} className={iconBtn}>
@@ -83,11 +97,12 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
     </a>
   ) : (
     <button type="button" onClick={handleAdd} aria-label={`Add ${product.name} to cart`} className={iconBtn}>
-      <ShoppingBag className="h-4 w-4" strokeWidth={1.75} />
+      {added ? <Check className="h-4 w-4" strokeWidth={2} /> : <Plus className="h-4 w-4" strokeWidth={1.75} />}
+      <span className="sr-only" aria-live="polite">{added ? "Added to cart" : ""}</span>
     </button>
   );
 
-  const Heart_ = (
+  const SaveButton = (
     <button
       type="button"
       aria-label={wished ? "Remove from saved items" : "Save for later"}
@@ -97,8 +112,11 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
         toggleWished();
       }}
       className={cn(
-        "-m-1.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-badge-red",
-        wished && "text-badge-red",
+        "absolute right-2.5 top-2.5 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-foreground/70 shadow-sm backdrop-blur-sm transition-all duration-300 hover:text-badge-red focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-90",
+        EASE,
+        wished
+          ? "text-badge-red opacity-100"
+          : "opacity-100 md:opacity-0 md:group-hover:opacity-100 [@media(hover:none)]:opacity-100",
       )}
     >
       <Heart className={cn("h-4 w-4", wished && "fill-current")} strokeWidth={1.75} />
@@ -107,7 +125,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
 
   const Price = (
     <p className="flex items-baseline gap-1.5 tabular-nums">
-      <span className={cn("text-[15px] font-semibold", onSale ? "text-badge-red" : "text-foreground")}>
+      <span className={cn("text-[15px] font-semibold tracking-[-0.01em]", onSale ? "text-badge-red" : "text-foreground")}>
         {money(effectivePrice)}
       </span>
       {onSale && <span className="text-[12.5px] text-muted-foreground line-through">{money(product.price)}</span>}
@@ -118,11 +136,21 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
     <span className="text-[12px] text-muted-foreground">Sold out</span>
   ) : lowStock ? (
     <span className="text-[12px] font-medium text-badge-red">
-      {stockQty === 1 ? "Only 1 left" : `${stockQty} left`}
+      {stockQty === 1 ? "Only 1 left" : `Only ${stockQty} left`}
     </span>
   ) : requiresChoice ? (
     <span className="text-[12px] text-muted-foreground">
       {needsCustomization ? "Customize" : isMylar ? "Choose inflation" : hasMultipleSizes ? `${product.sizes!.length} sizes` : "Options"}
+    </span>
+  ) : null;
+
+  const Badge = isSoldOut ? (
+    <span className="absolute left-2.5 top-2.5 rounded-full bg-background/90 px-2 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur-sm">
+      Sold out
+    </span>
+  ) : onSale ? (
+    <span className="absolute left-2.5 top-2.5 rounded-full bg-badge-red px-2 py-0.5 text-[11px] font-semibold text-background">
+      Sale
     </span>
   ) : null;
 
@@ -137,26 +165,32 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
       sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 26vw, (min-width: 640px) 32vw, 48vw"
       className="absolute inset-0"
       imgClassName={cn(
-        "absolute inset-0 h-full w-full object-contain p-[9%] mix-blend-multiply transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none",
-        isSoldOut && "opacity-60",
+        "absolute inset-0 h-full w-full object-contain p-[10%] mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+        EASE,
+        isSoldOut && "opacity-50",
       )}
     />
   );
 
+  const panel = "relative block overflow-hidden rounded-xl bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+
   // ---------- LIST ----------
   if (variant === "list") {
     return (
-      <div className="group flex gap-4 border-b border-border-subtle pb-4 sm:gap-6" {...warm}>
-        <Link to={pdpHref} className="relative block aspect-square w-28 shrink-0 overflow-hidden rounded-lg bg-secondary sm:w-40">
-          {Photo}
-        </Link>
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5 py-1">
-          <div className="flex items-center justify-between gap-2">
-            <p className="truncate text-[12px] text-muted-foreground">{eyebrow}</p>
-            {Heart_}
-          </div>
+      <div className="group flex gap-4 border-b border-border-subtle pb-5 sm:gap-6" {...warm}>
+        <div className="relative w-28 shrink-0 sm:w-40">
+          <Link to={pdpHref} className={cn(panel, "aspect-square w-full")} aria-label={product.name}>
+            {Photo}
+            {Badge}
+          </Link>
+          {SaveButton}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-1 py-1">
+          {eyebrow && <p className="truncate text-[12px] text-muted-foreground">{eyebrow}</p>}
           <Link to={pdpHref}>
-            <h3 className="line-clamp-2 text-[15px] font-medium leading-snug text-foreground sm:text-[16px]">{product.name}</h3>
+            <h3 className="line-clamp-2 text-[15px] font-medium leading-snug text-foreground decoration-foreground/30 underline-offset-4 hover:underline sm:text-[16px]">
+              {product.name}
+            </h3>
           </Link>
           <p className="line-clamp-2 hidden text-[13px] text-muted-foreground md:block">{product.shortDescription || ""}</p>
           <p className="text-[12px] text-muted-foreground">{fulfillmentBadge(product)}</p>
@@ -174,29 +208,20 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
 
   // ---------- GRID ----------
   return (
-    <div className="group flex h-full flex-col" {...warm}>
-      <Link
-        to={pdpHref}
-        className="relative block aspect-[4/5] w-full overflow-hidden rounded-lg bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
+    <div className="group relative flex h-full flex-col" {...warm}>
+      <Link to={pdpHref} className={cn(panel, "aspect-[4/5] w-full")} aria-label={product.name} tabIndex={-1}>
         {Photo}
-        {onSale && !isSoldOut && (
-          <span className="absolute left-2.5 top-2.5 rounded-[4px] bg-badge-red px-1.5 py-0.5 text-[10.5px] font-semibold text-background">
-            Sale
-          </span>
-        )}
+        {Badge}
       </Link>
-      <div className="flex flex-1 flex-col pt-3">
-        <div className="flex min-h-[20px] items-center justify-between gap-2">
-          <p className="truncate text-[12px] text-muted-foreground">{eyebrow}</p>
-          {Heart_}
-        </div>
-        <Link to={pdpHref} className="mt-0.5">
-          <h3 className="line-clamp-2 text-[14.5px] font-medium leading-snug text-foreground sm:text-[15px]">
+      {SaveButton}
+      <div className="flex flex-1 flex-col pt-3.5">
+        {eyebrow && <p className="truncate text-[12px] leading-5 text-muted-foreground">{eyebrow}</p>}
+        <Link to={pdpHref} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
+          <h3 className="line-clamp-2 text-[14.5px] font-medium leading-snug text-foreground decoration-foreground/30 underline-offset-4 group-hover:underline sm:text-[15px]">
             {product.name}
           </h3>
         </Link>
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+        <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
           <div className="min-w-0">
             {Price}
             <div className="min-h-[18px]">{Status}</div>
@@ -207,5 +232,15 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
     </div>
   );
 };
+
+/** Matching placeholder so rows don't jump while products load. */
+export const ShopProductCardSkeleton = () => (
+  <div className="flex flex-col" aria-hidden>
+    <div className="aspect-[4/5] w-full animate-pulse rounded-xl bg-secondary" />
+    <div className="mt-3.5 h-3 w-1/3 animate-pulse rounded bg-secondary" />
+    <div className="mt-2 h-4 w-4/5 animate-pulse rounded bg-secondary" />
+    <div className="mt-3 h-4 w-1/4 animate-pulse rounded bg-secondary" />
+  </div>
+);
 
 export default ShopProductCard;

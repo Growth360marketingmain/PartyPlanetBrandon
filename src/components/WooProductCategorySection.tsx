@@ -1,8 +1,7 @@
 import { useMemo } from "react";
-import ProductCategorySection, {
-  type CategoryProduct,
-} from "@/components/ProductCategorySection";
-import { useDbProducts } from "@/lib/woo/useDbProducts";
+import ProductCategorySection, { ProductRowSkeleton } from "@/components/ProductCategorySection";
+import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
+import type { Product } from "@/lib/woo";
 import { EDITORIAL_TO_WOO, type EditorialSlug } from "@/config/categoryRouting";
 
 type Props = {
@@ -72,7 +71,7 @@ const WooProductCategorySection = ({
     perPage: needsBackup ? Math.max(perPage, 60) : 1,
   });
 
-  const items: CategoryProduct[] = useMemo(() => {
+  const items: Product[] = useMemo(() => {
     const seen = new Set<string>();
     const pool = [...products, ...(needsBackup ? backupProducts : [])].filter((p) => {
       if (!p.main_image_url || seen.has(p.slug)) return false;
@@ -93,47 +92,11 @@ const WooProductCategorySection = ({
         ? preferred
         : [...preferred, ...ordered.filter((p) => !matchesName(p.name))];
 
-    return filled.slice(0, target).map((p) => {
-      const sale = p.sale_price && Number(p.sale_price) > 0 ? Number(p.sale_price) : null;
-      const reg = Number(p.regular_price ?? 0) || Number(p.price ?? 0) || 0;
-      const display = sale ?? reg;
-      return {
-        name: p.name,
-        image: p.main_image_url ?? "",
-        priceRange: display ? `$${display.toFixed(2)}` : "",
-        href: `/product/${p.slug}`,
-      };
-    });
+    return filled.slice(0, target).map((p) => dbRowToProduct(p));
   }, [products, backupProducts, needsBackup, shuffle, target, nameIncludes]);
 
 
-  if (loading && items.length === 0) {
-    return (
-      <section
-        aria-label={`${title} loading`}
-        className="w-full bg-background"
-      >
-        <div className="mx-auto w-full max-w-[1450px] px-3 py-7 sm:px-4 sm:py-9 md:px-6 md:py-11">
-          <div className="mb-5 h-8 w-48 animate-pulse rounded bg-foreground/5" />
-          <div className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="flex h-full flex-col overflow-hidden rounded-2xl border border-foreground/10 bg-card"
-              >
-                <div className="aspect-square w-full animate-pulse bg-foreground/5" />
-                <div className="space-y-2 p-4">
-                  <div className="h-4 w-3/4 animate-pulse rounded bg-foreground/5" />
-                  <div className="h-4 w-1/3 animate-pulse rounded bg-foreground/5" />
-                  <div className="mt-2 h-11 w-full animate-pulse rounded-full bg-foreground/5" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    );
-  }
+  if (loading && items.length === 0) return <ProductRowSkeleton count={target > 4 ? 4 : target} />;
 
   if (error || items.length === 0) return null;
 

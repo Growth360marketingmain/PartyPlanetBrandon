@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useDbProducts, dbRowToProduct, type Product } from "@/lib/woo";
-import { proxifyImageUrl, imageFallbackUrl } from "@/lib/image-proxy";
+import ShopProductCard from "@/components/shop/ShopProductCard";
 
 const STOP = new Set([
   "the","a","an","and","or","with","for","of","in","on","to","by",
@@ -107,43 +107,10 @@ export const SimilarProducts = ({ product, count = 4 }: Props) => {
           <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 sm:gap-x-5">
-        {items.map((p) => {
-          const sale = p.salePrice;
-          return (
-            <Link key={p.id} to={`/product/${p.slug}`} className="group flex flex-col focus-visible:outline-none">
-              <div className="relative aspect-square w-full overflow-hidden rounded-md border border-border-subtle bg-card transition-colors group-hover:border-foreground/30 group-focus-visible:ring-2 group-focus-visible:ring-ring">
-                <img
-                  src={proxifyImageUrl(p.images[0])}
-                  alt={p.name}
-                  loading="lazy"
-                  decoding="async"
-                  sizes="(min-width: 1024px) 280px, (min-width: 640px) 24vw, 45vw"
-                  onError={(e) => {
-                    const fallback = imageFallbackUrl(p.images[0]);
-                    if (fallback && e.currentTarget.src !== fallback) {
-                      e.currentTarget.src = fallback;
-                    }
-                  }}
-                  className="absolute inset-0 h-full w-full object-contain p-4"
-                />
-              </div>
-              <h3 className="mt-3 line-clamp-2 text-[14px] leading-snug text-foreground group-hover:underline group-hover:decoration-foreground/30 group-hover:underline-offset-4">
-                {p.name}
-              </h3>
-              <div className="mt-1 flex items-baseline gap-1.5 text-[14px] tabular-nums">
-                {sale ? (
-                  <>
-                    <span className="font-medium text-foreground">${sale.toFixed(2)}</span>
-                    <span className="text-muted-foreground line-through">${p.price.toFixed(2)}</span>
-                  </>
-                ) : (
-                  <span className="font-medium text-foreground">${p.price.toFixed(2)}</span>
-                )}
-              </div>
-            </Link>
-          );
-        })}
+      <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-4 sm:gap-x-5">
+        {items.map((p) => (
+          <ShopProductCard key={p.id} product={p} />
+        ))}
       </div>
     </section>
   );
