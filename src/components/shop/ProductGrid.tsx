@@ -1,8 +1,6 @@
 import type { Product } from "@/lib/woo";
 import { cn } from "@/lib/utils";
-import ProductCard from "./ProductCard";
-import MobileProductCard from "@/components/mobile/MobileProductCard";
-import { useIsMobile } from "@/hooks/use-mobile";
+import ShopProductCard from "./ShopProductCard";
 import EmptyState from "./EmptyState";
 
 interface ProductGridProps {
@@ -17,13 +15,12 @@ interface ProductGridProps {
 }
 
 const SkeletonCard = () => (
-  <div className="flex flex-col overflow-hidden rounded-[14px] bg-card ring-1 ring-header-border/80 shadow-soft">
-    <div className="aspect-square w-full animate-pulse bg-sage-soft/50" />
-    <div className="flex flex-col gap-2 p-4">
-      <div className="h-3 w-1/3 animate-pulse rounded bg-sage-soft/70" />
-      <div className="h-4 w-4/5 animate-pulse rounded bg-sage-soft/70" />
-      <div className="h-4 w-2/3 animate-pulse rounded bg-sage-soft/70" />
-      <div className="mt-2 h-10 w-full animate-pulse rounded-full bg-sage-soft/60" />
+  <div className="flex flex-col">
+    <div className="aspect-[4/5] w-full animate-pulse rounded-lg bg-secondary" />
+    <div className="flex flex-col gap-2 pt-3">
+      <div className="h-3 w-1/3 animate-pulse rounded bg-secondary" />
+      <div className="h-4 w-4/5 animate-pulse rounded bg-secondary" />
+      <div className="h-4 w-1/4 animate-pulse rounded bg-secondary" />
     </div>
   </div>
 );
@@ -47,12 +44,9 @@ export const ProductGrid = ({
   className,
 }: ProductGridProps) => {
   const gridClass = gridClassByColumns[columns];
-  const isMobile = useIsMobile();
-
-  // Realtime stock subscriptions on grids fan out to every visitor and drive
-  // Cloud Realtime credit usage. Grids show cached stock; live subscriptions
-  // are limited to PDPs where accuracy matters most.
-  const live: Record<number, { stockQuantity: number | null; stockStatus: string | null }> = {};
+  void showCategory;
+  // Grids show cached stock; live stock subscriptions are limited to PDPs
+  // (realtime on grids fans out to every visitor and drives credit usage).
 
   if (isLoading) {
     const count = columns === 2 ? 4 : columns === 3 ? 6 : 8;
@@ -78,27 +72,9 @@ export const ProductGrid = ({
 
   return (
     <div className={cn(GRID_CLASS, gridClass, className)}>
-      {products.map((p, i) =>
-        isMobile ? (
-          <MobileProductCard
-            key={p.id}
-            product={p}
-            priority={i < 4}
-            liveStockQuantity={live[Number(p.id)]?.stockQuantity}
-            liveStockStatus={live[Number(p.id)]?.stockStatus}
-          />
-        ) : (
-          <ProductCard
-            key={p.id}
-            product={p}
-            showCategory={showCategory}
-            priority={i < 4}
-            index={i}
-            liveStockQuantity={live[Number(p.id)]?.stockQuantity}
-            liveStockStatus={live[Number(p.id)]?.stockStatus}
-          />
-        ),
-      )}
+      {products.map((p, i) => (
+        <ShopProductCard key={p.id} product={p} priority={i < 4} />
+      ))}
     </div>
   );
 };

@@ -47,12 +47,12 @@ export const FilterDrawer = ({
         <Button
           type="button"
           aria-label={activeCount > 0 ? `Open filters, ${activeCount} applied` : "Open product filters"}
-          className="relative h-11 shrink-0 gap-2 whitespace-nowrap rounded-lg bg-foreground px-4 text-[13.5px] font-bold tracking-tight text-background shadow-none hover:bg-foreground/90 lg:hidden"
+          className="relative h-10 flex-1 shrink-0 justify-start gap-2 whitespace-nowrap rounded-md border border-border-subtle bg-background px-3 text-[13.5px] font-normal text-foreground shadow-none hover:bg-secondary lg:hidden"
         >
           <SlidersHorizontal className="h-4 w-4" />
           Filters
           {activeCount > 0 && (
-            <span className="inline-flex h-[19px] min-w-[19px] items-center justify-center rounded-[4px] bg-background px-1 text-[11px] font-bold text-foreground">
+            <span className="inline-flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-foreground px-1 text-[11px] font-medium text-background">
               {activeCount}
             </span>
           )}
@@ -69,7 +69,7 @@ export const FilterDrawer = ({
 
         {/* Header — the built-in × close button is rendered by SheetContent */}
         <header className="flex flex-none items-center justify-between gap-3 px-5 pb-3 pt-2.5 pr-12">
-          <SheetTitle className="font-display text-[17px] font-bold uppercase tracking-[0.08em] text-foreground">
+          <SheetTitle className="text-[17px] font-medium text-foreground">
             Filters
             {activeCount > 0 && (
               <span className="ml-2 inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-[4px] bg-foreground px-1.5 text-[11px] font-bold text-background">

@@ -1,7 +1,6 @@
-import { FulfillmentStrip } from "@/components/shop/FulfillmentStrip";
 import { Button } from "@/components/ui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Navigate, useLocation, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
@@ -473,55 +472,56 @@ const Shop = () => {
       <Header />
       {activePath.some((s) => /latex/i.test(s)) && <HeliumNotIncludedBanner />}
       <main>
-        {/* Header: title + breadcrumb + top category grid */}
-        <section className="w-full border-b border-foreground/10 bg-background">
-          <div className="mx-auto w-full max-w-[1450px] px-4 pt-4 pb-6 md:px-6 md:pt-8 md:pb-8">
+        {/* Header: breadcrumb + title + subcategories */}
+        <section className="w-full bg-background">
+          <div className="mx-auto w-full max-w-[1400px] px-4 pt-4 md:px-6 md:pt-6">
             <MobileDepartmentChips />
             <Breadcrumbs items={breadcrumbs} />
-            <FulfillmentStrip className="!px-0 my-4" />
-            <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h1 className="font-display text-[28px] font-semibold leading-[1.05] tracking-tight text-foreground sm:text-[36px] md:text-[44px]">
-                  {title}
-                </h1>
-                {intro ? (
-                  <p className="mt-1.5 max-w-2xl text-[13px] leading-snug text-foreground/70 sm:text-[14px] line-clamp-2">
-                    {intro}
-                  </p>
-                ) : null}
-              </div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground/50 tabular-nums">
+            <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.01em] text-foreground sm:text-[28px]">
+                {title}
+              </h1>
+              <p className="text-[14px] text-muted-foreground tabular-nums">
                 {loading || listError ? (
-                  <span className="inline-block h-2.5 w-20 animate-pulse rounded bg-foreground/10 align-middle" />
+                  <span className="inline-block h-3 w-20 animate-pulse rounded bg-secondary align-middle" />
                 ) : (
-                  <>{total.toLocaleString()} products</>
+                  <>{total.toLocaleString()} {total === 1 ? "result" : "results"}</>
                 )}
               </p>
             </div>
+            {intro ? (
+              <p className="mt-1.5 max-w-2xl text-[14px] leading-snug text-muted-foreground line-clamp-2">{intro}</p>
+            ) : null}
             {isCostumeCategory && (
-              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border-subtle bg-card/70 px-4 py-3">
-                <p className="text-[13px] leading-snug text-foreground/70">
-                  Costume sizing runs different from everyday clothing — check the measurements before you pick a size.
-                </p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 text-[13px] text-muted-foreground">
+                <span>Costume sizes run different from everyday clothing.</span>
                 <CostumeSizeGuide defaultGroup={costumeSizeGroup} />
               </div>
             )}
             {isRoot ? (
-              <div className="mt-6 md:mt-8">
+              <div className="mt-6">
                 <TopCategoryGrid />
               </div>
             ) : subcategoryItems.length > 0 ? (
-              <div className="mt-5 md:mt-6 border-t border-foreground/10 pt-5 md:pt-6">
-                <TopCategoryGrid items={subcategoryItems} />
-              </div>
+              <nav aria-label="Subcategories" className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
+                {subcategoryItems.map((c) => (
+                  <Link
+                    key={c.id}
+                    to={c.href}
+                    className="inline-flex h-9 shrink-0 items-center rounded-full border border-border-subtle bg-background px-4 text-[13px] text-foreground transition-colors hover:border-foreground"
+                  >
+                    {c.name}
+                  </Link>
+                ))}
+              </nav>
             ) : null}
           </div>
         </section>
 
         {/* Body: filters + product list */}
         <section className="w-full bg-background">
-          <div className="mx-auto w-full max-w-[1450px] px-3 pb-14 pt-6 sm:px-4 md:px-6 md:pb-20 md:pt-8">
-            <div className="grid gap-6 lg:grid-cols-[280px_1fr] lg:gap-8">
+          <div className="mx-auto w-full max-w-[1400px] px-4 pb-14 pt-3 md:px-6 md:pb-20 md:pt-4">
+            <div className="grid gap-6 lg:grid-cols-[264px_1fr] lg:gap-10">
               <ShopSidebar
                 filters={filters}
                 setFilters={setFilters}
@@ -578,7 +578,7 @@ const Shop = () => {
                   <div
                     className={
                       view === "grid"
-                        ? "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4"
+                        ? "grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-9 xl:grid-cols-4"
                         : "flex flex-col gap-4"
                     }
                   >
@@ -587,14 +587,14 @@ const Shop = () => {
                         key={i}
                         className={
                           view === "grid"
-                            ? "aspect-[3/4] animate-pulse rounded-2xl bg-foreground/5"
-                            : "h-40 animate-pulse rounded-2xl bg-foreground/5"
+                            ? "aspect-[4/5] animate-pulse rounded-lg bg-secondary"
+                            : "h-40 animate-pulse rounded-lg bg-secondary"
                         }
                       />
                     ))}
                   </div>
                 ) : products.length === 0 && listError ? (
-                  <div role="alert" className="rounded-2xl border border-border bg-card p-8 text-center">
+                  <div role="alert" className="rounded-lg border border-border-subtle bg-card p-8 text-center">
                     <p className="font-semibold text-foreground">We couldn't load products right now.</p>
                     <p className="mt-1 text-sm text-muted-foreground">Please check your connection and try again.</p>
                     <Button className="mt-4" onClick={reloadList}>Try again</Button>
@@ -607,7 +607,7 @@ const Shop = () => {
                     ctaHref="/shop"
                   />
                 ) : view === "grid" ? (
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-9 xl:grid-cols-4">
                     {pagedProducts.map((p, i) => (
                       <ShopProductCard key={p.id} product={p} priority={i < 4} />
                     ))}
@@ -639,7 +639,7 @@ const Shop = () => {
         <TrustStrip />
         {categorySeo ? (
           <section className="w-full border-t border-foreground/10 bg-background">
-            <div className="mx-auto w-full max-w-[1450px] px-4 py-10 md:px-6">
+            <div className="mx-auto w-full max-w-[1400px] px-4 py-10 md:px-6">
               <div className="grid gap-8 md:grid-cols-2">
                 <div>
                   <h2 className="font-display text-2xl font-semibold text-foreground">

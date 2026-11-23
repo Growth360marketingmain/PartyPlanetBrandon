@@ -122,7 +122,7 @@ export const TopCategoryGrid = ({
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="h-[88px] w-[260px] shrink-0 animate-pulse rounded-2xl bg-foreground/5"
+            className="h-[72px] w-[240px] shrink-0 animate-pulse rounded-lg bg-secondary"
           />
         ))}
       </div>
@@ -146,9 +146,9 @@ export const TopCategoryGrid = ({
               <Link
                 key={cat.id}
                 to={cat.href}
-                className="group flex h-[88px] w-[78%] shrink-0 items-center gap-4 rounded-2xl border border-header-border/70 bg-card px-4 shadow-[0_1px_2px_rgba(15,30,25,0.04),0_10px_24px_-18px_rgba(15,30,25,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:border-sage/40 hover:shadow-[0_4px_10px_-4px_rgba(15,30,25,0.08),0_20px_40px_-20px_rgba(15,30,25,0.25)] sm:w-[300px] md:w-[280px]"
+                className="group flex h-[72px] w-[70%] shrink-0 items-center gap-3 rounded-lg border border-border-subtle bg-card px-3 transition-colors hover:border-foreground/40 sm:w-[240px]"
               >
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-sage-soft/60 text-sage transition-colors group-hover:bg-sage/15">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-secondary text-foreground/70">
                   {swatchBg ? (
                     <span
                       aria-hidden="true"
@@ -169,15 +169,15 @@ export const TopCategoryGrid = ({
                     />
                   ) : (
                     LucideIconComp && (
-                      <LucideIconComp className="h-7 w-7" strokeWidth={1.75} />
+                      <LucideIconComp className="h-6 w-6" strokeWidth={1.5} />
                     )
                   )}
                 </span>
                 <span className="flex min-w-0 flex-col">
-                  <span className="truncate text-[15px] font-semibold text-foreground">
+                  <span className="truncate text-[14.5px] font-medium text-foreground">
                     {cat.name}
                   </span>
-                  <span className="text-[11px] uppercase tracking-[0.14em] text-foreground/50">
+                  <span className="text-[12px] text-muted-foreground">
                     Shop now
                   </span>
                 </span>

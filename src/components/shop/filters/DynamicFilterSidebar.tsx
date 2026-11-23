@@ -77,10 +77,10 @@ const Chip = ({
     onClick={onClick}
     aria-pressed={active}
     className={cn(
-      "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-all duration-150",
+      "inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-md border px-3 py-1.5 text-[13px] transition-colors duration-150",
       active
-        ? "border-sage bg-sage text-sage-foreground shadow-[0_2px_8px_-2px_hsl(var(--sage)/0.45)]"
-        : "border-header-border/70 bg-background text-foreground/75 hover:border-sage/50 hover:bg-sage-soft/40 hover:text-foreground",
+        ? "border-foreground bg-background text-foreground ring-1 ring-foreground"
+        : "border-border-subtle bg-background text-foreground/80 hover:border-foreground/50 hover:text-foreground",
     )}
   >
     {children}
@@ -103,36 +103,24 @@ const CheckRow = ({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "group flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition-colors",
-        active
-          ? "bg-sage-soft/70 text-foreground"
-          : "text-foreground/80 hover:bg-sage-soft/40",
+        "group flex w-full items-center justify-between gap-3 rounded-md px-1 py-2 text-left text-[14px] transition-colors",
+        active ? "text-foreground" : "text-foreground/80 hover:text-foreground",
       )}
     >
       <span className="flex min-w-0 items-center gap-2.5">
-        <span
-          aria-hidden
-          className={cn(
-            "grid h-[18px] w-[18px] flex-none place-items-center rounded-[5px] border transition-all duration-150",
-            active
-              ? "border-sage bg-sage text-sage-foreground shadow-[0_2px_6px_-2px_hsl(var(--sage)/0.5)]"
-              : "border-foreground/25 bg-background group-hover:border-sage/60",
-          )}
-        >
-          {active && <CheckIcon className="h-3 w-3" strokeWidth={3} />}
-        </span>
         {swatch && (
           <span
             aria-hidden
-            className="inline-block h-4 w-4 flex-none rounded-full ring-1 ring-black/10 shadow-sm"
+            className="inline-block h-4 w-4 flex-none rounded-full ring-1 ring-foreground/10"
             style={isGradient ? { background: swatch } : { backgroundColor: swatch }}
           />
         )}
-        <span className="truncate">{label}</span>
+        <span className={cn("truncate", active && "font-medium")}>{label}</span>
+        <span className="flex-none text-[11.5px] tabular-nums text-muted-foreground">
+          {count.toLocaleString()}
+        </span>
       </span>
-      <span className="flex-none text-[11px] tabular-nums text-foreground/45">
-        {count.toLocaleString()}
-      </span>
+      {active && <CheckIcon aria-hidden className="h-4 w-4 flex-none text-sage" strokeWidth={2.25} />}
     </button>
   );
 };
@@ -140,13 +128,13 @@ const CheckRow = ({
 /** Tiny inline search for long facet lists. */
 const FacetSearch = ({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) => (
   <div className="relative mb-2">
-    <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-foreground/40" />
+    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
     <input
       type="search"
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="h-8 w-full rounded-md border border-header-border bg-background pl-7 pr-2 text-[12.5px] placeholder:text-foreground/40 focus:border-sage focus:outline-none focus:ring-2 focus:ring-sage/15"
+      className="h-9 w-full rounded-md border-0 bg-secondary pl-8 pr-2 text-[13px] placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/20"
     />
   </div>
 );
@@ -191,7 +179,7 @@ export const DynamicFilterSidebar = ({
     return (
       <div className="space-y-3">
         {[...Array(5)].map((_, i) => (
-          <div key={i} className="h-14 animate-pulse rounded-xl bg-sage-soft/40" />
+          <div key={i} className="h-[52px] animate-pulse rounded-lg border border-border-subtle bg-card" />
         ))}
       </div>
     );
@@ -219,7 +207,7 @@ export const DynamicFilterSidebar = ({
         value.minPrice === b.min && value.maxPrice === b.max;
       return (
         <>
-          <div className="mb-3 grid grid-cols-2 gap-1.5">
+          <div className="mb-3 grid grid-cols-2 gap-2">
             {bands.map((b) => (
               <Chip
                 key={b.label}
@@ -239,9 +227,9 @@ export const DynamicFilterSidebar = ({
           <div className="flex items-center gap-2">
             {(["min", "max"] as const).map((edge) => (
               <label key={edge} className="flex flex-1 flex-col gap-1">
-                <span className="text-[11px] capitalize text-foreground/70">{edge}</span>
-                <div className="flex items-center rounded-lg border border-header-border bg-background px-2.5 transition-colors focus-within:border-sage focus-within:ring-2 focus-within:ring-sage/15">
-                  <span className="text-[13px] text-foreground/50">$</span>
+                <span className="text-[12px] capitalize text-muted-foreground">{edge}</span>
+                <div className="flex items-center rounded-md border border-border-subtle bg-background px-2.5 transition-colors focus-within:border-foreground">
+                  <span className="text-[13px] text-muted-foreground">$</span>
                   <input
                     type="number"
                     min={0}
@@ -259,7 +247,7 @@ export const DynamicFilterSidebar = ({
             ))}
           </div>
           {f.range && (
-            <p className="mt-2 text-[11px] text-foreground/45">
+            <p className="mt-2 text-[12px] text-muted-foreground">
               Range ${f.range.min} – ${f.range.max}
             </p>
           )}
@@ -276,18 +264,15 @@ export const DynamicFilterSidebar = ({
           aria-checked={checked}
           onClick={() => onChange({ ...value, inStockOnly: !checked })}
           className={cn(
-            "group flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition-colors",
-            checked ? "bg-sage-soft/70 text-foreground" : "text-foreground/80 hover:bg-sage-soft/40",
+            "group flex w-full items-center justify-between gap-3 rounded-md px-1 py-2 text-left text-[14px] text-foreground/85 transition-colors hover:text-foreground",
           )}
         >
           <span className="flex items-center gap-2.5">
             <span
               aria-hidden
               className={cn(
-                "grid h-[18px] w-[18px] flex-none place-items-center rounded-[5px] border transition-all duration-150",
-                checked
-                  ? "border-sage bg-sage text-sage-foreground shadow-[0_2px_6px_-2px_hsl(var(--sage)/0.5)]"
-                  : "border-foreground/25 bg-background group-hover:border-sage/60",
+                "grid h-[18px] w-[18px] flex-none place-items-center rounded-[4px] border transition-colors duration-150",
+                checked ? "border-foreground bg-foreground text-background" : "border-foreground/30 bg-background group-hover:border-foreground/60",
               )}
             >
               {checked && <CheckIcon className="h-3 w-3" strokeWidth={3} />}
@@ -307,18 +292,15 @@ export const DynamicFilterSidebar = ({
           aria-checked={checked}
           onClick={() => onChange({ ...value, onSaleOnly: !checked })}
           className={cn(
-            "group flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition-colors",
-            checked ? "bg-sage-soft/70 text-foreground" : "text-foreground/80 hover:bg-sage-soft/40",
+            "group flex w-full items-center justify-between gap-3 rounded-md px-1 py-2 text-left text-[14px] text-foreground/85 transition-colors hover:text-foreground",
           )}
         >
           <span className="flex items-center gap-2.5">
             <span
               aria-hidden
               className={cn(
-                "grid h-[18px] w-[18px] flex-none place-items-center rounded-[5px] border transition-all duration-150",
-                checked
-                  ? "border-sage bg-sage text-sage-foreground shadow-[0_2px_6px_-2px_hsl(var(--sage)/0.5)]"
-                  : "border-foreground/25 bg-background group-hover:border-sage/60",
+                "grid h-[18px] w-[18px] flex-none place-items-center rounded-[4px] border transition-colors duration-150",
+                checked ? "border-foreground bg-foreground text-background" : "border-foreground/30 bg-background group-hover:border-foreground/60",
               )}
             >
               {checked && <CheckIcon className="h-3 w-3" strokeWidth={3} />}
@@ -333,7 +315,7 @@ export const DynamicFilterSidebar = ({
 
     if (f.display === "swatches") {
       return (
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="flex flex-wrap gap-2.5 pt-1">
           {f.values.map((v) => {
             const resolved = resolveColorHex(v.value);
             const hex = resolved ?? "#cccccc";
@@ -348,22 +330,19 @@ export const DynamicFilterSidebar = ({
                 type="button"
                 onClick={() => toggleFacet(f.facet_key, v.value)}
                 aria-pressed={active}
+                aria-label={`${name} (${v.count})`}
+                title={`${name} (${v.count})`}
                 className={cn(
-                  "group inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12.5px] transition-all",
+                  "inline-flex h-8 w-8 items-center justify-center rounded-full transition-shadow focus-visible:outline-none",
                   active
-                    ? "bg-sage-soft/70 text-foreground ring-1 ring-sage"
-                    : "text-foreground/80 hover:bg-sage-soft/40",
+                    ? "ring-2 ring-foreground ring-offset-2 ring-offset-card"
+                    : "hover:ring-2 hover:ring-foreground/30 hover:ring-offset-2 hover:ring-offset-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 )}
               >
                 <span
-                  className={cn(
-                    "relative inline-block h-5 w-5 flex-none rounded-full ring-1 shadow-sm",
-                    active ? "ring-sage" : isLight ? "ring-header-border" : "ring-black/10",
-                  )}
+                  className={cn("inline-block h-7 w-7 rounded-full ring-1", isLight ? "ring-border" : "ring-foreground/10")}
                   style={isGradient ? { background: hex } : { backgroundColor: hex }}
                 />
-                <span className="flex-1 truncate">{name}</span>
-                <span className="text-[10.5px] tabular-nums text-foreground/45">{v.count}</span>
               </button>
             );
           })}
@@ -441,29 +420,24 @@ export const DynamicFilterSidebar = ({
       type="multiple"
       value={effectiveOpenIds}
       onValueChange={setOpenIds}
-      className="divide-y divide-header-border/50"
+      className="space-y-2"
     >
       {facets.map((f) => {
         const selected = value.facets[f.facet_key] ?? [];
-        const optionCount = "values" in f && Array.isArray(f.values) ? f.values.length : 0;
         return (
           <AccordionItem
             key={f.facet_key}
             value={f.facet_key}
-            className="border-b-0"
+            className="rounded-lg border border-border-subtle bg-card px-4"
           >
-            <AccordionTrigger className="group py-3.5 hover:no-underline [&[data-state=open]>div]:text-foreground">
+            <AccordionTrigger className="group py-3.5 hover:no-underline">
               <div className="flex flex-1 items-center gap-2 pr-2 text-left">
-                <h3 className="font-display text-[14px] font-semibold leading-none tracking-tight text-foreground/90 transition-colors group-hover:text-foreground">
+                <h3 className="text-[14px] font-medium leading-none text-foreground">
                   {f.facet_label}
                 </h3>
                 {selected.length > 0 ? (
-                  <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-sage px-1.5 text-[10.5px] font-bold text-sage-foreground">
+                  <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground px-1.5 text-[10.5px] font-medium text-background">
                     {selected.length}
-                  </span>
-                ) : optionCount > 0 ? (
-                  <span className="text-[11px] font-medium tabular-nums text-foreground/35">
-                    {optionCount}
                   </span>
                 ) : null}
               </div>
