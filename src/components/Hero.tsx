@@ -199,16 +199,14 @@ const Hero = () => {
         Christmas Party Supplies, Santa Suits &amp; Balloons at Party Planet Brandon, FL
       </h1>
 
-      <div className="mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10">
+      <div className={isChristmas ? "mx-auto w-full max-w-[1400px] px-4 pt-5 pb-4 md:px-6 md:pt-8" : "mx-auto w-full max-w-[1450px] px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-10"}>
         <div className={isChristmas
-          ? "grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 xl:[grid-template-columns:68fr_32fr] xl:[grid-template-rows:auto_auto]"
+          ? "grid grid-cols-1"
           : "grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]"}>
           {isChristmas ? (
             <>
               {/* Left: shoppable "Step Inside the Christmas Shop" scene */}
-              <div className="order-1 xl:h-full">
-                <ChristmasSceneHero />
-              </div>
+              <ChristmasSceneHero />
             </>
           ) : (
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
@@ -232,8 +230,8 @@ const Hero = () => {
           </div>
           )}
 
-          {/* Right: Balloon Bouquets editorial card */}
-          <div className={isChristmas ? "order-3 aspect-[16/10] md:aspect-[21/9] xl:order-2 xl:aspect-auto xl:h-full" : "aspect-[16/10] lg:aspect-auto lg:h-full"}>
+          {/* Right: Balloon Bouquets editorial card (off-season only; Christmas shows it in the feature cards) */}
+          {!isChristmas && <div className={isChristmas ? "order-3 aspect-[16/10] md:aspect-[21/9] xl:order-2 xl:aspect-auto xl:h-full" : "aspect-[16/10] lg:aspect-auto lg:h-full"}>
             <HeroCard
               href="/shop/balloons/bouquets"
               label="Build a bouquet"
@@ -278,7 +276,7 @@ const Hero = () => {
                 </p>
               </div>
             </HeroCard>
-          </div>
+          </div>}
         </div>
       </div>
     </section>

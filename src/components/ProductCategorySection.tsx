@@ -48,10 +48,21 @@ type Props = {
   eyebrow?: string;
   seeAllHref?: string;
   products: Product[];
+  /** Render only the product grid (the parent supplies the heading). */
+  bare?: boolean;
 };
 
-const ProductCategorySection = ({ title, eyebrow, seeAllHref, products }: Props) => {
+const ProductCategorySection = ({ title, eyebrow, seeAllHref, products, bare = false }: Props) => {
   if (!products.length) return null;
+  if (bare) {
+    return (
+      <div className={PRODUCT_ROW_GRID}>
+        {products.map((p) => (
+          <ShopProductCard key={p.id} product={p} />
+        ))}
+      </div>
+    );
+  }
   return (
     <ProductRowShell title={title} eyebrow={eyebrow} seeAllHref={seeAllHref}>
       <div className={PRODUCT_ROW_GRID}>
@@ -63,7 +74,14 @@ const ProductCategorySection = ({ title, eyebrow, seeAllHref, products }: Props)
   );
 };
 
-export const ProductRowSkeleton = ({ count = 4 }: { count?: number }) => (
+export const ProductRowSkeleton = ({ count = 4, bare = false }: { count?: number; bare?: boolean }) =>
+  bare ? (
+    <div aria-busy="true" aria-label="Loading products" className={PRODUCT_ROW_GRID}>
+      {Array.from({ length: count }).map((_, i) => (
+        <ShopProductCardSkeleton key={i} />
+      ))}
+    </div>
+  ) : (
   <section aria-busy="true" aria-label="Loading products" className="w-full bg-background">
     <div className="mx-auto w-full max-w-[1400px] px-4 py-10 md:px-6 md:py-14">
       <div className="mb-8 h-7 w-56 animate-pulse rounded bg-secondary" />

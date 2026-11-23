@@ -60,27 +60,17 @@ const Index = () => {
           )}
           <Hero />
         </div>
+        <FulfillmentStrip className="pb-2" />
         {xmas && (
           <Suspense fallback={<SectionFallback />}>
             <HolidayQuickShop />
           </Suspense>
         )}
-        <FulfillmentStrip className="py-6" />
         <PopularCategories />
         <RecentlyViewedSection />
         <Suspense fallback={<SectionFallback />}>
           {xmas ? (
             <>
-              <WooProductCategorySection
-                title="Santa Suits & Holiday Costumes"
-                editorial="seasonal-holiday"
-                perPage={60}
-                displayCount={4}
-                sort="best_sellers"
-                search="santa"
-                nameIncludes={["santa", "elf", "christmas", "reindeer", "grinch"]}
-              />
-              <RecommendedProducts />
               <PromoBanners />
               <WooProductCategorySection
                 title="Christmas Balloons"

@@ -26,6 +26,8 @@ type Props = {
   search?: string;
   /** Only show name matches; never top up with unrelated products. */
   strict?: boolean;
+  /** Render only the grid, without the row heading. */
+  bare?: boolean;
 };
 
 /**
@@ -46,6 +48,7 @@ const WooProductCategorySection = ({
   nameIncludes,
   search,
   strict = false,
+  bare = false,
 }: Props) => {
   const editorialList = editorial ? EDITORIAL_TO_WOO[editorial as EditorialSlug] : undefined;
   const target = displayCount ?? perPage;
@@ -96,7 +99,7 @@ const WooProductCategorySection = ({
   }, [products, backupProducts, needsBackup, shuffle, target, nameIncludes]);
 
 
-  if (loading && items.length === 0) return <ProductRowSkeleton count={target > 4 ? 4 : target} />;
+  if (loading && items.length === 0) return <ProductRowSkeleton count={target > 4 ? 4 : target} bare={bare} />;
 
   if (error || items.length === 0) return null;
 
@@ -111,6 +114,7 @@ const WooProductCategorySection = ({
       title={title}
       seeAllHref={seeAllHref ?? fallbackHref}
       products={items}
+      bare={bare}
     />
   );
 };

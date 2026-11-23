@@ -149,17 +149,15 @@ export function WorkShowcase() {
       className="relative overflow-hidden bg-background"
     >
       {/* Header */}
-      <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 pt-20 md:pt-28">
-        <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
-          <div className="max-w-2xl space-y-3">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sage">
-              Follow the magic @{INSTAGRAM_HANDLE}
-            </p>
+      <div className="mx-auto w-full max-w-[1400px] px-4 pt-10 md:px-6 md:pt-14">
+        <div className="flex items-end justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[13px] text-muted-foreground">@{INSTAGRAM_HANDLE}</p>
             <h2
               id="our-work-heading"
-              className="font-display text-4xl font-extrabold tracking-tight text-foreground md:text-5xl"
+              className="text-[22px] font-semibold tracking-[-0.02em] text-foreground sm:text-[26px] md:text-[28px]"
             >
-              Live from the studio
+              Our balloon work
             </h2>
           </div>
 
@@ -167,18 +165,18 @@ export function WorkShowcase() {
             href={INSTAGRAM_URL}
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex shrink-0 items-center gap-3 rounded-full bg-foreground px-6 py-3.5 text-sm font-bold text-background shadow-xl shadow-foreground/5 transition-all duration-300 hover:bg-sage hover:text-sage-foreground hover:shadow-sage/20"
+            className="group inline-flex shrink-0 items-center gap-1.5 text-[14px] font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground"
           >
-            <Instagram className="h-5 w-5 transition-transform duration-300 group-hover:rotate-12" />
+            <Instagram className="h-4 w-4" aria-hidden />
             <span>Follow on Instagram</span>
-            <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
           </a>
         </div>
       </div>
 
       {/* Carousel */}
       <div
-        className="relative mt-12 md:mt-16 pb-20 md:pb-28"
+        className="relative mt-6 pb-6 md:mt-8 md:pb-8"
         role="region"
         aria-label="Instagram feed carousel"
       >
@@ -191,7 +189,7 @@ export function WorkShowcase() {
           onPointerCancel={endDrag}
           onClickCapture={onClickCapture}
         >
-          <ul className="flex w-max items-stretch gap-5 px-4 sm:gap-6 sm:px-6 md:gap-7">
+          <ul className="flex w-max items-stretch gap-4 px-4 sm:gap-5 md:px-6">
             {loop.map((post, i) => {
               const isClone = i >= posts.length;
               return (
@@ -203,7 +201,7 @@ export function WorkShowcase() {
               >
                 <div
                   draggable={false}
-                  className="group/card relative block h-[380px] overflow-hidden rounded-[2rem] bg-card shadow-card ring-1 ring-foreground/[0.06] transition-all duration-500 ease-out hover:-translate-y-2 hover:shadow-card-hover hover:ring-foreground/[0.12] md:h-[420px] md:rounded-[2.5rem]"
+                  className="group/card relative block h-[340px] overflow-hidden rounded-xl bg-secondary md:h-[380px]"
                 >
                   <div className="absolute inset-0 overflow-hidden bg-foreground/5">
                     <Picture
@@ -214,7 +212,7 @@ export function WorkShowcase() {
                       decoding="async"
                       draggable={false}
                       pictureClassName="block h-full w-full"
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-110"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-[1.04]"
                     />
                   </div>
 
@@ -231,7 +229,7 @@ export function WorkShowcase() {
                         <Instagram className="h-3.5 w-3.5" />
                         @{INSTAGRAM_HANDLE}
                       </p>
-                      <p className="line-clamp-2 text-lg font-bold leading-tight md:text-xl">
+                      <p className="line-clamp-2 text-[16px] font-semibold leading-snug md:text-[17px]">
                         {post.caption}
                       </p>
                     </div>

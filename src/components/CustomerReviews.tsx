@@ -38,23 +38,21 @@ export function CustomerReviews() {
       className="relative overflow-hidden bg-background"
     >
       {/* ── Header ── */}
-      <div className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 md:pt-24 lg:px-8">
-        <div className="grid items-end gap-8 md:grid-cols-12">
+      <div className="mx-auto max-w-[1400px] px-4 pt-10 md:px-6 md:pt-14">
+        <div className="grid items-end gap-6 md:grid-cols-12">
 
           <div className="md:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-foreground/10 bg-card/60 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/60">
+            <p className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground">
               <GoogleG className="h-3.5 w-3.5" />
-              Verified Google reviews
-            </div>
+              Google reviews
+            </p>
             <h2
               id="reviews-heading"
-              className="mt-4 font-display text-[clamp(2rem,5vw,3.25rem)] font-medium leading-[1.05] tracking-tight text-foreground"
+              className="text-[22px] font-semibold tracking-[-0.02em] text-foreground sm:text-[26px] md:text-[28px]"
             >
-              Loved by Tampa Bay,
-              <br />
-              one celebration at a time.
+              Loved by Tampa Bay
             </h2>
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-foreground/65">
+            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
               Real reviews from real customers. We obsess over every balloon,
               backdrop, and bouquet so your moment looks exactly the way you imagined it.
             </p>
@@ -66,11 +64,8 @@ export function CustomerReviews() {
               href={reviewsAggregate.profileUrl}
               target="_blank"
               rel="noreferrer"
-              className="group flex items-center justify-between gap-5 rounded-2xl border border-foreground/10 bg-card p-5
-                shadow-[0_2px_8px_-4px_rgba(15,23,42,0.06),0_24px_48px_-28px_rgba(15,23,42,0.25)]
-                transition-all duration-300
-                hover:-translate-y-0.5 hover:border-foreground/20
-                hover:shadow-[0_4px_12px_-4px_rgba(15,23,42,0.1),0_36px_60px_-28px_rgba(15,23,42,0.35)]
+              className="group flex items-center justify-between gap-5 rounded-xl border border-border-subtle bg-background p-5
+                transition-colors duration-300 hover:border-foreground/25
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/20 focus-visible:ring-offset-2"
             >
               <div className="flex items-center gap-4">
@@ -104,13 +99,13 @@ export function CustomerReviews() {
 
       {/* ── Review cards ── */}
       {/* Scrolls horizontally on mobile/tablet, switches to a 3-col grid on lg+ */}
-      <div className="mx-auto mt-12 max-w-7xl md:mt-14">
+      <div className="mx-auto mt-8 max-w-[1400px]">
         <div
           ref={scrollerRef}
           className="cursor-grab active:cursor-grabbing select-none overflow-x-auto lg:cursor-auto lg:overflow-x-visible"
           {...dragHandlers}
         >
-          <ul className="flex w-max items-stretch gap-5 px-4 sm:gap-6 sm:px-6 lg:grid lg:w-full lg:grid-cols-3 lg:gap-6 lg:px-8">
+          <ul className="flex w-max items-stretch gap-5 px-4 sm:gap-6 sm:px-6 lg:grid lg:w-full lg:grid-cols-3 lg:gap-5 lg:px-6">
             {reviews.length === 0 && (
               <li className="w-full px-1 text-[14px] text-foreground/60">Reviews are loading from Google — tap below to read them there.</li>
             )}
@@ -119,17 +114,13 @@ export function CustomerReviews() {
                 key={`${r.name}-${i}`}
                 className="flex w-[300px] shrink-0 sm:w-[340px] lg:w-auto"
               >
-                <article className="flex h-full w-full flex-col justify-between rounded-2xl border border-foreground/[0.07] bg-card p-6
-                  shadow-[0_2px_8px_-4px_rgba(15,23,42,0.06),0_20px_40px_-28px_rgba(15,23,42,0.25)]
-                  transition-all duration-500 ease-out
-                  hover:-translate-y-1 hover:border-foreground/15
-                  hover:shadow-[0_4px_12px_-4px_rgba(15,23,42,0.1),0_30px_56px_-28px_rgba(15,23,42,0.35)]">
+                <article className="flex h-full w-full flex-col justify-between rounded-xl border border-border-subtle bg-background p-6">
                   <div>
                     <div className="flex items-center justify-between">
                       <StarsRow value={r.rating} />
                       <GoogleG className="h-4 w-4 opacity-80" />
                     </div>
-                    <p className="mt-4 font-display text-[17px] leading-[1.55] text-foreground">
+                    <p className="mt-4 line-clamp-6 text-[15.5px] leading-[1.6] text-foreground">
                       &ldquo;{r.text}&rdquo;
                     </p>
                   </div>
@@ -151,16 +142,12 @@ export function CustomerReviews() {
         </div>
 
         {/* ── CTA ── */}
-        <div className="mx-auto mt-10 flex max-w-7xl justify-center px-4 pb-20 sm:px-6 md:pb-24 lg:px-8">
+        <div className="mx-auto mt-8 flex max-w-[1400px] justify-center px-4 pb-14 md:px-6 md:pb-20">
           <a
             href={reviewsAggregate.profileUrl}
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3
-              text-[13px] font-semibold tracking-tight text-background
-              transition-all duration-300
-              hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-18px_rgba(15,23,42,0.5)]
-              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 focus-visible:ring-offset-2"
+            className="btn-base btn-secondary group inline-flex h-11 items-center gap-2 rounded-[10px] px-5 text-[14.5px] font-semibold"
           >
             Read all reviews on Google
             <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

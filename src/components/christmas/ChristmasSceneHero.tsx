@@ -15,12 +15,12 @@ export const CHRISTMAS_SCENE_POSTERS = {
  * never cover anything in the picture.
  */
 const ChristmasSceneHero = () => (
-  <div className="relative flex h-full flex-col overflow-hidden rounded-[24px] bg-xm-red-deep ring-1 ring-black/10 shadow-[0_18px_40px_-18px_hsl(var(--xm-red-deep)/0.55)]">
-    <div className="relative aspect-[12/5] w-full shrink-0">
+  <div className="flex flex-col">
+    <div className="relative aspect-[12/5] w-full overflow-hidden rounded-2xl bg-secondary">
       <img
         src={wide1920.url}
         srcSet={`${wide960.url} 960w, ${wide1920.url} 1920w`}
-        sizes="(min-width: 1280px) 960px, 100vw"
+        sizes="(min-width: 1400px) 1352px, 100vw"
         width={1920}
         height={800}
         alt="Party Planet Christmas shop with a Santa suit, Grinch balloon, reindeer and elf balloons, holiday plates, napkins, cups, treat bags and Santa hats"
@@ -31,25 +31,33 @@ const ChristmasSceneHero = () => (
       />
     </div>
 
-    <div className="flex flex-1 flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7 md:px-8">
+    <div className="flex flex-col gap-5 pt-6 md:flex-row md:items-end md:justify-between md:gap-10 md:pt-8">
       <div className="min-w-0">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.36em] text-xm-gold sm:text-[11px]">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           Party Planet Brandon
         </p>
-        <h2 className="mt-1.5 font-display text-[clamp(24px,6vw,30px)] font-semibold leading-[1.05] tracking-tight text-xm-cream md:text-[clamp(26px,2.4vw,32px)]">
-          Step Inside the Christmas Shop
+        <h2 className="mt-2 text-[28px] font-semibold leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px] lg:text-[40px]">
+          Step inside the Christmas shop
         </h2>
-        <p className="mt-1.5 max-w-[46ch] text-[14px] leading-relaxed text-xm-cream/80">
-          Santa suits, Grinch favorites, festive balloons and holiday magic.
+        <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-muted-foreground sm:text-[16px]">
+          Santa suits, Grinch favorites, festive balloons and holiday party supplies, ready for pickup in Brandon.
         </p>
       </div>
-      <Link
-        to={CHRISTMAS_SHOP_HREF}
-        className="btn-base inline-flex h-12 shrink-0 items-center gap-2 self-start rounded-full bg-xm-gold px-6 text-[15px] font-semibold text-xm-red-deep shadow-[0_10px_24px_-12px_hsl(var(--xm-gold)/0.8)] hover:-translate-y-px hover:bg-xm-gold/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-xm-cream focus-visible:ring-offset-2 focus-visible:ring-offset-xm-red-deep sm:self-center"
-      >
-        Shop Christmas
-        <ArrowRight className="h-4 w-4" aria-hidden />
-      </Link>
+      <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row">
+        <Link
+          to={CHRISTMAS_SHOP_HREF}
+          className="btn-base btn-primary inline-flex h-12 items-center justify-center gap-2 rounded-[10px] px-6 text-[15px] font-semibold"
+        >
+          Shop Christmas
+          <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+        <Link
+          to="/shop/balloons/bouquets"
+          className="btn-base btn-secondary inline-flex h-12 items-center justify-center rounded-[10px] px-6 text-[15px] font-semibold"
+        >
+          Customize a bouquet
+        </Link>
+      </div>
     </div>
   </div>
 );
