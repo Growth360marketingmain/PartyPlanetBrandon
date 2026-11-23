@@ -3,6 +3,7 @@ import { Plus, Anchor } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
 import { useCart } from "@/lib/woo";
+import { ProductImage } from "@/components/shop/ProductImage";
 
 /**
  * Shown on balloon PDPs once the shopper picks "Inflated".
@@ -70,16 +71,17 @@ export function InflationAccessoryUpsell({ excludeProductId }: { excludeProductI
             >
               <Link
                 to={`/product/${product.slug}`}
-                className="block aspect-square overflow-hidden rounded-md bg-white"
+                className="relative block aspect-square overflow-hidden rounded-md bg-secondary"
               >
-                <img
+                <ProductImage
                   src={product.images[0]}
                   alt={product.name}
                   loading="lazy"
-                  decoding="async"
-                  width={128}
-                  height={128}
-                  className="h-full w-full object-contain p-1.5"
+                  width={256}
+                  height={256}
+                  sizes="128px"
+                  className="h-full w-full"
+                  imgClassName="h-full w-full object-contain p-2 mix-blend-multiply"
                 />
               </Link>
               <Link

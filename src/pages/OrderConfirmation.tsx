@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { ProductImage } from "@/components/shop/ProductImage";
 import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Mail, Package, Store, Truck, CalendarDays } from "lucide-react";
 import Header from "@/components/Header";
@@ -157,7 +158,7 @@ const OrderConfirmation = () => {
                     <li key={idx} className="flex items-center gap-3 py-3">
                       {i.image && (
                         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-white ring-1 ring-header-border">
-                          <img src={i.image} alt={i.name} loading="lazy" className="h-full w-full object-contain p-1.5" />
+                          <ProductImage src={i.image} alt={i.name} loading="lazy" width={128} height={128} sizes="64px" className="h-full w-full" imgClassName="h-full w-full object-contain p-1.5" />
                           <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1 text-[10px] font-bold text-background">
                             {i.quantity}
                           </span>
