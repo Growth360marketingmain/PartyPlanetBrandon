@@ -1,12 +1,13 @@
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Heart,
   LayoutGrid,
-  MapPin,
   Menu,
+  MessageCircle,
   Phone,
   Search,
+  Truck,
   X,
 } from "lucide-react";
 import {
@@ -30,16 +31,10 @@ import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import BrandLogo from "@/components/brand/BrandLogo";
 
 import { type Category, categoryHref } from "@/config/catalog";
-import {
-  flattenIn,
-  topsByModeIn,
-  useHydratedCatalog,
-} from "@/lib/woo/useWooCategories";
-import {
-  HUB_NAV_IMAGES,
-  accentForHub,
-  iconForHub,
-} from "@/lib/nav/hubIcons";
+import { flattenIn, useHydratedCatalog } from "@/lib/woo/useWooCategories";
+import { useNavMenu } from "@/lib/nav/useNavMenu";
+import { NAV_SERVICE_LINKS, type NavDepartment } from "@/config/nav-menu";
+import { colorSwatchBackground, isLightSwatch } from "@/components/nav/icons/colorSwatch";
 
 type Trigger = "hamburger" | "pill" | "tab";
 
@@ -47,58 +42,26 @@ type MobileNavProps = {
   trigger?: Trigger;
 };
 
-const QUICK_LINKS: Array<{ label: string; href: string }> = [
-  { label: "Balloon Menu", href: "/balloon-menu" },
-  { label: "Balloon Book", href: "/balloon-book" },
-  { label: "Color Chart", href: "/color-chart" },
-  { label: "Custom Balloon Bouquets", href: "/shop/balloons/bouquets" },
-  { label: "All Products", href: "/shop" },
-];
-
-// Top categories that look best as the prominent 2-col grid tiles.
-const GRID_PRIORITY = [
-  "balloons",
-  "costumes",
-  "party-supplies",
-  "tableware",
-  "birthdays",
-  "seasonal",
-  "themes-occasions",
-  "themes-and-occasions",
-  "themes",
-  "shop-by-color",
-];
-
-function getLevelKey(stack: Category[], isSearching: boolean) {
-  if (isSearching) return "search";
-  return stack.map((item) => item.slug).join("/") || "root";
-}
-
+/**
+ * Phone menu: search, the same six departments as the desktop mega menu
+ * (shared config via useNavMenu), and a department screen whose groups are
+ * accordions. Quick links and the footer keep delivery and help one tap away.
+ */
 export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
   const { catalog } = useHydratedCatalog();
+  const departments = useNavMenu();
   const navigate = useNavigate();
 
   const [open, setOpen] = useState(false);
-  const [stack, setStack] = useState<Category[]>([]);
+  const [deptId, setDeptId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-
   const scrollRef = useRef<HTMLDivElement>(null);
-  const scrollPositions = useRef<Record<string, number>>({});
-  const previousLevelKey = useRef("root");
+  const rootScroll = useRef(0);
 
+  const dept = departments.find((d) => d.id === deptId) ?? null;
   const trimmedQuery = query.trim().toLowerCase();
-  const currentCategory = stack[stack.length - 1];
-  const isSearching = trimmedQuery.length > 0 && stack.length === 0;
-  const levelKey = getLevelKey(stack, isSearching);
-
-  // Show ALL top-level hubs (type + occasion) so every category is reachable.
-  const topCategories = useMemo(
-    () => [
-      ...topsByModeIn(catalog, "type"),
-      ...topsByModeIn(catalog, "occasion"),
-    ],
-    [catalog],
-  );
+  const isSearching = trimmedQuery.length > 0 && !dept;
+  const levelKey = isSearching ? "search" : dept?.id ?? "root";
 
   const searchResults = useMemo(() => {
     if (!isSearching) return [];
@@ -109,35 +72,29 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
 
   useEffect(() => {
     if (open) return;
-    const timeout = window.setTimeout(() => {
-      setStack([]);
+    const t = window.setTimeout(() => {
+      setDeptId(null);
       setQuery("");
-      scrollPositions.current = {};
-      previousLevelKey.current = "root";
+      rootScroll.current = 0;
     }, 250);
-    return () => window.clearTimeout(timeout);
+    return () => window.clearTimeout(t);
   }, [open]);
 
+  // Department screens start at the top; going back restores the list position.
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    scrollPositions.current[previousLevelKey.current] = el.scrollTop;
     window.requestAnimationFrame(() => {
-      el.scrollTo({
-        top: scrollPositions.current[levelKey] ?? 0,
-        behavior: "instant" as ScrollBehavior,
-      });
+      el.scrollTo({ top: levelKey === "root" ? rootScroll.current : 0, behavior: "instant" as ScrollBehavior });
     });
-    previousLevelKey.current = levelKey;
   }, [levelKey]);
 
   const closeMenu = () => setOpen(false);
-  const drillIn = (category: Category) => {
-    setStack((s) => [...s, category]);
+  const openDept = (id: string) => {
+    rootScroll.current = scrollRef.current?.scrollTop ?? 0;
     setQuery("");
+    setDeptId(id);
   };
-  const goBack = () => setStack((s) => s.slice(0, -1));
-  const clearSearch = () => setQuery("");
   const submitSearch = () => {
     const q = query.trim();
     if (!q) return;
@@ -154,61 +111,89 @@ export const MobileNav = ({ trigger = "hamburger" }: MobileNavProps) => {
       <SheetContent
         side="left"
         aria-modal="true"
-        className="flex w-screen flex-col gap-0 overflow-hidden bg-[hsl(var(--footer-surface))] p-0 sm:max-w-[420px] [&>button]:hidden"
+        className="flex w-screen flex-col gap-0 overflow-hidden bg-background p-0 sm:max-w-[420px] [&>button]:hidden"
       >
         <VisuallyHidden>
           <SheetTitle>Browse Party Planet</SheetTitle>
-          <SheetDescription>
-            Search products and navigate categories.
-          </SheetDescription>
+          <SheetDescription>Search products and browse departments.</SheetDescription>
         </VisuallyHidden>
 
-        <MobileNavHeader
-          stack={stack}
-          currentCategory={currentCategory}
-          query={query}
-          isSearching={isSearching}
-          onBack={goBack}
-          onClose={closeMenu}
-          onQueryChange={setQuery}
-          onClearSearch={clearSearch}
-          onSubmitSearch={submitSearch}
-        />
-
-        <div
-          ref={scrollRef}
-          className="flex-1 overflow-y-auto overscroll-contain"
-        >
-          <div
-            key={levelKey}
-            className="motion-safe:animate-[mn-slide-in_220ms_cubic-bezier(0.22,1,0.36,1)_both]"
-          >
-            {isSearching ? (
-              <SearchResults
-                results={searchResults}
-                rawQuery={query}
-                onPick={closeMenu}
-                onClearSearch={clearSearch}
-              />
-            ) : stack.length === 0 ? (
-              <RootLevel
-                categories={topCategories}
-                onDrillIn={drillIn}
-                onPick={closeMenu}
-              />
+        <div className="border-b border-border bg-background" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+          <div className="relative flex h-16 items-center justify-between gap-2 px-4">
+            {dept ? (
+              <button
+                type="button"
+                onClick={() => setDeptId(null)}
+                className="-ml-2 inline-flex h-11 items-center gap-1 rounded-md px-2 text-[15px] font-medium text-foreground/80 active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                All departments
+              </button>
             ) : (
-              <CategoryLevel
-                chain={stack.map((item) => item.slug)}
-                category={currentCategory}
-                onDrillIn={drillIn}
-                onPick={closeMenu}
-              />
+              <Link
+                to="/"
+                onClick={closeMenu}
+                aria-label="Party Planet home"
+                className="flex h-12 min-w-0 items-center overflow-hidden rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_img]:max-h-12 [&_img]:w-auto"
+              >
+                <BrandLogo size="sm" asLink={false} />
+              </Link>
             )}
+            <button
+              type="button"
+              onClick={closeMenu}
+              aria-label="Close menu"
+              className="-mr-2 grid h-11 w-11 place-items-center rounded-full text-foreground/70 active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <X className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+            </button>
           </div>
 
+          {!dept && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                submitSearch();
+              }}
+              className="relative px-4 pb-4"
+              role="search"
+            >
+              <Search aria-hidden className="pointer-events-none absolute left-8 top-[22px] h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search balloons, costumes, themes…"
+                aria-label="Search the store"
+                className="field-base h-11 w-full rounded-lg pl-11 pr-11 text-[15px]"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-6 top-[22px] grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-foreground/60 active:bg-secondary"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </form>
+          )}
+        </div>
+
+        <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain">
+          <div key={levelKey} className="motion-safe:animate-[mn-slide-in_200ms_cubic-bezier(0.22,1,0.36,1)_both]">
+            {isSearching ? (
+              <SearchResults results={searchResults} rawQuery={query} onPick={closeMenu} onClearSearch={() => setQuery("")} />
+            ) : dept ? (
+              <DepartmentLevel dept={dept} onPick={closeMenu} />
+            ) : (
+              <RootLevel departments={departments} onOpen={openDept} onPick={closeMenu} />
+            )}
+          </div>
           <style>{`
             @keyframes mn-slide-in {
-              from { opacity: 0; transform: translateX(10px); }
+              from { opacity: 0; transform: translateX(8px); }
               to { opacity: 1; transform: translateX(0); }
             }
           `}</style>
@@ -268,319 +253,130 @@ const MobileNavTrigger = forwardRef<
 });
 MobileNavTrigger.displayName = "MobileNavTrigger";
 
-function MobileNavHeader({
-  stack,
-  currentCategory,
-  query,
-  isSearching,
-  onBack,
-  onClose,
-  onQueryChange,
-  onClearSearch,
-  onSubmitSearch,
-}: {
-  stack: Category[];
-  currentCategory?: Category;
-  query: string;
-  isSearching: boolean;
-  onBack: () => void;
-  onClose: () => void;
-  onQueryChange: (value: string) => void;
-  onClearSearch: () => void;
-  onSubmitSearch: () => void;
-}) {
-  const hasStack = stack.length > 0;
-  const previousLabel =
-    stack.length > 1 ? stack[stack.length - 2].name : "Back";
-
-  return (
-    <div
-      className="relative z-10 border-b border-black/[0.05] bg-white/85 backdrop-blur supports-[backdrop-filter]:bg-white/75"
-      style={{ paddingTop: "env(safe-area-inset-top)" }}
-    >
-      <div className="flex h-16 items-center justify-between gap-2 px-4">
-        {hasStack ? (
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label={`Back to ${previousLabel}`}
-            className="-ml-1 inline-flex h-10 min-w-0 items-center gap-1 rounded-full border border-black/[0.06] bg-white px-3 text-[13px] font-semibold text-foreground/75 shadow-[0_4px_14px_-10px_rgba(15,23,42,0.45)] transition-all active:scale-[0.98] active:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2"
-          >
-            <ChevronLeft className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className="max-w-[140px] truncate">{previousLabel}</span>
-          </button>
-        ) : (
-          <Link
-            to="/"
-            onClick={onClose}
-            aria-label="Party Planet home"
-            className="-my-2 flex h-12 min-w-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2"
-          >
-            <BrandLogo size="sm" asLink={false} />
-          </Link>
-        )}
-
-        {hasStack && currentCategory && (
-          <span className="absolute left-1/2 max-w-[55%] -translate-x-1/2 truncate text-center font-display text-[17px] font-bold tracking-tight text-foreground">
-            {currentCategory.name}
-          </span>
-        )}
-
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close menu"
-          className="-mr-1 grid h-10 w-10 place-items-center rounded-full border border-black/[0.06] bg-white text-foreground/65 shadow-[0_4px_14px_-10px_rgba(15,23,42,0.45)] transition-all active:scale-[0.95] active:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2"
-        >
-          <X className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-        </button>
-      </div>
-
-      {!hasStack && (
-        <div className="px-4 pb-4 pt-0">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              onSubmitSearch();
-            }}
-            className="relative"
-          >
-            <Search
-              aria-hidden
-              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-sage"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => onQueryChange(e.target.value)}
-              placeholder="Search balloons, themes, colors…"
-              className="h-12 w-full rounded-full border border-black/[0.06] bg-white pl-11 pr-11 text-[14px] font-medium text-foreground shadow-[0_6px_18px_-14px_rgba(15,23,42,0.55)] placeholder:text-foreground/45 focus:border-sage/40 focus:outline-none focus:ring-2 focus:ring-sage/20"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={onClearSearch}
-                aria-label="Clear search"
-                className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-foreground/[0.06] text-foreground/70 active:bg-foreground/[0.12] active:text-foreground"
-              >
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )}
-          </form>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function SectionLabel({ children }: { children: ReactNode }) {
-  return (
-    <div className="px-1 pb-2 pt-6 text-[10.5px] font-bold uppercase tracking-[0.18em] text-foreground/70">
-      {children}
-    </div>
-  );
-}
-
-function ListRow({
-  label,
-  href,
-  onClick,
-  onPick,
-  trailing,
-  emphasis = false,
-}: {
-  label: ReactNode;
-  href?: string;
-  onClick?: () => void;
-  onPick?: () => void;
-  trailing?: ReactNode;
-  emphasis?: boolean;
-}) {
-  const base =
-    "flex h-14 w-full items-center justify-between gap-3 px-5 text-left transition-colors active:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/30";
-  const text = emphasis
-    ? "text-[15px] font-semibold text-foreground"
-    : "text-[15px] font-medium text-foreground";
-
-  const inner = (
-    <>
-      <span className={`min-w-0 truncate ${text}`}>{label}</span>
-      <span className="shrink-0 text-foreground/35">
-        {trailing ?? <ChevronRight className="h-4 w-4" aria-hidden="true" />}
-      </span>
-    </>
-  );
-
-  if (href) {
-    return (
-      <Link to={href} onClick={onPick} className={base}>
-        {inner}
-      </Link>
-    );
-  }
-  return (
-    <button type="button" onClick={onClick} className={base}>
-      {inner}
-    </button>
-  );
-}
+const rowCls =
+  "flex min-h-[56px] w-full items-center justify-between gap-3 px-5 text-left text-[16px] text-foreground transition-colors active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
 function RootLevel({
-  categories,
-  onDrillIn,
+  departments,
+  onOpen,
   onPick,
 }: {
-  categories: Category[];
-  onDrillIn: (category: Category) => void;
+  departments: NavDepartment[];
+  onOpen: (id: string) => void;
   onPick: () => void;
 }) {
-  // Sort: prioritized hubs first (in the defined order), then everything else.
-  const orderIndex = (slug: string) => {
-    const i = GRID_PRIORITY.indexOf(slug);
-    return i === -1 ? 999 : i;
-  };
-  const sorted = [...categories].sort(
-    (a, b) => orderIndex(a.slug) - orderIndex(b.slug),
+  return (
+    <nav aria-label="Departments" className="pb-6">
+      <ul className="divide-y divide-border border-b border-border">
+        {departments.map((d) => (
+          <li key={d.id}>
+            <button type="button" onClick={() => onOpen(d.id)} className={`${rowCls} font-medium`}>
+              <span>{d.label}</span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <p className="px-5 pb-2 pt-7 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+        Helpful links
+      </p>
+      <ul>
+        {NAV_SERVICE_LINKS.map((q) => (
+          <li key={q.href}>
+            <Link to={q.href} onClick={onPick} className="flex min-h-[48px] items-center px-5 text-[15px] text-foreground/85 active:bg-secondary">
+              {q.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
+}
+
+function DepartmentLevel({ dept, onPick }: { dept: NavDepartment; onPick: () => void }) {
+  const groups = dept.columns.flat();
+  const [openGroup, setOpenGroup] = useState<string | null>(groups[0]?.heading ?? null);
 
   return (
-    <nav aria-label="Browse" className="px-4 pb-6 pt-3">
-      {/* All categories — one clean, simple list with every category visible */}
-      <ul className="overflow-hidden rounded-2xl border border-black/[0.05] bg-white shadow-[0_8px_22px_-20px_rgba(15,23,42,0.4)]">
-        {sorted.map((cat, idx) => {
-          const accent = accentForHub(cat.slug, idx);
-          const img = HUB_NAV_IMAGES[cat.slug];
-          const Icon = iconForHub(cat.slug);
-          const hasChildren = Boolean(cat.children?.length);
-          const content = (
-            <>
-              <span
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
-                style={{ background: accent.tint }}
-              >
-                {img ? (
-                  <img
-                    src={img}
-                    alt=""
-                    aria-hidden
-                    className="h-7 w-7 object-contain"
-                    loading="lazy"
-                    decoding="async"
+    <nav aria-label={dept.label} className="pb-8">
+      <h2 className="px-5 pb-1 pt-5 font-display text-[24px] font-semibold tracking-tight text-foreground">
+        {dept.label}
+      </h2>
+      <ul className="border-b border-border">
+        {[dept.viewAll, ...dept.alsoViewAll].map((link) => (
+          <li key={link.href}>
+            <Link to={link.href} onClick={onPick} className={`${rowCls} font-semibold`}>
+              <span>{link.label}</span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      {dept.swatches && (
+        <div className="px-5 pt-5">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{dept.swatches.heading}</p>
+          <ul className="mt-3 grid grid-cols-2 gap-x-4">
+            {dept.swatches.colors.map((c) => (
+              <li key={c.slug}>
+                <Link to={c.href} onClick={onPick} className="flex min-h-[48px] items-center gap-3 text-[15px] text-foreground active:opacity-70">
+                  <span
+                    aria-hidden="true"
+                    className="h-6 w-6 shrink-0 rounded-full"
+                    style={{
+                      background: colorSwatchBackground(c.slug) ?? undefined,
+                      boxShadow: `inset 0 0 0 1px hsl(var(--foreground) / ${isLightSwatch(c.slug) ? 0.2 : 0.08})`,
+                    }}
                   />
-                ) : (
-                  <Icon
-                    className="h-4 w-4"
-                    style={{ color: accent.ink }}
-                    aria-hidden
-                    strokeWidth={2.2}
-                  />
-                )}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-foreground">
-                {cat.name}
-              </span>
-              <ChevronRight
-                className="h-4 w-4 shrink-0 text-foreground/35"
-                aria-hidden
-              />
-            </>
-          );
-          const cls =
-            "flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors active:bg-foreground/[0.04]";
-          return (
-            <li
-              key={cat.slug}
-              className="border-t border-black/[0.04] first:border-t-0"
-            >
-              {hasChildren ? (
-                <button type="button" onClick={() => onDrillIn(cat)} className={cls}>
-                  {content}
-                </button>
-              ) : (
-                <Link
-                  to={categoryHref(cat.slug)}
-                  onClick={onPick}
-                  className={cls}
-                >
-                  {content}
+                  {c.label}
                 </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <ul className="divide-y divide-border border-b border-border">
+        {groups.map((group) => {
+          const expanded = openGroup === group.heading;
+          const panelId = `mn-${dept.id}-${group.heading.replace(/\W+/g, "-").toLowerCase()}`;
+          return (
+            <li key={group.heading}>
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-controls={panelId}
+                onClick={() => setOpenGroup(expanded ? null : group.heading)}
+                className={`${rowCls} font-medium`}
+              >
+                <span>{group.heading}</span>
+                <ChevronDown
+                  className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+              {expanded && (
+                <ul id={panelId} className="pb-3">
+                  {[...group.links, ...(group.more ? [group.more] : [])].map((link, i) => (
+                    <li key={link.href + link.label}>
+                      <Link
+                        to={link.href}
+                        onClick={onPick}
+                        className={`flex min-h-[46px] items-center px-8 text-[15px] active:bg-secondary ${
+                          group.more && i === group.links.length ? "font-semibold text-foreground" : "text-foreground/85"
+                        }`}
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               )}
             </li>
           );
         })}
       </ul>
-
-      {/* Quick links — pastel pills */}
-      <SectionLabel>Quick links</SectionLabel>
-      <div className="flex flex-wrap gap-2">
-        {QUICK_LINKS.map((q) => (
-          <Link
-            key={q.href}
-            to={q.href}
-            onClick={onPick}
-            className="inline-flex h-10 items-center rounded-full border border-black/[0.06] bg-white px-4 text-[12.5px] font-semibold text-foreground/80 shadow-[0_4px_12px_-10px_rgba(15,23,42,0.45)] active:scale-[0.98] active:bg-foreground/[0.04]"
-          >
-            {q.label}
-          </Link>
-        ))}
-      </div>
-    </nav>
-  );
-}
-
-function CategoryLevel({
-  chain,
-  category,
-  onDrillIn,
-  onPick,
-}: {
-  chain: string[];
-  category: Category;
-  onDrillIn: (category: Category) => void;
-  onPick: () => void;
-}) {
-  const children = category.children ?? [];
-
-  return (
-    <nav aria-label={category.name} className="pb-6">
-      <ul className="border-b border-foreground/[0.06]">
-        <li>
-          <ListRow
-            label={`View all in ${category.name}`}
-            href={categoryHref(...chain)}
-            onPick={onPick}
-            emphasis
-          />
-        </li>
-      </ul>
-
-      {children.length > 0 ? (
-        <>
-          <div className="px-4">
-            <SectionLabel>Categories</SectionLabel>
-          </div>
-          <ul className="divide-y divide-foreground/[0.06] border-y border-foreground/[0.06]">
-            {children.map((child) => {
-              const childChain = [...chain, child.slug];
-              const hasChildren = Boolean(child.children?.length);
-              return (
-                <li key={child.slug}>
-                  <ListRow
-                    label={child.name}
-                    href={hasChildren ? undefined : categoryHref(...childChain)}
-                    onClick={hasChildren ? () => onDrillIn(child) : undefined}
-                    onPick={onPick}
-                  />
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      ) : (
-        <p className="px-5 py-8 text-center text-[13.5px] text-foreground/70">
-          No subcategories — tap above to view all products.
-        </p>
-      )}
     </nav>
   );
 }
@@ -653,63 +449,25 @@ function SearchResults({
 }
 
 function MobileNavFooter({ onPick }: { onPick: () => void }) {
+  const tile =
+    "flex h-14 flex-col items-center justify-center gap-1 rounded-lg text-[12px] font-medium text-foreground/80 active:bg-secondary";
   return (
-    <div
-      className="border-t border-black/[0.06] bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/55"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-    >
-      <div className="grid grid-cols-3 gap-2 p-3">
-        <FooterTile
-          to="/cart"
-          icon={<Heart className="h-[18px] w-[18px]" strokeWidth={2} />}
-          label="Wishlist"
-          onPick={onPick}
-        />
-        <FooterTile
-          to="/contact"
-          icon={<MapPin className="h-[18px] w-[18px]" strokeWidth={2} />}
-          label="Store"
-          onPick={onPick}
-        />
-        <FooterTile
-          href="tel:8133247325"
-          icon={<Phone className="h-[18px] w-[18px]" strokeWidth={2} />}
-          label="Call"
-        />
+    <div className="border-t border-border bg-background" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <div className="grid grid-cols-3 gap-1 p-2">
+        <Link to="/balloon-delivery-tampa" onClick={onPick} className={tile}>
+          <Truck className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+          Delivery
+        </Link>
+        <Link to="/contact" onClick={onPick} className={tile}>
+          <MessageCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+          Help
+        </Link>
+        <a href="tel:8133247325" className={tile}>
+          <Phone className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+          Call us
+        </a>
       </div>
     </div>
-  );
-}
-
-function FooterTile({
-  to,
-  href,
-  icon,
-  label,
-  onPick,
-}: {
-  to?: string;
-  href?: string;
-  icon: ReactNode;
-  label: string;
-  onPick?: () => void;
-}) {
-  const cls =
-    "flex h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-black/[0.05] bg-white text-[11px] font-semibold text-foreground/75 shadow-[0_6px_16px_-14px_rgba(15,23,42,0.5)] transition-all active:scale-[0.96] active:bg-foreground/[0.04]";
-
-  if (to) {
-    return (
-      <Link to={to} onClick={onPick} className={cls}>
-        <span className="text-sage">{icon}</span>
-        <span className="truncate">{label}</span>
-      </Link>
-    );
-  }
-  return (
-    <a href={href} className={cls}>
-      <span className="text-sage">{icon}</span>
-      <span className="truncate">{label}</span>
-    </a>
   );
 }
 
