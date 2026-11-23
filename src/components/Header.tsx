@@ -59,7 +59,7 @@ function CartBadge({ count }: { count: number }) {
 }
 
 const iconBtn =
-  "relative inline-flex h-10 w-10 items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "relative inline-flex h-11 w-11 items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 const Header = () => {
   const { count, subtotal, open: openCart } = useCart();
@@ -115,7 +115,7 @@ const Header = () => {
       >
         {/* Utility bar */}
         <div className="hidden bg-primary text-primary-foreground lg:block">
-          <div className="mx-auto flex h-8 w-full max-w-[1400px] items-center justify-between px-6 text-[12px]">
+          <div className="mx-auto flex h-9 w-full max-w-[1400px] items-center justify-between px-6 text-[13px]">
             <div className="flex items-center gap-4 text-primary-foreground/75">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={1.75} />
@@ -146,7 +146,7 @@ const Header = () => {
 
         {/* Main header */}
         <div className="border-b border-border-subtle bg-background">
-          <div className="mx-auto w-full max-w-[1400px] px-4 py-2 md:px-6">
+          <div className="mx-auto w-full max-w-[1400px] px-4 py-3 md:px-6 md:py-4">
             <div className="flex items-center gap-3 md:gap-6">
               <a
                 href="/"
@@ -168,13 +168,13 @@ const Header = () => {
                   aria-label={`Call Party Planet Brandon at ${STORE_PHONE_DISPLAY}`}
                   className={`${iconBtn} lg:w-auto lg:gap-2 lg:rounded-md lg:px-3`}
                 >
-                  <Phone className="h-[18px] w-[18px]" aria-hidden="true" strokeWidth={1.75} />
-                  <span className="hidden text-[13.5px] font-medium tabular-nums lg:inline">{STORE_PHONE_DISPLAY}</span>
+                  <Phone className="h-[22px] w-[22px]" aria-hidden="true" strokeWidth={1.75} />
+                  <span className="hidden text-[15px] font-medium tabular-nums lg:inline">{STORE_PHONE_DISPLAY}</span>
                 </a>
 
                 {/* Saved */}
                 <a href="/favorites" aria-label="Saved items" className={`${iconBtn} hidden sm:inline-flex`}>
-                  <Heart className="h-[18px] w-[18px]" aria-hidden="true" strokeWidth={1.75} />
+                  <Heart className="h-[22px] w-[22px]" aria-hidden="true" strokeWidth={1.75} />
                 </a>
 
                 {/* Cart */}
@@ -185,12 +185,12 @@ const Header = () => {
                   className={`${iconBtn} lg:w-auto lg:gap-2.5 lg:rounded-md lg:px-3`}
                 >
                   <span className="relative inline-flex">
-                    <ShoppingCart className="h-[18px] w-[18px]" aria-hidden="true" strokeWidth={1.75} />
+                    <ShoppingCart className="h-[22px] w-[22px]" aria-hidden="true" strokeWidth={1.75} />
                     <CartBadge count={count} />
                   </span>
                   <span className="hidden text-left leading-tight lg:block">
-                    <span className="block text-[11px] text-muted-foreground">Cart</span>
-                    <span className="block text-[13.5px] font-medium tabular-nums">{subtotalLabel}</span>
+                    <span className="block text-[12px] text-muted-foreground">Cart</span>
+                    <span className="block text-[15px] font-medium tabular-nums">{subtotalLabel}</span>
                   </span>
                 </button>
                 <span className="sr-only" aria-live="polite">

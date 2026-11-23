@@ -304,3 +304,8 @@
 @media (min-width: 1024px) and (max-width: 1179px) {
   .pp-nav-cta svg { display: none; }
 }
+
+/* Larger header scale to match page content */
+.pp-shop-nav { min-height: 52px; }
+.pp-nav-trigger { height: 40px; font-size: 15px; }
+@media (min-width: 1024px) and (max-width: 1365px) { .pp-nav-trigger { font-size: 14px; } }

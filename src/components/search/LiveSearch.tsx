@@ -412,7 +412,7 @@ const LiveSearch = ({
   let globalIndex = 0;
 
   const isCompact = variant === "compact";
-  const inputHeight = isCompact ? "h-10" : "h-10";
+  const inputHeight = isCompact ? "h-10" : "h-12";
 
   return (
     <div ref={wrapperRef} className="relative">
