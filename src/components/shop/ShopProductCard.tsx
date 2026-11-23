@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Heart, Phone, Plus } from "lucide-react";
+import { Check, Heart, Phone, ShoppingBag, SlidersHorizontal, Sparkles } from "lucide-react";
 import { fulfillmentBadge } from "@/lib/fulfillment-badge";
 import type { Product } from "@/lib/woo";
 import { useCart, isMylarBalloon } from "@/lib/woo";
@@ -23,7 +23,7 @@ const EASE = "ease-[cubic-bezier(0.22,0.61,0.36,1)]";
 /**
  * The one product tile used everywhere products are listed (shop, search,
  * homepage rows, "You may also like"). Contained photo on a soft panel, quiet
- * text, and a single small quick-add. Items that need a choice (sizes,
+ * text, and one clear labeled button (Add to cart / Customize / Choose options). Items that need a choice (sizes,
  * inflation, bouquet design) open the product page instead.
  */
 export const ShopProductCard = ({ product, variant = "grid", priority }: Props) => {
@@ -83,21 +83,29 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
     addedTimer.current = window.setTimeout(() => setAdded(false), 1600);
   };
 
-  const iconBtn = cn(
-    "relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none",
-    EASE,
-    added
-      ? "border-foreground bg-foreground text-background"
-      : "border-border-subtle bg-background text-foreground hover:border-foreground hover:bg-foreground hover:text-background",
-  );
+  // One clear, labeled action on every tile so every shopper knows what to do.
+  const actionBtn =
+    "btn-base mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] text-[14.5px] font-semibold tracking-[-0.01em] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60";
+  const actionLabel = needsCustomization ? "Customize" : hasMultipleSizes ? "Choose size" : isMylar ? "Choose inflation" : "Choose options";
 
-  const QuickAction = isSoldOut || requiresChoice ? null : callToOrder ? (
-    <a href={CALL_TO_ORDER_PHONE_TEL} onClick={(e) => e.stopPropagation()} aria-label={`Call to order ${product.name}`} className={iconBtn}>
+  const Action = isSoldOut ? (
+    <button type="button" disabled className={cn(actionBtn, "btn-secondary")}>
+      Sold out
+    </button>
+  ) : requiresChoice ? (
+    <Link to={pdpHref} className={cn(actionBtn, needsCustomization ? "btn-primary" : "btn-secondary")} aria-label={`${actionLabel}: ${product.name}`}>
+      {needsCustomization ? <Sparkles className="h-4 w-4" strokeWidth={1.75} /> : <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} />}
+      {actionLabel}
+    </Link>
+  ) : callToOrder ? (
+    <a href={CALL_TO_ORDER_PHONE_TEL} onClick={(e) => e.stopPropagation()} className={cn(actionBtn, "btn-secondary")} aria-label={`Call to order ${product.name}`}>
       <Phone className="h-4 w-4" strokeWidth={1.75} />
+      Call to order
     </a>
   ) : (
-    <button type="button" onClick={handleAdd} aria-label={`Add ${product.name} to cart`} className={iconBtn}>
-      {added ? <Check className="h-4 w-4" strokeWidth={2} /> : <Plus className="h-4 w-4" strokeWidth={1.75} />}
+    <button type="button" onClick={handleAdd} className={cn(actionBtn, "btn-primary")} aria-label={`Add ${product.name} to cart`}>
+      {added ? <Check className="h-4 w-4" strokeWidth={2.25} /> : <ShoppingBag className="h-4 w-4" strokeWidth={1.75} />}
+      {added ? "Added" : "Add to cart"}
       <span className="sr-only" aria-live="polite">{added ? "Added to cart" : ""}</span>
     </button>
   );
@@ -138,10 +146,10 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
     <span className="text-[12px] font-medium text-badge-red">
       {stockQty === 1 ? "Only 1 left" : `Only ${stockQty} left`}
     </span>
-  ) : requiresChoice ? (
-    <span className="text-[12px] text-muted-foreground">
-      {needsCustomization ? "Customize" : isMylar ? "Choose inflation" : hasMultipleSizes ? `${product.sizes!.length} sizes` : "Options"}
-    </span>
+  ) : hasMultipleSizes ? (
+    <span className="text-[12px] text-muted-foreground">{product.sizes!.length} sizes</span>
+  ) : isMylar ? (
+    <span className="text-[12px] text-muted-foreground">Flat or inflated</span>
   ) : null;
 
   const Badge = isSoldOut ? (
@@ -194,12 +202,12 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
           </Link>
           <p className="line-clamp-2 hidden text-[13px] text-muted-foreground md:block">{product.shortDescription || ""}</p>
           <p className="text-[12px] text-muted-foreground">{fulfillmentBadge(product)}</p>
-          <div className="mt-auto flex items-center justify-between gap-3 pt-1">
+          <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-2 pt-1">
             <div className="flex items-baseline gap-3">
               {Price}
               {Status}
             </div>
-            {QuickAction}
+            <div className="w-full sm:w-48 [&>*]:mt-0">{Action}</div>
           </div>
         </div>
       </div>
@@ -221,12 +229,10 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
             {product.name}
           </h3>
         </Link>
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
-          <div className="min-w-0">
-            {Price}
-            <div className="min-h-[18px]">{Status}</div>
-          </div>
-          {QuickAction}
+        <div className="mt-auto pt-2.5">
+          {Price}
+          <div className="min-h-[18px]">{Status}</div>
+          {Action}
         </div>
       </div>
     </div>
@@ -240,6 +246,7 @@ export const ShopProductCardSkeleton = () => (
     <div className="mt-3.5 h-3 w-1/3 animate-pulse rounded bg-secondary" />
     <div className="mt-2 h-4 w-4/5 animate-pulse rounded bg-secondary" />
     <div className="mt-3 h-4 w-1/4 animate-pulse rounded bg-secondary" />
+    <div className="mt-3 h-11 w-full animate-pulse rounded-[10px] bg-secondary" />
   </div>
 );
 

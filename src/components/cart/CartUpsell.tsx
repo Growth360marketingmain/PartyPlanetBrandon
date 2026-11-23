@@ -52,7 +52,7 @@ export const CartUpsell = ({ products, title = "Frequently added with your order
               >
                 {product.name}
               </Link>
-              <div className="mt-1 flex items-center justify-between gap-1">
+              <div className="mt-1.5 flex flex-col items-start gap-1.5">
                 <span className="text-[13.5px] font-semibold text-foreground tabular-nums">
                   ${price.toFixed(2)}
                 </span>
@@ -60,7 +60,7 @@ export const CartUpsell = ({ products, title = "Frequently added with your order
                   <button
                     type="button"
                     onClick={() => navigate(`/product/${product.slug}`)}
-                    className="inline-flex h-7 shrink-0 items-center gap-0.5 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    className="btn-base btn-secondary inline-flex h-8 shrink-0 items-center gap-0.5 rounded-full px-2.5 text-[12px] font-semibold"
                     aria-label={`Customize ${product.name}`}
                     title={
                       isBouquet
@@ -85,10 +85,11 @@ export const CartUpsell = ({ products, title = "Frequently added with your order
                         categorySlugs: product.categorySlugs,
                       })
                     }
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-background text-foreground transition-all hover:border-foreground hover:bg-foreground hover:text-background active:scale-90"
+                    className="btn-base btn-primary inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-3 text-[12.5px] font-semibold"
                     aria-label={`Add ${product.name} to cart`}
                   >
-                    <Plus className="h-4 w-4" strokeWidth={1.75} />
+                    <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+                    Add
                   </button>
                 )}
               </div>
