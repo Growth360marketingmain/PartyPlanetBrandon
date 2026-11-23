@@ -29,6 +29,7 @@ export default {
         footer: {
           DEFAULT: "hsl(var(--footer-bg))",
           newsletter: "hsl(var(--footer-newsletter))",
+          "newsletter-foreground": "hsl(var(--footer-newsletter-foreground))",
           accent: "hsl(var(--footer-accent))",
           heading: "hsl(var(--footer-heading))",
           body: "hsl(var(--footer-body))",

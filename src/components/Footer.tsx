@@ -3,12 +3,12 @@ import { useId, useState, type FormEvent } from "react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  AlertCircle,
   Check,
   ChevronDown,
   Facebook,
   Instagram,
   Loader2,
-  Mail,
   MapPin,
   Phone,
   ShieldCheck,
@@ -145,56 +145,52 @@ const Newsletter = () => {
   };
 
   return (
-    <section aria-labelledby="footer-newsletter-title" className="border-t-[3px] border-footer-accent bg-footer-newsletter">
-      <div className="mx-auto grid w-full max-w-[1280px] gap-5 px-5 py-8 sm:px-8 md:grid-cols-[1fr_minmax(0,520px)] md:items-center md:gap-10 md:py-9 lg:px-10">
+    <section aria-labelledby="footer-newsletter-title" className="bg-footer-newsletter text-footer-newsletter-foreground">
+      <div className="mx-auto grid w-full max-w-[1280px] gap-6 px-5 py-10 sm:px-8 md:grid-cols-[1fr_minmax(0,500px)] md:items-center md:gap-12 md:py-12 lg:px-10">
         <div>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-footer-newsletter-foreground/60">
+            Party Planet newsletter
+          </p>
           <h2
             id="footer-newsletter-title"
-            className="text-[22px] font-semibold tracking-[-0.01em] text-footer-heading sm:text-[24px]"
+            className="mt-2 text-[26px] font-semibold leading-tight tracking-[-0.02em] sm:text-[30px]"
           >
-            Stay in the Loop
+            Stay in the loop
           </h2>
-          <p className="mt-1.5 max-w-[46ch] text-[15px] leading-relaxed text-footer-body">
+          <p className="mt-2 max-w-[44ch] text-[15px] leading-relaxed text-footer-newsletter-foreground/75">
             Be the first to discover new arrivals, party inspiration, exclusive offers, and more.
           </p>
         </div>
 
         <div>
-          <form
-            noValidate
-            onSubmit={onSubmit}
-            className="flex flex-col gap-2 sm:flex-row sm:items-stretch sm:gap-0 sm:rounded-md sm:border sm:border-footer-rule sm:bg-background sm:p-1.5"
-          >
+          <form noValidate onSubmit={onSubmit} className="flex flex-col gap-2.5 sm:flex-row sm:gap-2">
             <label htmlFor={inputId} className="sr-only">
               Email address
             </label>
-            <div className="relative flex min-w-0 flex-1 items-center rounded-md border border-footer-rule bg-background sm:border-0">
-              <Mail className="pointer-events-none absolute left-4 h-5 w-5 text-footer-heading/70" strokeWidth={1.5} aria-hidden="true" />
-              <input
-                id={inputId}
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (state === "error" || state === "done") {
-                    setState("idle");
-                    setMsg("");
-                  }
-                }}
-                disabled={state === "sending"}
-                maxLength={255}
-                placeholder="email@address.com"
-                aria-invalid={state === "error"}
-                aria-describedby={msg ? msgId : undefined}
-                className="h-12 w-full min-w-0 rounded-md bg-transparent pl-12 pr-4 text-[16px] text-footer-heading placeholder:text-footer-body/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-footer-action/40 sm:h-11"
-              />
-            </div>
+            <input
+              id={inputId}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (state === "error" || state === "done") {
+                  setState("idle");
+                  setMsg("");
+                }
+              }}
+              disabled={state === "sending"}
+              maxLength={255}
+              placeholder="Enter your email address"
+              aria-invalid={state === "error"}
+              aria-describedby={msg ? msgId : undefined}
+              className="h-12 w-full min-w-0 sm:flex-1 rounded-lg border border-footer-newsletter-foreground/25 bg-footer-newsletter-foreground/[0.06] px-4 text-[16px] text-footer-newsletter-foreground placeholder:text-footer-newsletter-foreground/55 transition-colors focus:border-footer-newsletter-foreground/70 focus:bg-footer-newsletter-foreground/[0.1] focus:outline-none"
+            />
             <button
               type="submit"
               disabled={state === "sending"}
-              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-footer-action px-6 text-[15px] font-semibold text-footer-action-foreground transition-colors hover:bg-footer-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-footer-action/50 focus-visible:ring-offset-2 disabled:opacity-80 sm:h-11"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-footer-action px-7 text-[15px] font-semibold text-footer-action-foreground transition-colors hover:bg-footer-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-footer-newsletter-foreground/60 focus-visible:ring-offset-2 focus-visible:ring-offset-footer-newsletter disabled:opacity-80"
             >
               {state === "sending" ? (
                 <>
@@ -215,15 +211,18 @@ const Newsletter = () => {
             id={msgId}
             role="status"
             aria-live="polite"
-            className={`mt-2 min-h-[1.25rem] text-[13.5px] ${
-              state === "error" ? "text-destructive" : "text-footer-heading"
-            }`}
+            className={`flex items-center gap-1.5 text-[13.5px] font-medium text-footer-newsletter-foreground ${msg ? "mt-2.5" : ""}`}
           >
+            {msg && state === "error" && <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            {msg && state === "done" && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
             {msg}
           </p>
-          <p className="text-[12.5px] leading-relaxed text-footer-body">
+          <p className="mt-3 text-[12.5px] leading-relaxed text-footer-newsletter-foreground/60">
             By subscribing you agree to our{" "}
-            <Link to="/privacy" className="underline underline-offset-2 hover:text-footer-heading">
+            <Link
+              to="/privacy"
+              className="underline underline-offset-2 hover:text-footer-newsletter-foreground"
+            >
               Privacy Policy
             </Link>
             . Unsubscribe anytime.

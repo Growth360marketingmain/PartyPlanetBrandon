@@ -107,16 +107,17 @@ All colors MUST be HSL.
     --footer-surface: 205 82% 85%;
     --footer-surface-foreground: 218 55% 18%;
 
-    /* Footer — quiet lavender retail palette */
-    --footer-bg: 270 20% 98%;
-    --footer-newsletter: 285 24% 90%;
-    --footer-accent: 275 57% 26%;
-    --footer-heading: 272 36% 20%;
-    --footer-body: 267 5% 36%;
-    --footer-rule: 275 14% 87%;
-    --footer-action: 159 87% 25%;
-    --footer-action-hover: 159 87% 20%;
-    --footer-action-foreground: 0 0% 100%;
+    /* Footer — navy retail palette, matched to the top utility bar (--primary) */
+    --footer-bg: 216 33% 98%;
+    --footer-newsletter: var(--primary);
+    --footer-newsletter-foreground: var(--primary-foreground);
+    --footer-accent: var(--primary);
+    --footer-heading: var(--primary);
+    --footer-body: 218 12% 36%;
+    --footer-rule: 216 22% 89%;
+    --footer-action: 0 0% 100%;
+    --footer-action-hover: 214 45% 93%;
+    --footer-action-foreground: var(--primary);
 
     /* Playful logo letter colors — punchier */
     --logo-red: 358 90% 52%;
