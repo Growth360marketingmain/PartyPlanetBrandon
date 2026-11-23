@@ -946,7 +946,7 @@ All colors MUST be HSL.
   .pp-footer nav a { min-height: 40px; }
 }
 
-/* Christmas — Candy Cane & Whimsical */
+/* Christmas — Evergreen & Gold */
 :root {
   --xm-red: 158 48% 17%;
   --xm-red-deep: 160 52% 11%;
@@ -968,6 +968,54 @@ All colors MUST be HSL.
   animation: xm-fall linear infinite;
 }
 @media (prefers-reduced-motion: reduce) { .xm-flake { display: none; } }
+
+/* Christmas countdown strip — evergreen band, champagne-gold accents */
+.xm-countdown {
+  position: relative;
+  overflow: hidden;
+  color: hsl(var(--xm-cream));
+  background:
+    radial-gradient(1px 1px at 8% 30%, hsl(var(--xm-gold) / 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 70%, hsl(var(--xm-snow) / 0.5) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 37% 25%, hsl(var(--xm-gold) / 0.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 63% 75%, hsl(var(--xm-snow) / 0.45) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 78% 30%, hsl(var(--xm-gold) / 0.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 92% 65%, hsl(var(--xm-snow) / 0.5) 50%, transparent 51%),
+    radial-gradient(120% 220% at 50% 0%, hsl(var(--xm-red)) 0%, hsl(var(--xm-red-deep)) 100%);
+  border-bottom: 1px solid hsl(var(--xm-gold) / 0.45);
+}
+.xm-countdown::after {
+  content: "";
+  position: absolute; inset-inline: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, hsl(var(--xm-gold) / 0.9), transparent);
+  pointer-events: none;
+}
+.xm-countdown-tile {
+  display: inline-flex; align-items: baseline; gap: 1px;
+  min-width: 2.6rem; justify-content: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: hsl(var(--xm-snow) / 0.08);
+  box-shadow: inset 0 0 0 1px hsl(var(--xm-gold) / 0.35);
+}
+.xm-countdown-link {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-weight: 600;
+  color: hsl(var(--xm-red-deep));
+  background: linear-gradient(180deg, hsl(var(--xm-gold) / 1), hsl(40 52% 54%));
+  box-shadow: 0 1px 0 hsl(var(--xm-snow) / 0.35) inset, 0 2px 8px -3px hsl(var(--xm-red-deep) / 0.6);
+  transition: filter .18s ease, transform .18s ease;
+}
+.xm-countdown-link:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.xm-countdown-link:focus-visible { outline: 2px solid hsl(var(--xm-cream)); outline-offset: 2px; }
+@keyframes xm-twinkle { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+.xm-twinkle { animation: xm-twinkle 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .xm-twinkle { animation: none; }
+  .xm-countdown-link { transition: none; }
+}
 
 /* ===== Premium button + field system ===== */
 @layer components {
