@@ -22,15 +22,15 @@ export const PolicyAgreement = ({
   return (
     <div
       className={cn(
-        "rounded-[12px] border p-4",
-        showError && !checked ? "border-badge-red bg-badge-red/5" : "border-header-border bg-card",
+        "rounded-xl border p-4 sm:p-5",
+        showError && !checked ? "border-badge-red bg-badge-red/5" : "border-border-subtle bg-secondary/50",
         className,
       )}
     >
-      <h3 className="flex items-center gap-2 text-[13.5px] font-bold text-foreground">
-        <FileText className="h-4 w-4 text-sage" /> Return &amp; refund policy
+      <h3 className="flex items-center gap-2 text-[14.5px] font-semibold text-foreground">
+        <FileText className="h-4 w-4 text-foreground/60" /> Return &amp; refund policy
       </h3>
-      <ul className="mt-2 space-y-1 text-[12px] leading-relaxed text-foreground/75">
+      <ul className="mt-2 space-y-1 text-[13px] leading-relaxed text-muted-foreground">
         {POLICY_BULLETS.map((b) => (
           <li key={b} className="flex gap-1.5">
             <span aria-hidden className="text-foreground/40">
@@ -58,12 +58,12 @@ export const PolicyAgreement = ({
         </div>
       )}
 
-      <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-[12.5px] leading-snug text-foreground">
+      <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-[13.5px] leading-snug text-foreground">
         <input
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
-          className="mt-0.5 h-4 w-4 shrink-0 rounded border-header-border accent-sage"
+          className="mt-0.5 h-4 w-4 shrink-0 rounded border-border-subtle accent-foreground"
           aria-describedby="policy-agreement-help"
         />
         <span id="policy-agreement-help">
@@ -77,7 +77,7 @@ export const PolicyAgreement = ({
             href="/returns"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-sage underline"
+            className="font-semibold text-foreground underline underline-offset-2"
           >
             Returns &amp; Refunds
           </a>{" "}
@@ -86,7 +86,7 @@ export const PolicyAgreement = ({
             href="/terms"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-sage underline"
+            className="font-semibold text-foreground underline underline-offset-2"
           >
             Terms of Service
           </a>

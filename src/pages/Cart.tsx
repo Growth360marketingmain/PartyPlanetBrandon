@@ -15,6 +15,7 @@ import {
   mylarNeedsInflationChoice,
 } from "@/lib/woo";
 import StockBadge from "@/components/shop/StockBadge";
+import { ProductImage } from "@/components/shop/ProductImage";
 import FulfillmentPicker from "@/components/cart/FulfillmentPicker";
 import CartUpsell from "@/components/cart/CartUpsell";
 import { supabase } from "@/integrations/supabase/client";
@@ -70,9 +71,9 @@ const Cart = () => {
     <div className="min-h-dvh w-full bg-background">
       <Header />
       <main>
-        <div className="mx-auto w-full max-w-[1380px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-9 pb-12">
+        <div className="mx-auto w-full max-w-[1240px] px-4 md:px-6 pt-5 sm:pt-7 md:pt-9 pb-12">
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Cart" }]} />
-          <h1 className="mt-3 text-[22px] sm:text-[26px] md:text-[30px] font-bold tracking-tight text-foreground">
+          <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.02em] text-foreground sm:text-[30px]">
             Your cart
           </h1>
 
@@ -89,8 +90,8 @@ const Cart = () => {
           ) : (
             <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
               {/* Items */}
-              <section className="min-w-0 rounded-[12px] bg-card ring-1 ring-header-border">
-                <header className="hidden sm:grid grid-cols-[minmax(0,1fr)_70px_104px_70px] items-center gap-3 border-b border-header-border px-4 py-3 text-[11.5px] font-bold uppercase tracking-wide text-foreground/70">
+              <section className="min-w-0 rounded-xl border border-border-subtle bg-background">
+                <header className="hidden sm:grid grid-cols-[minmax(0,1fr)_80px_120px_80px] items-center gap-4 border-b border-border-subtle px-5 py-3 text-[13px] font-medium text-muted-foreground">
                   <span>Product</span>
                   <span className="text-center">Price</span>
                   <span className="text-center">Qty</span>
@@ -100,24 +101,24 @@ const Cart = () => {
                   {items.map((item) => (
                     <li
                       key={`${cartLineKey(item)}`}
-                      className="grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_70px_104px_70px] items-center gap-3 border-b border-header-border px-4 py-4 last:border-b-0"
+                      className="grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_80px_120px_80px] items-center gap-4 border-b border-border-subtle px-5 py-5 last:border-b-0"
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex items-start gap-4 min-w-0">
                         <Link
                           to={`/product/${item.slug}`}
-                          className="h-14 w-14 shrink-0 overflow-hidden rounded-md bg-white ring-1 ring-header-border"
+                          className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-secondary sm:h-24 sm:w-24"
                         >
-                          <img src={item.image} alt={item.name} className="h-full w-full object-contain p-1.5" />
+                          <ProductImage src={item.image} alt={item.name} width={200} height={200} sizes="96px" className="absolute inset-0" imgClassName="h-full w-full object-contain p-2 mix-blend-multiply" />
                         </Link>
                         <div className="min-w-0">
                           <Link
                             to={`/product/${item.slug}`}
-                            className="font-product-title line-clamp-2 text-[14px] font-semibold tracking-[-0.01em] text-foreground hover:underline"
+                            className="line-clamp-2 text-[15px] font-medium leading-snug text-foreground decoration-foreground/30 underline-offset-4 hover:underline"
                           >
                             {item.name}
                           </Link>
                           {item.variantSummary && (
-                            <p className="text-[12px] text-foreground/60">{item.variantSummary}</p>
+                            <p className="mt-0.5 text-[13px] text-muted-foreground">{item.variantSummary}</p>
                           )}
                           {(() => {
                             const stock =
@@ -132,7 +133,7 @@ const Cart = () => {
                             );
                           })()}
                           {item.customizations && item.customizations.length > 0 && (
-                            <ul className="mt-1 space-y-0.5 text-[11.5px] text-foreground/60">
+                            <ul className="mt-1 space-y-0.5 text-[12.5px] text-muted-foreground">
                               {item.customizations.map((c, i) => (
                                 <li key={i}>
                                   <span className="font-semibold text-foreground/75">{c.label}:</span>{" "}
@@ -144,26 +145,26 @@ const Cart = () => {
                           <button
                             type="button"
                             onClick={() => removeItem(cartLineKey(item))}
-                            className="mt-1 inline-flex items-center gap-1 text-[12px] text-foreground/70 hover:text-badge-red"
+                            className="mt-2 inline-flex items-center gap-1 text-[13px] text-muted-foreground underline-offset-4 hover:text-badge-red hover:underline"
                           >
                             <Trash2 className="h-3.5 w-3.5" /> Remove
                           </button>
                         </div>
                       </div>
-                      <span className="hidden sm:block text-center text-[13.5px] font-medium tabular-nums text-foreground/80">
+                      <span className="hidden sm:block text-center text-[14px] tabular-nums text-muted-foreground">
                         ${item.price.toFixed(2)}
                       </span>
                       <div className="flex justify-center sm:justify-self-center">
-                        <div className="inline-flex h-9 items-center rounded-md border border-header-border bg-card">
+                        <div className="inline-flex h-10 items-center rounded-full border border-border-subtle bg-background">
                           <button
                             type="button"
                             onClick={() => updateQuantity(cartLineKey(item), item.quantity - 1)}
-                            className="flex h-9 w-7 items-center justify-center rounded-l-md hover:bg-sage-soft"
+                            className="flex h-10 w-10 items-center justify-center rounded-l-full hover:bg-secondary"
                             aria-label="Decrease"
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="w-6 text-center text-[13px] font-semibold tabular-nums">
+                          <span className="w-7 text-center text-[14px] font-medium tabular-nums">
                             {item.quantity}
                           </span>
                           <button
@@ -173,14 +174,14 @@ const Cart = () => {
                               const s = live[Number(item.productId)]?.stockQuantity ?? item.maxStock ?? null;
                               return typeof s === "number" && item.quantity >= s;
                             })()}
-                            className="flex h-9 w-7 items-center justify-center rounded-r-md hover:bg-sage-soft disabled:cursor-not-allowed disabled:opacity-40"
+                            className="flex h-10 w-10 items-center justify-center rounded-r-full hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
                             aria-label="Increase"
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
                       </div>
-                      <span className="col-start-2 sm:col-start-auto text-right text-[14px] font-bold tabular-nums text-foreground">
+                      <span className="col-start-2 sm:col-start-auto text-right text-[15px] font-semibold tabular-nums text-foreground">
                         ${(item.price * item.quantity).toFixed(2)}
                       </span>
                     </li>
@@ -196,12 +197,12 @@ const Cart = () => {
 
               {/* Summary */}
               <aside className="min-w-0 xl:sticky xl:top-28 xl:self-start xl:row-span-2">
-                <div className="rounded-[12px] bg-card p-5 ring-1 ring-header-border">
-                  <h2 className="text-[16px] font-bold text-foreground">Order summary</h2>
+                <div className="rounded-xl border border-border-subtle bg-background p-5 sm:p-6">
+                  <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-foreground">Order summary</h2>
                   <div className="mt-4">
                     <FulfillmentPicker />
                   </div>
-                  <dl className="mt-5 space-y-2.5 text-[14px]">
+                  <dl className="mt-5 space-y-3 text-[14.5px]">
                     <div className="flex items-center justify-between">
                       <dt className="text-foreground/70">Items ({count})</dt>
                       <dd className="tabular-nums">${subtotal.toFixed(2)}</dd>
@@ -227,9 +228,9 @@ const Cart = () => {
                       </dd>
                     </div>
                   </dl>
-                  <div className="mt-4 flex items-baseline justify-between border-t border-header-border pt-4">
-                    <span className="text-[14px] font-semibold text-foreground/80">Total</span>
-                    <span className="text-[20px] font-bold text-foreground tabular-nums">
+                  <div className="mt-5 flex items-baseline justify-between border-t border-border-subtle pt-5">
+                    <span className="text-[15px] font-medium text-foreground">Total</span>
+                    <span className="text-[22px] font-semibold tracking-[-0.01em] text-foreground tabular-nums">
                       ${total.toFixed(2)}
                     </span>
                   </div>
@@ -237,9 +238,9 @@ const Cart = () => {
                     type="button"
                     onClick={goCheckout}
                     disabled={!canCheckout}
-                    className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-5 btn-base btn-primary flex h-12 w-full items-center justify-center gap-2 rounded-[10px] text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Checkout <ArrowRight className="h-4 w-4" />
+                    Continue to checkout <ArrowRight className="h-4 w-4" />
                   </button>
                   {hasUnconfigured && (
                     <div className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-[12.5px] text-amber-900">
@@ -273,7 +274,7 @@ const Cart = () => {
                   )}
                   <Link
                     to="/shop"
-                    className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-full text-[13px] font-medium text-foreground/70 hover:text-foreground"
+                    className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] text-[14px] font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <ShoppingBag className="h-4 w-4" /> Continue shopping
                   </Link>

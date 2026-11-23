@@ -56,15 +56,15 @@ export const CartDrawer = () => {
         hideClose
         className="flex w-full max-w-md flex-col gap-0 bg-background p-0 sm:max-w-md"
       >
-        <header className="flex items-center justify-between border-b border-header-border px-5 py-4">
-          <h2 className="text-[18px] font-bold tracking-tight text-foreground">
-            Your cart {count > 0 && <span className="text-foreground/60">({count})</span>}
+        <header className="flex items-center justify-between border-b border-border-subtle px-5 py-4">
+          <h2 className="text-[19px] font-semibold tracking-[-0.015em] text-foreground">
+            Your cart {count > 0 && <span className="font-normal text-muted-foreground">({count})</span>}
           </h2>
           <button
             type="button"
             onClick={close}
             aria-label="Close cart"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/60 hover:bg-sage-soft hover:text-foreground"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-foreground/70 transition-colors hover:bg-secondary hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -72,25 +72,25 @@ export const CartDrawer = () => {
 
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-sage-soft text-sage">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-foreground/70">
               <ShoppingBag className="h-7 w-7" />
             </span>
-            <h3 className="text-[18px] font-bold text-foreground">Your cart is empty</h3>
-            <p className="text-[14px] text-foreground/65">
+            <h3 className="text-[19px] font-semibold tracking-[-0.01em] text-foreground">Your cart is empty</h3>
+            <p className="text-[14.5px] text-muted-foreground">
               Looks like you haven't added anything yet — let's fix that.
             </p>
             <Link
               to="/shop"
               onClick={close}
-              className="mt-2 inline-flex items-center justify-center rounded-full bg-sage px-6 py-2.5 text-[14px] font-semibold text-sage-foreground hover:bg-sage/90"
+              className="btn-base btn-primary mt-2 inline-flex h-12 items-center justify-center rounded-[10px] px-7 text-[15px] font-semibold"
             >
               Continue shopping
             </Link>
           </div>
         ) : (
           <>
-            <div className="flex-1 overflow-y-auto px-5 py-4">
-              <ul className="space-y-4">
+            <div className="flex-1 overflow-y-auto px-5 py-5">
+              <ul className="space-y-5">
                 {items.map((item) => (
                   <CartLineItem
                     key={`${cartLineKey(item)}`}
@@ -100,27 +100,22 @@ export const CartDrawer = () => {
                 ))}
               </ul>
               {upsells.length > 0 && (
-                <div className="mt-4">
+                <div className="mt-6">
                   <CartUpsell products={upsells} title="You might also like" />
                 </div>
               )}
             </div>
 
-            <footer className="border-t border-header-border bg-background px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-              <div className="mb-3 flex items-center gap-2 rounded-full bg-sage-soft/70 px-3 py-1.5 ring-1 ring-sage/15">
-                <Truck className="h-3.5 w-3.5 text-sage" aria-hidden />
-                <span className="text-[12px] font-semibold text-foreground/80">
-                  Local delivery available on balloon bouquets across Tampa Bay
-                </span>
-              </div>
-              <div className="mb-3 flex items-center justify-between text-[14px]">
-                <span className="text-foreground/70">Subtotal</span>
-                <span className="text-[16px] font-bold text-foreground tabular-nums">
+            <footer className="border-t border-border-subtle bg-background px-5 py-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <div className="mb-1 flex items-baseline justify-between">
+                <span className="text-[15px] font-medium text-foreground">Subtotal</span>
+                <span className="text-[19px] font-semibold tracking-[-0.01em] text-foreground tabular-nums">
                   ${subtotal.toFixed(2)}
                 </span>
               </div>
-              <p className="mb-3 text-[12px] text-foreground/60">
-                Shipping & taxes calculated at checkout.
+              <p className="mb-4 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                <Truck className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                Shipping, delivery and tax are calculated at checkout.
               </p>
               {hasUnconfigured && (
                 <div className="mb-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-[12.5px] text-amber-900">
@@ -158,14 +153,14 @@ export const CartDrawer = () => {
                 type="button"
                 onClick={handleCheckout}
                 disabled={hasUnconfigured}
-                className="flex h-12 w-full items-center justify-center rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn-base btn-primary flex h-12 w-full items-center justify-center gap-2 rounded-[10px] text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Checkout
               </button>
               <Link
                 to="/cart"
                 onClick={close}
-                className="mt-2 flex h-11 w-full items-center justify-center rounded-full border border-header-border bg-card text-[13px] font-semibold text-foreground hover:bg-sage-soft"
+                className="btn-base btn-secondary mt-2 flex h-12 w-full items-center justify-center rounded-[10px] text-[15px] font-medium"
               >
                 View cart
               </Link>

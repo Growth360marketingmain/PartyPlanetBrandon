@@ -29,10 +29,10 @@ export const ShippingRatesPicker = ({
 }: Props) => {
   if (rates.length === 0) {
     return (
-      <div className="rounded-md bg-sage-soft/40 p-3 ring-1 ring-sage/20">
+      <div className="rounded-lg bg-secondary p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 text-[12.5px] text-foreground/70">
-            {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-sage" />}
+            {loading && <Loader2 className="h-3.5 w-3.5 animate-spin text-foreground/60" />}
             {loading
               ? "Fetching live USPS, UPS & FedEx rates…"
               : !canFetch
@@ -89,11 +89,11 @@ export const ShippingRatesPicker = ({
                   "flex w-full items-center justify-between gap-3 rounded-md border p-3 text-left transition-colors",
                   selected
                     ? "border-foreground bg-sage-soft/40 ring-1 ring-foreground"
-                    : "border-header-border bg-card hover:border-foreground/40",
+                    : "border-border-subtle bg-background hover:border-foreground/40",
                 )}
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-soft text-sage">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background text-foreground">
                     {r.carrier.toLowerCase().includes("usps") ? (
                       <Package className="h-4 w-4" />
                     ) : (
@@ -104,7 +104,7 @@ export const ShippingRatesPicker = ({
                     <p className="truncate text-[13.5px] font-semibold text-foreground">
                       {r.carrier} <span className="text-foreground/70 font-medium">· {r.service}</span>
                       {cheapest && (
-                        <span className="ml-2 rounded-full bg-sage-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-sage">
+                        <span className="ml-2 rounded-full bg-foreground px-2 py-0.5 text-[11px] font-medium text-background">
                           Lowest
                         </span>
                       )}
@@ -116,7 +116,7 @@ export const ShippingRatesPicker = ({
                     </p>
                   </div>
                 </div>
-                <span className="text-[14px] font-bold tabular-nums text-foreground">
+                <span className="text-[14.5px] font-semibold tabular-nums text-foreground">
                   ${r.amount.toFixed(2)}
                 </span>
               </button>

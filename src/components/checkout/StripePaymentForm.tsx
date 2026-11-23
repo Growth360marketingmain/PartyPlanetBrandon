@@ -20,14 +20,14 @@ export const StripePaymentForm = ({ clientSecret, amountDisplay, returnUrl, orde
 
   if (!clientSecret) {
     return (
-      <div className="flex h-[280px] items-center justify-center rounded-2xl bg-card ring-1 ring-header-border">
+      <div className="flex h-[280px] items-center justify-center rounded-xl border border-border-subtle bg-background">
         <Loader2 className="h-5 w-5 animate-spin text-foreground/60" />
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl bg-card ring-1 ring-header-border">
+    <div className="overflow-hidden rounded-xl border border-border-subtle bg-background">
       <div className="flex items-center justify-between border-b border-header-border/70 px-5 py-3.5">
         <div className="flex items-center gap-2">
           <CreditCard className="h-4 w-4 text-foreground/70" />

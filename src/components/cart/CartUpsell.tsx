@@ -1,4 +1,4 @@
-import { imageFallbackUrl } from "@/lib/image-proxy";
+import { ProductImage } from "@/components/shop/ProductImage";
 import { ChevronRight, Plus } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Product } from "@/lib/woo";
@@ -31,19 +31,17 @@ export const CartUpsell = ({ products, title = "Frequently added with your order
             >
               <Link
                 to={`/product/${product.slug}`}
-                className="block aspect-square overflow-hidden rounded-lg bg-secondary"
+                className="relative block aspect-square overflow-hidden rounded-lg bg-secondary"
               >
-                <img
+                <ProductImage
                   src={product.images[0]}
- data-src={product.images[0]}
- onError={(e) => { const el = e.currentTarget; const fb = imageFallbackUrl(el.dataset.src || ""); if (fb && el.src !== fb) el.src = fb; }}
-
                   alt={product.name}
                   loading="lazy"
-                  decoding="async"
-                  width={144}
-                  height={144}
-                  className="h-full w-full object-contain p-[12%] mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none"
+                  width={264}
+                  height={264}
+                  sizes="132px"
+                  className="h-full w-full"
+                  imgClassName="h-full w-full object-contain p-[12%] mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none"
                 />
               </Link>
               <Link

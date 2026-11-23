@@ -28,11 +28,11 @@ const FulfillmentPicker = () => {
   }, [deliveryAllowed, method, setMethod]);
 
   return (
-    <div className="rounded-[10px] border border-header-border bg-card p-3.5">
-      <h3 className="text-[12px] font-bold uppercase tracking-wide text-foreground/65">
+    <div>
+      <h3 className="text-[14px] font-medium text-foreground">
         Delivery or pickup?
       </h3>
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="mt-2.5 grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={() => deliveryAllowed && setMethod("delivery")}
@@ -45,25 +45,25 @@ const FulfillmentPicker = () => {
                 ? "Local delivery is only available for balloon bouquets"
                 : undefined
           }
-          className={`flex items-center gap-1.5 rounded-md border px-2.5 py-2 text-left text-[12.5px] font-semibold leading-tight transition-colors ${
+          className={`flex h-11 items-center justify-center gap-2 rounded-[10px] border px-3 text-[14px] font-medium leading-tight transition-colors ${
             method === "delivery"
-              ? "border-sage bg-sage-soft/60 text-foreground"
-              : "border-header-border bg-background text-foreground/70 hover:border-foreground/30"
+              ? "border-foreground bg-secondary text-foreground ring-1 ring-foreground"
+              : "border-border-subtle bg-background text-foreground/80 hover:border-foreground/40"
           } ${!deliveryAllowed ? "cursor-not-allowed opacity-50" : ""}`}
         >
-          <Truck className="h-3.5 w-3.5 shrink-0 text-sage" />
+          <Truck className="h-4 w-4 shrink-0 text-foreground/70" />
           Delivery
         </button>
         <button
           type="button"
           onClick={() => setMethod("pickup")}
-          className={`flex items-center gap-1.5 rounded-md border px-2.5 py-2 text-left text-[12.5px] font-semibold leading-tight transition-colors ${
+          className={`flex h-11 items-center justify-center gap-2 rounded-[10px] border px-3 text-[14px] font-medium leading-tight transition-colors ${
             method === "pickup"
-              ? "border-sage bg-sage-soft/60 text-foreground"
-              : "border-header-border bg-background text-foreground/70 hover:border-foreground/30"
+              ? "border-foreground bg-secondary text-foreground ring-1 ring-foreground"
+              : "border-border-subtle bg-background text-foreground/80 hover:border-foreground/40"
           }`}
         >
-          <Store className="h-3.5 w-3.5 shrink-0 text-sage" />
+          <Store className="h-4 w-4 shrink-0 text-foreground/70" />
           Pickup
         </button>
       </div>
@@ -74,7 +74,7 @@ const FulfillmentPicker = () => {
           You have inflated mylar balloons in your cart — these are <span className="font-semibold text-foreground">local pickup only</span> and cannot be shipped or delivered.
         </p>
       ) : !deliveryAllowed ? (
-        <p className="mt-3 text-[12px] leading-snug text-foreground/65">
+        <p className="mt-3 text-[13px] leading-snug text-muted-foreground">
           Local delivery is only available for <span className="font-semibold text-foreground">balloon bouquets</span>. Choose in-store pickup or shipping at checkout.
         </p>
       ) : method === "delivery" ? (
@@ -87,7 +87,7 @@ const FulfillmentPicker = () => {
             placeholder="33602"
             value={zip}
             onChange={(e) => setZip(e.target.value)}
-            className="h-10 w-full rounded-md border border-header-border bg-background px-3 text-[14px] tabular-nums focus:border-sage focus:outline-none"
+            className="field-base h-11 w-full rounded-[10px] border border-border-subtle bg-background px-3 text-[15px] tabular-nums focus:border-foreground focus:outline-none"
           />
           {zip.length === 5 && (
             <p
@@ -110,7 +110,7 @@ const FulfillmentPicker = () => {
           )}
         </div>
       ) : (
-        <p className="mt-3 text-[12px] text-foreground/70">
+        <p className="mt-3 text-[13px] leading-snug text-muted-foreground">
           Pick up at {PICKUP_ADDRESS} — usually ready in 2 hours.
         </p>
       )}

@@ -111,7 +111,7 @@ const PICKUP_LEAD_HOURS = 1;
 
 
 // Returns { todayISO, currentHour } evaluated in the store's timezone
-// (America/New_York — Tampa, FL). Using the browser's local time would
+// (America/New_York — Brandon, FL). Using the browser's local time would
 // let a shopper in another timezone book a slot that has already passed
 // in Tampa.
 function storeNow(): { todayISO: string; currentHour: number } {
@@ -1093,7 +1093,7 @@ const Checkout = () => {
           <Breadcrumbs
             items={[{ label: "Home", href: "/" }, { label: "Cart", href: "/cart" }, { label: "Checkout" }]}
           />
-          <h1 className="mt-3 text-[26px] sm:text-[30px] md:text-[36px] font-bold tracking-tight text-foreground">
+          <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.02em] text-foreground sm:text-[30px]">
             Checkout
           </h1>
           <p className="mt-1 flex items-center gap-1.5 text-[13px] text-foreground/65">
@@ -1118,11 +1118,11 @@ const Checkout = () => {
                 {paymentState && (
                   <section
                     data-section="stripe-payment"
-                    className="rounded-[12px] bg-card p-5 ring-1 ring-header-border"
+                    className="rounded-xl border border-border-subtle bg-background p-5 sm:p-6"
                   >
                     <div className="mb-3 flex items-center justify-between">
                       <div>
-                        <h2 className="text-[15px] font-bold text-foreground">Complete your payment</h2>
+                        <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-foreground">Complete your payment</h2>
                         <p className="mt-1 text-[12px] text-foreground/60">
                           Order #{paymentState.orderId} — paid securely on this page.
                         </p>
@@ -1210,8 +1210,8 @@ const Checkout = () => {
                   </section>
                 )}
                 {/* Fulfillment method selector */}
-                <section className="min-w-0 overflow-hidden rounded-[12px] bg-card p-5 ring-1 ring-header-border">
-                  <h2 className="text-[15px] font-bold text-foreground">How do you want this?</h2>
+                <section className="min-w-0 overflow-hidden rounded-xl border border-border-subtle bg-background p-5 sm:p-6">
+                  <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-foreground">How do you want this?</h2>
                   <p className="mt-1 max-w-full text-[12.5px] leading-snug text-foreground/60">
                     Pickup is fastest. Local delivery is for balloon bouquets. Shipping uses live carrier rates.
                   </p>
@@ -1220,7 +1220,7 @@ const Checkout = () => {
                     shippingAllowed || hasBouquet ? "sm:grid-cols-2" : "sm:grid-cols-1"
                   )}>
                     {(([
-                      { id: "pickup", label: "In-store pickup", sub: "Tampa, FL", Icon: Store },
+                      { id: "pickup", label: "In-store pickup", sub: "939 Oakfield Dr, Brandon", Icon: Store },
                       { id: "delivery", label: "Local delivery", sub: "Balloon bouquets", Icon: Truck },
                       { id: "shipping", label: "Ship to me", sub: "Live carrier rates", Icon: Package },
                     ] as const).filter((o) =>
@@ -1239,11 +1239,11 @@ const Checkout = () => {
                           className={cn(
                             "flex items-start gap-2 rounded-md border p-3 text-left transition-colors",
                             active
-                              ? "border-foreground bg-sage-soft/40 ring-1 ring-foreground"
-                              : "border-header-border bg-card hover:border-foreground/40",
+                              ? "border-foreground bg-secondary ring-1 ring-foreground"
+                              : "border-border-subtle bg-card hover:border-foreground/40",
                           )}
                         >
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage-soft text-sage">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
                             <Icon className="h-4 w-4" />
                           </span>
                           <span className="min-w-0">
@@ -1262,8 +1262,8 @@ const Checkout = () => {
                 </section>
 
                 {/* Contact */}
-                <section className="min-w-0 rounded-[12px] bg-card p-5 ring-1 ring-header-border">
-                  <h2 className="text-[15px] font-bold text-foreground">Contact information</h2>
+                <section className="min-w-0 rounded-xl border border-border-subtle bg-background p-5 sm:p-6">
+                  <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-foreground">Contact information</h2>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <Field label="First name" error={errors.firstName} name="firstName">
                       <Input value={form.firstName} onChange={(e) => set("firstName", e.target.value)} autoComplete="given-name" maxLength={60} />
@@ -1315,8 +1315,8 @@ const Checkout = () => {
                   />
                 ) : isShip ? (
                   <>
-                    <section className="min-w-0 rounded-[12px] bg-card p-5 ring-1 ring-header-border">
-                      <h2 className="text-[15px] font-bold text-foreground">Shipping address</h2>
+                    <section className="min-w-0 rounded-xl border border-border-subtle bg-background p-5 sm:p-6">
+                      <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-foreground">Shipping address</h2>
                       <div className="mt-4 grid gap-3 sm:grid-cols-2">
                         <Field label="Address" error={errors.address1} name="address1" className="sm:col-span-2">
                           <Input value={form.address1} onChange={(e) => set("address1", e.target.value)} autoComplete="address-line1" maxLength={120} />
@@ -1348,9 +1348,9 @@ const Checkout = () => {
                       </div>
                     </section>
 
-                    <section className="min-w-0 rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+                    <section className="min-w-0 rounded-xl border border-border-subtle bg-background p-5 sm:p-6">
                       <h2 className="flex items-center gap-2 text-[15px] font-bold text-foreground">
-                        <Truck className="h-4 w-4 text-sage" /> Shipping method
+                        <Truck className="h-4 w-4 text-foreground/60" /> Shipping method
                       </h2>
                       <p className="mt-1 mb-3 text-[12.5px] text-foreground/60">
                         Inflated balloons and bouquets can't be shipped — only flat mylars and bagged latex.
@@ -1382,8 +1382,8 @@ const Checkout = () => {
                   </>
                 ) : (
                   <>
-                    <section className="min-w-0 rounded-[12px] bg-card p-5 ring-1 ring-header-border">
-                      <h2 className="text-[15px] font-bold text-foreground">Delivery address</h2>
+                    <section className="min-w-0 rounded-xl border border-border-subtle bg-background p-5 sm:p-6">
+                      <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-foreground">Delivery address</h2>
                       <div className="mt-4 grid gap-3 sm:grid-cols-2">
                         <Field label="Address" error={errors.address1} name="address1" className="sm:col-span-2">
                           <Input value={form.address1} onChange={(e) => set("address1", e.target.value)} autoComplete="address-line1" maxLength={120} />
@@ -1414,7 +1414,7 @@ const Checkout = () => {
                         </Field>
                       </div>
 
-                      <div className="mt-4 rounded-md bg-sage-soft/40 p-3 ring-1 ring-sage/20">
+                      <div className="mt-4 rounded-lg bg-secondary p-3">
                         {quoteValid && quote ? (
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
@@ -1478,14 +1478,14 @@ const Checkout = () => {
                     {reservation && (
                       <section
                         data-section="reservation-confirm"
-                        className="relative overflow-hidden rounded-[16px] bg-sage-soft/40 p-5 sm:p-6 ring-1 ring-sage/30"
+                        className="relative overflow-hidden rounded-xl border border-border-subtle bg-secondary/60 p-5 sm:p-6"
                       >
                         <div className="flex items-start gap-3">
-                          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage text-sage-foreground">
+                          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
                             <CheckCircle2 className="h-4.5 w-4.5" />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <h2 className="text-[15px] font-bold text-foreground">
+                            <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-foreground">
                               Delivery window reserved
                             </h2>
                             <p className="mt-0.5 text-[12.5px] text-foreground/70">
@@ -1533,8 +1533,8 @@ const Checkout = () => {
                 )}
 
                 {/* Notes */}
-                <section className="min-w-0 rounded-[12px] bg-card p-5 ring-1 ring-header-border">
-                  <h2 className="text-[15px] font-bold text-foreground">Order notes / gift message</h2>
+                <section className="min-w-0 rounded-xl border border-border-subtle bg-background p-5 sm:p-6">
+                  <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-foreground">Order notes / gift message</h2>
                   <p className="mt-1 text-[12.5px] text-foreground/60">Optional — special instructions, gift note, etc.</p>
                   <textarea
                     value={form.notes}
@@ -1552,7 +1552,7 @@ const Checkout = () => {
               </div>
 
               <aside className="min-w-0 space-y-4 lg:sticky lg:top-28 lg:self-start">
-                <div className="min-w-0 rounded-[12px] bg-card p-5 ring-1 ring-header-border">
+                <div className="min-w-0 rounded-xl border border-border-subtle bg-background p-5 sm:p-6">
                   <h2 className="text-[16px] font-bold text-foreground">Order summary</h2>
                   <ul className="mt-4 space-y-3 max-h-[320px] overflow-y-auto pr-1">
                     {items.map((i) => {
@@ -1563,7 +1563,7 @@ const Checkout = () => {
                           key={`${cartLineKey(i)}`}
                           className="flex items-start gap-3"
                         >
-                          <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-white ring-1 ring-header-border">
+                          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-secondary">
                             <img
                               src={i.image}
  data-src={i.image}
@@ -1571,7 +1571,7 @@ const Checkout = () => {
 
                               alt={i.name}
                               loading="lazy"
-                              className="h-full w-full object-contain p-1.5"
+                              className="h-full w-full object-contain p-2 mix-blend-multiply"
                             />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -1587,13 +1587,13 @@ const Checkout = () => {
                               <p className="text-[11px] text-foreground/60">{i.variantSummary}</p>
                             )}
                             <div className="mt-1.5 flex items-center justify-between gap-2">
-                              <div className="inline-flex h-7 items-center rounded-full border border-header-border bg-card">
+                              <div className="inline-flex h-7 items-center rounded-full border border-border-subtle bg-card">
                                 <button
                                   type="button"
                                   onClick={() =>
                                     updateQuantity(cartLineKey(i), i.quantity - 1)
                                   }
-                                  className="flex h-7 w-7 items-center justify-center rounded-l-full hover:bg-sage-soft"
+                                  className="flex h-7 w-7 items-center justify-center rounded-l-full hover:bg-secondary"
                                   aria-label={`Decrease ${i.name}`}
                                 >
                                   <Minus className="h-3 w-3" />
@@ -1609,7 +1609,7 @@ const Checkout = () => {
                                   disabled={atCap}
                                   aria-disabled={atCap}
                                   title={atCap ? `Only ${i.maxStock} available` : undefined}
-                                  className="flex h-7 w-7 items-center justify-center rounded-r-full hover:bg-sage-soft disabled:cursor-not-allowed disabled:opacity-40"
+                                  className="flex h-7 w-7 items-center justify-center rounded-r-full hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40"
                                   aria-label={`Increase ${i.name}`}
                                 >
                                   <Plus className="h-3 w-3" />
@@ -1618,7 +1618,7 @@ const Checkout = () => {
                               <button
                                 type="button"
                                 onClick={() => removeItem(cartLineKey(i))}
-                                className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11.5px] font-medium text-foreground/70 hover:bg-sage-soft hover:text-badge-red"
+                                className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11.5px] font-medium text-foreground/70 hover:bg-secondary hover:text-badge-red"
                                 aria-label={`Remove ${i.name}`}
                               >
                                 <Trash2 className="h-3.5 w-3.5" /> Remove
@@ -1631,9 +1631,9 @@ const Checkout = () => {
                   </ul>
 
                   {/* Promo code */}
-                  <div className="mt-4 border-t border-header-border pt-4">
+                  <div className="mt-4 border-t border-border-subtle pt-4">
                     {coupon ? (
-                      <div className="flex items-center justify-between rounded-md bg-sage-soft/60 px-3 py-2 ring-1 ring-sage/30">
+                      <div className="flex items-center justify-between rounded-lg bg-secondary px-3 py-2">
                         <span className="flex items-center gap-2 text-[12.5px] font-semibold text-foreground">
                           <CheckCircle2 className="h-3.5 w-3.5 text-sage" />
                           {coupon.code.toUpperCase()} applied
@@ -1685,7 +1685,7 @@ const Checkout = () => {
                     )}
                   </div>
 
-                  <dl className="mt-4 space-y-2 border-t border-header-border pt-4 text-[13.5px]">
+                  <dl className="mt-4 space-y-2 border-t border-border-subtle pt-4 text-[13.5px]">
                     <div className="flex justify-between">
                       <dt className="text-foreground/70">Subtotal ({count})</dt>
                       <dd className="tabular-nums">${subtotal.toFixed(2)}</dd>
@@ -1713,7 +1713,7 @@ const Checkout = () => {
                       </dd>
                     </div>
                   </dl>
-                  <div className="mt-3 flex items-baseline justify-between border-t border-header-border pt-3">
+                  <div className="mt-3 flex items-baseline justify-between border-t border-border-subtle pt-3">
                     <span className="text-[14px] font-semibold text-foreground/80">Total</span>
                     <span className="text-[20px] font-bold tabular-nums">${total.toFixed(2)}</span>
                   </div>
@@ -1735,7 +1735,7 @@ const Checkout = () => {
                     type="button"
                     onClick={onSubmit}
                     disabled={submitting || hasBlockingItems || !policyAccepted || !!paymentState}
-                    className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sage text-[14px] font-semibold text-sage-foreground transition-colors hover:bg-sage/90 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="mt-5 btn-base btn-primary flex h-12 w-full items-center justify-center gap-2 rounded-[10px] text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {submitting
                       ? "Preparing secure payment…"
@@ -1763,8 +1763,8 @@ const Checkout = () => {
                   </Link>
 
                   <ul className="mt-4 grid gap-1.5 text-[11.5px] text-foreground/60">
-                    <li className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-sage" /> Secure SSL checkout</li>
-                    <li className="flex items-center gap-1.5"><CreditCard className="h-3.5 w-3.5 text-sage" /> Card, Apple Pay & Google Pay accepted</li>
+                    <li className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-foreground/60" /> Secure SSL checkout</li>
+                    <li className="flex items-center gap-1.5"><CreditCard className="h-3.5 w-3.5 text-foreground/60" /> Card, Apple Pay & Google Pay accepted</li>
                   </ul>
                 </div>
               </aside>
@@ -1888,17 +1888,17 @@ const DeliveryScheduleSection = ({
   return (
     <section
       className={cn(
-        "relative min-w-0 overflow-hidden rounded-[16px] bg-card p-4 sm:p-6 ring-1 ring-header-border transition",
+        "relative min-w-0 overflow-hidden rounded-xl border border-border-subtle bg-background p-5 sm:p-6 transition",
         disabled && "opacity-70",
       )}
     >
       {/* soft top accent */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sage/40 to-transparent" />
+      
 
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-[15px] font-bold tracking-tight text-foreground">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-sage-soft text-sage ring-1 ring-sage/30">
+          <h2 className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.01em] text-foreground">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-secondary text-foreground">
               <CalendarDays className="h-3.5 w-3.5" />
             </span>
             {title}
@@ -1906,14 +1906,14 @@ const DeliveryScheduleSection = ({
           <p className="mt-1 text-[12.5px] leading-snug text-foreground/60">{subtitle}</p>
         </div>
         {!disabled && date && (!showTime || time) && (
-          <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-sage-soft px-2.5 py-1 text-[11px] font-semibold text-sage ring-1 ring-sage/30">
+          <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[12px] font-medium text-foreground">
             <CheckCircle2 className="h-3 w-3" /> {scheduledLabel}
           </span>
         )}
       </div>
 
       {disabled && (
-        <div className="mt-4 rounded-[10px] border border-dashed border-header-border bg-muted/40 px-3 py-2 text-[12px] font-medium text-foreground/65">
+        <div className="mt-4 rounded-[10px] border border-dashed border-border-subtle bg-muted/40 px-3 py-2 text-[12px] font-medium text-foreground/65">
           {disabledHint}
         </div>
       )}
@@ -1930,7 +1930,7 @@ const DeliveryScheduleSection = ({
                 type="button"
                 disabled={disabled}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border border-header-border bg-background px-3 py-1 text-[11px] font-semibold text-foreground/75 transition",
+                  "inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-background px-3 py-1 text-[11px] font-semibold text-foreground/75 transition",
                   "hover:border-foreground/40 hover:text-foreground hover:shadow-sm",
                   disabled && "cursor-not-allowed opacity-50",
                 )}
@@ -1982,11 +1982,11 @@ const DeliveryScheduleSection = ({
                 onClick={() => onDate(iso)}
                 className={cn(
                   "group relative flex w-[78px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[12px] border bg-background py-2.5 text-center transition",
-                  "hover:border-foreground/30 hover:shadow-sm",
+                  "hover:border-foreground/40",
                   active
                     ? "border-foreground bg-foreground text-background shadow-md ring-2 ring-foreground/10"
-                    : "border-header-border text-foreground",
-                  disabled && "cursor-not-allowed opacity-50 hover:border-header-border hover:shadow-none",
+                    : "border-border-subtle text-foreground",
+                  disabled && "cursor-not-allowed opacity-50 hover:border-border-subtle hover:shadow-none",
                 )}
               >
                 <span
@@ -2013,7 +2013,7 @@ const DeliveryScheduleSection = ({
         {dateError && <p className="mt-1.5 text-[11.5px] font-medium text-badge-red">{dateError}</p>}
         {!disabled && (
           <p className="mt-2.5 flex min-w-0 items-start gap-1.5 text-[12px] font-medium leading-snug text-foreground/60">
-            <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage" />
+            <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-foreground/60" />
             <span className="min-w-0 flex-1">
               Need a different date? Tap <span className="font-bold text-foreground/80">"Pick custom date"</span> above to choose any available day.
             </span>
@@ -2052,22 +2052,22 @@ const DeliveryScheduleSection = ({
                 disabled={disabled || booked || (slotsLoading && !slotList.length)}
                 onClick={() => onTime?.(s.value)}
                 className={cn(
-                  "group relative flex flex-col items-start gap-1 rounded-[12px] border bg-background px-3 py-2.5 text-left transition",
-                  "hover:border-foreground/30 hover:shadow-sm",
-                  active && "border-foreground bg-foreground text-background shadow-md ring-2 ring-foreground/10 hover:border-foreground",
-                  booked && "cursor-not-allowed bg-muted/40 opacity-60 hover:border-header-border hover:shadow-none",
-                  !active && !booked && "border-header-border text-foreground",
+                  "group relative flex flex-col items-start gap-0.5 rounded-[10px] border bg-background px-3.5 py-3 text-left transition-colors",
+                  "hover:border-foreground/40",
+                  active && "border-foreground bg-foreground text-background hover:border-foreground",
+                  booked && "cursor-not-allowed bg-muted/40 opacity-60 hover:border-border-subtle",
+                  !active && !booked && "border-border-subtle text-foreground",
                 )}
               >
                 <span
                   className={cn(
-                    "text-[11px] font-bold uppercase tracking-[0.06em]",
-                    active ? "text-background/70" : booked ? "text-foreground/45" : "text-sage",
+                    "text-[12px] font-medium",
+                    active ? "text-background/70" : "text-muted-foreground",
                   )}
                 >
                   {booked ? "Booked" : "Available"}
                 </span>
-                <span className="text-[13px] font-bold leading-tight tabular-nums">
+                <span className="text-[14px] font-semibold leading-tight tabular-nums">
                   {s.label}
                 </span>
                 {active && (
