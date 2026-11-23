@@ -6,7 +6,7 @@
 
 - BrandLogo sizes square seasonal artwork separately from wide regular artwork, preserving its native aspect ratio without negative margins so the complete logo fits the header.
 
-- Footer seasonal styling is scoped to `.pp-footer-seasonal` and reuses the storefront surface tokens; keep decoration out of separate transition components so it stays consistent across pages.
+- Footer.tsx is the single site footer (newsletter band, brand/contact + three link columns that become accordions on phones, trust strip, card badges from footer/PaymentBadges.tsx) styled only through --footer-* tokens; links must point at existing routes and payment badges list only methods checkout accepts, so the footer never promises pages or payments that don't exist. Seasonal tinting stays in `.pp-footer-seasonal`.
 - Homepage video media uses CDN asset pointers and a compressed, silent playback copy with a matching poster; preserve visibility-based loading, reduced-motion and data-saver handling to keep shopping fast.
 - Seasonal bouquet card photography uses a separate portrait image with object-contain and a reserved text column, without hover zoom, so the whole bouquet remains visible at every breakpoint.
 

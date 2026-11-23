@@ -1,20 +1,33 @@
 import { Link } from "react-router-dom";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { Facebook, Instagram, MapPin, Phone, Clock } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Facebook,
+  Instagram,
+  Loader2,
+  Mail,
+  MapPin,
+  Phone,
+  ShieldCheck,
+  Store,
+  Truck,
+} from "lucide-react";
 
 import BrandLogo from "@/components/brand/BrandLogo";
-import { Button } from "@/components/ui/button";
+import PaymentBadges from "@/components/footer/PaymentBadges";
 import { useHalloweenSeason } from "@/lib/season/halloween";
 
 /**
- * Footer — minimal Relume-style layout.
- *   • Brand + newsletter (left)
- *   • Shop / Help link columns (middle)
- *   • Follow us social column (right)
- *   • Store info row (address, phone, hours)
- *   • Thin bottom bar with copyright + legal
- *   • Seasonal accents stay on the storefront's light surfaces
+ * Footer — structured retail footer used on every page.
+ *   1. Lavender newsletter band (heading left, signup right)
+ *   2. Brand/contact column + Shop / Customer Service / About columns
+ *      (columns collapse into accordions on phones)
+ *   3. Thin trust strip: pickup, delivery, secure checkout
+ *   4. Bottom row: copyright, cookie settings, accepted card brands
+ * Every link points at an existing route.
  */
 
 /** Yelp burst icon (actual brand mark) */
@@ -25,37 +38,52 @@ const YelpIcon = ({ className }: { className?: string }) => (
 );
 
 type LinkItem = { label: string; href: string };
+type LinkGroup = { title: string; links: LinkItem[] };
 
-const SHOP: LinkItem[] = [
-  { label: "Balloons", href: "/shop/balloons" },
-  { label: "Birthday", href: "/shop/birthdays" },
-  { label: "Graduation", href: "/shop/graduation" },
-  { label: "Costumes", href: "/shop/costumes" },
-  { label: "Seasonal & Holiday", href: "/shop/seasonal" },
-  { label: "Themes & Occasions", href: "/shop/themes-occasions" },
+const GROUPS: LinkGroup[] = [
+  {
+    title: "Shop",
+    links: [
+      { label: "Balloons", href: "/shop/balloons" },
+      { label: "Balloon Bouquets", href: "/shop/balloons/bouquets" },
+      { label: "Party Supplies", href: "/shop/party-supplies" },
+      { label: "Costumes", href: "/shop/costumes" },
+      { label: "Birthday", href: "/shop/birthdays" },
+      { label: "Seasonal", href: "/shop/seasonal" },
+      { label: "Plan My Party", href: "/plan-my-party" },
+    ],
+  },
+  {
+    title: "Customer Service",
+    links: [
+      { label: "Contact Us", href: "/contact" },
+      { label: "Shipping & Delivery", href: "/delivery" },
+      { label: "Store Pickup", href: "/delivery#pickup" },
+      { label: "Returns & Exchanges", href: "/returns" },
+      { label: "Track Order", href: "/track-order" },
+      { label: "Costume Size Guide", href: "/size-guide" },
+      { label: "FAQs", href: "/faqs" },
+    ],
+  },
+  {
+    title: "About Party Planet",
+    links: [
+      { label: "Our Story", href: "/about" },
+      { label: "Visit Our Store", href: "/party-store-brandon-fl" },
+      { label: "Balloon Décor", href: "/balloon-decor-arches-columns" },
+      { label: "Helium Balloon Filling", href: "/helium-balloon-filling-brandon" },
+      { label: "Party Planning Guides", href: "/guides" },
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms & Conditions", href: "/terms" },
+    ],
+  },
 ];
 
-const HELP: LinkItem[] = [
-  { label: "Plan My Party", href: "/plan-my-party" },
-  { label: "Contact", href: "/contact" },
-  { label: "Delivery", href: "/delivery" },
-  { label: "Track Your Order", href: "/track-order" },
-  { label: "Returns & Refunds", href: "/returns" },
-  { label: "Costume Size Guide", href: "/size-guide" },
-  { label: "Party Planning Guides", href: "/guides" },
-  { label: "Saved Items", href: "/favorites" },
-  { label: "FAQs", href: "/faqs" },
-  { label: "About", href: "/about" },
-];
-
-const LOCAL: LinkItem[] = [
-  { label: "Party Store in Brandon, FL", href: "/party-store-brandon-fl" },
-  { label: "Balloon Bouquets in Tampa", href: "/balloon-bouquets-tampa" },
-  { label: "Balloon Delivery in Tampa", href: "/balloon-delivery-tampa" },
-  { label: "Halloween Costumes in Tampa", href: "/halloween-costumes-tampa" },
-  { label: "Helium Balloon Filling", href: "/helium-balloon-filling-brandon" },
-  { label: "Balloon Arches & Decor", href: "/balloon-decor-arches-columns" },
-];
+const TRUST = [
+  { Icon: Store, title: "Local Store Pickup", note: "Free at our Brandon store", href: "/delivery#pickup" },
+  { Icon: Truck, title: "Balloon Delivery", note: "Scheduled across Tampa Bay", href: "/balloon-delivery-tampa" },
+  { Icon: ShieldCheck, title: "Secure Checkout", note: "Card payments processed by Stripe", href: null },
+] as const;
 
 const SOCIALS = [
   { Icon: Facebook, label: "Facebook", href: "https://www.facebook.com/partyplanetbrandon/" },
@@ -64,154 +92,230 @@ const SOCIALS = [
 ];
 
 const CURRENT_YEAR = new Date().getFullYear();
-
 const DIRECTIONS_URL =
   "https://www.google.com/maps/search/?api=1&query=939+Oakfield+Dr+Brandon+FL+33511";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const Footer = () => {
-  const halloweenOn = useHalloweenSeason().active;
-  const [nlEmail, setNlEmail] = useState("");
-  const [nlState, setNlState] = useState<"idle" | "sending" | "done" | "error">("idle");
-  const [nlMsg, setNlMsg] = useState("");
+const linkCls =
+  "text-[15px] text-footer-body transition-colors hover:text-footer-heading hover:underline underline-offset-4";
 
-  // Halloween accents retain the storefront's bright, readable surfaces.
-  const cls = halloweenOn
-    ? {
-        muted: "text-foreground/70",
-        heading: "text-foreground",
-        link: "text-foreground/75 hover:text-foreground hover:underline underline-offset-4",
-        rule: "border-foreground/15",
-        ruleSoft: "border-foreground/10",
-        socialPill:
-          "border-foreground/15 bg-background text-foreground/85 hover:border-hw-orange hover:text-foreground",
-        input:
-          "border-foreground/20 bg-background text-foreground placeholder:text-foreground/60 focus:border-hw-orange",
-        subscribe:
-          "bg-hw-orange text-hw-bg hover:bg-hw-candle",
-        legal: "text-foreground/75 hover:text-foreground",
-        icon: "text-foreground/70",
-      }
-    : {
-        muted: "text-foreground/70",
-        heading: "text-foreground",
-        link: "text-foreground/75 hover:text-foreground hover:underline underline-offset-4",
-        rule: "border-foreground/15",
-        ruleSoft: "border-foreground/10",
-        socialPill:
-          "border-foreground/15 bg-background/60 text-foreground/85 hover:border-foreground/30 hover:text-foreground",
-        input:
-          "border-foreground/30 bg-background text-foreground placeholder:text-foreground/70 focus:border-foreground/60",
-        subscribe:
-          "border border-foreground/20 bg-background text-foreground hover:bg-foreground hover:text-background",
-        legal: "text-foreground hover:opacity-70",
-        icon: "text-foreground/70",
-      };
+/* ── Newsletter band ─────────────────────────────────────────────── */
 
-  const onSubscribe = async (e: FormEvent) => {
+type NlState = "idle" | "sending" | "done" | "error";
+
+const Newsletter = () => {
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState<NlState>("idle");
+  const [msg, setMsg] = useState("");
+  const inputId = useId();
+  const msgId = useId();
+
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (nlState === "sending") return;
-    setNlState("sending");
-    setNlMsg("");
-    const { data, error } = await supabase.functions.invoke("newsletter-subscribe", { body: { email: nlEmail } });
-    const errMsg = (data as { error?: string } | null)?.error;
-    if (error || errMsg) {
-      setNlState("error");
-      setNlMsg(errMsg ?? "We couldn't sign you up right now. Please try again.");
+    if (state === "sending") return;
+    const value = email.trim();
+    if (!EMAIL_RE.test(value) || value.length > 255) {
+      setState("error");
+      setMsg("Please enter a valid email address.");
       return;
     }
-    setNlState("done");
-    setNlEmail("");
-    setNlMsg("You're on the list — thanks for subscribing!");
+    setState("sending");
+    setMsg("");
+    const { data, error } = await supabase.functions.invoke("newsletter-subscribe", { body: { email: value } });
+    let errMsg = (data as { error?: string } | null)?.error;
+    if (error) {
+      if (error instanceof FunctionsHttpError) {
+        const body = await error.context.json().catch(() => null);
+        errMsg = (body as { error?: string } | null)?.error;
+      }
+      errMsg = errMsg ?? "We couldn't sign you up right now. Please try again.";
+    }
+    if (errMsg) {
+      setState("error");
+      setMsg(errMsg);
+      return;
+    }
+    setState("done");
+    setEmail("");
+    setMsg(
+      (data as { already?: boolean } | null)?.already
+        ? "You're already on our list. Thanks for staying in touch!"
+        : "You're on the list. Thanks for subscribing!",
+    );
   };
 
   return (
-    <footer
-      className={`pp-footer w-full pt-12 pb-24 sm:pb-10 md:pt-14 ${
-        halloweenOn ? "pp-footer-seasonal" : ""
-      }`}
-    >
-      <div className="mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
-        {/* ── Top section ── */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-12 lg:gap-8">
-          {/* Brand + newsletter */}
-          <div className="col-span-2 lg:col-span-5">
-            <Link to="/" aria-label="Party Planet — home" className="inline-flex">
-              <BrandLogo size="default" />
-            </Link>
-            <p className={`mt-5 max-w-[44ch] text-[14px] leading-relaxed ${cls.muted}`}>
-              Join our newsletter to stay up to date on new arrivals and party inspiration.
-            </p>
+    <section aria-labelledby="footer-newsletter-title" className="border-t-[3px] border-footer-accent bg-footer-newsletter">
+      <div className="mx-auto grid w-full max-w-[1280px] gap-5 px-5 py-8 sm:px-8 md:grid-cols-[1fr_minmax(0,520px)] md:items-center md:gap-10 md:py-9 lg:px-10">
+        <div>
+          <h2
+            id="footer-newsletter-title"
+            className="text-[22px] font-semibold tracking-[-0.01em] text-footer-heading sm:text-[24px]"
+          >
+            Stay in the Loop
+          </h2>
+          <p className="mt-1.5 max-w-[46ch] text-[15px] leading-relaxed text-footer-body">
+            Be the first to discover new arrivals, party inspiration, exclusive offers, and more.
+          </p>
+        </div>
 
-            <form
-              className="mt-4 flex w-full max-w-md flex-col gap-2 sm:flex-row sm:items-stretch"
-              onSubmit={onSubscribe}
-            >
+        <div>
+          <form
+            noValidate
+            onSubmit={onSubmit}
+            className="flex flex-col gap-2 sm:flex-row sm:items-stretch sm:gap-0 sm:rounded-md sm:border sm:border-footer-rule sm:bg-background sm:p-1.5"
+          >
+            <label htmlFor={inputId} className="sr-only">
+              Email address
+            </label>
+            <div className="relative flex min-w-0 flex-1 items-center rounded-md border border-footer-rule bg-background sm:border-0">
+              <Mail className="pointer-events-none absolute left-4 h-5 w-5 text-footer-heading/70" strokeWidth={1.5} aria-hidden="true" />
               <input
+                id={inputId}
                 type="email"
-                required
-                value={nlEmail}
-                onChange={(e) => setNlEmail(e.target.value)}
-                disabled={nlState === "sending"}
+                inputMode="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (state === "error" || state === "done") {
+                    setState("idle");
+                    setMsg("");
+                  }
+                }}
+                disabled={state === "sending"}
                 maxLength={255}
-                placeholder="Enter your email"
-                aria-label="Email address"
-                className={`min-w-0 flex-1 rounded-md border px-4 py-2.5 text-[14px] focus:outline-none ${cls.input}`}
+                placeholder="email@address.com"
+                aria-invalid={state === "error"}
+                aria-describedby={msg ? msgId : undefined}
+                className="h-12 w-full min-w-0 rounded-md bg-transparent pl-12 pr-4 text-[16px] text-footer-heading placeholder:text-footer-body/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-footer-action/40 sm:h-11"
               />
-              <Button
-                type="submit"
-                disabled={nlState === "sending"}
-                className={`h-11 shrink-0 rounded-md px-5 text-[14px] font-medium ${cls.subscribe}`}
-              >
-                {nlState === "sending" ? "Subscribing…" : "Subscribe"}
-              </Button>
-            </form>
-            {nlMsg && (
-              <p role="status" className={`mt-2 text-[13px] ${nlState === "error" ? "text-destructive" : "text-foreground/80"}`}>
-                {nlMsg}
-              </p>
-            )}
+            </div>
+            <button
+              type="submit"
+              disabled={state === "sending"}
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-md bg-footer-action px-6 text-[15px] font-semibold text-footer-action-foreground transition-colors hover:bg-footer-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-footer-action/50 focus-visible:ring-offset-2 disabled:opacity-80 sm:h-11"
+            >
+              {state === "sending" ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  Subscribing…
+                </>
+              ) : state === "done" ? (
+                <>
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  Subscribed
+                </>
+              ) : (
+                "Subscribe"
+              )}
+            </button>
+          </form>
+          <p
+            id={msgId}
+            role="status"
+            aria-live="polite"
+            className={`mt-2 min-h-[1.25rem] text-[13.5px] ${
+              state === "error" ? "text-destructive" : "text-footer-heading"
+            }`}
+          >
+            {msg}
+          </p>
+          <p className="text-[12.5px] leading-relaxed text-footer-body">
+            By subscribing you agree to our{" "}
+            <Link to="/privacy" className="underline underline-offset-2 hover:text-footer-heading">
+              Privacy Policy
+            </Link>
+            . Unsubscribe anytime.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+};
 
-            <p className={`mt-3 max-w-md text-[12px] leading-relaxed ${cls.muted}`}>
-              By subscribing you agree to our{" "}
-              <Link to="/privacy" className="underline underline-offset-2 hover:opacity-80">
-                Privacy Policy
-              </Link>{" "}
-              and consent to receive updates from Party Planet.
+/* ── Link column (accordion on phones) ───────────────────────────── */
+
+const LinkColumn = ({ group }: { group: LinkGroup }) => {
+  const [open, setOpen] = useState(false);
+  const listId = useId();
+  return (
+    <nav aria-label={group.title} className="border-b border-footer-rule md:border-0">
+      <h3 className="text-[15px] font-semibold text-footer-heading">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls={listId}
+          className="flex w-full items-center justify-between py-4 text-left md:hidden"
+        >
+          {group.title}
+          <ChevronDown
+            className={`h-5 w-5 text-footer-body transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+        </button>
+        <span className="hidden md:block">{group.title}</span>
+      </h3>
+      <ul id={listId} className={`${open ? "block" : "hidden"} space-y-0.5 pb-4 md:mt-4 md:block md:space-y-1.5 md:pb-0`}>
+        {group.links.map((item) => (
+          <li key={item.href + item.label}>
+            <Link to={item.href} className={linkCls}>
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+};
+
+/* ── Footer ──────────────────────────────────────────────────────── */
+
+const Footer = () => {
+  const halloweenOn = useHalloweenSeason().active;
+
+  return (
+    <footer className={`pp-footer w-full pb-24 sm:pb-0 ${halloweenOn ? "pp-footer-seasonal" : ""}`}>
+      <Newsletter />
+
+      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-10">
+        {/* Main columns */}
+        <div className="grid gap-8 pt-10 md:grid-cols-2 md:gap-x-8 md:gap-y-10 md:pt-14 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:gap-x-10">
+          {/* Brand + contact */}
+          <div className="md:col-span-2 lg:col-span-1">
+            <BrandLogo size="sm" />
+            <p className="mt-4 max-w-[36ch] text-[15px] leading-relaxed text-footer-body">
+              Brandon's party store for balloons, bouquets, costumes and party supplies, with local balloon
+              delivery across Tampa Bay.
             </p>
-          </div>
-
-          {/* Shop */}
-          <nav aria-label="Shop" className="lg:col-span-2">
-            <h3 className={`text-[14px] font-bold ${cls.heading}`}>Shop</h3>
-            <ul className="mt-4 space-y-2.5 text-[14px]">
-              {SHOP.map((item) => (
-                <li key={item.label}>
-                  <Link to={item.href} className={cls.link}>
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
+            <ul className="mt-5 space-y-2.5 text-[15px]">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-[18px] w-[18px] shrink-0 text-footer-heading/70" strokeWidth={1.5} aria-hidden="true" />
+                <span>
+                  939 Oakfield Dr, Brandon, FL 33511
+                  <a
+                    href={DIRECTIONS_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block text-[13.5px] text-footer-heading underline underline-offset-4 hover:opacity-80"
+                  >
+                    Get directions
+                  </a>
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Phone className="mt-1 h-[18px] w-[18px] shrink-0 text-footer-heading/70" strokeWidth={1.5} aria-hidden="true" />
+                <span>
+                  <a href="tel:+18133247325" className="font-medium text-footer-heading hover:underline underline-offset-4">
+                    (813) 324-7325
+                  </a>
+                  <span className="block text-[13.5px]">Mon–Sat 10 AM–7 PM · Sun 11 AM–4 PM</span>
+                </span>
+              </li>
             </ul>
-          </nav>
-
-          {/* Help */}
-          <nav aria-label="Help" className="lg:col-span-2">
-            <h3 className={`text-[14px] font-bold ${cls.heading}`}>Help</h3>
-            <ul className="mt-4 space-y-2.5 text-[14px]">
-              {HELP.map((item) => (
-                <li key={item.label}>
-                  <Link to={item.href} className={cls.link}>
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Follow us */}
-          <div className="col-span-2 lg:col-span-3">
-            <h3 className={`text-[14px] font-bold ${cls.heading}`}>Follow us</h3>
-            <ul className="mt-4 flex flex-wrap gap-3 sm:flex-col sm:gap-2.5">
+            <ul className="mt-5 flex items-center gap-2.5" aria-label="Follow Party Planet">
               {SOCIALS.map(({ Icon, label, href }) => (
                 <li key={label}>
                   <a
@@ -219,94 +323,61 @@ const Footer = () => {
                     target="_blank"
                     rel="noreferrer"
                     aria-label={label}
-                    className={`group inline-flex items-center gap-3 rounded-full border px-3.5 py-2 text-[13px] transition-colors sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 ${cls.socialPill}`}
+                    className="grid h-10 w-10 place-items-center rounded-full border border-footer-rule text-footer-heading transition-colors hover:border-footer-heading/40 hover:bg-background"
                   >
-                    <span className="grid h-5 w-5 place-items-center">
-                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
-                    </span>
-                    <span className="hover:underline underline-offset-4">{label}</span>
+                    <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} />
                   </a>
                 </li>
               ))}
             </ul>
           </div>
+
+          {/* Link columns */}
+          <div className="border-t border-footer-rule md:contents md:border-0">
+            {GROUPS.map((g) => (
+              <LinkColumn key={g.title} group={g} />
+            ))}
+          </div>
         </div>
 
-        {/* ── Local services ── */}
-        <nav aria-label="Local services" className={`mt-10 border-t pt-6 ${cls.ruleSoft}`}>
-          <h3 className={`text-[14px] font-bold ${cls.heading}`}>Serving Brandon & Tampa</h3>
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
-            {LOCAL.map((item) => (
-              <li key={item.label}>
-                <Link to={item.href} className={cls.link}>
-                  {item.label}
-                </Link>
+        {/* Trust strip */}
+        <ul className="mt-10 grid grid-cols-1 gap-4 border-y border-footer-rule py-6 sm:grid-cols-3 sm:gap-6 md:mt-14">
+          {TRUST.map(({ Icon, title, note, href }) => {
+            const body = (
+              <>
+                <Icon className="h-7 w-7 shrink-0 text-footer-accent" strokeWidth={1.25} aria-hidden="true" />
+                <span>
+                  <span className="block text-[13px] font-semibold uppercase tracking-[0.06em] text-footer-heading underline-offset-4 group-hover:underline">
+                    {title}
+                  </span>
+                  <span className="block text-[13.5px] text-footer-body">{note}</span>
+                </span>
+              </>
+            );
+            return (
+              <li key={title}>
+                {href ? (
+                  <Link to={href} className="group flex items-center gap-3.5">
+                    {body}
+                  </Link>
+                ) : (
+                  <div className="flex items-center gap-3.5">{body}</div>
+                )}
               </li>
-            ))}
-          </ul>
-        </nav>
+            );
+          })}
+        </ul>
 
-        {/* ── Visit our store ── */}
-        <section aria-label="Visit our store" className={`mt-10 border-t pt-6 ${cls.ruleSoft}`}>
-          <h3 className={`text-[14px] font-bold ${cls.heading}`}>Visit our store</h3>
-          <div className="mt-3 grid gap-4 text-[14px] sm:grid-cols-3">
-            <div className="flex items-start gap-2.5">
-              <MapPin className={`mt-0.5 h-4 w-4 shrink-0 ${cls.icon}`} aria-hidden="true" />
-              <span className="text-foreground/80">
-                939 Oakfield Dr, Brandon, FL 33511
-                <a
-                  href={DIRECTIONS_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`mt-0.5 block text-[13px] underline underline-offset-4 ${cls.link}`}
-                >
-                  Get directions
-                </a>
-              </span>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <Phone className={`mt-0.5 h-4 w-4 shrink-0 ${cls.icon}`} aria-hidden="true" />
-              <span className="text-foreground/80">
-                <a href="tel:+18133247325" className={`underline-offset-4 ${cls.link}`}>
-                  (813) 324-7325
-                </a>
-                <span className="mt-0.5 block text-[13px]">Call us for balloon orders</span>
-              </span>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <Clock className={`mt-0.5 h-4 w-4 shrink-0 ${cls.icon}`} aria-hidden="true" />
-              <span className="text-foreground/80">
-                Mon – Sat 10 AM – 7 PM
-                <span className="mt-0.5 block text-[13px]">Sun 11 AM – 4 PM</span>
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Bottom bar ── */}
-        <div className={`mt-8 border-t pt-6 ${cls.rule}`}>
-          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row sm:items-center">
-            <p className={`text-center text-[13px] sm:text-left ${cls.muted}`}>
-              © {CURRENT_YEAR} Party Planet. All rights reserved.
-            </p>
-            <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] sm:justify-end">
-              <li>
-                <Link to="/privacy" className={`underline underline-offset-4 ${cls.legal}`}>
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link to="/terms" className={`underline underline-offset-4 ${cls.legal}`}>
-                  Terms of Service
-                </Link>
-              </li>
-              <li>
-                <Link to="/cookies" className={`underline underline-offset-4 ${cls.legal}`}>
-                  Cookies Settings
-                </Link>
-              </li>
-            </ul>
-          </div>
+        {/* Bottom row */}
+        <div className="flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between">
+          <p className="text-[13.5px] text-footer-body">
+            © {CURRENT_YEAR} Party Planet Brandon. All rights reserved.
+            <span className="mx-2 text-footer-rule" aria-hidden="true">|</span>
+            <Link to="/cookies" className="underline-offset-4 hover:text-footer-heading hover:underline">
+              Cookie Settings
+            </Link>
+          </p>
+          <PaymentBadges />
         </div>
       </div>
     </footer>

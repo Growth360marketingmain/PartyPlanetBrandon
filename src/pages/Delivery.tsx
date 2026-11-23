@@ -3,8 +3,18 @@ import Footer from "@/components/Footer";
 import SEO from "@/components/SEO";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import { ClipboardCheck, Smartphone, Truck, MapPin } from "lucide-react";
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 const Delivery = () => {
+  const { hash } = useLocation();
+  // In-app links like /delivery#pickup: jump to the section once it renders.
+  useEffect(() => {
+    if (!hash) return;
+    const el = document.getElementById(hash.slice(1));
+    el?.scrollIntoView({ block: "start" });
+  }, [hash]);
+
   return (
     <div className="min-h-dvh w-full bg-background">
       <SEO
@@ -91,7 +101,7 @@ const Delivery = () => {
             </div>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-border/60 bg-card p-5 sm:p-7">
+          <div id="pickup" className="mt-6 scroll-mt-28 rounded-2xl border border-border/60 bg-card p-5 sm:p-7">
             <h2 className="text-[22px] sm:text-[24px] font-bold text-foreground">Local Pickup</h2>
             <p className="mt-2 text-[14.5px] leading-relaxed text-foreground/75">
               Prefer to grab your order in-store? Choose <b>Local Pickup</b> at checkout — it's free

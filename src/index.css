@@ -107,6 +107,17 @@ All colors MUST be HSL.
     --footer-surface: 205 82% 85%;
     --footer-surface-foreground: 218 55% 18%;
 
+    /* Footer — quiet lavender retail palette */
+    --footer-bg: 270 20% 98%;
+    --footer-newsletter: 285 24% 90%;
+    --footer-accent: 275 57% 26%;
+    --footer-heading: 272 36% 20%;
+    --footer-body: 267 5% 36%;
+    --footer-rule: 275 14% 87%;
+    --footer-action: 159 87% 25%;
+    --footer-action-hover: 159 87% 20%;
+    --footer-action-foreground: 0 0% 100%;
+
     /* Playful logo letter colors — punchier */
     --logo-red: 358 90% 52%;
     --logo-orange: 22 100% 52%;
@@ -917,23 +928,21 @@ All colors MUST be HSL.
 .hw-burst { animation: hw-burst 1.2s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
 
 
-/* Footer follows the light storefront; Halloween lives in the logo and accents. */
+/* Footer: lavender newsletter band + light retail footer. Seasonal hook only tints the accent line. */
 .pp-footer {
-  background: hsl(var(--footer-surface));
-  color: hsl(var(--footer-surface-foreground));
-  border-top: 1px solid hsl(var(--header-border));
+  background: hsl(var(--footer-bg));
+  color: hsl(var(--footer-body));
 }
 .pp-footer-seasonal {
-  --footer-surface: var(--nav-surface);
-  border-top: 3px solid hsl(var(--hw-orange));
+  --footer-accent: var(--hw-orange);
 }
 .pp-footer nav a, .pp-footer a[href^="tel:"] {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
 }
-@media (max-width: 639px) {
-  .pp-footer nav a { min-height: 36px; }
+@media (max-width: 767px) {
+  .pp-footer nav a { min-height: 40px; }
 }
 
 /* Christmas — Candy Cane & Whimsical */

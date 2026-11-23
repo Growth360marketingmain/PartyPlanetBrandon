@@ -26,6 +26,17 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        footer: {
+          DEFAULT: "hsl(var(--footer-bg))",
+          newsletter: "hsl(var(--footer-newsletter))",
+          accent: "hsl(var(--footer-accent))",
+          heading: "hsl(var(--footer-heading))",
+          body: "hsl(var(--footer-body))",
+          rule: "hsl(var(--footer-rule))",
+          action: "hsl(var(--footer-action))",
+          "action-hover": "hsl(var(--footer-action-hover))",
+          "action-foreground": "hsl(var(--footer-action-foreground))",
+        },
         header: {
           DEFAULT: "hsl(var(--header-bg))",
           border: "hsl(var(--header-border))",
