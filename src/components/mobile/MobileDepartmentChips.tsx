@@ -31,10 +31,10 @@ export const MobileDepartmentChips = () => {
               <Link
                 to={d.href}
                 className={cn(
-                  "inline-flex h-9 items-center rounded-full border px-3.5 text-[12.5px] font-semibold whitespace-nowrap transition-all duration-200",
+                  "inline-flex h-9 items-center rounded-full border px-3.5 text-[13px] whitespace-nowrap transition-colors duration-200",
                   active
-                    ? "border-sage bg-gradient-to-b from-sage to-sage/90 text-sage-foreground shadow-[0_6px_14px_-6px_hsl(var(--sage)/0.55)]"
-                    : "border-header-border/60 bg-card text-foreground/75 active:bg-sage-soft/50 active:text-foreground",
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border-subtle bg-background text-foreground/80 active:bg-secondary",
                 )}
               >
                 {d.label}

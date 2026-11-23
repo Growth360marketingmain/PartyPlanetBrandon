@@ -19,7 +19,7 @@ interface BrandLogoProps {
 const SIZES: Record<Size, string> = {
   sm: "h-16 max-w-[160px]",
   // Site header: compact so product content starts higher on the page.
-  header: "h-16 sm:h-[72px] lg:h-[84px] max-w-[200px] sm:max-w-[230px] lg:max-w-[260px]",
+  header: "h-12 sm:h-14 lg:h-[60px] max-w-[170px] sm:max-w-[190px] lg:max-w-[210px]",
   default: "h-20 sm:h-24 md:h-28 lg:h-32 max-w-[240px] sm:max-w-[280px] md:max-w-[320px] lg:max-w-[360px]",
   lg: "h-32 sm:h-36 md:h-40 max-w-[380px] md:max-w-[440px]",
 };
@@ -28,7 +28,7 @@ const SIZES: Record<Size, string> = {
 // native proportions instead of squeezing it into the regular logo's frame.
 const CHRISTMAS_SIZES: Record<Size, string> = {
   sm: "w-20 h-auto aspect-square",
-  header: "w-[64px] sm:w-[76px] lg:w-[88px] h-auto aspect-square",
+  header: "w-[52px] sm:w-[58px] lg:w-[64px] h-auto aspect-square",
   default: "w-[104px] sm:w-32 md:w-36 lg:w-40 h-auto aspect-square",
   lg: "w-40 sm:w-44 md:w-48 h-auto aspect-square",
 };

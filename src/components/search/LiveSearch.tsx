@@ -24,6 +24,7 @@ import {
 import { useCart, isMylarBalloon } from "@/lib/woo";
 import { useProducts } from "@/lib/woo";
 import { cn } from "@/lib/utils";
+import { ProductImage } from "@/components/shop/ProductImage";
 import { suggestCorrection } from "@/lib/search/search-utils";
 import { getRecent, pushRecent } from "@/lib/search/recent";
 import { usePopularSearches, logSearch } from "@/lib/search/popular";
@@ -165,16 +166,16 @@ const ProductResultItem = ({
       onMouseEnter={onHighlight}
       className={cn(
         "group flex items-center gap-4 px-4 py-3 transition-colors",
-        highlighted ? "bg-sage-soft/60" : "hover:bg-sage-soft/30"
+        highlighted ? "bg-secondary" : "hover:bg-secondary/60"
       )}
     >
-      <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-black/[0.06]">
-        <img
-          src={product.images[0] ?? "/images/placeholder-product.svg"}
+      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md bg-secondary">
+        <ProductImage
+          src={product.images[0] ?? null}
           alt={product.name}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-contain p-1 transition-transform duration-300 group-hover:scale-[1.04]"
+          size="thumb"
+          className="absolute inset-0"
+          imgClassName="absolute inset-0 h-full w-full object-contain p-1.5 mix-blend-multiply"
         />
         {onSale && (
           <span className="absolute left-1 top-1 rounded bg-badge-red px-1.5 py-[2px] text-[9px] font-bold uppercase tracking-wide text-white shadow-sm">
@@ -411,7 +412,7 @@ const LiveSearch = ({
   let globalIndex = 0;
 
   const isCompact = variant === "compact";
-  const inputHeight = isCompact ? "h-11" : "h-12";
+  const inputHeight = isCompact ? "h-10" : "h-10";
 
   return (
     <div ref={wrapperRef} className="relative">
@@ -427,15 +428,15 @@ const LiveSearch = ({
           setOpen(false);
         }}
         className={cn(
-          "flex w-full items-center gap-3 rounded-full border border-transparent bg-white px-4 transition-all",
-          open && "border-sage/20 shadow-[0_12px_34px_-26px_rgba(15,23,42,0.55)]"
+          "flex w-full items-center gap-2.5 rounded-md border border-border-subtle bg-secondary/70 px-3.5 transition-colors focus-within:border-foreground/30 focus-within:bg-background",
+          open && "bg-background"
         )}
       >
-        <label htmlFor={inputId} className="sr-only,only">
+        <label htmlFor={inputId} className="sr-only">
           Search products
         </label>
         <Search
-          className="h-[18px] w-[18px] shrink-0 text-foreground/50"
+          className="h-4 w-4 shrink-0 text-muted-foreground"
           aria-hidden="true"
         />
         <input
@@ -452,7 +453,7 @@ const LiveSearch = ({
           autoComplete="off"
           enterKeyHint="search"
           className={cn(
-            "min-w-0 flex-1 bg-transparent text-[15px] text-foreground placeholder:text-foreground/40 focus:outline-none",
+            "min-w-0 flex-1 bg-transparent text-[14px] text-foreground placeholder:text-muted-foreground focus:outline-none",
             inputHeight
           )}
         />
@@ -493,7 +494,7 @@ const LiveSearch = ({
           onKeyDown={handleKeyDown}
           role="listbox"
           aria-label="Search suggestions"
-          className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[min(78vh,640px)] overflow-y-auto overscroll-contain rounded-2xl border border-header-border bg-white shadow-[0_16px_48px_-12px_rgba(0,0,0,0.18)]"
+          className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-[min(78vh,640px)] overflow-y-auto overscroll-contain rounded-lg border border-border-subtle bg-popover shadow-[0_16px_40px_-16px_hsl(var(--foreground)/0.22)]"
         >
           {/* Recent searches */}
           {showRecent && (
