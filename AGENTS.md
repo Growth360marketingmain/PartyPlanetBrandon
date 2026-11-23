@@ -6,7 +6,7 @@
 
 - BrandLogo sizes square seasonal artwork separately from wide regular artwork, preserving its native aspect ratio without negative margins so the complete logo fits the header.
 
-- Footer.tsx is the single site footer (newsletter band, brand/contact + three link columns that become accordions on phones, trust strip, card badges from footer/PaymentBadges.tsx) styled only through --footer-* tokens; links must point at existing routes and payment badges list only methods checkout accepts, so the footer never promises pages or payments that don't exist. Seasonal tinting stays in `.pp-footer-seasonal`.
+- Footer.tsx is the single site footer, styled only via --footer-* tokens; links point at existing routes and footer/PaymentBadges.tsx lists only methods checkout accepts, so it never promises missing pages or payments. Seasonal tint stays in `.pp-footer-seasonal`.
 - Homepage video media uses CDN asset pointers and a compressed, silent playback copy with a matching poster; preserve visibility-based loading, reduced-motion and data-saver handling to keep shopping fast.
 - Seasonal bouquet card photography uses a separate portrait image with object-contain and a reserved text column, without hover zoom, so the whole bouquet remains visible at every breakpoint.
 
@@ -31,7 +31,7 @@
 - The bouquet PDP live design (BouquetStudioCanvas) derives its wireframe from the bouquet rule's counts via src/lib/bouquet-canvas-layout.ts, so every rule-based bouquet gets a matching preview without per-product templates; latex colours match the chosen product photo (useLatexShades sampling, pickLatexShade) with src/lib/latex-shades.ts as the fallback for neutrals and failed photos; quantity changes go through setPickQty so picks keep their order; it is display-only and never changes cart or pricing.
 - Bouquet one-tap colour palettes live in src/lib/bouquet-color-presets.ts: each palette colour lists in-stock shade names by preference, a palette shows only when its core colours are in the latex pool, and applying it spreads the rule's exact latex count within max_latex_colors using real pool products, so palettes never bypass bouquet rules or pricing.
 - The Christmas homepage hero is one owner-supplied wide still image shown uncropped (object-contain at its native aspect) with the headline and button below it, so nothing in the picture is hidden on any screen; the homepage shows no Shop the scene product row (owner removed it).
-- Homepage category tiles and feature cards read curated real catalog photos and existing shop links from src/config/home-showcase.ts and render through ProductImage on the soft secondary panel, and homepage section headings reuse ProductRowShell's type scale, so the homepage matches the shop instead of using cartoon art.
+- Homepage category tiles/feature cards use curated catalog photos + existing links from src/config/home-showcase.ts via ProductImage, so the homepage matches the shop (no cartoon art).
 - Stripe.js loads only when checkout calls getStripe (import loadStripe from @stripe/stripe-js/pure); the default entry injects its 1 MB script on every page via the shared vendor chunk.
 - Storefront category taxonomy is fetched once per page load through useLiveWooCategories' shared promise (reset on storefront:invalidate), so nav, menus and grids never repeat the request.
 - Floor bouquets (product name contains 'floor') use computeCanvasLayout's 'floor' variant, a single zig-zag column with straight ribbons, so the live preview matches their product photos.
