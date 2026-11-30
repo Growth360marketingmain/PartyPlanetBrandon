@@ -21,3 +21,4 @@
 - [x] Guest order tracking page (/track-order, order # + email, no personal data returned) linked in footer
 - [ ] Sync-failure staff alerts by email (needs staff alert address)
 - [ ] Production Core Web Vitals field measurement (needs real traffic after publish)
+- [ ] Christmas & New Year's Google Ads campaign ($25/day, all four product themes): research choice, keywords, ad copy, tracking re-check, launch approval
