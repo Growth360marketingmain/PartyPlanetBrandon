@@ -6,7 +6,6 @@ import Hero from "@/components/Hero";
 import PopularCategories from "@/components/PopularCategories";
 import Footer from "@/components/Footer";
 import WooProductCategorySection from "@/components/WooProductCategorySection";
-import RecentlyViewedSection from "@/components/shop/RecentlyViewedSection";
 import { useHalloweenSeason } from "@/lib/season/halloween";
 import { useChristmasSeason } from "@/lib/season/christmas";
 
@@ -19,6 +18,7 @@ const HalloweenQuickShop = lazy(() => import("@/components/halloween/HalloweenQu
 const SpiderWebs = lazy(() => import("@/components/halloween/SpiderWebs"));
 
 const ChristmasCountdownBar = lazy(() => import("@/components/christmas/ChristmasCountdownBar"));
+const NewYearShowcase = lazy(() => import("@/components/newyear/NewYearShowcase"));
 const HolidayQuickShop = lazy(() => import("@/components/christmas/HolidayQuickShop"));
 
 const SectionFallback = () => <div className="min-h-[400px]" aria-hidden />;
@@ -32,10 +32,10 @@ const Index = () => {
     <div className="min-h-dvh w-full bg-background">
       <SEO
         title={xmas
-          ? "Christmas Party Supplies, Holiday Costumes & Balloon Bouquets | Party Planet Brandon FL"
+          ? "Christmas & New Year's Party Supplies, Holiday Costumes & Balloon Bouquets | Party Planet Brandon FL"
           : "Halloween Animatronics, Costumes & Balloons | Party Planet Brandon FL"}
         description={xmas
-          ? "Shop Christmas balloons, Santa suits, holiday tableware and decorations at Party Planet in Brandon, FL. In-store pickup, local bouquet delivery and nationwide shipping."
+          ? "Shop Christmas balloons, Santa suits, holiday decor and New Year's Eve party supplies at Party Planet in Brandon, FL. In-store pickup, local bouquet delivery and nationwide shipping."
           : "Shop Halloween animatronics, animated props, costumes, masks and balloon decor at Party Planet in Brandon, FL. In-store pickup, local delivery and nationwide shipping."}
         path="/"
       />
@@ -67,7 +67,6 @@ const Index = () => {
           </Suspense>
         )}
         <PopularCategories />
-        <RecentlyViewedSection />
         <Suspense fallback={<SectionFallback />}>
           {xmas ? (
             <>
@@ -90,6 +89,7 @@ const Index = () => {
                 search="christmas"
                 nameIncludes={["christmas", "holiday", "winter", "snowflake", "merry"]}
               />
+              <NewYearShowcase />
             </>
           ) : (
             <>
