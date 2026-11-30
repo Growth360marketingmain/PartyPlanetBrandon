@@ -81,14 +81,15 @@ const Delivery = () => {
 
             <Section title="Ordering Requirements">
               <ul className="list-disc space-y-2 pl-5">
-                <li>Balloon delivery orders must be placed <b>at least 3 days in advance</b>.</li>
-                <li>All balloon delivery orders must be placed in-store or over the phone.</li>
+                <li>Book balloon bouquet delivery <b>online at checkout</b> — pick your date and time window.</li>
+                <li><b>Same-day delivery</b> is available when time slots remain; checkout only shows times we can still make.</li>
+                <li>Prefer to talk to us? You can also order by phone at (813) 324-7325 or in store.</li>
               </ul>
             </Section>
 
             <Section title="Express Delivery">
               <ul className="list-disc space-y-2 pl-5">
-                <li>If you have questions or need an <b>express delivery</b>, please call the store directly.</li>
+                <li>Need a time that isn't shown at checkout? Call the store at (813) 324-7325 and we'll do our best.</li>
                 <li>Express deliveries may be subject to additional fees and availability.</li>
               </ul>
             </Section>

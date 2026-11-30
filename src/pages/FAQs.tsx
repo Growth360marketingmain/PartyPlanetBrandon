@@ -76,7 +76,7 @@ const FAQ_GROUPS: {
     items: [
       {
         q: "Do you deliver balloons?",
-        a: "Yes, we deliver inflated balloon bouquets across Tampa Bay up to 85 miles from our Brandon, FL store. Delivery starts at $40 for orders within 5 miles — see our full rate card on the Delivery page.",
+        a: "Yes, we deliver inflated balloon bouquets across Tampa Bay up to 75 driving miles from our Brandon, FL store, and you can book your delivery date and time online at checkout — same day when slots are open. Delivery starts at $40 for orders within 5 miles — see our full rate card on the Delivery page.",
       },
       {
         q: "How much does balloon delivery cost?",
