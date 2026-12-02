@@ -1,16 +1,16 @@
-/** Homepage circle category strip (under the menu). Matching studio photos on CDN; links must be existing /shop paths. */
-import bouquets from "@/assets/category-circles/bouquets_circle.webp.asset.json";
-import newyears from "@/assets/category-circles/newyears_circle.webp.asset.json";
-import christmas from "@/assets/category-circles/christmas_circle.webp.asset.json";
-import numbers from "@/assets/category-circles/numbers_circle.webp.asset.json";
-import latex from "@/assets/category-circles/latex_circle.webp.asset.json";
-import birthdays from "@/assets/category-circles/birthdays_circle.webp.asset.json";
-import costumes from "@/assets/category-circles/costumes_circle.webp.asset.json";
-import wigs from "@/assets/category-circles/wigs_circle.webp.asset.json";
-import babyshower from "@/assets/category-circles/babyshower_circle.webp.asset.json";
-import graduation from "@/assets/category-circles/graduation_circle.webp.asset.json";
-import favors from "@/assets/category-circles/favors_circle.webp.asset.json";
-import weights from "@/assets/category-circles/weights_circle.webp.asset.json";
+/** Homepage circle category strip (under the menu). Real catalog photos, background-removed, on CDN; links must be existing /shop paths. */
+import bouquets from "@/assets/category-circles/bouquets_real.webp.asset.json";
+import newyears from "@/assets/category-circles/newyears_real.webp.asset.json";
+import christmas from "@/assets/category-circles/christmas_real.webp.asset.json";
+import numbers from "@/assets/category-circles/numbers_real.webp.asset.json";
+import latex from "@/assets/category-circles/latex_real.webp.asset.json";
+import birthdays from "@/assets/category-circles/birthdays_real.webp.asset.json";
+import costumes from "@/assets/category-circles/costumes_real.webp.asset.json";
+import wigs from "@/assets/category-circles/wigs_real.webp.asset.json";
+import babyshower from "@/assets/category-circles/babyshower_real.webp.asset.json";
+import graduation from "@/assets/category-circles/graduation_real.webp.asset.json";
+import favors from "@/assets/category-circles/favors_real.webp.asset.json";
+import weights from "@/assets/category-circles/weights_real.webp.asset.json";
 
 export type CategoryCircle = { label: string; href: string; image: string };
 
