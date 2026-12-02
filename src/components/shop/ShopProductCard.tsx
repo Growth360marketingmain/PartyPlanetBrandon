@@ -85,25 +85,25 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
 
   // One clear, labeled action on every tile so every shopper knows what to do.
   const actionBtn =
-    "pp-card-action btn-base mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] text-[14.5px] font-semibold tracking-[-0.01em] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60";
+    "pp-card-action mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-foreground/80 bg-background text-[15px] font-medium text-foreground transition-colors duration-200 hover:bg-foreground hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:border-border disabled:text-muted-foreground disabled:opacity-70 disabled:hover:bg-background";
   const actionLabel = needsCustomization ? "Customize" : hasMultipleSizes ? "Choose size" : isMylar ? "Choose inflation" : "Choose options";
 
   const Action = isSoldOut ? (
-    <button type="button" disabled className={cn(actionBtn, "btn-secondary")}>
+    <button type="button" disabled className={actionBtn}>
       Sold out
     </button>
   ) : requiresChoice ? (
-    <Link to={pdpHref} className={cn(actionBtn, needsCustomization ? "btn-primary" : "btn-secondary")} aria-label={`${actionLabel}: ${product.name}`}>
+    <Link to={pdpHref} className={actionBtn} aria-label={`${actionLabel}: ${product.name}`}>
       {needsCustomization ? <Sparkles className="h-4 w-4" strokeWidth={1.75} /> : <SlidersHorizontal className="h-4 w-4" strokeWidth={1.75} />}
       {actionLabel}
     </Link>
   ) : callToOrder ? (
-    <a href={CALL_TO_ORDER_PHONE_TEL} onClick={(e) => e.stopPropagation()} className={cn(actionBtn, "btn-secondary")} aria-label={`Call to order ${product.name}`}>
+    <a href={CALL_TO_ORDER_PHONE_TEL} onClick={(e) => e.stopPropagation()} className={actionBtn} aria-label={`Call to order ${product.name}`}>
       <Phone className="h-4 w-4" strokeWidth={1.75} />
       Call to order
     </a>
   ) : (
-    <button type="button" onClick={handleAdd} className={cn(actionBtn, "btn-primary")} aria-label={`Add ${product.name} to cart`}>
+    <button type="button" onClick={handleAdd} className={actionBtn} aria-label={`Add ${product.name} to cart`}>
       {added ? <Check className="h-4 w-4" strokeWidth={2.25} /> : <ShoppingBag className="h-4 w-4" strokeWidth={1.75} />}
       {added ? "Added" : "Add to cart"}
       <span className="sr-only" aria-live="polite">{added ? "Added to cart" : ""}</span>
@@ -216,21 +216,21 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
 
   // ---------- GRID ----------
   return (
-    <div className="pp-card group relative flex h-full flex-col" {...warm}>
-      <Link to={pdpHref} className={cn(panel, "aspect-[4/5] w-full")} aria-label={product.name} tabIndex={-1}>
+    <div className="pp-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-300 hover:border-foreground/20" {...warm}>
+      <Link to={pdpHref} className={cn(panel, "aspect-square w-full rounded-none bg-card")} aria-label={product.name} tabIndex={-1}>
         {Photo}
         {Badge}
       </Link>
       {SaveButton}
-      <div className="flex flex-1 flex-col pt-3.5">
-        {eyebrow && <p className="truncate text-[12px] leading-5 text-muted-foreground">{eyebrow}</p>}
-        <Link to={pdpHref} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
-          <h3 className="line-clamp-2 text-[14.5px] font-medium leading-snug text-foreground decoration-foreground/30 underline-offset-4 group-hover:underline sm:text-[15px]">
+      <div className="flex flex-1 flex-col px-4 pb-5 pt-1 sm:px-5">
+        {Price}
+        <Link to={pdpHref} className="mt-1.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <h3 className="line-clamp-2 text-[16px] font-medium leading-snug tracking-[-0.01em] text-foreground decoration-foreground/30 underline-offset-4 group-hover:underline sm:text-[17px]">
             {product.name}
           </h3>
         </Link>
-        <div className="mt-auto pt-2.5">
-          {Price}
+        {eyebrow && <p className="mt-1 truncate text-[13.5px] text-muted-foreground">{eyebrow}</p>}
+        <div className="mt-auto pt-2">
           <div className="min-h-[18px]">{Status}</div>
           {Action}
         </div>
@@ -242,7 +242,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
 /** Matching placeholder so rows don't jump while products load. */
 export const ShopProductCardSkeleton = () => (
   <div className="flex flex-col" aria-hidden>
-    <div className="aspect-[4/5] w-full animate-pulse rounded-xl bg-secondary" />
+    <div className="aspect-square w-full animate-pulse rounded-2xl bg-secondary" />
     <div className="mt-3.5 h-3 w-1/3 animate-pulse rounded bg-secondary" />
     <div className="mt-2 h-4 w-4/5 animate-pulse rounded bg-secondary" />
     <div className="mt-3 h-4 w-1/4 animate-pulse rounded bg-secondary" />
