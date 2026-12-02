@@ -67,13 +67,14 @@ const Index = () => {
             <>
               <PromoBanners />
               <WooProductCategorySection
-                title="Christmas Balloons"
+                title="New Year's Balloons"
                 category="balloons"
+                seeAllHref="/shop/seasonal/new-years"
                 perPage={60}
                 displayCount={4}
                 sort="best_sellers"
-                search="christmas"
-                nameIncludes={["christmas", "santa", "snowflake", "holiday", "tree", "snowman"]}
+                search="new year"
+                nameIncludes={["new year", "happy new", "2027", "cheers", "midnight", "countdown", "champagne"]}
               />
               <WooProductCategorySection
                 title="Holiday Tableware & Decorations"
