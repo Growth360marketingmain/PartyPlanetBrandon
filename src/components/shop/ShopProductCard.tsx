@@ -133,23 +133,27 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
 
   const Price = (
     <p className="flex items-baseline gap-1.5 tabular-nums">
-      <span className={cn("text-[15px] font-semibold tracking-[-0.01em]", onSale ? "text-badge-red" : "text-foreground")}>
+      <span className={cn("text-[14px] font-medium tracking-[-0.01em]", onSale ? "text-badge-red" : "text-foreground")}>
         {money(effectivePrice)}
       </span>
       {onSale && <span className="text-[12.5px] text-muted-foreground line-through">{money(product.price)}</span>}
     </p>
   );
 
-  const Status = isSoldOut ? (
-    <span className="text-[12px] text-muted-foreground">Sold out</span>
-  ) : lowStock ? (
-    <span className="text-[12px] font-medium text-badge-red">
-      {stockQty === 1 ? "Only 1 left" : `Only ${stockQty} left`}
+  // Quiet availability line, always under the button, like the reference cards.
+  const statusLine = (text: string) => (
+    <span className="inline-flex items-center gap-1.5 text-[11.5px] leading-none text-muted-foreground">
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full border border-muted-foreground/50" aria-hidden />
+      {text}
     </span>
+  );
+
+  const Status = isSoldOut ? null : lowStock ? (
+    statusLine(stockQty === 1 ? "Only 1 left" : `Only ${stockQty} left`)
   ) : hasMultipleSizes ? (
-    <span className="text-[12px] text-muted-foreground">{product.sizes!.length} sizes</span>
+    statusLine(`${product.sizes!.length} sizes`)
   ) : isMylar ? (
-    <span className="text-[12px] text-muted-foreground">Flat or inflated</span>
+    statusLine("Flat or inflated")
   ) : null;
 
   const Badge = isSoldOut ? (
@@ -216,23 +220,23 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
 
   // ---------- GRID ----------
   return (
-    <div className="pp-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors duration-300 hover:border-foreground/20" {...warm}>
+    <div className="pp-card group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors duration-300 hover:border-foreground/20" {...warm}>
       <Link to={pdpHref} className={cn(panel, "aspect-square w-full rounded-none bg-card")} aria-label={product.name} tabIndex={-1}>
         {Photo}
         {Badge}
       </Link>
       {SaveButton}
-      <div className="flex flex-1 flex-col px-4 pb-5 pt-1 sm:px-5">
+      <div className="flex flex-1 flex-col px-4 pb-5 pt-2 sm:px-5">
         {Price}
         <Link to={pdpHref} className="mt-1.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <h3 className="line-clamp-2 text-[16px] font-medium leading-snug tracking-[-0.01em] text-foreground decoration-foreground/30 underline-offset-4 group-hover:underline sm:text-[17px]">
+          <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug tracking-[-0.01em] text-foreground decoration-foreground/30 underline-offset-4 group-hover:underline sm:text-[18px]">
             {product.name}
           </h3>
         </Link>
-        {eyebrow && <p className="mt-1 truncate text-[13.5px] text-muted-foreground">{eyebrow}</p>}
-        <div className="mt-auto pt-2">
-          <div className="min-h-[18px]">{Status}</div>
+        {eyebrow && <p className="mt-1 truncate text-[13px] text-muted-foreground">{eyebrow}</p>}
+        <div className="mt-auto pt-3">
           {Action}
+          <div className="min-h-[15px] pt-2">{Status}</div>
         </div>
       </div>
     </div>
@@ -242,11 +246,11 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
 /** Matching placeholder so rows don't jump while products load. */
 export const ShopProductCardSkeleton = () => (
   <div className="flex flex-col" aria-hidden>
-    <div className="aspect-square w-full animate-pulse rounded-2xl bg-secondary" />
+    <div className="aspect-square w-full animate-pulse rounded-xl bg-secondary" />
     <div className="mt-3.5 h-3 w-1/3 animate-pulse rounded bg-secondary" />
-    <div className="mt-2 h-4 w-4/5 animate-pulse rounded bg-secondary" />
+    <div className="mt-2 h-5 w-4/5 animate-pulse rounded bg-secondary" />
     <div className="mt-3 h-4 w-1/4 animate-pulse rounded bg-secondary" />
-    <div className="mt-3 h-11 w-full animate-pulse rounded-[10px] bg-secondary" />
+    <div className="mt-3 h-11 w-full animate-pulse rounded-full bg-secondary" />
   </div>
 );
 
