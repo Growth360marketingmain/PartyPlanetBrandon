@@ -21,21 +21,24 @@ const Media = ({ item }: { item: ProductVideo }) => {
       ([e]) => {
         if (e.isIntersecting) {
           setLoad(true);
+          el.muted = true;
+          if (!el.getAttribute("src") && item.video) el.src = item.video;
           el.play().catch(() => {});
         } else el.pause();
       },
-      { threshold: 0.35 },
+      { threshold: 0.2 },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [useVideo]);
+  }, [useVideo, item.video]);
 
   if (useVideo)
     return (
       <video
         ref={ref}
-        src={load ? item.video : undefined}
         muted
+        autoPlay={load}
+        poster={item.image}
         loop
         playsInline
         preload="none"
