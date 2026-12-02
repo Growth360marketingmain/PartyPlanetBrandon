@@ -77,13 +77,13 @@ const Index = () => {
                 nameIncludes={["new year", "happy new", "2027", "cheers", "midnight", "countdown", "champagne"]}
               />
               <WooProductCategorySection
-                title="Holiday Tableware & Decorations"
-                editorial="seasonal-holiday"
+                title="New Year's Party Supplies"
+                seeAllHref="/shop/seasonal/new-years"
                 perPage={60}
                 displayCount={4}
                 sort="featured"
-                search="christmas"
-                nameIncludes={["christmas", "holiday", "winter", "snowflake", "merry"]}
+                search="new year"
+                nameIncludes={["new year", "happy new", "2027", "tiara", "noisemaker", "horn", "top hat", "confetti", "cheers"]}
               />
             </>
           ) : (
