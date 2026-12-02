@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 import Header from "@/components/Header";
 import SEO from "@/components/SEO";
 import Hero from "@/components/Hero";
+import CategoryCircles from "@/components/home/CategoryCircles";
 import PopularCategories from "@/components/PopularCategories";
 import Footer from "@/components/Footer";
 import WooProductCategorySection from "@/components/WooProductCategorySection";
@@ -40,6 +41,7 @@ const Index = () => {
         path="/"
       />
       <Header />
+      <CategoryCircles />
       {halloween.active && (
         <Suspense fallback={null}>
           <HalloweenCountdownBar />
