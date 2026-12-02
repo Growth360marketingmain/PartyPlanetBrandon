@@ -11,7 +11,8 @@ function CartBadge({ count }: { count: number }) {
   return (
     <span
       aria-hidden="true"
-      className="absolute -right-2 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-badge-red px-1 text-[10px] font-bold leading-none text-white ring-2 ring-background"
+      key={count}
+      className="absolute -right-2.5 -top-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-badge-red px-1 text-[10px] font-bold leading-none text-white ring-2 ring-background motion-safe:animate-[tab-badge-pop_320ms_cubic-bezier(0.34,1.56,0.64,1)]"
     >
       {count > 99 ? "99+" : count}
     </span>
@@ -20,16 +21,30 @@ function CartBadge({ count }: { count: number }) {
 
 function TabLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-[10px] font-semibold tracking-tight">
+    <span className="text-[11px] font-semibold leading-none tracking-tight">
       {children}
     </span>
   );
 }
 
-function tabClass(active: boolean) {
+export function tabClass(active: boolean) {
   return cn(
-    "flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-    active ? "text-sage" : "text-foreground/65 active:text-foreground",
+    "pp-tab group flex h-full w-full flex-col items-center justify-center gap-1 transition-colors duration-200 focus-visible:outline-none",
+    active ? "text-primary" : "text-foreground/60",
+  );
+}
+
+/** Soft pill behind the icon; fills in for the active tab. */
+export function TabIcon({ active, children }: { active: boolean; children: React.ReactNode }) {
+  return (
+    <span
+      className={cn(
+        "pp-tab-icon relative grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-active:scale-90 group-focus-visible:ring-2 group-focus-visible:ring-ring",
+        active ? "bg-primary/10" : "bg-transparent",
+      )}
+    >
+      {children}
+    </span>
   );
 }
 
@@ -56,30 +71,30 @@ export const MobileTabBar = () => {
       <div
         aria-hidden="true"
         className="lg:hidden"
-        style={{ height: "calc(64px + env(safe-area-inset-bottom))" }}
+        style={{ height: "calc(68px + env(safe-area-inset-bottom))" }}
       />
 
       <nav
         aria-label="Mobile quick actions"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-header-border/60 bg-background/90 shadow-[0_-12px_32px_-20px_rgba(20,30,50,0.30)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/75 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-foreground/[0.07] bg-background/95 shadow-[0_-8px_24px_-16px_hsl(var(--foreground)/0.25)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/80 lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        <ul className="mx-auto grid h-16 w-full max-w-[560px] grid-cols-5 items-stretch">
+        <ul className="mx-auto grid h-[68px] w-full max-w-[640px] grid-cols-5 px-1 [@media(max-height:500px)]:h-14 items-stretch">
           <li className="flex">
             <Link to="/" aria-label="Home" className={tabClass(isHome)}>
-              <Home className="h-[20px] w-[20px]" strokeWidth={2.1} aria-hidden="true" />
+              <TabIcon active={isHome}><Home className="h-[20px] w-[20px]" strokeWidth={2.1} aria-hidden="true" /></TabIcon>
               <TabLabel>Home</TabLabel>
             </Link>
           </li>
           <li className="flex">
             <Link to="/shop" aria-label="Shop" className={tabClass(isShop)}>
-              <ShoppingBag className="h-[20px] w-[20px]" strokeWidth={2.1} aria-hidden="true" />
+              <TabIcon active={isShop}><ShoppingBag className="h-[20px] w-[20px]" strokeWidth={2.1} aria-hidden="true" /></TabIcon>
               <TabLabel>Shop</TabLabel>
             </Link>
           </li>
           <li className="flex">
             <Link to="/search" aria-label="Search" className={tabClass(isSearch)}>
-              <Search className="h-[20px] w-[20px]" strokeWidth={2.1} aria-hidden="true" />
+              <TabIcon active={isSearch}><Search className="h-[20px] w-[20px]" strokeWidth={2.1} aria-hidden="true" /></TabIcon>
               <TabLabel>Search</TabLabel>
             </Link>
           </li>
@@ -90,10 +105,12 @@ export const MobileTabBar = () => {
               aria-label={cartAriaLabel}
               className={tabClass(count > 0)}
             >
-              <span className="relative">
-                <ShoppingCart className="h-[20px] w-[20px]" strokeWidth={2.1} aria-hidden="true" />
-                <CartBadge count={count} />
-              </span>
+              <TabIcon active={count > 0}>
+                <span className="relative">
+                  <ShoppingCart className="h-[20px] w-[20px]" strokeWidth={2.1} aria-hidden="true" />
+                  <CartBadge count={count} />
+                </span>
+              </TabIcon>
               <TabLabel>Cart</TabLabel>
               <span className="sr-only" aria-live="polite">
                 {count > 0 ? `${count} item${count === 1 ? "" : "s"} in cart` : "Cart is empty"}

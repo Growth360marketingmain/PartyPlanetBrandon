@@ -1170,3 +1170,8 @@ a, button { transition-duration: 180ms; }
 @keyframes pp-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes pp-drawer-in { from { transform: translate3d(100%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
 @keyframes pp-drawer-out { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(100%, 0, 0); } }
+
+@keyframes tab-badge-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}

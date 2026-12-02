@@ -34,6 +34,7 @@ import { type Category, categoryHref } from "@/config/catalog";
 import { flattenIn, useHydratedCatalog } from "@/lib/woo/useWooCategories";
 import { useNavMenu } from "@/lib/nav/useNavMenu";
 import { NAV_SERVICE_LINKS, type NavDepartment } from "@/config/nav-menu";
+import { homeCategoryCircles } from "@/config/home-category-circles";
 import { colorSwatchBackground, isLightSwatch } from "@/components/nav/icons/colorSwatch";
 
 type Trigger = "hamburger" | "pill" | "tab";
@@ -214,12 +215,14 @@ const MobileNavTrigger = forwardRef<
       <button
         ref={ref}
         type="button"
-        aria-label="More — browse categories"
+        aria-label="Menu — browse categories"
         {...props}
-        className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-foreground/65 transition-colors active:text-foreground focus-visible:outline-none"
+        className="pp-tab group flex h-full w-full flex-col items-center justify-center gap-1 text-foreground/60 transition-colors duration-200 focus-visible:outline-none data-[state=open]:text-primary [&[data-state=open]_.pp-tab-icon]:bg-primary/10"
       >
-        <LayoutGrid className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
-        <span className="text-[10px] font-semibold tracking-tight">More</span>
+        <span className="pp-tab-icon relative grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-active:scale-90 group-focus-visible:ring-2 group-focus-visible:ring-ring">
+          <LayoutGrid className="h-[20px] w-[20px]" strokeWidth={2.1} aria-hidden="true" />
+        </span>
+        <span className="text-[11px] font-semibold leading-none tracking-tight">Menu</span>
       </button>
     );
   }
@@ -256,6 +259,32 @@ MobileNavTrigger.displayName = "MobileNavTrigger";
 const rowCls =
   "flex min-h-[56px] w-full items-center justify-between gap-3 px-5 text-left text-[16px] text-foreground transition-colors active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
+const DEPT_IMAGES: Record<string, string | undefined> = {
+  balloons: homeCategoryCircles.find((c) => c.label === "Latex Balloons")?.image,
+  "party-supplies": homeCategoryCircles.find((c) => c.label === "Party Favors")?.image,
+  "birthdays-themes": homeCategoryCircles.find((c) => c.label === "Birthdays")?.image,
+  costumes: homeCategoryCircles.find((c) => c.label === "Costumes")?.image,
+  holidays: homeCategoryCircles.find((c) => c.label === "Christmas")?.image,
+};
+
+function DeptThumb({ id }: { id: string }) {
+  const img = DEPT_IMAGES[id];
+  if (id === "shop-by-color" || !img) {
+    return (
+      <span
+        aria-hidden="true"
+        className="h-12 w-12 shrink-0 rounded-xl"
+        style={{ background: "conic-gradient(from 200deg, #ef4444, #f59e0b, #facc15, #22c55e, #3b82f6, #a855f7, #ec4899, #ef4444)" }}
+      />
+    );
+  }
+  return (
+    <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-secondary">
+      <img src={img} alt="" loading="lazy" decoding="async" className="h-10 w-10 object-contain" />
+    </span>
+  );
+}
+
 function RootLevel({
   departments,
   onOpen,
@@ -267,11 +296,31 @@ function RootLevel({
 }) {
   return (
     <nav aria-label="Departments" className="pb-6">
-      <ul className="divide-y divide-border border-b border-border">
+      <p className="px-5 pb-3 pt-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Popular</p>
+      <ul className="flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {homeCategoryCircles.slice(0, 8).map((c) => (
+          <li key={c.href} className="shrink-0 snap-start">
+            <Link to={c.href} onClick={onPick} className="flex w-[72px] flex-col items-center gap-1.5 text-center transition-transform active:scale-95">
+              <span className="grid h-[68px] w-[68px] place-items-center overflow-hidden rounded-full bg-secondary">
+                <img src={c.image} alt="" loading="lazy" decoding="async" className="h-[54px] w-[54px] object-contain" />
+              </span>
+              <span className="line-clamp-2 text-[12px] font-medium leading-tight text-foreground/85">{c.label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <p className="px-5 pb-2 pt-5 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Shop departments</p>
+      <ul className="space-y-2 px-3">
         {departments.map((d) => (
           <li key={d.id}>
-            <button type="button" onClick={() => onOpen(d.id)} className={`${rowCls} font-medium`}>
-              <span>{d.label}</span>
+            <button
+              type="button"
+              onClick={() => onOpen(d.id)}
+              className="flex min-h-[68px] w-full items-center gap-3.5 rounded-2xl border border-border bg-card px-3 text-left transition-[transform,background-color] duration-150 active:scale-[0.985] active:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <DeptThumb id={d.id} />
+              <span className="flex-1 text-[16px] font-semibold text-foreground">{d.label}</span>
               <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             </button>
           </li>
@@ -281,11 +330,12 @@ function RootLevel({
       <p className="px-5 pb-2 pt-7 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
         Helpful links
       </p>
-      <ul>
+      <ul className="px-3">
         {NAV_SERVICE_LINKS.map((q) => (
           <li key={q.href}>
-            <Link to={q.href} onClick={onPick} className="flex min-h-[48px] items-center px-5 text-[15px] text-foreground/85 active:bg-secondary">
+            <Link to={q.href} onClick={onPick} className="flex min-h-[48px] items-center justify-between rounded-xl px-3 text-[15px] text-foreground/85 active:bg-secondary">
               {q.label}
+              <ChevronRight className="h-4 w-4 text-muted-foreground/60" aria-hidden="true" />
             </Link>
           </li>
         ))}
@@ -303,12 +353,16 @@ function DepartmentLevel({ dept, onPick }: { dept: NavDepartment; onPick: () => 
       <h2 className="px-5 pb-1 pt-5 font-display text-[24px] font-semibold tracking-tight text-foreground">
         {dept.label}
       </h2>
-      <ul className="border-b border-border">
+      <ul className="flex flex-wrap gap-2 px-5 pb-5 pt-3">
         {[dept.viewAll, ...dept.alsoViewAll].map((link) => (
           <li key={link.href}>
-            <Link to={link.href} onClick={onPick} className={`${rowCls} font-semibold`}>
-              <span>{link.label}</span>
-              <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <Link
+              to={link.href}
+              onClick={onPick}
+              className="inline-flex h-10 items-center gap-1 rounded-full bg-primary px-4 text-[14px] font-semibold text-primary-foreground transition-transform active:scale-95"
+            >
+              {link.label}
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </li>
         ))}
@@ -337,7 +391,7 @@ function DepartmentLevel({ dept, onPick }: { dept: NavDepartment; onPick: () => 
         </div>
       )}
 
-      <ul className="divide-y divide-border border-b border-border">
+      <ul className="divide-y divide-border border-y border-border">
         {groups.map((group) => {
           const expanded = openGroup === group.heading;
           const panelId = `mn-${dept.id}-${group.heading.replace(/\W+/g, "-").toLowerCase()}`;
@@ -356,14 +410,18 @@ function DepartmentLevel({ dept, onPick }: { dept: NavDepartment; onPick: () => 
                   aria-hidden="true"
                 />
               </button>
-              {expanded && (
-                <ul id={panelId} className="pb-3">
+              <div
+                id={panelId}
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+                {...(!expanded ? { inert: "" as unknown as boolean } : {})}
+              >
+                <ul className="min-h-0 overflow-hidden pb-1">
                   {[...group.links, ...(group.more ? [group.more] : [])].map((link, i) => (
                     <li key={link.href + link.label}>
                       <Link
                         to={link.href}
                         onClick={onPick}
-                        className={`flex min-h-[46px] items-center px-8 text-[15px] active:bg-secondary ${
+                        className={`mx-3 flex min-h-[46px] items-center rounded-xl px-5 text-[15px] active:bg-secondary ${
                           group.more && i === group.links.length ? "font-semibold text-foreground" : "text-foreground/85"
                         }`}
                       >
@@ -371,8 +429,9 @@ function DepartmentLevel({ dept, onPick }: { dept: NavDepartment; onPick: () => 
                       </Link>
                     </li>
                   ))}
+                  <li aria-hidden="true" className="h-2" />
                 </ul>
-              )}
+              </div>
             </li>
           );
         })}
@@ -450,10 +509,10 @@ function SearchResults({
 
 function MobileNavFooter({ onPick }: { onPick: () => void }) {
   const tile =
-    "flex h-14 flex-col items-center justify-center gap-1 rounded-lg text-[12px] font-medium text-foreground/80 active:bg-secondary";
+    "flex h-14 flex-col items-center justify-center gap-1 rounded-xl bg-secondary text-[12px] font-semibold text-foreground/85 transition-transform active:scale-95";
   return (
     <div className="border-t border-border bg-background" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-      <div className="grid grid-cols-3 gap-1 p-2">
+      <div className="grid grid-cols-3 gap-2 p-3 [@media(max-height:500px)]:p-2 [&>*]:[@media(max-height:500px)]:h-10 [&>*]:[@media(max-height:500px)]:flex-row">
         <Link to="/balloon-delivery-tampa" onClick={onPick} className={tile}>
           <Truck className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           Delivery
