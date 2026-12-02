@@ -1,3 +1,4 @@
+import santaWave from "@/assets/product-videos/santa_card_wave.mp4.asset.json";
 /**
  * Homepage category tiles and feature cards. Each picture is a real catalog
  * product photo (white-background product shots from the Woo media host) so
@@ -62,6 +63,8 @@ export type HomeFeature = {
   href: string;
   image: string;
   alt: string;
+  /** Optional silent looping clip (white background) shown over the photo. */
+  video?: string;
 };
 
 export const homeFeatures = (christmas: boolean): HomeFeature[] => [
@@ -83,6 +86,7 @@ export const homeFeatures = (christmas: boolean): HomeFeature[] => [
         href: "/search?q=santa",
         image: `${MEDIA}/2026/08/7509_2.jpg`,
         alt: "Adult Santa suit costume",
+        video: santaWave.url,
       }
     : {
         eyebrow: "Big moments",
