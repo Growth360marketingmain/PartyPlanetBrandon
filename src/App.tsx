@@ -1,3 +1,4 @@
+import { ScrollReveal } from "@/hooks/useScrollReveal";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
@@ -142,10 +143,11 @@ const App = () => (
         <StorefrontRealtime />
         <BrowserRouter>
           <ScrollToTop />
+          <ScrollReveal />
           <SkipLink />
           <GoogleAdsTag />
           <ConsentBanner />
-          <div id="main-content" tabIndex={-1} className="outline-none">
+          <div id="main-content" tabIndex={-1} className="pp-page-enter outline-none">
           <ErrorBoundary>
           <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>
           <Routes>

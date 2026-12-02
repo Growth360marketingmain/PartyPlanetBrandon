@@ -1128,3 +1128,22 @@ All colors MUST be HSL.
 @layer components {
   .card-lift:hover { transform: translateY(-2px); }
 }
+
+/* Site-wide storefront motion: transform/opacity only, fast micro timing,
+   ease-out reveals, all disabled for reduced-motion visitors. */
+@layer utilities {
+  .pp-reveal {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  }
+  .pp-reveal.is-revealed { opacity: 1; transform: none; }
+  .pp-page-enter > * { animation: pp-page-in 280ms ease-out both; }
+}
+@keyframes pp-page-in { from { opacity: 0; } to { opacity: 1; } }
+a, button { transition-duration: 180ms; }
+@media (prefers-reduced-motion: reduce) {
+  .pp-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .pp-page-enter > * { animation: none; }
+}

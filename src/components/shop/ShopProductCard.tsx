@@ -216,7 +216,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
 
   // ---------- GRID ----------
   return (
-    <div className="group relative flex h-full flex-col" {...warm}>
+    <div className="pp-card group relative flex h-full flex-col transition-transform duration-200 ease-out hover:-translate-y-0.5 motion-reduce:hover:translate-y-0" {...warm}>
       <Link to={pdpHref} className={cn(panel, "aspect-[4/5] w-full")} aria-label={product.name} tabIndex={-1}>
         {Photo}
         {Badge}
