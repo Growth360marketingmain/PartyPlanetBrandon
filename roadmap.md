@@ -22,3 +22,5 @@
 - [ ] Sync-failure staff alerts by email (needs staff alert address)
 - [ ] Production Core Web Vitals field measurement (needs real traffic after publish)
 - [x] Christmas & New Year's Google Ads campaign — live Nov 30, stops Jan 1, 2027
+
+- [ ] See It, Shop It row: attach 5 AI product clips (rendering) as CDN assets, compress, verify

@@ -12,7 +12,7 @@ import { useChristmasSeason } from "@/lib/season/christmas";
 
 const RecommendedProducts = lazy(() => import("@/components/RecommendedProducts"));
 const PromoBanners = lazy(() => import("@/components/PromoBanners"));
-const WorkShowcase = lazy(() => import("@/components/WorkShowcase"));
+const ProductVideoShowcase = lazy(() => import("@/components/home/ProductVideoShowcase"));
 const CustomerReviews = lazy(() => import("@/components/CustomerReviews"));
 const HalloweenCountdownBar = lazy(() => import("@/components/halloween/HalloweenCountdownBar"));
 const HalloweenQuickShop = lazy(() => import("@/components/halloween/HalloweenQuickShop"));
@@ -123,7 +123,7 @@ const Index = () => {
             displayCount={4}
             sort="newest"
           />
-          <WorkShowcase />
+          <ProductVideoShowcase />
           <CustomerReviews />
         </Suspense>
       </main>
