@@ -35,4 +35,4 @@
 - Stripe.js loads only when checkout calls getStripe (import loadStripe from @stripe/stripe-js/pure); the default entry injects its 1 MB script on every page via the shared vendor chunk.
 - Storefront category taxonomy is fetched once per page load through useLiveWooCategories' shared promise (reset on storefront:invalidate), so nav, menus and grids never repeat the request.
 - Floor bouquets (name contains 'floor') use computeCanvasLayout's 'floor' variant (zig-zag column, straight ribbons) to match their photos.
-- Site motion: src/hooks/useScrollReveal.ts + .pp-reveal/.pp-page-enter in index.css; transform/opacity only, ease-out, reduced-motion off, so nothing shifts layout.
+- Site motion: useScrollReveal.ts reveals + pp-sheet-*/pp-card-* rules in index.css; transform/opacity only, gated by prefers-reduced-motion, card buttons stay visible (older shoppers).

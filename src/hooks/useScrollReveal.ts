@@ -23,7 +23,7 @@ export function useScrollReveal() {
           io.unobserve(el);
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
     );
 
     const scan = () => {
@@ -36,7 +36,7 @@ export function useScrollReveal() {
         if (el.getBoundingClientRect().top < vh * 0.92) return;
         const siblings = el.classList.contains("pp-card") ? Array.from(el.parentElement?.children ?? []) : [];
         const idx = siblings.indexOf(el);
-        if (idx > 0) el.style.setProperty("--reveal-delay", `${Math.min(idx % 4, 3) * 60}ms`);
+        if (idx > 0) el.style.setProperty("--reveal-delay", `${Math.min(idx * 50, 300)}ms`);
         el.classList.add("pp-reveal");
         io.observe(el);
       });

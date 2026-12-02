@@ -85,7 +85,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
 
   // One clear, labeled action on every tile so every shopper knows what to do.
   const actionBtn =
-    "btn-base mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] text-[14.5px] font-semibold tracking-[-0.01em] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60";
+    "pp-card-action btn-base mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] text-[14.5px] font-semibold tracking-[-0.01em] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60";
   const actionLabel = needsCustomization ? "Customize" : hasMultipleSizes ? "Choose size" : isMylar ? "Choose inflation" : "Choose options";
 
   const Action = isSoldOut ? (
@@ -173,7 +173,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
       sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 26vw, (min-width: 640px) 32vw, 48vw"
       className="absolute inset-0"
       imgClassName={cn(
-        "absolute inset-0 h-full w-full object-contain p-[10%] mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+        "absolute inset-0 h-full w-full object-contain p-[10%] mix-blend-multiply pp-card-zoom group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
         EASE,
         isSoldOut && "opacity-50",
       )}
@@ -216,7 +216,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
 
   // ---------- GRID ----------
   return (
-    <div className="pp-card group relative flex h-full flex-col transition-transform duration-200 ease-out hover:-translate-y-0.5 motion-reduce:hover:translate-y-0" {...warm}>
+    <div className="pp-card group relative flex h-full flex-col" {...warm}>
       <Link to={pdpHref} className={cn(panel, "aspect-[4/5] w-full")} aria-label={product.name} tabIndex={-1}>
         {Photo}
         {Badge}
