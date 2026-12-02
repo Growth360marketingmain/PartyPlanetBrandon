@@ -1,0 +1,25 @@
+/* Phone: square-ish photo on top, copy below. md+: wide photo with copy over its plain left side. */
+.pp-hero { display: grid; }
+.pp-hero-slide { grid-area: 1 / 1; display: flex; flex-direction: column; opacity: 0; pointer-events: none; }
+.pp-hero-slide.is-active { opacity: 1; pointer-events: auto; z-index: 1; }
+.pp-hero-media { display: block; aspect-ratio: 800 / 638; overflow: hidden; }
+.pp-hero-copy { padding: 24px 20px 28px; background: hsl(var(--background)); }
+@media (min-width: 768px) {
+  .pp-hero-slide { display: block; position: relative; }
+  .pp-hero-media { aspect-ratio: 1904 / 816; }
+  .pp-hero-copy { position: absolute; inset: 0 auto 0 0; width: 48%; display: flex; flex-direction: column; justify-content: center; padding: 0 0 0 clamp(32px, 6vw, 96px); background: none; }
+}
+.pp-hero-dot { display: block; height: 6px; width: 6px; border-radius: 999px; background: hsl(var(--foreground) / 0.25); transition: width 400ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease-out; }
+.pp-hero-dot.is-active { width: 28px; background: hsl(var(--foreground)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pp-hero-slide { transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .pp-hero-media img { transform: scale(1.06); filter: blur(10px); transition: transform 1400ms cubic-bezier(0.16, 1, 0.3, 1), filter 900ms cubic-bezier(0.22, 1, 0.36, 1); will-change: transform, filter; }
+  .pp-hero-slide.is-active .pp-hero-media img { transform: scale(1); filter: blur(0); }
+  .pp-hero-line { opacity: 0; transform: translate3d(0, 16px, 0); transition: opacity 500ms ease-out, transform 700ms cubic-bezier(0.16, 1, 0.3, 1); }
+  .pp-hero-slide.is-active .pp-hero-line { opacity: 1; transform: none; }
+  .pp-hero-slide.is-active .pp-hero-line:nth-child(1) { transition-delay: 250ms; }
+  .pp-hero-slide.is-active .pp-hero-line:nth-child(2) { transition-delay: 330ms; }
+  .pp-hero-slide.is-active .pp-hero-line:nth-child(3) { transition-delay: 410ms; }
+  .pp-hero-slide.is-active .pp-hero-line:nth-child(4) { transition-delay: 490ms; }
+}

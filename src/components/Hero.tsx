@@ -12,7 +12,8 @@ import heroChristmasFallback from "@/assets/hero-christmas-snowman-bouquet.jpg?w
 import { Picture } from "@/components/ui/Picture";
 import { useHalloweenSeason } from "@/lib/season/halloween";
 import { useChristmasSeason } from "@/lib/season/christmas";
-import ChristmasSceneHero, { CHRISTMAS_SCENE_POSTERS } from "@/components/christmas/ChristmasSceneHero";
+import HeroCarousel from "@/components/home/HeroCarousel";
+import { homeHeroSlides } from "@/config/home-hero-slides";
 
 import heroVideoAsset from "@/assets/videos/evergreen_gold_holiday_web.mp4.asset.json";
 import heroPosterAsset from "@/assets/videos/evergreen_gold_holiday_poster.jpg.asset.json";
@@ -177,8 +178,8 @@ const Hero = () => {
         l.dataset.heroLcp = "1";
         document.head.appendChild(l);
       };
-      add(CHRISTMAS_SCENE_POSTERS.wideSmall, "(max-width: 959px)");
-      add(CHRISTMAS_SCENE_POSTERS.wide, "(min-width: 960px)");
+      add(homeHeroSlides[0].image.phone, "(max-width: 767px)");
+      add(homeHeroSlides[0].image.wide, "(min-width: 768px)");
       return;
     }
     const link = document.createElement("link");
@@ -205,8 +206,7 @@ const Hero = () => {
           : "grid grid-cols-1 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-2 lg:[grid-template-columns:62fr_38fr] lg:h-[440px]"}>
           {isChristmas ? (
             <>
-              {/* Left: shoppable "Step Inside the Christmas Shop" scene */}
-              <ChristmasSceneHero />
+              <HeroCarousel />
             </>
           ) : (
           <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
