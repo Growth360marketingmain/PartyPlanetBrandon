@@ -10,3 +10,14 @@
 @media (prefers-reduced-motion: reduce) {
   .pdp-gallery-frame .pdp-gallery-img { transition: none; }
 }
+
+/* Product page entrance + accordion motion */
+@keyframes pdp-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.pdp-enter { animation: pdp-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.pdp-enter-delay { animation-delay: 90ms; }
+.pdp-gallery-img { animation: pdp-fade 320ms ease-out both; }
+@keyframes pdp-fade { from { opacity: 0; } to { opacity: 1; } }
+.pdp-accordion h3 button, .pdp-accordion [data-state] > h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; }
+@media (prefers-reduced-motion: reduce) {
+  .pdp-enter, .pdp-gallery-img { animation: none; }
+}

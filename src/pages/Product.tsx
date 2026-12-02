@@ -668,6 +668,13 @@ const Product = () => {
   const isBalloonKind = profile.kind === "balloon" || profile.kind === "bouquet";
   const isFinalSale = isBalloonKind || profile.kind === "custom" || isFinalSaleProduct(product);
   const isLatexBag = isLatexBagProduct(product);
+  const accordionProduct = isAir16
+    ? {
+        ...product,
+        description: toAirFillText(product.description ?? ""),
+        shortDescription: product.shortDescription ? toAirFillText(product.shortDescription) : product.shortDescription,
+      }
+    : product;
   const summaryText = (() => {
     const raw = (product.shortDescription ?? "").trim();
     if (!raw) return "";
@@ -781,7 +788,7 @@ const Product = () => {
           {/* Main product area: 48% photos / 52% purchase panel */}
           <div className="mt-4 grid gap-8 lg:mt-5 lg:grid-cols-[minmax(0,48fr)_minmax(0,52fr)] lg:gap-14">
             {/* LEFT: contained gallery, stays in view while shopping */}
-            <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-height,180px)+20px)] lg:self-start">
+            <div className={`pdp-enter min-w-0 ${isCustomBouquet ? "lg:sticky lg:top-[calc(var(--header-height,180px)+20px)] lg:self-start" : ""}`}>
               {isCustomBouquet ? (
                 <BouquetPreview
                   selection={steppedSelection}
@@ -793,10 +800,15 @@ const Product = () => {
               ) : (
                 <Gallery images={galleryImages} alt={product.name} />
               )}
+              {!isCustomBouquet && (
+                <section className="pdp-accordion mt-12 hidden lg:block">
+                  <ProductInfoAccordion product={accordionProduct} summaryShown={!!summaryText} />
+                </section>
+              )}
             </div>
 
             {/* RIGHT: one clean purchase panel */}
-            <div className="flex min-w-0 flex-col">
+            <div className="pdp-enter pdp-enter-delay flex min-w-0 flex-col lg:sticky lg:top-[calc(var(--header-height,180px)+20px)] lg:self-start">
               <header>
                 {product.categoryLabel && (
                   <a
@@ -806,7 +818,7 @@ const Product = () => {
                     {isCustomBouquet ? "Balloon bouquet" : product.categoryLabel}
                   </a>
                 )}
-                <h1 className="mt-2 text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground sm:text-[30px] lg:text-[32px]">
+                <h1 className="mt-2 text-[28px] font-bold leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px] lg:text-[40px]">
                   {product.name}
                 </h1>
                 {product.reviewCount > 0 && (
@@ -819,7 +831,7 @@ const Product = () => {
 
               {/* Price + availability */}
               <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-[26px] font-medium tabular-nums tracking-[-0.01em] text-foreground sm:text-[28px]">
+                <span className="text-[28px] font-bold tabular-nums tracking-[-0.02em] text-foreground sm:text-[30px]">
                   ${effectivePrice.toFixed(2)}
                 </span>
                 {product.salePrice && (
@@ -842,9 +854,9 @@ const Product = () => {
                 <span className="inline-flex items-center gap-1.5">
                   <span
                     aria-hidden="true"
-                    className={`h-1.5 w-1.5 rounded-full ${activeInStock ? "bg-sage" : "bg-destructive"}`}
+                    className={`h-2.5 w-2.5 rounded-full ring-4 ${activeInStock ? "bg-sage ring-sage/20" : "bg-destructive ring-destructive/15"}`}
                   />
-                  <span className={activeInStock ? "text-foreground" : "text-destructive"}>
+                  <span className={`font-medium ${activeInStock ? "text-sage" : "text-destructive"}`}>
                     {!activeInStock
                       ? "Out of stock"
                       : displayedStockQty != null && displayedStockQty > 0 && displayedStockQty <= 5
@@ -896,7 +908,7 @@ const Product = () => {
                           aria-pressed={selected}
                           onClick={() => setVgOptionId(o.id)}
                           className={
-                            "min-w-[48px] rounded-md border px-3.5 py-2 text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
+                            "min-w-[56px] rounded-full border px-5 py-2.5 text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
                             (selected
                               ? "border-foreground bg-foreground text-background"
                               : out
@@ -1036,7 +1048,7 @@ const Product = () => {
                         closeCart();
                         navigate("/checkout");
                       }}
-                      className="mt-3 w-full text-center text-[14px] font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground"
+                      className="mt-3 inline-flex h-[52px] w-full items-center justify-center rounded-full bg-primary text-[15px] font-semibold text-primary-foreground transition-[transform,background-color] duration-200 hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       Buy it now
                     </button>
@@ -1049,12 +1061,6 @@ const Product = () => {
                 <li className="flex items-start gap-2.5">
                   <Truck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                   <span>{fulfillmentLine}</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-                  <span>
-                    Free pickup at 939 Oakfield Dr, Brandon · usually ready in 24 hours
-                  </span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   {isFinalSale ? (
@@ -1071,21 +1077,20 @@ const Product = () => {
                   </span>
                 </li>
               </ul>
+              <div className="mt-5 flex items-center gap-4 rounded-2xl border border-border-subtle px-5 py-4">
+                <MapPin className="h-5 w-5 shrink-0 text-foreground" strokeWidth={1.75} />
+                <div className="min-w-0">
+                  <p className="text-[14px] font-semibold text-foreground">Free pickup at 939 Oakfield Dr, Brandon</p>
+                  <p className="text-[12.5px] text-muted-foreground">Usually ready in 24 hours</p>
+                </div>
+              </div>
             </div>
           </div>
 
           {/* Description / Details / Shipping / Returns */}
-          <section className="mt-16 md:mt-20">
+          <section className={`pdp-accordion mt-16 md:mt-20 ${isCustomBouquet ? "" : "lg:hidden"}`}>
             <ProductInfoAccordion
-              product={
-                isAir16
-                  ? {
-                      ...product,
-                      description: toAirFillText(product.description ?? ""),
-                      shortDescription: product.shortDescription ? toAirFillText(product.shortDescription) : product.shortDescription,
-                    }
-                  : product
-              }
+              product={accordionProduct}
               summaryShown={!isCustomBouquet && !!summaryText}
             />
           </section>

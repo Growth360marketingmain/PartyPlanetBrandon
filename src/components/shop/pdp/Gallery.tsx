@@ -62,17 +62,17 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 lg:flex-row-reverse lg:gap-4">
       <div
         role="group"
         aria-roledescription="carousel"
         aria-label={`${alt} photos`}
         tabIndex={count > 1 ? 0 : -1}
         onKeyDown={onKeyDown}
-        className="group/gallery relative overflow-hidden rounded-md border border-border-subtle bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="group/gallery relative min-w-0 flex-1 overflow-hidden rounded-2xl bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <div
-          className={`pdp-gallery-frame relative h-[clamp(280px,78vw,420px)] w-full sm:h-[440px] lg:h-[min(500px,calc(100dvh-var(--header-height,180px)-120px))] lg:min-h-[380px] ${hasImages ? "lg:cursor-zoom-in" : ""} ${zoom ? "is-zoomed" : ""}`}
+          className={`pdp-gallery-frame relative h-[clamp(280px,78vw,420px)] w-full sm:h-[440px] lg:h-[min(620px,calc(100dvh-var(--header-height,180px)-60px))] lg:min-h-[420px] ${hasImages ? "lg:cursor-zoom-in" : ""} ${zoom ? "is-zoomed" : ""}`}
           style={zoom ? ({ "--zoom-x": `${zoom.x}%`, "--zoom-y": `${zoom.y}%` } as CSSProperties) : undefined}
           onPointerMove={onPointerMove}
           onPointerLeave={() => setZoom(null)}
@@ -116,7 +116,7 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
       </div>
 
       {count > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex gap-2 overflow-x-auto pb-1 lg:w-[84px] lg:shrink-0 lg:flex-col lg:overflow-visible lg:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {safeImages.map((src, i) => {
             const isActive = i === activeIndex;
             return (
@@ -126,7 +126,7 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
                 onClick={() => { setZoom(null); setActive(i); }}
                 aria-label={`View photo ${i + 1} of ${count}`}
                 aria-current={isActive}
-                className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-md border bg-card transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border bg-muted/50 lg:h-[84px] lg:w-[84px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isActive ? "border-foreground" : "border-border-subtle hover:border-foreground/40"
                 }`}
               >

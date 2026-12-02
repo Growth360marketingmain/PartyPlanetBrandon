@@ -109,7 +109,7 @@ export const VariationPicker = ({
                     title={tooltip}
                     aria-label={tooltip}
                     className={[
-                      "relative inline-flex min-h-[42px] min-w-[48px] items-center justify-center gap-1.5 rounded-md border px-3.5 py-2 text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "relative inline-flex min-h-[42px] min-w-[48px] items-center justify-center gap-1.5 rounded-full border px-3.5 py-2 text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       active
                         ? "border-foreground bg-foreground text-background"
                         : reachable && !oos

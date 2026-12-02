@@ -79,7 +79,7 @@ export function PdpAddToCartButton({
       aria-busy={state === "loading"}
       aria-live="polite"
       className={cn(
-        "relative inline-flex w-full items-center justify-center gap-2 rounded-md bg-foreground px-6 font-medium tracking-[0.01em] text-background",
+        "relative inline-flex w-full items-center justify-center gap-2 rounded-full bg-foreground px-6 font-medium tracking-[0.01em] text-background",
         "transition-[background-color,transform,opacity] duration-200 ease-out hover:bg-foreground/90 active:scale-[0.99]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:hover:bg-muted disabled:active:scale-100",

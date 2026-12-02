@@ -11,11 +11,11 @@ export const QuantityStepper = ({
   min?: number;
   max?: number;
 }) => (
-  <div className="inline-flex h-[52px] shrink-0 items-center rounded-md border border-border-subtle bg-background">
+  <div className="inline-flex h-[52px] shrink-0 items-center rounded-full border border-border-subtle bg-background">
     <button
       type="button"
       onClick={() => onChange(Math.max(min, value - 1))}
-      className="flex h-full w-10 items-center justify-center rounded-l-md text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-30"
+      className="flex h-full w-10 items-center justify-center rounded-l-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-30"
       disabled={value <= min}
       aria-label="Decrease quantity"
     >
@@ -25,7 +25,7 @@ export const QuantityStepper = ({
     <button
       type="button"
       onClick={() => onChange(Math.min(max, value + 1))}
-      className="flex h-full w-10 items-center justify-center rounded-r-md text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-30"
+      className="flex h-full w-10 items-center justify-center rounded-r-full text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:opacity-30"
       disabled={value >= max}
       aria-label="Increase quantity"
     >
