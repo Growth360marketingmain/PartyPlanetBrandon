@@ -34,5 +34,5 @@
 - Homepage category tiles/feature cards use curated catalog photos + existing links from src/config/home-showcase.ts via ProductImage, so the homepage matches the shop (no cartoon art).
 - Stripe.js loads only when checkout calls getStripe (import loadStripe from @stripe/stripe-js/pure); the default entry injects its 1 MB script on every page via the shared vendor chunk.
 - Storefront category taxonomy is fetched once per page load through useLiveWooCategories' shared promise (reset on storefront:invalidate), so nav, menus and grids never repeat the request.
-- Floor bouquets (product name contains 'floor') use computeCanvasLayout's 'floor' variant, a single zig-zag column with straight ribbons, so the live preview matches their product photos.
-- Site-wide motion lives in src/hooks/useScrollReveal.ts (one-shot below-fold reveals for main sections and .pp-card) plus .pp-reveal/.pp-page-enter in index.css: transform/opacity only, 150–300ms ease-out, reduced-motion off, so the store feels smooth without layout shifts.
+- Floor bouquets (name contains 'floor') use computeCanvasLayout's 'floor' variant (zig-zag column, straight ribbons) to match their photos.
+- Site motion: src/hooks/useScrollReveal.ts + .pp-reveal/.pp-page-enter in index.css; transform/opacity only, ease-out, reduced-motion off, so nothing shifts layout.
