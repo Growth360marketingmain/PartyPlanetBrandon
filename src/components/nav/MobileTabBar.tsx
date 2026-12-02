@@ -21,7 +21,7 @@ function CartBadge({ count }: { count: number }) {
 
 function TabLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-[11px] font-semibold leading-none tracking-tight">
+    <span className="text-[10.5px] font-semibold leading-none tracking-[-0.01em]">
       {children}
     </span>
   );
@@ -30,7 +30,7 @@ function TabLabel({ children }: { children: React.ReactNode }) {
 export function tabClass(active: boolean) {
   return cn(
     "pp-tab group flex h-full w-full flex-col items-center justify-center gap-1 transition-colors duration-200 focus-visible:outline-none",
-    active ? "text-primary" : "text-foreground/60",
+    active ? "text-primary" : "text-foreground/55 hover:text-foreground/80",
   );
 }
 
@@ -39,8 +39,8 @@ export function TabIcon({ active, children }: { active: boolean; children: React
   return (
     <span
       className={cn(
-        "pp-tab-icon relative grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-active:scale-90 group-focus-visible:ring-2 group-focus-visible:ring-ring",
-        active ? "bg-primary/10" : "bg-transparent",
+        "pp-tab-icon relative grid h-8 w-12 place-items-center rounded-full transition-[background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-active:scale-90 group-focus-visible:ring-2 group-focus-visible:ring-ring",
+        active ? "bg-primary text-primary-foreground shadow-[0_6px_14px_-6px_hsl(var(--primary)/0.7)]" : "bg-transparent",
       )}
     >
       {children}
@@ -71,15 +71,15 @@ export const MobileTabBar = () => {
       <div
         aria-hidden="true"
         className="lg:hidden"
-        style={{ height: "calc(68px + env(safe-area-inset-bottom))" }}
+        style={{ height: "calc(80px + env(safe-area-inset-bottom))" }}
       />
 
       <nav
         aria-label="Mobile quick actions"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-foreground/[0.07] bg-background/95 shadow-[0_-8px_24px_-16px_hsl(var(--foreground)/0.25)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/80 lg:hidden"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        className="fixed inset-x-0 bottom-0 z-50 px-3 lg:hidden"
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 8px)" }}
       >
-        <ul className="mx-auto grid h-[68px] w-full max-w-[640px] grid-cols-5 px-1 [@media(max-height:500px)]:h-14 items-stretch">
+        <ul className="mx-auto grid h-[64px] w-full max-w-[560px] grid-cols-5 items-stretch rounded-[22px] border border-foreground/[0.08] bg-background/90 px-1.5 shadow-[0_12px_32px_-12px_hsl(var(--foreground)/0.35),0_2px_6px_-2px_hsl(var(--foreground)/0.12)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/75 [@media(max-height:500px)]:h-[52px]">
           <li className="flex">
             <Link to="/" aria-label="Home" className={tabClass(isHome)}>
               <TabIcon active={isHome}><Home className="h-[20px] w-[20px]" strokeWidth={2.1} aria-hidden="true" /></TabIcon>
