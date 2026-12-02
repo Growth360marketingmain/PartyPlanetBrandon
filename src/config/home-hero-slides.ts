@@ -1,10 +1,10 @@
 /** Homepage banner carousel slides. Photos are real catalog products composed on studio sets; links must be existing routes. */
-import xmasWide from "@/assets/home-hero/xmas_hero_1904.webp.asset.json";
-import xmasSmall from "@/assets/home-hero/xmas_hero_952.webp.asset.json";
-import xmasPhone from "@/assets/home-hero/xmas_hero_phone.webp.asset.json";
-import nyWide from "@/assets/home-hero/ny_hero_1904.webp.asset.json";
-import nySmall from "@/assets/home-hero/ny_hero_952.webp.asset.json";
-import nyPhone from "@/assets/home-hero/ny_hero_phone.webp.asset.json";
+import xmasWide from "@/assets/home-hero/xmas_banner_1904.webp.asset.json";
+import xmasSmall from "@/assets/home-hero/xmas_banner_952.webp.asset.json";
+import xmasPhone from "@/assets/home-hero/xmas_banner_phone.webp.asset.json";
+import nyWide from "@/assets/home-hero/ny_banner_1904.webp.asset.json";
+import nySmall from "@/assets/home-hero/ny_banner_952.webp.asset.json";
+import nyPhone from "@/assets/home-hero/ny_banner_phone.webp.asset.json";
 
 export type HeroSlide = {
   id: string;
@@ -28,7 +28,7 @@ export const homeHeroSlides: HeroSlide[] = [
       wide: xmasWide.url,
       small: xmasSmall.url,
       phone: xmasPhone.url,
-      alt: "Santa suit costume, Grinch foil balloon and gold reindeer balloon on an evergreen and gold display",
+      alt: "Santa suit costume, with a Grinch balloon and gold reindeer balloon tied to balloon weights on an evergreen display",
     },
   },
   {
