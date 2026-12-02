@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useDbProducts, dbRowToProduct } from "@/lib/woo/useDbProducts";
 import { ShopProductCard, ShopProductCardSkeleton } from "@/components/shop/ShopProductCard";
-import promo from "@/assets/home-hero/xmas_hero_phone.webp.asset.json";
+import promo from "@/assets/category-circles/christmas_real.webp.asset.json";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -75,30 +75,32 @@ const ChristmasFeatured = () => {
       <div
         ref={track}
         onScroll={update}
-        className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-4 pb-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-2 lg:gap-5 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
       >
         <Link
           to={t.href}
-          className="group relative flex w-[72%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-2xl bg-primary p-6 sm:w-[300px]"
-          style={{ minHeight: 420 }}
+          className="group flex w-[78%] shrink-0 snap-start flex-col overflow-hidden rounded-xl bg-primary text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-[260px] lg:w-[280px]"
         >
-          <img src={promo.url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-primary/85 via-primary/30 to-primary/70" />
-          <div className="relative">
-            <p className="text-[14px] font-semibold text-primary-foreground/85">Holiday shop</p>
-            <p className="mt-3 text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] text-primary-foreground">Santa, Grinch &amp; holiday balloons</p>
+          <div className="px-6 pt-7">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-primary-foreground/70">Holiday shop</p>
+            <p className="mt-2 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em]">Santa, Grinch &amp; holiday balloons</p>
           </div>
-          <span className="relative inline-flex h-12 w-fit items-center rounded-full bg-background px-7 text-[15px] font-semibold text-foreground transition-transform duration-200 group-hover:-translate-y-0.5">
-            Shop now
-          </span>
+          <div className="flex flex-1 items-center justify-center px-8 py-6">
+            <img src={promo.url} alt="" loading="lazy" width={480} height={480} className="aspect-square w-full max-w-[210px] object-contain" />
+          </div>
+          <div className="px-6 pb-6">
+            <span className="flex h-11 w-full items-center justify-center rounded-full bg-background text-[15px] font-semibold text-foreground transition-colors duration-200 group-hover:bg-secondary">
+              Shop now
+            </span>
+          </div>
         </Link>
 
         {loading && items.length === 0
           ? Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="w-[72%] shrink-0 sm:w-[260px] lg:w-[280px]"><ShopProductCardSkeleton /></div>
+              <div key={i} className="w-[78%] shrink-0 sm:w-[260px] lg:w-[280px]"><ShopProductCardSkeleton /></div>
             ))
           : items.map((p) => (
-              <div key={p.slug} className="w-[72%] shrink-0 snap-start sm:w-[260px] lg:w-[280px]">
+              <div key={p.slug} className="w-[78%] shrink-0 snap-start sm:w-[260px] lg:w-[280px]">
                 <ShopProductCard product={p} />
               </div>
             ))}
