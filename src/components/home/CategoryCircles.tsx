@@ -50,7 +50,7 @@ const CategoryCircles = () => {
                     height={208}
                     loading="eager"
                     decoding="async"
-                    className="pp-card-zoom absolute inset-0 h-full w-full object-contain p-[5%] group-hover:scale-[1.06]"
+                    className="absolute inset-0 h-full w-full object-contain p-[5%]"
                   />
                 </span>
                 <span className="text-balance text-center text-[13px] font-medium leading-tight tracking-[-0.01em] text-foreground/85 transition-colors duration-200 group-hover:text-foreground md:text-[14px]">{c.label}</span>

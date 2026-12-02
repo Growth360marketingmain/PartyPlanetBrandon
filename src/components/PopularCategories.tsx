@@ -74,7 +74,7 @@ const PopularCategories = () => {
                     height={400}
                     sizes="(min-width: 1024px) 160px, (min-width: 640px) 25vw, 36vw"
                     className="absolute inset-0"
-                    imgClassName="h-full w-full object-contain mix-blend-multiply transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                    imgClassName="h-full w-full object-contain mix-blend-multiply transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
                   />
                 </div>
                 <p className="mt-5 text-center text-[15px] font-medium text-foreground md:text-[16px]">{t.label}</p>

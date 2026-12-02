@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type TouchEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductImage } from "@/components/shop/ProductImage";
 import "./Gallery.css";
@@ -8,7 +8,6 @@ import "./Gallery.css";
  * on desktop) and always shows the whole photo with object-contain, so small
  * accessories and tall costumes read the same way. Thumbnails sit underneath.
  *
- * - Desktop: hover the image to zoom where the pointer is.
  * - Touch: swipe left/right to change photos.
  * - Keyboard: arrow keys switch photos when the gallery is focused.
  */
@@ -41,15 +40,6 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
     if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
   };
 
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || !hasImages) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    setZoom({
-      x: Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)),
-      y: Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100)),
-    });
-  };
-
   const onTouchStart = (e: TouchEvent) => {
     touchStart.current = e.touches[0]?.clientX ?? null;
   };
@@ -72,10 +62,8 @@ export const Gallery = ({ images, alt }: { images: string[]; alt: string }) => {
         className="group/gallery relative min-w-0 flex-1 overflow-hidden rounded-2xl bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <div
-          className={`pdp-gallery-frame relative h-[clamp(280px,78vw,420px)] w-full sm:h-[440px] lg:h-[min(620px,calc(100dvh-var(--header-height,180px)-60px))] lg:min-h-[420px] ${hasImages ? "lg:cursor-zoom-in" : ""} ${zoom ? "is-zoomed" : ""}`}
+          className={`pdp-gallery-frame relative h-[clamp(280px,78vw,420px)] w-full sm:h-[440px] lg:h-[min(620px,calc(100dvh-var(--header-height,180px)-60px))] lg:min-h-[420px]`}
           style={zoom ? ({ "--zoom-x": `${zoom.x}%`, "--zoom-y": `${zoom.y}%` } as CSSProperties) : undefined}
-          onPointerMove={onPointerMove}
-          onPointerLeave={() => setZoom(null)}
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
         >

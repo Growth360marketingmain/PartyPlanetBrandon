@@ -41,7 +41,7 @@ export const CartUpsell = ({ products, title = "Frequently added with your order
                   height={264}
                   sizes="132px"
                   className="h-full w-full"
-                  imgClassName="h-full w-full object-contain p-[12%] mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none"
+                  imgClassName="h-full w-full object-contain p-[12%] mix-blend-multiply transition-transform duration-700 motion-reduce:transition-none"
                 />
               </Link>
               <Link

@@ -44,7 +44,7 @@ const SnapshotRow = ({ items, title, onRemove, action }: Props) => {
                   height={600}
                   sizes="(min-width: 1024px) 16vw, 45vw"
                   className="absolute inset-0"
-                  imgClassName="absolute inset-0 h-full w-full object-contain p-[12%] mix-blend-multiply transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.04] motion-reduce:transition-none"
+                  imgClassName="absolute inset-0 h-full w-full object-contain p-[12%] mix-blend-multiply transition-transform duration-700 ease-[cubic-bezier(0.22,0.61,0.36,1)] motion-reduce:transition-none"
                 />
               </div>
               <div className="pt-3">

@@ -107,7 +107,7 @@ export const SimilarProducts = ({ product, count = 4, variant = "grid" }: Props)
                   src={p.images[0]}
                   alt={p.name}
                   className="h-full w-full"
-                  imgClassName="h-full w-full object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                  imgClassName="h-full w-full object-contain p-3 transition-transform duration-500 ease-out motion-reduce:transition-none"
                 />
               </div>
               <p className="mt-2.5 line-clamp-2 text-[13.5px] font-medium leading-snug text-foreground">{p.name}</p>

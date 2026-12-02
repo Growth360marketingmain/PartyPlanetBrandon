@@ -201,7 +201,7 @@ export default function SlotPickerModal({
                           aria-hidden="true"
                           loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-contain p-2 transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                          className="h-full w-full object-contain p-2 transition-transform duration-300 motion-reduce:transition-none"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center px-2 text-center text-[11px] font-medium leading-tight text-foreground/70">

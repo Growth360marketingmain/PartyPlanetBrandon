@@ -30,7 +30,7 @@ const PromoBanners = () => {
                 height={480}
                 sizes="(min-width: 1024px) 340px, (min-width: 640px) 40vw, 75vw"
                 className="absolute inset-0"
-                imgClassName="h-full w-full object-contain mix-blend-multiply transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                imgClassName="h-full w-full object-contain mix-blend-multiply transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
               />
             </div>
             <p className="mt-6 text-[14px] text-foreground/75">{f.eyebrow}</p>

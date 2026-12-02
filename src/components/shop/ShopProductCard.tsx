@@ -177,7 +177,7 @@ export const ShopProductCard = ({ product, variant = "grid", priority }: Props) 
       sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 26vw, (min-width: 640px) 32vw, 48vw"
       className="absolute inset-0"
       imgClassName={cn(
-        "absolute inset-0 h-full w-full object-contain p-[10%] mix-blend-multiply pp-card-zoom group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+        "absolute inset-0 h-full w-full object-contain p-[10%] mix-blend-multiply motion-reduce:transition-none",
         EASE,
         isSoldOut && "opacity-50",
       )}
