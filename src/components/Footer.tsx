@@ -146,7 +146,7 @@ const Newsletter = () => {
 
   return (
     <section aria-labelledby="footer-newsletter-title" className="bg-footer-newsletter text-footer-newsletter-foreground">
-      <div className="mx-auto grid w-full max-w-[1280px] gap-6 px-5 py-10 sm:px-8 md:grid-cols-[1fr_minmax(0,500px)] md:items-center md:gap-12 md:py-12 lg:px-10">
+      <div className="mx-auto grid w-full max-w-[1280px] gap-6 px-5 py-10 sm:px-8 lg:grid-cols-[1fr_minmax(0,500px)] lg:items-center lg:gap-12 md:py-12 lg:px-10">
         <div>
           <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-footer-newsletter-foreground/60">
             Party Planet newsletter

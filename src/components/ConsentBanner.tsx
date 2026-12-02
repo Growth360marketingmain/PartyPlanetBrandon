@@ -62,10 +62,10 @@ const ConsentBanner = () => {
       role="dialog"
       aria-modal="false"
       aria-label="Cookie consent"
-      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl rounded-[14px] bg-card p-4 shadow-lg ring-1 ring-header-border sm:inset-x-4 sm:bottom-4"
+      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl rounded-[14px] bg-card p-4 [@media(max-height:500px)]:flex [@media(max-height:500px)]:max-w-3xl [@media(max-height:500px)]:items-center [@media(max-height:500px)]:gap-3 [@media(max-height:500px)]:p-3 shadow-lg ring-1 ring-header-border sm:inset-x-4 sm:bottom-4"
     >
-      <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage-soft text-sage">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="flex h-9 w-9 shrink-0 [@media(max-height:500px)]:hidden items-center justify-center rounded-full bg-sage-soft text-sage">
           <Cookie className="h-4 w-4" />
         </span>
         <div className="min-w-0">
@@ -85,7 +85,7 @@ const ConsentBanner = () => {
           </p>
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap justify-end gap-2">
+      <div className="mt-3 flex flex-wrap justify-end gap-2 [@media(max-height:500px)]:mt-0 [@media(max-height:500px)]:shrink-0 [@media(max-height:500px)]:flex-nowrap">
         <button
           type="button"
           onClick={() => decide(false)}

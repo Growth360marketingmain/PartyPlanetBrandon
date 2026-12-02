@@ -14,7 +14,7 @@ const PromoBanners = () => {
 
   return (
     <section aria-label="Featured services" className="w-full bg-background">
-      <div className="mx-auto grid w-full max-w-[1400px] gap-4 px-4 py-6 sm:grid-cols-2 md:gap-6 md:px-6 md:py-10 lg:grid-cols-3">
+      <div className="mx-auto grid w-full max-w-[1400px] gap-4 px-4 py-6 sm:grid-cols-2 md:grid-cols-3 md:gap-5 md:px-6 md:py-10 lg:gap-6">
         {features.map((f, i) => (
           <Link
             key={f.title}
