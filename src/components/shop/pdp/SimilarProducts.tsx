@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useDbProducts, dbRowToProduct, type Product } from "@/lib/woo";
 import ShopProductCard from "@/components/shop/ShopProductCard";
+import { ProductImage } from "@/components/shop/ProductImage";
 
 const STOP = new Set([
   "the","a","an","and","or","with","for","of","in","on","to","by",
@@ -26,9 +27,11 @@ function keywordsFromName(name: string): string[] {
 interface Props {
   product: Product;
   count?: number;
+  /** Compact 3-up tiles for the purchase column. */
+  variant?: "grid" | "compact";
 }
 
-export const SimilarProducts = ({ product, count = 4 }: Props) => {
+export const SimilarProducts = ({ product, count = 4, variant = "grid" }: Props) => {
   const tokens = useMemo(() => keywordsFromName(product.name), [product.name]);
   // Prefer a multi-word phrase like "t rex" / "jurassic world" — fall back to
   // the single most distinctive token, then to the primary category.
@@ -89,6 +92,37 @@ export const SimilarProducts = ({ product, count = 4 }: Props) => {
     : product.category
       ? `/shop/${product.category}`
       : "/shop";
+
+  if (variant === "compact") {
+    return (
+      <section aria-labelledby="pdp-match" className="mt-10">
+        <h2 id="pdp-match" className="text-[20px] font-bold tracking-[-0.02em] text-foreground">
+          Goes great with
+        </h2>
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          {items.slice(0, 3).map((p) => (
+            <Link key={p.id} to={`/product/${p.slug}`} className="group flex min-w-0 flex-col">
+              <div className="aspect-square overflow-hidden rounded-xl bg-muted/50">
+                <ProductImage
+                  src={p.images[0]}
+                  alt={p.name}
+                  className="h-full w-full"
+                  imgClassName="h-full w-full object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                />
+              </div>
+              <p className="mt-2.5 line-clamp-2 text-[13.5px] font-medium leading-snug text-foreground">{p.name}</p>
+              <p className="mt-1 text-[14px] font-semibold tabular-nums text-foreground">
+                ${Number(p.salePrice ?? p.price).toFixed(2)}
+              </p>
+              <span className="mt-2.5 inline-flex h-9 w-fit items-center rounded-full bg-foreground px-5 text-[13px] font-semibold text-background transition-colors group-hover:bg-foreground/85">
+                View
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section aria-labelledby="similar-products" className="mt-16 md:mt-20">

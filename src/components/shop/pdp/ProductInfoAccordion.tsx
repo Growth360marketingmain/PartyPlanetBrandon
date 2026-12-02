@@ -8,7 +8,7 @@ import RichDescription from "./RichDescription";
 import { getProductProfile } from "./derived";
 
 const triggerCx =
-  "py-5 text-left text-[15px] font-medium tracking-[-0.005em] text-foreground hover:no-underline sm:text-[16px] [&>svg]:text-muted-foreground";
+  "py-6 text-left text-[20px] font-bold tracking-[-0.02em] text-foreground hover:no-underline sm:text-[22px] [&>svg]:h-5 [&>svg]:w-5 [&>svg]:text-foreground";
 const bodyCx = "pb-6 text-[15px] leading-[1.7] text-foreground/80";
 
 /**
@@ -40,8 +40,8 @@ export const ProductInfoAccordion = ({
   const hasReviews = product.reviewCount > 0 && reviews.length > 0;
 
   return (
-    <Accordion type="multiple" defaultValue={["description"]} className="border-t border-border-subtle">
-      <AccordionItem value="description" className="border-border-subtle">
+    <Accordion type="multiple" defaultValue={["description"]} className="">
+      <AccordionItem value="description" className="border-border-subtle transition-colors data-[state=open]:border-foreground/80">
         <AccordionTrigger className={triggerCx}>Description</AccordionTrigger>
         <AccordionContent className={bodyCx}>
           <div className="max-w-[72ch]">
@@ -76,7 +76,7 @@ export const ProductInfoAccordion = ({
         </AccordionContent>
       </AccordionItem>
 
-      <AccordionItem value="details" className="border-border-subtle">
+      <AccordionItem value="details" className="border-border-subtle transition-colors data-[state=open]:border-foreground/80">
         <AccordionTrigger className={triggerCx}>Product details</AccordionTrigger>
         <AccordionContent className={bodyCx}>
           <div className="max-w-[640px]">
@@ -92,7 +92,7 @@ export const ProductInfoAccordion = ({
         </AccordionContent>
       </AccordionItem>
 
-      <AccordionItem value="shipping" className="border-border-subtle">
+      <AccordionItem value="shipping" className="border-border-subtle transition-colors data-[state=open]:border-foreground/80">
         <AccordionTrigger className={triggerCx}>Shipping &amp; delivery</AccordionTrigger>
         <AccordionContent className={bodyCx}>
           <ul className="max-w-[72ch] space-y-3">
@@ -135,7 +135,7 @@ export const ProductInfoAccordion = ({
         </AccordionContent>
       </AccordionItem>
 
-      <AccordionItem value="returns" className="border-border-subtle">
+      <AccordionItem value="returns" className="border-border-subtle transition-colors data-[state=open]:border-foreground/80">
         <AccordionTrigger className={triggerCx}>Returns &amp; policies</AccordionTrigger>
         <AccordionContent className={bodyCx}>
           <p className="max-w-[72ch]">
@@ -149,7 +149,7 @@ export const ProductInfoAccordion = ({
       </AccordionItem>
 
       {hasReviews && (
-        <AccordionItem value="reviews" id="reviews" className="border-border-subtle">
+        <AccordionItem value="reviews" id="reviews" className="border-border-subtle transition-colors data-[state=open]:border-foreground/80">
           <AccordionTrigger className={triggerCx}>Reviews ({product.reviewCount})</AccordionTrigger>
           <AccordionContent className={bodyCx}>
             <ReviewsSection product={product} />

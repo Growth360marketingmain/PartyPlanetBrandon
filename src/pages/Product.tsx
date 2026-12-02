@@ -25,7 +25,9 @@ import { isFinalSaleProduct } from "@/lib/checkout/policy-consent";
 import CostumeSizeGuide from "@/components/shop/pdp/CostumeSizeGuide";
 import { guessSizeGroup, isCostumeSized } from "@/lib/costume-sizing";
 
+import { Link } from "react-router-dom";
 import SimilarProducts from "@/components/shop/pdp/SimilarProducts";
+import PaymentBadges from "@/components/shop/pdp/PaymentBadges";
 import SnapshotRow from "@/components/shop/SnapshotRow";
 import { recordProductView, useRecentlyViewed } from "@/lib/product-memory";
 import PdpSkeleton from "@/components/shop/pdp/PdpSkeleton";
@@ -773,7 +775,7 @@ const Product = () => {
       />
       <Header />
       <main className="pb-[calc(9rem+env(safe-area-inset-bottom))] md:pb-24">
-        <div className="mx-auto w-full max-w-[1240px] px-4 pt-3 sm:pt-4 md:px-6">
+        <div className="mx-auto w-full max-w-[1400px] px-4 pt-3 sm:pt-4 md:px-6">
           <div className="text-[12.5px]">
             <Breadcrumbs
               items={[
@@ -786,7 +788,7 @@ const Product = () => {
           </div>
 
           {/* Main product area: 48% photos / 52% purchase panel */}
-          <div className="mt-4 grid gap-8 lg:mt-5 lg:grid-cols-[minmax(0,48fr)_minmax(0,52fr)] lg:gap-14">
+          <div className="mt-5 grid gap-10 lg:mt-6 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-14">
             {/* LEFT: contained gallery, stays in view while shopping */}
             <div className={`pdp-enter min-w-0 ${isCustomBouquet ? "lg:sticky lg:top-[calc(var(--header-height,180px)+20px)] lg:self-start" : ""}`}>
               {isCustomBouquet ? (
@@ -803,6 +805,13 @@ const Product = () => {
               {!isCustomBouquet && (
                 <section className="pdp-accordion mt-12 hidden lg:block">
                   <ProductInfoAccordion product={accordionProduct} summaryShown={!!summaryText} />
+                  <div className="mt-8 rounded-2xl bg-secondary/60 px-6 py-6">
+                    <h3 className="text-[18px] font-bold tracking-[-0.015em] text-foreground">Payment &amp; security</h3>
+                    <div className="mt-4"><PaymentBadges /></div>
+                    <p className="mt-4 text-[14px] leading-[1.7] text-muted-foreground">
+                      Your payment is processed securely. We never store your card details.
+                    </p>
+                  </div>
                 </section>
               )}
             </div>
@@ -810,17 +819,26 @@ const Product = () => {
             {/* RIGHT: one clean purchase panel */}
             <div className="pdp-enter pdp-enter-delay flex min-w-0 flex-col lg:sticky lg:top-[calc(var(--header-height,180px)+20px)] lg:self-start">
               <header>
-                {product.categoryLabel && (
-                  <a
-                    href={`/shop/${product.category}`}
-                    className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    {isCustomBouquet ? "Balloon bouquet" : product.categoryLabel}
-                  </a>
+                {isCustomBouquet && (
+                  <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Balloon bouquet</p>
                 )}
                 <h1 className="mt-2 text-[28px] font-bold leading-[1.1] tracking-[-0.025em] text-foreground sm:text-[34px] lg:text-[40px]">
                   {product.name}
                 </h1>
+                {!isCustomBouquet && (product.categoryLabel || activeSku) && (
+                  <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted-foreground">
+                    {product.categoryLabel && (
+                      <span>
+                        Category:{" "}
+                        <Link to={`/shop/${product.category}`} className="font-medium text-primary underline underline-offset-4 transition-colors hover:text-foreground">
+                          {product.categoryLabel}
+                        </Link>
+                      </span>
+                    )}
+                    {product.categoryLabel && activeSku && <span aria-hidden="true" className="h-3.5 w-px bg-border" />}
+                    {activeSku && <span>SKU: <span className="text-foreground">{activeSku}</span></span>}
+                  </p>
+                )}
                 {product.reviewCount > 0 && (
                   <a href="#reviews" className="mt-2 inline-flex items-center gap-2 text-[13px] text-muted-foreground hover:text-foreground">
                     <Stars rating={product.rating} size={13} />
@@ -830,7 +848,7 @@ const Product = () => {
               </header>
 
               {/* Price + availability */}
-              <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="text-[28px] font-bold tabular-nums tracking-[-0.02em] text-foreground sm:text-[30px]">
                   ${effectivePrice.toFixed(2)}
                 </span>
@@ -850,7 +868,7 @@ const Product = () => {
                   </span>
                 )}
               </div>
-              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
+              <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
                   <span
                     aria-hidden="true"
@@ -864,33 +882,27 @@ const Product = () => {
                         : "In stock"}
                   </span>
                 </span>
-                {activeSku && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span>SKU {activeSku}</span>
-                  </>
-                )}
               </p>
 
               {/* Short summary + real product facts */}
               {!isCustomBouquet && summaryText && (
-                <p className="mt-5 text-[15px] leading-[1.65] text-foreground/80">{summaryText}</p>
+                <p className="mt-6 text-[15px] leading-[1.7] text-muted-foreground">{summaryText}</p>
               )}
               {!isCustomBouquet && keyFacts.length > 0 && (
-                <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-[14px]">
-                  {keyFacts.map(([label, value]) => (
-                    <div key={label} className="contents">
-                      <dt className="text-muted-foreground">{label}</dt>
-                      <dd className="text-foreground">{value}</dd>
-                    </div>
+                <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[15px] font-medium text-foreground">
+                  {keyFacts.slice(0, 4).map(([label, value]) => (
+                    <li key={label} className="inline-flex items-center gap-2" title={label}>
+                      <Check className="h-4 w-4 shrink-0" strokeWidth={2.25} />
+                      {value}
+                    </li>
                   ))}
-                </dl>
+                </ul>
               )}
 
               {/* Options */}
               {isVirtualGroup && product.virtualOptions && product.virtualOptions.length > 0 ? (
-                <section className="mt-6 border-t border-border-subtle pt-6">
-                  <p className="text-[14px] font-medium text-foreground">
+                <section className="mt-7">
+                  <p className="text-[15px] font-semibold text-foreground">
                     {product.virtualOptions[0].optionType === "size" ? "Size" : "Option"}
                     {selectedVgOption && (
                       <span className="font-normal text-muted-foreground">: {selectedVgOption.optionLabel}</span>
@@ -924,7 +936,7 @@ const Product = () => {
                   </div>
                 </section>
               ) : isCustomBouquet ? (
-                <section className="mt-6 border-t border-border-subtle pt-6">
+                <section className="mt-7">
                   <ul className="space-y-2 text-[14px] text-foreground/80">
                     <li className="flex items-start gap-2.5">
                       <Truck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
@@ -967,7 +979,7 @@ const Product = () => {
                     : realAttributes;
                 if (pickerAttrs.length === 0) return null;
                 return (
-                  <section className="mt-6 flex flex-col gap-3 border-t border-border-subtle pt-6">
+                  <section className="mt-7 flex flex-col gap-3">
                     <VariationPicker
                       attributes={pickerAttrs}
                       variations={realVariations}
@@ -980,11 +992,11 @@ const Product = () => {
                   </section>
                 );
               })() : variationsLoading ? (
-                <section className="mt-6 border-t border-border-subtle pt-6">
+                <section className="mt-7">
                   <div className="h-10 w-48 animate-pulse rounded bg-muted" />
                 </section>
               ) : profile.showVariants && product.variants && product.variants.length > 0 ? (
-                <section className="mt-6 border-t border-border-subtle pt-6">
+                <section className="mt-7">
                   <VariantSelector groups={product.variants} value={variants} onChange={setVariants} />
                 </section>
               ) : null}
@@ -996,7 +1008,7 @@ const Product = () => {
               )}
 
               {isMylar && !isCustomBouquet && (
-                <section className="mt-6 flex flex-col gap-3 border-t border-border-subtle pt-6">
+                <section className="mt-7 flex flex-col gap-3">
                   <InflationSelector
                     value={inflation}
                     onChange={setInflation}
@@ -1022,7 +1034,7 @@ const Product = () => {
                   </p>
                 </div>
               ) : (
-                <div ref={purchaseRef} className="mt-6 border-t border-border-subtle pt-6">
+                <div ref={purchaseRef} className="mt-7">
                   <div className="flex items-stretch gap-3">
                     <QuantityStepper
                       value={qty}
@@ -1034,7 +1046,8 @@ const Product = () => {
                         onAdd={handleAdd}
                         disabled={ctaDisabled || !activeInStock}
                         disabledLabel={!activeInStock && !ctaDisabled ? "Out of stock" : ctaLabel}
-                        label={`${isCustomBouquet ? "Add bouquet to cart" : "Add to cart"} · $${(effectivePrice * qty).toFixed(2)}`}
+                        label={isCustomBouquet ? `Add bouquet to cart · $${(effectivePrice * qty).toFixed(2)}` : "Add to cart"}
+                        className={isCustomBouquet ? undefined : "bg-muted font-semibold text-foreground hover:bg-muted/70"}
                         resetKey={`${variationId ?? ""}|${vgOptionId ?? ""}|${qty}|${inflation ?? ""}`}
                       />
                     </div>
@@ -1048,7 +1061,7 @@ const Product = () => {
                         closeCart();
                         navigate("/checkout");
                       }}
-                      className="mt-3 inline-flex h-[52px] w-full items-center justify-center rounded-full bg-primary text-[15px] font-semibold text-primary-foreground transition-[transform,background-color] duration-200 hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="mt-3 inline-flex h-[52px] w-full items-center justify-center rounded-full bg-foreground text-[15px] font-semibold text-background transition-[transform,background-color] duration-200 hover:bg-foreground/85 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                     >
                       Buy it now
                     </button>
@@ -1057,9 +1070,9 @@ const Product = () => {
               )}
 
               {/* Understated fulfillment + policy lines */}
-              <ul className="mt-6 space-y-2.5 text-[14px] text-foreground/80">
+              <ul className="mt-7 space-y-4 text-[15px] text-foreground">
                 <li className="flex items-start gap-2.5">
-                  <Truck className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                  <Truck className="mt-0.5 h-5 w-5 shrink-0 text-foreground" strokeWidth={1.75} />
                   <span>{fulfillmentLine}</span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -1077,13 +1090,17 @@ const Product = () => {
                   </span>
                 </li>
               </ul>
-              <div className="mt-5 flex items-center gap-4 rounded-2xl border border-border-subtle px-5 py-4">
+              <div className="mt-7 flex items-center gap-4 rounded-2xl border border-border-subtle px-5 py-4">
                 <MapPin className="h-5 w-5 shrink-0 text-foreground" strokeWidth={1.75} />
                 <div className="min-w-0">
                   <p className="text-[14px] font-semibold text-foreground">Free pickup at 939 Oakfield Dr, Brandon</p>
                   <p className="text-[12.5px] text-muted-foreground">Usually ready in 24 hours</p>
                 </div>
+                <Link to="/contact" aria-label="Store details" className="ml-auto inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border-subtle text-foreground transition-colors hover:bg-muted">
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
               </div>
+              {!isCustomBouquet && <SimilarProducts product={product} count={3} variant="compact" />}
             </div>
           </div>
 

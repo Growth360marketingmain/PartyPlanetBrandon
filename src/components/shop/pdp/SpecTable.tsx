@@ -82,14 +82,14 @@ export const SpecTable = ({ product }: { product: Product }) => {
     );
   }
   return (
-    <dl className="divide-y divide-border-subtle border-y border-border-subtle">
+    <dl className="overflow-hidden rounded-lg">
       {rows.map(([label, value]) => (
         <div
           key={label}
-          className="grid grid-cols-[minmax(110px,34%)_1fr] items-start gap-4 py-2.5 text-[14px] sm:text-[15px]"
+          className="grid grid-cols-2 items-start gap-4 px-4 py-3.5 text-[14px] odd:bg-muted/70 sm:text-[15px]"
         >
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className="text-foreground">{value}</dd>
+          <dt className="text-foreground">{label}</dt>
+          <dd className="text-muted-foreground">{value}</dd>
         </div>
       ))}
     </dl>

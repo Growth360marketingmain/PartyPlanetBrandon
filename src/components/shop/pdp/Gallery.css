@@ -21,3 +21,4 @@
 @media (prefers-reduced-motion: reduce) {
   .pdp-enter, .pdp-gallery-img { animation: none; }
 }
+.pdp-gallery-frame .pdp-gallery-img { mix-blend-mode: multiply; }
