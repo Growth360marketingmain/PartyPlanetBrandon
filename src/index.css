@@ -65,6 +65,9 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
+    --promo-tint-1: 36 45% 88%;
+    --promo-tint-2: 140 18% 86%;
+    --promo-tint-3: 205 28% 87%;
     /* Party Planet — premium Shopify storefront
        Palette: deep navy, brand blue, emerald green, crisp white,
        with playful logo colors reserved for accents only. */

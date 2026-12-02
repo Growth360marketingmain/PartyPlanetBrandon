@@ -67,7 +67,7 @@ export type HomeFeature = {
 export const homeFeatures = (christmas: boolean): HomeFeature[] => [
   {
     eyebrow: "Made in Brandon",
-    title: "Custom balloon bouquets",
+    title: "Custom bouquets",
     body: "Pick your colors and we hand-build it in our store. Choose scheduled local delivery or free pickup.",
     cta: "Customize a bouquet",
     href: "/shop/balloons/bouquets",
@@ -92,5 +92,24 @@ export const homeFeatures = (christmas: boolean): HomeFeature[] => [
         href: "/shop/balloons",
         image: `${MEDIA}/2026/07/ChatGPT-Image-May-11-2026-04_17_42-PM.jpg`,
         alt: "34 inch gold number 1 foil balloon",
+      },
+  christmas
+    ? {
+        eyebrow: "Countdown to 2027",
+        title: "New Year's Eve party",
+        body: "Champagne balloons, hats, noisemakers and gold decor.",
+        cta: "Shop New Year's",
+        href: "/shop/seasonal/new-years",
+        image: `${MEDIA}/2026/07/Mylar-Ba-1-16-.png`,
+        alt: "Champagne bottle AirLoonz balloon",
+      }
+    : {
+        eyebrow: "Dress up",
+        title: "Costumes & wigs",
+        body: "Costumes, wigs and accessories for every party.",
+        cta: "Shop costumes",
+        href: "/shop/costumes",
+        image: `${MEDIA}/2026/10/31491-3-scaled.jpg`,
+        alt: "Pirate swashbuckler costume",
       },
 ];
