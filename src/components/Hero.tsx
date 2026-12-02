@@ -167,11 +167,16 @@ const Hero = () => {
     if (existing) return;
     if (isChristmas) {
       // The Christmas shop poster is the LCP: preload the right one per screen.
-      const add = (href: string, media: string) => {
+      const add = (href: string, media: string, srcset?: string) => {
         const l = document.createElement("link");
         l.rel = "preload";
         l.as = "image";
         l.href = href;
+        // Match the carousel's srcset so the browser fetches the hero once.
+        if (srcset) {
+          l.setAttribute("imagesrcset", srcset);
+          l.setAttribute("imagesizes", "(min-width: 1400px) 1352px, 100vw");
+        }
         l.type = "image/webp";
         l.media = media;
         l.fetchPriority = "high";
@@ -179,7 +184,7 @@ const Hero = () => {
         document.head.appendChild(l);
       };
       add(homeHeroSlides[0].image.phone, "(max-width: 767px)");
-      add(homeHeroSlides[0].image.wide, "(min-width: 768px)");
+      add(homeHeroSlides[0].image.wide, "(min-width: 768px)", `${homeHeroSlides[0].image.small} 952w, ${homeHeroSlides[0].image.wide} 1904w`);
       return;
     }
     const link = document.createElement("link");

@@ -36,3 +36,4 @@
 - Storefront category taxonomy is fetched once per page load through useLiveWooCategories' shared promise (reset on storefront:invalidate), so nav, menus and grids never repeat the request.
 - Floor bouquets (name contains 'floor') use computeCanvasLayout's 'floor' variant (zig-zag column, straight ribbons) to match their photos.
 - Motion: useScrollReveal + pp-sheet/pp-card CSS; transform/opacity only, reduced-motion safe, card buttons always visible.
+- Third-party font stylesheets load non-render-blocking (media=print swap), and the hero preload mirrors the carousel srcset; render-blocking fonts and mismatched preloads delayed first paint.

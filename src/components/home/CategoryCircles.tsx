@@ -50,6 +50,7 @@ const CategoryCircles = () => {
                     height={208}
                     loading="eager"
                     decoding="async"
+                    fetchPriority="low"
                     className="absolute inset-0 h-full w-full object-contain p-[5%]"
                   />
                 </span>
