@@ -18,7 +18,6 @@ const HalloweenCountdownBar = lazy(() => import("@/components/halloween/Hallowee
 const HalloweenQuickShop = lazy(() => import("@/components/halloween/HalloweenQuickShop"));
 const SpiderWebs = lazy(() => import("@/components/halloween/SpiderWebs"));
 
-const NewYearShowcase = lazy(() => import("@/components/newyear/NewYearShowcase"));
 const ChristmasFeatured = lazy(() => import("@/components/christmas/ChristmasFeatured"));
 const HolidayQuickShop = lazy(() => import("@/components/christmas/HolidayQuickShop"));
 
@@ -87,7 +86,6 @@ const Index = () => {
                 search="christmas"
                 nameIncludes={["christmas", "holiday", "winter", "snowflake", "merry"]}
               />
-              <NewYearShowcase />
             </>
           ) : (
             <>
