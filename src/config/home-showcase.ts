@@ -1,4 +1,5 @@
 import santaWave from "@/assets/product-videos/santa_card_wave.mp4.asset.json";
+import numberOneClean from "@/assets/home/number_one_gold_clean.webp.asset.json";
 /**
  * Homepage category tiles and feature cards. Each picture is a real catalog
  * product photo (white-background product shots from the Woo media host) so
@@ -13,7 +14,7 @@ export const homeCategoryTiles = (christmas: boolean): HomeTile[] => [
   {
     label: "Balloons",
     href: "/shop/balloons",
-    image: `${MEDIA}/2026/07/ChatGPT-Image-May-11-2026-04_17_42-PM.jpg`,
+    image: numberOneClean.url,
     alt: "34 inch gold number 1 foil balloon",
   },
   {
@@ -94,7 +95,7 @@ export const homeFeatures = (christmas: boolean): HomeFeature[] => [
         body: "Giant foil numbers and letters for birthdays, graduations and milestones.",
         cta: "Shop foil balloons",
         href: "/shop/balloons",
-        image: `${MEDIA}/2026/07/ChatGPT-Image-May-11-2026-04_17_42-PM.jpg`,
+        image: numberOneClean.url,
         alt: "34 inch gold number 1 foil balloon",
       },
   christmas
