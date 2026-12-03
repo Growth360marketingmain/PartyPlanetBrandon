@@ -9,8 +9,8 @@ export type ProductVideo = {
   poster?: string;
 };
 
-import v0 from "@/assets/product-videos/bouquet_full_view.mp4.asset.json";
-import bouquetPoster from "@/assets/product-videos/bouquet_full_view.webp.asset.json";
+import v0 from "@/assets/product-videos/bouquet_sharp_view.mp4.asset.json";
+import bouquetPoster from "@/assets/product-videos/bouquet_sharp_view.webp.asset.json";
 import v1 from "@/assets/product-videos/truck_full_view.mp4.asset.json";
 import truckPoster from "@/assets/product-videos/truck_full_view.webp.asset.json";
 import v2 from "@/assets/product-videos/santa_suit_full_view.mp4.asset.json";
