@@ -1067,6 +1067,32 @@ All colors MUST be HSL.
     box-shadow: inset 0 1px 2px hsl(218 40% 6% / 0.35);
   }
 
+  /* Inverse: warm ivory surface for primary actions over dark imagery */
+  .btn-inverse {
+    color: hsl(var(--foreground));
+    background:
+      linear-gradient(180deg, hsl(0 0% 100% / 0.55), hsl(0 0% 100% / 0) 55%),
+      hsl(var(--xm-cream));
+    border: 1px solid hsl(var(--xm-cream) / 0.9);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.7),
+      0 1px 2px hsl(351 90% 8% / 0.25),
+      0 6px 18px -8px hsl(351 90% 8% / 0.55);
+  }
+  .btn-inverse:hover:not(:disabled) {
+    background:
+      linear-gradient(180deg, hsl(0 0% 100% / 0.7), hsl(0 0% 100% / 0) 55%),
+      hsl(var(--xm-cream) / 0.92);
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.8),
+      0 2px 4px hsl(351 90% 8% / 0.22),
+      0 10px 24px -10px hsl(351 90% 8% / 0.6);
+  }
+  .btn-inverse:active:not(:disabled) {
+    box-shadow: inset 0 1px 2px hsl(351 90% 8% / 0.28);
+  }
+
   .btn-destructive {
     color: hsl(var(--destructive-foreground));
     background:

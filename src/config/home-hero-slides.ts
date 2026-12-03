@@ -1,7 +1,7 @@
 /** Homepage banner carousel slides. Photos are real catalog products composed on studio sets; links must be existing routes. */
-import xmasWide from "@/assets/home-hero/xmas_banner_1904.webp.asset.json";
-import xmasSmall from "@/assets/home-hero/xmas_banner_952.webp.asset.json";
-import xmasPhone from "@/assets/home-hero/xmas_banner_phone.webp.asset.json";
+import xmasWide from "@/assets/home-hero/xmas_peppermint_1904.webp.asset.json";
+import xmasSmall from "@/assets/home-hero/xmas_peppermint_952.webp.asset.json";
+import xmasPhone from "@/assets/home-hero/xmas_peppermint_phone.webp.asset.json";
 import nyWide from "@/assets/home-hero/ny_banner_1904.webp.asset.json";
 import nySmall from "@/assets/home-hero/ny_banner_952.webp.asset.json";
 import nyPhone from "@/assets/home-hero/ny_banner_phone.webp.asset.json";
@@ -13,6 +13,8 @@ export type HeroSlide = {
   body: string;
   primary: { label: string; href: string };
   secondary?: { label: string; href: string };
+  /** "light" = copy sits over dark imagery and must render in ivory. Defaults to "dark". */
+  tone?: "light" | "dark";
   image: { wide: string; small: string; phone: string; alt: string };
 };
 
@@ -24,11 +26,12 @@ export const homeHeroSlides: HeroSlide[] = [
     body: "Santa suits, Grinch favorites and holiday balloons, ready for pickup in Brandon.",
     primary: { label: "Shop Christmas", href: "/shop/seasonal/christmas-seasonal" },
     secondary: { label: "Customize a bouquet", href: "/shop/balloons/bouquets" },
+    tone: "light",
     image: {
       wide: xmasWide.url,
       small: xmasSmall.url,
       phone: xmasPhone.url,
-      alt: "Santa suit costume, with a Grinch balloon and gold reindeer balloon tied to balloon weights on an evergreen display",
+      alt: "Gingerbread man in a Santa hat beside a silver tinsel Christmas tree, a candy cane and red, green and white balloons on striped gift boxes against a deep red backdrop",
     },
   },
   {

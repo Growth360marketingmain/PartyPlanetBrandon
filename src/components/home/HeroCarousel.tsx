@@ -52,6 +52,8 @@ const HeroCarousel = () => {
       >
         {slides.map((s, i) => {
           const active = i === index;
+          // Dark imagery (the crimson peppermint set) needs ivory copy instead of the site's navy ink.
+          const light = (s.tone ?? "dark") === "light";
           return (
             <div
               key={s.id}
@@ -59,7 +61,7 @@ const HeroCarousel = () => {
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${slides.length}`}
               aria-hidden={!active}
-              className={`pp-hero-slide ${active ? "is-active" : ""}`}
+              className={`pp-hero-slide ${active ? "is-active" : ""} ${light ? "pp-hero-slide--light" : ""}`}
             >
               <picture className="pp-hero-media">
                 <source media="(min-width: 768px)" srcSet={`${s.image.small} 952w, ${s.image.wide} 1904w`} sizes="(min-width: 1400px) 1352px, 100vw" />
@@ -74,19 +76,20 @@ const HeroCarousel = () => {
                   className="h-full w-full object-cover"
                 />
               </picture>
+              {light && <div aria-hidden className="pp-hero-scrim" />}
               <div className="pp-hero-copy">
-                <p className="pp-hero-line text-[12px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{s.eyebrow}</p>
-                <h2 className="pp-hero-line mt-3 text-[34px] font-semibold leading-[1.02] tracking-[-0.035em] text-foreground sm:text-[44px] lg:text-[60px]">
+                <p className={`pp-hero-line text-[12px] font-semibold uppercase tracking-[0.16em] ${light ? "text-white/70" : "text-muted-foreground"}`}>{s.eyebrow}</p>
+                <h2 className={`pp-hero-line mt-3 text-[34px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[44px] lg:text-[60px] ${light ? "text-white" : "text-foreground"}`}>
                   {s.headline[0]}
                   <br />
                   {s.headline[1]}
                 </h2>
-                <p className="pp-hero-line mt-4 max-w-[34ch] text-[15px] leading-relaxed text-foreground/70 lg:text-[16px]">{s.body}</p>
+                <p className={`pp-hero-line mt-4 max-w-[34ch] text-[15px] leading-relaxed lg:text-[16px] ${light ? "text-white/80" : "text-foreground/70"}`}>{s.body}</p>
                 <div className="pp-hero-line mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
                   <Link
                     to={s.primary.href}
                     tabIndex={active ? 0 : -1}
-                    className="btn-base btn-primary inline-flex h-12 items-center rounded-full px-7 text-[15px] font-semibold"
+                    className={`btn-base inline-flex h-12 items-center rounded-full px-7 text-[15px] font-semibold ${light ? "btn-inverse" : "btn-primary"}`}
                   >
                     {s.primary.label}
                   </Link>
@@ -94,7 +97,7 @@ const HeroCarousel = () => {
                     <Link
                       to={s.secondary.href}
                       tabIndex={active ? 0 : -1}
-                      className="text-[15px] font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors duration-200 hover:decoration-foreground"
+                      className={`text-[15px] font-medium underline underline-offset-4 transition-colors duration-200 ${light ? "text-white decoration-white/40 hover:decoration-white" : "text-foreground decoration-foreground/30 hover:decoration-foreground"}`}
                     >
                       {s.secondary.label}
                     </Link>
