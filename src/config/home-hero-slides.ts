@@ -2,9 +2,9 @@
 import xmasWide from "@/assets/home-hero/xmas_peppermint_1904.webp.asset.json";
 import xmasSmall from "@/assets/home-hero/xmas_peppermint_952.webp.asset.json";
 import xmasPhone from "@/assets/home-hero/xmas_peppermint_phone.webp.asset.json";
-import nyWide from "@/assets/home-hero/ny_banner_1904.webp.asset.json";
-import nySmall from "@/assets/home-hero/ny_banner_952.webp.asset.json";
-import nyPhone from "@/assets/home-hero/ny_banner_phone.webp.asset.json";
+import nyWide from "@/assets/home-hero/midnight_1904.webp.asset.json";
+import nySmall from "@/assets/home-hero/midnight_952.webp.asset.json";
+import nyPhone from "@/assets/home-hero/midnight_phone.webp.asset.json";
 
 export type HeroSlide = {
   id: string;
@@ -38,13 +38,14 @@ export const homeHeroSlides: HeroSlide[] = [
     id: "new-years",
     eyebrow: "New Year's Eve 2027",
     headline: ["Ring in", "the new year."],
-    body: "Champagne balloons, cone hats and sparkling table decor for your countdown party.",
+    body: "Champagne balloons and sparkling table decor for your countdown party.",
     primary: { label: "Shop New Year's", href: "/shop/seasonal/new-years" },
+    tone: "light",
     image: {
       wide: nyWide.url,
       small: nySmall.url,
       phone: nyPhone.url,
-      alt: "Champagne bottle balloon, Happy New Year cascade centerpiece and cone hat on a black and gold display",
+      alt: "Gold champagne glass and bottle balloons, a Happy New Year centerpiece and black and gold plates against midnight-blue curtains",
     },
   },
 ];

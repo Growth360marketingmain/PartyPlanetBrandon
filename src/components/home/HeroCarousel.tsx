@@ -61,7 +61,7 @@ const HeroCarousel = () => {
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${slides.length}`}
               aria-hidden={!active}
-              className={`pp-hero-slide ${active ? "is-active" : ""} ${light ? "pp-hero-slide--light" : ""}`}
+              className={`pp-hero-slide ${active ? "is-active" : ""} ${light ? "pp-hero-slide--light" : ""} ${s.id === "new-years" ? "pp-hero-slide--midnight" : ""}`}
             >
               <picture className="pp-hero-media">
                 <source media="(min-width: 768px)" srcSet={`${s.image.small} 952w, ${s.image.wide} 1904w`} sizes="(min-width: 1400px) 1352px, 100vw" />
