@@ -13,19 +13,8 @@ const json = (status: number, body: unknown) =>
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 
-const normalizeSecret = (v: string | null) => v?.trim() ?? "";
+const normalizeSecret = (v: string | null | undefined) => v?.trim() ?? "";
 
-const parseJwtClaims = (token: string): Record<string, unknown> | null => {
-  try {
-    const part = token.split(".")[1];
-    if (!part) return null;
-    const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
-    const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
-    return JSON.parse(atob(padded));
-  } catch {
-    return null;
-  }
-};
 
 
 /**
@@ -91,8 +80,10 @@ Deno.serve(async (req) => {
       return json(401, { error: "Unauthorized" });
     }
     const token = authHeader.slice("Bearer ".length).trim();
-    const claims = parseJwtClaims(token);
-    if (claims?.role !== "service_role") {
+    // Only an exact match with the server's own service key counts as an
+    // internal call; decoded-but-unverified JWT claims are never trusted.
+    const serviceKey = normalizeSecret(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
+    if (!serviceKey || token !== serviceKey) {
       const gate = await requireAdmin(req, corsHeaders);
       if (gate instanceof Response) return gate;
     }

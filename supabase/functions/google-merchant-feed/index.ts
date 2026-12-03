@@ -35,12 +35,14 @@ Deno.serve(async () => {
     const { data, error } = await sb
       .from("storefront_products")
       .select("woo_id,sku,name,slug,price,short_description,main_image_url,stock_status,brand,clean_brand,category_names")
+      .eq("status", "publish")
+      .in("catalog_visibility", ["visible", "catalog"])
       .eq("stock_status", "instock")
       .not("main_image_url", "is", null)
       .gt("price", 0)
       .order("woo_id")
       .range(from, from + 999);
-    if (error) return new Response(`feed error: ${error.message}`, { status: 500 });
+    if (error) { console.error("merchant feed", error.message); return new Response("feed temporarily unavailable", { status: 500 }); }
     for (const p of data ?? []) {
       if (!p.slug || !p.name) continue;
       const cats = (p.category_names ?? []).join(" ");

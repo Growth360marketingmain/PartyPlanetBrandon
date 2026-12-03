@@ -15,6 +15,12 @@ Deno.serve(async (req) => {
     if (address.length < 5 || address.length > 300) {
       return json({ error: "Enter a valid delivery address" }, 400);
     }
+    // Must look like a real US street address: house number, street, city,
+    // state and 5-digit ZIP. Free-form destinations are rejected before any
+    // paid lookup. (Format check only — distance alone decides eligibility.)
+    if (!/^\s*\d+[A-Za-z]?\s+[^,]{2,},\s*[^,]{2,},\s*[A-Za-z]{2}\s+\d{5}(-\d{4})?\s*$/.test(address)) {
+      return json({ error: "Enter a full street address with city, state and ZIP" }, 400);
+    }
     // Never exclude ZIPs or states here. The actual driving route alone
     // determines whether a valid address is within the delivery radius.
     const addressKey = deliveryAddressKey(address);
@@ -42,7 +48,7 @@ Deno.serve(async (req) => {
     // New (uncached) addresses call the paid maps service: cap how often any
     // one visitor, and the site overall, can trigger those lookups.
     const ip = clientIp(req);
-    if (!(await consumeRateLimit(sb, "delivery-quote:ip", ip, 30, 3600)) ||
+    if (!(await consumeRateLimit(sb, "delivery-quote:ip", ip, 15, 3600)) ||
         !(await consumeRateLimit(sb, "delivery-quote:all", "all", 600, 3600))) {
       return json({ error: "Too many delivery quotes right now. Please wait a few minutes and try again, or call (813) 324-7325." }, 429);
     }

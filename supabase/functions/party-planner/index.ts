@@ -98,13 +98,14 @@ Deno.serve(async (req) => {
 
   // Each plan is a paid AI call: cap plans per visitor and for the whole site.
   const ip = clientIp(req);
-  if (!(await consumeRateLimit(sb, "party-planner:ip", ip, 10, 3600)) ||
-      !(await consumeRateLimit(sb, "party-planner:all", "all", 300, 3600))) {
+  if (!(await consumeRateLimit(sb, "party-planner:ip", ip, 6, 3600)) ||
+      !(await consumeRateLimit(sb, "party-planner:all", "all", 120, 3600)) ||
+      !(await consumeRateLimit(sb, "party-planner:day", "all", 600, 86400))) {
     return json({ error: "You've made a lot of plans in a short time. Please try again in a little while." }, 429);
   }
 
   const occ = OCCASION_SLUGS[occasion.toLowerCase()] ?? { slugs: [], words: [occasion.toLowerCase()] };
-  const base = () => sb.from("storefront_products").select(COLS).eq("stock_status", "instock").gt("price", 0);
+  const base = () => sb.from("storefront_products").select(COLS).eq("status", "publish").in("catalog_visibility", ["visible", "catalog"]).eq("stock_status", "instock").gt("price", 0);
   const nameOr = (words: string[]) => words.map((w) => `name.ilike.%${w.replace(/[%,()]/g, "")}%`).join(",");
   const colorWords = colors.map((c) => c.toLowerCase());
 

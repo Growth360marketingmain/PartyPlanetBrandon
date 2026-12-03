@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
       const stripe = createStripeClient(env);
       const session = await stripe.checkout.sessions.retrieve(sessionId);
       const sessionOrderId = String(session.metadata?.woo_order_id ?? "");
-      if (sessionOrderId && Number(sessionOrderId) !== orderId) {
+      if (Number(sessionOrderId) !== orderId) {
         return json({ error: "Session does not match order" }, 400);
       }
       piId = typeof session.payment_intent === "string"
@@ -45,7 +45,18 @@ Deno.serve(async (req) => {
         return json({ ok: true, queued: false, paymentStatus: session.payment_status });
       }
     }
-    if (!piId.startsWith("pi_")) return json({ error: "Invalid paymentIntentId" }, 400);
+    if (!/^pi_[A-Za-z0-9]{6,64}$/.test(piId)) return json({ error: "Invalid paymentIntentId" }, 400);
+    // The payment must belong to this order before anything is queued.
+    if (!sessionId.startsWith("cs_")) {
+      try {
+        const pi = await createStripeClient(env).paymentIntents.retrieve(piId);
+        if (String(pi.metadata?.woo_order_id ?? "") !== String(orderId)) {
+          return json({ error: "Payment does not match order" }, 400);
+        }
+      } catch {
+        return json({ error: "Payment not found" }, 400);
+      }
+    }
 
     // Fast path: enqueue and return. All Woo work happens in
     // process-woo-finalization (background worker + cron safety net).
@@ -71,7 +82,7 @@ Deno.serve(async (req) => {
 
     if (upsertErr) {
       console.error("[confirm-order-payment] enqueue failed", upsertErr);
-      return json({ error: "Enqueue failed", detail: upsertErr.message }, 500);
+      return json({ error: "Enqueue failed" }, 500);
     }
 
     // Fire-and-forget: kick the worker so most orders finalize within a

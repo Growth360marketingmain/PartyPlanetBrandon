@@ -119,6 +119,12 @@ async function createWooCoupon(email: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405);
+  // Retired: the storefront no longer offers this popup. Issuing coupons to
+  // unverified emails and checking order history for arbitrary addresses is
+  // disabled until a verified-email flow exists.
+  if (Deno.env.get("WELCOME_OFFER_ENABLED") !== "true") {
+    return json({ ok: false, reason: "unavailable", error: "This offer is no longer available." }, 410);
+  }
 
   const sb = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -197,8 +203,8 @@ Deno.serve(async (req) => {
       await log("existing_customer", email);
       return json({
         ok: false,
-        reason: "existing_customer",
-        error: "Looks like you've ordered with us before — this offer is for new customers.",
+        reason: "ineligible",
+        error: "This offer isn't available for that email.",
       });
     }
 

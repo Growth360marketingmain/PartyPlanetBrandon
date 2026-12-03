@@ -44,16 +44,23 @@ Deno.serve(async (req) => {
     if (isBlockedHost(parsed.hostname)) {
       return json({ ok: false, error: 'storeUrl host is not allowed' }, 400);
     }
+    // Only the store's own configured WooCommerce host may be tested.
+    const configured = (Deno.env.get('WOO_STORE_URL') ?? '').trim();
+    let allowedHost = '';
+    try { allowedHost = new URL(configured).hostname.toLowerCase(); } catch {}
+    if (!allowedHost || parsed.hostname.toLowerCase() !== allowedHost) {
+      return json({ ok: false, error: 'storeUrl must be the store\'s configured WooCommerce address' }, 400);
+    }
     if (consumerKey.length < 10 || consumerSecret.length < 10) {
       return json({ ok: false, error: 'Consumer key/secret look too short' }, 400);
     }
 
     const basicAuth = 'Basic ' + btoa(`${consumerKey}:${consumerSecret}`);
     const endpoint = `${cleanUrl}/wp-json/wc/v3/products?per_page=1`;
-    const res = await fetch(endpoint, { headers: { Authorization: basicAuth } });
+    const res = await fetch(endpoint, { headers: { Authorization: basicAuth }, redirect: 'manual' });
     const text = await res.text();
     if (!res.ok) {
-      return json({ ok: false, status: res.status, error: text.slice(0, 500) }, 200);
+      return json({ ok: false, status: res.status, error: `Store responded with status ${res.status}` }, 200);
     }
     let count = 0;
     try { count = JSON.parse(text).length ?? 0; } catch {}

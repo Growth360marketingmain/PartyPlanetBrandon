@@ -1,6 +1,5 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { releaseExpiredHolds } from "../_shared/deliveryHolds.ts";
 import { deliveryWindowsFor } from "../_shared/deliveryWindows.ts";
 
 
@@ -18,15 +17,18 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    await releaseExpiredHolds(supabase).catch(() => {});
     const { data, error } = await supabase
       .from("delivery_bookings")
-      .select("window_start")
+      .select("window_start, status, expires_at")
       .eq("delivery_date", date)
       .in("status", ["reserved", "confirmed"]);
-    if (error) return json({ error: error.message }, 500);
+    if (error) { console.error("delivery-slots", error.message); return json({ error: "Could not load delivery times" }, 500); }
 
-    const taken = new Set((data ?? []).map((r: any) => String(r.window_start).slice(0, 5)));
+    // Expired holds are ignored here (read-only); cleanup runs server-side elsewhere.
+    const now = Date.now();
+    const active = (data ?? []).filter((r: any) =>
+      r.status === "confirmed" || !r.expires_at || new Date(r.expires_at).getTime() > now);
+    const taken = new Set(active.map((r: any) => String(r.window_start).slice(0, 5)));
     const slots = deliveryWindowsFor(date).map((w) => ({
       ...w,
       available: !taken.has(w.start),

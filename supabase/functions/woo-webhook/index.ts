@@ -375,12 +375,6 @@ Deno.serve(async (req) => {
   const topic = req.headers.get("x-wc-webhook-topic") || "";
   const startedAt = Date.now();
 
-  // Log every delivery attempt up-front so signature drift is visible.
-  const { data: runRow } = await supabase
-    .from("sync_runs")
-    .insert({ kind: "webhook", status: "running" })
-    .select("id")
-    .single();
 
   const secrets = await getWebhookSecrets(supabase);
   if (secrets.length === 0) {
@@ -393,31 +387,22 @@ Deno.serve(async (req) => {
     // first saved (no topic header, tiny body like {"webhook_id":N}). Woo's
     // UI marks the webhook broken unless we return 2xx to that ping.
     if (!sig && !topic) {
-      if (runRow?.id) {
-        await supabase.from("sync_runs").update({
-          status: "success",
-          error_message: "ping",
-          duration_ms: Date.now() - startedAt,
-          finished_at: new Date().toISOString(),
-        }).eq("id", runRow.id);
-      }
       return json(200, { ok: true, ping: true });
     }
     const ok = (await Promise.all(secrets.map((secret) => verifySignature(secret, bodyText, sig)))).some(Boolean);
     if (!ok) {
       const msg = `Invalid signature topic=${topic || "unknown"} has_signature=${Boolean(sig)} body_length=${bodyText.length} configured_secrets=${secrets.length}`;
       console.warn(`[woo-webhook] ${msg}`);
-      if (runRow?.id) {
-        await supabase.from("sync_runs").update({
-          status: "error",
-          error_message: msg,
-          duration_ms: Date.now() - startedAt,
-          finished_at: new Date().toISOString(),
-        }).eq("id", runRow.id);
-      }
       return json(401, { error: "Invalid signature. The WooCommerce Secret field must exactly match the saved webhook secret." });
     }
   }
+
+  // Only verified deliveries are recorded.
+  const { data: runRow } = await supabase
+    .from("sync_runs")
+    .insert({ kind: "webhook", status: "running" })
+    .select("id")
+    .single();
 
   let payload: any = {};
   try { payload = JSON.parse(bodyText); } catch { /* ignore */ }

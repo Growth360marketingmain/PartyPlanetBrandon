@@ -32,6 +32,7 @@ Deno.serve(async (req) => {
   const { data, error } = await service
     .from("orders")
     .select("woo_order_id, order_number, status, payment_status, fulfillment, email, total, currency, date_paid, date_completed, created_at")
+    .ilike("email", email.replace(/[\\%_]/g, (c) => `\\${c}`))
     .or(`woo_order_id.eq.${Number(orderNum)},order_number.eq."${orderNum}"`)
     .limit(1)
     .maybeSingle();

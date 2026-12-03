@@ -3,6 +3,7 @@ import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
 import { wooJson } from "../_shared/woo.ts";
 import { verifyDeliveryQuote } from "../_shared/deliveryToken.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { clientIp, consumeRateLimit } from "../_shared/rateLimit.ts";
 import { deliveryAddressFromParts, deliveryAddressKey, resolvePaymentEnv } from "../_shared/deliveryRules.ts";
 import { inflationTier, INFLATION_FEES, INFLATION_TIER_LABEL, isInflatedChoice, isMylarProduct } from "../_shared/inflationFee.ts";
 import { bouquetAddonCents, TREATMENT_INCLUDED_IDS, type RuleOverride } from "../_shared/bouquetFees.ts";
@@ -105,7 +106,16 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   try {
+    {
+      // Cap how many orders/checkout sessions any one visitor can create.
+      const rl = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      if (!(await consumeRateLimit(rl, "create-pending-order:ip", clientIp(req), 20, 3600))) {
+        return json({ error: "Too many checkout attempts. Please wait a few minutes and try again." }, 429);
+      }
+    }
     const body = (await req.json()) as Body;
+    const emailOk = typeof body?.contact?.email === "string" && /^[^\s@]{1,64}@[^\s@]{1,190}\.[A-Za-z]{2,}$/.test(body.contact.email.trim());
+    if (body?.contact?.email && !emailOk) return json({ error: "Enter a valid email address" }, 400);
     if (!body?.items?.length) return json({ error: "Cart is empty" }, 400);
     if (!body.contact?.email) return json({ error: "Contact info required" }, 400);
     // Return/final-sale policy consent is mandatory — this is the dispute record.

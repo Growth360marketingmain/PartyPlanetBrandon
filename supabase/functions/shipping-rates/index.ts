@@ -69,13 +69,15 @@ async function hydrateItems(items: Item[]): Promise<Item[]> {
 
     const [prodRes, varRes] = await Promise.all([
       productIds.length
-        ? supabase.from("products").select("woo_id, full_payload").in("woo_id", productIds)
+        ? supabase.from("products").select("woo_id, full_payload").in("woo_id", productIds).eq("status", "publish")
         : Promise.resolve({ data: [] as any[] }),
       variationIds.length
         ? supabase
             .from("product_variations")
-            .select("woo_variation_id, full_payload")
+            .select("woo_variation_id, full_payload, products!inner(status)")
             .in("woo_variation_id", variationIds)
+            .eq("status", "publish")
+            .eq("products.status", "publish")
         : Promise.resolve({ data: [] as any[] }),
     ]);
 
