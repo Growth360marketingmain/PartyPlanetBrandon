@@ -38,12 +38,12 @@ const Media = ({ item }: { item: ProductVideo }) => {
         ref={ref}
         muted
         autoPlay={load}
-        poster={item.image}
+        poster={item.poster ?? item.image}
         loop
         playsInline
         preload="none"
         aria-hidden
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-contain"
       />
     );
   return (
