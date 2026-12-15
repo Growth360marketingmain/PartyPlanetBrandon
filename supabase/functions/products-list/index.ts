@@ -759,7 +759,8 @@ const handle = async (req: Request): Promise<Response> => {
       search_used: searchUsed,
 
     };
-    console.log(`[products-list] ${reqId} ${cacheKey} → ${payload.products.length}/${payload.total} in ${payload.elapsed_ms}ms`);
+    // Log the shape of the request only, never the shopper-typed search or filter text.
+    console.log(`[products-list] ${reqId} ${search ? "search" : slug ? "product" : "list"} p${page} → ${payload.products.length}/${payload.total} in ${payload.elapsed_ms}ms`);
 
     cachePut(cacheKey, payload);
     return json(200, payload);

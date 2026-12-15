@@ -1,5 +1,6 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { wooJson } from "../_shared/woo.ts";
+import { computeSalesTax, normalizeTaxDestination, type WooTaxRate } from "../_shared/salesTax.ts";
+import { getTaxRatesCached } from "../_shared/taxRates.ts";
 
 // Preview sales tax for a given destination using WooCommerce-configured tax rates.
 // Does NOT create an order — used to show an estimate in Cart/Checkout.
@@ -17,55 +18,11 @@ type Body = {
   };
 };
 
-type WooTaxRate = {
-  id: number;
-  country: string;
-  state: string;
-  postcode: string;
-  city: string;
-  rate: string;             // e.g. "7.5000"
-  name: string;
-  priority: number;
-  compound: boolean;
-  shipping: boolean;
-  order: number;
-  class: string;
-};
-
 function json(payload: unknown, status = 200) {
   return new Response(JSON.stringify(payload), {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-}
-
-function matchesLocation(r: WooTaxRate, dest: { country: string; state: string; postcode: string; city: string }) {
-  const cc = (r.country || "").toUpperCase();
-  if (cc && cc !== "*" && cc !== dest.country) return false;
-  const st = (r.state || "").toUpperCase();
-  if (st && st !== "*" && st !== dest.state) return false;
-  const pc = (r.postcode || "").trim();
-  if (pc && pc !== "*" && pc !== dest.postcode) return false;
-  const ct = (r.city || "").trim().toUpperCase();
-  if (ct && ct !== "*" && ct !== dest.city) return false;
-  return true;
-}
-
-// In-memory cache of tax rates per warm edge-function instance.
-// Woo tax rates change rarely; a 10-minute TTL keeps the preview fast
-// without holding onto stale rates for long.
-const RATE_CACHE_TTL_MS = 10 * 60 * 1000;
-const rateCache = new Map<string, { at: number; rates: WooTaxRate[] }>();
-async function getTaxRatesCached(country: string): Promise<WooTaxRate[]> {
-  const key = country.toUpperCase();
-  const hit = rateCache.get(key);
-  if (hit && Date.now() - hit.at < RATE_CACHE_TTL_MS) return hit.rates;
-  const rates = await wooJson<WooTaxRate[]>(
-    `/taxes?per_page=100&class=standard&country=${encodeURIComponent(key)}`,
-  );
-  const arr = Array.isArray(rates) ? rates : [];
-  rateCache.set(key, { at: Date.now(), rates: arr });
-  return arr;
 }
 
 Deno.serve(async (req) => {
@@ -81,12 +38,7 @@ Deno.serve(async (req) => {
     const shipping = Math.max(0, Number(body.shipping) || 0);
     const taxable = Math.max(0, subtotal - discount);
 
-    const dest = {
-      country: (body.destination?.country || "US").toUpperCase(),
-      state: (body.destination?.state || "FL").toUpperCase(),
-      postcode: (body.destination?.postcode || "").trim(),
-      city: (body.destination?.city || "").trim().toUpperCase(),
-    };
+    const dest = normalizeTaxDestination(body.destination);
 
     // Pull standard-class tax rates for this country. Woo returns paginated results.
     let all: WooTaxRate[] = [];
@@ -100,33 +52,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const matches = all
-      .filter((r) => matchesLocation(r, dest))
-      .sort((a, b) => a.priority - b.priority || a.order - b.order);
-
-    // Woo semantics: within a priority, sum matching rates. We flatten by summing all matches
-    // (typical US config: one state rate + optional county/city rate at higher priorities).
-    // Compound rates apply on top of running total; non-compound apply on base.
-    let taxOnItems = 0;
-    let taxOnShipping = 0;
-    let runningBase = taxable;
-    const breakdown: Array<{ name: string; rate: number; amount: number }> = [];
-
-    for (const r of matches) {
-      const rate = Number(r.rate) / 100;
-      if (!Number.isFinite(rate) || rate <= 0) continue;
-      const base = r.compound ? runningBase : taxable;
-      const itemTax = base * rate;
-      const shipTax = r.shipping && shipping > 0 ? shipping * rate : 0;
-      taxOnItems += itemTax;
-      taxOnShipping += shipTax;
-      if (r.compound) runningBase += itemTax;
-      breakdown.push({
-        name: r.name || `${r.state || dest.state} Tax`,
-        rate: Number((rate * 100).toFixed(4)),
-        amount: Math.round((itemTax + shipTax) * 100) / 100,
-      });
-    }
+    const { taxOnItems, taxOnShipping, breakdown, matched } = computeSalesTax(all, dest, taxable, shipping);
 
     const taxAmount = Math.round((taxOnItems + taxOnShipping) * 100) / 100;
     const effectiveRate = taxable > 0 ? Math.round((taxOnItems / taxable) * 10000) / 100 : 0;
@@ -137,7 +63,7 @@ Deno.serve(async (req) => {
       taxOnShipping: Math.round(taxOnShipping * 100) / 100,
       breakdown,
       destination: dest,
-      matched: matches.length,
+      matched,
     });
   } catch (e) {
     console.error("[woo-tax-preview]", e);

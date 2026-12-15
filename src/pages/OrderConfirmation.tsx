@@ -22,6 +22,8 @@ const OrderConfirmation = () => {
   const wooOrderId = params.get("woo") ?? params.get("order_id") ?? params.get("order") ?? "";
   const checkoutSessionId = params.get("session_id") ?? "";
   const paymentEnv = params.get("env") ?? "";
+  // Proof, issued with the order, that this browser placed it.
+  const orderToken = params.get("ot") ?? "";
 
   useEffect(() => {
     const lastOrder = readLastOrder();
@@ -38,7 +40,7 @@ const OrderConfirmation = () => {
     let cancelled = false;
     supabase.functions
       .invoke("confirm-order-payment", {
-        body: { orderId: wooOrderId, checkoutSessionId, environment: paymentEnv },
+        body: { orderId: wooOrderId, checkoutSessionId, environment: paymentEnv, orderToken },
       })
       .then(({ data, error }) => {
         if (cancelled) return;
@@ -51,7 +53,7 @@ const OrderConfirmation = () => {
     return () => {
       cancelled = true;
     };
-  }, [wooOrderId, checkoutSessionId, paymentEnv]);
+  }, [wooOrderId, checkoutSessionId, paymentEnv, orderToken]);
 
   // Only a verified payment clears the cart, marks a returning customer and
   // reports the purchase to Google Ads (deduped by order id).

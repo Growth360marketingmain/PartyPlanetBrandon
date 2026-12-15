@@ -37,3 +37,4 @@
 - Floor bouquets (name contains 'floor') use computeCanvasLayout's 'floor' variant (zig-zag column, straight ribbons) to match their photos.
 - Motion: useScrollReveal + pp-sheet/pp-card CSS; transform/opacity only, reduced-motion safe, card buttons always visible.
 - Third-party font stylesheets load non-render-blocking (media=print swap), and the hero preload mirrors the carousel srcset; render-blocking fonts and mismatched preloads delayed first paint.
+- Sales tax math lives in _shared/salesTax.ts (pure, rates loaded by taxRates.ts) for both the checkout estimate and order creation, which only adds back tax the store's own rates justify; confirm-order-payment requires the order-access token carried in the Stripe return link (`ot`), and public functions never log caller-typed text, so browser values can't raise charges, probe payments or land in logs.

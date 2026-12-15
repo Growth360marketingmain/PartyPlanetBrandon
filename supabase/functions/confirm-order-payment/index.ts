@@ -1,6 +1,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
+import { verifyValue } from "../_shared/signedTokens.ts";
 
 function json(payload: unknown, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -15,6 +16,7 @@ type Body = {
   checkoutSessionId?: string;
   environment: StripeEnv;
   retryAfterSeconds?: number;
+  orderToken?: string;
 };
 
 Deno.serve(async (req) => {
@@ -31,6 +33,12 @@ Deno.serve(async (req) => {
 
     if (!Number.isFinite(orderId) || orderId <= 0) return json({ error: "Invalid orderId" }, 400);
     if (env !== "sandbox" && env !== "live") return json({ error: "Invalid environment" }, 400);
+    // Only the browser that placed this order holds its access token; without
+    // it nothing is looked up, so payment status can't be probed by others.
+    if (!(await verifyValue("order-access", String(orderId), body?.orderToken))) {
+      return json({ error: "Not allowed" }, 403);
+    }
+    if (sessionId && !/^cs_[A-Za-z0-9_]{10,250}$/.test(sessionId)) return json({ error: "Invalid session" }, 400);
     if (!piId && sessionId.startsWith("cs_")) {
       const stripe = createStripeClient(env);
       const session = await stripe.checkout.sessions.retrieve(sessionId);
@@ -94,6 +102,6 @@ Deno.serve(async (req) => {
     return json({ ok: true, queued: true, paymentStatus: sessionId.startsWith("cs_") ? "paid" : "unknown" });
   } catch (e) {
     console.error("[confirm-order-payment]", e);
-    return json({ error: e instanceof Error ? e.message : "Confirm failed" }, 500);
+    return json({ error: "Confirm failed" }, 500);
   }
 });

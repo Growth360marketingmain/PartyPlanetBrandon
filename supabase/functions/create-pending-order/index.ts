@@ -8,6 +8,8 @@ import { deliveryAddressFromParts, deliveryAddressKey, resolvePaymentEnv } from 
 import { inflationTier, INFLATION_FEES, INFLATION_TIER_LABEL, isInflatedChoice, isMylarProduct } from "../_shared/inflationFee.ts";
 import { bouquetAddonCents, TREATMENT_INCLUDED_IDS, type RuleOverride } from "../_shared/bouquetFees.ts";
 import { attachHoldToOrder, HOLD_TOKEN_PURPOSE } from "../_shared/deliveryHolds.ts";
+import { allowedTaxGapCents, computeSalesTax, normalizeTaxDestination } from "../_shared/salesTax.ts";
+import { getTaxRatesCached } from "../_shared/taxRates.ts";
 import { shippingAddressKey, shippingRateValue, signValue, verifyValue } from "../_shared/signedTokens.ts";
 
 // Payment pages may only return shoppers to the store's own sites.
@@ -433,7 +435,18 @@ Deno.serve(async (req) => {
         // plausible tax gap (Florida max ~8.5% of the subtotal) plus rounding.
         const wooSubtotalCents = Math.max(0, wooCents - wooTaxCents - wooShipCents);
         const maxTaxGap = Math.ceil(wooSubtotalCents * 0.085);
-        if (shipGap > 0 || taxGap > maxTaxGap || diffCents > taxGap + 2) {
+        // The tax being added back must also match what the store's own tax
+        // table gives for this order — the browser's tax figure is never
+        // trusted on its own. If the rates can't be read, add nothing.
+        let allowedGap = 0;
+        try {
+          const dest = normalizeTaxDestination(billing);
+          const t = computeSalesTax(await getTaxRatesCached(dest.country), dest, wooSubtotalCents / 100, wooShipCents / 100);
+          allowedGap = allowedTaxGapCents((t.taxOnItems + t.taxOnShipping) * 100, wooTaxCents);
+        } catch (e) {
+          console.error("[create-pending-order] tax check failed", e instanceof Error ? e.message : "error");
+        }
+        if (shipGap > 0 || taxGap > maxTaxGap || taxGap > allowedGap + 2 || diffCents > taxGap + 2) {
           console.warn("[create-pending-order] rejected implausible checkout adjustment", { orderId: order.id, diffCents });
           break adjust;
         }
@@ -531,11 +544,17 @@ Deno.serve(async (req) => {
       const amount = dollarsToCents(order.total);
       if (amount < 50) return json({ error: "Order total too low for payment" }, 400);
 
+      // The return link carries this order's access token, so only the
+      // browser that placed the order can ask for its payment status.
       const returnUrlWithOrder = appendCheckoutSessionPlaceholder(
         appendParam(
-          appendParam(body.payment.returnUrl, "woo", String(order.id)),
-          "env",
-          paymentEnv!,
+          appendParam(
+            appendParam(body.payment.returnUrl, "woo", String(order.id)),
+            "env",
+            paymentEnv!,
+          ),
+          "ot",
+          await signValue("order-access", String(order.id), 7 * 24 * 60 * 60 * 1000),
         ),
       );
       const stripe = createStripeClient(paymentEnv!);

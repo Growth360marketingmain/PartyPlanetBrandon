@@ -1,5 +1,6 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { clientIp, consumeRateLimit } from "../_shared/rateLimit.ts";
 import { shippingAddressKey, shippingRateValue, signValue } from "../_shared/signedTokens.ts";
 
 // Live shipping rates via Shippo. We send a single shipment with one parcel
@@ -295,6 +296,25 @@ Deno.serve(async (req) => {
       return json({ error: "Destination address incomplete" }, 400);
     }
 
+    // Only real-looking US addresses and a sane cart reach the paid shipping
+    // service, and each visitor (and the site overall) can only ask so often.
+    const to = body.to;
+    const str = (v: unknown, max: number) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
+    if (!Array.isArray(body.items) || body.items.length > 100 ||
+        !str(to.street1, 120) || !str(to.city, 80) ||
+        !/^[A-Za-z]{2}$/.test(String(to.state).trim()) ||
+        !/^\d{5}(-\d{4})?$/.test(String(to.zip).trim()) ||
+        (to.country && String(to.country).toUpperCase() !== "US") ||
+        String(to.street2 ?? "").length > 120 || String(to.name ?? "").length > 120 ||
+        String(to.phone ?? "").length > 30 || String(to.email ?? "").length > 255) {
+      return json({ error: "Enter a full US shipping address" }, 400);
+    }
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    if (!(await consumeRateLimit(sb, "shipping-rates:ip", clientIp(req), 30, 3600)) ||
+        !(await consumeRateLimit(sb, "shipping-rates:all", "all", 1500, 3600))) {
+      return json({ error: "Too many shipping quotes right now. Please wait a few minutes and try again, or call (813) 324-7325." }, 429);
+    }
+
     const hydrated = await hydrateItems(body.items);
     const parcels = buildParcels(hydrated);
 
@@ -370,6 +390,6 @@ Deno.serve(async (req) => {
     return json({ rates: signed, shipmentId: String(data?.object_id ?? "") });
   } catch (e) {
     console.error("[shipping-rates]", e);
-    return json({ error: e instanceof Error ? e.message : "Shipping rates failed" }, 500);
+    return json({ error: "Shipping rates failed" }, 500);
   }
 });

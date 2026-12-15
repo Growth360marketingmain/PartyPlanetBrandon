@@ -219,7 +219,8 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const rawEnv = new URL(req.url).searchParams.get("env");
   if (rawEnv !== "sandbox" && rawEnv !== "live") {
-    console.error("[payments-webhook] invalid env:", rawEnv);
+    // Never log the caller-supplied value itself.
+    console.error("[payments-webhook] invalid env parameter");
     return new Response(JSON.stringify({ received: true, ignored: "invalid env" }), {
       status: 200,
       headers: { "Content-Type": "application/json" },

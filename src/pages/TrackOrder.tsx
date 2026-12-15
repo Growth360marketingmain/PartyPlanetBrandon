@@ -10,9 +10,6 @@ type OrderStatus = {
   order_number: string | null;
   status: string;
   fulfillment: string | null;
-  total: number;
-  currency: string;
-  date_paid: string | null;
   created_at: string;
 };
 
@@ -73,7 +70,6 @@ export default function TrackOrder() {
           <p className="mt-1 text-[14px]">{STATUS_COPY[result.status] ?? result.status}</p>
           <p className="mt-1 text-[13px] text-foreground/70">
             {result.fulfillment === "shipping" ? "Shipping" : result.fulfillment === "delivery" ? "Local delivery" : "Store pickup at 939 Oakfield Dr, Brandon, FL"}
-            {" · "}{new Intl.NumberFormat("en-US", { style: "currency", currency: result.currency || "USD" }).format(result.total)}
           </p>
           {result.fulfillment === "shipping" && (
             <p className="mt-3 text-[14px]">Your tracking number is in the shipping email we sent when your order left the store.</p>
