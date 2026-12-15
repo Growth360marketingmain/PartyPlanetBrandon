@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "run_id": "01a27a89-3165-78cd-8961-cf8104c38d70",
+  "refreshed_at": "2026-12-15T16:33:15.833785333Z",
+  "nudged_at": "2026-12-15T16:23:07.211Z",
+  "period": "December 8 to December 15, 2026",
+  "window": {
+    "from": "2026-12-08",
+    "to": "2026-12-15",
+    "visits": 43570
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "crash-cb3211014b9747f28ab0102670240229",
+      "lane": "fix",
+      "title": "Get order emails sending again",
+      "status": "open",
+      "problem": "Customers can't get order confirmation or pickup-ready emails",
+      "cause": "Every order email since yesterday was turned down, so customers get no confirmation or pickup notice and you get no new-order alert.",
+      "kind": "change",
+      "cta": "Turn order emails back on",
+      "change": "Finish verifying the address the store sends email from, so every order email reaches inboxes.",
+      "message": "Try to fix: Order emails to customers and the store owner aren't being sent\n\nContext:\nSummary: Every order-related email the app tried to send in the last day failed. That covers order confirmations to customers, new-order alerts to the owner, \"your pickup is ready\" notices and \"order completed\" notices. The email service turns down each one because the sending domain (notify.partyplanetbrandon.com) isn't verified for this project. Customers get no confirmation or pickup notice, and the own…\nSeverity: high\nSource: error_logs\nAffected paths: supabase/functions/_shared/transactional-email-templates/send-email.ts, supabase/functions/_shared/transactional-email-templates/send-and-log.ts, supabase/functions/woo-webhook/index.ts, supabase/functions/process-woo-finalization/index.ts",
+      "finding_id": "error_log_finding_cb3211014b9747f28ab0102670240229",
+      "context": "Lovable records this step done when Project monitoring marks the error fixed, so leave it in place"
+    },
+    {
+      "id": "faster-home-page-on-computers",
+      "lane": "speed",
+      "title": "Make the home page load faster on computers",
+      "status": "open",
+      "why": "On computers, 50 of 158 home page loads took over 4 seconds to show their main content.",
+      "problem": "Shoppers on computers wait for the home page to appear",
+      "cause": "On computers the home page's main content takes several seconds to show, so shoppers wait before they can start browsing.",
+      "kind": "change",
+      "cta": "Speed up the home page",
+      "change": "Show the first slideshow picture right away and load the rest later, so shoppers can browse sooner.",
+      "message": "The home page is slow on computers: 50 of 158 loads this week took over 4 seconds to show their main content (phones are fine). Please make the home page load faster on computers, starting with the top slideshow, without changing how it looks.\nStep faster-home-page-on-computers in .lovable/north-star/next-steps.json.",
+      "context": "Page speed this week on computers: home page largest-content time p75 4,940 ms over 158 readings, 50 poor (over 4 s), marked slow. On phones the home page p75 is 1,316 ms over 293 readings, not slow. The home page had 801 visits this week. 37,248 one-page visits from Singapore with no referring site look automated; page speed readings come mostly from people's visits to the home page."
+    },
+    {
+      "id": "count-checkout-stages",
+      "lane": "measurement",
+      "title": "Count how far shoppers get through checkout",
+      "status": "open",
+      "why": "53 visits opened checkout and 33 visits reached the order confirmation page.",
+      "problem": "You can't see which part of checkout shoppers leave at",
+      "cause": "Checkout is one long page, so nothing shows whether shoppers left at their details, the pickup or delivery choice, or payment.",
+      "kind": "instrumentation",
+      "cta": "Count each checkout stage",
+      "change": "Record reaching details, pickup or delivery, and payment, so you see where shoppers leave.",
+      "message": "This week 53 visits opened checkout and 33 reached the order confirmation page, but I can't see which part of checkout people leave at. Please count when shoppers reach each stage of checkout: contact details, pickup or delivery choice, and payment.\nStep count-checkout-stages in .lovable/north-star/next-steps.json.",
+      "journey_step": "Opened checkout",
+      "context": "Paid orders are already saved by the app, so this only counts progress inside the checkout page, where no page view marks each stage. Returning from payment starts a new visit, so the confirmation page can't be tied to the checkout visit. Counts this week: 462 visits opened a product page and 36 of them went on to checkout in the same visit; 53 visits opened checkout; 33 reached the confirmation page. 37,248 one-page visits from Singapore with no referring site look automated and are left out. Use the user-app-events-instrumentation skill."
+    }
+  ]
+}
