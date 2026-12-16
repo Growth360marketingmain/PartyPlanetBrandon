@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, Search } from "lucide-react";
 import type { SlotItem } from "@/lib/bouquet-slots";
 
@@ -43,6 +44,17 @@ export default function SlotPickerModal({
   const [query, setQuery] = useState("");
   const [activeColor, setActiveColor] = useState<string | null>(null);
 
+  // A search or colour filter belongs to one kind of pick: clear it when the
+  // picker reopens for a different step, so a topper search can't empty the
+  // weight list. Reopening the same step keeps the shopper's filter.
+  const lastTitle = useRef("");
+  useEffect(() => {
+    if (!open || title === lastTitle.current) return;
+    lastTitle.current = title;
+    setQuery("");
+    setActiveColor(null);
+  }, [open, title]);
+
   // Lock body scroll while open + close on ESC.
   useEffect(() => {
     if (!open) return;
@@ -75,7 +87,9 @@ export default function SlotPickerModal({
     return true;
   });
 
-  return (
+  // Rendered on <body>: the product column keeps a transform after its entrance
+  // animation, which would otherwise trap this fixed overlay inside the column.
+  return createPortal(
     <div
       className="fixed inset-0 z-[60] flex items-center justify-center bg-foreground/50 p-3 pb-[calc(env(safe-area-inset-bottom)+5rem)] backdrop-blur-md sm:p-6 sm:pb-6 animate-fade-in"
       onClick={onClose}
@@ -235,6 +249,7 @@ export default function SlotPickerModal({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
