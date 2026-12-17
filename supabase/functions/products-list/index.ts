@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { expandSearchQuery, fallbackQueries } from "../_shared/search-synonyms.ts";
 import { pgList, pgSearchTerm } from "../_shared/postgrest.ts";
 import { blockedCrawlerResponse, isBlockedCrawler } from "../_shared/crawlers.ts";
+import { LIVE_VIEW, resolveListSource, SNAPSHOT_TABLE } from "../_shared/storefrontSource.ts";
 
 
 const corsHeaders = {
@@ -61,42 +62,6 @@ const CACHE_TTL_MS = 15_000;
 // instead of an empty grid while the backend recovers.
 const STALE_FALLBACK_MS = 60 * 60_000;
 
-// Listings read from the precomputed snapshot table (a flat, indexed copy of
-// v_storefront_products refreshed by the sync jobs). The live view stays as an
-// automatic fallback when the snapshot is empty or has gone stale, so a paused
-// refresh can never blank the storefront.
-const SNAPSHOT_TABLE = "storefront_products";
-const LIVE_VIEW = "v_storefront_products";
-const SNAPSHOT_MAX_AGE_MS = 6 * 60 * 60_000;
-let snapshotCheck: { at: number; ok: boolean } | null = null;
-const SNAPSHOT_CHECK_TTL_MS = 60_000;
-
-const resolveListSource = async (
-  // deno-lint-ignore no-explicit-any
-  client: any,
-): Promise<string> => {
-  if (snapshotCheck && Date.now() - snapshotCheck.at < SNAPSHOT_CHECK_TTL_MS) {
-    return snapshotCheck.ok ? SNAPSHOT_TABLE : LIVE_VIEW;
-  }
-  try {
-    const { data, error } = await client
-      .from("storefront_snapshot_state")
-      .select("refreshed_at,row_count")
-      .eq("id", 1)
-      .maybeSingle()
-      .abortSignal(AbortSignal.timeout(3_000));
-    const fresh =
-      !error &&
-      !!data?.refreshed_at &&
-      (data.row_count ?? 0) > 0 &&
-      Date.now() - new Date(data.refreshed_at).getTime() < SNAPSHOT_MAX_AGE_MS;
-    snapshotCheck = { at: Date.now(), ok: fresh };
-    return fresh ? SNAPSHOT_TABLE : LIVE_VIEW;
-  } catch {
-    snapshotCheck = { at: Date.now(), ok: false };
-    return LIVE_VIEW;
-  }
-};
 // Hard per-request timeout on the main DB query. Well under Postgres
 // statement_timeout so we abort and return a graceful transient response
 // (or stale cache) before the edge worker itself gets killed by the host,
@@ -132,7 +97,8 @@ const headCountPut = (key: string, count: number) => {
   HEAD_COUNT_CACHE.set(key, { at: Date.now(), count });
   evictOldest(HEAD_COUNT_CACHE, CACHE_MAX_ENTRIES);
 };
-const HEAD_TTL_MS = 15_000;
+// Totals for an unfiltered scope change only when the catalog does.
+const HEAD_TTL_MS = 120_000;
 
 const SELECT_FIELDS =
   // Only columns the storefront card/list actually renders. `clean_*`,

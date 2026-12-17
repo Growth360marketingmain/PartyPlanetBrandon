@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import EDITORIAL_TO_WOO from "../_shared/editorialCategories.json" with { type: "json" };
 import { pgQuote } from "../_shared/postgrest.ts";
 import { blockedCrawlerResponse, isBlockedCrawler } from "../_shared/crawlers.ts";
+import { resolveListSource } from "../_shared/storefrontSource.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -258,9 +259,10 @@ Deno.serve(async (req) => {
     }
 
     const departmentKey = categorySlug && DEPARTMENT_MAP[categorySlug];
+    const facetSource = await resolveListSource(supabase);
     const buildQuery = () => {
       let q = supabase
-      .from("v_storefront_products")
+      .from(facetSource)
       .select(colsWithClean)
       .eq("status", "publish")
       .in("catalog_visibility", ["visible", "catalog"])

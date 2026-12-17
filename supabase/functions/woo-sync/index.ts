@@ -3,6 +3,22 @@ import { loadDictionaries, normalizeProductWithDict, type Dictionaries } from ".
 import { deriveBirthdayCategories } from "../_shared/birthdayCharacterKeywords.ts";
 import { deriveMylarTierSlug, deriveShapeLeafSlugs } from "../_shared/mylarTierRules.ts";
 
+// Columns the normalizer owns on products, and a value comparison that treats
+// null and undefined as the same "nothing set" state.
+const NORMALIZED_FIELDS = [
+  "sku", "brand", "product_type_norm", "color_family", "color_exact", "size_norm",
+  "size_group", "pack_count", "material", "theme", "character_name", "license",
+  "occasion", "holiday", "audience_gender", "age_group", "balloon_type",
+  "inflation_type", "tags_norm",
+] as const;
+const normCmp = (v: unknown): string =>
+  v === null || v === undefined ? "null" : JSON.stringify(v);
+const sameNormalizedValues = (
+  current: Record<string, unknown>,
+  next: Record<string, unknown>,
+): boolean => NORMALIZED_FIELDS.every((f) => normCmp(current[f]) === normCmp(next[f]));
+
+
 function mergeDerived(name: string | null | undefined, categorySlugs: string[]): string[] {
   const set = new Set<string>(deriveBirthdayCategories(name));
   const tier = deriveMylarTierSlug({ name, categorySlugs });
@@ -1088,35 +1104,23 @@ Deno.serve(async (req) => {
       const dict = await loadDictionaries(supabase);
       const { data: rows, error: rErr, count } = await supabase
         .from("products")
-        .select("woo_id,category_slugs,full_payload", { count: "exact" })
+        .select("woo_id,category_slugs,full_payload," + NORMALIZED_FIELDS.join(","), { count: "exact" })
         .order("woo_id", { ascending: true })
         .range(from, to);
       if (rErr) throw new Error("normalize fetch: " + rErr.message);
 
+      // Only write rows whose normalized values actually changed. Every write
+      // to products also rebuilds that product's storefront snapshot row, so
+      // rewriting the whole catalog with identical values on each scheduled
+      // run was the single largest source of database work.
       let updated = 0;
-      for (const r of rows ?? []) {
+      let unchanged = 0;
+      for (const r of (rows ?? []) as any[]) {
         const norm = normalizeProductWithDict(r.full_payload ?? {}, r.category_slugs ?? [], dict);
-        const { error: uErr } = await supabase.from("products").update({
-          sku: norm.sku,
-          brand: norm.brand,
-          product_type_norm: norm.product_type_norm,
-          color_family: norm.color_family,
-          color_exact: norm.color_exact,
-          size_norm: norm.size_norm,
-          size_group: norm.size_group,
-          pack_count: norm.pack_count,
-          material: norm.material,
-          theme: norm.theme,
-          character_name: norm.character_name,
-          license: norm.license,
-          occasion: norm.occasion,
-          holiday: norm.holiday,
-          audience_gender: norm.audience_gender,
-          age_group: norm.age_group,
-          balloon_type: norm.balloon_type,
-          inflation_type: norm.inflation_type,
-          tags_norm: norm.tags_norm,
-        }).eq("woo_id", r.woo_id);
+        const patch: Record<string, unknown> = {};
+        for (const f of NORMALIZED_FIELDS) patch[f] = (norm as any)[f];
+        if (sameNormalizedValues(r, patch)) { unchanged++; continue; }
+        const { error: uErr } = await supabase.from("products").update(patch).eq("woo_id", r.woo_id);
         if (!uErr) updated++;
       }
 
@@ -1131,6 +1135,7 @@ Deno.serve(async (req) => {
         total,
         total_pages: totalPages,
         updated,
+        unchanged,
         next_page: done ? null : startPage + 1,
         done,
         duration_ms: Date.now() - startedAt,
