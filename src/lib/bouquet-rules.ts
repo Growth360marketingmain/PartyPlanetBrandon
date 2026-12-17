@@ -377,14 +377,14 @@ function makeMenuBouquetRule(spec: MenuBouquetSpec): BouquetRule {
   };
 }
 
-/** #3 Special Occasion — 2 sequential supershape toppers + 8 latex + weight + bag. */
+/** #3 Special Occasion — 2 sequential number or super-shape toppers + 8 latex + weight + bag. */
 export const SPECIAL_OCCASION_BOUQUET_RULE: BouquetRule = makeMenuBouquetRule({
   id: "menu-3-special-occasion",
   woo_product_id: 44056,
   product_slug: "3-special-occasion-bouquet",
-  topper_slugs: ["super-shape"],
+  topper_slugs: ["super-shape", "number-balloons"],
   topper_count: 2,
-  topper_labels: ["Super shape #1", "Super shape #2"],
+  topper_labels: ["Number or super shape #1", "Number or super shape #2"],
   latex_count: 8,
 });
 
