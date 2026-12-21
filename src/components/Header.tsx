@@ -18,6 +18,8 @@ import LiveSearch from "@/components/search/LiveSearch";
 import BrandLogo from "@/components/brand/BrandLogo";
 import GroupedShopNavBar from "@/components/nav/GroupedShopNavBar";
 import FlyingWitch from "@/components/halloween/FlyingWitch";
+import HolidayClosureBanner from "@/components/HolidayClosureBanner";
+import { useHolidayClosure } from "@/lib/season/holiday-closure";
 
 
 type UtilityLink = {
@@ -64,6 +66,7 @@ const iconBtn =
 const Header = () => {
   const { count, subtotal, open: openCart } = useCart();
   const headerRef = useRef<HTMLElement>(null);
+  const holidayClosure = useHolidayClosure();
 
   // Publish the sticky header's actual height so mobile pinned menus can
   // offset their sticky `top` and avoid overlapping the header.
@@ -123,7 +126,7 @@ const Header = () => {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Truck className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={1.75} />
-                Same-day balloon delivery
+                {holidayClosure ? "Online ordering stays open" : "Same-day balloon delivery"}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Store className="h-3.5 w-3.5" aria-hidden="true" strokeWidth={1.75} />
@@ -215,6 +218,7 @@ const Header = () => {
           </div>
         </div>
       </header>
+      <HolidayClosureBanner closure={holidayClosure} />
     </>
   );
 };

@@ -26,3 +26,4 @@
 - [ ] See It, Shop It row: attach 5 AI product clips (rendering) as CDN assets, compress, verify
 
 - [x] Block holiday fulfillment Dec 24–25, 2026 and Jan 1–2, 2027; retain online ordering with a next-open-day notice. Verified calendar blocks, restored-date correction, Jan 3 pickup selection, live empty delivery slots and server rejection of closed-date orders/reservations; 12 regression tests passed.
+- [x] Add automatic festive Christmas/New Year closure notices across the site; verified all four dates, Eastern midnight boundaries, desktop/phone themes, checkout display and automatic removal on reopening. 22 regression tests pass.
