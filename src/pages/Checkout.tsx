@@ -9,6 +9,8 @@ import { Link } from "react-router-dom";
 import { z } from "zod";
 import {
   ArrowRight,
+  ArrowLeft,
+  ShoppingBag,
   ShieldCheck,
   Lock,
   CreditCard,
@@ -27,7 +29,6 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
-import EmptyState from "@/components/shop/EmptyState";
 import {
   useCart,
   useFulfillment,
@@ -1094,28 +1095,39 @@ const Checkout = () => {
       <PaymentTestModeBanner />
       <Header />
       <main>
-        <div className="mx-auto w-full max-w-[1200px] px-3 sm:px-4 md:px-6 pt-5 sm:pt-7 md:pt-9 pb-16">
+        <div className="mx-auto w-full max-w-[1240px] px-4 md:px-6 pt-5 sm:pt-7 md:pt-9 pb-16">
           <>
           <Breadcrumbs
             items={[{ label: "Home", href: "/" }, { label: "Cart", href: "/cart" }, { label: "Checkout" }]}
           />
-          <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.02em] text-foreground sm:text-[30px]">
-            Checkout
-          </h1>
-          <p className="mt-1 flex items-center gap-1.5 text-[13px] text-foreground/65">
-            <Lock className="h-3.5 w-3.5" /> Secure checkout — payment completes on our protected payment page.
-          </p>
+          <div className="mt-5 flex flex-wrap items-start justify-between gap-4 border-b border-border-subtle pb-5">
+            <div>
+              <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-foreground sm:text-[30px]">
+                Checkout
+              </h1>
+              <p className="mt-1 text-[14px] text-muted-foreground">
+                {items.length === 0 ? "Your next celebration starts here." : "Choose how to receive your order, then pay securely."}
+              </p>
+            </div>
+            {items.length > 0 && (
+              <Link to="/cart" className="inline-flex min-h-10 items-center gap-2 text-[13px] font-medium text-primary underline-offset-4 hover:underline">
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to cart
+              </Link>
+            )}
+          </div>
 
           {items.length === 0 ? (
-            <div className="mt-8">
-              <EmptyState
-                emoji="🧾"
-                title="There's nothing to check out"
-                description="Your cart is empty. Add a few items first."
-                ctaLabel="Continue shopping"
-                ctaHref="/shop"
-              />
-            </div>
+            <section aria-labelledby="empty-checkout-title" className="mt-6 flex flex-col items-center rounded-xl border border-border-subtle bg-background px-5 py-12 text-center sm:py-16">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/5 text-primary">
+                <ShoppingBag className="h-7 w-7" strokeWidth={1.5} aria-hidden="true" />
+              </div>
+              <h2 id="empty-checkout-title" className="mt-5 text-[22px] font-semibold tracking-[-0.02em] text-foreground sm:text-[26px]">Let’s get your party started</h2>
+              <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-muted-foreground">Add something you love to your cart, then come back here to choose pickup, delivery or shipping and complete your order.</p>
+              <Button asChild className="mt-6 min-h-11 rounded-full px-7">
+                <Link to="/shop">Shop party essentials <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></Link>
+              </Button>
+              <p className="mt-6 flex items-center gap-1.5 text-[12px] text-muted-foreground"><Lock className="h-3.5 w-3.5" aria-hidden="true" /> Secure payment at checkout</p>
+            </section>
           ) : (
             <div
               className="mt-8 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px]"
