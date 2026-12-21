@@ -24,3 +24,5 @@
 - [x] Christmas & New Year's Google Ads campaign — live Nov 30, stops Jan 1, 2027
 
 - [ ] See It, Shop It row: attach 5 AI product clips (rendering) as CDN assets, compress, verify
+
+- [x] Block holiday fulfillment Dec 24–25, 2026 and Jan 1–2, 2027; retain online ordering with a next-open-day notice. Verified calendar blocks, restored-date correction, Jan 3 pickup selection, live empty delivery slots and server rejection of closed-date orders/reservations; 12 regression tests passed.

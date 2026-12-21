@@ -1,4 +1,5 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { isStoreClosed } from "../_shared/storeClosures.ts";
 import { type StripeEnv, createStripeClient } from "../_shared/stripe.ts";
 import { wooJson } from "../_shared/woo.ts";
 import { verifyDeliveryQuote } from "../_shared/deliveryToken.ts";
@@ -116,6 +117,10 @@ Deno.serve(async (req) => {
       }
     }
     const body = (await req.json()) as Body;
+    const scheduledDate = body.fulfillment === "delivery" ? body.delivery?.date : body.pickup?.date;
+    if (scheduledDate && isStoreClosed(scheduledDate)) {
+      return json({ error: "We are closed on that date. Please choose our next open day for pickup, delivery or dispatch. You can still order online." }, 400);
+    }
     const emailOk = typeof body?.contact?.email === "string" && /^[^\s@]{1,64}@[^\s@]{1,190}\.[A-Za-z]{2,}$/.test(body.contact.email.trim());
     if (body?.contact?.email && !emailOk) return json({ error: "Enter a valid email address" }, 400);
     if (!body?.items?.length) return json({ error: "Cart is empty" }, 400);

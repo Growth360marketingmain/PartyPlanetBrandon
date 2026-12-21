@@ -1,4 +1,5 @@
 import { deliveryWindowsFor } from "@/lib/delivery-windows";
+import { isStoreClosed, nextOpenDate, HOLIDAY_CLOSURE_NOTICE } from "../../supabase/functions/_shared/storeClosures";
 import { cartLineKey } from "@/lib/woo/cart-store";
 import { imageFallbackUrl } from "@/lib/image-proxy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -101,6 +102,7 @@ function weekdayForISO(dateISO: string): number {
 }
 
 function isPickupHourOpen(dateISO: string, hour: number): boolean {
+  if (isStoreClosed(dateISO)) return false;
   const hours = STORE_HOURS[weekdayForISO(dateISO)] ?? { open: 10, close: 19 };
   return hour >= hours.open && hour <= hours.close - 1;
 }
@@ -240,9 +242,9 @@ const initialForm = (zip: string): FormState => ({
   city: "",
   state: "FL",
   postcode: zip || "",
-  pickupDate: todayISO(),
+  pickupDate: nextOpenDate(todayISO()),
   pickupTime: "",
-  deliveryDate: todayISO(),
+  deliveryDate: nextOpenDate(todayISO()),
   deliveryTime: "",
 });
 
@@ -262,12 +264,12 @@ const loadStoredForm = (zip: string): FormState => {
     // A date saved on an earlier visit may now be in the past — move it to
     // today and clear its time so shoppers never see yesterday preselected.
     const today = todayISO();
-    if (!restored.pickupDate || restored.pickupDate < today) {
-      restored.pickupDate = today;
+    if (!restored.pickupDate || restored.pickupDate < today || isStoreClosed(restored.pickupDate)) {
+      restored.pickupDate = nextOpenDate(restored.pickupDate && restored.pickupDate >= today ? restored.pickupDate : today);
       restored.pickupTime = "";
     }
-    if (!restored.deliveryDate || restored.deliveryDate < today) {
-      restored.deliveryDate = today;
+    if (!restored.deliveryDate || restored.deliveryDate < today || isStoreClosed(restored.deliveryDate)) {
+      restored.deliveryDate = nextOpenDate(restored.deliveryDate && restored.deliveryDate >= today ? restored.deliveryDate : today);
       restored.deliveryTime = "";
     }
     return restored;
@@ -843,6 +845,10 @@ const Checkout = () => {
             ?.scrollIntoView({ behavior: "smooth", block: "center" });
         }
       });
+      return;
+    }
+    if (isStoreClosed(isDelivery ? form.deliveryDate : form.pickupDate)) {
+      setSubmitError("We are closed on that date. Please choose our next open day. Online ordering is still available.");
       return;
     }
     if (isDelivery && !quoteValid) {
@@ -1918,6 +1924,12 @@ const DeliveryScheduleSection = ({
         </div>
       )}
 
+      {minDate <= "2027-01-02" && (
+        <p role="note" className="mt-4 rounded-[10px] border border-border-subtle bg-secondary px-3 py-2 text-[12.5px] leading-relaxed text-foreground">
+          {HOLIDAY_CLOSURE_NOTICE}
+        </p>
+      )}
+
       {/* Date chips */}
       <div className="mt-5">
         <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
@@ -1954,7 +1966,7 @@ const DeliveryScheduleSection = ({
                   const [y, m, day] = minDate.split("-").map(Number);
                   const min = new Date(y, (m ?? 1) - 1, day ?? 1);
                   min.setHours(0, 0, 0, 0);
-                  return d < min;
+                  return d < min || isStoreClosed(format(d, "yyyy-MM-dd"));
                 }}
                 initialFocus
                 className={cn("p-3 pointer-events-auto")}
@@ -1978,7 +1990,7 @@ const DeliveryScheduleSection = ({
                 role="radio"
                 aria-checked={active}
                 aria-label={long}
-                disabled={disabled}
+                disabled={disabled || isStoreClosed(iso)}
                 onClick={() => onDate(iso)}
                 className={cn(
                   "group relative flex w-[78px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[12px] border bg-background py-2.5 text-center transition",
@@ -1995,7 +2007,7 @@ const DeliveryScheduleSection = ({
                     active ? "text-background/70" : "text-foreground/70",
                   )}
                 >
-                  {headline}
+                  {isStoreClosed(iso) ? "Closed" : headline}
                 </span>
                 <span className="text-[20px] font-extrabold leading-none tabular-nums">{day}</span>
                 <span
@@ -2036,7 +2048,7 @@ const DeliveryScheduleSection = ({
 
         {!slotsLoading && slotList.length === 0 && !disabled && (
           <p className="mt-2 text-[12.5px] font-medium text-foreground/65">
-            No times left on this day — we're closing soon. Please pick another date.
+            {isStoreClosed(date) ? "We are closed on this day. Please pick our next open day." : "No times left on this day — we're closing soon. Please pick another date."}
           </p>
         )}
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">

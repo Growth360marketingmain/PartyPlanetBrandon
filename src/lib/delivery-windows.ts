@@ -1,5 +1,6 @@
 // Delivery windows per date. Sunday the store closes at 4 PM, so no Sunday
 // window may end after 16:00. Keep in sync with supabase/functions/_shared/deliveryWindows.ts.
+import { isStoreClosed } from "../../supabase/functions/_shared/storeClosures";
 export type DeliveryWindow = { start: string; end: string; label: string };
 
 const BASE: DeliveryWindow[] = [
@@ -17,6 +18,7 @@ export function weekdayOf(date: string): number {
 }
 
 export function deliveryWindowsFor(date: string): DeliveryWindow[] {
+  if (isStoreClosed(date)) return [];
   if (weekdayOf(date) !== 0) return BASE.map((w) => ({ ...w }));
   return BASE.filter((w) => w.start < "16:00").map((w) =>
     w.end > "16:00" ? { ...w, end: "16:00", label: "3:00 PM - 4:00 PM" } : { ...w },
