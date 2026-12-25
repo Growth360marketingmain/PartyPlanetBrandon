@@ -57,7 +57,7 @@ export default function NewYearConfetti() {
     };
     const draw = (time: number) => {
       frame = window.requestAnimationFrame(draw);
-      if (time - previous < 50) return; // Lightweight 20fps, no layout changes.
+      if (time - previous < 33) return; // Smooth 30fps, no layout changes.
       elapsed += Math.min(time - previous, 100);
       previous = time;
       ctx.clearRect(0, 0, width, height);
@@ -68,15 +68,17 @@ export default function NewYearConfetti() {
         for (let i = 0; i < 18; i++) {
           const phase = elapsed / 1000 + i * 1.7;
           const label = i % 6 === 0;
-          const x = column + Math.sin(phase * .7) * 8 + (i % 3 - 1) * Math.min(34, (width - 1400) / 8 - 30);
-          const y = (elapsed * (.034 + (i % 4) * .005) + (i + side * .5) * (height + 80) / 18) % (height + 80) - 40;
+          const x = column + Math.sin(phase * .55) * 12 + (i % 3 - 1) * Math.min(34, (width - 1400) / 8 - 30);
+          const y = (elapsed * (.028 + (i % 4) * .004) + (i + side * .5) * (height + 80) / 18) % (height + 80) - 40;
           const safe = [[x - 29, y - 20], [x + 29, y - 20], [x - 29, y + 20], [x + 29, y + 20], [x, y]].every(([px, py]) => emptyWhitePoint(px, py));
           if (!safe) continue;
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(label ? Math.sin(phase) * .22 : phase * .8);
-          ctx.globalAlpha = .82;
-          const metallic = ctx.createLinearGradient(-20, -8, 20, 8);
+          const edgeFade = Math.min(1, Math.max(0, y / 60), Math.max(0, (height - y) / 60));
+          ctx.globalAlpha = edgeFade * (.7 + .18 * (Math.sin(phase * .8) + 1) / 2);
+          const glint = Math.sin(phase * .6) * 12;
+          const metallic = ctx.createLinearGradient(-20 + glint, -8, 20 + glint, 8);
           metallic.addColorStop(0, i % 2 ? silver : gold);
           metallic.addColorStop(.45, i % 2 ? silverGlint : goldGlint);
           metallic.addColorStop(1, i % 2 ? silver : gold);
