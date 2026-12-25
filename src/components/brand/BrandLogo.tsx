@@ -44,7 +44,7 @@ const BrandLogo = ({ size = "default", className = "", asLink = true, forceHallo
     <img
       src={activeLogo}
       alt="Party Planet"
-      className={`${christmas.active ? CHRISTMAS_SIZES[size] : `${SIZES[size]} w-auto ${size === "header" ? "my-[-0.5rem]" : "my-[-1rem]"}`} block shrink-0 object-contain ${className}`}
+      className={`${christmas.active ? CHRISTMAS_SIZES[size] : `${SIZES[size]} w-auto ${size === "header" ? "my-[-0.5rem] scale-[1.2] origin-center" : "my-[-1rem]"}`} block shrink-0 object-contain ${className}`}
       draggable={false}
     />
   );
