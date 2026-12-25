@@ -29,3 +29,4 @@
 - [x] Add automatic festive Christmas/New Year closure notices across the site; verified all four dates, Eastern midnight boundaries, desktop/phone themes, checkout display and automatic removal on reopening. 22 regression tests pass.
 
 - [x] Replace Christmas storefront promotions with New Year’s 2027; verified live featured products, menu, shopping links, regular logo and closed-day notices on desktop, phone and landscape.
+- [x] Add banner-only gold fireworks, Eastern-midnight countdown/greeting switch and automatic January 3 cleanup; four timing tests pass, desktop/phone/tablet/landscape checks confirm pause, shopping controls and reduced-motion protection.

@@ -2,16 +2,34 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { homeHeroSlides } from "@/config/home-hero-slides";
+import { useNewYearState } from "@/lib/season/new-year";
+import NewYearFireworks from "./NewYearFireworks";
 import "./HeroCarousel.css";
 
 const INTERVAL = 7000;
 
-/** Two-theme homepage banner: liquid crossfade (opacity/transform/blur), autoplay with pause, arrows, dots, swipe. */
+/** Homepage banner with optional crossfade and a dated, banner-only New Year celebration. */
 const HeroCarousel = () => {
   const slides = homeHeroSlides;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [stopped, setStopped] = useState(false);
+  const [fireworksPaused, setFireworksPaused] = useState(false);
+  const newYear = useNewYearState();
+  const [effectsVisible, setEffectsVisible] = useState(true);
+  const effectsRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const node = effectsRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => setEffectsVisible(entry.isIntersecting));
+    const visibility = () => {
+      const bounds = node.getBoundingClientRect();
+      setEffectsVisible(document.visibilityState === "visible" && bounds.bottom > 0 && bounds.top < window.innerHeight);
+    };
+    observer.observe(node);
+    document.addEventListener("visibilitychange", visibility);
+    return () => { observer.disconnect(); document.removeEventListener("visibilitychange", visibility); };
+  }, []);
   const touchX = useRef<number | null>(null);
 
   const go = useCallback((i: number) => setIndex((i + slides.length) % slides.length), [slides.length]);
@@ -41,6 +59,7 @@ const HeroCarousel = () => {
       onBlurCapture={() => setPaused(false)}
     >
       <div
+        ref={effectsRef}
         className="pp-hero relative overflow-hidden rounded-2xl bg-secondary"
         onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
@@ -78,13 +97,19 @@ const HeroCarousel = () => {
               </picture>
               {light && <div aria-hidden className="pp-hero-scrim" />}
               <div className="pp-hero-copy">
-                <p className={`pp-hero-line text-[12px] font-semibold uppercase tracking-[0.16em] ${light ? "text-white/70" : "text-muted-foreground"}`}>{s.eyebrow}</p>
+                {s.id === "new-years" && newYear && <div className={`pp-ny-effects ${newYear.fading ? "is-fading" : ""}`}>
+                  <NewYearFireworks paused={fireworksPaused || !effectsVisible || !active} celebrating={newYear.celebrating} />
+                </div>}
+                <p className={`pp-hero-line text-[12px] font-semibold uppercase tracking-[0.16em] ${light ? "text-white/70" : "text-muted-foreground"}`}>{s.id === "new-years" && newYear?.celebrating ? "Hello, 2027" : s.id === "new-years" && !newYear ? "Make every moment a party" : s.eyebrow}</p>
                 <h2 className={`pp-hero-line mt-3 text-[34px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[44px] lg:text-[60px] ${light ? "text-white" : "text-foreground"}`}>
-                  {s.headline[0]}
-                  <br />
-                  {s.headline[1]}
+                  {s.id === "new-years" && newYear?.celebrating ? <>Happy New Year<br />2027!</> : s.id === "new-years" && !newYear ? <>Let’s celebrate<br />your next party.</> : <>{s.headline[0]}<br />{s.headline[1]}</>}
                 </h2>
-                <p className={`pp-hero-line mt-4 max-w-[34ch] text-[15px] leading-relaxed lg:text-[16px] ${light ? "text-white/80" : "text-foreground/70"}`}>{s.body}</p>
+                {s.id === "new-years" && newYear && <div className={`pp-ny-countdown ${newYear.fading ? "is-fading" : ""}`}>
+                  {newYear.celebrating ? <p role="status" className="pp-ny-greeting">Here’s to a bright year of celebrations.</p> : <div role="group" aria-label="Countdown to 2027, Eastern time" className="pp-ny-clock">
+                    {([['Days', newYear.days], ['Hours', newYear.hours], ['Mins', newYear.minutes], ['Secs', newYear.seconds]] as const).map(([label, value]) => <span key={label}><strong>{String(value).padStart(2, '0')}</strong><small>{label}</small></span>)}
+                  </div>}
+                </div>}
+                <p className={`pp-hero-line mt-4 max-w-[34ch] text-[15px] leading-relaxed lg:text-[16px] ${light ? "text-white/80" : "text-foreground/70"}`}>{s.id === "new-years" && (newYear?.celebrating || !newYear) ? "Keep the celebration going with balloons, sparkling decor and custom bouquets. Shop online whenever inspiration strikes." : s.body}</p>
                 <div className="pp-hero-line mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
                   <Link
                     to={s.primary.href}
@@ -103,6 +128,7 @@ const HeroCarousel = () => {
                     </Link>
                   )}
                 </div>
+                {s.id === "new-years" && newYear && <button type="button" className="pp-ny-motion-toggle" onClick={() => setFireworksPaused(!fireworksPaused)} aria-pressed={fireworksPaused}>{fireworksPaused ? "Play fireworks" : "Pause fireworks"}</button>}
               </div>
             </div>
           );
