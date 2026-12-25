@@ -85,8 +85,8 @@ const NewYearFeatured = () => {
             <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-primary-foreground/70">Countdown shop</p>
             <p className="mt-2 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em]">Your midnight party starts here</p>
           </div>
-          <div className="flex flex-1 items-center justify-center px-8 py-6">
-            <img src={promo.url} alt="" loading="lazy" width={480} height={480} className="aspect-square w-full max-w-[210px] object-contain" />
+          <div className="flex flex-1 items-center justify-center px-3 py-4">
+            <img src={promo.url} alt="" loading="lazy" width={480} height={480} className="aspect-square w-full max-w-[280px] scale-[1.2] object-contain" />
           </div>
           <div className="px-6 pb-6">
             <span className="flex h-11 w-full items-center justify-center rounded-full bg-background text-[15px] font-semibold text-foreground transition-colors duration-200 group-hover:bg-secondary">
