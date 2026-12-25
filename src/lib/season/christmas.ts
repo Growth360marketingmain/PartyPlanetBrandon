@@ -20,7 +20,8 @@ export function getChristmasSeason(now: Date = new Date()): ChristmasSeason {
   const t = now.getTime();
   let y = now.getUTCFullYear();
   if (t >= endUtc(y)) y += 1;
-  const active = t >= startUtc(y) && t < endUtc(y);
+  const endedByOwner = t >= Date.UTC(2026, 11, 25, 4, 31) && t < startUtc(2027);
+  const active = !endedByOwner && t >= startUtc(y) && t < endUtc(y);
   return {
     active,
     msUntil: Math.max(0, dayUtc(y) - t),
@@ -39,6 +40,8 @@ function readOverride(): boolean | null {
 export function useChristmasSeason(): ChristmasSeason {
   const compute = () => {
     const base = getChristmasSeason();
+    // Do not revive the retired 2026 campaign through a stale preview link.
+    if (Date.now() >= Date.UTC(2026, 11, 25, 4, 31) && Date.now() < startUtc(2027)) return base;
     const o = readOverride();
     return o === null ? base : { ...base, active: o };
   };

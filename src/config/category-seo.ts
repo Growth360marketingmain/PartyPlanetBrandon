@@ -68,6 +68,11 @@ const SEO: Record<string, CategorySeo> = {
       "Baby shower and gender reveal supplies — balloons, bouquets, tableware and decorations — from Party Planet in Brandon, FL with pickup or local bouquet delivery.",
     faqs: [DELIVERY, HELIUM, PICKUP],
   },
+  "new-years": {
+    intro: "Ring in 2027 with New Year's balloons, party hats, noisemakers, confetti and sparkling decorations from Party Planet in Brandon, FL. Order online for pickup on an open day, or customize a bouquet for scheduled local delivery.",
+    tips: ["Match black and gold decorations for a coordinated midnight celebration.", "Online ordering stays open during holiday closures; processing resumes when the store reopens."],
+    faqs: [PICKUP, HELIUM, DELIVERY, FINAL],
+  },
   seasonal: {
     intro:
       "Holiday decorations and party supplies for Halloween, Christmas, New Year's and more, in stock at Party Planet in Brandon, FL.",

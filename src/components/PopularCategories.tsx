@@ -4,15 +4,10 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { ProductImage } from "@/components/shop/ProductImage";
 import { homeCategoryTiles } from "@/config/home-showcase";
-import { useChristmasSeason } from "@/lib/season/christmas";
-import { useHalloweenSeason } from "@/lib/season/halloween";
 
 /** Homepage "Shop by category": six real catalog photos on the shop's soft photo panel. */
 const PopularCategories = () => {
-  const xmasSeason = useChristmasSeason();
-  const halloweenSeason = useHalloweenSeason();
-  const christmas = xmasSeason.active && !halloweenSeason.active;
-  const tiles = homeCategoryTiles(christmas);
+  const tiles = homeCategoryTiles();
   const track = useRef<HTMLUListElement>(null);
   const [pages, setPages] = useState(1);
   const [page, setPage] = useState(0);

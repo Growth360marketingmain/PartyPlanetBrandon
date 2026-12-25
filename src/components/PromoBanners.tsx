@@ -3,8 +3,6 @@ import { Link } from "react-router-dom";
 
 import { ProductImage } from "@/components/shop/ProductImage";
 import { homeFeatures } from "@/config/home-showcase";
-import { useChristmasSeason } from "@/lib/season/christmas";
-import { useHalloweenSeason } from "@/lib/season/halloween";
 
 /** Silent loop over the card photo; fades in once playing, only on screen, skipped for reduced motion / data saver. */
 function FeatureClip({ src, onReady }: { src: string; onReady: () => void }) {
@@ -51,10 +49,7 @@ function FeatureClip({ src, onReady }: { src: string; onReady: () => void }) {
 /** Three tinted feature cards: real catalog photo on top, centered title and a pill button. */
 const PromoBanners = () => {
   const [playing, setPlaying] = useState<Record<string, boolean>>({});
-  const xmasSeason = useChristmasSeason();
-  const halloweenSeason = useHalloweenSeason();
-  const christmas = xmasSeason.active && !halloweenSeason.active;
-  const features = homeFeatures(christmas);
+  const features = homeFeatures();
 
   return (
     <section aria-label="Featured services" className="w-full bg-background">

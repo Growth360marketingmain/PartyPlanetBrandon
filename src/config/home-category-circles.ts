@@ -1,7 +1,6 @@
 /** Homepage circle category strip (under the menu). Real catalog photos, background-removed, on CDN; links must be existing /shop paths. */
 import bouquets from "@/assets/category-circles/bouquets_real.webp.asset.json";
 import newyears from "@/assets/category-circles/newyears_real.webp.asset.json";
-import christmas from "@/assets/category-circles/christmas_real.webp.asset.json";
 import numbers from "@/assets/category-circles/numbers_real.webp.asset.json";
 import latex from "@/assets/category-circles/latex_real.webp.asset.json";
 import birthdays from "@/assets/category-circles/birthdays_real.webp.asset.json";
@@ -15,9 +14,8 @@ import weights from "@/assets/category-circles/weights_real.webp.asset.json";
 export type CategoryCircle = { label: string; href: string; image: string };
 
 export const homeCategoryCircles: CategoryCircle[] = [
-  { label: "Bouquets", href: "/shop/balloons/bouquets", image: bouquets.url },
   { label: "New Year's", href: "/shop/seasonal/new-years", image: newyears.url },
-  { label: "Christmas", href: "/shop/seasonal/christmas-seasonal", image: christmas.url },
+  { label: "Bouquets", href: "/shop/balloons/bouquets", image: bouquets.url },
   { label: "Number Balloons", href: "/shop/balloons/mylar/number-balloons", image: numbers.url },
   { label: "Latex Balloons", href: "/shop/balloons/latex", image: latex.url },
   { label: "Birthdays", href: "/shop/birthdays", image: birthdays.url },

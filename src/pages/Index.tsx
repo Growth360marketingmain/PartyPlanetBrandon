@@ -8,9 +8,7 @@ import PopularCategories from "@/components/PopularCategories";
 import Footer from "@/components/Footer";
 import WooProductCategorySection from "@/components/WooProductCategorySection";
 import { useHalloweenSeason } from "@/lib/season/halloween";
-import { useChristmasSeason } from "@/lib/season/christmas";
 
-const RecommendedProducts = lazy(() => import("@/components/RecommendedProducts"));
 const PromoBanners = lazy(() => import("@/components/PromoBanners"));
 const ProductVideoShowcase = lazy(() => import("@/components/home/ProductVideoShowcase"));
 const CustomerReviews = lazy(() => import("@/components/CustomerReviews"));
@@ -18,24 +16,18 @@ const HalloweenCountdownBar = lazy(() => import("@/components/halloween/Hallowee
 const HalloweenQuickShop = lazy(() => import("@/components/halloween/HalloweenQuickShop"));
 const SpiderWebs = lazy(() => import("@/components/halloween/SpiderWebs"));
 
-const ChristmasFeatured = lazy(() => import("@/components/christmas/ChristmasFeatured"));
+const NewYearFeatured = lazy(() => import("@/components/home/NewYearFeatured"));
 
 const SectionFallback = () => <div className="min-h-[400px]" aria-hidden />;
 
 const Index = () => {
   const halloween = useHalloweenSeason();
-  const christmas = useChristmasSeason();
-  const xmas = christmas.active && !halloween.active;
 
   return (
     <div className="min-h-dvh w-full bg-background">
       <SEO
-        title={xmas
-          ? "Christmas & New Year's Party Supplies, Holiday Costumes & Balloon Bouquets | Party Planet Brandon FL"
-          : "Halloween Animatronics, Costumes & Balloons | Party Planet Brandon FL"}
-        description={xmas
-          ? "Shop Christmas balloons, Santa suits, holiday decor and New Year's Eve party supplies at Party Planet in Brandon, FL. In-store pickup, local bouquet delivery and nationwide shipping."
-          : "Shop Halloween animatronics, animated props, costumes, masks and balloon decor at Party Planet in Brandon, FL. In-store pickup, local delivery and nationwide shipping."}
+        title="New Year's Eve 2027 Party Supplies & Balloon Bouquets | Party Planet Brandon FL"
+        description="Get countdown-ready with New Year's balloons, party hats, noisemakers, confetti and gold decor. Shop online at Party Planet in Brandon, FL, with scheduled bouquet delivery and store pickup on open days."
         path="/"
       />
       <Header />
@@ -56,65 +48,29 @@ const Index = () => {
           <Hero />
         </div>
         <FulfillmentStrip className="pb-2" />
-        {xmas && (
-          <Suspense fallback={<SectionFallback />}>
-            <ChristmasFeatured />
-          </Suspense>
-        )}
+        <Suspense fallback={<SectionFallback />}><NewYearFeatured /></Suspense>
         <PopularCategories />
         <Suspense fallback={<SectionFallback />}>
-          {xmas ? (
-            <>
-              <PromoBanners />
-              <WooProductCategorySection
-                title="New Year's Balloons"
-                category="balloons"
-                seeAllHref="/shop/seasonal/new-years"
-                perPage={60}
-                displayCount={4}
-                sort="best_sellers"
-                search="new year"
-                nameIncludes={["new year", "happy new", "2027", "cheers", "midnight", "countdown", "champagne"]}
-              />
-              <WooProductCategorySection
-                title="New Year's Party Supplies"
-                seeAllHref="/shop/seasonal/new-years"
-                perPage={60}
-                displayCount={4}
-                sort="featured"
-                search="new year"
-                nameIncludes={["new year", "happy new", "2027", "tiara", "noisemaker", "horn", "top hat", "confetti", "cheers"]}
-              />
-            </>
-          ) : (
-            <>
-            <WooProductCategorySection
-              title="Halloween Animatronics & Animated Props"
-              category="decorations-props-animatronics"
-              perPage={24}
-              displayCount={4}
-              sort="best_sellers"
-              search="animated"
-              nameIncludes={["animated", "animatronic"]}
-            />
-            <RecommendedProducts />
-            <PromoBanners />
-            <WooProductCategorySection
-              title="Kids Halloween Costumes"
-              editorial="kids-costumes"
-              perPage={40}
-              displayCount={4}
-              sort="best_sellers"
-            />
-            <WooProductCategorySection
-              title="Halloween Balloons & Decorations"
-              category="halloween-balloons"
-              perPage={40}
-              displayCount={4}
-              sort="featured"
-            />
-            </>
-          )}
+          <PromoBanners />
+          <WooProductCategorySection
+            title="New Year's Balloons"
+            category="balloons"
+            seeAllHref="/shop/seasonal/new-years"
+            perPage={60}
+            displayCount={4}
+            sort="best_sellers"
+            search="new year"
+            nameIncludes={["new year", "happy new", "2027", "cheers", "midnight", "countdown", "champagne"]}
+          />
+          <WooProductCategorySection
+            title="New Year's Party Supplies"
+            seeAllHref="/shop/seasonal/new-years"
+            perPage={60}
+            displayCount={4}
+            sort="featured"
+            search="new year"
+            nameIncludes={["new year", "happy new", "2027", "tiara", "noisemaker", "horn", "top hat", "confetti", "cheers"]}
+          />
 
           <WooProductCategorySection
             title="Balloon Bouquets"

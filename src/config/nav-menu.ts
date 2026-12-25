@@ -303,24 +303,14 @@ export const NAV_DEPARTMENTS: NavDepartmentDef[] = [
         },
       ],
     ],
-    feature: ({ christmas }) =>
-      christmas
-        ? {
-            title: "Santa suits & more.",
-            body: "Classic Santa suits, elf outfits, hats and beards for parties and photos.",
-            cta: "Shop Santa suits",
-            href: "/search?q=santa",
-            image: `${MEDIA}/2026/08/7509_2.jpg`,
-            alt: "Adult Santa suit costume",
-          }
-        : {
-            title: "Costumes for every party.",
-            body: "Adult, kids and group costumes with the hats, wigs and makeup to finish the look.",
-            cta: "Shop costumes",
-            href: "/shop/costumes",
-            image: `${MEDIA}/2026/10/31491-3-scaled.jpg`,
-            alt: "Pirate costume",
-          },
+    feature: () => ({
+      title: "Costumes for every party.",
+      body: "Adult, kids and group costumes with the hats, wigs and makeup to finish the look.",
+      cta: "Shop costumes",
+      href: "/shop/costumes",
+      image: `${MEDIA}/2026/10/31491-3-scaled.jpg`,
+      alt: "Pirate costume",
+    }),
   },
   {
     id: "holidays",
@@ -331,12 +321,10 @@ export const NAV_DEPARTMENTS: NavDepartmentDef[] = [
     columns: [
       [
         {
-          heading: "Christmas & winter",
+          heading: "New Year & winter",
           links: [
-            l("Christmas", "christmas-seasonal"),
-            l("Christmas Balloons", "christmas-ballooons"),
-            l("Hanukkah", "hanukkah"),
             l("New Year's", "new-years"),
+            l("Hanukkah", "hanukkah"),
           ],
         },
       ],
@@ -367,17 +355,14 @@ export const NAV_DEPARTMENTS: NavDepartmentDef[] = [
         },
       ],
     ],
-    feature: ({ christmas }) =>
-      christmas
-        ? {
-            title: "Christmas is coming.",
-            body: "Holiday balloons, tableware and decorations, ready for pickup in Brandon.",
-            cta: "Shop Christmas",
-            href: "/shop/seasonal/christmas-seasonal",
-            image: `${MEDIA}/2026/07/eyJ3Ijo2MDAsImgiOjYwMCwic2NvcGUiOiJhcHAifQ_720x_a134be5c-bf8c-42ac-b399-9ac5c8fe9e29.jpg`,
-            alt: "Red-nosed reindeer foil balloon",
-          }
-        : null,
+    feature: () => ({
+      title: "Countdown to 2027.",
+      body: "Balloons, party hats, noisemakers and sparkling decor for New Year's Eve.",
+      cta: "Shop New Year's",
+      href: "/shop/seasonal/new-years",
+      image: `${MEDIA}/2026/07/Mylar-Ba-1-16-.png`,
+      alt: "Champagne bottle AirLoonz balloon",
+    }),
   },
   {
     id: "shop-by-color",

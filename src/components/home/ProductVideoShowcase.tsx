@@ -92,7 +92,7 @@ const ProductVideoShowcase = () => {
         className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth [scrollbar-width:none] lg:gap-6 [&::-webkit-scrollbar]:hidden"
       >
         {homeProductVideos.map((item) => (
-          <li key={item.slug} className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-[31%] lg:w-[calc((100%-6rem)/5)]">
+          <li key={item.slug} className="w-[72%] shrink-0 snap-start sm:w-[44%] md:w-[31%] lg:w-[calc((100%-3rem)/3)]">
             <Link to={`/product/${item.slug}`} className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div className="relative aspect-[9/16] overflow-hidden rounded-xl bg-secondary">
                 <Media item={item} />

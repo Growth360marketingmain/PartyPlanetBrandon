@@ -21,8 +21,8 @@ export function getHolidayClosure(now = new Date()): HolidayClosure | null {
   if (!isStoreClosed(date)) return null;
   const christmas = date.slice(5, 7) === "12";
   return {
-    theme: christmas ? "christmas" : "new-year",
-    greeting: christmas ? "Merry Christmas from Party Planet!" : "Happy New Year from Party Planet!",
+    theme: "new-year",
+    greeting: christmas ? "Our store is closed. Your next celebration starts online." : "Happy New Year from Party Planet!",
     reopening: reopeningDate.format(new Date(`${nextOpenDate(date)}T12:00:00Z`)),
   };
 }

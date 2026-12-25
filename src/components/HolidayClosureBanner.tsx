@@ -1,14 +1,14 @@
-import { Sparkles, TreePine } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { HolidayClosure } from "@/lib/season/holiday-closure";
 
 export default function HolidayClosureBanner({ closure }: { closure: HolidayClosure | null }) {
   if (!closure) return null;
-  const Icon = closure.theme === "christmas" ? TreePine : Sparkles;
+  const Icon = Sparkles;
   return (
     <section
       aria-label="Holiday hours"
-      className={`pp-holiday-closure ${closure.theme === "new-year" ? "pp-holiday-closure--new-year" : "pp-holiday-closure--christmas"}`}
+      className="pp-holiday-closure pp-holiday-closure--new-year"
     >
       <div className="mx-auto flex max-w-[1400px] flex-col items-center gap-3 px-4 py-4 text-center sm:flex-row sm:gap-4 sm:px-6 sm:text-left">
         <Icon aria-hidden="true" className="pp-holiday-closure__icon hidden h-8 w-8 shrink-0 sm:block" strokeWidth={1.5} />

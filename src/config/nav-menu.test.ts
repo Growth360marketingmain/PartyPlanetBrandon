@@ -19,7 +19,7 @@ const node = (slug: string, count: number, children: CategoryTreeNode[] = []): C
 const tree: CategoryTreeNode[] = [
   node("balloons", 10, [node("latex", 5), node("bouquets", 3)]),
   node("costumes", 9, [node("pet-costumes", 0), node("kids-costumes", 4)]),
-  node("seasonal", 8, [node("christmas-seasonal", 4), node("halloween", 4), node("easter", 2)]),
+  node("seasonal", 8, [node("new-years", 4), node("halloween", 4), node("easter", 2)]),
   node("birthdays", 6, [node("star-wars", 6)]),
   node("themes-occasions", 5, [node("baby-shower", 5)]),
 ];
@@ -68,7 +68,7 @@ describe("shop navigation menu", () => {
 
   it("leads the Holidays menu with the current season", () => {
     const nov = resolveNavMenu(indexCategoryTree(tree), { now: new Date("2026-11-23T18:00:00Z") });
-    expect(dept("holidays", nov).columns[0][0].heading).toBe("Christmas & winter");
+    expect(dept("holidays", nov).columns[0][0].heading).toBe("New Year & winter");
     const oct = resolveNavMenu(indexCategoryTree(tree), { now: new Date("2026-10-05T18:00:00Z") });
     expect(dept("holidays", oct).columns[0][0].heading).toBe("Halloween & fall");
     const apr = resolveNavMenu(indexCategoryTree(tree), { now: new Date("2026-04-05T18:00:00Z") });

@@ -27,3 +27,5 @@
 
 - [x] Block holiday fulfillment Dec 24–25, 2026 and Jan 1–2, 2027; retain online ordering with a next-open-day notice. Verified calendar blocks, restored-date correction, Jan 3 pickup selection, live empty delivery slots and server rejection of closed-date orders/reservations; 12 regression tests passed.
 - [x] Add automatic festive Christmas/New Year closure notices across the site; verified all four dates, Eastern midnight boundaries, desktop/phone themes, checkout display and automatic removal on reopening. 22 regression tests pass.
+
+- [x] Replace Christmas storefront promotions with New Year’s 2027; verified live featured products, menu, shopping links, regular logo and closed-day notices on desktop, phone and landscape.

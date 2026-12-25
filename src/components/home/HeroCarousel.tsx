@@ -18,12 +18,12 @@ const HeroCarousel = () => {
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || paused || stopped) return;
+    if (slides.length < 2 || reduce || paused || stopped) return;
     const t = window.setTimeout(() => {
       if (document.visibilityState === "visible") go(index + 1);
     }, INTERVAL);
     return () => window.clearTimeout(t);
-  }, [index, paused, stopped, go]);
+  }, [index, paused, stopped, go, slides.length]);
 
   const pick = (i: number) => {
     setStopped(true);
@@ -109,7 +109,7 @@ const HeroCarousel = () => {
         })}
       </div>
 
-      <div className="mt-4 flex items-center justify-center gap-4">
+      {slides.length > 1 && <div className="mt-4 flex items-center justify-center gap-4">
         <button type="button" aria-label="Previous slide" onClick={() => pick(index - 1)} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground/70 transition-colors duration-200 hover:bg-secondary hover:text-foreground">
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -130,7 +130,7 @@ const HeroCarousel = () => {
         <button type="button" aria-label="Next slide" onClick={() => pick(index + 1)} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground/70 transition-colors duration-200 hover:bg-secondary hover:text-foreground">
           <ChevronRight className="h-4 w-4" />
         </button>
-      </div>
+      </div>}
     </section>
   );
 };
