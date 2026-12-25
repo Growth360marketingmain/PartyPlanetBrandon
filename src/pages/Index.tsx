@@ -8,6 +8,7 @@ import PopularCategories from "@/components/PopularCategories";
 import Footer from "@/components/Footer";
 import WooProductCategorySection from "@/components/WooProductCategorySection";
 import { useHalloweenSeason } from "@/lib/season/halloween";
+import NewYearConfetti from "@/components/home/NewYearConfetti";
 
 const PromoBanners = lazy(() => import("@/components/PromoBanners"));
 const ProductVideoShowcase = lazy(() => import("@/components/home/ProductVideoShowcase"));
@@ -31,6 +32,7 @@ const Index = () => {
         path="/"
       />
       <Header />
+      <NewYearConfetti />
       <CategoryCircles />
       {halloween.active && (
         <Suspense fallback={null}>

@@ -47,6 +47,8 @@
 .pp-hero-slide--midnight .pp-hero-copy { position: relative; isolation: isolate; }
 .pp-ny-effects { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; transition: opacity 2s ease-out; }
 .pp-ny-effects.is-fading, .pp-ny-countdown.is-fading { opacity: 0; }
+.pp-ny-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; transition: opacity 2s ease-out; }
+@media (max-width: 1559px), (prefers-reduced-motion: reduce) { .pp-ny-confetti { display: none; } }
 .pp-ny-fireworks { position: absolute; inset: 0; pointer-events: none; color: hsl(var(--holiday-closure-accent, 43 74% 70%)); }
 .pp-ny-burst { position: absolute; width: 1px; height: 1px; }
 .pp-ny-burst--0 { left: 24%; top: 18%; }

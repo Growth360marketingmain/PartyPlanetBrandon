@@ -128,7 +128,11 @@ const HeroCarousel = () => {
                     </Link>
                   )}
                 </div>
-                {s.id === "new-years" && newYear && <button type="button" className="pp-ny-motion-toggle" onClick={() => setFireworksPaused(!fireworksPaused)} aria-pressed={fireworksPaused}>{fireworksPaused ? "Play fireworks" : "Pause fireworks"}</button>}
+                {s.id === "new-years" && newYear && <button type="button" className="pp-ny-motion-toggle" onClick={() => {
+                  const next = !fireworksPaused;
+                  setFireworksPaused(next);
+                  window.dispatchEvent(new CustomEvent("partyplanet:seasonal-motion", { detail: next }));
+                }} aria-pressed={fireworksPaused}>{fireworksPaused ? "Play effects" : "Pause effects"}</button>}
               </div>
             </div>
           );
