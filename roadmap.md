@@ -31,4 +31,4 @@
 - [x] Replace Christmas storefront promotions with New Year’s 2027; verified live featured products, menu, shopping links, regular logo and closed-day notices on desktop, phone and landscape.
 - [x] Add banner-only gold fireworks, Eastern-midnight countdown/greeting switch and automatic January 3 cleanup; four timing tests pass, desktop/phone/tablet/landscape checks confirm pause, shopping controls and reduced-motion protection.
 - [x] Add sparse falling 2027 confetti only in safe white homepage gutters; 10 tests pass and browser checks confirm no shopping-column overlap, pause/resume, smaller-screen hiding, reduced motion and January 3 expiry.
-- [ ] Update browser-tab favicon; waiting for the owner to choose current Party Planet logo or supply another image.
+- [x] Update browser-tab favicon using the selected regular Party Planet logo; remove the old seasonal switch and obsolete default icon.
