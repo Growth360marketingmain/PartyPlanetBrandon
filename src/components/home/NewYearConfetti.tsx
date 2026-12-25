@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNewYearState } from "@/lib/season/new-year";
 import { confettiColumns, isWhiteSurface } from "@/lib/season/confetti-space";
 
-/** Six small labels, outside all catalog columns. No downloads or interaction layer. */
+/** Metallic labels and tumbling paper, outside all catalog columns. */
 export default function NewYearConfetti() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const season = useNewYearState();
@@ -26,6 +26,13 @@ export default function NewYearConfetti() {
     let width = 0;
     let height = 0;
     let columns: number[] = [];
+    const tokens = getComputedStyle(document.documentElement);
+    const color = (name: string) => `hsl(${tokens.getPropertyValue(name).trim()})`;
+    const gold = color("--confetti-gold");
+    const goldGlint = color("--confetti-gold-glint");
+    const silver = color("--confetti-silver");
+    const silverGlint = color("--confetti-silver-glint");
+    const navy = color("--primary");
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
@@ -54,20 +61,52 @@ export default function NewYearConfetti() {
       elapsed += Math.min(time - previous, 100);
       previous = time;
       ctx.clearRect(0, 0, width, height);
-      ctx.font = "600 15px system-ui, sans-serif";
+      ctx.font = "800 19px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      columns.forEach((x, side) => {
-        for (let i = 0; i < 3; i++) {
-          const y = (elapsed * .025 + (i + side * .5) * (height + 80) / 3) % (height + 80) - 40;
-          const safe = [[x - 29, y - 15], [x + 29, y - 15], [x - 29, y + 15], [x + 29, y + 15], [x, y]].every(([px, py]) => emptyWhitePoint(px, py));
+      columns.forEach((column, side) => {
+        for (let i = 0; i < 18; i++) {
+          const phase = elapsed / 1000 + i * 1.7;
+          const label = i % 6 === 0;
+          const x = column + Math.sin(phase * .7) * 8 + (i % 3 - 1) * Math.min(34, (width - 1400) / 8 - 30);
+          const y = (elapsed * (.034 + (i % 4) * .005) + (i + side * .5) * (height + 80) / 18) % (height + 80) - 40;
+          const safe = [[x - 29, y - 20], [x + 29, y - 20], [x - 29, y + 20], [x + 29, y + 20], [x, y]].every(([px, py]) => emptyWhitePoint(px, py));
           if (!safe) continue;
           ctx.save();
           ctx.translate(x, y);
-          ctx.rotate((side ? -1 : 1) * .12);
-          ctx.globalAlpha = .5;
-          ctx.fillStyle = i % 2 ? "#152747" : "#aa8437";
-          ctx.fillText("2027", 0, 0);
+          ctx.rotate(label ? Math.sin(phase) * .22 : phase * .8);
+          ctx.globalAlpha = .82;
+          const metallic = ctx.createLinearGradient(-20, -8, 20, 8);
+          metallic.addColorStop(0, i % 2 ? silver : gold);
+          metallic.addColorStop(.45, i % 2 ? silverGlint : goldGlint);
+          metallic.addColorStop(1, i % 2 ? silver : gold);
+          ctx.fillStyle = i % 5 === 0 && !label ? navy : metallic;
+          ctx.strokeStyle = metallic;
+          if (label) {
+            ctx.fillText("2027", 0, 0);
+          } else if (i % 4 === 1) {
+            // Fine curled ribbon, rather than a static text shower.
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-5, -12);
+            ctx.bezierCurveTo(12, -8, -12, 1, 4, 4);
+            ctx.bezierCurveTo(12, 8, -8, 12, 1, 14);
+            ctx.stroke();
+          } else if (i % 4 === 2) {
+            ctx.beginPath();
+            for (let point = 0; point < 8; point++) {
+              const angle = point * Math.PI / 4;
+              const radius = point % 2 ? 2 : 8;
+              const px = Math.cos(angle) * radius;
+              const py = Math.sin(angle) * radius;
+              if (point === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.scale(Math.max(.22, Math.abs(Math.cos(phase))), 1);
+            ctx.fillRect(-4, -7, 8, 14);
+          }
           ctx.restore();
         }
       });

@@ -99,6 +99,10 @@ All colors MUST be HSL.
     --holiday-new-year-bg: 218 55% 18%;
     --holiday-foreground: 42 45% 96%;
     --holiday-champagne: 43 68% 78%;
+    --confetti-gold: 42 72% 46%;
+    --confetti-gold-glint: 43 85% 82%;
+    --confetti-silver: 215 12% 59%;
+    --confetti-silver-glint: 210 20% 94%;
     --holiday-action-text: 218 55% 18%;
     --promo-tint-1: 36 60% 95%;
     --promo-tint-2: 140 32% 94%;
