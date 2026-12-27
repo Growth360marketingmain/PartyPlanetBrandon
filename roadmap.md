@@ -35,3 +35,4 @@
 
 - [x] Lower non-build (running) credit use and database pressure: cleared the swollen background-call log, stopped back-to-back full catalog rewrites (now once a day), made the 15-minute tidy-up read only recently saved products, and turned scripted scrapers away before database work.
 - [ ] Owner's call: trim ~437k old scheduled-job history rows (397 MB, since May) and keep only recent history.
+- [ ] Restrict product data to US visitors, preserving verified search/social bots (owner approved). Waiting on Cloudflare access and a trusted country-filtered product proxy; current browser requests call Cloud functions directly, bypassing the site's Cloudflare rules. Do not trust caller-supplied country headers or claim a site-only country block protects direct product requests.
