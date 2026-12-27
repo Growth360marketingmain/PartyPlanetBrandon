@@ -34,6 +34,6 @@
 - [x] Update browser-tab favicon using the selected regular Party Planet logo; remove the old seasonal switch and obsolete default icon.
 
 - [x] Lower non-build (running) credit use and database pressure: cleared the swollen background-call log, stopped back-to-back full catalog rewrites (now once a day), made the 15-minute tidy-up read only recently saved products, and turned scripted scrapers away before database work.
-- [ ] Owner's call: trim ~437k old scheduled-job history rows (397 MB, since May) and keep only recent history.
+- [x] Trimmed old scheduled-job history (owner approved Dec 27): log 410 MB → 12 MB, database 736 MB → 338 MB, disk 62% → 42%; a once-daily clean-up keeps only the last 7 days.
 - [x] Activate approved US-only protection: frontend publication confirmed on Dec 27, ENFORCE_GATE enabled and four lookups deployed; live-browser non-US restriction verified and direct lookups reject spoofed US country headers. Verified search/social bot and US allowance tests pass; search logging POST remains outside the read gate.
 - [ ] Verify shopping from a real US network and measure credit savings once fresh usage is recorded (sandbox network is outside the US).
