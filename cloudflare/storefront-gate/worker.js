@@ -1,4 +1,4 @@
-// Cloudflare Worker on partyplanetbrandon.com/storefront-api/* (and www).
+// Cloudflare Worker: storefront-gate.partyplanetbrandon.workers.dev/storefront-api/*.
 // It is the only door to the shop's public product lookups: Cloudflare tells
 // it the visitor's real country (callers cannot fake it), US visitors and
 // verified search/social bots are passed to the backend with a private pass,
@@ -31,7 +31,10 @@ export function allowsVisitor({ country, verifiedBot, userAgent }) {
 }
 
 const json = (status, cache) =>
-  new Response("{}", { status, headers: { "Content-Type": "application/json", "Cache-Control": cache } });
+  new Response(JSON.stringify(status === 403 ? { error: "Product shopping is available to US visitors.", countryRestricted: true } : {}), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": cache, "Access-Control-Allow-Origin": "*" },
+  });
 
 export default {
   async fetch(request, env) {
@@ -52,6 +55,10 @@ export default {
       const value = request.headers.get(name);
       if (value) headers.set(name, value);
     }
-    return fetch(UPSTREAM + fn + url.search, { method: request.method, headers });
+    const upstream = await fetch(UPSTREAM + fn + url.search, { method: request.method, headers });
+    const response = new Response(upstream.body, upstream);
+    response.headers.set("Access-Control-Allow-Origin", "*");
+    response.headers.set("Vary", "Origin");
+    return response;
   },
 };

@@ -526,7 +526,7 @@ async function fetchProductList(opts: DbQueryOpts): Promise<{ rows: DbProductRow
     return {
       rows: [],
       total: 0,
-      error: `Product list unavailable (${res.status}${requestId ? `, ref ${requestId}` : ""})`,
+      error: data?.countryRestricted ? "Product shopping is available to US visitors." : `Product list unavailable (${res.status}${requestId ? `, ref ${requestId}` : ""})`,
     };
   }
   return {

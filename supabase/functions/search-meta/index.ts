@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   // Skip database work and response bytes for automated traffic we don't serve.
   if (isBlockedCrawler(req)) return blockedCrawlerResponse(corsHeaders);
-  if (!(await passesStorefrontGate(req))) return gateRefusedResponse(corsHeaders);
+  if ((req.method === "GET" || req.method === "HEAD") && !(await passesStorefrontGate(req))) return gateRefusedResponse(corsHeaders);
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,

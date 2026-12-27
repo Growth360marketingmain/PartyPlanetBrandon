@@ -57,21 +57,15 @@ export function withFreshness(url: string): string {
   return `${url}${url.includes("?") ? "&" : "?"}_v=${freshnessEpoch}`;
 }
 
-/**
- * On the live domain, product lookups go through the site's own address so
- * Cloudflare can check the visitor's country before the backend is reached
- * (cloudflare/storefront-gate/worker.js). Previews call the backend directly.
+/** All product lookups use Cloudflare, including preview: an Origin header
+ * is not proof of country, so there is no preview-origin bypass at the backend.
+ * Other public functions (e.g. delivery slots) stay on Lovable Cloud.
  */
-// Off until the Worker's routes exist on the domain; turn on together with
-// ENFORCE_GATE in supabase/functions/_shared/storefrontGate.ts.
-export const STOREFRONT_GATE_LIVE = false;
-export const GATED_LIVE_HOSTS = ["partyplanetbrandon.com", "www.partyplanetbrandon.com"];
-export function publicFunctionBase(
-  name: string,
-  host: string = typeof window !== "undefined" ? window.location.hostname : "",
-  gateLive: boolean = STOREFRONT_GATE_LIVE,
-): string {
-  if (gateLive && GATED_LIVE_HOSTS.includes(host)) return `https://${host}/storefront-api/${name}`;
+export const STOREFRONT_GATE_LIVE = true;
+export const GATED_FUNCTIONS = ["products-list", "category-facets", "search-meta", "product-variations"];
+export const STOREFRONT_GATE_URL = "https://storefront-gate.partyplanetbrandon.workers.dev/storefront-api";
+export function publicFunctionBase(name: string, gateLive: boolean = STOREFRONT_GATE_LIVE): string {
+  if (gateLive && GATED_FUNCTIONS.includes(name)) return `${STOREFRONT_GATE_URL}/${name}`;
   return `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${name}`;
 }
 

@@ -78,7 +78,6 @@ describe("scripted requests without browser headers", () => {
 
 describe("US-only product data", () => {
   const load = async () => {
-    // @ts-expect-error plain JS Worker module
     const worker = await import("../../../cloudflare/storefront-gate/worker.js");
     const gate = await import("../../../supabase/functions/_shared/storefrontGate.ts");
     return { worker, gate };
@@ -115,23 +114,20 @@ describe("US-only product data", () => {
     const { gate } = await load();
     const after = true;
     expect(await gate.passesStorefrontGate(req({ origin: "https://partyplanetbrandon.com" }), after)).toBe(false);
-    expect(await gate.passesStorefrontGate(req({ origin: "https://evil.example" }), false)).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ origin: "https://evil.example" }), true)).toBe(false);
     expect(await gate.passesStorefrontGate(req({ "x-storefront-gate": "wrong-pass" }), after)).toBe(false);
     expect(await gate.passesStorefrontGate(req({ "cf-ipcountry": "US" }), after)).toBe(false);
   });
 
-  it("previews of this project still load products", async () => {
+  it("does not trust an Origin that claims to be a preview", async () => {
     const { gate } = await load();
     const preview = "https://id-preview--72b3d269-650a-4100-a3f4-44afbaa14b3c.lovable.app";
-    expect(await gate.passesStorefrontGate(req({ origin: preview }), true)).toBe(true);
-    expect(gate.isPreviewOrigin("https://id-preview--other-project.lovable.app")).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ origin: preview }), true)).toBe(false);
   });
 
-  it("the live site asks through its own address, previews ask the backend", async () => {
-    const { publicFunctionBase } = await import("./public-fetch");
-    expect(publicFunctionBase("products-list", "www.partyplanetbrandon.com", true)).toBe(
-      "https://www.partyplanetbrandon.com/storefront-api/products-list",
-    );
-    expect(publicFunctionBase("products-list", "localhost")).toContain("/functions/v1/products-list");
+  it("product lookups use Cloudflare, unrelated functions stay on Lovable Cloud", async () => {
+    const { publicFunctionBase, STOREFRONT_GATE_URL } = await import("./public-fetch");
+    expect(publicFunctionBase("products-list")).toBe(`${STOREFRONT_GATE_URL}/products-list`);
+    expect(publicFunctionBase("delivery-slots")).toContain("/functions/v1/delivery-slots");
   });
 });

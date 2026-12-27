@@ -595,9 +595,9 @@ const Shop = () => {
                   </div>
                 ) : products.length === 0 && listError ? (
                   <div role="alert" className="rounded-lg border border-border-subtle bg-card p-8 text-center">
-                    <p className="font-semibold text-foreground">We couldn't load products right now.</p>
-                    <p className="mt-1 text-sm text-muted-foreground">Please check your connection and try again.</p>
-                    <Button className="mt-4" onClick={reloadList}>Try again</Button>
+                    <p className="font-semibold text-foreground">{listError === "Product shopping is available to US visitors." ? listError : "We couldn't load products right now."}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{listError === "Product shopping is available to US visitors." ? "You can still explore our store information and party guides." : "Please check your connection and try again."}</p>
+                    {listError !== "Product shopping is available to US visitors." && <Button className="mt-4" onClick={reloadList}>Try again</Button>}
                   </div>
                 ) : products.length === 0 ? (
                   <EmptyState
