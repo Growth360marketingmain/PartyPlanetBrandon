@@ -1102,9 +1102,16 @@ Deno.serve(async (req) => {
       const to = from + batchSize - 1;
 
       const dict = await loadDictionaries(supabase);
-      const { data: rows, error: rErr, count } = await supabase
+      // `since` limits the pass to products saved after that moment. Each row
+      // carries its full Woo payload (~8 KB), so re-reading the whole catalog
+      // on every scheduled run moved gigabytes a day out of the database.
+      const sinceRaw = url.searchParams.get("since");
+      const since = sinceRaw && Number.isFinite(Date.parse(sinceRaw)) ? new Date(sinceRaw).toISOString() : null;
+      let normQuery = supabase
         .from("products")
-        .select("woo_id,category_slugs,full_payload," + NORMALIZED_FIELDS.join(","), { count: "exact" })
+        .select("woo_id,category_slugs,full_payload," + NORMALIZED_FIELDS.join(","), { count: "exact" });
+      if (since) normQuery = normQuery.gt("updated_at", since);
+      const { data: rows, error: rErr, count } = await normQuery
         .order("woo_id", { ascending: true })
         .range(from, to);
       if (rErr) throw new Error("normalize fetch: " + rErr.message);

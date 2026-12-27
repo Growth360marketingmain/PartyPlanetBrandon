@@ -52,3 +52,26 @@ describe("live store updates bypass browser-kept copies", () => {
     expect(withFreshness("https://x.test/functions/v1/search-meta")).toBe("https://x.test/functions/v1/search-meta?_v=1234");
   });
 });
+
+describe("scripted requests without browser headers", () => {
+  const chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+  const req = (headers: Record<string, string>, method = "GET") =>
+    new Request("https://example.test/functions/v1/products-list", { method, headers });
+
+  it("blocks a browser-named script that sends no Origin, Referer or Sec-Fetch-Site", async () => {
+    const { isBlockedCrawler } = await import("../../../supabase/functions/_shared/crawlers.ts");
+    expect(isBlockedCrawler(req({ "user-agent": chrome }))).toBe(true);
+  });
+
+  it("serves shoppers' browsers, which always send Origin", async () => {
+    const { isBlockedCrawler } = await import("../../../supabase/functions/_shared/crawlers.ts");
+    expect(isBlockedCrawler(req({ "user-agent": chrome, origin: "https://partyplanetbrandon.com" }))).toBe(false);
+    expect(isBlockedCrawler(req({ "user-agent": chrome, "sec-fetch-site": "cross-site" }))).toBe(false);
+  });
+
+  it("keeps search engines and preflights working without those headers", async () => {
+    const { isBlockedCrawler, isScriptedRequest } = await import("../../../supabase/functions/_shared/crawlers.ts");
+    expect(isBlockedCrawler(req({ "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }))).toBe(false);
+    expect(isScriptedRequest(req({ "user-agent": chrome }, "OPTIONS"))).toBe(false);
+  });
+});

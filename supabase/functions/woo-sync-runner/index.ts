@@ -27,6 +27,14 @@ const normalizeSecret = (v: string | null | undefined) => v?.trim() ?? "";
 
 const MAX_BATCHES_PER_RUN = 16; // ~16 * ~7s = ~110s, under 150s timeout
 const SOFT_DEADLINE_MS = 120_000; // stop starting new batches after this
+// A finished full catalog pass rewrites every product. Webhooks, the
+// modified-since pull, category reconcile and the rolling fingerprint check
+// already keep products current, so back-to-back passes only added database
+// writes. Start the next one a day after the last one finished.
+const FULL_CYCLE_MIN_INTERVAL_MS = 24 * 60 * 60 * 1000;
+// Scheduled normalize runs look back this far (three 15-minute ticks).
+const NORMALIZE_RECENT_WINDOW_MS = 45 * 60 * 1000;
+const NORMALIZE_FULL_UTC_HOUR = 8; // ~3-4 AM Eastern
 const INTER_BATCH_DELAY_MS = 300; // small breather between batches to avoid DB bursts
 
 // Per-page auto-tuning bounds and thresholds
@@ -141,15 +149,35 @@ Deno.serve(async (req) => {
     let page = parseInt(url.searchParams.get("page") || "1", 10);
     const out: any[] = [];
     let totalUpdated = 0;
+    // Scheduled runs only re-check products saved recently. The whole catalog
+    // is re-checked once a day, right after the normalization dictionary is
+    // edited, or on request (?full=1).
+    const nowDate = new Date();
+    let scope = "recent";
+    if (url.searchParams.get("full") === "1") scope = "full:requested";
+    else if (nowDate.getUTCHours() === NORMALIZE_FULL_UTC_HOUR && nowDate.getUTCMinutes() < 15) scope = "full:daily";
+    else {
+      const { data: dictRow } = await supabase
+        .from("normalization_dictionary")
+        .select("updated_at")
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const dictAt = dictRow?.updated_at ? Date.parse(dictRow.updated_at as string) : 0;
+      if (Date.now() - dictAt < NORMALIZE_RECENT_WINDOW_MS) scope = "full:dictionary-changed";
+    }
+    const sinceParam: Record<string, string> = scope === "recent"
+      ? { since: new Date(Date.now() - NORMALIZE_RECENT_WINDOW_MS).toISOString() }
+      : {};
     while ((Date.now() - startedAt) < SOFT_DEADLINE_MS) {
-      const r = await callWooSync({ kind: "normalize", page: String(page), per_page: String(batchSize) });
+      const r = await callWooSync({ kind: "normalize", page: String(page), per_page: String(batchSize), ...sinceParam });
       out.push({ page, status: r.status, updated: r.body?.updated, ms: r.body?.duration_ms, total_pages: r.body?.total_pages });
       if (!r.ok) break;
       totalUpdated += r.body?.updated ?? 0;
       if (r.body?.done) break;
       page = r.body?.next_page ?? page + 1;
     }
-    return json(200, { ok: true, op: "normalize", duration_ms: Date.now() - startedAt, total_updated: totalUpdated, log: out });
+    return json(200, { ok: true, op: "normalize", scope, duration_ms: Date.now() - startedAt, total_updated: totalUpdated, log: out });
   }
 
   // ===== ONE-SHOT: sample audit (no writes), proxies woo-sync kind=sample-audit
@@ -196,7 +224,12 @@ Deno.serve(async (req) => {
   }
 
   // If idle, kick off a new full cycle starting with categories
-  if (phase === "idle" || phase === "done") {
+  const lastFullAt = (stateRow as any).full_cycle_completed_at
+    ? Date.parse((stateRow as any).full_cycle_completed_at as string)
+    : 0;
+  const fullCycleDue = url.searchParams.get("full") === "1" ||
+    Date.now() - lastFullAt >= FULL_CYCLE_MIN_INTERVAL_MS;
+  if ((phase === "idle" || phase === "done") && fullCycleDue) {
     phase = "categories";
     nextPage = 1;
     totalPages = null;

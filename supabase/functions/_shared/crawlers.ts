@@ -38,7 +38,21 @@ export function isBlockedUserAgent(ua: string | null | undefined): boolean {
   return BLOCKED_BOTS.test(s);
 }
 
-export const isBlockedCrawler = (req: Request) => isBlockedUserAgent(req.headers.get("user-agent"));
+/**
+ * Every browser attaches Origin (and usually Sec-Fetch-Site / Referer) to the
+ * storefront's cross-site lookups. Scripts that copy a browser name but send
+ * none of them are scrapers: they caused most product-list and search database
+ * work while bringing no shoppers.
+ */
+export function isScriptedRequest(req: Request): boolean {
+  if (req.method === "OPTIONS") return false;
+  const h = req.headers;
+  if (h.get("origin") || h.get("sec-fetch-site") || h.get("referer")) return false;
+  return !ALLOWED_BOTS.test(h.get("user-agent") ?? "");
+}
+
+export const isBlockedCrawler = (req: Request) =>
+  isBlockedUserAgent(req.headers.get("user-agent")) || isScriptedRequest(req);
 
 /** Minimal response for blocked automated traffic (no database work, ~2 bytes). */
 export const blockedCrawlerResponse = (cors: Record<string, string>) =>
