@@ -112,17 +112,16 @@ describe("US-only product data", () => {
 
   it("backend refuses product requests that skipped the country check", async () => {
     const { gate } = await load();
-    const after = true;
-    expect(await gate.passesStorefrontGate(req({ origin: "https://partyplanetbrandon.com" }), after)).toBe(false);
-    expect(await gate.passesStorefrontGate(req({ origin: "https://evil.example" }), true)).toBe(false);
-    expect(await gate.passesStorefrontGate(req({ "x-storefront-gate": "wrong-pass" }), after)).toBe(false);
-    expect(await gate.passesStorefrontGate(req({ "cf-ipcountry": "US" }), after)).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ origin: "https://partyplanetbrandon.com" }))).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ origin: "https://evil.example" }))).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ "x-storefront-gate": "wrong-pass" }))).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ "cf-ipcountry": "US" }))).toBe(false);
   });
 
   it("does not trust an Origin that claims to be a preview", async () => {
     const { gate } = await load();
     const preview = "https://id-preview--72b3d269-650a-4100-a3f4-44afbaa14b3c.lovable.app";
-    expect(await gate.passesStorefrontGate(req({ origin: preview }), true)).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ origin: preview }))).toBe(false);
   });
 
   it("product lookups use Cloudflare, unrelated functions stay on Lovable Cloud", async () => {

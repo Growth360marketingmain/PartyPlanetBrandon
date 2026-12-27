@@ -6,8 +6,8 @@
 // itself lives in the Worker.
 export const GATE_HEADER = "x-storefront-gate";
 const GATE_HASH = "510725ecaba32e77a91373d1bc68c8e68a3f64d7185beb6028e45a7797047aad";
-// Enabled only after the published storefront uses the new Cloudflare URL.
-export const ENFORCE_GATE = false;
+// The published storefront uses Cloudflare; direct reads are now refused.
+export const ENFORCE_GATE = true;
 
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -18,7 +18,7 @@ export async function passesStorefrontGate(req: Request, enforce: boolean = ENFO
   if (req.method === "OPTIONS") return true;
   const pass = req.headers.get(GATE_HEADER);
   if (pass && (await sha256Hex(pass)) === GATE_HASH) return true;
-  // Temporary deployment handover only, removed when the frontend is live.
+  // No Origin or country header supplied by a caller can authorize this read.
   return !enforce;
 }
 
