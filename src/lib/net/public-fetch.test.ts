@@ -75,3 +75,63 @@ describe("scripted requests without browser headers", () => {
     expect(isScriptedRequest(req({ "user-agent": chrome }, "OPTIONS"))).toBe(false);
   });
 });
+
+describe("US-only product data", () => {
+  const load = async () => {
+    // @ts-expect-error plain JS Worker module
+    const worker = await import("../../../cloudflare/storefront-gate/worker.js");
+    const gate = await import("../../../supabase/functions/_shared/storefrontGate.ts");
+    return { worker, gate };
+  };
+  const chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36";
+  const req = (headers: Record<string, string>) =>
+    new Request("https://x.supabase.co/functions/v1/products-list", { headers });
+
+  it("serves US visitors and turns away other countries", async () => {
+    const { worker } = await load();
+    expect(worker.allowsVisitor({ country: "US", verifiedBot: false, userAgent: chrome })).toBe(true);
+    for (const country of ["CN", "LV", "SG", undefined]) {
+      expect(worker.allowsVisitor({ country, verifiedBot: false, userAgent: chrome })).toBe(false);
+    }
+  });
+
+  it("keeps verified search and social bots working abroad, not ones that only claim the name", async () => {
+    const { worker } = await load();
+    const googlebot = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+    expect(worker.allowsVisitor({ country: "IE", verifiedBot: true, userAgent: googlebot })).toBe(true);
+    expect(worker.allowsVisitor({ country: "CN", verifiedBot: false, userAgent: googlebot })).toBe(false);
+    expect(worker.allowsVisitor({ country: "CN", verifiedBot: true, userAgent: "AhrefsBot/7.0" })).toBe(false);
+    expect(worker.ALLOWED_BOTS.source).toBe(server.ALLOWED_BOTS.source);
+  });
+
+  it("only forwards the public product lookups", async () => {
+    const { worker } = await load();
+    expect(worker.gatedFunction("/storefront-api/products-list")).toBe("products-list");
+    expect(worker.gatedFunction("/storefront-api/create-pending-order")).toBeNull();
+    expect(worker.gatedFunction("/shop")).toBeNull();
+  });
+
+  it("backend refuses product requests that skipped the country check", async () => {
+    const { gate } = await load();
+    const after = gate.LEGACY_DIRECT_UNTIL + 1;
+    expect(await gate.passesStorefrontGate(req({ origin: "https://partyplanetbrandon.com" }), after)).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ origin: "https://evil.example" }), 0)).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ "x-storefront-gate": "wrong-pass" }), after)).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ "cf-ipcountry": "US" }), after)).toBe(false);
+  });
+
+  it("previews of this project still load products", async () => {
+    const { gate } = await load();
+    const preview = "https://id-preview--72b3d269-650a-4100-a3f4-44afbaa14b3c.lovable.app";
+    expect(await gate.passesStorefrontGate(req({ origin: preview }), gate.LEGACY_DIRECT_UNTIL + 1)).toBe(true);
+    expect(gate.isPreviewOrigin("https://id-preview--other-project.lovable.app")).toBe(false);
+  });
+
+  it("the live site asks through its own address, previews ask the backend", async () => {
+    const { publicFunctionBase } = await import("./public-fetch");
+    expect(publicFunctionBase("products-list", "www.partyplanetbrandon.com")).toBe(
+      "https://www.partyplanetbrandon.com/storefront-api/products-list",
+    );
+    expect(publicFunctionBase("products-list", "localhost")).toContain("/functions/v1/products-list");
+  });
+});

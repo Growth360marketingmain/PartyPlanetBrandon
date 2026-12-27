@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { publicGet } from "@/lib/net/public-fetch";
+import { publicGet, publicFunctionBase } from "@/lib/net/public-fetch";
 
 export type VariationOption = {
   id: number;
@@ -61,7 +61,7 @@ export function useProductVariations(productId: string | number | undefined): Va
         error: null,
       }));
       try {
-        const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/product-variations`;
+        const base = publicFunctionBase("product-variations");
         const res = await publicGet(`${base}?product_id=${encodeURIComponent(key)}`);
         const data = await res.json().catch(() => ({}));
         if (cancelled) return;

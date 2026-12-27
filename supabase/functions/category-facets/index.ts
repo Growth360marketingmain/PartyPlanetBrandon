@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import EDITORIAL_TO_WOO from "../_shared/editorialCategories.json" with { type: "json" };
 import { pgQuote } from "../_shared/postgrest.ts";
 import { blockedCrawlerResponse, isBlockedCrawler } from "../_shared/crawlers.ts";
+import { gateRefusedResponse, passesStorefrontGate } from "../_shared/storefrontGate.ts";
 import { resolveListSource } from "../_shared/storefrontSource.ts";
 
 const corsHeaders = {
@@ -91,6 +92,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   // Skip database work and response bytes for crawlers we don't serve.
   if (isBlockedCrawler(req)) return blockedCrawlerResponse(corsHeaders);
+  if (!(await passesStorefrontGate(req))) return gateRefusedResponse(corsHeaders);
   const url = new URL(req.url);
   // Category slugs are lowercase letters, digits and dashes only; anything
   // else is ignored so it can never alter the filter-config query.

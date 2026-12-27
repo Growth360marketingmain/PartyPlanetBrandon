@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { publicGet } from "@/lib/net/public-fetch";
+import { publicGet, publicFunctionBase } from "@/lib/net/public-fetch";
 
 export type FacetValue = { value: string; count: number };
 export type FacetConfig = {
@@ -85,7 +85,7 @@ export function useCategoryFacets(opts: {
         if (search) params.set("q", search);
         if (inStockOnly) params.set("stock", "1");
         if (withDepartment) params.set("with_department", "1");
-        const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/category-facets`;
+        const base = publicFunctionBase("category-facets");
         const res = await publicGet(`${base}?${params.toString()}`);
         const data = await res.json().catch(() => ({}));
         if (cancelled) return;

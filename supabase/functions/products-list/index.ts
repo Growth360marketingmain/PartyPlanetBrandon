@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { expandSearchQuery, fallbackQueries } from "../_shared/search-synonyms.ts";
 import { pgList, pgSearchTerm } from "../_shared/postgrest.ts";
 import { blockedCrawlerResponse, isBlockedCrawler } from "../_shared/crawlers.ts";
+import { gateRefusedResponse, passesStorefrontGate } from "../_shared/storefrontGate.ts";
 import { LIVE_VIEW, resolveListSource, SNAPSHOT_TABLE } from "../_shared/storefrontSource.ts";
 
 
@@ -154,6 +155,7 @@ const handle = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   // Skip database work and response bytes for crawlers we don't serve.
   if (isBlockedCrawler(req)) return blockedCrawlerResponse(corsHeaders);
+  if (!(await passesStorefrontGate(req))) return gateRefusedResponse(corsHeaders);
 
   const url = new URL(req.url);
   const params = url.searchParams;

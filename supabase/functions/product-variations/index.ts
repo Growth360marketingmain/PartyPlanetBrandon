@@ -1,4 +1,5 @@
 import { blockedCrawlerResponse, isBlockedCrawler } from "../_shared/crawlers.ts";
+import { gateRefusedResponse, passesStorefrontGate } from "../_shared/storefrontGate.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -124,6 +125,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   // Skip database work and response bytes for automated traffic we don't serve.
   if (isBlockedCrawler(req)) return blockedCrawlerResponse(corsHeaders);
+  if (!(await passesStorefrontGate(req))) return gateRefusedResponse(corsHeaders);
   const url = new URL(req.url);
   const productId = url.searchParams.get("product_id");
   if (!productId) return json(400, { error: "product_id is required" });

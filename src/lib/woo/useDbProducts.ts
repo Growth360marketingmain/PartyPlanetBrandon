@@ -6,7 +6,7 @@ import {
   resolvePrimaryStorefrontCategory,
 } from "./storefrontCategories";
 import { decodeEntities } from "./decodeEntities";
-import { markPublicDataStale, publicGet } from "@/lib/net/public-fetch";
+import { markPublicDataStale, publicGet, publicFunctionBase } from "@/lib/net/public-fetch";
 
 export type DbProductRow = {
   id: string;
@@ -387,7 +387,7 @@ async function fetchWithRetry(url: string, attempts = 3): Promise<Response> {
 }
 
 async function fetchProductBySlug(slug: string): Promise<Product | null> {
-  const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
+  const base = publicFunctionBase("products-list");
   const res = await fetchWithRetry(`${base}?slug=${encodeURIComponent(slug)}`);
   const data = await res.json().catch(() => ({}));
   const row = data?.product as DbProductDetail | null | undefined;
@@ -511,7 +511,7 @@ async function fetchProductList(opts: DbQueryOpts): Promise<{ rows: DbProductRow
   for (const [k, vals] of Object.entries(opts.facets ?? {})) {
     if (vals?.length) p.set(`f_${k}`, vals.join(","));
   }
-  const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/products-list`;
+  const base = publicFunctionBase("products-list");
   const res = await fetchWithRetry(`${base}?${p.toString()}`);
   const data = await res.json().catch(() => ({}));
   // A failed response is a failure even when its body happens to carry an

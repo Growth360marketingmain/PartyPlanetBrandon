@@ -57,8 +57,22 @@ export function withFreshness(url: string): string {
   return `${url}${url.includes("?") ? "&" : "?"}_v=${freshnessEpoch}`;
 }
 
+/**
+ * On the live domain, product lookups go through the site's own address so
+ * Cloudflare can check the visitor's country before the backend is reached
+ * (cloudflare/storefront-gate/worker.js). Previews call the backend directly.
+ */
+export const GATED_LIVE_HOSTS = ["partyplanetbrandon.com", "www.partyplanetbrandon.com"];
+export function publicFunctionBase(
+  name: string,
+  host: string = typeof window !== "undefined" ? window.location.hostname : "",
+): string {
+  if (GATED_LIVE_HOSTS.includes(host)) return `https://${host}/storefront-api/${name}`;
+  return `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${name}`;
+}
+
 export function publicFunctionUrl(name: string, query = ""): string {
-  const base = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${name}`;
+  const base = publicFunctionBase(name);
   return query ? `${base}?${query.replace(/^\?/, "")}` : base;
 }
 
