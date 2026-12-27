@@ -62,12 +62,16 @@ export function withFreshness(url: string): string {
  * Cloudflare can check the visitor's country before the backend is reached
  * (cloudflare/storefront-gate/worker.js). Previews call the backend directly.
  */
+// Off until the Worker's routes exist on the domain; turn on together with
+// ENFORCE_GATE in supabase/functions/_shared/storefrontGate.ts.
+export const STOREFRONT_GATE_LIVE = false;
 export const GATED_LIVE_HOSTS = ["partyplanetbrandon.com", "www.partyplanetbrandon.com"];
 export function publicFunctionBase(
   name: string,
   host: string = typeof window !== "undefined" ? window.location.hostname : "",
+  gateLive: boolean = STOREFRONT_GATE_LIVE,
 ): string {
-  if (GATED_LIVE_HOSTS.includes(host)) return `https://${host}/storefront-api/${name}`;
+  if (gateLive && GATED_LIVE_HOSTS.includes(host)) return `https://${host}/storefront-api/${name}`;
   return `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${name}`;
 }
 

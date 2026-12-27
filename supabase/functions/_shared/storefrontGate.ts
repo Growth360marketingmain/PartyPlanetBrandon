@@ -8,9 +8,10 @@ export const GATE_HEADER = "x-storefront-gate";
 const GATE_HASH = "510725ecaba32e77a91373d1bc68c8e68a3f64d7185beb6028e45a7797047aad";
 const PROJECT_ID = "72b3d269-650a-4100-a3f4-44afbaa14b3c";
 
-// The live site's already-open pages still call the backend directly until
-// shoppers reload after the switch; accepted only until this moment.
-export const LEGACY_DIRECT_UNTIL = Date.parse("2026-12-28T09:00:00Z");
+// Off until the Worker's routes are live on the domain and the site is
+// published using them; while off, the live site may still call directly.
+// Turn on together with STOREFRONT_GATE_LIVE in src/lib/net/public-fetch.ts.
+export const ENFORCE_GATE = false;
 const LIVE_HOSTS = ["partyplanetbrandon.com", "www.partyplanetbrandon.com"];
 
 function originHost(origin: string | null): string {
@@ -34,13 +35,13 @@ async function sha256Hex(value: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-export async function passesStorefrontGate(req: Request, now: number = Date.now()): Promise<boolean> {
+export async function passesStorefrontGate(req: Request, enforce: boolean = ENFORCE_GATE): Promise<boolean> {
   if (req.method === "OPTIONS") return true;
   const pass = req.headers.get(GATE_HEADER);
   if (pass && (await sha256Hex(pass)) === GATE_HASH) return true;
   const origin = req.headers.get("origin");
   if (isPreviewOrigin(origin)) return true;
-  return now < LEGACY_DIRECT_UNTIL && LIVE_HOSTS.includes(originHost(origin));
+  return !enforce && LIVE_HOSTS.includes(originHost(origin));
 }
 
 /** Refusal that browsers do not keep, so a reload after the switch recovers. */
