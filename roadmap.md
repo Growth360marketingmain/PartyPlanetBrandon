@@ -32,3 +32,6 @@
 - [x] Add banner-only gold fireworks, Eastern-midnight countdown/greeting switch and automatic January 3 cleanup; four timing tests pass, desktop/phone/tablet/landscape checks confirm pause, shopping controls and reduced-motion protection.
 - [x] Add sparse falling 2027 confetti only in safe white homepage gutters; 10 tests pass and browser checks confirm no shopping-column overlap, pause/resume, smaller-screen hiding, reduced motion and January 3 expiry.
 - [x] Update browser-tab favicon using the selected regular Party Planet logo; remove the old seasonal switch and obsolete default icon.
+
+- [x] Lower non-build (running) credit use and database pressure: cleared the swollen background-call log, stopped back-to-back full catalog rewrites (now once a day), made the 15-minute tidy-up read only recently saved products, and turned scripted scrapers away before database work.
+- [ ] Owner's call: trim ~437k old scheduled-job history rows (397 MB, since May) and keep only recent history.
