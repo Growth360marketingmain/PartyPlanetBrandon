@@ -110,23 +110,31 @@ describe("US-only product data", () => {
     expect(worker.gatedFunction("/shop")).toBeNull();
   });
 
-  it("backend refuses product requests that skipped the country check", async () => {
+  it("backend refuses product requests that skipped the country check when enforced", async () => {
     const { gate } = await load();
-    expect(await gate.passesStorefrontGate(req({ origin: "https://partyplanetbrandon.com" }))).toBe(false);
-    expect(await gate.passesStorefrontGate(req({ origin: "https://evil.example" }))).toBe(false);
-    expect(await gate.passesStorefrontGate(req({ "x-storefront-gate": "wrong-pass" }))).toBe(false);
-    expect(await gate.passesStorefrontGate(req({ "cf-ipcountry": "US" }))).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ origin: "https://partyplanetbrandon.com" }), true)).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ origin: "https://evil.example" }), true)).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ "x-storefront-gate": "wrong-pass" }), true)).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ "cf-ipcountry": "US" }), true)).toBe(false);
+  });
+
+  it("backend allows direct product requests while the filter is temporarily off", async () => {
+    const { gate } = await load();
+    expect(gate.ENFORCE_GATE).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ origin: "https://partyplanetbrandon.com" }))).toBe(true);
   });
 
   it("does not trust an Origin that claims to be a preview", async () => {
     const { gate } = await load();
     const preview = "https://id-preview--72b3d269-650a-4100-a3f4-44afbaa14b3c.lovable.app";
-    expect(await gate.passesStorefrontGate(req({ origin: preview }))).toBe(false);
+    expect(await gate.passesStorefrontGate(req({ origin: preview }), true)).toBe(false);
   });
 
-  it("product lookups use Cloudflare, unrelated functions stay on Lovable Cloud", async () => {
-    const { publicFunctionBase, STOREFRONT_GATE_URL } = await import("./public-fetch");
-    expect(publicFunctionBase("products-list")).toBe(`${STOREFRONT_GATE_URL}/products-list`);
+  it("product lookups bypass Cloudflare while temporarily off, and route via Cloudflare when enabled", async () => {
+    const { publicFunctionBase, STOREFRONT_GATE_LIVE, STOREFRONT_GATE_URL } = await import("./public-fetch");
+    expect(STOREFRONT_GATE_LIVE).toBe(false);
+    expect(publicFunctionBase("products-list")).toContain("/functions/v1/products-list");
+    expect(publicFunctionBase("products-list", true)).toBe(`${STOREFRONT_GATE_URL}/products-list`);
     expect(publicFunctionBase("delivery-slots")).toContain("/functions/v1/delivery-slots");
   });
 });

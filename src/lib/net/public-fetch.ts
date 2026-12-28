@@ -57,11 +57,11 @@ export function withFreshness(url: string): string {
   return `${url}${url.includes("?") ? "&" : "?"}_v=${freshnessEpoch}`;
 }
 
-/** All product lookups use Cloudflare, including preview: an Origin header
- * is not proof of country, so there is no preview-origin bypass at the backend.
- * Other public functions (e.g. delivery slots) stay on Lovable Cloud.
+/** Temporarily disabled (Dec 28, 2026): Cloudflare Workers hit its free
+ * 100k/day limit (429 / 1027), locking out shoppers. Re-enable after upgrading
+ * Cloudflare Workers (and publish before turning ENFORCE_GATE back on).
  */
-export const STOREFRONT_GATE_LIVE = true;
+export const STOREFRONT_GATE_LIVE = false;
 export const GATED_FUNCTIONS = ["products-list", "category-facets", "search-meta", "product-variations"];
 export const STOREFRONT_GATE_URL = "https://storefront-gate.partyplanetbrandon.workers.dev/storefront-api";
 export function publicFunctionBase(name: string, gateLive: boolean = STOREFRONT_GATE_LIVE): string {

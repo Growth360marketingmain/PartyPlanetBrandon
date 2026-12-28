@@ -6,8 +6,10 @@
 // itself lives in the Worker.
 export const GATE_HEADER = "x-storefront-gate";
 const GATE_HASH = "510725ecaba32e77a91373d1bc68c8e68a3f64d7185beb6028e45a7797047aad";
-// The published storefront uses Cloudflare; direct reads are now refused.
-export const ENFORCE_GATE = true;
+// Temporarily disabled (Dec 28, 2026) while the Cloudflare Worker free daily
+// quota is exhausted so shoppers can browse directly. Re-enable after upgrading
+// Cloudflare Workers and switching STOREFRONT_GATE_LIVE back to true.
+export const ENFORCE_GATE = false;
 
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
